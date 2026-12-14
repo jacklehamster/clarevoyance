@@ -1,6 +1,7 @@
 // dialogue.cpp — see dialogue.h.
 #include "dialogue.h"
 #include "events.h"
+#include "game.h"
 #include "text.h"
 
 #include <cctype>
@@ -145,6 +146,27 @@ const Dialogue* dialogueOf(const Scene& scene, const std::string& id) {
     return it == scene.dialogues.end() ? nullptr : &it->second;
 }
 
+// The dialogue in progress: written by the game, or from the scene.
+const Dialogue* currentDialogue(const Scene& scene, const SimState& state) {
+    if (state.talk.generated) return &state.talk.lines;
+    return dialogueOf(scene, state.talk.id);
+}
+
+// A voice for the typewriter blips: each speaker's own pitch.
+float voicePitch(const std::string& name) {
+    uint32_t h = 2166136261u;
+    for (char c : name) h = (h ^ static_cast<unsigned char>(c)) * 16777619u;
+    return 0.75f + static_cast<float>(h % 1000u) * 0.0006f;
+}
+
+void cue(Diff& out, Sfx sfx, float pitch = 1.0f, float gain = 1.0f) {
+    SoundCue c;
+    c.sfx = sfx;
+    c.pitch = pitch;
+    c.gain = gain;
+    out.sounds.push_back(c);
+}
+
 // The first line at or after `from` whose filter passes, or -1.
 int nextLine(const SimState& state, const Dialogue& dlg, int from) {
     for (int i = from; i < static_cast<int>(dlg.lines.size()); ++i)
@@ -152,8 +174,11 @@ int nextLine(const SimState& state, const Dialogue& dlg, int from) {
     return -1;
 }
 
-const Speaker* speakerOf(const Scene& scene, const DialogueLine& line) {
+// "@" lines are spoken by whoever we are talking to, with their own face.
+const Speaker* speakerOf(const Scene& scene, const SimState& state, const DialogueLine& line) {
     if (line.speaker.empty()) return nullptr;
+    if (line.speaker == "@")
+        return state.talk.hasPartnerLook ? &state.talk.partnerLook : nullptr;
     auto it = scene.speakers.find(line.speaker);
     return it == scene.speakers.end() ? nullptr : &it->second;
 }
@@ -164,9 +189,9 @@ void textArea(bool hasBadge, float& x, float& maxWidth) {
     maxWidth = BOX_X1 - BOX_PAD - x;
 }
 
-TextBlock layoutLine(const Scene& scene, const DialogueLine& line) {
+TextBlock layoutLine(const Scene& scene, const SimState& state, const DialogueLine& line) {
     float x, maxWidth;
-    textArea(speakerOf(scene, line) != nullptr, x, maxWidth);
+    textArea(speakerOf(scene, state, line) != nullptr, x, maxWidth);
     return makeTextBlock(line.text, x, BOX_Y1 - BOX_PAD, TEXT_SIZE, maxWidth, TEXT_LINE,
                          Z_TEXT, scene.ui.fontSheet, COL_TEXT);
 }
@@ -179,9 +204,15 @@ void setPartnerChatting(const Scene& scene, SimState& state, bool chatting, Diff
     if (chatting) {
         run.partnerAnim = it->second.anim;
         const Clip* clip = scene.clipOf(run.partner, "chat");
-        if (!clip) return;
-        setAnimation(it->second, clip->first, clip->count, clip->fps,
-                     static_cast<float>(state.clock.time()));
+        if (clip) {
+            setAnimation(it->second, clip->first, clip->count, clip->fps,
+                         static_cast<float>(state.clock.time()));
+        } else if (run.hasPartnerLook) {
+            const Speaker& l = run.partnerLook;
+            setAnimation(it->second, l.first, l.count, l.fps, static_cast<float>(state.clock.time()));
+        } else {
+            return;
+        }
     } else {
         it->second.anim = run.partnerAnim;
     }
@@ -217,7 +248,7 @@ void enterLine(const Scene& scene, SimState& state, const Dialogue& dlg, int ind
     uiClear(state, G_FOOT, out);
     uiFrame(scene, state, G_BOX, BOX_X0, BOX_Y0, BOX_X1, BOX_Y1, Z_FRAME, COL_WHITE, out);
 
-    if (const Speaker* who = speakerOf(scene, line)) {
+    if (const Speaker* who = speakerOf(scene, state, line)) {
         const float bx1 = BADGE_X0 + BADGE_SIZE, by1 = BADGE_Y0 + BADGE_SIZE;
         uiFrame(scene, state, G_BOX, BADGE_X0, BADGE_Y0, bx1, by1, Z_INSET, COL_BADGE, out);
 
@@ -260,7 +291,7 @@ void buildFoot(const Scene& scene, SimState& state, const DialogueLine& line,
     }
 
     float x, maxWidth;
-    textArea(speakerOf(scene, line) != nullptr, x, maxWidth);
+    textArea(speakerOf(scene, state, line) != nullptr, x, maxWidth);
     for (int i = 0; i < static_cast<int>(line.choices.size()); ++i) {
         const bool picked = (i == run.choice);
         const float top = BOX_Y1 - BOX_PAD - (textLines + i) * TEXT_LINE;
@@ -296,7 +327,9 @@ EntityId talkTarget(const Scene& scene, const SimState& state,
     if (me == positions.end()) return 0;
     EntityId best = 0;
     float bestDist2 = TALK_REACH * TALK_REACH;
-    for (EntityId id : scene.talkIds) {
+    for (const auto& kv : state.interact) {
+        if (kv.second.talk.empty()) continue;
+        const EntityId id = kv.first;
         auto p = positions.find(id);
         if (p == positions.end()) continue;
         const float dx = p->second.x - me->second.x, dz = p->second.z - me->second.z;
@@ -323,7 +356,8 @@ void giveItem(const Scene& scene, SimState& state, const std::string& item,
     have += count;
     if (have <= 0) state.inventory.erase(item);
     state.ui.inventoryDirty = true;
-    if (count > 0)
+    // Items named "_..." are the game's own signals (heal, rest): no fanfare.
+    if (count > 0 && !item.empty() && item[0] != '_')
         showToast(scene, state, "+" + std::to_string(count) + " " + scene.itemName(item), out);
 }
 
@@ -336,8 +370,13 @@ void showToast(const Scene& scene, SimState& state, const std::string& text, Dif
 
 void startDialogue(const Scene& scene, SimState& state, const std::string& id,
                    EntityId partner, Diff& out) {
-    const Dialogue* dlg = dialogueOf(scene, id);
-    if (!dlg || !scene.ui.enabled) return;
+    if (!scene.ui.enabled) return;
+    // "gen:<role>": the game writes this conversation now, for this partner.
+    Dialogue written;
+    const bool generated = id.compare(0, 4, "gen:") == 0;
+    if (generated && !writeDialogue(scene, state, partner, id.substr(4), written)) return;
+    const Dialogue* dlg = generated ? &written : dialogueOf(scene, id);
+    if (!dlg) return;
     const int first = nextLine(state, *dlg, 0);
     if (first < 0) return;
 
@@ -345,6 +384,15 @@ void startDialogue(const Scene& scene, SimState& state, const std::string& id,
     state.talk.active = true;
     state.talk.id = id;
     state.talk.partner = partner;
+    state.talk.generated = generated;
+    if (generated) state.talk.lines = std::move(written);
+    auto who = state.interact.find(partner);
+    if (who != state.interact.end() && who->second.hasLook) {
+        state.talk.hasPartnerLook = true;
+        state.talk.partnerLook = who->second.look;
+    }
+    dlg = currentDialogue(scene, state);
+    cue(out, Sfx::Menu);
     setPartnerChatting(scene, state, true, out);
     uiClear(state, G_HINT, out);
     state.ui.hintTarget = 0;
@@ -354,10 +402,10 @@ void startDialogue(const Scene& scene, SimState& state, const std::string& id,
 void stepDialogue(const Scene& scene, SimState& state,
                   const ResolvedActions& actions, Diff& out) {
     DialogueRun& run = state.talk;
-    const Dialogue* dlg = dialogueOf(scene, run.id);
+    const Dialogue* dlg = currentDialogue(scene, state);
     if (!run.active || !dlg || run.line < 0) { run = DialogueRun{}; return; }
     const DialogueLine& line = dlg->lines[run.line];
-    const TextBlock block = layoutLine(scene, line);
+    const TextBlock block = layoutLine(scene, state, line);
     const int total = static_cast<int>(block.glyphs.size());
 
     const bool interact = actions.pressed.count(ACT_INTERACT) != 0;
@@ -372,11 +420,13 @@ void stepDialogue(const Scene& scene, SimState& state,
             if (move != 0) {
                 run.choice = (run.choice + move + n) % n;
                 buildFoot(scene, state, line, block.lines, out);
+                cue(out, Sfx::Menu, 0.8f, 0.6f);
             }
         }
         if (interact) {
             if (n > 0)
                 for (const auto& kv : line.choices[run.choice].set) state.flags[kv.first] = kv.second;
+            cue(out, Sfx::Menu);
             const int next = line.end ? -1 : nextLine(state, *dlg, run.line + 1);
             if (next < 0) closeDialogue(scene, state, out);
             else          enterLine(scene, state, *dlg, next, out);
@@ -392,6 +442,10 @@ void stepDialogue(const Scene& scene, SimState& state,
         if (typed < static_cast<uint64_t>(total)) target = static_cast<int>(typed);
     }
     for (int i = run.shown; i < target; ++i) uiAdd(state, G_TEXT, block.glyphs[i], out);
+    if (target > run.shown && !interact) {
+        const Speaker* who = speakerOf(scene, state, line);
+        cue(out, Sfx::Blip, voicePitch(who ? who->name : std::string("~")), 0.8f);
+    }
     run.shown = target;
     if (run.shown >= total) {
         run.revealed = true;
@@ -399,28 +453,42 @@ void stepDialogue(const Scene& scene, SimState& state,
     }
 }
 
-void stepInteractions(const Scene& scene, SimState& state,
+bool stepInteractions(const Scene& scene, SimState& state,
                       const ResolvedActions& actions,
                       const std::unordered_map<EntityId, Vec3>& positions,
                       Diff& out) {
     auto me = positions.find(playerOf(scene, state));
-    if (me == positions.end()) return;
+    if (me == positions.end()) return false;
 
     // Pickups: walking into one collects it.
-    for (EntityId id : scene.pickupIds) {
-        auto p = positions.find(id);
-        if (p == positions.end() || !state.entities.count(id)) continue;
+    std::vector<EntityId> taken;
+    for (const auto& kv : state.interact) {
+        if (kv.second.item.empty()) continue;
+        auto p = positions.find(kv.first);
+        if (p == positions.end() || !state.entities.count(kv.first)) continue;
         const float dx = p->second.x - me->second.x, dz = p->second.z - me->second.z;
-        if (dx * dx + dz * dz > PICKUP_REACH * PICKUP_REACH) continue;
-        const Interactable& what = scene.interactables.at(id);
+        if (dx * dx + dz * dz <= PICKUP_REACH * PICKUP_REACH) taken.push_back(kv.first);
+    }
+    for (EntityId id : taken) {
+        const Interactable what = state.interact.at(id);
+        if (what.key) state.consumed.insert(what.key);
         removeEntity(scene, state, id, out);
         giveItem(scene, state, what.item, what.count, out);
+        onPickup(scene, state, what, positions.at(id), out);
     }
 
     if (actions.pressed.count(ACT_INTERACT)) {
-        if (EntityId who = talkTarget(scene, state, positions))
-            startDialogue(scene, state, scene.interactables.at(who).talk, who, out);
+        if (EntityId who = talkTarget(scene, state, positions)) {
+            startDialogue(scene, state, state.interact.at(who).talk, who, out);
+            return true;
+        }
     }
+    return false;
+}
+
+EntityId talkTargetOf(const Scene& scene, const SimState& state,
+                      const std::unordered_map<EntityId, Vec3>& positions) {
+    return talkTarget(scene, state, positions);
 }
 
 void refreshHud(const Scene& scene, SimState& state,
@@ -437,14 +505,17 @@ void refreshHud(const Scene& scene, SimState& state,
     if (state.ui.inventoryDirty) {
         state.ui.inventoryDirty = false;
         uiClear(state, G_INV, out);
-        if (!state.inventory.empty()) {
-            std::vector<std::string> rows;
-            float widest = 0.0f;
+        std::vector<std::string> rows;
+        float widest = 0.0f;
+        if (scene.ui.inventory) {
             for (const auto& kv : state.inventory) {
+                if (!kv.first.empty() && kv.first[0] == '_') continue;
                 rows.push_back(scene.itemName(kv.first) + "  x" + std::to_string(kv.second));
                 const float w = textWidth(rows.back(), HUD_TEXT);
                 if (w > widest) widest = w;
             }
+        }
+        if (!rows.empty()) {
             const float x0 = HUD_MARGIN, y1 = OVERLAY_HEIGHT - HUD_MARGIN;
             const float x1 = x0 + widest + 2.0f * HUD_PAD + 8.0f;
             const float y0 = y1 - rows.size() * HUD_LINE - 2.0f * HUD_PAD;
@@ -466,12 +537,37 @@ void refreshHud(const Scene& scene, SimState& state,
         uiClear(state, G_HINT, out);
         if (target != 0) {
             const std::string key = interactKey(scene);
-            const std::string& name = scene.interactables.at(target).name;
+            const std::string& name = state.interact.at(target).name;
             uiMessage(scene, state, G_HINT,
                       (key.empty() ? std::string() : key + ":  ") + "Talk to " + name,
                       OVERLAY_WIDTH * 0.5f, HINT_Y, COL_TEXT, out);
         }
     }
+}
+
+void uiClearGroup(SimState& state, const char* group, Diff& out) { uiClear(state, group, out); }
+
+void uiQuadAt(const Scene&, SimState& state, const char* group, int sheet, int frame,
+              float cx, float cy, float w, float h, float z, Vec4 tint, Diff& out) {
+    uiQuad(state, group, sheet, frame, cx, cy, w, h, z, tint, out);
+}
+
+void uiFrameAt(const Scene& scene, SimState& state, const char* group,
+               float x0, float y0, float x1, float y1, float z, Vec4 tint, Diff& out) {
+    uiFrame(scene, state, group, x0, y0, x1, y1, z, tint, out);
+}
+
+float uiTextAt(const Scene& scene, SimState& state, const char* group, const std::string& text,
+               float x, float yTop, float size, float z, Vec4 tint, Diff& out) {
+    TextBlock b = makeTextBlock(text, x, yTop, size, 4096.0f, size * 1.15f, z,
+                                scene.ui.fontSheet, tint);
+    uiText(state, group, b, out);
+    return b.width;
+}
+
+void uiTextCentered(const Scene& scene, SimState& state, const char* group, const std::string& text,
+                    float cx, float yTop, float size, float z, Vec4 tint, Diff& out) {
+    uiTextAt(scene, state, group, text, cx - textWidth(text, size) * 0.5f, yTop, size, z, tint, out);
 }
 
 } // namespace cv

@@ -1,0 +1,192 @@
+{
+  "version": 1,
+  "sheets": [
+    {"path": "art/terrain.png", "cols": 8, "rows": 4},
+    {"path": "art/font.png", "cols": 16, "rows": 6},
+    {"path": "art/ui.png", "cols": 8, "rows": 2},
+    {"generate": "people", "seed": 7, "cols": 10, "rows": 48},
+    {"generate": "creatures", "seed": 7, "cols": 8, "rows": 24},
+    {"generate": "props", "seed": 7, "cols": 8, "rows": 6}
+  ],
+  "ui": {"sheet": 2, "font": 1, "inventory": false},
+  "sky": {"zenith": [0.22, 0.40, 0.78], "horizon": [0.80, 0.86, 0.94], "ground": [0.30, 0.42, 0.26]},
+  "cameraRig": {
+    "follow": "clare", "view": "topdown", "facing": "north",
+    "topdown": {"back": 5.6, "height": 6.1, "lookAhead": 0.6, "targetHeight": 0.5, "fovY": 0.8727},
+    "dungeon": {"back": 2.7, "height": 1.45, "lookAhead": 2.5, "targetHeight": 0.8, "fovY": 1.2217}
+  },
+  "controls": {"bindings": {
+    "w": "move_north", "s": "move_south", "a": "move_west", "d": "move_east",
+    "up": "move_north", "down": "move_south", "left": "move_west", "right": "move_east",
+    "q": "camera_left", "e": "camera_right", "v": "camera_view",
+    "space": "interact", "enter": "interact", "j": "attack", "k": "attack"
+  }},
+  "items": {"coin": "Coin", "shard": "Echo Shard", "charm": "Heart Charm"},
+
+  "game": {
+    "peopleSheet": 3, "creatureSheet": 4, "propSheet": 5,
+    "playerHp": 5, "maxCharms": 3, "charmPrice": 5, "shardsToWin": 3,
+    "foresight": [0.45, 0.85, 1.25, 1.7],
+    "shimAlpha": [0.24, 0.34, 0.44, 0.54],
+    "kinds": [
+      {"name": "mote", "hp": 2, "speed": 1.5, "aggro": 6.0, "lungeRange": 2.8, "lungeDist": 3.4,
+       "lungeTime": 0.32, "windupMin": 0.55, "windupMax": 0.95, "recover": 1.0, "damage": 1,
+       "scale": 0.8, "radius": 0.3, "coins": 1},
+      {"name": "prowler", "hp": 3, "speed": 1.9, "aggro": 7.0, "lungeRange": 3.2, "lungeDist": 4.0,
+       "lungeTime": 0.28, "windupMin": 0.35, "windupMax": 1.1, "recover": 0.85, "damage": 1,
+       "scale": 0.9, "radius": 0.32, "coins": 2},
+      {"name": "brute", "hp": 5, "speed": 1.2, "aggro": 6.0, "lungeRange": 2.6, "lungeDist": 3.0,
+       "lungeTime": 0.4, "windupMin": 0.7, "windupMax": 1.3, "recover": 1.2, "damage": 2,
+       "scale": 1.15, "radius": 0.42, "coins": 3},
+      {"name": "stalker", "hp": 4, "speed": 2.3, "aggro": 8.0, "lungeRange": 3.8, "lungeDist": 4.8,
+       "lungeTime": 0.26, "windupMin": 0.25, "windupMax": 1.2, "recover": 0.75, "damage": 2,
+       "combo": 2, "scale": 0.95, "radius": 0.33, "coins": 3}
+    ],
+    "boss": {"name": "the Hollow Seer", "hp": 16, "speed": 1.5, "aggro": 11.0, "lungeRange": 4.5,
+             "lungeDist": 5.5, "lungeTime": 0.3, "windupMin": 0.4, "windupMax": 0.9, "recover": 1.6,
+             "damage": 1, "combo": 3, "scale": 2.2, "radius": 0.7, "coins": 10}
+  },
+
+  "archetypes": {
+    "hero": {
+      "name": "Clare", "sheet": 3, "scale": [0.72, 1.08], "offset": [0, 0.54], "billboard": true,
+      "controlled": true, "speed": 3.4, "radius": 0.26, "xray": true, "autoAnim": true, "anim": "idle",
+      "clips": {"idle": {"first": 0, "count": 2, "fps": 1.5},
+                "walk": {"first": 2, "count": 4, "fps": 8},
+                "chat": {"first": 8, "count": 2, "fps": 5}}
+    }
+  },
+  "entities": [
+    {"id": "clare", "archetype": "hero", "pos": [0, 0, 0]}
+  ],
+
+  "terrain": {
+    "sheet": 0, "seed": 174, "radius": 26,
+    "world": {"seed": 2026, "regionSize": 40, "spireRegion": -5},
+    "wild": {"scale": 12, "biomes": [
+      {"name": "dunes", "upTo": 88, "floor": [5, 5, 6], "props": [
+        {"cell": 21, "perMille": 40, "scale": [1.1, 1.1], "solid": true, "radius": 0.25},
+        {"cell": 22, "perMille": 25, "scale": [0.8, 0.8], "solid": true, "radius": 0.3},
+        {"cell": 25, "perMille": 45, "scale": [0.8, 0.8]}]},
+      {"name": "meadow", "upTo": 168, "floor": [0, 1, 0, 1, 2], "props": [
+        {"cell": 16, "perMille": 90, "scale": [0.5, 0.5]},
+        {"cell": 17, "perMille": 45, "scale": [0.6, 0.6]},
+        {"cell": 18, "perMille": 25, "scale": [0.9, 0.9], "solid": true, "radius": 0.3},
+        {"cell": 19, "perMille": 14, "scale": [2.2, 2.2], "solid": true, "radius": 0.25},
+        {"cell": 22, "perMille": 8, "scale": [0.8, 0.8], "solid": true, "radius": 0.3}]},
+      {"name": "forest", "upTo": 256, "floor": [3, 4, 3], "props": [
+        {"cell": 20, "perMille": 110, "scale": [2.4, 2.4], "solid": true, "radius": 0.25},
+        {"cell": 19, "perMille": 50, "scale": [2.4, 2.4], "solid": true, "radius": 0.25},
+        {"cell": 24, "perMille": 110, "scale": [0.7, 0.7]},
+        {"cell": 23, "perMille": 35, "scale": [0.4, 0.4]},
+        {"cell": 18, "perMille": 30, "scale": [0.9, 0.9], "solid": true, "radius": 0.3}]}
+    ]},
+    "legend": {
+      "=": {"floor": 7},
+      ".": {"floor": 8},
+      "#": {"wall": 9, "wallBase": 26, "top": 10, "height": 2},
+      "%": {"wall": 9, "wallBase": 26, "top": 10, "height": 1},
+      "W": {"wall": 9, "wallBase": 26, "top": 10, "height": 5},
+      "p": {"floor": 15},
+      "+": {"floor": 15},
+      "H": {"wall": 15, "top": 10, "height": 2},
+      "h": {"wall": 11, "top": 12, "height": 1},
+      "_": {"props": false}
+    }
+  },
+
+  "dialogues": {
+    "intro": [
+      {"text": "Clare has seen what is about to happen for as long as she can remember."},
+      {"text": "Lately the visions have grown dim, as if something were drinking them."},
+      {"speaker": "hero", "text": "Every night, the same dream: a Spire at the end of the north road, and something inside it, watching."},
+      {"text": "Echo Shards lie in the old ruins of this land. Each one sharpens her sight."},
+      {"text": "Watch for the pale ghosts: they show where a creature WILL be. Step out of a lunge's path, then strike while it reels."},
+      {"speaker": "hero", "text": "First, the elder. Elders always know something."}
+    ],
+    "ending": [
+      {"text": "The Hollow Seer comes apart like smoke in the wind."},
+      {"speaker": "hero", "text": "The visions... they're clear again. I can see the morning."},
+      {"text": "Far away, someone who knows exactly how Clare thinks puts down a letter, and smiles."},
+      {"text": "Thank you for playing. The land goes on, if you want to keep walking."}
+    ]
+  },
+
+  "grammar": {
+    "home_name": ["Hearthmere"],
+    "village_name": ["#vpre##vsuf#"],
+    "vpre": ["Ash", "Bram", "Cold", "Elder", "Fen", "Gold", "Hollow", "Ivy", "Lark", "Mill",
+             "Oak", "Rook", "Stone", "Thorn", "Wil", "Wren", "Bright", "Dew", "Heron", "Kettle"],
+    "vsuf": ["ford", "mere", "stead", "wick", "by", "holm", "dale", "brook", "ton", "well", "gate"],
+    "ruin_name": ["The #ruinadj# #ruinnoun#", "Ruins of #vpre##vsuf#", "The #ruinnoun# of #oldname#"],
+    "ruinadj": ["Sunken", "Broken", "Silent", "Mossy", "Hollow", "Forgotten", "Cracked", "Drowned"],
+    "ruinnoun": ["Halls", "Keep", "Cloister", "Vaults", "Archive", "Barrows", "Chapel"],
+    "oldname": ["Aldric", "the Seers", "Mourn", "Vey", "the First King", "Ossory"],
+    "shrine_name": ["A Seer's Shrine", "The Quiet Stone", "Shrine of the Open Eye"],
+    "spire_name": ["The Spire"],
+
+    "person_name": ["#syl1.cap##syl2#", "#syl1.cap##syl2##syl3#"],
+    "syl1": ["ma", "to", "li", "be", "ro", "fen", "a", "e", "jo", "ka", "mi", "ne", "pa", "sa",
+             "ul", "wen", "ha", "bri", "co", "dal"],
+    "syl2": ["ren", "na", "rik", "la", "bin", "ra", "lo", "mund", "die", "va", "ly", "tha", "son", "ri"],
+    "syl3": ["a", "e", "an", "el", "o"],
+
+    "greeting": ["#hello# #traveller#.", "Oh! #hello.cap#, #traveller#.", "#weather.cap#, isn't it?",
+                 "You're not from {place}, are you?", "Mind the creatures if you go out past the fields.",
+                 "Hm? Oh. #hello.cap#."],
+    "hello": ["hello", "well met", "good day", "greetings", "hi there"],
+    "traveller": ["traveller", "stranger", "friend", "wanderer", "young one"],
+    "weather": ["a fine day for walking", "fresh wind today", "the sky's been strange lately",
+                "quiet morning", "the crows are restless today"],
+    "smalltalk": ["I keep goats. Well, the goats keep me, honestly.",
+                  "My grandmother said the ruins were temples once. Now look at them.",
+                  "Some nights I see lights out on the north road. I stay inside.",
+                  "If you see a merchant, they sell charms that keep a heart beating a little longer.",
+                  "The elder of {place} remembers everything. It's exhausting.",
+                  "I dreamt of you, you know. Or someone with your cloak.",
+                  "Bread's good today. Not that I have any to give you.",
+                  "They say you can feel the Spire humming if you put your ear to the road."],
+    "lore": ["Seers used to watch over this land. They say the Spire was their tower.",
+             "The creatures came when the visions faded. Nobody knows which came first.",
+             "An Echo Shard is a seer's memory of the future, cut into crystal.",
+             "The old stories speak of a witch of ice, and a hero named Aiden she never forgot.",
+             "Some say a king in the east has no magic at all, and fears none.",
+             "When a creature crouches and its eyes burn red, it is about to leap. Everyone knows that.",
+             "The Hollow Seer, they call the thing in the Spire. It sees, but it does not dream."],
+    "hint_ruin": ["There are old ruins {dir} of here, {far}. {fork}",
+                  "If it's shards you want, try {ruin}: {dir}, {far}. {fork}",
+                  "My cousin saw a glow in {ruin}, {dir} of here. {fork}"],
+    "fork": ["Look for the fork off the main road.", "A side road branches off the main road toward it.",
+             "Follow the main road until a path splits off."],
+    "offroad": ["There's no road; you'll have to cross the wilds.", "No road goes there. Keep your bearings."],
+    "hint_none": ["I don't know of any ruins nearby that haven't been picked clean.",
+                  "Every ruin I know of, you've already been through. Try further out."],
+
+    "elder_intro": ["I am {name}, elder of {place}. You have the look of a seer, child.",
+                    "Welcome to {place}. I am {name}. Sit, sit."],
+    "elder_again": ["Back again? Good.", "Ah, the seer returns.", "Welcome back to {place}."],
+    "elder_rest": ["Rest here a while. If the creatures get the better of you, you'll wake here, safe.",
+                   "Catch your breath. Should you fall out there, you will wake here."],
+    "elder_menu": ["What would you know?", "Ask, child.", "What troubles you?"],
+    "spire_closed": ["The Spire sits at the end of the north road, sealed. It wants {need} more Echo Shards before its gate will open.",
+                     "Its gate answers to Echo Shards. You hold {shards}. It needs three."],
+    "spire_open": ["The Spire's gate will open for you now. Follow the north road to its end. Something waits inside.",
+                   "Three shards. Then go: north, to the end of the road. And come back to us."],
+    "fight_tip": ["When a creature crouches, it is about to lunge in a straight line. Your sight shows its ghost: step out of that line, then strike while it reels.",
+                  "Never trade blows. Let it lunge past you. A dazed creature takes double damage."],
+    "farewell": ["Go well, child.", "Walk carefully.", "May you see the morning."],
+
+    "merchant_hello": ["Charms! Lovely charms!", "Ah, a customer. Have a look.", "Welcome, welcome. Coins only, no favours."],
+    "merchant_offer": ["A Heart Charm: one more heart to stand between you and the end. {price} coins.",
+                       "This charm here will keep you standing a little longer. {price} coins, and it's yours."],
+    "merchant_sold": ["Wear it close to your heart. That's the joke, you see.", "A fine choice. You feel sturdier already, I'm sure."],
+    "merchant_poor": ["Ah. You're a little short. Creatures drop coins, you know.", "Not enough coins, friend. Come back richer."],
+    "merchant_bye": ["Suit yourself.", "Another time, then."],
+    "merchant_soldout": ["You've bought every charm I had. I'll have to make more."],
+
+    "hermit_hello": ["I felt you coming before you crested the hill.", "Sit by the stone. It remembers seers."],
+    "hermit_heal": ["The stone hums. Your wounds close.", "Breathe. There. You're whole again."],
+
+    "fallen": ["You fall... and the dark closes in.", "Clare falls. The vision goes dark."]
+  }
+}

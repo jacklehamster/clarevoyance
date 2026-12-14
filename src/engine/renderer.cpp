@@ -304,6 +304,25 @@ int Renderer::loadSheet(const char* path, int cols, int rows) {
     return layer;
 }
 
+int Renderer::loadSheetPixels(const std::string& key, const unsigned char* rgba,
+                              int width, int height, int cols, int rows) {
+    const std::string path = "generated:" + key;
+    for (size_t i = 0; i < sheets_.size(); ++i)
+        if (sheets_[i].path == path) return static_cast<int>(i);
+
+    SheetGrid grid;
+    int layer = loadPixelsIntoArray(textureArray_, rgba, width, height, cols, rows,
+                                    grid, path.c_str());
+    if (layer < 0) return -1;
+    LoadedSheet sheet;
+    sheet.path = path;
+    sheet.cols = cols;
+    sheet.rows = rows;
+    sheet.grid = grid;
+    sheets_.push_back(std::move(sheet));
+    return layer;
+}
+
 void Renderer::shutdown() {
     destroyTextureArray(textureArray_);
     for (Bucket& b : buckets_) {

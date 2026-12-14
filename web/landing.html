@@ -80,6 +80,25 @@
       line-height: 1.6;
     }
 
+    .play {
+      display: block;
+      max-width: 620px;
+      margin: 0 auto 3rem;
+      padding: 1.6rem 2rem;
+      background: linear-gradient(135deg, #2a1f52, #15102a);
+      border: 1px solid #7a5cd0;
+      border-radius: 10px;
+      text-align: center;
+      text-decoration: none;
+      color: inherit;
+      box-shadow: 0 0 30px rgba(120, 80, 220, 0.25);
+      transition: transform 0.15s, box-shadow 0.2s;
+    }
+    .play:hover { transform: translateY(-3px); box-shadow: 0 0 40px rgba(140, 100, 240, 0.45); }
+    .play-title { display: block; font-size: 1.6rem; letter-spacing: 0.08em; color: #e8deff; margin-bottom: 0.6rem; }
+    .play-sub { display: block; font-size: 0.9rem; color: #a99cc8; line-height: 1.6; }
+    .section { color: #5a4e6a; letter-spacing: 0.2em; text-transform: uppercase; font-size: 0.8rem; margin-bottom: 1.4rem; }
+
     footer {
       margin-top: 4rem;
       font-size: 0.75rem;
@@ -91,6 +110,13 @@
 <body>
   <h1>Clarevoyance</h1>
   <p class="subtitle">Fantasy RPG Engine — Work in Progress</p>
+
+  <a class="play" href="stress.html?CV_SCENE=scenes/game.json">
+    <span class="play-title">&#9654;&nbsp; Play Clarevoyance</span>
+    <span class="play-sub">The whole game: a world, its people, its creatures, their words and their music, all generated as you walk. Find three Echo Shards, open the Spire, face what waits inside.</span>
+  </a>
+
+  <p class="section">Engine demos</p>
 
   <div class="demos">
     <a class="demo-card" href="stress.html?CV_SCENE=scenes/village.json">

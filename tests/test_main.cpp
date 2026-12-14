@@ -13,6 +13,7 @@ void test_text();
 void test_quest();
 void test_world();
 void test_dialogue();
+void test_game();
 
 int main() {
     test_json();
@@ -24,6 +25,7 @@ int main() {
     test_quest();
     test_world();
     test_dialogue();
+    test_game();
 
     std::printf("%s: %d checks, %d failures\n",
                 g_failures == 0 ? "OK" : "FAILED", g_checks, g_failures);

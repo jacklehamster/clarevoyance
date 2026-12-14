@@ -20,6 +20,8 @@
 
 #include "camera_rig.h"
 #include "world_state.h"
+#include "game_state.h"
+#include "grammar.h"
 #include "input.h"
 #include "terrain.h"
 
@@ -164,12 +166,18 @@ struct Speaker {
     Vec4  tint  = {1, 1, 1, 1};
 };
 
-// What walking up to an entity does. Static scene data, keyed by entity id.
+// What walking up to an entity does. Scene entities get theirs at load; the
+// game adds more for what it spawns (SimState::interact holds them all).
 struct Interactable {
-    std::string talk;       // dialogue id opened by the interact action ("" = none)
+    std::string talk;       // dialogue id opened by the interact action ("" = none);
+                            // "gen:<role>" asks the game to write the dialogue
     std::string item;       // item id picked up on touch ("" = none)
     int count = 1;          // how many of `item` this pickup is worth
     std::string name;       // display name (the hint: "Talk to <name>")
+    uint64_t key = 0;       // generated things: picking it up is remembered by key
+    std::string role;       // generated people: elder, merchant, villager, hermit
+    bool hasLook = false;   // generated people: their own face for the badge
+    Speaker look;
 };
 
 // The screen overlay's look: which sheets carry the window pieces and the font.
@@ -177,6 +185,7 @@ struct UiStyle {
     bool enabled = false;
     int  sheet = 0;         // art/ui.png (see scripts/gen_ui.py for the cells)
     int  fontSheet = 0;     // art/font.png
+    bool inventory = true;  // the item list window (the game draws its own HUD)
 };
 
 // --- Archetypes and named animation clips ------------------------------------
@@ -201,6 +210,10 @@ struct SheetInfo {
     std::string path = "art/penguin.png";
     int cols = 16;
     int rows = 1;
+    // A sheet drawn by code at startup instead of read from a file
+    // (sprites.h): "people", "creatures" or "props". Empty = use `path`.
+    std::string generate;
+    uint32_t seed = 1;
 };
 
 // Optional scene-level config: when present, the `dialogue` action (see
@@ -270,6 +283,10 @@ struct Scene {
         auto it = itemNames.find(id);
         return it == itemNames.end() ? id : it->second;
     }
+
+    // The RPG (game.h): tuning, and the grammar its people speak with.
+    GameConfig game;
+    Grammar grammar;
 
     // Optional world: tile terrain (authored map + procedural wilds) and the
     // follow-camera rig. `rigFollow` is the entity the rig keeps on screen.

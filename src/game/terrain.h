@@ -29,6 +29,7 @@
 #include <vector>
 
 #include "world_state.h"
+#include "worldgen.h"
 
 namespace cv {
 
@@ -121,7 +122,15 @@ struct Terrain {
     int  biomeScale = 12;        // biome noise lattice spacing, in cells
     std::vector<Biome> biomes;
 
-    // The authored kind at a cell, or nullptr outside the map.
+    // Generated places (villages, ruins, the road...) drawn with legend
+    // characters; consulted for every cell outside the authored map.
+    WorldGen world;
+    int charKind[256];          // legend character → index into `kinds` (-1 = none)
+
+    Terrain() { for (int& k : charKind) k = -1; }
+
+    // The kind at a cell: the authored map's, else a generated place's, else
+    // nullptr (plain wild ground).
     const TileKind* kindAt(int x, int z) const;
 
     // The pure function everything else is built on.

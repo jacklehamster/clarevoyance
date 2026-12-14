@@ -111,8 +111,14 @@ bool fail(std::string& error, const std::string& ctx, const std::string& msg) {
 
 const TileKind* Terrain::kindAt(int x, int z) const {
     const int cx = x - originX, cz = z - originZ;
-    if (cx < 0 || cz < 0 || cx >= width || cz >= height) return nullptr;
-    return &kinds[cells[static_cast<size_t>(cz) * width + cx]];
+    if (cx >= 0 && cz >= 0 && cx < width && cz < height)
+        return &kinds[cells[static_cast<size_t>(cz) * width + cx]];
+    if (world.enabled) {
+        const char c = world.cellAt(x, z);
+        const int k = c ? charKind[static_cast<unsigned char>(c)] : -1;
+        if (k >= 0) return &kinds[k];
+    }
+    return nullptr;
 }
 
 int Terrain::wallHeightAt(int x, int z) const {
@@ -304,8 +310,7 @@ bool readTerrain(const JsonValue& t, Terrain& out,
 
     // Kind 0 is the implicit "wild" kind every unlisted space character maps to.
     ter.kinds.push_back(TileKind{});
-    int kindOfChar[256];
-    for (int& k : kindOfChar) k = -1;
+    int* kindOfChar = ter.charKind;      // kept: generated places use it too
     kindOfChar[static_cast<unsigned char>(' ')] = 0;
 
     if (const JsonValue* legend = t.find("legend")) {
@@ -418,6 +423,14 @@ bool readTerrain(const JsonValue& t, Terrain& out,
             if (total > 1000) return fail(error, buf, "prop chances add up to more than 1000");
             ter.biomes.push_back(std::move(biome));
         }
+    }
+
+    if (const JsonValue* w = t.find("world")) {
+        if (!readWorldGen(*w, ter.world, error)) return false;
+        for (const char* c = WorldGen::chars(); *c; ++c)
+            if (ter.charKind[static_cast<unsigned char>(*c)] < 0)
+                return fail(error, "terrain.world",
+                            std::string("generated places use '") + *c + "': add it to the legend");
     }
 
     out = std::move(ter);

@@ -39,21 +39,6 @@ TextureArray createTextureArray(int size, int layers) {
 
 int loadSheetIntoArray(TextureArray& arr, const char* path,
                        int colsInFile, int rowsInFile, SheetGrid& outGrid) {
-    if (!arr.valid()) {
-        SDL_Log("loadSheetIntoArray: texture array not initialised");
-        return -1;
-    }
-    if (arr.used >= arr.layers) {
-        SDL_Log("loadSheetIntoArray: out of layers (%d) loading '%s'",
-                arr.layers, path);
-        return -1;
-    }
-    if (colsInFile <= 0 || rowsInFile <= 0) {
-        SDL_Log("loadSheetIntoArray: invalid grid %dx%d for '%s'",
-                colsInFile, rowsInFile, path);
-        return -1;
-    }
-
     // No vertical flip: sprite-sheet cells are indexed top-to-bottom in the
     // shader, and the quad's UVs put v=0 at the top corner.
     stbi_set_flip_vertically_on_load(0);
@@ -63,13 +48,33 @@ int loadSheetIntoArray(TextureArray& arr, const char* path,
         SDL_Log("Sheet load failed for '%s': %s", path, stbi_failure_reason());
         return -1;
     }
+    int layer = loadPixelsIntoArray(arr, pixels, imgW, imgH, colsInFile, rowsInFile,
+                                    outGrid, path);
+    stbi_image_free(pixels);
+    return layer;
+}
+
+int loadPixelsIntoArray(TextureArray& arr, const unsigned char* pixels, int imgW, int imgH,
+                        int colsInFile, int rowsInFile, SheetGrid& outGrid,
+                        const char* name) {
+    if (!arr.valid()) {
+        SDL_Log("loadPixelsIntoArray: texture array not initialised");
+        return -1;
+    }
+    if (arr.used >= arr.layers) {
+        SDL_Log("loadPixelsIntoArray: out of layers (%d) loading '%s'", arr.layers, name);
+        return -1;
+    }
+    if (colsInFile <= 0 || rowsInFile <= 0 || !pixels) {
+        SDL_Log("loadPixelsIntoArray: invalid grid %dx%d for '%s'", colsInFile, rowsInFile, name);
+        return -1;
+    }
 
     const int cellW = imgW / colsInFile;
     const int cellH = imgH / rowsInFile;
     if (cellW <= 0 || cellH <= 0 || cellW > arr.size || cellH > arr.size) {
-        SDL_Log("loadSheetIntoArray: cell %dx%d of '%s' does not fit a %d layer",
-                cellW, cellH, path, arr.size);
-        stbi_image_free(pixels);
+        SDL_Log("loadPixelsIntoArray: cell %dx%d of '%s' does not fit a %d layer",
+                cellW, cellH, name, arr.size);
         return -1;
     }
 
@@ -79,9 +84,8 @@ int loadSheetIntoArray(TextureArray& arr, const char* path,
     const int packRows = arr.size / cellH;
     const int nCells = colsInFile * rowsInFile;
     if (nCells > packCols * packRows) {
-        SDL_Log("loadSheetIntoArray: %d cells of '%s' exceed layer capacity %d",
-                nCells, path, packCols * packRows);
-        stbi_image_free(pixels);
+        SDL_Log("loadPixelsIntoArray: %d cells of '%s' exceed layer capacity %d",
+                nCells, name, packCols * packRows);
         return -1;
     }
 
@@ -105,7 +109,6 @@ int loadSheetIntoArray(TextureArray& arr, const char* path,
             std::memcpy(dst, src, cellRowBytes);
         }
     }
-    stbi_image_free(pixels);
 
     const int layerIndex = arr.used;
     glBindTexture(GL_TEXTURE_2D_ARRAY, arr.id);
@@ -120,7 +123,7 @@ int loadSheetIntoArray(TextureArray& arr, const char* path,
     outGrid.cellV = static_cast<float>(cellH) / arr.size;
 
     SDL_Log("Loaded sheet '%s' (%dx%d, %d cells) into layer %d (repacked %d/row)",
-            path, imgW, imgH, nCells, layerIndex, packCols);
+            name, imgW, imgH, nCells, layerIndex, packCols);
     return layerIndex;
 }
 

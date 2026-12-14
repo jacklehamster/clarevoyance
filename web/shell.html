@@ -43,6 +43,7 @@
     // bindings; this is only the on-screen text).
     var HINTS = {
       'explore.json': 'WASD / arrows: walk &nbsp;&middot;&nbsp; Q / E: turn the camera &nbsp;&middot;&nbsp; V or space: top-down &harr; dungeon view',
+      'game.json':    'WASD walk &nbsp;&middot;&nbsp; SPACE talk / strike &nbsp;&middot;&nbsp; Q / E turn &nbsp;&middot;&nbsp; V view &nbsp;&middot;&nbsp; M sound',
       'village.json': 'WASD / arrows: walk &nbsp;&middot;&nbsp; SPACE: talk / next &nbsp;&middot;&nbsp; up / down: choose &nbsp;&middot;&nbsp; Q / E: turn the camera &nbsp;&middot;&nbsp; V: change view',
       'quest.json':   'WASD / arrows: walk &nbsp;&middot;&nbsp; find the 3 keys, mind the patrol',
       'world.json':   'WASD / arrows: walk',
@@ -62,6 +63,13 @@
       setStatus: function (text) { statusEl.textContent = text; },
       onRuntimeInitialized: function () { statusEl.textContent = ''; }
     };
+    // Browsers start audio suspended until the page is touched.
+    function wakeAudio() {
+      var s = Module.SDL2;
+      if (s && s.audioContext && s.audioContext.state === 'suspended') s.audioContext.resume();
+    }
+    window.addEventListener('keydown', wakeAudio);
+    window.addEventListener('pointerdown', wakeAudio);
     window.onerror = function () { statusEl.textContent = 'Something went wrong — see the browser console.'; };
   </script>
   {{{ SCRIPT }}}

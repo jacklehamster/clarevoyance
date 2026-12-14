@@ -18,6 +18,7 @@
 
 #include <cstdint>
 #include <map>
+#include <set>
 #include <string>
 #include <unordered_map>
 #include <vector>
@@ -47,6 +48,19 @@ struct DialogueRun {
     int         choice = 0;         // highlighted choice
     EntityId    partner = 0;        // who we are talking to (0 = nobody: narration)
     Vec4        partnerAnim = {0, 1, 0, 0};  // their animation, to restore afterwards
+    // A dialogue the game wrote for this conversation ("gen:" ids), and the
+    // face of whoever "@" lines are spoken by.
+    bool        generated = false;
+    Dialogue    lines;
+    bool        hasPartnerLook = false;
+    Speaker     partnerLook;
+};
+
+// Something attached to an entity that moves with it (a label glyph, a
+// shadow): it copies the owner's motion, `dy` above the owner's position.
+struct Follower {
+    EntityId id = 0;
+    float dy = 0.0f;
 };
 
 // What the screen overlay currently shows. Overlay instances live in the
@@ -76,6 +90,16 @@ struct SimState {
     std::map<std::string, int> inventory;
     DialogueRun talk;
     UiRun ui;
+
+    // Everything that can be talked to or picked up, scene-authored or spawned.
+    std::map<EntityId, Interactable> interact;
+    // Things attached to entities (labels, shadows), by owner.
+    std::unordered_map<EntityId, std::vector<Follower>> followers;
+    // Generated things taken for good (chests opened, the boss beaten): their
+    // spawn keys. The only memory a generated world needs.
+    std::set<uint64_t> consumed;
+    // The RPG (game.h).
+    GameState game;
 
     // The follow camera's facing and view. Sim state, not render state: its
     // facing decides which way "forward" is for camera-relative movement.

@@ -2,6 +2,7 @@
 #include "sim.h"
 #include "dialogue.h"
 #include "events.h"
+#include "game.h"
 
 #include <cmath>
 
@@ -64,13 +65,12 @@ bool blocked(const Scene& scene, const SimState& state,
              const std::unordered_map<EntityId, Vec3>& positions,
              EntityId self, float x, float z, float r) {
     if (scene.terrain.blocksCircle(x, z, r)) return true;
-    for (EntityId other : scene.solidIds) {
-        if (other == self) continue;
-        auto p = positions.find(other);
-        auto a = state.attrs.find(other);
-        if (p == positions.end() || a == state.attrs.end()) continue;  // removed
+    for (const auto& kv : state.attrs) {
+        if (!kv.second.solid || kv.first == self) continue;
+        auto p = positions.find(kv.first);
+        if (p == positions.end()) continue;
         float dx = x - p->second.x, dz = z - p->second.z;
-        float reach = r + a->second.radius;
+        float reach = r + kv.second.radius;
         if (dx * dx + dz * dz < reach * reach) return true;
     }
     return false;
@@ -141,7 +141,8 @@ void stepMovement(const Scene& scene, SimState& state, const ResolvedActions& ac
     Vec3 dir = forward * ahead + right * side;
     if (dot(dir, dir) > 0.0f) dir = normalize(dir);
 
-    const bool collide = scene.terrain.enabled || !scene.solidIds.empty();
+    bool collide = scene.terrain.enabled;
+    for (const auto& kv : state.attrs) if (kv.second.solid) { collide = true; break; }
     const float dt = static_cast<float>(SIM_DT);
 
     for (auto& kv : state.entities) {
@@ -218,28 +219,28 @@ void emitEntity(const Scene& scene, SimState& state, EntityId id, Diff& out) {
     const Instance& inst = it->second;
     out.upserts.emplace_back(id, inst);
 
-    auto lab = scene.labels.find(id);
-    if (lab == scene.labels.end()) return;
-    auto at = state.attrs.find(id);
-    const float dy = at != state.attrs.end() ? at->second.labelDy : 0.0f;
-    for (EntityId gid : lab->second) {
-        auto g = state.entities.find(gid);
+    (void)scene;
+    auto fol = state.followers.find(id);
+    if (fol == state.followers.end()) return;
+    for (const Follower& f : fol->second) {
+        auto g = state.entities.find(f.id);
         if (g == state.entities.end()) continue;
-        g->second.pos = inst.pos + Vec3{0.0f, dy, 0.0f};
+        g->second.pos = inst.pos + Vec3{0.0f, f.dy, 0.0f};
         setMotion(g->second, inst.vel, inst.accel, inst.motionStart);
-        out.upserts.emplace_back(gid, g->second);
+        out.upserts.emplace_back(f.id, g->second);
     }
 }
 
 void removeEntity(const Scene& scene, SimState& state, EntityId id, Diff& out) {
-    state.entities.erase(id);
+    (void)scene;
+    if (state.entities.erase(id)) out.removals.push_back(id);
     state.attrs.erase(id);
-    out.removals.push_back(id);
-    auto lab = scene.labels.find(id);
-    if (lab == scene.labels.end()) return;
-    for (EntityId gid : lab->second) {
-        if (state.entities.erase(gid)) out.removals.push_back(gid);
-    }
+    state.interact.erase(id);
+    auto fol = state.followers.find(id);
+    if (fol == state.followers.end()) return;
+    for (const Follower& f : fol->second)
+        if (state.entities.erase(f.id)) out.removals.push_back(f.id);
+    state.followers.erase(fol);
 }
 
 SimState makeSimState(const Scene& scene) {
@@ -248,6 +249,13 @@ SimState makeSimState(const Scene& scene) {
     state.attrs    = scene.attrs;
     state.fired.assign(scene.events.size(), 0);
     state.rig      = makeRigState(scene.rig);
+    state.interact = std::map<EntityId, Interactable>(scene.interactables.begin(),
+                                                      scene.interactables.end());
+    for (const auto& kv : scene.labels) {
+        auto a = scene.attrs.find(kv.first);
+        const float dy = a != scene.attrs.end() ? a->second.labelDy : 0.0f;
+        for (EntityId g : kv.second) state.followers[kv.first].push_back({g, dy});
+    }
     return state;
 }
 
@@ -260,8 +268,9 @@ void stepSim(const Scene& scene, SimState& state,
     // A conversation takes over the controls: its keys drive the dialogue, and
     // nothing reaches the camera or the player's legs (the world keeps going).
     const bool talking = state.talk.active;
+    const bool held = scene.game.enabled && gameBlocksInput(state);   // title, fallen, the end
     const ResolvedActions none;
-    const ResolvedActions& worldActions = talking ? none : actions;
+    const ResolvedActions& worldActions = (talking || held) ? none : actions;
 
     stepRig(scene, state, worldActions, simTime, out);
     stepPatrols(scene, state, firstStep, out);
@@ -274,8 +283,12 @@ void stepSim(const Scene& scene, SimState& state,
 
     stepMovement(scene, state, worldActions, now, positions, out);
 
-    if (talking) stepDialogue(scene, state, actions, out);
-    else         stepInteractions(scene, state, actions, positions, out);
+    bool interactUsed = false;
+    if (talking)    stepDialogue(scene, state, actions, out);
+    else if (!held) interactUsed = stepInteractions(scene, state, actions, positions, out);
+
+    if (scene.game.enabled)
+        stepGame(scene, state, actions, talking, interactUsed, positions, out);
 
     // Events (including input triggers) run against the resolved actions.
     // updateEvents mutates state (flags, fired, entities, attrs) directly and

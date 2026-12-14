@@ -26,6 +26,25 @@ struct Sky {
     Vec3 ground  = {0.16f, 0.20f, 0.18f};  // below the horizon (beyond the map)
 };
 
+// A sound the game wants heard. The engine owns the synthesiser (audio.h) and
+// its presets; the game only says which one, where, and how.
+enum class Sfx : uint8_t {
+    Step, Blip, Pickup, Coin, Hurt, Hit, Crit, Kill, Swing, Windup, Lunge,
+    Shard, Heal, Open, Death, Buy, Menu, Victory, Roar, Gate,
+    Count
+};
+
+struct SoundCue {
+    Sfx   sfx = Sfx::Blip;
+    Vec3  pos = {0, 0, 0};    // where it happens (used when positional)
+    bool  positional = false; // pan and fade with distance from the listener
+    float pitch = 1.0f;       // frequency multiplier
+    float gain = 1.0f;        // volume multiplier
+};
+
+// Background music moods; the engine's generative sequencer plays one at a time.
+enum class Mood : uint8_t { Silent, Title, Wilds, Village, Ruin, Combat, Boss, Victory };
+
 // A complete snapshot of the renderable world.
 struct WorldState {
     std::unordered_map<EntityId, Instance> instances;
@@ -48,6 +67,9 @@ struct Diff {
     // Optional whole-camera replacement (e.g. moving the orbiting camera).
     bool replaceCameras = false;
     std::vector<Camera> cameras;
+
+    // Sounds to start now (not render state: the audio engine consumes them).
+    std::vector<SoundCue> sounds;
 };
 
 } // namespace cv

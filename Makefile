@@ -45,7 +45,7 @@ TEST_FRAMES := 120
 TEST_TIME   := 2.0
 
 .PHONY: all build bundle run demo demo-controls demo-events demo-menu demo-world demo-quest \
-        demo-explore demo-dungeon demo-village clean \
+        demo-explore demo-dungeon demo-village play clean \
         build-wasm run-wasm \
         deploy \
         test test-unit test-wasm test-parity
@@ -100,6 +100,11 @@ demo-explore: $(BIN)
 # The same world, starting in the dungeon-crawl view (third person, low camera).
 demo-dungeon: $(BIN)
 	CV_SCENE=src/levels/explore.json CV_VIEW=dungeon $(BIN)
+
+# THE GAME: Clarevoyance, from the title screen to the end. Everything —
+# world, people, creatures, words, sound — is generated as you play.
+play: $(BIN)
+	CV_SCENE=src/levels/game.json $(BIN)
 
 # Village demo: talk to the villagers (old-school dialogue box with the
 # speaker's face, choices that set variables, lines filtered on variables and

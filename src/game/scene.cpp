@@ -6,6 +6,7 @@
 // (e.g. "events[3].actions[0]: unknown action type 'set_flg'"). Scenes carry a
 // top-level "version" (currently 1): missing warns on stderr, newer errors.
 #include "scene.h"
+#include "game.h"
 #include "json.h"
 #include "sim.h"
 #include "text.h"
@@ -518,6 +519,11 @@ bool loadScene(const char* path, Scene& out, std::string& error) {
     // "sheet" object is still accepted as sheets[0] for backward compatibility.
     auto readSheet = [](const JsonValue& s) {
         SheetInfo info;
+        if (const JsonValue* g = s.find("generate")) {
+            info.generate = g->string();
+            info.path.clear();
+        }
+        if (const JsonValue* sd = s.find("seed")) info.seed = static_cast<uint32_t>(sd->number(1));
         if (const JsonValue* p = s.find("path")) info.path = p->string(info.path);
         if (const JsonValue* c = s.find("cols")) info.cols = static_cast<int>(c->number(info.cols));
         if (const JsonValue* r = s.find("rows")) info.rows = static_cast<int>(r->number(info.rows));
@@ -592,6 +598,7 @@ bool loadScene(const char* path, Scene& out, std::string& error) {
         out.ui.enabled = true;
         if (const JsonValue* v = ui->find("sheet")) out.ui.sheet = static_cast<int>(v->number(0));
         if (const JsonValue* v = ui->find("font"))  out.ui.fontSheet = static_cast<int>(v->number(0));
+        if (const JsonValue* v = ui->find("inventory")) out.ui.inventory = v->boolean(true);
         const int n = static_cast<int>(out.sheets.size());
         if (out.ui.sheet < 0 || out.ui.sheet >= n || out.ui.fontSheet < 0 || out.ui.fontSheet >= n)
             return failCtx(error, "ui", "'sheet' and 'font' must be indices into 'sheets'");
@@ -604,6 +611,14 @@ bool loadScene(const char* path, Scene& out, std::string& error) {
             const JsonValue* name = kv.second.isObject() ? kv.second.find("name") : &kv.second;
             out.itemNames[kv.first] = name ? name->string(kv.first) : kv.first;
         }
+    }
+
+    // The RPG and its grammar (game.h, grammar.h).
+    if (const JsonValue* gr = root.find("grammar"))
+        if (!readGrammar(*gr, out.grammar, error)) return false;
+    if (const JsonValue* gm = root.find("game")) {
+        if (!readGameConfig(*gm, static_cast<int>(out.sheets.size()), out.game, error)) return false;
+        if (!out.ui.enabled) return failCtx(error, "game", "needs a 'ui' block");
     }
 
     // Label style — how entity "label" strings are drawn (see LabelStyle).

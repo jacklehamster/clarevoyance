@@ -59,11 +59,16 @@ void stepDialogue(const Scene& scene, SimState& state,
                   const ResolvedActions& actions, Diff& out);
 
 // One tick of walking around: collect pickups in reach; on the interact
-// action, start talking to the nearest NPC in reach.
-void stepInteractions(const Scene& scene, SimState& state,
+// action, start talking to the nearest NPC in reach. Returns true when the
+// interact action was used up (a conversation started).
+bool stepInteractions(const Scene& scene, SimState& state,
                       const ResolvedActions& actions,
                       const std::unordered_map<EntityId, Vec3>& positions,
                       Diff& out);
+
+// Who the interact action would talk to right now (0 = nobody in reach).
+EntityId talkTargetOf(const Scene& scene, const SimState& state,
+                      const std::unordered_map<EntityId, Vec3>& positions);
 
 // Change the inventory (count may be negative; it never drops below zero).
 // A gain announces itself with a toast.
@@ -77,5 +82,21 @@ void showToast(const Scene& scene, SimState& state, const std::string& text, Dif
 // Cheap when nothing changed — it only rebuilds what did.
 void refreshHud(const Scene& scene, SimState& state,
                 const std::unordered_map<EntityId, Vec3>& positions, Diff& out);
+
+// --- Drawing on the screen overlay (for the game's own screens and HUD) -------
+// Instances are grouped by name; clearing a group removes all of its instances.
+void uiClearGroup(SimState& state, const char* group, Diff& out);
+void uiQuadAt(const Scene& scene, SimState& state, const char* group, int sheet, int frame,
+              float cx, float cy, float w, float h, float z, Vec4 tint, Diff& out);
+void uiFrameAt(const Scene& scene, SimState& state, const char* group,
+               float x0, float y0, float x1, float y1, float z, Vec4 tint, Diff& out);
+// Text with its top-left at (x, yTop); returns its width.
+float uiTextAt(const Scene& scene, SimState& state, const char* group, const std::string& text,
+               float x, float yTop, float size, float z, Vec4 tint, Diff& out);
+// One line, centred on x.
+void uiTextCentered(const Scene& scene, SimState& state, const char* group, const std::string& text,
+                    float cx, float yTop, float size, float z, Vec4 tint, Diff& out);
+// The UI sheet's solid white cell (tint it for backdrops and flashes).
+constexpr int UI_WHITE = 9;
 
 } // namespace cv

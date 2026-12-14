@@ -16,6 +16,10 @@
 //   CV_TEST_FRAMES=N   — render N frames then exit 0
 //   CV_FIXED_TIME=T    — use constant t=T every frame (deterministic)
 //   CV_SCREENSHOT=1    — dump framebuffer as base64 PNG on final test frame
+//   CV_PLAYTEST=file   — desktop only: no window on screen; play the scene by
+//                        the commands in `file` (see scripts/play.sh), then
+//                        write screenshots and a text report to CV_PLAYTEST_OUT
+//   CV_MUTE=1          — no sound
 //
 // Keys handled here: ESC = quit, C = stress-test camera toggle. Everything
 // else goes to the scene's own key bindings.
@@ -34,6 +38,7 @@
 #include <emscripten.h>
 #endif
 
+#include "audio.h"
 #include "camera_rig.h"
 #include "renderer.h"
 #include "screenshot.h"
@@ -42,7 +47,13 @@
 #include "events.h"
 #include "input.h"
 #include "sim.h"
+#include "sprites.h"
+#include "game.h"
 #include "terrain.h"
+#include "third_party/stb_image_write.h"
+
+#include <fstream>
+#include <sstream>
 
 using namespace cv;
 
@@ -163,7 +174,15 @@ struct LoopContext {
     float       camDrop = 0.0f;      // smoothed downward tilt while a dialogue is open
     int         viewOverride = -1;   // CV_VIEW: RIG_TOPDOWN / RIG_DUNGEON, or -1
     std::string sceneName = {};      // file name shown in the window title
+    Audio*      audio = nullptr;     // null = silent
 };
+
+// Send a tick's sound cues to the synthesiser, heard from where the camera looks.
+static void playSounds(LoopContext* ctx, const Diff& diff) {
+    if (!ctx->audio || diff.sounds.empty()) return;
+    Camera* cam = ctx->renderer->activeCamera();
+    for (const SoundCue& c : diff.sounds) ctx->audio->play(c, cam->target, cam->right());
+}
 
 // Scenes with a world (terrain and/or camera rig): keep the ground streamed in
 // around the followed entity and point the follow camera at it. Runs once per
@@ -244,7 +263,19 @@ static void startScene(LoopContext* ctx) {
 static bool loadSceneSheets(Renderer& renderer, const Scene& scene) {
     for (size_t i = 0; i < scene.sheets.size(); ++i) {
         const SheetInfo& s = scene.sheets[i];
-        int layer = renderer.loadSheet(s.path.c_str(), s.cols, s.rows);
+        int layer;
+        if (!s.generate.empty()) {
+            // Drawn by code, here and now (sprites.h).
+            PixelSheet px;
+            if (!generateSheet(s.generate, s.seed, px)) {
+                SDL_Log("Unknown generated sheet '%s'", s.generate.c_str());
+                return false;
+            }
+            layer = renderer.loadSheetPixels(s.generate + ":" + std::to_string(s.seed), px.rgba.data(),
+                                             px.width, px.height, px.cols, px.rows);
+        } else {
+            layer = renderer.loadSheet(s.path.c_str(), s.cols, s.rows);
+        }
         if (layer < 0) return false;
         if (layer != static_cast<int>(i))
             SDL_Log("Warning: sheet '%s' is layer %d but scene index %zu — "
@@ -301,6 +332,7 @@ static void tickScene(LoopContext* ctx) {
     stepSim(*ctx->scene, *ctx->sim, actions, diff);
     if (!diff.upserts.empty() || !diff.removals.empty())
         ctx->renderer->applyDiff(diff);
+    playSounds(ctx, diff);
 }
 
 static void frame(void* arg) {
@@ -316,6 +348,8 @@ static void frame(void* arg) {
             if (event.key.keysym.sym == SDLK_ESCAPE) ctx->running = false;
             if (event.key.keysym.sym == SDLK_c && event.key.repeat == 0)
                 ctx->activeCam = (ctx->activeCam + 1) % 2;
+            if (event.key.keysym.sym == SDLK_m && event.key.repeat == 0 && ctx->audio)
+                ctx->audio->setMuted(!ctx->audio->muted());
         }
         if (event.type == SDL_WINDOWEVENT &&
             (event.window.event == SDL_WINDOWEVENT_RESIZED ||
@@ -382,6 +416,8 @@ static void frame(void* arg) {
 
     if (ctx->scene) {
         updateWorldView(ctx, t, frameDt);
+        if (ctx->audio)
+            ctx->audio->setMood(ctx->scene->game.enabled ? ctx->sim->game.mood : Mood::Silent);
     } else {
         // Stress-test demo: the only thing that changes each frame is the
         // camera orbit (uniforms only) — render-side, driven by continuous time.
@@ -438,6 +474,165 @@ static void frame(void* arg) {
 
 }
 
+#if !defined(__EMSCRIPTEN__)
+// --- Playtest mode ---------------------------------------------------------------
+// The simulation is deterministic, so a session can be replayed from its list
+// of commands at full speed and give the same game every time. scripts/play.sh
+// appends a player's next command to the list and replays it all; this runs
+// that list with no window on screen, then renders what the player would see
+// to PNG and describes it in words (describeForPlayer).
+
+struct Offscreen { GLuint fbo = 0, color = 0, depth = 0; };
+
+static Offscreen makeOffscreen(int w, int h) {
+    Offscreen o;
+    glGenFramebuffers(1, &o.fbo);
+    glBindFramebuffer(GL_FRAMEBUFFER, o.fbo);
+    glGenRenderbuffers(1, &o.color);
+    glBindRenderbuffer(GL_RENDERBUFFER, o.color);
+    glRenderbufferStorage(GL_RENDERBUFFER, GL_RGBA8, w, h);
+    glFramebufferRenderbuffer(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_RENDERBUFFER, o.color);
+    glGenRenderbuffers(1, &o.depth);
+    glBindRenderbuffer(GL_RENDERBUFFER, o.depth);
+    glRenderbufferStorage(GL_RENDERBUFFER, GL_DEPTH_COMPONENT24, w, h);
+    glFramebufferRenderbuffer(GL_FRAMEBUFFER, GL_DEPTH_ATTACHMENT, GL_RENDERBUFFER, o.depth);
+    if (glCheckFramebufferStatus(GL_FRAMEBUFFER) != GL_FRAMEBUFFER_COMPLETE)
+        SDL_Log("Playtest: offscreen framebuffer incomplete");
+    return o;
+}
+
+static bool savePng(const std::string& path, int w, int h) {
+    std::vector<unsigned char> px(static_cast<size_t>(w) * h * 4), flipped(px.size());
+    glReadPixels(0, 0, w, h, GL_RGBA, GL_UNSIGNED_BYTE, px.data());
+    const size_t row = static_cast<size_t>(w) * 4;
+    for (int y = 0; y < h; ++y)
+        std::memcpy(&flipped[static_cast<size_t>(h - 1 - y) * row], &px[static_cast<size_t>(y) * row], row);
+    return stbi_write_png(path.c_str(), w, h, 4, flipped.data(), static_cast<int>(row)) != 0;
+}
+
+static std::vector<std::string> splitWords(const std::string& line) {
+    std::vector<std::string> out;
+    std::istringstream in(line);
+    std::string w;
+    while (in >> w) out.push_back(w);
+    return out;
+}
+
+// Lines before `fromLine` were played in earlier turns: they are replayed, but
+// their "look" and "shot" output is not produced again.
+static int runPlaytest(LoopContext* ctx, const std::string& cmdPath, const std::string& outDir,
+                       int fromLine) {
+    std::ifstream in(cmdPath);
+    if (!in) { std::fprintf(stderr, "playtest: cannot read %s\n", cmdPath.c_str()); return 1; }
+    Scene& scene = *ctx->scene;
+    Offscreen off = makeOffscreen(WINDOW_W, WINDOW_H);
+    std::unordered_set<std::string> held;
+    std::string report;
+    int shots = 0;
+
+    auto tick = [&](const InputFrame& f) {
+        ctx->pending = f;
+        tickScene(ctx);
+    };
+    auto idle = [&](int n) {
+        for (int i = 0; i < n; ++i) { InputFrame f; f.down = held; tick(f); }
+    };
+    auto keysOf = [](const std::string& list) {
+        std::vector<std::string> keys;
+        std::string k;
+        for (char c : list + ",") {
+            if (c == ',') { if (!k.empty()) keys.push_back(k); k.clear(); }
+            else k += c;
+        }
+        return keys;
+    };
+    auto shot = [&](const std::string& name) {
+        const float t = static_cast<float>(ctx->sim->clock.time());
+        for (int i = 0; i < 40; ++i) updateWorldView(ctx, t, 0.1f);
+        glBindFramebuffer(GL_FRAMEBUFFER, off.fbo);
+        ctx->renderer->setViewport(WINDOW_W, WINDOW_H);
+        ctx->renderer->render(t);
+        std::string path = outDir + "/" + name + ".png";
+        if (savePng(path, WINDOW_W, WINDOW_H)) report += "[screenshot saved: " + path + "]\n";
+        ++shots;
+    };
+
+    std::string line;
+    int lineNo = 0;
+    while (std::getline(in, line)) {
+        ++lineNo;
+        std::vector<std::string> w = splitWords(line);
+        if (w.empty() || w[0][0] == '#') continue;
+        const std::string& cmd = w[0];
+        auto seconds = [&](size_t i, float dflt) {
+            return w.size() > i ? static_cast<float>(std::atof(w[i].c_str())) : dflt;
+        };
+        if (cmd == "hold" && w.size() >= 2) {
+            std::vector<std::string> keys = keysOf(w[1]);
+            int ticks = static_cast<int>(std::lround(seconds(2, 0.5f) * 60.0f));
+            InputFrame f;
+            f.down = held;
+            for (const auto& k : keys) { f.down.insert(k); f.pressed.insert(k); }
+            tick(f);
+            for (const auto& k : keys) held.insert(k);
+            idle(ticks - 1);
+            InputFrame up;
+            for (const auto& k : keys) { held.erase(k); up.released.insert(k); }
+            up.down = held;
+            tick(up);
+        } else if (cmd == "press" && w.size() >= 2) {
+            int times = w.size() > 2 ? std::max(1, std::atoi(w[2].c_str())) : 1;
+            for (int i = 0; i < times; ++i) {
+                InputFrame f;
+                f.down = held;
+                f.down.insert(w[1]);
+                f.pressed.insert(w[1]);
+                tick(f);
+                InputFrame up;
+                up.down = held;
+                up.released.insert(w[1]);
+                tick(up);
+                idle(4);
+            }
+        } else if (cmd == "wait") {
+            idle(static_cast<int>(std::lround(seconds(1, 1.0f) * 60.0f)));
+        } else if (cmd == "look") {
+            if (lineNo >= fromLine) report += describeForPlayer(scene, *ctx->sim);
+        } else if (cmd == "shot") {
+            if (lineNo >= fromLine) shot(w.size() > 1 ? w[1] : "shot" + std::to_string(shots));
+        } else if (cmd == "cheat" && w.size() >= 3) {
+            // QA only — a real player cannot do this. For reaching late features.
+            Diff d;
+            SimState& st = *ctx->sim;
+            if (w[1] == "shards" || w[1] == "coins" || w[1] == "charms") {
+                const char* item = w[1] == "shards" ? "shard" : w[1] == "coins" ? "coin" : "charm";
+                st.inventory[item] = std::atoi(w[2].c_str());
+                st.ui.inventoryDirty = true;
+            } else if (w[1] == "teleport" && w.size() >= 4) {
+                auto it = st.entities.find(scene.rigFollow);
+                if (it != st.entities.end()) {
+                    it->second.pos = {static_cast<float>(std::atof(w[2].c_str())), it->second.pos.y,
+                                      static_cast<float>(std::atof(w[3].c_str()))};
+                    setMotion(it->second, {0, 0, 0}, {0, 0, 0}, static_cast<float>(st.clock.time()));
+                    emitEntity(scene, st, scene.rigFollow, d);
+                }
+            } else if (w[1] == "hp") {
+                st.game.hp = std::atoi(w[2].c_str());
+            }
+            ctx->renderer->applyDiff(d);
+            idle(1);
+        } else {
+            report += "[line " + std::to_string(lineNo) + ": unknown command '" + line + "']\n";
+        }
+    }
+    report += describeForPlayer(scene, *ctx->sim);
+    shot("now");
+    std::ofstream(outDir + "/report.txt") << report;
+    std::fputs(report.c_str(), stdout);
+    return 0;
+}
+#endif
+
 int main(int, char**) {
     // --- Parse test-mode env vars -------------------------------------------
     int   testFrames  = 0;
@@ -445,6 +640,8 @@ int main(int, char**) {
     bool  doScreenshot = false;
     std::string scenePath;   // CV_SCENE=path → run the data-driven scene instead of the demo
     std::string viewName;    // CV_VIEW=topdown|dungeon → starting camera-rig view
+    std::string playtestPath, playtestOut = ".";
+    bool mute = false;
 
 #ifdef __EMSCRIPTEN__
     // Read test params from URL query string directly — ENV scoping in
@@ -474,7 +671,11 @@ int main(int, char**) {
     if (const char* v = getenv("CV_SCREENSHOT"))   doScreenshot = (std::atoi(v) != 0);
     if (const char* v = getenv("CV_SCENE"))        scenePath    = v;
     if (const char* v = getenv("CV_VIEW"))         viewName     = v;
+    if (const char* v = getenv("CV_PLAYTEST"))     playtestPath = v;
+    if (const char* v = getenv("CV_PLAYTEST_OUT")) playtestOut  = v;
+    if (const char* v = getenv("CV_MUTE"))         mute         = (std::atoi(v) != 0);
 #endif
+    const bool playtest = !playtestPath.empty();
 
     int viewOverride = -1;
     if (viewName == "topdown")      viewOverride = RIG_TOPDOWN;
@@ -499,7 +700,7 @@ int main(int, char**) {
     SDL_Window* window = SDL_CreateWindow(
         "Clarevoyance",
         SDL_WINDOWPOS_CENTERED, SDL_WINDOWPOS_CENTERED,
-        WINDOW_W, WINDOW_H, SDL_WINDOW_OPENGL | SDL_WINDOW_SHOWN);
+        WINDOW_W, WINDOW_H, SDL_WINDOW_OPENGL | (playtest ? SDL_WINDOW_HIDDEN : SDL_WINDOW_SHOWN));
     if (!window) { SDL_Quit(); return 1; }
 
     SDL_GLContext glCtx = SDL_GL_CreateContext(window);
@@ -578,6 +779,22 @@ int main(int, char**) {
         size_t slash = scenePath.find_last_of('/');
         ctx->sceneName = slash == std::string::npos ? scenePath : scenePath.substr(slash + 1);
         startScene(ctx);
+#if !defined(__EMSCRIPTEN__)
+        if (playtest) {
+            const char* from = getenv("CV_PLAYTEST_FROM");
+            int rc = runPlaytest(ctx, playtestPath, playtestOut, from ? std::atoi(from) : 0);
+            renderer.shutdown();
+            SDL_GL_DeleteContext(glCtx);
+            SDL_DestroyWindow(window);
+            SDL_Quit();
+            return rc;
+        }
+#endif
+        // Sound, for people (not for tests).
+        if (!mute && testFrames == 0 && scene->game.enabled) {
+            static Audio audio;
+            if (audio.init()) ctx->audio = &audio;
+        }
     } else {
         // Stress-test demo has no scene; use a NullInputSource as placeholder.
         ctx->inputSrc = new NullInputSource();
