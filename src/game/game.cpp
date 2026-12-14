@@ -3,6 +3,7 @@
 #include "dialogue.h"
 #include "events.h"
 #include "json.h"
+#include "mochi.h"
 #include "rng.h"
 #include "sprites.h"
 #include "text.h"
@@ -14,7 +15,7 @@
 
 namespace cv {
 
-namespace {
+namespace gi {
 
 constexpr float HALF_PI = 1.5707963f;
 
@@ -167,7 +168,8 @@ void beginWindup(const Scene& scene, const EnemyKind& k, EnemyAI& ai, Instance& 
     setPose(ai, inst, CPOSE_WINDUP, now);
 }
 
-} // namespace
+} // namespace gi
+using namespace gi;
 
 uint32_t stepEnemyCore(const Scene& scene, EnemyAI& ai, Instance& inst, Vec3 player, uint64_t tick) {
     const GameConfig& g = scene.game;
@@ -330,7 +332,7 @@ bool gameBlocksInput(const SimState& state) {
     return g.title || g.deadUntil != 0 || g.ending == 3;
 }
 
-namespace {
+namespace gi {
 
 // --- Spawning -----------------------------------------------------------------------
 
@@ -777,7 +779,7 @@ void stepEnemies(const Scene& scene, SimState& state, Vec3 hero, bool heroAlive,
     const GameConfig& cfg = scene.game;
     const uint64_t tick = state.clock.tick;
     const float now = timeAt(tick);
-    const int tier = foresightTier(scene, state);
+    const int tier = sightTier(scene, state);
     const int ahead = static_cast<int>(ticksOf(cfg.foresight[tier]));
     const float alpha = cfg.shimAlpha[tier];
     Vec3 fwd, right;
@@ -792,9 +794,20 @@ void stepEnemies(const Scene& scene, SimState& state, Vec3 hero, bool heroAlive,
         Instance& inst = state.entities.at(id);
         const EnemyKind& k = kindOf(cfg, ai);
         ai.dirty = false;
-        uint32_t ev = stepEnemyCore(scene, ai, inst, target, tick);
+        Vec3 was = motionAt(inst, now);
+        // Mochi's lure: creatures near him go for him instead of Clare.
+        const Vec3 aim = heroAlive ? creatureTarget(state, was, hero) : target;
+        uint32_t ev = stepEnemyCore(scene, ai, inst, aim, tick);
         Vec3 pos = motionAt(inst, now);
         pos.y = 0.0f;
+        if (ai.state == Foe::Lunge && mochiStruck(scene, state, pos, k.radius, out)) {
+            // The lunge spends itself on smoke: the creature is left dazed.
+            ai.state = Foe::Recover;
+            ai.comboLeft = 0;
+            ai.until = tick + ticksOf(k.recover);
+            setMove(ai, inst, pos, {0, 0, 0}, now);
+            setPose(ai, inst, CPOSE_DAZED, now);
+        }
         if (ev & ENEMY_WINDUP) cue(out, Sfx::Windup, pos, true, ai.kind < 0 ? 0.7f : 1.0f);
         if (ev & ENEMY_LUNGE) cue(out, Sfx::Lunge, pos, true, ai.kind < 0 ? 0.7f : 1.0f);
         if ((ev & ENEMY_NOTICED) && ai.kind < 0 && !ai.roared) {
@@ -829,7 +842,7 @@ void stepEnemies(const Scene& scene, SimState& state, Vec3 hero, bool heroAlive,
             for (EntityId t : ai.trail) hideExtra(state, t, out);
             continue;
         }
-        Forecast f = forecastEnemy(scene, ai, inst, hero, tick, ahead);
+        Forecast f = forecastEnemy(scene, ai, inst, creatureTarget(state, pos, hero), tick, ahead);
         auto gh = state.entities.find(ai.ghost);
         if (gh != state.entities.end()) {
             Instance shown = f.inst;
@@ -949,11 +962,12 @@ void refreshGameHud(const Scene& scene, SimState& state, Diff& out) {
     GameState& g = state.game;
     const int coins = state.inventory.count("coin") ? state.inventory.at("coin") : 0;
     const int shards = state.inventory.count("shard") ? state.inventory.at("shard") : 0;
-    const int tier = foresightTier(scene, state);
+    const int tier = sightTier(scene, state);
     const int mhp = maxHp(scene, state);
     char sig[160];
-    std::snprintf(sig, sizeof(sig), "%d/%d|%d|%d|%d|%d|%d", g.hp, mhp, coins, shards,
-                  ((state.rig.quarter % 4) + 4) % 4, g.title ? 1 : 0, g.ending);
+    std::snprintf(sig, sizeof(sig), "%d/%d|%d|%d|%d|%d|%d|%d|%d|%d", g.hp, mhp, coins, shards,
+                  ((state.rig.quarter % 4) + 4) % 4, g.title ? 1 : 0, g.ending, tier,
+                  g.mochi.magic, g.mochi.id ? 1 : 0);
     if (sig == g.hudSignature) return;
     g.hudSignature = sig;
     uiClearGroup(state, "game.hud", out);
@@ -967,12 +981,21 @@ void refreshGameHud(const Scene& scene, SimState& state, Diff& out) {
         uiQuadAt(scene, state, G, cfg.propSheet, i < shards ? PROP_SHARD_ICON : PROP_SHARD_ICON_EMPTY,
                  HUD_X + i * HUD_GAP, HUD_TOP - 44.0f, HUD_ICON, HUD_ICON, 2.0f, WHITE, out);
     char line[96];
-    std::snprintf(line, sizeof(line), "Foresight %s", secondsText(cfg.foresight[tier]).c_str());
+    std::snprintf(line, sizeof(line), "Foresight %s%s", secondsText(cfg.foresight[tier]).c_str(),
+                  state.clock.tick < g.mochi.sightUntil ? "  (Mochi's sight)" : "");
     uiTextAt(scene, state, G, line, HUD_X + cfg.shardsToWin * HUD_GAP - 6.0f, HUD_TOP - 30.0f,
              22.0f, 3.0f, {0.75f, 0.85f, 1.0f, 1.0f}, out);
     uiQuadAt(scene, state, G, cfg.propSheet, PROP_COIN, HUD_X, HUD_TOP - 88.0f, 30.0f, 30.0f, 2.0f, WHITE, out);
     std::snprintf(line, sizeof(line), "x %d", coins);
     uiTextAt(scene, state, G, line, HUD_X + 22.0f, HUD_TOP - 75.0f, 26.0f, 3.0f, {1.0f, 0.92f, 0.6f, 1.0f}, out);
+    // Mochi's magic, and how to talk to him.
+    if (g.mochi.id) {
+        for (int i = 0; i < 3; ++i)
+            uiQuadAt(scene, state, G, cfg.propSheet, i < g.mochi.magic ? PROP_STAR : PROP_STAR_EMPTY,
+                     HUD_X + i * 30.0f, HUD_TOP - 132.0f, 28.0f, 28.0f, 2.0f, WHITE, out);
+        uiTextAt(scene, state, G, "T: whisper to Mochi", HUD_X + 92.0f, HUD_TOP - 120.0f, 20.0f, 3.0f,
+                 {0.85f, 0.8f, 1.0f, 0.9f}, out);
+    }
     // Which way the camera looks: no map, but a sense of direction.
     std::string facing = std::string("Facing ") + facingName(state.rig.quarter);
     float w = textWidth(facing, 24.0f);
@@ -1053,7 +1076,8 @@ bool ruinLooted(const SimState& state, const Site& s) {
     return true;
 }
 
-} // namespace
+} // namespace gi
+using namespace gi;
 
 // --- Pickups ------------------------------------------------------------------------------
 
@@ -1344,6 +1368,7 @@ void stepGame(const Scene& scene, SimState& state, const ResolvedActions& action
     const bool canFight = alive && !g.title;
     stepEnemies(scene, state, me, canFight && g.deadUntil == 0, out);
     stepNpcs(scene, state, me, out);
+    if (!g.title) stepMochi(scene, state, me, alive && g.deadUntil == 0, out);
 
     // The Spire opens for three shards.
     if (g.gate && foresightTier(scene, state) >= cfg.shardsToWin) {

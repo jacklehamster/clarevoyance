@@ -1,0 +1,33 @@
+# The session played with the real Tryll Engine (CI: Windows, "tryll-session"),
+# whose transcript is replayed to film the video. Keep it deterministic.
+press space
+wait 1
+press space 16
+await-mochi 900
+hold w 1.2
+whisper Mochi, who are you really?
+whisper Where can I find an echo shard?
+hold w,d 2.5
+cheat teleport 33 -33
+wait 0.6
+whisper what's around us?
+hold w 1.0
+whisper freeze the closest one!
+press j 3
+wait 0.5
+whisper they're coming, distract them
+wait 1.5
+press j 3
+wait 1
+whisper let me see their attacks coming
+hold a 0.6
+press j 2
+hold d 0.6
+press j 2
+wait 1
+whisper grab the coins
+wait 1
+whisper I'm hurt, can you heal me?
+whisper freeze all of them
+wait 2
+look

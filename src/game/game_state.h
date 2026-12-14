@@ -76,6 +76,7 @@ struct EnemyAI {
     EntityId shadow = 0;
     Vec3     faceDir = {1, 0, 0};   // which way it looks (for mirroring the sprite)
     uint64_t region = 0;            // the region it belongs to (for drops)
+    uint64_t frozenUntil = 0;       // Mochi's frost: held still (and dazed) until then
 };
 
 struct NpcAI {
@@ -94,6 +95,39 @@ struct NpcAI {
 struct Timed {
     uint64_t at = 0;
     EntityId id = 0;
+};
+
+// --- Mochi, the cat wizard (the companion the player talks to) ------------------
+// The player whispers to Mochi in words; a language model (Tryll Engine, through
+// the bridge) or the offline word-matcher turns the words into ONE order, which
+// enters the simulation like a key press would: at a tick, recorded, replayable.
+struct MochiOrder {
+    std::string tool;               // foresee, freeze, lure, guide, fetch, heal, scout
+    std::string arg;                // freeze: nearest|all; guide: shard|village|spire|home|merchant
+    std::string callId;             // the model's call id (echoed back with the result)
+};
+struct MochiResult {
+    std::string callId, tool;
+    bool ok = false;
+    std::string text;               // what happened, in words (the model reads this)
+};
+struct MochiState {
+    EntityId id = 0, shadow = 0;
+    Vec3 trail = {0, 0, 1};         // the way Clare last walked (Mochi keeps behind)
+    int  magic = 3;                 // stars; orders cost some
+    uint64_t nextStar = 0;          // when the next star comes back
+    uint64_t sightUntil = 0;        // lending Clare his sight
+    uint64_t lureUntil = 0;         // drawing the creatures to himself
+    Vec3 lureAt = {0, 0, 0};
+    uint64_t guideUntil = 0;        // running ahead toward guideTo
+    Vec3 guideTo = {0, 0, 0};
+    uint64_t nextPaw = 0;
+    uint64_t castUntil = 0;         // the casting pose shows until then
+    int pose = -1;                  // which picture is up (PROP_MOCHI…)
+    bool facingLeft = false;
+    std::vector<MochiOrder> orders;     // waiting for the next tick
+    std::vector<MochiResult> results;   // done, for the brain to hear
+    int ordersDone = 0;
 };
 
 struct GameState {
@@ -131,6 +165,7 @@ struct GameState {
     Mood mood = Mood::Title;
     std::string hudSignature;       // rebuild the HUD only when this changes
     uint64_t startTick = 0, endTick = 0;
+    MochiState mochi;
 };
 
 } // namespace cv

@@ -521,6 +521,61 @@ void crystal(Canvas& c, int cx, int cy, int r, Color base, int glow) {
     }
 }
 
+// Mochi: a small smoke-grey cat with old golden eyes, seen from the side
+// (facing right). pose: 0 idle, 1 blink, 2/3 walk, 4 casting, 5 napping.
+void paintMochi(Canvas& c, int pose) {
+    const Color fur = rgb(120, 118, 132), furDark = rgb(84, 82, 98), chest = rgb(236, 232, 226);
+    const Color eye = pose == 4 ? rgb(130, 230, 255) : rgb(250, 200, 70);
+    if (pose == 5) {   // a loaf, asleep
+        c.ellipse(15, 25, 10.0f, 5.0f, fur);
+        c.ellipse(23, 23, 5.0f, 4.2f, fur);
+        c.rect(19, 17, 20, 19, fur); c.rect(25, 17, 26, 19, fur);
+        c.line(6, 27, 14, 29, furDark, 2);
+        c.line(21, 23, 23, 23, INK); c.line(25, 23, 27, 23, INK);
+        c.set(28, 13, rgb(200, 220, 255)); c.set(29, 12, rgb(200, 220, 255)); c.set(30, 13, rgb(200, 220, 255));
+        c.set(26, 9, rgb(200, 220, 255)); c.set(27, 8, rgb(200, 220, 255));
+        return;
+    }
+    // Tail.
+    const float sway = pose == 1 ? 1.5f : pose == 3 ? -1.0f : 0.0f;
+    for (int k = 0; k <= 8; ++k) {
+        float t = k / 8.0f;
+        c.ellipse(7.0f - 2.5f * t + sway * t, 21.0f - 11.0f * t, 1.6f, 1.6f, k > 6 ? furDark : fur);
+    }
+    // Legs.
+    int lx[4] = {9, 12, 18, 21};
+    if (pose == 2) { lx[0] = 8; lx[1] = 13; lx[2] = 17; lx[3] = 22; }
+    if (pose == 3) { lx[0] = 10; lx[1] = 11; lx[2] = 19; lx[3] = 20; }
+    for (int k = 0; k < 4; ++k) c.rect(lx[k], 25, lx[k] + 1, 30, k % 2 ? fur : furDark);
+    // Body, chest, head, ears.
+    c.ellipse(15, 22, 8.5f, 4.8f, fur);
+    c.ellipse(21.5f, 22, 2.6f, 3.2f, chest);
+    const float hy = pose == 4 ? 13.0f : 15.0f;
+    c.ellipse(23.5f, hy, 5.6f, 5.0f, fur);
+    for (int y = 0; y < 4; ++y) {
+        c.rect(19 + y / 2, static_cast<int>(hy) - 8 + y, 21, static_cast<int>(hy) - 8 + y, fur);
+        c.rect(25, static_cast<int>(hy) - 8 + y, 27 - y / 2, static_cast<int>(hy) - 8 + y, fur);
+    }
+    c.set(20, static_cast<int>(hy) - 6, rgb(230, 160, 170)); c.set(26, static_cast<int>(hy) - 6, rgb(230, 160, 170));
+    // Eyes: big, old, knowing.
+    const int ey = static_cast<int>(hy) - 1;
+    if (pose == 1) {
+        c.rect(21, ey, 22, ey, INK); c.rect(25, ey, 26, ey, INK);
+    } else {
+        c.rect(21, ey - 1, 22, ey, eye); c.rect(25, ey - 1, 26, ey, eye);
+        c.set(22, ey - 1, INK); c.set(26, ey - 1, INK);
+    }
+    c.set(28, static_cast<int>(hy) + 1, rgb(230, 140, 150));   // nose
+    c.line(24, static_cast<int>(hy) + 3, 29, static_cast<int>(hy) + 2, rgb(200, 200, 210));   // whisker
+    if (pose == 4) {   // a paw raised, sparks
+        c.rect(27, 18, 28, 22, fur);
+        const Color spark = rgb(160, 235, 255);
+        c.set(30, 15, spark); c.set(29, 16, spark); c.set(31, 16, spark); c.set(30, 17, spark);
+        c.set(17, 6, spark); c.set(16, 7, spark); c.set(18, 7, spark); c.set(17, 8, spark);
+        c.set(29, 4, spark);
+    }
+}
+
 void paintProp(Canvas& c, int cell, int frame) {
     switch (cell) {
         case PROP_COIN: {
@@ -695,6 +750,46 @@ void paintProp(Canvas& c, int cell, int frame) {
             c.set(12, 13, rgb(255, 180, 190));
             c.outline();
             break;
+        case PROP_MOCHI:
+        case PROP_MOCHI_CAST:
+        case PROP_MOCHI_NAP:
+            paintMochi(c, cell == PROP_MOCHI ? frame : cell == PROP_MOCHI_CAST ? 4 : 5);
+            c.outline();
+            break;
+        case PROP_PAW: {
+            const Color glow = rgb(255, 226, 140, 230);
+            c.ellipse(16, 20, 4.2f, 3.4f, glow);
+            c.ellipse(10.5f, 14, 1.8f, 2.2f, glow); c.ellipse(14.5f, 11.5f, 1.8f, 2.2f, glow);
+            c.ellipse(18.5f, 11.5f, 1.8f, 2.2f, glow); c.ellipse(22.5f, 14, 1.8f, 2.2f, glow);
+            break;
+        }
+        case PROP_ICE: {
+            const Color ice = rgb(170, 225, 255, 150), hi = rgb(235, 250, 255, 200);
+            for (int k = 0; k < 5; ++k) {
+                float x = 6.0f + k * 5.0f, top = (k % 2) ? 6.0f : 11.0f;
+                for (int y = static_cast<int>(top); y <= 29; ++y) {
+                    int half = std::min(3, (y - static_cast<int>(top)) / 2 + 1);
+                    c.rect(static_cast<int>(x) - half, y, static_cast<int>(x) + half, y, ice);
+                }
+                c.line(x - 1, top + 2, x - 1, 26, hi);
+            }
+            break;
+        }
+        case PROP_STAR:
+        case PROP_STAR_EMPTY: {
+            const Color fill = cell == PROP_STAR ? rgb(255, 214, 90) : rgb(70, 66, 88);
+            for (int y = 0; y < 32; ++y)
+                for (int x = 0; x < 32; ++x) {
+                    float dx = x + 0.5f - 16.0f, dy = y + 0.5f - 17.0f;
+                    float r = std::sqrt(dx * dx + dy * dy);
+                    float a = std::atan2(dy, dx) + 1.5707963f;
+                    float lim = 5.0f + 6.5f * std::pow(std::fabs(std::cos(a * 2.5f)), 3.0f);
+                    if (r < lim) c.set(x, y, fill);
+                }
+            if (cell == PROP_STAR) c.set(14, 13, rgb(255, 250, 220));
+            c.outline();
+            break;
+        }
         default:
             break;
     }
@@ -737,7 +832,7 @@ PixelSheet generateProps(uint32_t) {
     // Animated props take consecutive cells.
     struct Anim { int first, frames; };
     const Anim anims[] = {{PROP_COIN, 4}, {PROP_SHARD, 4}, {PROP_SLASH, 3}, {PROP_POOF, 4},
-                          {PROP_BEACON, 2}, {PROP_BRAZIER, 2}};
+                          {PROP_BEACON, 2}, {PROP_BRAZIER, 2}, {PROP_MOCHI, 4}};
     for (int cell = 0; cell < PROP_CELLS; ++cell) {
         int base = cell, frame = 0;
         for (const Anim& a : anims)

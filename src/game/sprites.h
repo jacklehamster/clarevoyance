@@ -71,6 +71,13 @@ enum PropCell {
     PROP_BRAZIER = 32,      // 2 frames: fire
     PROP_CRATE = 34, PROP_BARREL = 35, PROP_SEERSTONE = 36,
     PROP_HEART_PICKUP = 37,
+    // Mochi, the cat wizard (the Tryll companion).
+    PROP_MOCHI = 38,        // 4 frames: idle, blink, walk 0, walk 1
+    PROP_MOCHI_CAST = 42,   // paw raised, eyes alight
+    PROP_MOCHI_NAP = 43,    // curled up: out of magic
+    PROP_PAW = 44,          // a glowing paw print (Mochi showing the way)
+    PROP_ICE = 45,          // frost over a frozen creature
+    PROP_STAR = 46, PROP_STAR_EMPTY = 47,   // Mochi's magic on the HUD
     PROP_CELLS = PROP_COLS * PROP_ROWS
 };
 

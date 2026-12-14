@@ -1,0 +1,95 @@
+name: Windows build + Tryll run
+
+# The Windows release of Clarevoyance (game + Mochi's Tryll bridge), and a
+# scripted session played with the real Tryll Engine on a Windows machine:
+# its transcript (what Mochi chose and said) is replayed frame-exactly to
+# make the video, since the simulation is deterministic.
+
+on:
+  push:
+    branches: [main]
+    paths-ignore: ['docs-web/**']
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: SDL2 and GLEW (vcpkg)
+        shell: pwsh
+        run: |
+          & "$env:VCPKG_INSTALLATION_ROOT\vcpkg.exe" install sdl2:x64-windows glew:x64-windows
+
+      - name: Build the game
+        shell: pwsh
+        run: |
+          cmake -S . -B build-win -A x64 -DCMAKE_TOOLCHAIN_FILE="$env:VCPKG_INSTALLATION_ROOT/scripts/buildsystems/vcpkg.cmake" -DVCPKG_TARGET_TRIPLET=x64-windows
+          cmake --build build-win --config Release
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Build Mochi's bridge (Tryll client + PyInstaller)
+        shell: pwsh
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install "git+https://github.com/TryllEngine/tryll-python-package@v0.11.0" pyinstaller
+          pyinstaller --onefile --console --name "Play Clarevoyance" --collect-all tryll_client tools/mochi_bridge/mochi_bridge.py
+
+      - name: Package
+        shell: pwsh
+        run: |
+          $out = "Clarevoyance"
+          New-Item -ItemType Directory -Force $out | Out-Null
+          Copy-Item build-win/Release/* $out -Recurse
+          Copy-Item "dist/Play Clarevoyance.exe" $out
+          New-Item -ItemType Directory -Force "$out/src" | Out-Null
+          Copy-Item src/levels "$out/src/levels" -Recurse
+          Copy-Item art $out -Recurse
+          Copy-Item tools/mochi_bridge/README.txt "$out/README.txt"
+          Get-ChildItem $out
+          Compress-Archive -Path $out -DestinationPath Clarevoyance-windows.zip
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Clarevoyance-windows
+          path: Clarevoyance-windows.zip
+
+  tryll-session:
+    needs: build
+    runs-on: windows-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: Clarevoyance-windows
+      - name: Unpack
+        shell: pwsh
+        run: Expand-Archive Clarevoyance-windows.zip -DestinationPath .
+      - name: Cache the Tryll server and model
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/AppData/Local/Tryll
+            ~/AppData/Local/Clarevoyance/tryll/TryllStorage/models
+          key: tryll-0.11.0-${{ hashFiles('tools/mochi_bridge/mochi_bridge.py') }}
+          restore-keys: tryll-0.11.0-
+      - name: Play the scripted session with Mochi on the Tryll Engine
+        shell: pwsh
+        env:
+          CV_MOCHI_TIMEOUT: '300'
+        run: |
+          # --yes: the licence was accepted by the game's author for this build machine.
+          & "Clarevoyance/Play Clarevoyance.exe" --yes --playtest scripts/mochi_session.txt --out tryll-out
+          Get-Content tryll-out/report.txt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: tryll-session
+          path: |
+            tryll-out
+            ~/AppData/Local/Clarevoyance/tryll/*.txt

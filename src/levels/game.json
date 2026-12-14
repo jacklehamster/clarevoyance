@@ -102,6 +102,8 @@
       {"speaker": "hero", "text": "Every night, the same dream: a Spire at the end of the north road, and something inside it, watching."},
       {"text": "Echo Shards lie in the old ruins of this land. Each one sharpens her sight."},
       {"text": "Watch for the pale ghosts: they show where a creature WILL be. Step out of a lunge's path, then strike while it reels."},
+      {"text": "At her heel walks Mochi, a small grey cat with very old eyes. He is a wizard, though he rarely admits it."},
+      {"text": "Press T to whisper to Mochi - time stands still while you do. Ask him in your own words: freeze a creature, lure them away, lend you his sight, lead the way, fetch, heal..."},
       {"speaker": "hero", "text": "First, the elder. Elders always know something."}
     ],
     "ending": [
@@ -189,6 +191,18 @@
     "hermit_hello": ["I felt you coming before you crested the hill.", "Sit by the stone. It remembers seers."],
     "hermit_heal": ["The stone hums. Your wounds close.", "Breathe. There. You're whole again."],
 
-    "fallen": ["You fall... and the dark closes in.", "Clare falls. The vision goes dark."]
+    "fallen": ["You fall... and the dark closes in.", "Clare falls. The vision goes dark."],
+    "mochi_tired": ["*yawns* My stars are spent. Give me a breath, Clare. ({result})", "Not now. Even a wizard needs a nap. ({result})", "Mrrp. Too tired for that one. ({result})"],
+    "mochi_cannot": ["Hmm. I can't. {result}", "No, no. {result}", "*flicks tail* {result}"],
+    "mochi_scout": ["I listen with my whiskers. {result}", "Here is what I smell: {result}"],
+    "mochi_ok_foresee": ["Look through my eyes for a while. The future is closer than you think.", "Borrow my sight. See where they will land - and don't be there.", "There. Now you see what I see."],
+    "mochi_ok_freeze": ["Frost! Strike while they're stiff.", "Hold still, little monsters. Now, Clare!", "Cold as Desiris's heart. Hit them while they're dazed."],
+    "mochi_ok_lure": ["Over here, ugly! Mrrrow!", "Let them chase a cat. They never catch one.", "I'll dance; you strike."],
+    "mochi_ok_guide": ["Follow my paws. {result}", "This way, this way. {result}"],
+    "mochi_ok_fetch": ["Shiny things are my favourite. {result}", "Fetched. Don't tell anyone a wizard does this. {result}"],
+    "mochi_ok_heal": ["Purrrr... There. Better?", "A purr mends more than you'd think."],
+    "mochi_who": ["Mochi. A cat, as far as you can tell. Older than your village, as far as I can tell.", "I am Mochi. I see a little, like you. Together we see more."],
+    "mochi_help": ["Ask me plainly: freeze them, lure them, lend you my sight, guide you to a shard or a village, fetch coins, heal you, or scout around. My stars are few - choose well.", "I can freeze, lure, lend my sight, lead the way, fetch, mend, and scout. Each costs stars, except leading and scouting."],
+    "mochi_chat": ["Mrrp?", "Words, words. Ask me for something useful - or scratch behind my ears.", "The Spire hums tonight. I don't like it.", "I'm listening. I'm always listening. Mostly."]
   }
 }

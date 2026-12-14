@@ -203,7 +203,7 @@ void test_grammar() {
             std::string out = expandRule(scene.grammar, kv.first, r,
                                          {{"name", "N"}, {"place", "P"}, {"dir", "north"}, {"far", "far"},
                                           {"ruin", "R"}, {"fork", "F"}, {"shards", "1"}, {"need", "2"},
-                                          {"price", "5"}});
+                                          {"price", "5"}, {"result", "R"}, {"stars", "2"}});
             CHECK_MSG(out.find("((") == std::string::npos && out.find('{') == std::string::npos,
                       (kv.first + " -> " + out).c_str());
         }

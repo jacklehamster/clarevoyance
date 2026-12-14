@@ -34,6 +34,9 @@
 
 #if !defined(__EMSCRIPTEN__)
 #include <sys/stat.h>
+#if defined(_WIN32)
+#include <direct.h>
+#endif
 #endif
 
 #ifdef __EMSCRIPTEN__
@@ -51,6 +54,8 @@
 #include "sim.h"
 #include "sprites.h"
 #include "game.h"
+#include "mochi.h"
+#include "mochi_brain.h"
 #include "terrain.h"
 #include "third_party/stb_image_write.h"
 
@@ -177,11 +182,146 @@ struct LoopContext {
     int         viewOverride = -1;   // CV_VIEW: RIG_TOPDOWN / RIG_DUNGEON, or -1
     std::string sceneName = {};      // file name shown in the window title
     Audio*      audio = nullptr;     // null = silent
+    // Mochi: the whisper box, the brain that understands it, what he says.
+    // Presentation and I/O only — orders reach the sim through its order queue.
+    std::unique_ptr<MochiBrain> brain;
+    bool        whisperOpen = false;   // typing (time stands still)
+    bool        waiting = false;       // asked; waiting for the brain's order (still still)
+    bool        swallowText = false;   // the T that opened the box is not part of the words
+    std::string typed, asked;
+    Uint64      waitStart = 0;
+    std::string speech;                // what Mochi is saying
+    Uint64      speechUntil = 0;       // 0 = still talking
+    std::string status, shownStatus;
+    uint64_t    uiFrame = 0;
+    std::vector<std::string> mochiLog; // what was said and done (playtest transcript)
+    // Playtest recording (a video of a session): sounds and music per tick.
+    bool        recording = false;
+    std::vector<std::pair<uint64_t, SoundCue>> recSounds;
+    std::vector<std::pair<uint64_t, Mood>> recMoods;
 };
+
+// --- Mochi ---------------------------------------------------------------------------
+static const Uint64 MOCHI_WAIT_MS = 25000;   // then the old words answer instead
+
+static void applyUi(LoopContext* ctx, const Diff& d) {
+    if (ctx->renderer && (!d.upserts.empty() || !d.removals.empty())) ctx->renderer->applyDiff(d);
+}
+
+static bool canWhisper(const LoopContext* ctx) {
+    if (!ctx->scene || !ctx->scene->game.enabled || !ctx->brain) return false;
+    const GameState& g = ctx->sim->game;
+    return !g.title && g.ending == 0 && g.deadUntil == 0 && g.mochi.id && !ctx->sim->talk.active;
+}
+
+static void drawWhisper(LoopContext* ctx) {
+    Diff d;
+    showWhisperBox(*ctx->scene, *ctx->sim, ctx->waiting ? ctx->asked : ctx->typed, ctx->waiting, ctx->uiFrame, d);
+    applyUi(ctx, d);
+}
+
+static void closeWhisper(LoopContext* ctx) {
+    ctx->whisperOpen = false;
+    ctx->waiting = false;
+    SDL_StopTextInput();
+    Diff d;
+    hideWhisperBox(*ctx->sim, d);
+    applyUi(ctx, d);
+    // Keys pressed or let go while typing are forgotten: nothing stays held.
+    ctx->prevInput = InputFrame{};
+    ctx->pending = InputFrame{};
+}
+
+static void openWhisper(LoopContext* ctx) {
+    ctx->whisperOpen = true;
+    ctx->waiting = false;
+    ctx->typed.clear();
+    ctx->swallowText = true;
+    SDL_StartTextInput();
+    drawWhisper(ctx);
+}
+
+static void askMochi(LoopContext* ctx, const std::string& words) {
+    ctx->asked = words;
+    ctx->waiting = true;
+    ctx->waitStart = SDL_GetTicks64();
+    ctx->speech.clear();
+    ctx->speechUntil = 0;
+    ctx->brain->ask(words, mochiSituation(*ctx->scene, *ctx->sim));
+    ctx->mochiLog.push_back("you: " + words);
+}
+
+static void setSpeech(LoopContext* ctx, const std::string& text) {
+    ctx->speech = text;
+    Diff d;
+    showMochiSpeech(*ctx->scene, *ctx->sim, text, d);
+    applyUi(ctx, d);
+}
+
+static void refreshMochiStatus(LoopContext* ctx) {
+    if (!ctx->brain) return;
+    std::string line = "Mochi's mind: " + ctx->brain->name();
+    if (!ctx->status.empty()) line += " - " + ctx->status;
+    if (ctx->sim->game.title || !ctx->sim->game.mochi.id) line.clear();
+    if (line == ctx->shownStatus) return;
+    ctx->shownStatus = line;
+    Diff d;
+    showMochiStatus(*ctx->scene, *ctx->sim, line, d);
+    applyUi(ctx, d);
+}
+
+// Between ticks: hear the brain, hand the sim's results back to it.
+static void pumpMochi(LoopContext* ctx) {
+    if (!ctx->brain) return;
+    SimState& sim = *ctx->sim;
+    for (const MochiResult& r : sim.game.mochi.results) {
+        ctx->brain->result(r);
+        ctx->mochiLog.push_back("done: " + r.tool + " -> " + r.text);
+    }
+    sim.game.mochi.results.clear();
+    BrainEvent e;
+    while (ctx->brain->poll(e)) {
+        switch (e.kind) {
+            case BrainEvent::Order:
+                sim.game.mochi.orders.push_back(e.order);
+                ctx->mochiLog.push_back("order: " + e.order.tool + (e.order.arg.empty() ? "" : " " + e.order.arg));
+                if (ctx->waiting) closeWhisper(ctx);
+                break;
+            case BrainEvent::Text:
+                setSpeech(ctx, e.delta ? ctx->speech + e.text : e.text);
+                if (ctx->waiting) closeWhisper(ctx);
+                break;
+            case BrainEvent::Done:
+                if (!ctx->speech.empty()) ctx->mochiLog.push_back("mochi: " + ctx->speech);
+                ctx->speechUntil = SDL_GetTicks64() + 6000 + 45 * static_cast<Uint64>(ctx->speech.size());
+                if (ctx->waiting) closeWhisper(ctx);
+                break;
+            case BrainEvent::Status:
+                ctx->status = e.text;
+                break;
+        }
+    }
+    // Too slow: the old words answer instead.
+    if (ctx->waiting && SDL_GetTicks64() - ctx->waitStart > MOCHI_WAIT_MS) {
+        ctx->brain->cancel();
+        MochiOrder o = parseWhisper(ctx->asked);
+        if (!o.tool.empty()) { o.callId = "w-late"; sim.game.mochi.orders.push_back(o); }
+        ctx->status = "slow to answer; Mochi used plain words";
+        closeWhisper(ctx);
+    }
+    if (ctx->speechUntil && SDL_GetTicks64() > ctx->speechUntil) {
+        ctx->speechUntil = 0;
+        ctx->speech.clear();
+        Diff d;
+        hideMochiSpeech(sim, d);
+        applyUi(ctx, d);
+    }
+    refreshMochiStatus(ctx);
+}
 
 // Send a tick's sound cues to the synthesiser, heard from where the camera looks.
 static void playSounds(LoopContext* ctx, const Diff& diff) {
-    if (!ctx->audio || diff.sounds.empty()) return;
+    if (!ctx->audio || !ctx->renderer || diff.sounds.empty()) return;
     Camera* cam = ctx->renderer->activeCamera();
     for (const SoundCue& c : diff.sounds) ctx->audio->play(c, cam->target, cam->right());
 }
@@ -240,7 +380,7 @@ static void startScene(LoopContext* ctx) {
 
     Diff dropTerrain;
     ctx->streamer.reset(dropTerrain);       // ids die with applyState below
-    ctx->renderer->applyState(scene.initialState);
+    if (ctx->renderer) ctx->renderer->applyState(scene.initialState);
 
     if (ctx->sim) *ctx->sim = makeSimState(scene);
     else          ctx->sim = new SimState(makeSimState(scene));
@@ -255,6 +395,11 @@ static void startScene(LoopContext* ctx) {
     ctx->camPullValid = false;
     ctx->camDrop = 0.0f;
     ctx->total = static_cast<int>(scene.initialState.instances.size());
+    if (scene.game.enabled && !ctx->brain) {
+        ctx->brain = makeBridgeBrain(ctx->scene, ctx->sim);
+        if (!ctx->brain) ctx->brain = makeOfflineBrain(ctx->scene, ctx->sim);
+    }
+    ctx->shownStatus.clear();
 }
 
 // Load every sheet a scene references into the renderer's texture array; the
@@ -332,9 +477,15 @@ static void tickScene(LoopContext* ctx) {
 
     Diff diff;
     stepSim(*ctx->scene, *ctx->sim, actions, diff);
-    if (!diff.upserts.empty() || !diff.removals.empty())
+    if (ctx->renderer && (!diff.upserts.empty() || !diff.removals.empty()))
         ctx->renderer->applyDiff(diff);
     playSounds(ctx, diff);
+    if (ctx->recording) {
+        const uint64_t t = ctx->sim->clock.tick;
+        for (const SoundCue& c : diff.sounds) ctx->recSounds.push_back({t, c});
+        if (ctx->recMoods.empty() || ctx->recMoods.back().second != ctx->sim->game.mood)
+            ctx->recMoods.push_back({t, ctx->sim->game.mood});
+    }
 }
 
 static void frame(void* arg) {
@@ -346,6 +497,32 @@ static void frame(void* arg) {
     SDL_Event event;
     while (SDL_PollEvent(&event)) {
         if (event.type == SDL_QUIT) ctx->running = false;
+        // Whispering to Mochi: the keyboard writes words, the world waits.
+        if (ctx->whisperOpen && !ctx->waiting) {
+            if (event.type == SDL_TEXTINPUT) {
+                std::string t = event.text.text;
+                if (ctx->swallowText && (t == "t" || t == "T")) { ctx->swallowText = false; continue; }
+                for (char c : t)
+                    if (static_cast<unsigned char>(c) >= 32 && static_cast<unsigned char>(c) < 127 && ctx->typed.size() < 140)
+                        ctx->typed += c;
+                drawWhisper(ctx);
+            } else if (event.type == SDL_KEYDOWN) {
+                SDL_Keycode k = event.key.keysym.sym;
+                if (k == SDLK_ESCAPE) closeWhisper(ctx);
+                else if (k == SDLK_BACKSPACE && !ctx->typed.empty()) { ctx->typed.pop_back(); drawWhisper(ctx); }
+                else if ((k == SDLK_RETURN || k == SDLK_KP_ENTER)) {
+                    if (ctx->typed.empty()) closeWhisper(ctx);
+                    else { askMochi(ctx, ctx->typed); drawWhisper(ctx); }
+                }
+            }
+            if (event.type == SDL_KEYDOWN || event.type == SDL_KEYUP || event.type == SDL_TEXTINPUT) continue;
+        }
+        if (ctx->waiting && (event.type == SDL_KEYDOWN || event.type == SDL_KEYUP || event.type == SDL_TEXTINPUT))
+            continue;
+        if (event.type == SDL_KEYDOWN && event.key.repeat == 0 && event.key.keysym.sym == SDLK_t && canWhisper(ctx)) {
+            openWhisper(ctx);
+            continue;
+        }
         if (event.type == SDL_KEYDOWN) {
             if (event.key.keysym.sym == SDLK_ESCAPE) ctx->running = false;
             if (event.key.keysym.sym == SDLK_c && event.key.repeat == 0)
@@ -389,6 +566,14 @@ static void frame(void* arg) {
     }
     ctx->lastFrameTicks = nowMs;
 
+    // While Clare whispers (and Mochi thinks), time stands still.
+    if (ctx->whisperOpen || ctx->waiting) {
+        ctx->accum = 0.0;
+        if (++ctx->uiFrame % 5 == 0) drawWhisper(ctx);
+    } else {
+        ctx->swallowText = false;
+    }
+
     if (ctx->fixedTime >= 0.0f) {
         // Deterministic test mode: the clock stays pinned at the fixed tick;
         // one step runs per rendered frame at that constant sim time.
@@ -407,6 +592,8 @@ static void frame(void* arg) {
             ctx->accum -= SIM_DT;
         }
     }
+
+    if (ctx->scene) pumpMochi(ctx);
 
     // Render at the CONTINUOUS time — sim time plus the unsimulated remainder —
     // so visuals never stutter. The analytic motion model (pos + vel*t + ½at²)
@@ -527,7 +714,27 @@ static int runPlaytest(LoopContext* ctx, const std::string& cmdPath, const std::
     std::ifstream in(cmdPath);
     if (!in) { std::fprintf(stderr, "playtest: cannot read %s\n", cmdPath.c_str()); return 1; }
     Scene& scene = *ctx->scene;
-    Offscreen off = makeOffscreen(WINDOW_W, WINDOW_H);
+    Offscreen off;
+    if (ctx->renderer) off = makeOffscreen(WINDOW_W, WINDOW_H);
+    std::string recDir;
+    int recFrame = 0;
+    uint64_t recFirstTick = 0;
+    uint64_t bubbleOffAt = 0;          // sim tick when Mochi's words leave the screen
+    auto renderTo = [&](const std::string& path, float dt, int settle) {
+        if (!ctx->renderer) return false;
+        const float t = static_cast<float>(ctx->sim->clock.time());
+        for (int i = 0; i < settle; ++i) updateWorldView(ctx, t, dt);
+        glBindFramebuffer(GL_FRAMEBUFFER, off.fbo);
+        ctx->renderer->setViewport(WINDOW_W, WINDOW_H);
+        ctx->renderer->render(t);
+        return savePng(path, WINDOW_W, WINDOW_H);
+    };
+    auto recordFrame = [&]() {
+        if (recDir.empty()) return;
+        char name[64];
+        std::snprintf(name, sizeof(name), "/f%05d.png", recFrame++);
+        renderTo(recDir + name, 1.0f / 30.0f, 1);
+    };
     std::unordered_set<std::string> held;
     std::string report;
     int shots = 0;
@@ -535,6 +742,13 @@ static int runPlaytest(LoopContext* ctx, const std::string& cmdPath, const std::
     auto tick = [&](const InputFrame& f) {
         ctx->pending = f;
         tickScene(ctx);
+        if (bubbleOffAt && ctx->sim->clock.tick >= bubbleOffAt) {
+            bubbleOffAt = 0;
+            Diff d;
+            hideMochiSpeech(*ctx->sim, d);
+            applyUi(ctx, d);
+        }
+        if (!recDir.empty() && ctx->sim->clock.tick % 2 == 0) recordFrame();
     };
     auto idle = [&](int n) {
         for (int i = 0; i < n; ++i) { InputFrame f; f.down = held; tick(f); }
@@ -549,20 +763,119 @@ static int runPlaytest(LoopContext* ctx, const std::string& cmdPath, const std::
         return keys;
     };
     auto shot = [&](const std::string& name) {
-        const float t = static_cast<float>(ctx->sim->clock.time());
-        for (int i = 0; i < 40; ++i) updateWorldView(ctx, t, 0.1f);
-        glBindFramebuffer(GL_FRAMEBUFFER, off.fbo);
-        ctx->renderer->setViewport(WINDOW_W, WINDOW_H);
-        ctx->renderer->render(t);
         std::string path = outDir + "/" + name + ".png";
-        if (savePng(path, WINDOW_W, WINDOW_H)) report += "[screenshot saved: " + path + "]\n";
+        if (renderTo(path, 0.1f, 40)) report += "[screenshot saved: " + path + "]\n";
         ++shots;
+    };
+    // Mochi in a playtest: the words go to the brain (the Tryll bridge when the
+    // bridge started us), the order is carried out at this tick, and his answer
+    // is awaited with time stopped — the same as for a player.
+    auto mochiReport = [&](const std::string& words, const std::string& tool, const std::string& arg,
+                           const std::string& done, const std::string& reply) {
+        report += "You whisper to Mochi: \"" + words + "\"\n";
+        if (!tool.empty()) report += "  Mochi casts " + tool + (arg.empty() ? "" : " (" + arg + ")") + ": " + done + "\n";
+        else report += "  (no spell)\n";
+        report += "  Mochi says: " + reply + "\n";
+    };
+    auto showReply = [&](const std::string& reply) {
+        setSpeech(ctx, reply);
+        bubbleOffAt = ctx->sim->clock.tick + 150 + 3 * reply.size();
+    };
+    auto whisperLive = [&](const std::string& words) {
+        if (!ctx->brain) { report += "[no Mochi in this scene]\n"; return; }
+        ctx->brain->ask(words, mochiSituation(scene, *ctx->sim));
+        std::string tool, arg, done, reply;
+        const Uint64 start = SDL_GetTicks64();
+        const char* lim = getenv("CV_MOCHI_TIMEOUT");
+        const Uint64 limit = lim ? static_cast<Uint64>(std::atoi(lim)) * 1000 : 240000;
+        bool finished = false;
+        while (!finished && SDL_GetTicks64() - start < limit) {
+            BrainEvent e;
+            while (ctx->brain->poll(e)) {
+                if (e.kind == BrainEvent::Order) {
+                    tool = e.order.tool; arg = e.order.arg;
+                    ctx->sim->game.mochi.orders.push_back(e.order);
+                    InputFrame f; f.down = held; tick(f);
+                    for (const MochiResult& r : ctx->sim->game.mochi.results) {
+                        done = r.text; arg = r.tool == tool ? arg : arg;
+                        ctx->brain->result(r);
+                    }
+                    ctx->sim->game.mochi.results.clear();
+                } else if (e.kind == BrainEvent::Text) {
+                    reply = e.delta ? reply + e.text : e.text;
+                } else if (e.kind == BrainEvent::Done) {
+                    finished = true;
+                } else if (e.kind == BrainEvent::Status) {
+                    report += "[Mochi's mind: " + e.text + "]\n";
+                }
+            }
+            if (!finished) SDL_Delay(15);
+        }
+        if (!finished) report += "[Mochi did not answer in time]\n";
+        mochiReport(words, tool, arg, done, reply);
+        char secs[48];
+        std::snprintf(secs, sizeof(secs), "  (%s, %.1f s)\n", ctx->brain->name().c_str(),
+                      (SDL_GetTicks64() - start) / 1000.0);
+        report += secs;
+        showReply(reply);
+        std::ofstream(outDir + "/mochi_transcript.txt", std::ios::app)
+            << "mochi\t" << words << "\t" << tool << "\t" << arg << "\t" << reply << "\n";
+    };
+    // A recorded exchange played back (for videos): the box, the order, the words.
+    auto whisperReplay = [&](const std::string& words, const std::string& tool, const std::string& arg,
+                             const std::string& reply) {
+        if (!recDir.empty()) {
+            for (size_t n = 1; n <= words.size(); n += 2) {
+                Diff d;
+                showWhisperBox(scene, *ctx->sim, words.substr(0, n), false, n, d);
+                applyUi(ctx, d);
+                recordFrame();
+            }
+            for (int i = 0; i < 18; ++i) {
+                Diff d;
+                showWhisperBox(scene, *ctx->sim, words, true, static_cast<uint64_t>(i * 2), d);
+                applyUi(ctx, d);
+                recordFrame();
+            }
+            Diff d;
+            hideWhisperBox(*ctx->sim, d);
+            applyUi(ctx, d);
+        }
+        std::string done;
+        if (!tool.empty()) {
+            MochiOrder o;
+            o.tool = tool; o.arg = arg; o.callId = "replay";
+            ctx->sim->game.mochi.orders.push_back(o);
+            InputFrame f; f.down = held; tick(f);
+            for (const MochiResult& r : ctx->sim->game.mochi.results) done = r.text;
+            ctx->sim->game.mochi.results.clear();
+        }
+        mochiReport(words, tool, arg, done, reply);
+        showReply(reply);
     };
 
     std::string line;
     int lineNo = 0;
     while (std::getline(in, line)) {
         ++lineNo;
+        if (!line.empty() && line.back() == '\r') line.pop_back();
+        if (line.compare(0, 6, "mochi\t") == 0) {
+            std::vector<std::string> f;
+            size_t a = 6;
+            for (;;) {
+                size_t b = line.find('\t', a);
+                f.push_back(line.substr(a, b == std::string::npos ? std::string::npos : b - a));
+                if (b == std::string::npos) break;
+                a = b + 1;
+            }
+            while (f.size() < 4) f.push_back("");
+            whisperReplay(f[0], f[1], f[2], f[3]);
+            continue;
+        }
+        if (line.compare(0, 8, "whisper ") == 0) {
+            whisperLive(line.substr(8));
+            continue;
+        }
         std::vector<std::string> w = splitWords(line);
         if (w.empty() || w[0][0] == '#') continue;
         const std::string& cmd = w[0];
@@ -596,6 +909,50 @@ static int runPlaytest(LoopContext* ctx, const std::string& cmdPath, const std::
                 tick(up);
                 idle(4);
             }
+        } else if (cmd == "await-mochi") {
+            // Until the Tryll model is loaded (or the time runs out).
+            const Uint64 start = SDL_GetTicks64();
+            const Uint64 limit = static_cast<Uint64>(seconds(1, 600.0f) * 1000.0f);
+            while (ctx->brain && ctx->brain->name() != "Tryll Engine" && SDL_GetTicks64() - start < limit) {
+                BrainEvent e;
+                while (ctx->brain->poll(e))
+                    if (e.kind == BrainEvent::Status) report += "[Mochi's mind: " + e.text + "]\n";
+                SDL_Delay(50);
+            }
+            report += "[Mochi's mind: " + (ctx->brain ? ctx->brain->name() : std::string("none")) + "]\n";
+        } else if (cmd == "record" && w.size() >= 2) {
+            if (w[1] == "off") {
+                recDir.clear();
+                ctx->recording = false;
+                // The sound of what was filmed, synthesised as it was heard.
+                Audio a;
+                const int perTick = 44100 / 60;
+                std::vector<float> buf(static_cast<size_t>(perTick) * 2);
+                std::vector<int16_t> pcm;
+                size_t si = 0, mi = 0;
+                for (uint64_t t = recFirstTick; t <= ctx->sim->clock.tick; ++t) {
+                    while (mi < ctx->recMoods.size() && ctx->recMoods[mi].first <= t) a.setMoodOffline(ctx->recMoods[mi++].second);
+                    while (si < ctx->recSounds.size() && ctx->recSounds[si].first <= t) a.playOffline(ctx->recSounds[si++].second);
+                    a.renderOffline(buf.data(), perTick);
+                    for (float v : buf) pcm.push_back(static_cast<int16_t>(std::max(-1.0f, std::min(1.0f, v)) * 32000.0f));
+                }
+                std::ofstream wav(outDir + "/sound.wav", std::ios::binary);
+                auto u32 = [&](uint32_t v) { wav.write(reinterpret_cast<const char*>(&v), 4); };
+                auto u16 = [&](uint16_t v) { wav.write(reinterpret_cast<const char*>(&v), 2); };
+                const uint32_t bytes = static_cast<uint32_t>(pcm.size() * 2);
+                wav.write("RIFF", 4); u32(36 + bytes); wav.write("WAVEfmt ", 8); u32(16); u16(1); u16(2);
+                u32(44100); u32(44100 * 4); u16(4); u16(16); wav.write("data", 4); u32(bytes);
+                wav.write(reinterpret_cast<const char*>(pcm.data()), bytes);
+                report += "[recorded " + std::to_string(recFrame) + " frames at 30 fps, and sound.wav]\n";
+            } else {
+                recDir = w[1];
+                recFrame = 0;
+                recFirstTick = ctx->sim->clock.tick;
+                ctx->recording = true;
+                ctx->recSounds.clear();
+                ctx->recMoods.clear();
+                ctx->recMoods.push_back({recFirstTick, ctx->sim->game.mood});
+            }
         } else if (cmd == "wait") {
             idle(static_cast<int>(std::lround(seconds(1, 1.0f) * 60.0f)));
         } else if (cmd == "look") {
@@ -621,7 +978,7 @@ static int runPlaytest(LoopContext* ctx, const std::string& cmdPath, const std::
             } else if (w[1] == "hp") {
                 st.game.hp = std::atoi(w[2].c_str());
             }
-            ctx->renderer->applyDiff(d);
+            applyUi(ctx, d);
             idle(1);
         } else {
             report += "[line " + std::to_string(lineNo) + ": unknown command '" + line + "']\n";
@@ -677,7 +1034,35 @@ int main(int, char**) {
     if (const char* v = getenv("CV_PLAYTEST_OUT")) playtestOut  = v;
     if (const char* v = getenv("CV_MUTE"))         mute         = (std::atoi(v) != 0);
 #endif
+#if defined(_WIN32)
+    // The Windows release: the game is a folder; run from it, and play the game.
+    if (char* base = SDL_GetBasePath()) { _chdir(base); SDL_free(base); }
+    if (scenePath.empty()) scenePath = "src/levels/game.json";
+#endif
     const bool playtest = !playtestPath.empty();
+
+#if !defined(__EMSCRIPTEN__)
+    // Headless playtest: the simulation alone, no window and no GPU (a build
+    // machine, or the Tryll recording run). Screenshots are skipped.
+    if (playtest && getenv("CV_HEADLESS") && std::atoi(getenv("CV_HEADLESS")) != 0) {
+        if (SDL_Init(SDL_INIT_TIMER) != 0) { SDL_Log("SDL_Init failed: %s", SDL_GetError()); return 1; }
+        Scene* hs = new Scene();
+        std::string err;
+        if (scenePath.empty() || !loadScene(scenePath.c_str(), *hs, err)) {
+            SDL_Log("Scene load failed (%s): %s", scenePath.c_str(), err.c_str());
+            return 1;
+        }
+        LoopContext* hc = new LoopContext{
+            nullptr, nullptr, 0, 0, 0, 0, 0, true, 0, -1.0f, false, 0, false, hs, nullptr, nullptr
+        };
+        startScene(hc);
+        const char* from = getenv("CV_PLAYTEST_FROM");
+        int rc = runPlaytest(hc, playtestPath, playtestOut, from ? std::atoi(from) : 0);
+        SDL_Quit();
+        std::fflush(stdout);
+        std::_Exit(rc);   // the bridge's reader thread may still be blocked on stdin
+    }
+#endif
 
     int viewOverride = -1;
     if (viewName == "topdown")      viewOverride = RIG_TOPDOWN;
@@ -708,6 +1093,7 @@ int main(int, char**) {
     SDL_GLContext glCtx = SDL_GL_CreateContext(window);
     if (!glCtx) { SDL_DestroyWindow(window); SDL_Quit(); return 1; }
     SDL_GL_SetSwapInterval(1);
+    SDL_StopTextInput();   // the keyboard writes words only in Mochi's whisper box
 
 #if !defined(__EMSCRIPTEN__) && !defined(__APPLE__)
     glewExperimental = GL_TRUE;
