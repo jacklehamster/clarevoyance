@@ -639,9 +639,14 @@ void showMochiSpeech(const Scene& scene, SimState& state, const std::string& tex
     const char* G = "mochi.say";
     uiClearGroup(state, G, out);
     if (text.empty()) return;
-    const float size = 24.0f, lineH = 28.0f, maxW = 600.0f;
+    // Long answers get smaller type rather than losing their beginning.
+    float size = 24.0f, lineH = 28.0f, maxW = 600.0f;
     std::vector<std::string> lines = wrapWords(text, size, maxW);
-    if (lines.size() > 4) lines.erase(lines.begin(), lines.end() - 4);
+    if (lines.size() > 4) {
+        size = 19.0f; lineH = 22.0f; maxW = 680.0f;
+        lines = wrapWords(text, size, maxW);
+        if (lines.size() > 6) { lines.resize(6); lines.back() += "..."; }
+    }
     const float x0 = 1270.0f - maxW - 120.0f, x1 = 1262.0f;
     // Above the conversation window when one is open, else near the bottom.
     const float lift = state.talk.active ? 160.0f : 0.0f;
