@@ -721,6 +721,9 @@ static int runPlaytest(LoopContext* ctx, const std::string& cmdPath, const std::
     std::string recDir;
     int recFrame = 0;
     uint64_t recFirstTick = 0;
+    // Frames filmed while time stood still (the whisper box): {tick, frames}. The
+    // sound keeps playing over them (music, no new cues) so picture and sound agree.
+    std::vector<std::pair<uint64_t, int>> recPauses;
     uint64_t bubbleOffAt = 0;          // sim tick when Mochi's words leave the screen
     auto renderTo = [&](const std::string& path, float dt, int settle) {
         if (!ctx->renderer) return false;
@@ -827,6 +830,7 @@ static int runPlaytest(LoopContext* ctx, const std::string& cmdPath, const std::
     auto whisperReplay = [&](const std::string& words, const std::string& tool, const std::string& arg,
                              const std::string& reply) {
         if (!recDir.empty()) {
+            const int before = recFrame;
             for (size_t n = 1; n <= words.size(); n += 2) {
                 Diff d;
                 showWhisperBox(scene, *ctx->sim, words.substr(0, n), false, n, d);
@@ -839,6 +843,7 @@ static int runPlaytest(LoopContext* ctx, const std::string& cmdPath, const std::
                 applyUi(ctx, d);
                 recordFrame();
             }
+            recPauses.push_back({ctx->sim->clock.tick, recFrame - before});
             Diff d;
             hideWhisperBox(*ctx->sim, d);
             applyUi(ctx, d);
@@ -1023,8 +1028,12 @@ static int runPlaytest(LoopContext* ctx, const std::string& cmdPath, const std::
                 for (uint64_t t = recFirstTick; t <= ctx->sim->clock.tick; ++t) {
                     while (mi < ctx->recMoods.size() && ctx->recMoods[mi].first <= t) a.setMoodOffline(ctx->recMoods[mi++].second);
                     while (si < ctx->recSounds.size() && ctx->recSounds[si].first <= t) a.playOffline(ctx->recSounds[si++].second);
-                    a.renderOffline(buf.data(), perTick);
-                    for (float v : buf) pcm.push_back(static_cast<int16_t>(std::max(-1.0f, std::min(1.0f, v)) * 32000.0f));
+                    int extra = 0;
+                    for (const auto& pz : recPauses) if (pz.first == t) extra += pz.second * 2;
+                    for (int k = 0; k <= extra; ++k) {
+                        a.renderOffline(buf.data(), perTick);
+                        for (float v : buf) pcm.push_back(static_cast<int16_t>(std::max(-1.0f, std::min(1.0f, v)) * 32000.0f));
+                    }
                 }
                 std::ofstream wav(outDir + "/sound.wav", std::ios::binary);
                 auto u32 = [&](uint32_t v) { wav.write(reinterpret_cast<const char*>(&v), 4); };
@@ -1038,6 +1047,7 @@ static int runPlaytest(LoopContext* ctx, const std::string& cmdPath, const std::
                 recDir = w[1];
                 recFrame = 0;
                 recFirstTick = ctx->sim->clock.tick;
+                recPauses.clear();
                 ctx->recording = true;
                 ctx->recSounds.clear();
                 ctx->recMoods.clear();

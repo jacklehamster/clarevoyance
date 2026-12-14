@@ -84,7 +84,7 @@ def main():
 
     game = work / "game.mp4"
     subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-framerate", str(FPS), "-i", str(work / "rec/f%05d.png"),
-                    "-i", str(work / "rec/sound.wav"), "-vf", "format=yuv420p", "-c:v", "libx264", "-crf", "18",
+                    "-i", str(work / "sound.wav"), "-vf", "format=yuv420p", "-c:v", "libx264", "-crf", "18",
                     "-c:a", "aac", "-shortest", str(game)], check=True)
     parts = [still("title", 4), still("how", 5), game, still("end", 4)]
     (work / "list.txt").write_text("".join(f"file '{p}'\n" for p in parts))
