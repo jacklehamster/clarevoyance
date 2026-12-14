@@ -56,6 +56,8 @@
 #include "game.h"
 #include "mochi.h"
 #include "mochi_brain.h"
+#include "game_internal.h"
+#include "game_state.h"
 #include "terrain.h"
 #include "third_party/stb_image_write.h"
 
@@ -893,6 +895,94 @@ static int runPlaytest(LoopContext* ctx, const std::string& cmdPath, const std::
             idle(ticks - 1);
             InputFrame up;
             for (const auto& k : keys) { held.erase(k); up.released.insert(k); }
+            up.down = held;
+            tick(up);
+        } else if (cmd == "fight") {
+            // A deterministic autopilot that fights like a careful player: step out of
+            // any lunge line it sees coming, close in and strike dazed creatures, and
+            // otherwise hold a lunge's length away to draw the next one. Reads only the
+            // sim, so the same session always plays the same way.
+            const int ticks = static_cast<int>(std::lround(seconds(1, 3.0f) * 60.0f));
+            std::unordered_set<std::string> prev;
+            for (int i = 0; i < ticks; ++i) {
+                const SimState& st = *ctx->sim;
+                const float now = static_cast<float>(st.clock.time());
+                const Vec3 me = gi::heroPos(scene, st);
+                Vec3 move = {0, 0, 0};
+                bool strike = false;
+                float bestD = 1e9f;
+                Vec3 bestP = me;
+                Foe bestState = Foe::Idle;
+                for (const auto& kv : st.game.enemies) {
+                    auto it = st.entities.find(kv.first);
+                    if (it == st.entities.end()) continue;
+                    const EnemyAI& ai = kv.second;
+                    const Vec3 p = motionAt(it->second, now);
+                    if (ai.state == Foe::Windup || ai.state == Foe::Lunge) {
+                        // Distance from Clare to the lunge's line; step sideways out of it.
+                        Vec3 a = ai.lungeFrom, b = ai.lungeTo;
+                        Vec3 ab = gi::flat(b - a);
+                        float L = length(ab);
+                        if (L > 1e-3f) {
+                            Vec3 u = ab * (1.0f / L);
+                            Vec3 am = gi::flat(me - a);
+                            float t = std::max(0.0f, std::min(L + 0.6f, dot(am, u)));
+                            Vec3 off = am - u * t;
+                            if (length(off) < 1.5f) {
+                                Vec3 side = {-u.z, 0, u.x};
+                                move = move + (dot(off, side) >= 0 ? side : side * -1.0f) * 2.0f;
+                            }
+                        }
+                    }
+                    const float d = gi::dist2D(p, me);
+                    if (d < bestD) { bestD = d; bestP = p; bestState = ai.state; }
+                }
+                if (length(move) < 1e-3f && bestD < 10.0f) {
+                    Vec3 to = gi::flat(bestP - me);
+                    to = length(to) > 1e-3f ? normalize(to) : to;
+                    const bool dazed = bestState == Foe::Recover || bestState == Foe::Stagger;
+                    if (dazed) {
+                        if (bestD > 1.15f) move = to; else strike = true;
+                        if (bestD <= 1.15f && (st.clock.tick % 3) == 0) move = to * 0.5f;
+                    } else if (bestD < 2.3f) {
+                        move = to * -1.0f;
+                    } else if (bestD > 3.4f) {
+                        move = to;
+                    }
+                }
+                Vec3 fwd, right;
+                rigAxes(st.rig, fwd, right);
+                std::unordered_set<std::string> keys;
+                if (length(move) > 1e-3f) {
+                    Vec3 m = normalize(move);
+                    float f = dot(m, gi::flat(fwd)), r = dot(m, gi::flat(right));
+                    if (f > 0.38f) keys.insert("w");
+                    if (f < -0.38f) keys.insert("s");
+                    if (r > 0.38f) keys.insert("d");
+                    if (r < -0.38f) keys.insert("a");
+                }
+                InputFrame fr;
+                fr.down = keys;
+                for (const auto& k : keys) if (!prev.count(k)) fr.pressed.insert(k);
+                for (const auto& k : prev) if (!keys.count(k)) fr.released.insert(k);
+                if (strike && st.clock.tick >= st.game.attackReady) {
+                    fr.down.insert("j");
+                    fr.pressed.insert("j");
+                    keys.insert("j");
+                }
+                prev = keys;
+                prev.erase("j");
+                tick(fr);
+                if (fr.pressed.count("j")) {
+                    InputFrame up;
+                    up.down = prev;
+                    up.released.insert("j");
+                    tick(up);
+                    ++i;
+                }
+            }
+            InputFrame up;
+            for (const auto& k : prev) up.released.insert(k);
             up.down = held;
             tick(up);
         } else if (cmd == "press" && w.size() >= 2) {

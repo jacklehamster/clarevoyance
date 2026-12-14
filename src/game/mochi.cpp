@@ -19,7 +19,7 @@ namespace {
 
 // --- Tuning ---------------------------------------------------------------------------
 const int   MAX_MAGIC       = 3;
-const float STAR_SECONDS    = 10.0f;   // one star of magic comes back
+const float STAR_SECONDS    = 7.0f;    // one star of magic comes back
 const float SIGHT_SECONDS   = 10.0f;   // foresee
 const float FREEZE_SECONDS  = 4.0f;    // freeze nearest
 const float FREEZE_ALL_SECONDS = 3.0f; // freeze all
@@ -365,7 +365,7 @@ MochiOrder parseWhisper(const std::string& raw) {
     } else if (hasWord(t, {"lure", "distract", "decoy", "bait", "draw them", "draw it", "taunt"})) {
         o.tool = "lure";
     } else if (hasWord(t, {"foresee", "foresight", "future", "vision", "sight", "see further", "see more",
-                           "show me what", "lend me"})) {
+                           "show me what", "lend me", "attacks", "see their", "see them", "before they"})) {
         o.tool = "foresee";
     } else if (hasWord(t, {"heal", "hurt", "mend", "patch", "health", "purr"})) {
         o.tool = "heal";
@@ -643,7 +643,9 @@ void showMochiSpeech(const Scene& scene, SimState& state, const std::string& tex
     std::vector<std::string> lines = wrapWords(text, size, maxW);
     if (lines.size() > 4) lines.erase(lines.begin(), lines.end() - 4);
     const float x0 = 1270.0f - maxW - 120.0f, x1 = 1262.0f;
-    const float top = 150.0f + lines.size() * lineH, bottom = 128.0f - 18.0f;
+    // Above the conversation window when one is open, else near the bottom.
+    const float lift = state.talk.active ? 160.0f : 0.0f;
+    const float top = 150.0f + lift + lines.size() * lineH, bottom = 110.0f + lift;
     uiFrameAt(scene, state, G, x0, bottom, x1, top + 14.0f, 4.0f, {1, 1, 1, 0.92f}, out);
     uiQuadAt(scene, state, G, scene.game.propSheet, PROP_MOCHI, x0 + 44.0f, (top + bottom) * 0.5f + 4.0f,
              68.0f, 68.0f, 5.0f, {1, 1, 1, 1}, out);

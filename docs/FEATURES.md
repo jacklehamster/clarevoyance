@@ -54,6 +54,15 @@ Status of the latest playtest round is kept in the **Verified** column:
 | F35 | Striking | SPACE with nobody to talk to, or J, near a creature. | A slash arc in front of Clare, a hit sound and flash on the creature, which is knocked back. A dazed creature takes double damage (a brighter sound). Beaten creatures vanish in a puff and drop coins. | `test_combat` | — |
 | F36 | Falling | Lose every heart. | "You fall…", a pause, then Clare wakes where she last rested ("You wake in …") with full hearts. Nothing is lost. | `test_fall_and_wake` | — |
 
+## Mochi, the companion (Tryll Engine)
+
+| ID | Feature | How to check it by playing | Expected | Unit tests | Verified |
+|----|---------|----------------------------|----------|------------|----------|
+| F40 | Mochi follows | Walk around after the introduction. | A smoke-grey cat trots at Clare's heel, blinks, naps when out of magic; three stars on the HUD are his magic (one back every 7 s). | — | — |
+| F41 | Whispering | Press T, type, Enter. | Time stands still while the box is open; "Mochi listens..." while he thinks; his answer appears in a bubble with his portrait. Esc closes the box without quitting. | — | — |
+| F42 | Spells | Ask in your own words: freeze / distract / see their attacks / where's a shard / grab the coins / heal me / what's around. | One spell per request: frost dazes creatures (double damage); a lure makes them chase Mochi; foresight jumps to tier 3 for 10 s; glowing paw prints lead to the place; coins and hearts fly to Clare; a heart mended; a spoken report. Out of stars or nothing in reach: he says so and nothing is spent. | — | — |
+| F43 | Mochi's mind | Start with `Play Clarevoyance.exe` (Windows). | After consent, a Tryll Engine agent decides (ToolCall node; the game is the tool) and speaks (Generate node). The HUD line "Mochi's mind:" names the model. Without it, plain keywords still work. | — | — |
+
 ## Treasure and progress
 
 | ID | Feature | How to check it by playing | Expected | Unit tests | Verified |

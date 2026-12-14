@@ -1,33 +1,26 @@
 # The session played with the real Tryll Engine (CI: Windows, "tryll-session"),
-# whose transcript is replayed to film the video. Keep it deterministic.
+# whose transcript is replayed to film the video (scripts/make_video.py).
+# `fight` is a deterministic autopilot, so the fight reads well whatever Mochi does.
 press space
 wait 1
 press space 16
-await-mochi 900
-hold w 1.2
+await-mochi 1500
+hold w 1.0
 whisper Mochi, who are you really?
 whisper Where can I find an echo shard?
-hold w,d 2.5
-cheat teleport 33 -33
-wait 0.6
-whisper what's around us?
-hold w 1.0
-whisper freeze the closest one!
-press j 3
-wait 0.5
-whisper they're coming, distract them
+hold w,d 1.2
+wait 1
+cheat teleport 41 -41
+wait 0.3
+whisper There are so many of them! What do we do?
+whisper Freeze them all, quick!
+fight 8
+whisper They're coming again, distract them!
+fight 14
+whisper Let me see their attacks before they land
+fight 8.5
+whisper Grab the coins for me, would you?
 wait 1.5
-press j 3
-wait 1
-whisper let me see their attacks coming
-hold a 0.6
-press j 2
-hold d 0.6
-press j 2
-wait 1
-whisper grab the coins
-wait 1
-whisper I'm hurt, can you heal me?
-whisper freeze all of them
+whisper What do you think of the Hollow Seer?
+whisper Thank you, Mochi. You're a good cat.
 wait 2
-look

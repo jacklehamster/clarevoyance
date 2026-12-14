@@ -29,7 +29,7 @@ MOCHI
 Ask him anything, in your own words: "freeze them all!", "distract them",
 "let me see their attacks", "where's the nearest shard?", "grab the coins",
 "I'm hurt", "what's around us?". He casts one spell per request. Spells cost
-his magic (the three stars under your coins; they come back slowly), so ask
+his magic (the three stars under your coins; one comes back every 7 seconds), so ask
 at the right moment. Mochi's mind is a Tryll Engine agent: a ToolCall node
 (his spells are the game's tools; the game carries them out and tells him
 what happened) and a Generate node (he tells you, in character).

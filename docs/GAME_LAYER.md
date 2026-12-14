@@ -122,6 +122,19 @@ SPACE returns to the world.
 poses), creatures (24 × 8) and props at startup; `src/engine/audio.h` synthesises the sound
 effects and the music, whose mood the game chooses.
 
+**Mochi** (`src/game/mochi.*`, `mochi_brain.*`, `tools/mochi_bridge/`). The cat wizard who
+follows Clare and answers whispers (T). His spells are game tools — `foresee`, `freeze(which)`,
+`lure`, `guide(place)`, `fetch`, `heal`, `scout` — paid with three regenerating stars. A
+`MochiBrain` turns words into an order: the `BridgeBrain` asks a **Tryll Engine** agent through
+the Python bridge (the bridge starts the game with `CV_MOCHI_BRIDGE=1` and they exchange one
+JSON object per line on stdin/stdout); the `OfflineBrain` matches keywords (web build, no
+model yet, or a 25 s timeout). Orders enter `SimState::game.mochi.orders` and run at a tick,
+so the simulation stays deterministic and a recorded session (`mochi_transcript.txt`) replays
+exactly. The game's result text ("ok: froze 3 creatures…" / "failed: not enough magic…") is
+the tool result Tryll's Generate node turns into Mochi's reply. Freeze puts creatures in their
+dazed state; a lure retargets creatures within 11 steps to Mochi, and his lunge-struck poof
+ends it.
+
 **Screens.** Title, HUD (hearts, shards, foresight, coins, facing), place names on entering
 a site, toasts, the fallen screen, THE END — all overlay instances (`game.*` groups).
 

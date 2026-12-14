@@ -319,7 +319,10 @@ action-RPG from title screen to THE END, where everything is generated as you pl
 endless world (main road, forks, villages, ruins, shrines, the Spire), people with
 generated faces and words, creatures with generated bodies, synthesised sound and
 generative music. Find three Echo Shards (each sharpens Clare's foresight: the shims show
-further ahead), open the Spire, beat the Hollow Seer. See `docs/GAME_LAYER.md` ("The game"),
+further ahead), open the Spire, beat the Hollow Seer. **Mochi**, the cat wizard, follows
+Clare: whisper to him (T) and his mind — a Tryll Engine agent on Windows via
+`tools/mochi_bridge`, a keyword brain elsewhere — casts spells that are game tools (entry for
+the Tryll AI Companion Jam; Windows build in `.github/workflows/windows.yml`). See `docs/GAME_LAYER.md` ("The game"),
 the feature map `docs/FEATURES.md`, and `docs/PLAYTEST.md` for playing from a terminal
 (`scripts/play.sh`, used by playtest agents).
 

@@ -33,6 +33,12 @@ scripts/play.sh /tmp/me                          # just show where things stand
 | `look` | Add a full description at this moment to the output. |
 | `shot <name>` | Save a screenshot at this moment as `<session>/<name>.png`. |
 | `cheat shards|coins|charms <n>` · `cheat teleport <x> <z>` · `cheat hp <n>` | **QA only** — a real player can't. Use only to reach a late feature you were asked to test, and say so in your report. |
+| `whisper <words>` | Press T, type the words, Enter: ask Mochi. Waits for his answer and reports the spell he chose, its result and what he said. With the Tryll bridge (`tools/mochi_bridge`) a real Tryll Engine agent answers; otherwise the offline keyword brain. |
+| `await-mochi [seconds]` | Wait (game paused) until Mochi's Tryll mind is loaded. Without a bridge it returns at once. |
+| `mochi<TAB>words<TAB>tool<TAB>arg<TAB>reply` | Replay one recorded answer (a line of `mochi_transcript.txt`) exactly: same order, same tick, same words. Used to film a Tryll session. |
+| `record <dir>` / `record off` | Write every other frame to `<dir>/f00000.png…` (30 fps) and the synthesised sound to `<dir>/sound.wav`. |
+
+With `CV_HEADLESS=1` the game runs with no window (no GL: no screenshots), as on a CI machine.
 
 Several commands can go in one call, separated by `;`. A line starting with `#` is a note to
 yourself and is ignored.
