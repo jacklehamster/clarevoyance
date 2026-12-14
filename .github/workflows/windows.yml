@@ -50,6 +50,10 @@ jobs:
           Copy-Item src/levels "$out/src/levels" -Recurse
           Copy-Item art $out -Recurse
           Copy-Item tools/mochi_bridge/README.txt "$out/README.txt"
+          # The Visual C++ runtime, app-local, for machines without the redistributable.
+          foreach ($dll in "vcruntime140.dll", "vcruntime140_1.dll", "msvcp140.dll") {
+            if (Test-Path "C:/Windows/System32/$dll") { Copy-Item "C:/Windows/System32/$dll" $out }
+          }
           Get-ChildItem $out
           Compress-Archive -Path $out -DestinationPath Clarevoyance-windows.zip
 
