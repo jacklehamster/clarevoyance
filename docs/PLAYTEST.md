@@ -1,0 +1,57 @@
+# Playtesting Clarevoyance from a terminal
+
+`scripts/play.sh` lets anyone — a person or an AI agent — play the real game one turn at a
+time, with the same rules, world and timing as the web build. Each call adds your next
+inputs to the session and replays the whole session from the start (the simulation is
+deterministic, so the replay is exact). You get back:
+
+- a **text report**: the screen (title / playing / conversation / fallen / the end), hearts,
+  coins, shards, foresight, which way the camera faces, where you are, the dialogue box and
+  its choices, everything nearby with direction and distance, and an ASCII map rotated so
+  that *forward is up*;
+- a **screenshot** of exactly what the game shows, `<session>/now.png` (and any `shot`
+  you asked for). Look at it — the picture is the real game; the text is a helper.
+
+Run everything from the repository root after `make build`.
+
+```bash
+scripts/play.sh /tmp/me new                      # a new game, at the title screen
+scripts/play.sh /tmp/me "press space"            # begin
+scripts/play.sh /tmp/me "press space 8"          # read through the introduction
+scripts/play.sh /tmp/me "hold w 1.5"             # walk forward for 1.5 s
+scripts/play.sh /tmp/me "hold w,d 0.8; look"     # forward-right, then describe
+scripts/play.sh /tmp/me                          # just show where things stand
+```
+
+## Commands
+
+| Command | What it does |
+|---------|--------------|
+| `hold <keys> <seconds>` | Hold keys down together for that long (`hold w 2`, `hold w,a 0.5`). |
+| `press <key> [times]` | Tap a key, optionally several times. |
+| `wait <seconds>` | Do nothing for a while (the world keeps going). |
+| `look` | Add a full description at this moment to the output. |
+| `shot <name>` | Save a screenshot at this moment as `<session>/<name>.png`. |
+| `cheat shards|coins|charms <n>` · `cheat teleport <x> <z>` · `cheat hp <n>` | **QA only** — a real player can't. Use only to reach a late feature you were asked to test, and say so in your report. |
+
+Several commands can go in one call, separated by `;`. A line starting with `#` is a note to
+yourself and is ignored.
+
+## Keys
+
+| Key | Action |
+|-----|--------|
+| `w a s d` (or `up down left right`) | Walk — relative to the camera: `w` is away from the camera (up on the map). In a conversation, up/down (`w`/`s`) move the choice cursor. |
+| `space` (or `enter`) | Talk to someone next to you / next line / confirm a choice. With nobody to talk to: **strike**. |
+| `j` | Strike. |
+| `q` / `e` | Turn the camera a quarter turn left / right. |
+| `v` | Switch between the top-down view and the dungeon (behind Clare) view. |
+
+## Things worth knowing
+
+- Time only passes through `hold`, `press` (about 0.1 s each) and `wait`. Creatures act
+  while you hold keys or wait.
+- North is −z. The report's map shows `@` for Clare, forward is always up.
+- Pale blue ghosts are **shims**: where a creature will be a moment from now.
+- Sound and music exist in the real game but can't be heard here.
+- The session folder keeps `commands.txt` (your whole game so far) — edit it to undo.

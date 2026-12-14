@@ -1,0 +1,83 @@
+# Clarevoyance — Feature Map
+
+Every feature of the game (`src/levels/game.json`, `make play`, the first card on
+https://clare.dobuki.net), how a person would check it by playing, and what should happen.
+Playtests (human or agent, see [PLAYTEST.md](PLAYTEST.md)) report against these IDs.
+Unit tests that cover a feature are named in the last column.
+
+Status of the latest playtest round is kept in the **Verified** column:
+✅ passed as a player would see it · ⚠️ works with a concern · ❌ broken · — not yet played.
+
+## Starting out
+
+| ID | Feature | How to check it by playing | Expected | Unit tests | Verified |
+|----|---------|----------------------------|----------|------------|----------|
+| F01 | Title screen | Open the game. | "CLAREVOYANCE", a tagline, "Press SPACE to begin", the controls. Clare cannot walk yet. SPACE starts. | `test_title_and_intro` | — |
+| F02 | Introduction | Press SPACE through the opening lines; press SPACE while a line is still typing. | Narration and Clare's lines (her face in the badge), typed out; SPACE finishes a line, then moves on; the window closes after the last line. | `test_title_and_intro` | — |
+| F03 | Walking | WASD / arrows. Walk into a wall, a tree, a villager; walk diagonally into a wall. | Camera-relative movement (W = away from the camera). Walls, water, trees, rocks, bushes and people stop her; she slides along walls. Walking animation, footsteps. | `test_collision` | — |
+| F04 | Camera | Q / E; V. | Quarter turns, eased (never a snap); W stays "away from the camera" after turning; "Facing …" in the top-right updates. V blends between the 45° top-down view and the low dungeon-crawl view. | `test_rig` | — |
+| F05 | Seeing through walls | Walk behind a wall in top-down; in dungeon view, back into a corner. | Top-down: Clare's silhouette shows through the wall. Dungeon view: the camera moves in front of the wall rather than hide her. | — | — |
+
+## The world
+
+| ID | Feature | How to check it by playing | Expected | Unit tests | Verified |
+|----|---------|----------------------------|----------|------------|----------|
+| F10 | The main road | Walk north from Hearthmere along the road. | A three-wide dirt road winding north (and south) without end. | `test_worldgen` | — |
+| F11 | Forks | Follow the road; look for side roads. | Branch roads leave the main road toward ruins, villages and shrines beside it, and reach them. | `test_worldgen` | — |
+| F12 | Sites | Visit a village, a ruin, a shrine. | Villages: houses, plaza, well, braziers, people. Ruins: walled rooms joined by doorways, broken walls, braziers, a chest in the deepest room. Shrines: a ring of low stones, a seer stone, a hermit. | `test_worldgen` | — |
+| F13 | Place names | Walk into a site. | Its name shows at the top ("Hearthmere", "The Mossy Keep"...). | — | — |
+| F14 | The wilds | Leave the road. | Meadow, dunes with cacti, forest; plants and rocks, some blocking. | `test_terrain_procedural` | — |
+| F15 | Stable world | Note something odd (a cactus, a ruin's shape), walk far away, come back. | Exactly the same. | `test_terrain_streamer`, `test_worldgen` | — |
+| F16 | Endless | Walk far in any direction. | Ground, plants and sites keep coming; nothing breaks. | `test_worldgen` | — |
+
+## People
+
+| ID | Feature | How to check it by playing | Expected | Unit tests | Verified |
+|----|---------|----------------------------|----------|------------|----------|
+| F20 | Villagers | Watch them in a village. | Each looks different; villagers wander; people turn to face Clare when she comes near. | `test_sprites` | — |
+| F21 | Talking | Stand next to someone. | A hint "SPACE: Talk to <name>". SPACE opens a window with their face and name, text typed out with a voice blip. | `test_dialogue_flow` | — |
+| F22 | Elders | Talk to an elder; ask each of the four questions on later visits. | First visit: introduction. Every visit: rest (hearts refill, and this is where Clare wakes if she falls), then a choice: shards → a direction and distance to the nearest unplundered ruins; the Spire → how many shards it needs; fighting → a tip; farewell. | `test_elder_and_hints` | — |
+| F23 | Hints are true | Follow an elder's or villager's directions. | The ruins are there, roughly that direction and distance. Plundered ruins are no longer suggested. | `test_elder_and_hints` | — |
+| F24 | Merchants | Talk to a merchant with and without 5 coins. | Offers a Heart Charm for 5 coins. Without the coins: "not enough". With them: coins go down, one more heart, hearts refilled. After 3 charms: sold out. | `test_merchant` | — |
+| F25 | Villagers' words | Talk to several villagers, and to one several times. | Greetings, small talk, lore, hints — varied, readable, never a template gap like "((rule))" or "{name}". | `test_grammar` | — |
+| F26 | Hermits | Visit a shrine and talk to the hermit. | Lore, then healing. | — | — |
+
+## Fighting with foresight
+
+| ID | Feature | How to check it by playing | Expected | Unit tests | Verified |
+|----|---------|----------------------------|----------|------------|----------|
+| F30 | Creatures | Enter ruins. | Each creature looks different; they wander until they notice Clare, then come at her. | `test_sprites`, `test_combat` | — |
+| F31 | The tell | Let one come close. | It stops, crouches, its eyes turn red, a rising sound: the wind-up. Then it lunges in a straight line. Afterwards it is dazed for a moment (stars). | `test_forecast_exact` | — |
+| F32 | Shims | Watch a creature before and during a wind-up. | A pale blue ghost of the creature shows where it will be a moment from now — during a wind-up, already out along the lunge's line. Standing still, the creature ends up exactly where its ghost was. | `test_forecast_exact` | — |
+| F33 | Foresight grows | Compare with 0, 1, 2, 3 shards. | The HUD's "Foresight" goes 0.45 → 0.85 → 1.25 → 1.7 s; the ghost runs further ahead and more solid; at 2 shards a red ring marks where a lunge will land; at 3, dots mark its path. | `test_forecast_exact` | — |
+| F34 | Getting hurt | Stand in a lunge's line. | A heart is lost, red flash, hurt sound and pose; Clare blinks and can't be hurt again for about a second. Only lunges hurt. | `test_combat` | — |
+| F35 | Striking | SPACE with nobody to talk to, or J, near a creature. | A slash arc in front of Clare, a hit sound and flash on the creature, which is knocked back. A dazed creature takes double damage (a brighter sound). Beaten creatures vanish in a puff and drop coins. | `test_combat` | — |
+| F36 | Falling | Lose every heart. | "You fall…", a pause, then Clare wakes where she last rested ("You wake in …") with full hearts. Nothing is lost. | `test_fall_and_wake` | — |
+
+## Treasure and progress
+
+| ID | Feature | How to check it by playing | Expected | Unit tests | Verified |
+|----|---------|----------------------------|----------|------------|----------|
+| F40 | Coins | Walk over a coin. | Spinning coin, picked up on touch, "+1 Coin", coin sound, the HUD count goes up. | `test_combat` | — |
+| F41 | Hearts | Walk over a red heart in ruins. | One heart back. | — | — |
+| F42 | Echo Shards | Reach the chest in a ruin's deepest room. | The chest opens into a shard: a chime, a sparkle, "Echo Shard n/3: you see … s ahead now", a filled shard in the HUD, foresight sharper at once. | `test_shard_and_persistence` | — |
+| F43 | Treasure stays taken | Leave the ruin, come back later. | The chest is gone for good; creatures are back (they always come back). | `test_shard_and_persistence` | — |
+
+## The ending
+
+| ID | Feature | How to check it by playing | Expected | Unit tests | Verified |
+|----|---------|----------------------------|----------|------------|----------|
+| F50 | The Spire | Walk north along the road to its end (about 190 cells from home). | A tall walled tower across the road with an iron gate. Without three shards the gate won't let her through. | `test_spire_and_ending` | — |
+| F51 | The gate opens | With three shards. | "The Spire's gate grinds open." and a rumble; the way in is clear. | `test_spire_and_ending` | — |
+| F52 | The Hollow Seer | Go in. | A large crowned creature; it roars, then lunges three times in a row before it tires. Beatable by reading its shims. Boss music. | `test_spire_and_ending` | — |
+| F53 | Epilogue and THE END | Beat it. | Victory fanfare, the epilogue, then THE END with play time, creatures beaten and falls; SPACE goes back to the world. The boss stays beaten. | `test_spire_and_ending` | — |
+
+## Presentation
+
+| ID | Feature | How to check it by playing | Expected | Unit tests | Verified |
+|----|---------|----------------------------|----------|------------|----------|
+| F60 | HUD | Look at the corners. | Hearts (one per max heart), shards out of 3, foresight in seconds, coins; "Facing …" top-right. | — | — |
+| F61 | Music | Walk from the wilds into a village, into ruins, into a fight, to the boss. | The music changes mood with the place and the danger. M mutes. (Not observable in the playtest harness.) | — | — |
+| F62 | Sound effects | Do everything. | Footsteps, blips, coins, hits, hurt, wind-ups, lunges, shards, the gate, fanfare. (Not observable in the harness.) | — | — |
+| F63 | Web build | Open the site's Play card. | Full window, controls under the game, runs smoothly. | — | — |
+| F64 | Deterministic | Replay a session. | Identical every time (what the playtest harness relies on). | `test_replay_and_description` | — |

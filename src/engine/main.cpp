@@ -24,8 +24,10 @@
 // Keys handled here: ESC = quit, C = stress-test camera toggle. Everything
 // else goes to the scene's own key bindings.
 #include <SDL.h>
+#include <algorithm>
 #include <cmath>
 #include <cstdlib>
+#include <cstring>
 #include <memory>
 #include <string>
 #include <vector>

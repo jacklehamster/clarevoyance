@@ -61,7 +61,7 @@
   ],
 
   "terrain": {
-    "sheet": 0, "seed": 174, "radius": 26,
+    "sheet": 0, "seed": 559, "radius": 26,
     "world": {"seed": 2026, "regionSize": 40, "spireRegion": -5},
     "wild": {"scale": 12, "biomes": [
       {"name": "dunes", "upTo": 88, "floor": [5, 5, 6], "props": [
@@ -125,12 +125,14 @@
     "shrine_name": ["A Seer's Shrine", "The Quiet Stone", "Shrine of the Open Eye"],
     "spire_name": ["The Spire"],
 
-    "person_name": ["#syl1.cap##syl2#", "#syl1.cap##syl2##syl3#"],
-    "syl1": ["ma", "to", "li", "be", "ro", "fen", "a", "e", "jo", "ka", "mi", "ne", "pa", "sa",
-             "ul", "wen", "ha", "bri", "co", "dal"],
-    "syl2": ["ren", "na", "rik", "la", "bin", "ra", "lo", "mund", "die", "va", "ly", "tha", "son", "ri"],
-    "syl3": ["a", "e", "an", "el", "o"],
-
+    "person_name": ["#given#", "#given#", "#syl1.cap##syl2#"],
+    "given": ["Maren", "Tobin", "Lisbet", "Rowan", "Edda", "Fenwick", "Agnes", "Jory", "Kestrel",
+              "Mira", "Nell", "Piet", "Sabine", "Ulric", "Wenna", "Hale", "Brin", "Corra", "Dall",
+              "Ottilie", "Ansel", "Ivo", "Greta", "Halvard", "Linnea", "Bastian", "Elin", "Tamsin",
+              "Oswin", "Runa", "Selden", "Yara", "Clem", "Dorran", "Fern", "Garrick"],
+    "syl1": ["ma", "to", "li", "be", "ro", "fen", "jo", "ka", "mi", "ne", "pa", "sa", "wen",
+             "ha", "bri", "co", "dal", "el", "an"],
+    "syl2": ["ren", "na", "rik", "la", "bin", "ra", "lo", "mund", "va", "ly", "son", "ri", "wyn", "dra"],
     "greeting": ["#hello# #traveller#.", "Oh! #hello.cap#, #traveller#.", "#weather.cap#, isn't it?",
                  "You're not from {place}, are you?", "Mind the creatures if you go out past the fields.",
                  "Hm? Oh. #hello.cap#."],

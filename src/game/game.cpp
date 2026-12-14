@@ -88,6 +88,16 @@ float aiRange(EnemyAI& ai, float lo, float hi) {
     return lo + (hi - lo) * (static_cast<float>(aiRand(ai) >> 8) * (1.0f / 16777216.0f));
 }
 
+// "0.45 s", "1.7 s": seconds with no trailing zeros.
+std::string secondsText(float seconds) {
+    char buf[32];
+    std::snprintf(buf, sizeof(buf), "%.2f", seconds);
+    std::string t = buf;
+    while (!t.empty() && t.back() == '0') t.pop_back();
+    if (!t.empty() && t.back() == '.') t.pop_back();
+    return t + " s";
+}
+
 std::string placeName(const Scene& scene, const Site& site) {
     Rng r(hashKey(site.key, 0x4E414D45u));
     const char* rule = "village_name";
@@ -957,7 +967,7 @@ void refreshGameHud(const Scene& scene, SimState& state, Diff& out) {
         uiQuadAt(scene, state, G, cfg.propSheet, i < shards ? PROP_SHARD_ICON : PROP_SHARD_ICON_EMPTY,
                  HUD_X + i * HUD_GAP, HUD_TOP - 44.0f, HUD_ICON, HUD_ICON, 2.0f, WHITE, out);
     char line[96];
-    std::snprintf(line, sizeof(line), "Foresight %.1f s", cfg.foresight[tier]);
+    std::snprintf(line, sizeof(line), "Foresight %s", secondsText(cfg.foresight[tier]).c_str());
     uiTextAt(scene, state, G, line, HUD_X + cfg.shardsToWin * HUD_GAP - 6.0f, HUD_TOP - 30.0f,
              22.0f, 3.0f, {0.75f, 0.85f, 1.0f, 1.0f}, out);
     uiQuadAt(scene, state, G, cfg.propSheet, PROP_COIN, HUD_X, HUD_TOP - 88.0f, 30.0f, 30.0f, 2.0f, WHITE, out);
@@ -1058,11 +1068,11 @@ void onPickup(const Scene& scene, SimState& state, const Interactable& what, Vec
         const int tier = foresightTier(scene, state);
         char line[160];
         if (n >= scene.game.shardsToWin)
-            std::snprintf(line, sizeof(line), "Foresight %.1f s. The Spire's gate will open now.",
-                          scene.game.foresight[tier]);
+            std::snprintf(line, sizeof(line), "Foresight %s. The Spire's gate will open now.",
+                          secondsText(scene.game.foresight[tier]).c_str());
         else
-            std::snprintf(line, sizeof(line), "Echo Shard %d/%d: you see %.1f s ahead now.", n,
-                          scene.game.shardsToWin, scene.game.foresight[tier]);
+            std::snprintf(line, sizeof(line), "Echo Shard %d/%d: you see %s ahead now.", n,
+                          scene.game.shardsToWin, secondsText(scene.game.foresight[tier]).c_str());
         showToast(scene, state, line, out);
     } else if (what.item == "_hp") {
         cue(out, Sfx::Heal, where, false);
