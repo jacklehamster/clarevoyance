@@ -635,10 +635,20 @@ void showWhisperBox(const Scene& scene, SimState& state, const std::string& type
 
 void hideWhisperBox(SimState& state, Diff& out) { uiClearGroup(state, "mochi.whisper", out); }
 
-void showMochiSpeech(const Scene& scene, SimState& state, const std::string& text, Diff& out) {
+void showMochiSpeech(const Scene& scene, SimState& state, const std::string& said,
+                     const std::string& spell, Diff& out) {
     const char* G = "mochi.say";
     uiClearGroup(state, G, out);
-    if (text.empty()) return;
+    if (said.empty()) return;
+    // *stage directions* read better as (stage directions).
+    std::string text;
+    size_t openAt = std::string::npos;
+    for (char c : said) {
+        if (c != '*') { text += c; continue; }
+        if (openAt == std::string::npos) { openAt = text.size(); text += '('; }
+        else { text += ')'; openAt = std::string::npos; }
+    }
+    if (openAt != std::string::npos) text.erase(openAt, 1);
     // Long answers get smaller type rather than losing their beginning.
     float size = 24.0f, lineH = 28.0f, maxW = 600.0f;
     std::vector<std::string> lines = wrapWords(text, size, maxW);
@@ -651,7 +661,11 @@ void showMochiSpeech(const Scene& scene, SimState& state, const std::string& tex
     // Above the conversation window when one is open, else near the bottom.
     const float lift = state.talk.active ? 160.0f : 0.0f;
     const float top = 150.0f + lift + lines.size() * lineH, bottom = 110.0f + lift;
-    uiFrameAt(scene, state, G, x0, bottom, x1, top + 14.0f, 4.0f, {1, 1, 1, 0.92f}, out);
+    const float roof = top + 14.0f + (spell.empty() ? 0.0f : 26.0f);
+    uiFrameAt(scene, state, G, x0, bottom, x1, roof, 4.0f, {1, 1, 1, 0.92f}, out);
+    if (!spell.empty())
+        uiTextAt(scene, state, G, "casts " + spell, x0 + 92.0f, top + 30.0f, 18.0f, 5.0f,
+                 {0.55f, 0.9f, 1.0f, 1.0f}, out);
     uiQuadAt(scene, state, G, scene.game.propSheet, PROP_MOCHI, x0 + 44.0f, (top + bottom) * 0.5f + 4.0f,
              68.0f, 68.0f, 5.0f, {1, 1, 1, 1}, out);
     uiTextAt(scene, state, G, "Mochi", x0 + 16.0f, bottom + 30.0f, 18.0f, 5.0f, {1.0f, 0.85f, 0.45f, 1.0f}, out);

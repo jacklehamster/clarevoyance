@@ -133,7 +133,8 @@ def clean(text: str) -> str:
     text = re.sub(r"<\|[^|>]*\|>|\[TOOL_CALLS\]|</?tool_call>", "", text)
     for k, v in _ASCII.items():
         text = text.replace(k, v)
-    return "".join(c for c in text if 32 <= ord(c) < 127 or c == "\n")
+    text = text.replace("\r", " ").replace("\n", " ").replace("\t", " ")
+    return "".join(c for c in text if 32 <= ord(c) < 127)
 
 
 def log(msg: str) -> None:

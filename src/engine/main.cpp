@@ -193,6 +193,7 @@ struct LoopContext {
     std::string typed, asked;
     Uint64      waitStart = 0;
     std::string speech;                // what Mochi is saying
+    std::string spell;                 // the spell he cast for it ("freeze (all)")
     Uint64      speechUntil = 0;       // 0 = still talking
     std::string status, shownStatus;
     uint64_t    uiFrame = 0;
@@ -234,7 +235,16 @@ static void closeWhisper(LoopContext* ctx) {
     ctx->pending = InputFrame{};
 }
 
+static void hideSpeech(LoopContext* ctx) {
+    ctx->speech.clear();
+    ctx->speechUntil = 0;
+    Diff d;
+    hideMochiSpeech(*ctx->sim, d);
+    applyUi(ctx, d);
+}
+
 static void openWhisper(LoopContext* ctx) {
+    hideSpeech(ctx);
     ctx->whisperOpen = true;
     ctx->waiting = false;
     ctx->typed.clear();
@@ -249,6 +259,7 @@ static void askMochi(LoopContext* ctx, const std::string& words) {
     ctx->waitStart = SDL_GetTicks64();
     ctx->speech.clear();
     ctx->speechUntil = 0;
+    ctx->spell.clear();
     ctx->brain->ask(words, mochiSituation(*ctx->scene, *ctx->sim));
     ctx->mochiLog.push_back("you: " + words);
 }
@@ -256,7 +267,7 @@ static void askMochi(LoopContext* ctx, const std::string& words) {
 static void setSpeech(LoopContext* ctx, const std::string& text) {
     ctx->speech = text;
     Diff d;
-    showMochiSpeech(*ctx->scene, *ctx->sim, text, d);
+    showMochiSpeech(*ctx->scene, *ctx->sim, text, ctx->spell, d);
     applyUi(ctx, d);
 }
 
@@ -286,6 +297,7 @@ static void pumpMochi(LoopContext* ctx) {
         switch (e.kind) {
             case BrainEvent::Order:
                 sim.game.mochi.orders.push_back(e.order);
+                ctx->spell = e.order.tool + (e.order.arg.empty() ? "" : " (" + e.order.arg + ")");
                 ctx->mochiLog.push_back("order: " + e.order.tool + (e.order.arg.empty() ? "" : " " + e.order.arg));
                 if (ctx->waiting) closeWhisper(ctx);
                 break;
@@ -788,6 +800,9 @@ static int runPlaytest(LoopContext* ctx, const std::string& cmdPath, const std::
     };
     auto whisperLive = [&](const std::string& words) {
         if (!ctx->brain) { report += "[no Mochi in this scene]\n"; return; }
+        hideSpeech(ctx);
+        bubbleOffAt = 0;
+        ctx->spell.clear();
         ctx->brain->ask(words, mochiSituation(scene, *ctx->sim));
         std::string tool, arg, done, reply;
         const Uint64 start = SDL_GetTicks64();
@@ -799,6 +814,7 @@ static int runPlaytest(LoopContext* ctx, const std::string& cmdPath, const std::
             while (ctx->brain->poll(e)) {
                 if (e.kind == BrainEvent::Order) {
                     tool = e.order.tool; arg = e.order.arg;
+                    ctx->spell = tool + (arg.empty() ? "" : " (" + arg + ")");
                     ctx->sim->game.mochi.orders.push_back(e.order);
                     InputFrame f; f.down = held; tick(f);
                     for (const MochiResult& r : ctx->sim->game.mochi.results) {
@@ -823,12 +839,19 @@ static int runPlaytest(LoopContext* ctx, const std::string& cmdPath, const std::
                       (SDL_GetTicks64() - start) / 1000.0);
         report += secs;
         showReply(reply);
+        auto oneLine = [](std::string t) {
+            for (char& c : t) if (c == '\n' || c == '\t' || c == '\r') c = ' ';
+            return t;
+        };
         std::ofstream(outDir + "/mochi_transcript.txt", std::ios::app)
-            << "mochi\t" << words << "\t" << tool << "\t" << arg << "\t" << reply << "\n";
+            << "mochi\t" << oneLine(words) << "\t" << tool << "\t" << arg << "\t" << oneLine(reply) << "\n";
     };
     // A recorded exchange played back (for videos): the box, the order, the words.
     auto whisperReplay = [&](const std::string& words, const std::string& tool, const std::string& arg,
                              const std::string& reply) {
+        hideSpeech(ctx);
+        bubbleOffAt = 0;
+        ctx->spell = tool.empty() ? "" : tool + (arg.empty() ? "" : " (" + arg + ")");
         if (!recDir.empty()) {
             const int before = recFrame;
             for (size_t n = 1; n <= words.size(); n += 2) {

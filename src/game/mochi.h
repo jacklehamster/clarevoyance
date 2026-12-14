@@ -53,7 +53,9 @@ Vec3 mochiPos(const SimState& state);
 void showWhisperBox(const Scene& scene, SimState& state, const std::string& typed, bool waiting,
                     uint64_t frame, Diff& out);
 void hideWhisperBox(SimState& state, Diff& out);
-void showMochiSpeech(const Scene& scene, SimState& state, const std::string& text, Diff& out);
+// `spell`: the spell he cast for it, shown on the bubble ("freeze (all)"); may be empty.
+void showMochiSpeech(const Scene& scene, SimState& state, const std::string& text,
+                     const std::string& spell, Diff& out);
 void hideMochiSpeech(SimState& state, Diff& out);
 void showMochiStatus(const Scene& scene, SimState& state, const std::string& status, Diff& out);
 
