@@ -85,11 +85,10 @@ jobs:
         run: |
           # --yes: the licence was accepted by the game's author for this build machine.
           & "Clarevoyance/Play Clarevoyance.exe" --yes --playtest scripts/mochi_session.txt --out tryll-out
+          Copy-Item "$env:LOCALAPPDATA/Clarevoyance/tryll/*.txt" tryll-out -ErrorAction SilentlyContinue
           Get-Content tryll-out/report.txt
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: tryll-session
-          path: |
-            tryll-out
-            ~/AppData/Local/Clarevoyance/tryll/*.txt
+          path: tryll-out

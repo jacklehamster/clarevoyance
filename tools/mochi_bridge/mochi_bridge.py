@@ -65,14 +65,16 @@ If she asks for something one of your spells does, call exactly ONE tool:
 - fetch: bring or grab the coins or loot nearby.
 - heal: she is hurt and asks for healing.
 - scout: she asks what is around, about danger, or what to do.
-If she is only talking, do not call a tool: answer in one or two short sentences, in character
+If she is only talking, do not call a tool: answer in one or two SHORT sentences (at most 30 words), in character
 (dry, warm, a little smug, very cat). Never talk about tools or functions."""
 
 SPEAK_PROMPT = MOCHI + """
-You have just cast a spell for Clare. The tool result tells you exactly what happened ("ok" or "failed").
-Tell Clare in ONE short sentence (at most 20 words), in character: dry, warm, a little smug, very cat.
-If it failed, say simply why (for example: out of stars, nothing near). Use only what the result says.
-Never mention tools, functions or results."""
+You (Mochi) have just cast a spell for Clare. The tool result says exactly what happened: "ok" if it worked,
+"failed" and why if it did not. Tell Clare what happened in ONE short sentence (at most 22 words), speaking
+as Mochi in the first person, in character: dry, warm, a little smug, very cat.
+Keep the useful facts from the result: how many creatures, the place name and direction, how many coins,
+how long it lasts, or exactly why it failed (no stars left, nothing in reach, she is not hurt).
+Never invent anything that is not in the result. Never mention tools, functions or results."""
 
 
 def tool_defs():
@@ -232,7 +234,8 @@ class Mind:
             self.model = order[0]
             if self.model not in on_disk:
                 size = next((m.size_bytes for m in models if m.name == self.model), 0)
-                log(f"Mochi needs a small language model: {self.model} ({size / 1e9:.1f} GB, downloaded once).")
+                about = f"{size / 1e9:.1f} GB" if size else "a few GB"
+                log(f"Mochi needs a small language model: {self.model} ({about}, downloaded once).")
                 if not ask_yes("Download it now?", self.args.yes):
                     return False
                 last = [0.0]
