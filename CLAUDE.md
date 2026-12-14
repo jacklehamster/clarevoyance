@@ -314,6 +314,15 @@ Agents working on this repo should drive tasks to completion without waiting to 
 The engine core, a data-driven script layer, and an explorable world are implemented and
 live at https://clare.dobuki.net (landing page with demo cards).
 
+**The game** (`src/levels/game.json`, `make play`, the "Play Clarevoyance" card): a complete
+action-RPG from title screen to THE END, where everything is generated as you play — an
+endless world (main road, forks, villages, ruins, shrines, the Spire), people with
+generated faces and words, creatures with generated bodies, synthesised sound and
+generative music. Find three Echo Shards (each sharpens Clare's foresight: the shims show
+further ahead), open the Spire, beat the Hollow Seer. See `docs/GAME_LAYER.md` ("The game"),
+the feature map `docs/FEATURES.md`, and `docs/PLAYTEST.md` for playing from a terminal
+(`scripts/play.sh`, used by playtest agents).
+
 **What exists:**
 - Renderer: instanced quads, motion + frame animation evaluated entirely on the GPU from
   `uTime` (see `docs/ARCHITECTURE.md`). Passes: optional sky gradient, opaque, optional x-ray
@@ -360,10 +369,10 @@ live at https://clare.dobuki.net (landing page with demo cards).
 - Cross-platform: desktop (OpenGL 3.3 Core) and browser (WebGL 2), built with
   `-ffp-contract=off` so both compute the same floats
 
-**Make targets:** `build`, `run`, `demo` (SCENE=…), `demo-village`, `demo-explore`, `demo-dungeon`,
+**Make targets:** `build`, `run`, `play`, `demo` (SCENE=…), `demo-village`, `demo-explore`, `demo-dungeon`,
 `demo-quest`, `demo-world`, `demo-events`, `demo-controls`, `demo-menu`, `build-wasm`,
 `run-wasm`, `deploy`, `test`, `test-unit`, `test-wasm`, `test-parity`, `clean`.
 
-**Next up:** enemies that hurt (health, the shim as a real dodge mechanic), using items on
-things, real sprites to replace the penguins, then see `docs/specs/` — scene coordinator,
+**Next up:** whatever the playtest rounds turn up (`docs/FEATURES.md` tracks each feature's
+status), then see `docs/specs/` — scene coordinator,
 in-engine map editor, and the general shim lookahead (fork the sim N ticks ahead).

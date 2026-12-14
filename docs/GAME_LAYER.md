@@ -72,14 +72,71 @@ Entity IDs are assigned by the game layer. Odd IDs = live sprites; the paired ev
 
 ---
 
+## The game — `src/levels/game.json` (`src/game/game.h`)
+
+The playable game. A scene with a `"game"` block runs the RPG rules every tick
+(`stepGame`), on top of everything else in this document.
+
+**World.** `terrain.world` turns on the site generator (`src/game/worldgen.h`): a main road
+winding north and south forever, and one site per 40×40 region chosen by
+`hash(seed, region)` — villages, ruins, shrines, or nothing — with branch roads forking off
+to the sites beside the road, and a few fixed places (the home village Hearthmere, three
+ruins on the way north, a mid-way village, a shrine, and the Spire at region z = −5).
+Sites are drawn with the terrain legend's characters, so the terrain renders and collides
+with them like any authored map. As Clare moves, the 3×3 regions around her are spawned
+(people, creatures, chests, props) and regions more than two away are dropped. Nothing is
+stored except `SimState::consumed`: the spawn keys of things taken for good.
+
+**Creatures** (`stepEnemyCore`): Idle (wander near home) → Chase (within `aggro`) →
+Windup (stand, crouch, red eyes; lasts a random time between `windupMin` and `windupMax`)
+→ Lunge (straight line to where Clare was, a little past, stopped by walls) → Recover
+(dazed: hits do double damage) → Chase. Only lunges hurt. Kinds (mote, prowler, brute,
+stalker, and the boss) are data in `game.kinds` / `game.boss`; deeper sites field tougher
+kinds. The boss lunges three times in a row.
+
+**Shims.** Every tick, each creature within 15 cells is forecast: its AI and Instance are
+copied and stepped `foresight` seconds ahead with Clare held still (`forecastEnemy`); a
+translucent copy is drawn there. If Clare does hold still, the creature ends exactly where
+its shim was (unit-tested). Foresight grows with Echo Shards: 0.45 → 0.85 → 1.25 → 1.7 s,
+more solid each time; with two shards a ring marks where a coming lunge lands, with three
+dots mark its path.
+
+**Clare.** Strikes with SPACE when nobody is there to talk to (or J): an arc in front of
+her; 1 damage, 2 to a dazed creature; knockback. Hurt: a heart lost, a red flash, about a
+second of blinking invulnerability. Fallen: a pause, then she wakes where she last rested
+with an elder, hearts full. Heart Charms (merchants, 5 coins) add hearts, up to three.
+
+**People.** Generated per site with roles: elders (rest — heal and set the waking place —
+then a menu: where the shards are, the Spire, how to fight, farewell), merchants (charms),
+hermits (lore, healing), villagers (greetings, small talk, lore, hints). Their lines are
+written when the conversation starts (`writeDialogue`) as an ordinary `Dialogue` — the
+same filtered-lines-and-choices model as authored dialogues — from the scene's `grammar`
+(`src/game/grammar.h`), seeded by who they are and how many times Clare has talked to them.
+Hints name the direction and distance of the nearest ruins whose shard is still there.
+
+**Progress and ending.** Three shards open the Spire's gate; the boss inside; when it falls,
+the epilogue (`dialogues.ending`), then THE END with play time, creatures beaten and falls;
+SPACE returns to the world.
+
+**Art and sound** are generated too: `src/game/sprites.h` paints people (48 variants × 10
+poses), creatures (24 × 8) and props at startup; `src/engine/audio.h` synthesises the sound
+effects and the music, whose mood the game chooses.
+
+**Screens.** Title, HUD (hearts, shards, foresight, coins, facing), place names on entering
+a site, toasts, the fallen screen, THE END — all overlay instances (`game.*` groups).
+
+The feature-by-feature map, with how to check each by playing, is
+[FEATURES.md](FEATURES.md); [PLAYTEST.md](PLAYTEST.md) explains how to play from a terminal.
+
+---
+
 ## Clairvoyance Shim System
 
 ### Concept
 
 Shims are translucent ghost sprites that show where enemies will be N seconds from now.
-They are normal `Instance`s rendered with reduced opacity (future: `tint` field on
-`Instance`, or a second draw pass with alpha uniform). The engine renders them; the
-game layer computes them.
+They are normal `Instance`s with a translucent `tint`, drawn in the translucent pass. The
+engine renders them; the game layer computes them (see "The game" above for how).
 
 ### Lookahead Simulation
 
@@ -468,7 +525,8 @@ layer or feature so a regression is easy to localize:
 
 | Demo | Make target | Scene | Proves |
 |------|-------------|-------|--------|
-| **Village** (flagship) | `make demo-village` | `village.json` | Talking and collecting: the dialogue window with the speaker's face, choices that set variables, lines filtered on variables and on the inventory, pickups, and a small quest that uses all of it. See "The village demo". |
+| **The game** | `make play` | `game.json` | Everything, as one game from title to ending. See "The game". |
+| **Village** | `make demo-village` | `village.json` | Talking and collecting: the dialogue window with the speaker's face, choices that set variables, lines filtered on variables and on the inventory, pickups, and a small quest that uses all of it. See "The village demo". |
 | **Explore — top-down** | `make demo-explore` | `explore.json` | A world to walk around in, seen from above at 45°: terrain (authored map + procedural wilds), collision, the follow camera, labels, patrols with shims, sky. See "The explore demo". |
 | **Explore — dungeon crawl** | `make demo-dungeon` | `explore.json` (`CV_VIEW=dungeon`) | The same world from the third-person dungeon view. |
 | **Quest** | `make demo-quest` | `quest.json` | The event system as one small playable game: archetypes + named clips, flags/conditions gating a door, bitmap-font text, a patrolling enemy driven by `set_motion` + proximity, and a real shim preview (see below). |

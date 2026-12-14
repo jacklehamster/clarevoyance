@@ -123,7 +123,14 @@ sheets are runtime resources:
 ```cpp
 bool init();                                            // GL objects only
 int  loadSheet(const char* path, int cols, int rows);   // → sheet index (layer)
+int  loadSheetPixels(const std::string& key,            // same, from RGBA8 pixels
+                     const unsigned char* rgba, int w, int h, int cols, int rows);
 ```
+
+`loadSheetPixels` is how sheets **drawn by code** reach the GPU: the game paints its
+characters, creatures and props at startup (`src/game/sprites.h`) and the engine uploads
+them exactly like a PNG (same repacking; `key` gives the same idempotence as a path).
+A scene asks for one with `{"generate": "people", "seed": 7}` in its `sheets` list.
 
 `loadSheet` is callable any time after init (including between scenes) and is
 idempotent — reloading the same `(path, cols, rows)` returns the existing index, so
@@ -196,8 +203,13 @@ struct Diff {
     std::vector<Camera>   cameras;
     bool setActiveCamera  = false;
     int  activeCamera     = 0;
+    std::vector<SoundCue> sounds;   // sounds to start now (see Audio)
 };
 ```
+
+`sounds` is not render state: the main loop hands each cue to the audio engine. A cue
+names one of the engine's synthesised effects (`Sfx`), and may be positional (panned and
+attenuated from where the camera looks).
 
 The renderer maintains one packed `vector<Instance>` per bucket (opaque / translucent — see the rendering passes above) plus a shared `id → (bucket, slot)` map for O(1) lookup. Removal uses swap-remove to keep each array packed without holes; an upsert that changes an instance's opacity class moves it between buckets.
 
@@ -299,9 +311,34 @@ test screenshots stay deterministic across runs and platforms.
 
 ---
 
-## Clairvoyance Shim System (planned)
+## Audio — `src/engine/audio.h`
 
-The shim system — ghost previews of future entity positions — maps cleanly onto this architecture:
+There are no sound files. `Audio` opens one SDL output device (stereo float, 44.1 kHz)
+and synthesises everything in its callback:
+
+- **Effects**: 20 presets (`Sfx`: footsteps, blips, coins, hits, hurt, wind-up, lunge,
+  shard chime, gate rumble, fanfare…) built from a pool of 48 voices — sine, triangle,
+  square, saw or noise, with a pitch slide, attack/release envelope and a one-pole
+  low-pass. Positional cues pan by the camera's right vector and fade with distance.
+- **Music**: a generative sequencer stepping in sixteenth notes. A `Mood` is a key, a
+  scale, a four-bar chord progression, a tempo and which instruments play (pad, bass,
+  arpeggio, bells, drums); notes are chosen with its own randomness, so the music never
+  loops exactly. `setMood` switches at the next bar line. The game picks the mood each
+  tick (`GameState::mood`: title, wilds, village, ruin, combat, boss, victory).
+- A soft clip keeps stacked sounds from cracking; `M` mutes.
+
+Audio is render-side: it never feeds the simulation, so it may use floats, wall time and
+its own randomness. It stays off in test and playtest modes (`CV_MUTE=1` forces it off).
+On the web, the shell resumes the browser's audio context on the first key or click.
+`renderOffline`/`playOffline` render without a device, for tools and level checks.
+
+---
+
+## Clairvoyance Shim System
+
+Implemented for the game's creatures (see GAME_LAYER.md, "The game"): each creature's AI
+is copied and stepped ahead with the player held still; the copy's position after the
+foresight horizon is drawn as a translucent ghost. The general mechanism:
 
 1. The CPU runs a lightweight lookahead simulation N seconds ahead (positions + AABB collision, no rendering).
 2. Shim instances are added to the scene with the *future* position encoded as `pos` and `motionStart = now + lookahead`.
@@ -344,7 +381,8 @@ src/engine/
                       views, eased quarter turns, rigPose()/rigCamera()
   instance.h        — Instance POD + makeBillboard/makeSprite/makeQuad/
                       setAnimation/setMotion/motionAt
-  world_state.h     — WorldState (+ Sky), Diff, EntityId
+  world_state.h     — WorldState (+ Sky), Diff (+ sound cues), EntityId, Sfx, Mood
+  audio.h/.cpp      — Audio: synthesised sound effects and generative music
   renderer.h/.cpp   — Renderer: owns VAO/VBOs/programs/texture array,
                       init/loadSheet/applyState/applyDiff/render
                       (sky, opaque, x-ray, translucent, screen-overlay passes)
@@ -474,6 +512,20 @@ The browser owns the event loop; WASM cannot block. The loop body lives in a `fr
 - `--preload-file art` — packages `art/` into `stress.data`; virtual path `art/penguin.png` is identical to desktop, so no path changes in engine code.
 - `--preload-file src/levels@scenes` — maps the canonical scene directory into the virtual FS as `scenes/`, so web URLs use `scenes/...` paths.
 - Outputs are `build/web/stress.{html,js,wasm,data}`.
+
+---
+
+## Playtest mode — `CV_PLAYTEST`, `scripts/play.sh`
+
+Because the simulation is deterministic, a play session *is* its list of inputs. With
+`CV_PLAYTEST=<commands file>` the desktop binary opens no visible window: it replays the
+commands at full speed (`hold w 1.5`, `press space`, `wait 2`…), then renders the current
+frame into an offscreen framebuffer, saves it as a PNG, and writes a text report of what
+the player would see (`describeForPlayer`: screen, hearts, dialogue, nearby things with
+camera-relative directions, an ASCII map rotated so that forward is up).
+`scripts/play.sh` wraps it so a person or an AI agent can play one turn per call; see
+[PLAYTEST.md](PLAYTEST.md). This is how every feature in [FEATURES.md](FEATURES.md) gets
+played through by agents.
 
 ---
 
