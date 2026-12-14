@@ -37,6 +37,7 @@ scripts/play.sh /tmp/me                          # just show where things stand
 | `await-mochi [seconds]` | Wait (game paused) until Mochi's Tryll mind is loaded. Without a bridge it returns at once. |
 | `mochi<TAB>words<TAB>tool<TAB>arg<TAB>reply` | Replay one recorded answer (a line of `mochi_transcript.txt`) exactly: same order, same tick, same words. Used to film a Tryll session. |
 | `record <dir>` / `record off` | Write every other frame to `<dir>/f00000.png…` (30 fps) and the synthesised sound to `<dir>/sound.wav`. |
+| `fight <seconds>` | A deterministic autopilot plays the fight for that long: steps out of lunge lines, strikes dazed creatures, keeps a lunge's length otherwise. For filming, not for judging difficulty. |
 
 With `CV_HEADLESS=1` the game runs with no window (no GL: no screenshots), as on a CI machine.
 
