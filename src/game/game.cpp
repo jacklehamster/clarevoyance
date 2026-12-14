@@ -1258,8 +1258,8 @@ void stepGame(const Scene& scene, SimState& state, const ResolvedActions& action
     }
     Vec3 me = positions.count(hero) ? positions.at(hero) : heroPos(scene, state);
     me.y = 0.0f;
-    const bool pressed = !talking && !interactUsed &&
-                         (actions.pressed.count(ACT_INTERACT) || actions.pressed.count(ACT_ATTACK));
+    bool pressed = !talking && !interactUsed &&
+                   (actions.pressed.count(ACT_INTERACT) || actions.pressed.count(ACT_ATTACK));
 
     // The title screen: any press begins.
     if (g.title) {
@@ -1269,12 +1269,14 @@ void stepGame(const Scene& scene, SimState& state, const ResolvedActions& action
             uiClearGroup(state, "game.title", out);
             cue(out, Sfx::Menu, me, false);
             startDialogue(scene, state, "intro", 0, out);
+            pressed = false;                     // that press was for the title, not a swing
         }
     } else if (g.ending == 3) {
         if (pressed) {
             g.ending = 4;
             uiClearGroup(state, "game.end", out);
             cue(out, Sfx::Menu, me, false);
+            pressed = false;
         }
     }
 
@@ -1337,10 +1339,7 @@ void stepGame(const Scene& scene, SimState& state, const ResolvedActions& action
     }
 
     // Strike.
-    if (pressed && !g.title && g.ending != 3 && g.ending != 4 && alive && !gameBlocksInput(state))
-        strike(scene, state, out);
-    else if (pressed && g.ending == 4 && alive)
-        strike(scene, state, out);
+    if (pressed && alive && !gameBlocksInput(state)) strike(scene, state, out);
 
     const bool canFight = alive && !g.title;
     stepEnemies(scene, state, me, canFight && g.deadUntil == 0, out);
