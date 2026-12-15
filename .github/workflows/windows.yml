@@ -1,6 +1,6 @@
 name: Windows build + Tryll run
 
-# The Windows release of Clarevoyance (game + Mochi's Tryll bridge), and a
+# The Windows release of Zodiac (game + the Tryll bridge that pilots the animals), and a
 # scripted session played with the real Tryll Engine on a Windows machine:
 # its transcript (what Mochi chose and said) is replayed frame-exactly to
 # make the video, since the simulation is deterministic.
@@ -37,15 +37,15 @@ jobs:
         run: |
           python -m pip install --upgrade pip
           python -m pip install "git+https://github.com/TryllEngine/tryll-python-package@v0.11.0" pyinstaller
-          pyinstaller --onefile --console --name "Play Clarevoyance" --collect-all tryll_client tools/mochi_bridge/mochi_bridge.py
+          pyinstaller --onefile --console --name "Play Zodiac" --collect-all tryll_client tools/mochi_bridge/mochi_bridge.py
 
       - name: Package
         shell: pwsh
         run: |
-          $out = "Clarevoyance"
+          $out = "Zodiac"
           New-Item -ItemType Directory -Force $out | Out-Null
           Copy-Item build-win/Release/* $out -Recurse
-          Copy-Item "dist/Play Clarevoyance.exe" $out
+          Copy-Item "dist/Play Zodiac.exe" $out
           New-Item -ItemType Directory -Force "$out/src" | Out-Null
           Copy-Item src/levels "$out/src/levels" -Recurse
           Copy-Item art $out -Recurse
@@ -55,12 +55,12 @@ jobs:
             if (Test-Path "C:/Windows/System32/$dll") { Copy-Item "C:/Windows/System32/$dll" $out }
           }
           Get-ChildItem $out
-          Compress-Archive -Path $out -DestinationPath Clarevoyance-windows.zip
+          Compress-Archive -Path $out -DestinationPath Zodiac-windows.zip
 
       - uses: actions/upload-artifact@v4
         with:
-          name: Clarevoyance-windows
-          path: Clarevoyance-windows.zip
+          name: Zodiac-windows
+          path: Zodiac-windows.zip
 
   tryll-session:
     needs: build
@@ -70,10 +70,10 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
         with:
-          name: Clarevoyance-windows
+          name: Zodiac-windows
       - name: Unpack
         shell: pwsh
-        run: Expand-Archive Clarevoyance-windows.zip -DestinationPath .
+        run: Expand-Archive Zodiac-windows.zip -DestinationPath .
       - name: Cache the Tryll server and model
         uses: actions/cache@v4
         with:
@@ -88,7 +88,7 @@ jobs:
           CV_MOCHI_TIMEOUT: '300'
         run: |
           # --yes: the licence was accepted by the game's author for this build machine.
-          & "Clarevoyance/Play Clarevoyance.exe" --yes --playtest scripts/mochi_session.txt --out tryll-out
+          & "Zodiac/Play Zodiac.exe" --yes --playtest scripts/mochi_session.txt --out tryll-out
           Copy-Item "$env:LOCALAPPDATA/Clarevoyance/tryll/*.txt" tryll-out -ErrorAction SilentlyContinue
           Get-Content tryll-out/report.txt
       - uses: actions/upload-artifact@v4

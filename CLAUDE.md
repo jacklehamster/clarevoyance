@@ -314,17 +314,16 @@ Agents working on this repo should drive tasks to completion without waiting to 
 The engine core, a data-driven script layer, and an explorable world are implemented and
 live at https://clare.dobuki.net (landing page with demo cards).
 
-**The game** (`src/levels/game.json`, `make play`, the "Play Clarevoyance" card): a complete
-action-RPG from title screen to THE END, where everything is generated as you play — an
-endless world (main road, forks, villages, ruins, shrines, the Spire), people with
-generated faces and words, creatures with generated bodies, synthesised sound and
-generative music. Find three Echo Shards (each sharpens Clare's foresight: the shims show
-further ahead), open the Spire, beat the Hollow Seer. **Mochi**, the cat wizard, follows
-Clare: whisper to him (T) and his mind — a Tryll Engine agent on Windows via
-`tools/mochi_bridge`, a keyword brain elsewhere — casts spells that are game tools (entry for
-the Tryll AI Companion Jam; Windows build in `.github/workflows/windows.yml`). See `docs/GAME_LAYER.md` ("The game"),
-the feature map `docs/FEATURES.md`, and `docs/PLAYTEST.md` for playing from a terminal
-(`scripts/play.sh`, used by playtest agents).
+**The game — Zodiac** (`src/levels/game.json`, `make play`, the "Play Zodiac" card; the
+engine keeps the name Clarevoyance): Clare enters a hub hall with 12 doors, each leading to an
+arena with one of the 12 Chinese zodiac animals. All rooms are open; clear them in any order
+(each victory grants that animal's signature power), then fight King Dev, whose foresight
+ghosts can lie. One attack key: close = melee, far = fireball. Dying restarts only the current
+room. The animals are piloted by the Tryll Engine on Windows (`tools/mochi_bridge`: a ToolCall
+node picks the move, a Generate node voices a taunt, nothing pauses); elsewhere they follow
+scripted patterns. Entry for the Tryll AI Companion Jam (`docs/JAM.md`; Windows build in
+`.github/workflows/windows.yml`). See `docs/GAME_LAYER.md`, `docs/FEATURES.md`, and
+`docs/PLAYTEST.md` for playing from a terminal (`scripts/play.sh`).
 
 **What exists:**
 - Renderer: instanced quads, motion + frame animation evaluated entirely on the GPU from
