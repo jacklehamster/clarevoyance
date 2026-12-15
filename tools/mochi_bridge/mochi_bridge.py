@@ -25,12 +25,22 @@ Messages (one JSON object per line):
   bridge -> game   {"type":"status","text":..,"ready":bool}
                    | {"type":"tool","id":N,"call":..,"name":..,"args":"{json}"}
                    | {"type":"text","id":N,"text":..,"delta":bool} | {"type":"done","id":N}
+
+The Twelve Trials: each arena animal has its own agent (same pattern, made on first use):
+  game -> bridge   @mochi {"type":"animal","id":N,"animal":"rat".."pig"|"cat","situation":..}
+  bridge -> game   {"type":"tool","id":N,"call":C,"name":"attack"|"power"|"close_in"|"keep_away"|"feint",
+                    "args":"{json}"}     (attack: {"style": short name}; the others: {})
+  game -> bridge   @mochi {"type":"result","call":C,"text":"ok: .."|"failed: .."}   (routed by call id)
+  bridge -> game   {"type":"text","id":N,"text":..,"delta":true} ... then {"type":"done","id":N}
+A new "animal" request cancels the one still running (its id gets nothing more); "cancel" cancels all.
+On any model error the bridge still sends {"type":"done","id":N}.
 """
 from __future__ import annotations
 
 import argparse
 import json
 import os
+import queue
 import re
 import subprocess
 import sys
@@ -118,6 +128,101 @@ def build_graph(model: str):
             system_prompt=SPEAK_PROMPT,
             send=SendAnswer.Streamed,
             sampling=SamplingOverrides(temperature=0.8, max_tokens=60),
+        ))
+        .set_start_node("decide")
+        .set_default_model_name(model)
+    )
+
+
+# --- The Twelve Trials: the zodiac animals' minds ----------------------------------------
+#
+# Each arena animal is piloted by its own Tryll agent (made the first time the game asks
+# for that animal): a ToolCall node that must pick one move (the game carries it out and
+# says what happened), then a Generate node that speaks one short taunt in character.
+
+ANIMALS = ("rat", "ox", "tiger", "rabbit", "dragon", "snake",
+           "horse", "goat", "monkey", "rooster", "dog", "pig", "cat")
+
+PERSONAS = {
+    "rat": "You are the Rat, first of the Twelve: sly, quick and clever, always a step ahead, "
+           "squeaky-voiced and smug about your tricks.",
+    "ox": "You are the Ox: stubborn, proud and immovable, slow to speak, sure that nothing can push you back.",
+    "tiger": "You are the Tiger: fierce, hungry and fearless, a hunter who roars and loves the chase.",
+    "rabbit": "You are the Rabbit: a nervous, twitchy trickster who giggles, darts away and strikes when no one looks.",
+    "dragon": "You are the Dragon: ancient, grand and thunderous, who speaks like a storm older than kingdoms.",
+    "snake": "You are the Snake: patient and cold, who whispers and hisses, coiling before every strike.",
+    "horse": "You are the Horse: restless, wild and proud of your speed, never able to stand still.",
+    "goat": "You are the Goat: gruff, grumbling and hard-headed, who butts first and complains after.",
+    "monkey": "You are the Monkey: mocking, cheeky and clever, who laughs at everything and copies everyone.",
+    "rooster": "You are the Rooster: vain and loud, sure you are the most splendid creature in the arena.",
+    "dog": "You are the Dog: loyal, loud and honest, who barks every thought and never gives up.",
+    "pig": "You are the Pig: greedy and jolly, who laughs from the belly and talks about food even mid-fight.",
+    "cat": "You are Mochi, the Cat: a small smoke-grey cat and a very old wizard, the forgotten thirteenth animal. "
+           "The Rat tricked you out of the Great Race, so the calendar forgot you. You are dry, old and proud, "
+           "your pride still wounded; not truly evil, only tired of being left out. Your 'power' casts one of the "
+           "twelve animals' powers, which you copied; your 'feint' shows Clare a false foresight ghost. "
+           "Your taunts are about the race, the Rat, and being forgotten.",
+}
+
+ARENA = (" You fight Clare, a young woman who sees moments into the future, in the arena of the Twelve Trials. "
+         "Each trial is one of the zodiac animals; this one is yours.")
+
+ANIMAL_DECIDE = """
+Each message describes the fight right now: both fighters' health, the distance between you, your
+cooldowns, and what just happened. Choose your next move by calling exactly ONE tool:
+- power: your signature power move. Use it whenever it is READY (not on cooldown) and you are not about to fall.
+- attack: an ordinary strike. Use it when Clare is close (in reach) and your power is not ready.
+- close_in: rush toward Clare. Use it when she is far away and you are healthy.
+- keep_away: back off and keep your distance. Use it when your health is low, or right after she hit you hard.
+- feint: fake an attack to bait her dodge. Use it when she keeps dodging you or when everything else is cooling down.
+Always call a tool. Never answer in words."""
+
+ANIMAL_SPEAK = """
+You have just made a move against Clare. The tool result says what happened: "ok" if it worked,
+"failed" and why if it did not. Say ONE short taunt to Clare (at most 15 words), in character, in the
+first person, about the move and how it went. No stage directions, no quotes, no lists.
+Never mention tools, functions or results."""
+
+
+def animal_tool_defs():
+    from tryll_client.graph import ToolDefinition, ToolParamDefinition
+    return [
+        ToolDefinition(name="attack", description="Strike Clare with an ordinary attack. Best when she is close "
+                       "(in reach) and your power move is not ready.",
+                       parameters=[ToolParamDefinition(name="style", type="string",
+                                                       description="a short name for the attack, two or three "
+                                                                   "words in your style (e.g. 'tail whip')")]),
+        ToolDefinition(name="power", description="Unleash your signature power move. Strongest choice whenever "
+                       "the situation says it is READY; it fails while on cooldown.", parameters=[]),
+        ToolDefinition(name="close_in", description="Rush toward Clare to get in reach. Use when she is far away "
+                       "and you are healthy.", parameters=[]),
+        ToolDefinition(name="keep_away", description="Back off and keep your distance to recover. Use when your "
+                       "health is low or she just hit you hard.", parameters=[]),
+        ToolDefinition(name="feint", description="Fake an attack to bait her into dodging the wrong way. Use when "
+                       "she keeps dodging, or when your other moves are cooling down.", parameters=[]),
+    ]
+
+
+def build_animal_graph(model: str, animal: str):
+    from tryll_client.graph import (GenerateParams, GraphDescription, SamplingOverrides, SendAnswer,
+                                    ToolCallDisposition, ToolCallMode, ToolCallParams)
+    persona = PERSONAS.get(animal, f"You are the {animal.capitalize()}.") + ARENA
+    return (
+        GraphDescription()
+        .add_node("decide", ToolCallParams(
+            tools=animal_tool_defs(),
+            mode=ToolCallMode.RequireCall,
+            disposition=ToolCallDisposition.AwaitResult,
+            system_prompt=persona + ANIMAL_DECIDE,
+            sampling=SamplingOverrides(temperature=0.1, max_tokens=48),
+            tool_called_exit="speak",
+            no_tool_called_exit="",
+            pause_timeout_ms=15000,
+        ))
+        .add_node("speak", GenerateParams(
+            system_prompt=persona + ANIMAL_SPEAK,
+            send=SendAnswer.Streamed,
+            sampling=SamplingOverrides(temperature=0.8, max_tokens=36),
         ))
         .set_start_node("decide")
         .set_default_model_name(model)
@@ -258,6 +363,11 @@ class Mind:
         log(f"Mochi's agent is ready in {time.time() - t0:.1f} s.")
         status(f"{self.model}", True)
 
+    def animal_agent(self, animal: str):
+        """A fresh agent for one zodiac animal (stateless: each turn stands alone)."""
+        return self.client.create_agent(build_animal_graph(self.model, animal), maintain_dialogue_history=False,
+                                        timeout=600.0)
+
     def close(self):
         try:
             if self.agent:
@@ -268,6 +378,207 @@ class Mind:
             try:
                 self.session.client.shutdown()
                 self.session.server.terminate()
+            except Exception:  # noqa: BLE001
+                pass
+
+
+# --- The arena animals ------------------------------------------------------------------
+
+class AnimalTurn:
+    def __init__(self, turn_id: int, animal: str, situation: str):
+        self.id = turn_id
+        self.animal = animal
+        self.started = time.time()
+        self.record: dict = {"animal": animal, "id": turn_id, "situation": situation}
+        self.cancelled = False   # we cancelled it (newer request or the game's cancel): say nothing more
+        self.done_sent = False
+
+
+class Arena:
+    """The zodiac animals' agents. All blocking Tryll calls (creating an agent, cancelling a turn)
+    run on one worker thread, so the game's stdout is always read without delay."""
+
+    def __init__(self, bridge: "Bridge"):
+        self.bridge = bridge
+        self.agents: dict = {}      # animal -> agent proxy (made lazily)
+        self.active: dict = {}      # animal -> the AnimalTurn running on that agent
+        self.calls: dict = {}       # tool call id -> (agent, AnimalTurn)
+        self.pending_cancels: dict = {}  # animal -> TurnCompletes still due for turns we cancelled
+        self.lock = threading.Lock()
+        self.queue: queue.Queue = queue.Queue()
+        self.worker = None
+
+    # -- from the game (pump thread) --
+    def submit(self, kind: str, msg: dict) -> None:
+        if self.worker is None:
+            self.worker = threading.Thread(target=self._work, daemon=True)
+            self.worker.start()
+        self.queue.put((kind, msg))
+
+    def result(self, call: str, text: str) -> bool:
+        """Route a tool result to the animal that made the call; False if it is not an animal's call."""
+        from tryll_client.agent import ToolResult
+        with self.lock:
+            entry = self.calls.pop(call, None)
+        if entry is None:
+            return False
+        agent, turn = entry
+        turn.record["result"] = text
+        if not turn.cancelled:
+            try:
+                agent.resume_nowait(tool_results=[ToolResult(call, text)])
+            except Exception as e:  # noqa: BLE001
+                log(f"{turn.animal}: resume failed ({e})")
+                self._finish(turn, "resume failed")
+        return True
+
+    # -- the worker --
+    def _work(self) -> None:
+        while True:
+            batch = [self.queue.get()]
+            while True:
+                try:
+                    batch.append(self.queue.get_nowait())
+                except queue.Empty:
+                    break
+            for i, (kind, msg) in enumerate(batch):
+                try:
+                    if kind == "ask":
+                        if i + 1 < len(batch):   # a newer request (or a cancel) already waits: drop this one
+                            continue
+                        self._ask(msg)
+                    elif kind == "cancel":
+                        self._cancel_all()
+                except Exception as e:  # noqa: BLE001
+                    log(f"arena: {kind} failed ({e})")
+                    if kind == "ask":
+                        self.bridge.send({"type": "done", "id": int(msg.get("id", 0))})
+
+    def _cancel_all(self) -> None:
+        with self.lock:
+            running = [(a, t) for a, t in self.active.items() if t is not None]
+            for a, t in running:
+                if not t.done_sent:
+                    # its TurnComplete (Cancelled, or Success if it just ended) is still to come: skip it
+                    self.pending_cancels[a] = self.pending_cancels.get(a, 0) + 1
+                t.cancelled = True
+                self.active[a] = None
+        for animal, turn in running:
+            agent = self.agents.get(animal)
+            if agent is None:
+                continue
+            log(f"{animal}: cancelling turn {turn.id}")
+            try:
+                agent.cancel()
+            except Exception as e:  # noqa: BLE001
+                log(f"{animal}: cancel failed ({e})")
+
+    def _ask(self, msg: dict) -> None:
+        turn_id = int(msg.get("id", 0))
+        animal = str(msg.get("animal", "")).strip().lower()
+        situation = str(msg.get("situation", ""))
+        if animal not in ANIMALS:
+            log(f"arena: unknown animal {animal!r}")
+            self.bridge.send({"type": "done", "id": turn_id})
+            return
+        self._cancel_all()   # latency over completeness: the old turn is no longer wanted
+        mind = self.bridge.mind
+        self.bridge.woken.wait(timeout=600.0)
+        if not mind or not mind.agent:
+            self.bridge.send({"type": "done", "id": turn_id})
+            return
+        agent = self.agents.get(animal)
+        if agent is None:
+            t0 = time.time()
+            agent = mind.animal_agent(animal)
+            self._hook(animal, agent)
+            self.agents[animal] = agent
+            log(f"{animal}: agent ready in {time.time() - t0:.1f} s")
+        turn = AnimalTurn(turn_id, animal, situation)
+        with self.lock:
+            self.active[animal] = turn
+        prompt = f"The fight right now: {situation}\nYour move?"
+        fut = agent.send_message_nowait(prompt)
+
+        def sent(f):
+            try:
+                err = f.exception()
+            except Exception as e:  # noqa: BLE001  (cancelled future)
+                err = e
+            if err is not None:
+                log(f"{animal}: turn {turn_id} failed ({err})")
+                self._finish(turn, "error", clear=True)
+        fut.add_done_callback(sent)
+
+    def _finish(self, turn: AnimalTurn, status: str, clear: bool = False) -> None:
+        with self.lock:
+            if clear and self.active.get(turn.animal) is turn:
+                self.active[turn.animal] = None
+            if turn.done_sent or turn.cancelled:
+                return
+            turn.done_sent = True
+        turn.record["seconds"] = round(time.time() - turn.started, 2)
+        turn.record["status"] = status
+        log(f"{turn.animal} turn done in {turn.record['seconds']} s: {json.dumps(turn.record)}")
+        try:
+            with open(self.bridge.transcript, "a", encoding="utf-8") as f:
+                f.write(json.dumps(turn.record) + "\n")
+        except OSError:
+            pass
+        self.bridge.send({"type": "done", "id": turn.id})
+
+    def _hook(self, animal: str, agent) -> None:
+        def current():
+            with self.lock:
+                t = self.active.get(animal)
+            return t if t is not None and not t.cancelled and not t.done_sent else None
+
+        def on_tool(call_id, name, args):
+            turn = current()
+            if turn is None:
+                return
+            turn.record.update(tool=name, args=args, tool_at=round(time.time() - turn.started, 2))
+            with self.lock:
+                self.calls[call_id] = (agent, turn)
+            log(f"{animal}: {name} {args} (call {call_id})")
+            self.bridge.send({"type": "tool", "id": turn.id, "call": call_id, "name": name, "args": args or "{}"})
+
+        def on_text(node, text, is_delta, is_final):
+            turn = current()
+            if turn is None:
+                return
+            t = clean(text)
+            if is_delta:
+                turn.record["line"] = turn.record.get("line", "") + t
+            elif t:
+                turn.record["line"] = t
+            if t:
+                self.bridge.send({"type": "text", "id": turn.id, "text": t, "delta": bool(is_delta)})
+
+        def on_done(status, debug, tokens):
+            with self.lock:
+                if self.pending_cancels.get(animal, 0) > 0:
+                    self.pending_cancels[animal] -= 1
+                    return   # the end of a turn we cancelled, arriving late: not the current one's
+                turn = self.active.get(animal)
+            if turn is not None:
+                self._finish(turn, str(status), clear=True)
+
+        def on_error(err):
+            log(f"{animal}: agent error: {err}")
+            turn = current()
+            if turn is not None:
+                self._finish(turn, f"error: {err}")
+
+        agent.set_on_tool_call_with_id(on_tool)
+        agent.set_on_answer_text(on_text)
+        agent.set_on_turn_complete(on_done)
+        agent.set_on_error(on_error)
+
+    def close(self) -> None:
+        for agent in self.agents.values():
+            try:
+                agent.destroy()
             except Exception:  # noqa: BLE001
                 pass
 
@@ -283,6 +594,8 @@ class Bridge:
         self.ask_started = 0.0
         self.transcript = transcript
         self.turn: dict = {}
+        self.woken = threading.Event()   # set once Mochi's agent woke (or could not)
+        self.arena = Arena(self)
 
     def send(self, obj: dict) -> None:
         line = json.dumps(obj, ensure_ascii=True) + "\n"
@@ -331,18 +644,26 @@ class Bridge:
 
     def handle(self, msg: dict) -> None:
         kind = msg.get("type")
-        if kind == "ask" and self.mind and self.mind.agent:
+        if kind == "animal":
+            if self.mind:
+                self.arena.submit("ask", msg)
+            else:
+                self.send({"type": "done", "id": int(msg.get("id", 0))})
+        elif kind == "ask" and self.mind and self.mind.agent:
             self.ask_id = int(msg.get("id", 0))
             self.ask_started = time.time()
             words, seen = msg.get("text", ""), msg.get("situation", "")
             self.turn = {"words": words, "situation": seen}
             prompt = f"What Mochi sees: {seen}\nClare whispers: \"{words}\""
             self.mind.agent.send_message_nowait(prompt)
+        elif kind == "result" and self.mind and self.arena.result(str(msg.get("call", "")), msg.get("text", "")):
+            pass   # an arena animal's call
         elif kind == "result" and self.mind and self.mind.agent:
             from tryll_client.agent import ToolResult
             self.turn["result"] = msg.get("text", "")
             self.mind.agent.resume_nowait(tool_results=[ToolResult(msg.get("call", ""), msg.get("text", ""))])
         elif kind == "cancel" and self.mind and self.mind.agent:
+            self.arena.submit("cancel", msg)
             try:
                 self.mind.agent.cancel()
             except Exception as e:  # noqa: BLE001
@@ -410,11 +731,14 @@ def main() -> int:
             except Exception as e:  # noqa: BLE001
                 log(f"Mochi's agent could not wake ({e}); plain words it is.")
                 bridge.status("could not load the model; plain words", False)
+            finally:
+                bridge.woken.set()
         threading.Thread(target=wake, daemon=True).start()
     try:
         rc = bridge.pump()
     finally:
         if mind:
+            bridge.arena.close()
             mind.close()
     return rc
 
