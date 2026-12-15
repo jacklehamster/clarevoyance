@@ -16,6 +16,9 @@
 
 namespace cv {
 
+// Portable popcount (MSVC has no __builtin_popcount).
+static int bitCount(uint32_t v) { int n = 0; while (v) { v &= v - 1; ++n; } return n; }
+
 namespace gi {
 
 constexpr float HALF_PI = 1.5707963f;
@@ -407,7 +410,7 @@ int foresightTier(const Scene& scene, const SimState& state) {
     auto it = state.inventory.find("shard");
     int n = it == state.inventory.end() ? 0 : it->second;
     // The zodiac game: every three animals beaten sharpen her sight.
-    if (scene.game.rooms) n = __builtin_popcount(state.game.cleared & 0xFFFu) / 3 + ((state.game.cleared >> 9) & 1u);
+    if (scene.game.rooms) n = bitCount(state.game.cleared & 0xFFFu) / 3 + ((state.game.cleared >> 9) & 1u);
     return n > 3 ? 3 : n;
 }
 
@@ -1410,7 +1413,7 @@ void leaveRoom(const Scene& scene, SimState& state, Diff& out) {
     refreshDoors(scene, state, out);
     cue(out, Sfx::Open, hub, false);
     char line[96];
-    std::snprintf(line, sizeof(line), "%s - %d of 12 beaten", HUB_NAME, __builtin_popcount(g.cleared & 0xFFFu));
+    std::snprintf(line, sizeof(line), "%s - %d of 12 beaten", HUB_NAME, bitCount(g.cleared & 0xFFFu));
     showToast(scene, state, allTwelve(state) ? "All twelve beaten. A last door has opened in the hall." : line, out);
 }
 
@@ -1609,7 +1612,7 @@ void refreshGameHud(const Scene& scene, SimState& state, Diff& out) {
                  HUD_X + i * HUD_GAP, HUD_TOP, HUD_ICON, HUD_ICON, 2.0f, WHITE, out);
     if (cfg.rooms) {
         char line[96];
-        std::snprintf(line, sizeof(line), "Beaten %d of 12   Foresight %s%s", __builtin_popcount(g.cleared & 0xFFFu),
+        std::snprintf(line, sizeof(line), "Beaten %d of 12   Foresight %s%s", bitCount(g.cleared & 0xFFFu),
                       secondsText(cfg.foresight[tier]).c_str(), state.clock.tick < g.blindUntil ? " (blinded!)" : "");
         uiTextAt(scene, state, G, line, HUD_X - 16.0f, HUD_TOP - 30.0f, 22.0f, 3.0f, {0.75f, 0.85f, 1.0f, 1.0f}, out);
         uiTextAt(scene, state, G, "J / Space: attack (near: kick, far: fireball)", HUD_X - 16.0f, HUD_TOP - 58.0f,
