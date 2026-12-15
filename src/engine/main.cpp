@@ -25,6 +25,7 @@
 // else goes to the scene's own key bindings.
 #include <SDL.h>
 #include <algorithm>
+#include <functional>
 #include <cmath>
 #include <cstdlib>
 #include <cstring>
@@ -86,6 +87,8 @@ static const float GRID_STEP   = GRID_EXTENT / GRID_W;
 // Translucent "ghost" penguins hovering over the grid — exercises the
 // translucent render pass (depth test on, depth write off; see renderer.cpp).
 static const int   NGHOSTS          = 3;
+// ZODIAC playtests with the Tryll bridge: the animal is asked for a move this often (sim ticks).
+static const uint64_t ANIMAL_ASK_TICKS = 150;
 static const float GHOST_TINT_ALPHA = 0.4f;
 static const float GHOST_SCALE      = GRID_EXTENT * 0.15f;
 
@@ -793,6 +796,16 @@ static int runPlaytest(LoopContext* ctx, const std::string& cmdPath, const std::
     std::unordered_set<std::string> held;
     std::string report;
     int shots = 0;
+    // ZODIAC in a playtest: every ANIMAL_ASK_TICKS the animal's Tryll agent is asked for its
+    // next move, and time stands still until it answers (a CPU runner takes 5-25 s; the
+    // game itself never waits). Each move and taunt is logged with its tick, so
+    // `animal-replay` plays the very same fight again without the model (for filming).
+    struct AnimalEvent { uint64_t tick; std::string kind, animal, a, b; };
+    std::vector<AnimalEvent> animalReplay;
+    size_t animalNext = 0;
+    bool replayingAnimals = false, inAnimal = false;
+    uint64_t animalLastAsk = 0;
+    std::function<void()> animalStep;
 
     auto tick = [&](const InputFrame& f) {
         ctx->pending = f;
@@ -804,9 +817,85 @@ static int runPlaytest(LoopContext* ctx, const std::string& cmdPath, const std::
             applyUi(ctx, d);
         }
         if (!recDir.empty() && ctx->sim->clock.tick % 2 == 0) recordFrame();
+        if (animalStep && !inAnimal) { inAnimal = true; animalStep(); inAnimal = false; }
     };
     auto idle = [&](int n) {
         for (int i = 0; i < n; ++i) { InputFrame f; f.down = held; tick(f); }
+    };
+    auto animalLog = [&](const std::string& kind, const std::string& animal, const std::string& a,
+                         const std::string& b) {
+        auto oneLine = [](std::string t) {
+            for (char& c : t) if (c == '\n' || c == '\t' || c == '\r') c = ' ';
+            return t;
+        };
+        std::ofstream(outDir + "/mochi_transcript.txt", std::ios::app)
+            << "animal\t" << ctx->sim->clock.tick << "\t" << kind << "\t" << animal << "\t" << oneLine(a)
+            << (kind == "order" ? "\t" + oneLine(b) : std::string()) << "\n";
+    };
+    // A move: into the sim's order queue, carried out by one tick (keys as held), and its
+    // result handed back to whoever chose it. The same in a live run and in a replay.
+    auto animalOrder = [&](const MochiOrder& o) {
+        ctx->sim->game.mochi.orders.push_back(o);
+        InputFrame f; f.down = held; tick(f);
+        std::vector<MochiResult> results = ctx->sim->game.mochi.results;
+        ctx->sim->game.mochi.results.clear();
+        return results;
+    };
+    auto animalSay = [&](const std::string& text) {
+        Diff d;
+        showAnimalLine(scene, *ctx->sim, text, d);
+        applyUi(ctx, d);
+    };
+    animalStep = [&]() {
+        SimState& st = *ctx->sim;
+        if (replayingAnimals) {
+            while (animalNext < animalReplay.size() && animalReplay[animalNext].tick <= st.clock.tick) {
+                const AnimalEvent ev = animalReplay[animalNext++];
+                if (ev.tick < st.clock.tick) continue;   // (never: the same inputs reach the same ticks)
+                if (ev.kind == "order") {
+                    MochiOrder o; o.tool = ev.a; o.arg = ev.b; o.callId = "replay";
+                    animalOrder(o);
+                } else if (ev.kind == "say") {
+                    animalSay(ev.a);
+                }
+            }
+            return;
+        }
+        if (!ctx->brain || !ctx->brain->live() || !scene.game.rooms) return;
+        const std::string animal = currentAnimal(scene, st);
+        if (animal.empty() || st.game.deadUntil != 0 || st.clock.tick < animalLastAsk + ANIMAL_ASK_TICKS) return;
+        animalLastAsk = st.clock.tick;
+        ctx->brain->askAnimal(animal, animalSituation(scene, st));
+        std::string speech, tool;
+        const Uint64 start = SDL_GetTicks64();
+        const char* lim = getenv("CV_MOCHI_TIMEOUT");
+        const Uint64 limit = lim ? static_cast<Uint64>(std::atoi(lim)) * 1000 : 240000;
+        bool finished = false;
+        while (!finished && SDL_GetTicks64() - start < limit) {
+            BrainEvent e;
+            while (!finished && ctx->brain->poll(e)) {
+                if (e.kind == BrainEvent::Order) {
+                    tool = e.order.tool;
+                    animalLog("order", animal, e.order.tool, e.order.arg);
+                    for (const MochiResult& r : animalOrder(e.order)) ctx->brain->result(r);
+                } else if (e.kind == BrainEvent::Text) {
+                    speech = e.delta ? speech + e.text : e.text;
+                } else if (e.kind == BrainEvent::Done) {
+                    finished = true;
+                }
+            }
+            if (!finished) SDL_Delay(15);
+        }
+        if (!finished) ctx->brain->cancel();
+        if (!speech.empty()) {
+            animalLog("say", animal, speech, "");
+            animalSay(speech);
+        }
+        char secs[64];
+        std::snprintf(secs, sizeof(secs), "%.1f s", (SDL_GetTicks64() - start) / 1000.0);
+        report += "[" + animal + " (Tryll, " + secs + "): " + (tool.empty() ? "no move" : tool) +
+                  (speech.empty() ? "" : " - \"" + speech + "\"") + (finished ? "" : " (timed out)") + "]\n";
+        animalLastAsk = st.clock.tick;
     };
     auto keysOf = [](const std::string& list) {
         std::vector<std::string> keys;
@@ -1065,11 +1154,37 @@ static int runPlaytest(LoopContext* ctx, const std::string& cmdPath, const std::
                 tick(up);
                 idle(4);
             }
+        } else if (cmd == "animal-replay" && w.size() >= 2) {
+            // The animals' recorded moves and taunts (`animal` lines of a mochi_transcript.txt),
+            // put back at the ticks they happened: the same fight, frame for frame, no model.
+            std::ifstream rf(line.substr(line.find(w[1])));
+            std::string l;
+            animalReplay.clear();
+            while (std::getline(rf, l)) {
+                if (!l.empty() && l.back() == '\r') l.pop_back();
+                if (l.compare(0, 7, "animal\t") != 0) continue;
+                std::vector<std::string> f;
+                size_t a = 7;
+                for (;;) {
+                    size_t b = l.find('\t', a);
+                    f.push_back(l.substr(a, b == std::string::npos ? std::string::npos : b - a));
+                    if (b == std::string::npos) break;
+                    a = b + 1;
+                }
+                while (f.size() < 5) f.push_back("");
+                animalReplay.push_back({std::strtoull(f[0].c_str(), nullptr, 10), f[1], f[2], f[3], f[4]});
+            }
+            std::stable_sort(animalReplay.begin(), animalReplay.end(),
+                             [](const AnimalEvent& x, const AnimalEvent& y) { return x.tick < y.tick; });
+            animalNext = 0;
+            replayingAnimals = true;
+            report += "[replaying " + std::to_string(animalReplay.size()) + " recorded animal moves and lines]\n";
         } else if (cmd == "await-mochi") {
-            // Until the Tryll model is loaded (or the time runs out).
+            // Until the Tryll model is loaded (or the time runs out). No bridge: at once.
             const Uint64 start = SDL_GetTicks64();
             const Uint64 limit = static_cast<Uint64>(seconds(1, 600.0f) * 1000.0f);
-            while (ctx->brain && ctx->brain->name() != "Tryll Engine" && SDL_GetTicks64() - start < limit) {
+            while (ctx->brain && ctx->brain->name().find("(waking)") != std::string::npos &&
+                   SDL_GetTicks64() - start < limit) {
                 BrainEvent e;
                 while (ctx->brain->poll(e))
                     if (e.kind == BrainEvent::Status) report += "[Mochi's mind: " + e.text + "]\n";
