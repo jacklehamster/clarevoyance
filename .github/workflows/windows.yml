@@ -8,7 +8,7 @@ name: Windows build + Tryll run
 on:
   push:
     branches: [main]
-    paths: ['src/**', 'tools/**', 'scripts/mochi_session.txt', 'CMakeLists.txt', '.github/workflows/windows.yml']
+    paths: ['src/**', 'tools/**', 'scripts/zodiac_session.txt', 'CMakeLists.txt', '.github/workflows/windows.yml']
   workflow_dispatch:
 
 jobs:
@@ -82,13 +82,16 @@ jobs:
             ~/AppData/Local/Clarevoyance/tryll/TryllStorage/models
           key: tryll-0.11.0-${{ hashFiles('tools/mochi_bridge/mochi_bridge.py') }}
           restore-keys: tryll-0.11.0-
-      - name: Play the scripted session with Mochi on the Tryll Engine
+      - name: Play the scripted session, the animals piloted by the Tryll Engine
         shell: pwsh
         env:
           CV_MOCHI_TIMEOUT: '300'
         run: |
           # --yes: the licence was accepted by the game's author for this build machine.
-          & "Zodiac/Play Zodiac.exe" --yes --playtest scripts/mochi_session.txt --out tryll-out
+          # scripts/zodiac_session.txt: hub, then Rat, Dragon and Ox, each animal's moves and
+          # taunts chosen live by its Tryll agent (recorded in tryll-out/mochi_transcript.txt
+          # and mochi_turns.jsonl; scripts/make_video.py replays them frame-exact on a Mac).
+          & "Zodiac/Play Zodiac.exe" --yes --playtest scripts/zodiac_session.txt --out tryll-out
           Copy-Item "$env:LOCALAPPDATA/Clarevoyance/tryll/*.txt" tryll-out -ErrorAction SilentlyContinue
           Get-Content tryll-out/report.txt
       - uses: actions/upload-artifact@v4

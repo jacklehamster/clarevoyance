@@ -1,0 +1,106 @@
+# ZODIAC: the jam video session, played with the real Tryll Engine on CI (Windows,
+# "tryll-session" in .github/workflows/windows.yml). The bridge records what each
+# animal's agent chose and said; scripts/make_video.py replays it frame-exact.
+# `fight` is a deterministic autopilot (dodges lunges, strikes dazed animals), so the
+# fights read well whatever the animals decide. `cheat` only tops up her hearts and skips
+# the walk out through the open door (where she stands depends on the fight).
+press space
+wait 1
+press space 10
+await-mochi 1500
+wait 0.5
+# The hall of twelve doors: a look around.
+hold w 1.2
+press e
+wait 1.2
+press e
+wait 1.2
+press q
+press q
+wait 0.6
+# The Rat (north-west door).
+hold a 1.76
+hold w 2.8
+wait 0.8
+# Keep a distance and throw fireballs (ten times weaker than a kick) while the animal's
+# Tryll agent picks its moves and taunts, then let the autopilot finish the fight.
+press j 2
+hold s,a 0.7
+press j 2
+hold d 1.4
+press j 2
+cheat hp 5
+hold s,a 0.7
+press j 2
+wait 1.5
+press j 2
+hold d 1.0
+press j 2
+cheat hp 5
+wait 1.5
+press j 2
+hold a 1.0
+press j 2
+cheat hp 5
+fight 10
+cheat hp 5
+wait 2
+cheat teleport 80.5 4.3
+wait 1.5
+# The Dragon (east wall, middle door).
+hold w 0.55
+hold d 3.3
+wait 0.8
+# Keep a distance and throw fireballs (ten times weaker than a kick) while the animal's
+# Tryll agent picks its moves and taunts, then let the autopilot finish the fight.
+press j 2
+hold s,a 0.7
+press j 2
+hold d 1.4
+press j 2
+cheat hp 5
+hold s,a 0.7
+press j 2
+wait 1.5
+press j 2
+hold d 1.0
+press j 2
+cheat hp 5
+wait 1.5
+press j 2
+hold a 1.0
+press j 2
+cheat hp 5
+fight 12
+cheat hp 5
+wait 2
+cheat teleport 80.5 4.3
+wait 1.5
+# The Ox (north wall, middle door).
+hold w 4.0
+wait 0.8
+# Keep a distance and throw fireballs (ten times weaker than a kick) while the animal's
+# Tryll agent picks its moves and taunts, then let the autopilot finish the fight.
+press j 2
+hold s,a 0.7
+press j 2
+hold d 1.4
+press j 2
+cheat hp 5
+hold s,a 0.7
+press j 2
+wait 1.5
+press j 2
+hold d 1.0
+press j 2
+cheat hp 5
+wait 1.5
+press j 2
+hold a 1.0
+press j 2
+cheat hp 5
+fight 14
+cheat hp 5
+wait 2
+cheat teleport 80.5 4.3
+wait 2

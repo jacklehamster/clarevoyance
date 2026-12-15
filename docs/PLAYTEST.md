@@ -62,3 +62,23 @@ yourself and is ignored.
 - Pale blue ghosts are **shims**: where a creature will be a moment from now.
 - Sound and music exist in the real game but can't be heard here.
 - The session folder keeps `commands.txt` (your whole game so far) — edit it to undo.
+
+## Filming the jam video (Zodiac)
+
+- `scripts/zodiac_session.txt` is the session played on CI (Windows workflow, job
+  `tryll-session`) with the real Tryll Engine piloting the animals: a look around the hall,
+  then the Rat, the Dragon and the Ox, fought by the `fight` autopilot (a few fireballs from
+  afar first). Waits are long because a model turn takes 5–25 s on a CPU runner. `cheat
+  teleport 80.5 4.3` (walk out through the open door) only skips a walk that depends on how
+  the fight went.
+- Get the result: `gh run download <run-id> -n tryll-session -D work/tryll-out`, then
+  `python3 scripts/make_video.py work/tryll-out` → `build/jam/zodiac.mp4` (title, how-it-works,
+  the replayed game with the game's own `sound.wav`, credits). `--offline` films the same
+  session with scripted animals; `python3 scripts/make_video.py --cover <frame.png> <out.png>`
+  makes the 630×500 itch.io cover. `CV_BIN` picks another game binary.
+- A frame-exact replay needs each animal move and taunt in `mochi_transcript.txt` with the sim
+  tick it was applied at (`animal<TAB>tick<TAB>order|say<TAB>…`) and the `animal-replay <file>`
+  playtest command; `make_video.py` puts that command first whenever the transcript has
+  `animal` lines.
+- `await-mochi` waits for the Tryll mind; when the game has no bridge it may wait its whole
+  time-out, so leave it out of local runs (`make_video.py` strips it).
