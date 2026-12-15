@@ -72,7 +72,29 @@ Entity IDs are assigned by the game layer. Odd IDs = live sprites; the paired ev
 
 ---
 
-## The game — `src/levels/game.json` (`src/game/game.h`)
+## ZODIAC — `src/levels/game.json` (rooms mode)
+
+A `"rooms"` array in the scene's `game` block switches the game layer to the room game
+(`GameConfig::rooms`): a hub (the hall, `hubX/hubZ`) with one door per room (three per
+wall, `doorPos`), and one arena (`arenaX/arenaZ`, entry `arenaEntryZ`, exit `arenaExitZ`)
+reused for every animal — only the current room is ever populated. Each room entry is an
+enemy kind plus `name`, `power`, `persona`, `variant` (100+n: zodiac sheet animal n; -2:
+Mochi's boss sheet) and `tint`. The 13th room is Mochi; its door appears once all twelve
+bits of `GameState::cleared` are set.
+
+- Damage is counted in tenths: melee 10 (dazed: double), fireball 1. One attack action
+  picks melee when an enemy is within reach, else a fireball aimed at the nearest enemy.
+- Powers live in `stepEnemyCore` when they change movement (teleport, speed, poison zigzag,
+  throw keep-away, retreat) so the shim forecast stays exact, and in `roomPowers` for
+  effects (hazards, quakes, projectiles, flash, regen, splits). Mochi (`lies`) cycles
+  teleport/fire/throw/poison and mirrors his shim every other 100 ticks.
+- Gifts: each beaten animal changes one number for Clare (`GIFT_TEXT`, `hasGift`).
+- Speech: `animalSay(event)` picks grammar rule `z_<animal>_<event>` (start, hit, low,
+  land, defeat, power), shown in the `game.say` UI group for ~3.5 s.
+- Tryll: `currentAnimal`/`animalSituation` feed the bridge; its moves come back as orders
+  (`attack`, `power`, `close_in`, `keep_away`, `feint`) applied in `stepRooms` at a tick.
+
+## The open-world prototype — `src/levels/world.json` (`src/game/game.h`)
 
 The playable game. A scene with a `"game"` block runs the RPG rules every tick
 (`stepGame`), on top of everything else in this document.

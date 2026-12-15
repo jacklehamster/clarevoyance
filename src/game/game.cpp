@@ -763,6 +763,13 @@ void hurtPlayer(const Scene& scene, SimState& state, int damage, Vec3 where, Dif
     g.deaths++;
     teleportHero(scene, state, hero, heroPos(scene, state), out);
     setHeroAlpha(scene, state, hero, 1.0f, out);
+    if (scene.game.heroSheet >= 0) {
+        auto h = state.entities.find(hero);
+        if (h != state.entities.end()) {
+            setAnimation(h->second, heroFrame(HC_DEATH, 4), 1, 0.0f, timeAt(tick));
+            emitEntity(scene, state, hero, out);
+        }
+    }
     cue(out, Sfx::Death, where, false);
     uiClearGroup(state, "game.death", out);
     uiQuadAt(scene, state, "game.death", scene.ui.sheet, UI_WHITE, OVERLAY_WIDTH * 0.5f,
@@ -812,6 +819,14 @@ void killEnemy(const Scene& scene, SimState& state, EntityId id, Diff& out) {
     if (ai.room >= 0 && !ai.minion && g.room == ai.room) {   // the room's animal
         g.roomWon = true;
         if (ai.room == 12) {   // Mochi: a last word, then the ending
+            if (scene.game.mochiSheet >= 0) {   // he curls up, content (not dead)
+                const float sc = kindOf(scene.game, ai).scale;
+                Instance cat = makeBillboard(pos, {sc, sc});
+                cat.offset = {0.0f, sc * 0.47f};
+                cat.sheet = static_cast<float>(scene.game.mochiSheet);
+                setAnimation(cat, mochiBossFrame(MB_DEFEATED, 4), 1, 0.0f, timeAt(state.clock.tick));
+                addEntity(state, cat, 0, out);
+            }
             g.ending = 1;
             g.endingAt = state.clock.tick + 300;
             g.endTick = state.clock.tick;
@@ -819,6 +834,14 @@ void killEnemy(const Scene& scene, SimState& state, EntityId id, Diff& out) {
         g.cleared |= 1u << ai.room;
         animalSay(scene, state, "defeat", out);
         cue(out, Sfx::Victory, pos, false);
+        if (scene.game.heroSheet >= 0) {   // Clare cheers until she moves
+            auto h = state.entities.find(heroOf(scene, state));
+            if (h != state.entities.end()) {
+                setAnimation(h->second, heroFrame(HC_VICTORY, 0), heroClipFrames(HC_VICTORY), heroClipFps(HC_VICTORY),
+                             timeAt(state.clock.tick));
+                emitEntity(scene, state, heroOf(scene, state), out);
+            }
+        }
         std::vector<EntityId> rest;
         for (const auto& kv : g.enemies) rest.push_back(kv.first);
         for (EntityId e : rest) killEnemy(scene, state, e, out);
