@@ -1066,10 +1066,13 @@ static int runPlaytest(LoopContext* ctx, const std::string& cmdPath, const std::
             // any lunge line it sees coming, close in and strike dazed creatures, and
             // otherwise hold a lunge's length away to draw the next one. Reads only the
             // sim, so the same session always plays the same way.
+            // `fight <seconds> won`: stop as soon as the room's animal is beaten.
             const int ticks = static_cast<int>(std::lround(seconds(1, 3.0f) * 60.0f));
+            const bool untilWon = w.size() > 2 && w[2] == "won";
             std::unordered_set<std::string> prev;
             for (int i = 0; i < ticks; ++i) {
                 const SimState& st = *ctx->sim;
+                if (untilWon && (st.game.roomWon || st.game.room < 0)) break;
                 const float now = static_cast<float>(st.clock.time());
                 const Vec3 me = gi::heroPos(scene, st);
                 Vec3 move = {0, 0, 0};

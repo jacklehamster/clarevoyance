@@ -67,7 +67,7 @@ yourself and is ignored.
 
 - `scripts/zodiac_session.txt` is the session played on CI (Windows workflow, job
   `tryll-session`) with the real Tryll Engine piloting the animals: a look around the hall,
-  then the Rat, the Dragon and the Ox, fought by the `fight` autopilot (a few fireballs from
+  then the Rat and the Dragon, fought by the `fight` autopilot (a few fireballs from
   afar first). Waits are long because a model turn takes 5–25 s on a CPU runner. `cheat
   teleport 80.5 4.3` (walk out through the open door) only skips a walk that depends on how
   the fight went.
@@ -80,5 +80,8 @@ yourself and is ignored.
   tick it was applied at (`animal<TAB>tick<TAB>order|say<TAB>…`) and the `animal-replay <file>`
   playtest command; `make_video.py` puts that command first whenever the transcript has
   `animal` lines.
-- `await-mochi` waits for the Tryll mind; when the game has no bridge it may wait its whole
-  time-out, so leave it out of local runs (`make_video.py` strips it).
+- With the bridge, a playtest asks the room's animal for a move every 150 ticks and time
+  stands still until it answers (a CPU runner takes 5–25 s; the real game never waits); the
+  report shows each turn. `fight <seconds> won` stops the autopilot as soon as the animal is
+  beaten, so the session holds whatever the balance and the model's choices.
+- `await-mochi` waits for the Tryll mind (at once when there is no bridge).

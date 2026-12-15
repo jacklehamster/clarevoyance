@@ -123,7 +123,9 @@ def main():
                             ("attack, power, close in, keep away or feint;", 27, GREY),
                             ("the game carries it out, then a Generate node", 27, GREY),
                             ("voices its taunt in the bubble.", 27, GREY), ("", 6, GREY),
-                            ("Nothing pauses: they fight and talk at the same time.", 29, GOLD)], bg)
+                            ("In the game nothing pauses: they fight and talk at once.", 29, GOLD),
+                            ("(Filmed from a CI run on a CPU, where time stood still while the", 21, GREY),
+                            ("model thought; its real choices are replayed here at their tick.)", 21, GREY)], bg)
     card(work / "end.png", [("Made with Tryll Engine", 60, GOLD), ("", 10, GREY),
                             ("ZODIAC  -  Tryll AI Companion Jam 2026", 32, WHITE),
                             ("Windows: Play Zodiac.exe  -  browser: clare.dobuki.net", 26, GREY)], bg)
