@@ -12,6 +12,7 @@
 #include "fx_sprites.h"
 #include "zodiac_rooms.h"
 #include "ambient.h"
+#include "speech.h"
 #include "mochi_boss_sprites.h"
 
 #include <algorithm>
@@ -890,6 +891,7 @@ void animalSay(const Scene& scene, SimState& state, const char* event, Diff& out
     g.saySeq++;
     g.sayUntil = state.clock.tick + SAY_TICKS;
     uiClearGroup(state, "game.say", out);
+    audioSpeak(g.sayText, g.room);   // real tick only: the shim forecast never calls this
     const std::string line = rd.name + ": " + g.sayText;
     const float size = line.size() > 60 ? 22.0f : 26.0f;
     const float w = textWidth(line, size);
@@ -2565,6 +2567,7 @@ void showAnimalLine(const Scene& scene, SimState& state, const std::string& text
     g.sayUntil = state.clock.tick + SAY_TICKS;
     uiClearGroup(state, "game.say", out);
     std::string t = text.size() > 110 ? text.substr(0, 107) + "..." : text;
+    audioSpeak(t, g.room);
     const std::string line = rd.name + ": " + t;
     const float size = line.size() > 60 ? 22.0f : 26.0f;
     const float w = textWidth(line, size);
