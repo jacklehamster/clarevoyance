@@ -42,19 +42,24 @@ Color mixc(Color a, Color b, int pctB) {
 }
 bool isInk(Color c) { return c.a != 0 && c.r == INK.r && c.g == INK.g && c.b == INK.b; }
 
-// Clare's palette — the same values as her Look in sprites.cpp.
+// Clare's palette — an ancient-Greek heroine: cream chiton with a meander
+// hem, an Aegean-blue himation, a golden laurel in her red hair (her red hair
+// is her identity), laced sandals, bronze cuffs and a bronze xiphos.
 const Color SKIN   = rgb(248, 214, 184);
 const Color HAIR   = rgb(172, 66, 42);
 const Color HAIR_HI = rgb(214, 104, 64);
-const Color TUNIC  = rgb(234, 224, 198);
-const Color LEGS   = rgb(72, 62, 78);
-const Color BOOTS  = rgb(96, 62, 40);
-const Color CLOAK  = rgb(54, 66, 146);
-const Color TRIM   = rgb(232, 192, 84);
-const Color BELT   = rgb(110, 70, 42);
+const Color TUNIC  = rgb(244, 238, 222);     // chiton: undyed linen
+const Color MEANDER = rgb(190, 84, 46);      // terracotta key pattern
+const Color SANDAL = rgb(120, 76, 42);       // leather soles and laces
+const Color CLOAK  = rgb(30, 78, 150);       // himation: deep Aegean blue
+const Color TRIM   = rgb(232, 192, 84);      // gold
+const Color LAUREL = rgb(214, 176, 60);      // golden laurel leaves
+const Color LAUREL_HI = rgb(250, 226, 130);
+const Color BELT   = rgb(190, 84, 46);       // terracotta girdle cord
 const Color MOUTH  = rgb(120, 40, 50);
-const Color STEEL  = rgb(204, 212, 226);
-const Color STEEL_HI = rgb(250, 252, 255);
+const Color STEEL  = rgb(206, 150, 70);      // xiphos: bronze blade
+const Color STEEL_HI = rgb(252, 222, 150);
+const Color BRONZE = rgb(196, 138, 60);      // arm cuffs
 const Color HILT   = rgb(92, 58, 36);
 const int FAR_SHADE = 72;   // far-side limbs are this much darker (percent)
 
@@ -593,6 +598,8 @@ void paintCloak(Pix& c, const Rig& r, float trail) {
     c.poly(pts, 5, shade(CLOAK, 88));
     c.capsule(hemB, hemM, 0.7f, TRIM);
     c.capsule(hemM, hemF, 0.7f, TRIM);
+    // A thin gold border down the leading edge of the himation.
+    c.capsule(topF + down * 2.0f, hemF, 0.45f, shade(TRIM, 90));
 }
 
 void hairChain(const Rig& r, float trail, float lift, float wave, V2* pts, int n) {
@@ -617,27 +624,46 @@ void paintHairBack(Pix& c, const Rig& r, float trail, float lift, float wave) {
 
 void paintLeg(Pix& c, const LegRig& l, bool far, bool pointed) {
     const int pct = far ? FAR_SHADE : 100;
-    c.capsule(l.hip, l.knee, 1.9f, shade(LEGS, pct));
-    c.capsule(l.knee, l.ankle, 1.6f, shade(LEGS, pct));
-    const V2 bootTop = l.knee + (l.ankle - l.knee) * 0.45f;
-    c.capsule(bootTop, l.ankle, 1.8f, shade(BOOTS, pct));
-    c.capsule(l.ankle, l.toe, pointed ? 1.3f : 1.4f, shade(BOOTS, pct));
+    // Bare legs, laced sandals.
+    c.capsule(l.hip, l.knee, 1.9f, shade(SKIN, pct - 4));
+    c.capsule(l.knee, l.ankle, 1.55f, shade(SKIN, pct));
+    c.capsule(l.ankle, l.toe, pointed ? 1.2f : 1.3f, shade(SKIN, pct));
+    // Sole under the foot, laces criss-crossing up the shin.
+    const V2 ft = l.toe - l.ankle;
+    const V2 sn = normalize(V2{-ft.y, ft.x});
+    const V2 soleN = sn.y > 0 ? sn : sn * -1.0f;   // the side facing the ground
+    c.capsule(l.ankle + soleN * 1.1f, l.toe + soleN * 1.0f, 0.7f, shade(SANDAL, pct));
+    for (int i = 0; i < 4; ++i) {
+        const V2 q = l.ankle + (l.knee - l.ankle) * (0.1f + 0.15f * i);
+        c.dot(q + V2{(i % 2) ? 0.8f : -0.8f, 0}, shade(SANDAL, pct));
+        c.dot(q + V2{(i % 2) ? -0.6f : 0.6f, 0.6f}, shade(SANDAL, pct + 10));
+    }
+    c.capsule(l.ankle, l.ankle + ft * 0.3f, 0.6f, shade(SANDAL, pct));
 }
 
 void paintArm(Pix& c, const ArmRig& a, bool far) {
     const int pct = far ? FAR_SHADE : 100;
-    c.capsule(a.shoulder, a.elbow, 1.7f, shade(CLOAK, pct));
-    c.capsule(a.elbow, a.hand, 1.5f, shade(CLOAK, pct + 6));
+    // Bare arms: a short chiton sleeve at the shoulder, a bronze cuff above the wrist.
+    c.capsule(a.shoulder, a.elbow, 1.6f, shade(SKIN, pct - 4));
+    c.capsule(a.elbow, a.hand, 1.4f, shade(SKIN, pct));
+    c.capsule(a.shoulder, a.shoulder + (a.elbow - a.shoulder) * 0.45f, 1.9f, shade(TUNIC, pct - 4));
+    const V2 cuff = a.elbow + (a.hand - a.elbow) * 0.62f;
+    c.capsule(cuff, a.elbow + (a.hand - a.elbow) * 0.82f, 1.55f, shade(BRONZE, pct));
     c.disc(a.hand, 1.5f, shade(SKIN, far ? 86 : 100));
 }
 
 void paintSword(Pix& c, V2 hand, float angle) {
     const V2 d = fromUp(angle);
     const V2 n = {-d.y, d.x};
-    c.capsule(hand - d * 2.2f, hand + d * 0.8f, 0.8f, HILT);
-    c.capsule(hand + d * 1.4f + n * 2.2f, hand + d * 1.4f - n * 2.2f, 0.75f, TRIM);
-    c.capsule(hand + d * 2.0f, hand + d * 11.5f, 0.95f, STEEL);
-    c.capsule(hand + d * 2.5f + n * 0.4f, hand + d * 10.5f + n * 0.4f, 0.35f, STEEL_HI);
+    // Xiphos: short grip, round pommel, small bar guard, leaf-shaped bronze blade.
+    c.capsule(hand - d * 2.0f, hand + d * 0.8f, 0.8f, HILT);
+    c.disc(hand - d * 2.4f, 1.0f, TRIM);
+    c.capsule(hand + d * 1.4f + n * 1.8f, hand + d * 1.4f - n * 1.8f, 0.7f, TRIM);
+    c.capsule(hand + d * 2.0f, hand + d * 5.0f, 0.75f, STEEL);    // narrow at the hilt
+    c.capsule(hand + d * 5.0f, hand + d * 8.0f, 1.25f, STEEL);    // the leaf's belly
+    c.capsule(hand + d * 8.0f, hand + d * 10.0f, 0.8f, STEEL);
+    c.dot(hand + d * 10.8f, STEEL);                                // the point
+    c.capsule(hand + d * 2.5f + n * 0.3f, hand + d * 9.0f + n * 0.3f, 0.35f, STEEL_HI);   // midrib
 }
 
 void paintTorso(Pix& c, const Rig& r, const Pose& p, float skirtTrail) {
@@ -660,11 +686,24 @@ void paintTorso(Pix& c, const Rig& r, const Pose& p, float skirtTrail) {
     hemM.y = std::min(hemM.y, static_cast<float>(GROUND));
     const V2 pts[5] = {wB, wF, hemF, hemM, hemB};
     c.poly(pts, 5, shade(TUNIC, 94));
-    // Belt and buckle.
+    // Meander hem: a terracotta band with black key ticks, following the hem.
+    const V2 hemPts[3] = {hemB, hemM, hemF};
+    for (int s = 0; s < 2; ++s) {
+        const V2 a = hemPts[s], b = hemPts[s + 1];
+        c.capsule(a + V2{0, -1.0f}, b + V2{0, -1.0f}, 0.75f, MEANDER);
+        const int steps = std::max(2, static_cast<int>(std::fabs(b.x - a.x) / 1.5f));
+        for (int k = 0; k <= steps; k += 2) {
+            const V2 q = a + (b - a) * (static_cast<float>(k) / steps);
+            c.dot(q + V2{0, -1.4f}, INK);
+            c.dot(q + V2{0.9f, -0.6f}, INK);
+        }
+    }
+    // Terracotta girdle cord with a gold knot.
     c.capsule(waist + r.fwd * -3.0f, waist + r.fwd * 2.8f, 0.6f, BELT);
     c.dot(waist + r.fwd * 2.0f, TRIM);
-    // Cloak clasp at the collar.
-    c.capsule(r.shoulder + r.fwd * -2.0f, r.shoulder + r.fwd * 2.2f, 0.6f, CLOAK);
+    c.dot(waist + r.fwd * 2.0f + r.up * -1.0f, BELT);
+    // Himation over the far shoulder, pinned with a gold fibula.
+    c.capsule(r.shoulder + r.fwd * -2.6f, r.shoulder + r.fwd * 1.8f + r.up * -2.6f, 0.9f, CLOAK);
     c.dot(r.shoulder + r.fwd * 1.6f + r.up * -0.6f, TRIM);
 }
 
@@ -681,6 +720,16 @@ void paintHead(Pix& c, const Rig& r, const Pose& p) {
     c.capsule(at(0.8f, 3.0f), at(4.4f, 2.0f), 1.2f, HAIR);   // fringe
     c.dot(at(4.9f, 1.3f), HAIR);
     c.capsule(at(-0.6f, 3.6f), at(2.6f, 3.4f), 0.5f, HAIR_HI);   // shine
+    // Golden laurel wreath round the crown: a band with leaves pointing back.
+    for (int i = 0; i < 6; ++i) {
+        const float fx = 3.4f - i * 1.35f;
+        const float uy = 2.4f + (i < 3 ? i * 0.35f : (5 - i) * 0.35f) - 0.2f;
+        const V2 q = at(fx, uy);
+        c.dot(q, LAUREL);
+        c.dot(q + f * -0.8f + u * 0.9f, (i % 2) ? LAUREL_HI : LAUREL);
+        c.dot(q + f * -0.8f + u * -0.9f, LAUREL);
+    }
+    c.dot(at(-4.6f, 1.4f), LAUREL_HI);   // the ribbon ends at the back
     // Eyes: two, 3/4 view, like the people sheet.
     const V2 e1 = at(1.4f, -0.6f), e2 = at(4.2f, -0.6f);
     switch (p.eyes) {

@@ -44,8 +44,12 @@ bool isInk(Color c) { return c.a != 0 && c.r == INK.r && c.g == INK.g && c.b == 
 const Color FUR = rgb(120, 118, 132), FUR_DARK = rgb(84, 82, 98), CHEST = rgb(236, 232, 226);
 const Color EYE_GOLD = rgb(250, 200, 70), PINK = rgb(230, 160, 170), NOSE = rgb(230, 140, 150);
 const Color WHISKER = rgb(214, 214, 224);
-// The boss's own touches: an old indigo collar and a golden charm.
-const Color COLLAR = rgb(58, 44, 110), GOLD = rgb(236, 196, 86), GOLD_HI = rgb(255, 244, 190);
+// The boss's own touches, ancient-Greek: a bronze cord with an owl coin (the
+// owl of wisdom), a little laurel wreath and a philosopher's himation.
+const Color COLLAR = rgb(150, 98, 46), GOLD = rgb(214, 156, 70), GOLD_HI = rgb(255, 228, 150);
+const Color OWL = rgb(96, 60, 30);
+const Color LAUREL = rgb(140, 176, 62), LAUREL_HI = rgb(220, 232, 120);
+const Color HIMATION = rgb(170, 78, 52), MEANDER = rgb(240, 220, 180);
 
 const int W = MOCHI_BOSS_W, H = MOCHI_BOSS_H;
 const float GROUND = H - 2.0f;   // the lowest row of the paws; the outline takes the row below
@@ -306,12 +310,29 @@ void head(Pix& c, const Rig& r, Color cast) {
         c.line(h.x - 7.0f * d, h.y + 4.5f, h.x - 1.0f * d, h.y + 8, COLLAR, 2);
         c.line(h.x - 1.0f * d, h.y + 8, h.x + 3.5f * d, h.y + 7, COLLAR, 2);
     }
-    {
+    {   // The owl coin: a round bronze tetradrachm, two big owl eyes struck on it.
         const float cx = r.face == 0 ? h.x - 1 : h.x - 1.0f * d - (d < 0 ? 1 : 0);
         const float cy = h.y + 9;
-        c.rect(cx, cy, cx + 1, cy + 2, GOLD);
-        c.set(cx - 1, cy + 1, GOLD); c.set(cx + 2, cy + 1, GOLD);
-        c.set(cx, cy + 1, r.glyph > 0 ? mixc(cast, rgb(255, 255, 255), 50) : GOLD_HI);
+        c.rect(cx - 1, cy, cx + 2, cy + 3, GOLD);
+        c.rect(cx, cy - 1, cx + 1, cy + 4, GOLD);
+        c.set(cx - 1, cy, COLLAR); c.set(cx + 2, cy, COLLAR);   // round the corners darker
+        c.set(cx, cy + 1, OWL); c.set(cx + 1, cy + 1, OWL);     // the owl's eyes
+        c.set(cx, cy + 3, r.glyph > 0 ? mixc(cast, rgb(255, 255, 255), 50) : GOLD_HI);
+        c.set(cx + 1, cy - 1, GOLD_HI);
+    }
+    // A small laurel wreath over the brow, between the ears.
+    {
+        const float wx = r.face == 0 ? h.x - 0.5f : h.x;
+        const int wd = r.face == 0 ? 1 : d;
+        for (int i = 0; i < 7; ++i) {
+            const float t = (i - 3) / 3.0f;                 // -1 .. 1 across the crown
+            const float x = wx + t * 6.5f * wd;
+            const float y = h.y - 5.0f - (1.0f - t * t) * 1.6f;
+            c.set(x, y, LAUREL);
+            c.set(x, y + 1, shade(LAUREL, 70));
+            c.set(x - 1.0f * wd * (t < 0 ? -1 : 1), y - 1, (i % 2) ? LAUREL_HI : LAUREL);
+        }
+        c.set(wx, h.y - 7.0f, GOLD_HI);   // a gold berry at the front
     }
     // Eyes, nose, mouth.
     float e1, e2;
@@ -375,13 +396,28 @@ void glyph(Pix& c, int stage, Color cast, float cx, float cy) {
         float ang = 120.0f + a;
         c.set(cx + dcos(ang) * rad, cy + dsin(ang) * rad, (static_cast<int>(a) / 4) % 6 == 0 ? core : cast);
     }
-    if (stage >= 3) {   // the runes: a five-point star (twelve powers, one thief's wheel)
-        V p[5];
-        for (int k = 0; k < 5; ++k) p[k] = v(cx + dcos(-90.0f + k * 72) * (rad - 1.5f), cy + dsin(-90.0f + k * 72) * (rad - 1.5f));
-        for (int k = 0; k < 5; ++k) c.line(p[k].x, p[k].y, p[(k + 2) % 5].x, p[(k + 2) % 5].y, stage == 4 ? core : dim);
-        for (int k = 0; k < 12; k += 3) {   // tick marks outside the ring
-            float a = k * 30.0f;
-            c.set(cx + dcos(a) * (rad + 1.5f), cy + dsin(a) * (rad + 1.5f), core);
+    if (stage >= 3) {   // the runes: Greek letters inside, a meander ring outside
+        // Delta, Psi, Xi, Pi as 3x3 marks at the four quarters of the ring.
+        static const char* const LETTERS[4][3] = {
+            {".#.", "#.#", "###"},   // Delta
+            {"#.#", "###", ".#."},   // Psi
+            {"###", "...", "###"},   // Xi
+            {"###", "#.#", "#.#"},   // Pi
+        };
+        const Color ink = stage == 4 ? core : dim;
+        const float lr = rad - 3.6f;
+        for (int k = 0; k < 4; ++k) {
+            const float a = -90.0f + k * 90.0f;
+            const float lx = cx + dcos(a) * lr - 1.0f, ly = cy + dsin(a) * lr - 1.0f;
+            for (int yy = 0; yy < 3; ++yy)
+                for (int xx = 0; xx < 3; ++xx)
+                    if (LETTERS[k][yy][xx] == '#') c.set(lx + xx, ly + yy, ink);
+        }
+        // Meander: a stepped key band just outside the ring, in and out.
+        for (int k = 0; k < 24; ++k) {
+            const float a = k * 15.0f;
+            const float rr = rad + ((k / 2) % 2 ? 2.0f : 1.2f);
+            c.set(cx + dcos(a) * rr, cy + dsin(a) * rr, (k % 4 == 0) ? core : cast);
         }
     }
     if (stage == 4) {   // flare: rays and a bright heart
@@ -466,6 +502,22 @@ void paintRig(Pix& c, const Rig& r, Color cast) {
     // Chest bib.
     if (r.legs != LEGS_CURL)
         c.ellipse(r.chest.x + 3.0f, r.chest.y + 1.0f, 3.6f, r.chestR * r.flat * 0.85f, CHEST);
+    // A philosopher's himation: a terracotta cloth over the shoulder, falling
+    // across the chest, with a pale key-pattern edge.
+    if (r.legs != LEGS_CURL) {
+        const float top = r.chest.y - r.chestR * r.flat;
+        const V a = v(r.chest.x - 11.0f, top - 0.5f), b = v(r.chest.x + 1.0f, top - 0.5f);
+        const V tip = v(r.chest.x - 1.0f, r.chest.y + r.chestR * r.flat * 0.9f);
+        const V back = v(r.chest.x - 13.0f, r.chest.y + 2.5f);
+        c.tri(a, b, tip, HIMATION);
+        c.tri(a, tip, back, shade(HIMATION, 84));
+        c.line(a.x + 2, a.y + 1, tip.x - 1, tip.y - 2, shade(HIMATION, 112));   // a fold
+        for (int k = 0; k <= 12; ++k) {   // the hem: a pale key pattern, stepping up and down
+            const V q = lerpv(back, tip, k / 12.0f);
+            c.set(q.x, q.y - 1, MEANDER);
+            if (k % 3 != 2) c.set(q.x, q.y - ((k / 3) % 2 ? 0 : 2), MEANDER);
+        }
+    }
     // --- Near legs ------------------------------------------------------------------
     if (r.legs == LEGS_STAND) {
         leg(c, hipH, r.foot[NEAR_HIND], 17.0f, 2.6f, 1.6f, FUR, FUR);
