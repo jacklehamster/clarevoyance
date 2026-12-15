@@ -114,6 +114,17 @@ public:
         return false;
     }
     std::string name() const override { return ready_ ? "Tryll Engine" : "Tryll Engine (waking)"; }
+    bool live() const override { return ready_; }
+    void askAnimal(const std::string& animal, const std::string& situation) override {
+        if (!ready_) return;
+        ++askId_;
+        usingOffline_ = false;
+        std::string line = "{\"type\":\"animal\",\"id\":" + std::to_string(askId_) + ",\"animal\":";
+        detail::appendEscaped(line, animal);
+        line += ",\"situation\":";
+        detail::appendEscaped(line, situation);
+        send(line + "}");
+    }
 
 private:
     static void send(const std::string& line) {

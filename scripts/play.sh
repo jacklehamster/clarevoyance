@@ -16,7 +16,7 @@
 #   wait <seconds>          let time pass
 #   look                    add a full description at this moment to the report
 #   shot <name>             save a screenshot at this moment as <name>.png
-#   cheat shards|coins|charms <n>, cheat teleport <x> <z>, cheat hp <n>
+#   cheat shards|coins|charms <n>, cheat teleport <x> <z>, cheat hp <n>, cheat beaten <mask>
 #                           QA only — real players can't; use to reach late features
 # Keys: w a s d (move, camera-relative), up down left right, space (talk / next /
 # strike), enter, j (strike), q e (turn the camera 90°), v (top-down <-> dungeon).

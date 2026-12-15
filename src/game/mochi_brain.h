@@ -41,6 +41,9 @@ public:
     // Give up on the current ask (too slow): later answers to it are ignored.
     virtual void cancel() = 0;
     virtual bool poll(BrainEvent& e) = 0;
+    // ZODIAC: ask what the animal does next (Tryll only; offline animals follow their own pattern).
+    virtual void askAnimal(const std::string& animal, const std::string& situation) { (void)animal; (void)situation; }
+    virtual bool live() const { return false; }
     // "Tryll Engine" / "offline words".
     virtual std::string name() const = 0;
 };

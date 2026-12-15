@@ -288,7 +288,7 @@ uint32_t stepEnemyCore(const Scene& scene, EnemyAI& ai, Instance& inst, Vec3 pla
                 ai.nextThink = tick + 30;
                 setMove(ai, inst, pos, {0, 0, 0}, now);
                 setPose(ai, inst, CPOSE_IDLE0, now);
-            } else if (dist <= k.lungeRange) {
+            } else if (dist <= k.lungeRange && tick >= ai.retreatUntil) {
                 ai.comboLeft = k.combo;
                 beginWindup(scene, k, ai, inst, pos, player, tick, aiRange(ai, k.windupMin, k.windupMax));
                 ev |= ENEMY_WINDUP;
@@ -303,8 +303,8 @@ uint32_t stepEnemyCore(const Scene& scene, EnemyAI& ai, Instance& inst, Vec3 pla
                     const float s = ((tick / 30u) % 2u) ? 0.8f : -0.8f;
                     dir = normalize(Vec3{dir.x - dir.z * s, 0.0f, dir.z + dir.x * s});
                 }
-                // Monkey: keeps its distance (it throws).
-                if (pw == "throw" && dist < k.lungeRange * 0.6f) dir = dir * -1.0f;
+                // Monkey: keeps its distance (it throws). Or the model said to back off.
+                if ((pw == "throw" && dist < k.lungeRange * 0.6f) || tick < ai.retreatUntil) dir = dir * -1.0f;
                 // Rabbit: blinks to a spot beside her instead of running.
                 if (pw == "teleport" && tick >= ai.powerAt) {
                     ai.powerAt = tick + 100 + aiRand(ai) % 60u;
@@ -328,7 +328,12 @@ uint32_t stepEnemyCore(const Scene& scene, EnemyAI& ai, Instance& inst, Vec3 pla
             break;
 
         case Foe::Windup:
-            if (tick >= ai.until) {
+            if (tick >= ai.until && ai.feint) {   // a bluff: no lunge comes
+                ai.feint = false;
+                ai.state = Foe::Chase;
+                ai.nextThink = tick;
+                setPose(ai, inst, CPOSE_IDLE0, now);
+            } else if (tick >= ai.until) {
                 ai.state = Foe::Lunge;
                 ai.until = tick + ticksOf(k.lungeTime);
                 Vec3 vel = flat(ai.lungeTo - ai.lungeFrom) * (1.0f / k.lungeTime);
@@ -1443,6 +1448,44 @@ void stepRooms(const Scene& scene, SimState& state, Vec3 me, bool alive, Diff& o
         return;
     }
 
+    // Moves the model chose for the animal (Tryll): orders at a tick, like a key press.
+    for (const MochiOrder& o : g.mochi.orders) {
+        MochiResult r;
+        r.callId = o.callId;
+        r.tool = o.tool;
+        EnemyAI* main = nullptr;
+        EntityId mainId = 0;
+        for (auto& kv : g.enemies) if (!kv.second.minion) { main = &kv.second; mainId = kv.first; }
+        if (!main || g.roomWon) { r.text = "failed: the fight is over."; g.mochi.results.push_back(r); continue; }
+        Instance& inst = state.entities.at(mainId);
+        const EnemyKind& k = kindOf(cfg, *main);
+        const Vec3 pos = motionAt(inst, now);
+        if (o.tool == "attack" || o.tool == "feint") {
+            if (main->state == Foe::Chase || main->state == Foe::Idle) {
+                main->comboLeft = k.combo;
+                beginWindup(scene, k, *main, inst, {pos.x, 0.0f, pos.z}, me, tick, k.windupMin);
+                main->feint = (o.tool == "feint");
+                r.text = o.tool == "feint" ? "ok: you fake a strike." : "ok: you gather to strike.";
+            } else {
+                r.text = "failed: busy - already attacking or dazed.";
+            }
+        } else if (o.tool == "power") {
+            main->powerAt = tick;
+            r.text = "ok: your power is ready now.";
+        } else if (o.tool == "keep_away") {
+            main->retreatUntil = tick + 90;
+            main->nextThink = tick;
+            r.text = "ok: you back off.";
+        } else {   // close_in
+            main->retreatUntil = 0;
+            main->state = main->state == Foe::Idle ? Foe::Chase : main->state;
+            main->nextThink = tick;
+            r.text = "ok: you close in.";
+        }
+        g.mochi.results.push_back(r);
+    }
+    g.mochi.orders.clear();
+
     // The arena. Out through the door once the animal is beaten.
     if (g.roomWon && alive && dist2D(me, {cfg.arenaX, 0.0f, cfg.arenaExitZ}) < DOOR_REACH + 0.3f) {
         if (g.room == CAT_ROOM) {
@@ -2288,6 +2331,55 @@ std::string describeForPlayer(const Scene& scene, const SimState& state) {
     if (state.ui.toastUntil > tick) s += "(a message is showing at the top of the screen)\n";
     (void)hero;
     return s;
+}
+
+// --- ZODIAC: the animal as the language model sees it -----------------------------------
+
+std::string currentAnimal(const Scene& scene, const SimState& state) {
+    const int r = state.game.room;
+    if (!scene.game.rooms || r < 0 || state.game.roomWon) return "";
+    if (r == 12) return "cat";
+    std::string lower;
+    for (char c : scene.game.roomDefs[r].name) lower += static_cast<char>(std::tolower(static_cast<unsigned char>(c)));
+    return lower;
+}
+
+std::string animalSituation(const Scene& scene, const SimState& state) {
+    const GameState& g = state.game;
+    if (g.room < 0) return "";
+    const float now = timeAt(state.clock.tick);
+    const Vec3 me = heroPos(scene, state);
+    char buf[256];
+    for (const auto& kv : g.enemies) {
+        if (kv.second.minion) continue;
+        const EnemyAI& ai = kv.second;
+        const Vec3 p = motionAt(state.entities.at(kv.first), now);
+        static const char* states[] = {"idle", "chasing", "winding up", "lunging", "dazed", "staggered"};
+        std::snprintf(buf, sizeof(buf),
+                      "You have %d of %d health. Clare has %d of %d hearts. She is %.1f steps away. "
+                      "You are %s. Your power: %s. Last thing you said: %s",
+                      ai.hp, kindOf(scene.game, ai).hp * 10, g.hp, maxHp(scene, state), dist2D(p, me),
+                      states[static_cast<int>(ai.state)], scene.game.roomDefs[g.room].power.c_str(),
+                      g.sayText.c_str());
+        return buf;
+    }
+    return "";
+}
+
+void showAnimalLine(const Scene& scene, SimState& state, const std::string& text, Diff& out) {
+    GameState& g = state.game;
+    if (g.room < 0 || text.empty()) return;
+    const RoomDef& rd = scene.game.roomDefs[g.room];
+    g.sayUntil = state.clock.tick + SAY_TICKS;
+    uiClearGroup(state, "game.say", out);
+    std::string t = text.size() > 110 ? text.substr(0, 107) + "..." : text;
+    const std::string line = rd.name + ": " + t;
+    const float size = line.size() > 60 ? 22.0f : 26.0f;
+    const float w = textWidth(line, size);
+    const float cx = OVERLAY_WIDTH * 0.5f, top = 600.0f;
+    uiFrameAt(scene, state, "game.say", cx - w * 0.5f - 18.0f, top - size - 14.0f, cx + w * 0.5f + 18.0f,
+              top + 10.0f, 6.0f, {rd.tint.x, rd.tint.y, rd.tint.z, 0.92f}, out);
+    uiTextCentered(scene, state, "game.say", line, cx, top, size, 7.0f, WHITE, out);
 }
 
 } // namespace cv

@@ -32,7 +32,7 @@ scripts/play.sh /tmp/me                          # just show where things stand
 | `wait <seconds>` | Do nothing for a while (the world keeps going). |
 | `look` | Add a full description at this moment to the output. |
 | `shot <name>` | Save a screenshot at this moment as `<session>/<name>.png`. |
-| `cheat shards|coins|charms <n>` · `cheat teleport <x> <z>` · `cheat hp <n>` | **QA only** — a real player can't. Use only to reach a late feature you were asked to test, and say so in your report. |
+| `cheat shards|coins|charms <n>` · `cheat teleport <x> <z>` · `cheat hp <n>` · `cheat beaten <mask>` (ZODIAC: animals beaten, bit per animal Rat=1 … Pig=2048; 4095 = all twelve, opens Mochi's door; hub door positions: `doorPos` in game.cpp) | **QA only** — a real player can't. Use only to reach a late feature you were asked to test, and say so in your report. |
 | `whisper <words>` | Press T, type the words, Enter: ask Mochi. Waits for his answer and reports the spell he chose, its result and what he said. With the Tryll bridge (`tools/mochi_bridge`) a real Tryll Engine agent answers; otherwise the offline keyword brain. |
 | `await-mochi [seconds]` | Wait (game paused) until Mochi's Tryll mind is loaded. Without a bridge it returns at once. |
 | `mochi<TAB>words<TAB>tool<TAB>arg<TAB>reply` | Replay one recorded answer (a line of `mochi_transcript.txt`) exactly: same order, same tick, same words. Used to film a Tryll session. |

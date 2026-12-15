@@ -188,6 +188,8 @@ struct LoopContext {
     // Presentation and I/O only — orders reach the sim through its order queue.
     std::unique_ptr<MochiBrain> brain;
     bool        whisperOpen = false;   // typing (time stands still)
+    bool        animalPending = false; // ZODIAC: asked the model what the animal does
+    Uint64      animalAsked = 0;
     bool        waiting = false;       // asked; waiting for the brain's order (still still)
     bool        swallowText = false;   // the T that opened the box is not part of the words
     std::string typed, asked;
@@ -275,7 +277,9 @@ static void refreshMochiStatus(LoopContext* ctx) {
     if (!ctx->brain) return;
     std::string line = "Mochi's mind: " + ctx->brain->name();
     if (!ctx->status.empty()) line += " - " + ctx->status;
-    if (ctx->sim->game.title || !ctx->sim->game.mochi.id) line.clear();
+    if (ctx->scene->game.rooms)
+        line = "Animal mind: " + std::string(ctx->brain->live() ? "Tryll Engine" : "offline (scripted)");
+    if (ctx->sim->game.title || (!ctx->sim->game.mochi.id && !ctx->scene->game.rooms)) line.clear();
     if (line == ctx->shownStatus) return;
     ctx->shownStatus = line;
     Diff d;
@@ -293,6 +297,40 @@ static void pumpMochi(LoopContext* ctx) {
     }
     sim.game.mochi.results.clear();
     BrainEvent e;
+    if (ctx->scene->game.rooms) {
+        // ZODIAC: the brain pilots the animal in the room. Its moves enter the sim as
+        // orders; its words go in the animal's bubble. Nothing ever waits for it.
+        const Uint64 nowMs = SDL_GetTicks64();
+        if (ctx->animalPending && nowMs - ctx->animalAsked > 15000) ctx->animalPending = false;
+        const std::string animal = currentAnimal(*ctx->scene, sim);
+        if (!animal.empty() && ctx->brain->live() && !ctx->animalPending && nowMs - ctx->animalAsked > 5000 &&
+            sim.game.deadUntil == 0) {
+            ctx->brain->askAnimal(animal, animalSituation(*ctx->scene, sim));
+            ctx->animalPending = true;
+            ctx->animalAsked = nowMs;
+            ctx->speech.clear();
+        }
+        while (ctx->brain->poll(e)) {
+            if (e.kind == BrainEvent::Order) {
+                sim.game.mochi.orders.push_back(e.order);
+                ctx->mochiLog.push_back(animal + " move: " + e.order.tool);
+            } else if (e.kind == BrainEvent::Text) {
+                ctx->speech = e.delta ? ctx->speech + e.text : e.text;
+            } else if (e.kind == BrainEvent::Done) {
+                if (!ctx->speech.empty()) {
+                    Diff d;
+                    showAnimalLine(*ctx->scene, sim, ctx->speech, d);
+                    applyUi(ctx, d);
+                    ctx->mochiLog.push_back(animal + ": " + ctx->speech);
+                }
+                ctx->speech.clear();
+                ctx->animalPending = false;
+            } else if (e.kind == BrainEvent::Status) {
+                ctx->status = e.text;
+            }
+        }
+        return;
+    }
     while (ctx->brain->poll(e)) {
         switch (e.kind) {
             case BrainEvent::Order:
@@ -1100,6 +1138,8 @@ static int runPlaytest(LoopContext* ctx, const std::string& cmdPath, const std::
                 }
             } else if (w[1] == "hp") {
                 st.game.hp = std::atoi(w[2].c_str());
+            } else if (w[1] == "beaten" && w.size() >= 3) {   // ZODIAC: animals beaten, a bit mask (4095 = all twelve)
+                st.game.cleared = static_cast<uint32_t>(std::strtoul(w[2].c_str(), nullptr, 0));
             }
             applyUi(ctx, d);
             idle(1);

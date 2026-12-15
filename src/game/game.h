@@ -71,6 +71,14 @@ Forecast forecastEnemy(const Scene& scene, const EnemyAI& ai, const Instance& in
 constexpr uint32_t ENEMY_WINDUP = 1, ENEMY_LUNGE = 2, ENEMY_NOTICED = 4, ENEMY_BLINK = 8;
 uint32_t stepEnemyCore(const Scene& scene, EnemyAI& ai, Instance& inst, Vec3 player, uint64_t tick);
 
+// ZODIAC: the animal in the room, as a language model would pilot it.
+// Its name for the bridge ("rat" ... "pig", "cat" for Mochi; "" when none).
+std::string currentAnimal(const Scene& scene, const SimState& state);
+// The fight in words: both sides' health, distance, what it is doing.
+std::string animalSituation(const Scene& scene, const SimState& state);
+// Put words in its bubble (from the model; presentation only).
+void showAnimalLine(const Scene& scene, SimState& state, const std::string& text, Diff& out);
+
 // What a player would see and know right now, as text (the playtest harness).
 std::string describeForPlayer(const Scene& scene, const SimState& state);
 

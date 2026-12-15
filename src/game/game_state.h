@@ -100,6 +100,8 @@ struct EnemyAI {
     uint64_t lastHit = 0;
     bool     wasLunging = false;
     bool     split = false;         // the rat already split once more
+    uint64_t retreatUntil = 0;      // a chosen move (Tryll): backing off until then
+    bool     feint = false;         // a chosen move: this wind-up is a bluff
 };
 
 // A patch of fire or poison left on the floor (a segment a→b, radius r).
