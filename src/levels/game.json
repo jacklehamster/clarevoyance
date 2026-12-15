@@ -1,208 +1,1363 @@
 {
-  "version": 1,
-  "sheets": [
-    {"path": "art/terrain.png", "cols": 8, "rows": 4},
-    {"path": "art/font.png", "cols": 16, "rows": 6},
-    {"path": "art/ui.png", "cols": 8, "rows": 2},
-    {"generate": "people", "seed": 7, "cols": 10, "rows": 48},
-    {"generate": "creatures", "seed": 7, "cols": 8, "rows": 24},
-    {"generate": "props", "seed": 7, "cols": 8, "rows": 6}
-  ],
-  "ui": {"sheet": 2, "font": 1, "inventory": false},
-  "sky": {"zenith": [0.22, 0.40, 0.78], "horizon": [0.80, 0.86, 0.94], "ground": [0.30, 0.42, 0.26]},
-  "cameraRig": {
-    "follow": "clare", "view": "topdown", "facing": "north",
-    "topdown": {"back": 5.6, "height": 6.1, "lookAhead": 0.6, "targetHeight": 0.5, "fovY": 0.8727},
-    "dungeon": {"back": 2.7, "height": 1.45, "lookAhead": 2.5, "targetHeight": 0.8, "fovY": 1.2217}
+ "version": 1,
+ "sheets": [
+  {
+   "path": "art/terrain.png",
+   "cols": 8,
+   "rows": 4
   },
-  "controls": {"bindings": {
-    "w": "move_north", "s": "move_south", "a": "move_west", "d": "move_east",
-    "up": "move_north", "down": "move_south", "left": "move_west", "right": "move_east",
-    "q": "camera_left", "e": "camera_right", "v": "camera_view",
-    "space": "interact", "enter": "interact", "j": "attack", "k": "attack"
-  }},
-  "items": {"coin": "Coin", "shard": "Echo Shard", "charm": "Heart Charm"},
-
-  "game": {
-    "peopleSheet": 3, "creatureSheet": 4, "propSheet": 5,
-    "playerHp": 5, "maxCharms": 3, "charmPrice": 5, "shardsToWin": 3,
-    "foresight": [0.45, 0.85, 1.25, 1.7],
-    "shimAlpha": [0.24, 0.34, 0.44, 0.54],
-    "kinds": [
-      {"name": "mote", "hp": 2, "speed": 1.5, "aggro": 6.0, "lungeRange": 2.8, "lungeDist": 3.4,
-       "lungeTime": 0.32, "windupMin": 0.55, "windupMax": 0.95, "recover": 1.0, "damage": 1,
-       "scale": 0.8, "radius": 0.3, "coins": 1},
-      {"name": "prowler", "hp": 3, "speed": 1.9, "aggro": 7.0, "lungeRange": 3.2, "lungeDist": 4.0,
-       "lungeTime": 0.28, "windupMin": 0.35, "windupMax": 1.1, "recover": 0.85, "damage": 1,
-       "scale": 0.9, "radius": 0.32, "coins": 2},
-      {"name": "brute", "hp": 5, "speed": 1.2, "aggro": 6.0, "lungeRange": 2.6, "lungeDist": 3.0,
-       "lungeTime": 0.4, "windupMin": 0.7, "windupMax": 1.3, "recover": 1.2, "damage": 2,
-       "scale": 1.15, "radius": 0.42, "coins": 3},
-      {"name": "stalker", "hp": 4, "speed": 2.3, "aggro": 8.0, "lungeRange": 3.8, "lungeDist": 4.8,
-       "lungeTime": 0.26, "windupMin": 0.25, "windupMax": 1.2, "recover": 0.75, "damage": 2,
-       "combo": 2, "scale": 0.95, "radius": 0.33, "coins": 3}
-    ],
-    "boss": {"name": "the Hollow Seer", "hp": 16, "speed": 1.5, "aggro": 11.0, "lungeRange": 4.5,
-             "lungeDist": 5.5, "lungeTime": 0.3, "windupMin": 0.4, "windupMax": 0.9, "recover": 1.6,
-             "damage": 1, "combo": 3, "scale": 2.2, "radius": 0.7, "coins": 10}
+  {
+   "path": "art/font.png",
+   "cols": 16,
+   "rows": 6
   },
-
-  "archetypes": {
-    "hero": {
-      "name": "Clare", "sheet": 3, "scale": [0.72, 1.08], "offset": [0, 0.54], "billboard": true,
-      "controlled": true, "speed": 3.4, "radius": 0.26, "xray": true, "autoAnim": true, "anim": "idle",
-      "clips": {"idle": {"first": 0, "count": 2, "fps": 1.5},
-                "walk": {"first": 2, "count": 4, "fps": 8},
-                "chat": {"first": 8, "count": 2, "fps": 5}}
-    }
+  {
+   "path": "art/ui.png",
+   "cols": 8,
+   "rows": 2
   },
-  "entities": [
-    {"id": "clare", "archetype": "hero", "pos": [0, 0, 0]}
-  ],
-
-  "terrain": {
-    "sheet": 0, "seed": 559, "radius": 26,
-    "world": {"seed": 2026, "regionSize": 40, "spireRegion": -5},
-    "wild": {"scale": 12, "biomes": [
-      {"name": "dunes", "upTo": 88, "floor": [5, 5, 6], "props": [
-        {"cell": 21, "perMille": 40, "scale": [1.1, 1.1], "solid": true, "radius": 0.25},
-        {"cell": 22, "perMille": 25, "scale": [0.8, 0.8], "solid": true, "radius": 0.3},
-        {"cell": 25, "perMille": 45, "scale": [0.8, 0.8]}]},
-      {"name": "meadow", "upTo": 168, "floor": [0, 1, 0, 1, 2], "props": [
-        {"cell": 16, "perMille": 90, "scale": [0.5, 0.5]},
-        {"cell": 17, "perMille": 45, "scale": [0.6, 0.6]},
-        {"cell": 18, "perMille": 25, "scale": [0.9, 0.9], "solid": true, "radius": 0.3},
-        {"cell": 19, "perMille": 14, "scale": [2.2, 2.2], "solid": true, "radius": 0.25},
-        {"cell": 22, "perMille": 8, "scale": [0.8, 0.8], "solid": true, "radius": 0.3}]},
-      {"name": "forest", "upTo": 256, "floor": [3, 4, 3], "props": [
-        {"cell": 20, "perMille": 110, "scale": [2.4, 2.4], "solid": true, "radius": 0.25},
-        {"cell": 19, "perMille": 50, "scale": [2.4, 2.4], "solid": true, "radius": 0.25},
-        {"cell": 24, "perMille": 110, "scale": [0.7, 0.7]},
-        {"cell": 23, "perMille": 35, "scale": [0.4, 0.4]},
-        {"cell": 18, "perMille": 30, "scale": [0.9, 0.9], "solid": true, "radius": 0.3}]}
-    ]},
-    "legend": {
-      "=": {"floor": 7},
-      ".": {"floor": 8},
-      "#": {"wall": 9, "wallBase": 26, "top": 10, "height": 2},
-      "%": {"wall": 9, "wallBase": 26, "top": 10, "height": 1},
-      "W": {"wall": 9, "wallBase": 26, "top": 10, "height": 5},
-      "p": {"floor": 15},
-      "+": {"floor": 15},
-      "H": {"wall": 15, "top": 10, "height": 2},
-      "h": {"wall": 11, "top": 12, "height": 1},
-      "_": {"props": false}
-    }
+  {
+   "generate": "people",
+   "seed": 7,
+   "cols": 10,
+   "rows": 48
   },
-
-  "dialogues": {
-    "intro": [
-      {"text": "Clare has seen what is about to happen for as long as she can remember."},
-      {"text": "Lately the visions have grown dim, as if something were drinking them."},
-      {"speaker": "hero", "text": "Every night, the same dream: a Spire at the end of the north road, and something inside it, watching."},
-      {"text": "Echo Shards lie in the old ruins of this land. Each one sharpens her sight."},
-      {"text": "Watch for the pale ghosts: they show where a creature WILL be. Step out of a lunge's path, then strike while it reels."},
-      {"text": "At her heel walks Mochi, a small grey cat with very old eyes. He is a wizard, though he rarely admits it."},
-      {"text": "Press T to whisper to Mochi - time stands still while you do. Ask him in your own words: freeze a creature, lure them away, lend you his sight, lead the way, fetch, heal..."},
-      {"speaker": "hero", "text": "First, the elder. Elders always know something."}
-    ],
-    "ending": [
-      {"text": "The Hollow Seer comes apart like smoke in the wind."},
-      {"speaker": "hero", "text": "The visions... they're clear again. I can see the morning."},
-      {"text": "Far away, someone who knows exactly how Clare thinks puts down a letter, and smiles."},
-      {"text": "Thank you for playing. The land goes on, if you want to keep walking."}
-    ]
+  {
+   "generate": "creatures",
+   "seed": 7,
+   "cols": 8,
+   "rows": 24
   },
-
-  "grammar": {
-    "home_name": ["Hearthmere"],
-    "village_name": ["#vpre##vsuf#"],
-    "vpre": ["Ash", "Bram", "Cold", "Elder", "Fen", "Gold", "Hollow", "Ivy", "Lark", "Mill",
-             "Oak", "Rook", "Stone", "Thorn", "Wil", "Wren", "Bright", "Dew", "Heron", "Kettle"],
-    "vsuf": ["ford", "mere", "stead", "wick", "by", "holm", "dale", "brook", "ton", "well", "gate"],
-    "ruin_name": ["The #ruinadj# #ruinnoun#", "Ruins of #vpre##vsuf#", "The #ruinnoun# of #oldname#"],
-    "ruinadj": ["Sunken", "Broken", "Silent", "Mossy", "Hollow", "Forgotten", "Cracked", "Drowned"],
-    "ruinnoun": ["Halls", "Keep", "Cloister", "Vaults", "Archive", "Barrows", "Chapel"],
-    "oldname": ["Aldric", "the Seers", "Mourn", "Vey", "the First King", "Ossory"],
-    "shrine_name": ["A Seer's Shrine", "The Quiet Stone", "Shrine of the Open Eye"],
-    "spire_name": ["The Spire"],
-
-    "person_name": ["#given#", "#given#", "#syl1.cap##syl2#"],
-    "given": ["Maren", "Tobin", "Lisbet", "Rowan", "Edda", "Fenwick", "Agnes", "Jory", "Kestrel",
-              "Mira", "Nell", "Piet", "Sabine", "Ulric", "Wenna", "Hale", "Brin", "Corra", "Dall",
-              "Ottilie", "Ansel", "Ivo", "Greta", "Halvard", "Linnea", "Bastian", "Elin", "Tamsin",
-              "Oswin", "Runa", "Selden", "Yara", "Clem", "Dorran", "Fern", "Garrick"],
-    "syl1": ["ma", "to", "li", "be", "ro", "fen", "jo", "ka", "mi", "ne", "pa", "sa", "wen",
-             "ha", "bri", "co", "dal", "el", "an"],
-    "syl2": ["ren", "na", "rik", "la", "bin", "ra", "lo", "mund", "va", "ly", "son", "ri", "wyn", "dra"],
-    "greeting": ["#hello# #traveller#.", "Oh! #hello.cap#, #traveller#.", "#weather.cap#, isn't it?",
-                 "You're not from {place}, are you?", "Mind the creatures if you go out past the fields.",
-                 "Hm? Oh. #hello.cap#."],
-    "hello": ["hello", "well met", "good day", "greetings", "hi there"],
-    "traveller": ["traveller", "stranger", "friend", "wanderer", "young one"],
-    "weather": ["a fine day for walking", "fresh wind today", "the sky's been strange lately",
-                "quiet morning", "the crows are restless today"],
-    "smalltalk": ["I keep goats. Well, the goats keep me, honestly.",
-                  "My grandmother said the ruins were temples once. Now look at them.",
-                  "Some nights I see lights out on the north road. I stay inside.",
-                  "If you see a merchant, they sell charms that keep a heart beating a little longer.",
-                  "The elder of {place} remembers everything. It's exhausting.",
-                  "I dreamt of you, you know. Or someone with your cloak.",
-                  "Bread's good today. Not that I have any to give you.",
-                  "They say you can feel the Spire humming if you put your ear to the road."],
-    "lore": ["Seers used to watch over this land. They say the Spire was their tower.",
-             "The creatures came when the visions faded. Nobody knows which came first.",
-             "An Echo Shard is a seer's memory of the future, cut into crystal.",
-             "The old stories speak of a witch of ice, and a hero named Aiden she never forgot.",
-             "Some say a king in the east has no magic at all, and fears none.",
-             "When a creature crouches and its eyes burn red, it is about to leap. Everyone knows that.",
-             "The Hollow Seer, they call the thing in the Spire. It sees, but it does not dream."],
-    "hint_ruin": ["There are old ruins {dir} of here, {far}. {fork}",
-                  "If it's shards you want, try {ruin}: {dir}, {far}. {fork}",
-                  "My cousin saw a glow in {ruin}, {dir} of here. {fork}"],
-    "fork": ["Look for the fork off the main road.", "A side road branches off the main road toward it.",
-             "Follow the main road until a path splits off."],
-    "offroad": ["There's no road; you'll have to cross the wilds.", "No road goes there. Keep your bearings."],
-    "hint_none": ["I don't know of any ruins nearby that haven't been picked clean.",
-                  "Every ruin I know of, you've already been through. Try further out."],
-
-    "elder_intro": ["I am {name}, elder of {place}. You have the look of a seer, child.",
-                    "Welcome to {place}. I am {name}. Sit, sit."],
-    "elder_again": ["Back again? Good.", "Ah, the seer returns.", "Welcome back to {place}."],
-    "elder_rest": ["Rest here a while. If the creatures get the better of you, you'll wake here, safe.",
-                   "Catch your breath. Should you fall out there, you will wake here."],
-    "elder_menu": ["What would you know?", "Ask, child.", "What troubles you?"],
-    "spire_closed": ["The Spire sits at the end of the north road, sealed. It wants {need} more Echo Shards before its gate will open.",
-                     "Its gate answers to Echo Shards. You hold {shards}. It needs three."],
-    "spire_open": ["The Spire's gate will open for you now. Follow the north road to its end. Something waits inside.",
-                   "Three shards. Then go: north, to the end of the road. And come back to us."],
-    "fight_tip": ["When a creature crouches, it is about to lunge in a straight line. Your sight shows its ghost: step out of that line, then strike while it reels.",
-                  "Never trade blows. Let it lunge past you. A dazed creature takes double damage."],
-    "farewell": ["Go well, child.", "Walk carefully.", "May you see the morning."],
-
-    "merchant_hello": ["Charms! Lovely charms!", "Ah, a customer. Have a look.", "Welcome, welcome. Coins only, no favours."],
-    "merchant_offer": ["A Heart Charm: one more heart to stand between you and the end. {price} coins.",
-                       "This charm here will keep you standing a little longer. {price} coins, and it's yours."],
-    "merchant_sold": ["Wear it close to your heart. That's the joke, you see.", "A fine choice. You feel sturdier already, I'm sure."],
-    "merchant_poor": ["Ah. You're a little short. Creatures drop coins, you know.", "Not enough coins, friend. Come back richer."],
-    "merchant_bye": ["Suit yourself.", "Another time, then."],
-    "merchant_soldout": ["You've bought every charm I had. I'll have to make more."],
-
-    "hermit_hello": ["I felt you coming before you crested the hill.", "Sit by the stone. It remembers seers."],
-    "hermit_heal": ["The stone hums. Your wounds close.", "Breathe. There. You're whole again."],
-
-    "fallen": ["You fall... and the dark closes in.", "Clare falls. The vision goes dark."],
-    "mochi_tired": ["*yawns* My stars are spent. Give me a breath, Clare. ({result})", "Not now. Even a wizard needs a nap. ({result})", "Mrrp. Too tired for that one. ({result})"],
-    "mochi_cannot": ["Hmm. I can't. {result}", "No, no. {result}", "*flicks tail* {result}"],
-    "mochi_scout": ["I listen with my whiskers. {result}", "Here is what I smell: {result}"],
-    "mochi_ok_foresee": ["Look through my eyes for a while. The future is closer than you think.", "Borrow my sight. See where they will land - and don't be there.", "There. Now you see what I see."],
-    "mochi_ok_freeze": ["Frost! Strike while they're stiff.", "Hold still, little monsters. Now, Clare!", "Cold as Desiris's heart. Hit them while they're dazed."],
-    "mochi_ok_lure": ["Over here, ugly! Mrrrow!", "Let them chase a cat. They never catch one.", "I'll dance; you strike."],
-    "mochi_ok_guide": ["Follow my paws. {result}", "This way, this way. {result}"],
-    "mochi_ok_fetch": ["Shiny things are my favourite. {result}", "Fetched. Don't tell anyone a wizard does this. {result}"],
-    "mochi_ok_heal": ["Purrrr... There. Better?", "A purr mends more than you'd think."],
-    "mochi_who": ["Mochi. A cat, as far as you can tell. Older than your village, as far as I can tell.", "I am Mochi. I see a little, like you. Together we see more."],
-    "mochi_help": ["Ask me plainly: freeze them, lure them, lend you my sight, guide you to a shard or a village, fetch coins, heal you, or scout around. My stars are few - choose well.", "I can freeze, lure, lend my sight, lead the way, fetch, mend, and scout. Each costs stars, except leading and scouting."],
-    "mochi_chat": ["Mrrp?", "Words, words. Ask me for something useful - or scratch behind my ears.", "The Spire hums tonight. I don't like it.", "I'm listening. I'm always listening. Mostly."]
+  {
+   "generate": "props",
+   "seed": 7,
+   "cols": 8,
+   "rows": 6
   }
+ ],
+ "ui": {
+  "sheet": 2,
+  "font": 1,
+  "inventory": false
+ },
+ "sky": {
+  "zenith": [
+   0.22,
+   0.4,
+   0.78
+  ],
+  "horizon": [
+   0.8,
+   0.86,
+   0.94
+  ],
+  "ground": [
+   0.3,
+   0.42,
+   0.26
+  ]
+ },
+ "cameraRig": {
+  "follow": "clare",
+  "view": "topdown",
+  "facing": "north",
+  "topdown": {
+   "back": 5.6,
+   "height": 6.1,
+   "lookAhead": 0.6,
+   "targetHeight": 0.5,
+   "fovY": 0.8727
+  },
+  "dungeon": {
+   "back": 2.7,
+   "height": 1.45,
+   "lookAhead": 2.5,
+   "targetHeight": 0.8,
+   "fovY": 1.2217
+  }
+ },
+ "controls": {
+  "bindings": {
+   "w": "move_north",
+   "s": "move_south",
+   "a": "move_west",
+   "d": "move_east",
+   "up": "move_north",
+   "down": "move_south",
+   "left": "move_west",
+   "right": "move_east",
+   "q": "camera_left",
+   "e": "camera_right",
+   "v": "camera_view",
+   "space": "interact",
+   "enter": "interact",
+   "j": "attack",
+   "k": "attack"
+  }
+ },
+ "items": {
+  "coin": "Coin",
+  "shard": "Echo Shard",
+  "charm": "Heart Charm"
+ },
+ "game": {
+  "peopleSheet": 3,
+  "creatureSheet": 4,
+  "propSheet": 5,
+  "playerHp": 5,
+  "maxCharms": 3,
+  "charmPrice": 5,
+  "shardsToWin": 3,
+  "foresight": [
+   0.55,
+   0.85,
+   1.2,
+   1.6
+  ],
+  "shimAlpha": [
+   0.24,
+   0.34,
+   0.44,
+   0.54
+  ],
+  "kinds": [
+   {
+    "name": "mote",
+    "hp": 2,
+    "speed": 1.5,
+    "aggro": 6.0,
+    "lungeRange": 2.8,
+    "lungeDist": 3.4,
+    "lungeTime": 0.32,
+    "windupMin": 0.55,
+    "windupMax": 0.95,
+    "recover": 1.0,
+    "damage": 1,
+    "scale": 0.8,
+    "radius": 0.3,
+    "coins": 1
+   },
+   {
+    "name": "prowler",
+    "hp": 3,
+    "speed": 1.9,
+    "aggro": 7.0,
+    "lungeRange": 3.2,
+    "lungeDist": 4.0,
+    "lungeTime": 0.28,
+    "windupMin": 0.35,
+    "windupMax": 1.1,
+    "recover": 0.85,
+    "damage": 1,
+    "scale": 0.9,
+    "radius": 0.32,
+    "coins": 2
+   },
+   {
+    "name": "brute",
+    "hp": 5,
+    "speed": 1.2,
+    "aggro": 6.0,
+    "lungeRange": 2.6,
+    "lungeDist": 3.0,
+    "lungeTime": 0.4,
+    "windupMin": 0.7,
+    "windupMax": 1.3,
+    "recover": 1.2,
+    "damage": 2,
+    "scale": 1.15,
+    "radius": 0.42,
+    "coins": 3
+   },
+   {
+    "name": "stalker",
+    "hp": 4,
+    "speed": 2.3,
+    "aggro": 8.0,
+    "lungeRange": 3.8,
+    "lungeDist": 4.8,
+    "lungeTime": 0.26,
+    "windupMin": 0.25,
+    "windupMax": 1.2,
+    "recover": 0.75,
+    "damage": 2,
+    "combo": 2,
+    "scale": 0.95,
+    "radius": 0.33,
+    "coins": 3
+   }
+  ],
+  "boss": {
+   "name": "the Hollow Seer",
+   "hp": 16,
+   "speed": 1.5,
+   "aggro": 11.0,
+   "lungeRange": 4.5,
+   "lungeDist": 5.5,
+   "lungeTime": 0.3,
+   "windupMin": 0.4,
+   "windupMax": 0.9,
+   "recover": 1.6,
+   "damage": 1,
+   "combo": 3,
+   "scale": 2.2,
+   "radius": 0.7,
+   "coins": 10
+  },
+  "rooms": [
+   {
+    "name": "Rat",
+    "power": "decoys",
+    "variant": 0,
+    "tint": [
+     0.75,
+     0.72,
+     0.8
+    ],
+    "hp": 4,
+    "speed": 2.6,
+    "aggro": 30,
+    "lungeRange": 2.6,
+    "lungeDist": 3.2,
+    "lungeTime": 0.2,
+    "windupMin": 0.35,
+    "windupMax": 0.6,
+    "recover": 0.8,
+    "combo": 2,
+    "damage": 1,
+    "scale": 0.7,
+    "radius": 0.28,
+    "coins": 0,
+    "persona": "A quick, smug rat who once tricked the Cat out of the Great Race and is proud of it."
+   },
+   {
+    "name": "Ox",
+    "power": "armour",
+    "variant": 6,
+    "tint": [
+     0.8,
+     0.55,
+     0.4
+    ],
+    "hp": 6,
+    "speed": 1.3,
+    "aggro": 30,
+    "lungeRange": 6,
+    "lungeDist": 9,
+    "lungeTime": 0.6,
+    "windupMin": 0.9,
+    "windupMax": 1.2,
+    "recover": 1.6,
+    "combo": 1,
+    "damage": 2,
+    "scale": 1.3,
+    "radius": 0.5,
+    "coins": 0,
+    "persona": "A slow, patient, enormously strong ox who speaks in few heavy words."
+   },
+   {
+    "name": "Tiger",
+    "power": "stealth",
+    "variant": 2,
+    "tint": [
+     1.2,
+     0.75,
+     0.3
+    ],
+    "hp": 6,
+    "speed": 2.0,
+    "aggro": 30,
+    "lungeRange": 3.5,
+    "lungeDist": 4.5,
+    "lungeTime": 0.28,
+    "windupMin": 0.5,
+    "windupMax": 0.9,
+    "recover": 1.0,
+    "combo": 3,
+    "damage": 1,
+    "scale": 1.1,
+    "radius": 0.4,
+    "coins": 0,
+    "persona": "A proud tiger who hunts from shadows and purrs threats."
+   },
+   {
+    "name": "Rabbit",
+    "power": "teleport",
+    "variant": 4,
+    "tint": [
+     1.15,
+     1.15,
+     1.15
+    ],
+    "hp": 4,
+    "speed": 1.8,
+    "aggro": 30,
+    "lungeRange": 2.5,
+    "lungeDist": 3.0,
+    "lungeTime": 0.25,
+    "windupMin": 0.4,
+    "windupMax": 0.7,
+    "recover": 0.9,
+    "combo": 1,
+    "damage": 1,
+    "scale": 0.75,
+    "radius": 0.3,
+    "coins": 0,
+    "persona": "A jittery, giggling moon rabbit who blinks from place to place."
+   },
+   {
+    "name": "Dragon",
+    "power": "fire",
+    "variant": 1,
+    "tint": [
+     0.5,
+     1.1,
+     0.7
+    ],
+    "hp": 7,
+    "speed": 1.6,
+    "aggro": 30,
+    "lungeRange": 5,
+    "lungeDist": 6,
+    "lungeTime": 0.45,
+    "windupMin": 0.7,
+    "windupMax": 1.0,
+    "recover": 1.2,
+    "combo": 1,
+    "damage": 1,
+    "scale": 1.4,
+    "radius": 0.5,
+    "coins": 0,
+    "persona": "An ancient, grand dragon who speaks like an emperor and breathes fire."
+   },
+   {
+    "name": "Snake",
+    "power": "poison",
+    "variant": 3,
+    "tint": [
+     0.6,
+     1.0,
+     0.4
+    ],
+    "hp": 5,
+    "speed": 1.5,
+    "aggro": 30,
+    "lungeRange": 2.8,
+    "lungeDist": 3.4,
+    "lungeTime": 0.15,
+    "windupMin": 0.4,
+    "windupMax": 1.0,
+    "recover": 0.9,
+    "combo": 2,
+    "damage": 1,
+    "scale": 0.9,
+    "radius": 0.32,
+    "coins": 0,
+    "persona": "A silky, hissing snake who whispers riddles and leaves venom behind."
+   },
+   {
+    "name": "Horse",
+    "power": "speed",
+    "variant": 5,
+    "tint": [
+     0.9,
+     0.7,
+     0.55
+    ],
+    "hp": 6,
+    "speed": 2.0,
+    "aggro": 30,
+    "lungeRange": 5,
+    "lungeDist": 7.5,
+    "lungeTime": 0.35,
+    "windupMin": 0.5,
+    "windupMax": 0.8,
+    "recover": 1.0,
+    "combo": 2,
+    "damage": 1,
+    "scale": 1.3,
+    "radius": 0.45,
+    "coins": 0,
+    "persona": "A restless, boastful horse who cannot stand still and loves to race."
+   },
+   {
+    "name": "Goat",
+    "power": "quake",
+    "variant": 7,
+    "tint": [
+     1.1,
+     1.05,
+     0.9
+    ],
+    "hp": 6,
+    "speed": 1.6,
+    "aggro": 30,
+    "lungeRange": 3.6,
+    "lungeDist": 4.2,
+    "lungeTime": 0.4,
+    "windupMin": 0.6,
+    "windupMax": 0.9,
+    "recover": 1.2,
+    "combo": 1,
+    "damage": 1,
+    "scale": 1.0,
+    "radius": 0.4,
+    "coins": 0,
+    "persona": "A stubborn mountain goat who rams first and argues later."
+   },
+   {
+    "name": "Monkey",
+    "power": "throw",
+    "variant": 8,
+    "tint": [
+     1.0,
+     0.75,
+     0.5
+    ],
+    "hp": 5,
+    "speed": 2.2,
+    "aggro": 30,
+    "lungeRange": 6,
+    "lungeDist": 6,
+    "lungeTime": 0.3,
+    "windupMin": 0.5,
+    "windupMax": 0.8,
+    "recover": 0.7,
+    "combo": 3,
+    "damage": 1,
+    "scale": 0.85,
+    "radius": 0.32,
+    "coins": 0,
+    "persona": "A cheeky monkey who steals, juggles and throws fruit while laughing."
+   },
+   {
+    "name": "Rooster",
+    "power": "flash",
+    "variant": 9,
+    "tint": [
+     1.2,
+     0.5,
+     0.45
+    ],
+    "hp": 5,
+    "speed": 1.9,
+    "aggro": 30,
+    "lungeRange": 3,
+    "lungeDist": 3.2,
+    "lungeTime": 0.2,
+    "windupMin": 0.3,
+    "windupMax": 0.6,
+    "recover": 0.8,
+    "combo": 3,
+    "damage": 1,
+    "scale": 0.8,
+    "radius": 0.3,
+    "coins": 0,
+    "persona": "A loud, vain rooster who crows at dawn and blinds his foes with light."
+   },
+   {
+    "name": "Dog",
+    "power": "pack",
+    "variant": 10,
+    "tint": [
+     0.85,
+     0.7,
+     0.5
+    ],
+    "hp": 5,
+    "speed": 2.4,
+    "aggro": 30,
+    "lungeRange": 2.2,
+    "lungeDist": 2.8,
+    "lungeTime": 0.2,
+    "windupMin": 0.3,
+    "windupMax": 0.5,
+    "recover": 0.7,
+    "combo": 2,
+    "damage": 1,
+    "scale": 0.9,
+    "radius": 0.33,
+    "coins": 0,
+    "persona": "A loyal, growling guard dog who fights with his pack and never gives up."
+   },
+   {
+    "name": "Pig",
+    "power": "regen",
+    "variant": 11,
+    "tint": [
+     1.2,
+     0.75,
+     0.8
+    ],
+    "hp": 8,
+    "speed": 1.2,
+    "aggro": 30,
+    "lungeRange": 3,
+    "lungeDist": 3.6,
+    "lungeTime": 0.45,
+    "windupMin": 0.8,
+    "windupMax": 1.1,
+    "recover": 1.4,
+    "combo": 1,
+    "damage": 2,
+    "scale": 1.35,
+    "radius": 0.5,
+    "coins": 0,
+    "persona": "A jolly, hungry pig who eats to heal and slams with his whole weight."
+   },
+   {
+    "name": "Mochi",
+    "power": "lies",
+    "variant": -1,
+    "tint": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "hp": 10,
+    "speed": 1.8,
+    "aggro": 30,
+    "lungeRange": 4,
+    "lungeDist": 5,
+    "lungeTime": 0.3,
+    "windupMin": 0.4,
+    "windupMax": 0.9,
+    "recover": 1.1,
+    "combo": 2,
+    "damage": 1,
+    "scale": 1.6,
+    "radius": 0.45,
+    "coins": 0,
+    "persona": "Mochi, a small grey cat wizard with ancient eyes: the forgotten thirteenth animal, tricked by the Rat out of the Great Race. Not evil, just very tired of being left out. Uses all twelve powers and lies with false visions."
+   }
+  ],
+  "hubX": 11.5,
+  "hubZ": 11.5,
+  "arenaX": 80.5,
+  "arenaZ": 11.0,
+  "arenaEntryZ": 17.5,
+  "arenaExitZ": 3.6
+ },
+ "archetypes": {
+  "hero": {
+   "name": "Clare",
+   "sheet": 3,
+   "scale": [
+    0.72,
+    1.08
+   ],
+   "offset": [
+    0,
+    0.54
+   ],
+   "billboard": true,
+   "controlled": true,
+   "speed": 3.4,
+   "radius": 0.26,
+   "xray": true,
+   "autoAnim": true,
+   "anim": "idle",
+   "clips": {
+    "idle": {
+     "first": 0,
+     "count": 2,
+     "fps": 1.5
+    },
+    "walk": {
+     "first": 2,
+     "count": 4,
+     "fps": 8
+    },
+    "chat": {
+     "first": 8,
+     "count": 2,
+     "fps": 5
+    }
+   }
+  }
+ },
+ "entities": [
+  {
+   "id": "clare",
+   "archetype": "hero",
+   "pos": [
+    0,
+    0,
+    0
+   ]
+  }
+ ],
+ "terrain": {
+  "sheet": 0,
+  "seed": 559,
+  "radius": 24,
+  "legend": {
+   "=": {
+    "floor": 7
+   },
+   ".": {
+    "floor": 8
+   },
+   "#": {
+    "wall": 9,
+    "wallBase": 26,
+    "top": 10,
+    "height": 2
+   },
+   "%": {
+    "wall": 9,
+    "wallBase": 26,
+    "top": 10,
+    "height": 1
+   },
+   "W": {
+    "wall": 9,
+    "wallBase": 26,
+    "top": 10,
+    "height": 5
+   },
+   "p": {
+    "floor": 15
+   },
+   "+": {
+    "floor": 15
+   },
+   "H": {
+    "wall": 15,
+    "top": 10,
+    "height": 2
+   },
+   "h": {
+    "wall": 11,
+    "top": 12,
+    "height": 1
+   },
+   "_": {
+    "props": false
+   }
+  },
+  "rows": [
+   "#######################                                                                    ",
+   "#.....................#                                                                    ",
+   "#.....................#                                               WWWWWWWWWWWWWWWWWWWWW",
+   "#.....................#                                               WpppppppppppppppppppW",
+   "#.....=...=.=...=.....#                                               WpppppppppppppppppppW",
+   "#....=...=...=...=....#                                               WpppppppppppppppppppW",
+   "#...=...=.....=...=...#                                               WpppppppppppppppppppW",
+   "#......=...=...=......#                                               WpppppppppppppppppppW",
+   "#.....=...=.=...=.....#                                               WpppppppppppppppppppW",
+   "#....=...=...=...=....#                                               WpppppppppppppppppppW",
+   "#...=...=.....=...=...#                                               WpppppppppppppppppppW",
+   "#......=...=...=......#                                               WpppppppppppppppppppW",
+   "#...=...=.....=...=...#                                               WpppppppppppppppppppW",
+   "#....=...=...=...=....#                                               WpppppppppppppppppppW",
+   "#.....=...=.=...=.....#                                               WpppppppppppppppppppW",
+   "#......=...=...=......#                                               WpppppppppppppppppppW",
+   "#...=...=.....=...=...#                                               WpppppppppppppppppppW",
+   "#....=...=...=...=....#                                               WpppppppppppppppppppW",
+   "#.....=...=.=...=.....#                                               WpppppppppppppppppppW",
+   "#.....................#                                               WpppppppppppppppppppW",
+   "#.....................#                                               WWWWWWWWWWWWWWWWWWWWW",
+   "#.....................#                                                                    ",
+   "#######################                                                                    "
+  ]
+ },
+ "dialogues": {
+  "intro": [
+   {
+    "text": "ZODIAC. Long ago, twelve animals won the Great Race and were given a year each."
+   },
+   {
+    "text": "Clare has seen what is about to happen for as long as she can remember. Pale ghosts - shims - show where a foe WILL be."
+   },
+   {
+    "text": "Twelve doors stand in this hall. Behind each waits an animal who fights and talks at once. Choose any door. Beat all twelve."
+   },
+   {
+    "speaker": "hero",
+    "text": "Close up I kick. Far away I throw fire - ten times weaker. Every animal I beat lends me its power."
+   }
+  ],
+  "ending": [
+   {
+    "text": "The small grey cat sits down in the middle of the room and curls his tail around his paws."
+   },
+   {
+    "text": "Mochi was the thirteenth animal all along - the one the Rat tricked out of the race."
+   },
+   {
+    "speaker": "hero",
+    "text": "Next race, you run beside me. I'll see the Rat coming."
+   },
+   {
+    "text": "Thank you for playing ZODIAC."
+   }
+  ]
+ },
+ "grammar": {
+  "home_name": [
+   "Hearthmere"
+  ],
+  "village_name": [
+   "#vpre##vsuf#"
+  ],
+  "vpre": [
+   "Ash",
+   "Bram",
+   "Cold",
+   "Elder",
+   "Fen",
+   "Gold",
+   "Hollow",
+   "Ivy",
+   "Lark",
+   "Mill",
+   "Oak",
+   "Rook",
+   "Stone",
+   "Thorn",
+   "Wil",
+   "Wren",
+   "Bright",
+   "Dew",
+   "Heron",
+   "Kettle"
+  ],
+  "vsuf": [
+   "ford",
+   "mere",
+   "stead",
+   "wick",
+   "by",
+   "holm",
+   "dale",
+   "brook",
+   "ton",
+   "well",
+   "gate"
+  ],
+  "ruin_name": [
+   "The #ruinadj# #ruinnoun#",
+   "Ruins of #vpre##vsuf#",
+   "The #ruinnoun# of #oldname#"
+  ],
+  "ruinadj": [
+   "Sunken",
+   "Broken",
+   "Silent",
+   "Mossy",
+   "Hollow",
+   "Forgotten",
+   "Cracked",
+   "Drowned"
+  ],
+  "ruinnoun": [
+   "Halls",
+   "Keep",
+   "Cloister",
+   "Vaults",
+   "Archive",
+   "Barrows",
+   "Chapel"
+  ],
+  "oldname": [
+   "Aldric",
+   "the Seers",
+   "Mourn",
+   "Vey",
+   "the First King",
+   "Ossory"
+  ],
+  "shrine_name": [
+   "A Seer's Shrine",
+   "The Quiet Stone",
+   "Shrine of the Open Eye"
+  ],
+  "spire_name": [
+   "The Spire"
+  ],
+  "person_name": [
+   "#given#",
+   "#given#",
+   "#syl1.cap##syl2#"
+  ],
+  "given": [
+   "Maren",
+   "Tobin",
+   "Lisbet",
+   "Rowan",
+   "Edda",
+   "Fenwick",
+   "Agnes",
+   "Jory",
+   "Kestrel",
+   "Mira",
+   "Nell",
+   "Piet",
+   "Sabine",
+   "Ulric",
+   "Wenna",
+   "Hale",
+   "Brin",
+   "Corra",
+   "Dall",
+   "Ottilie",
+   "Ansel",
+   "Ivo",
+   "Greta",
+   "Halvard",
+   "Linnea",
+   "Bastian",
+   "Elin",
+   "Tamsin",
+   "Oswin",
+   "Runa",
+   "Selden",
+   "Yara",
+   "Clem",
+   "Dorran",
+   "Fern",
+   "Garrick"
+  ],
+  "syl1": [
+   "ma",
+   "to",
+   "li",
+   "be",
+   "ro",
+   "fen",
+   "jo",
+   "ka",
+   "mi",
+   "ne",
+   "pa",
+   "sa",
+   "wen",
+   "ha",
+   "bri",
+   "co",
+   "dal",
+   "el",
+   "an"
+  ],
+  "syl2": [
+   "ren",
+   "na",
+   "rik",
+   "la",
+   "bin",
+   "ra",
+   "lo",
+   "mund",
+   "va",
+   "ly",
+   "son",
+   "ri",
+   "wyn",
+   "dra"
+  ],
+  "greeting": [
+   "#hello# #traveller#.",
+   "Oh! #hello.cap#, #traveller#.",
+   "#weather.cap#, isn't it?",
+   "You're not from {place}, are you?",
+   "Mind the creatures if you go out past the fields.",
+   "Hm? Oh. #hello.cap#."
+  ],
+  "hello": [
+   "hello",
+   "well met",
+   "good day",
+   "greetings",
+   "hi there"
+  ],
+  "traveller": [
+   "traveller",
+   "stranger",
+   "friend",
+   "wanderer",
+   "young one"
+  ],
+  "weather": [
+   "a fine day for walking",
+   "fresh wind today",
+   "the sky's been strange lately",
+   "quiet morning",
+   "the crows are restless today"
+  ],
+  "smalltalk": [
+   "I keep goats. Well, the goats keep me, honestly.",
+   "My grandmother said the ruins were temples once. Now look at them.",
+   "Some nights I see lights out on the north road. I stay inside.",
+   "If you see a merchant, they sell charms that keep a heart beating a little longer.",
+   "The elder of {place} remembers everything. It's exhausting.",
+   "I dreamt of you, you know. Or someone with your cloak.",
+   "Bread's good today. Not that I have any to give you.",
+   "They say you can feel the Spire humming if you put your ear to the road."
+  ],
+  "lore": [
+   "Seers used to watch over this land. They say the Spire was their tower.",
+   "The creatures came when the visions faded. Nobody knows which came first.",
+   "An Echo Shard is a seer's memory of the future, cut into crystal.",
+   "The old stories speak of a witch of ice, and a hero named Aiden she never forgot.",
+   "Some say a king in the east has no magic at all, and fears none.",
+   "When a creature crouches and its eyes burn red, it is about to leap. Everyone knows that.",
+   "The Hollow Seer, they call the thing in the Spire. It sees, but it does not dream."
+  ],
+  "hint_ruin": [
+   "There are old ruins {dir} of here, {far}. {fork}",
+   "If it's shards you want, try {ruin}: {dir}, {far}. {fork}",
+   "My cousin saw a glow in {ruin}, {dir} of here. {fork}"
+  ],
+  "fork": [
+   "Look for the fork off the main road.",
+   "A side road branches off the main road toward it.",
+   "Follow the main road until a path splits off."
+  ],
+  "offroad": [
+   "There's no road; you'll have to cross the wilds.",
+   "No road goes there. Keep your bearings."
+  ],
+  "hint_none": [
+   "I don't know of any ruins nearby that haven't been picked clean.",
+   "Every ruin I know of, you've already been through. Try further out."
+  ],
+  "elder_intro": [
+   "I am {name}, elder of {place}. You have the look of a seer, child.",
+   "Welcome to {place}. I am {name}. Sit, sit."
+  ],
+  "elder_again": [
+   "Back again? Good.",
+   "Ah, the seer returns.",
+   "Welcome back to {place}."
+  ],
+  "elder_rest": [
+   "Rest here a while. If the creatures get the better of you, you'll wake here, safe.",
+   "Catch your breath. Should you fall out there, you will wake here."
+  ],
+  "elder_menu": [
+   "What would you know?",
+   "Ask, child.",
+   "What troubles you?"
+  ],
+  "spire_closed": [
+   "The Spire sits at the end of the north road, sealed. It wants {need} more Echo Shards before its gate will open.",
+   "Its gate answers to Echo Shards. You hold {shards}. It needs three."
+  ],
+  "spire_open": [
+   "The Spire's gate will open for you now. Follow the north road to its end. Something waits inside.",
+   "Three shards. Then go: north, to the end of the road. And come back to us."
+  ],
+  "fight_tip": [
+   "When a creature crouches, it is about to lunge in a straight line. Your sight shows its ghost: step out of that line, then strike while it reels.",
+   "Never trade blows. Let it lunge past you. A dazed creature takes double damage."
+  ],
+  "farewell": [
+   "Go well, child.",
+   "Walk carefully.",
+   "May you see the morning."
+  ],
+  "merchant_hello": [
+   "Charms! Lovely charms!",
+   "Ah, a customer. Have a look.",
+   "Welcome, welcome. Coins only, no favours."
+  ],
+  "merchant_offer": [
+   "A Heart Charm: one more heart to stand between you and the end. {price} coins.",
+   "This charm here will keep you standing a little longer. {price} coins, and it's yours."
+  ],
+  "merchant_sold": [
+   "Wear it close to your heart. That's the joke, you see.",
+   "A fine choice. You feel sturdier already, I'm sure."
+  ],
+  "merchant_poor": [
+   "Ah. You're a little short. Creatures drop coins, you know.",
+   "Not enough coins, friend. Come back richer."
+  ],
+  "merchant_bye": [
+   "Suit yourself.",
+   "Another time, then."
+  ],
+  "merchant_soldout": [
+   "You've bought every charm I had. I'll have to make more."
+  ],
+  "hermit_hello": [
+   "I felt you coming before you crested the hill.",
+   "Sit by the stone. It remembers seers."
+  ],
+  "hermit_heal": [
+   "The stone hums. Your wounds close.",
+   "Breathe. There. You're whole again."
+  ],
+  "fallen": [
+   "You fall... and the dark closes in.",
+   "Clare falls. The vision goes dark."
+  ],
+  "mochi_tired": [
+   "*yawns* My stars are spent. Give me a breath, Clare. ({result})",
+   "Not now. Even a wizard needs a nap. ({result})",
+   "Mrrp. Too tired for that one. ({result})"
+  ],
+  "mochi_cannot": [
+   "Hmm. I can't. {result}",
+   "No, no. {result}",
+   "*flicks tail* {result}"
+  ],
+  "mochi_scout": [
+   "I listen with my whiskers. {result}",
+   "Here is what I smell: {result}"
+  ],
+  "mochi_ok_foresee": [
+   "Look through my eyes for a while. The future is closer than you think.",
+   "Borrow my sight. See where they will land - and don't be there.",
+   "There. Now you see what I see."
+  ],
+  "mochi_ok_freeze": [
+   "Frost! Strike while they're stiff.",
+   "Hold still, little monsters. Now, Clare!",
+   "Cold as Desiris's heart. Hit them while they're dazed."
+  ],
+  "mochi_ok_lure": [
+   "Over here, ugly! Mrrrow!",
+   "Let them chase a cat. They never catch one.",
+   "I'll dance; you strike."
+  ],
+  "mochi_ok_guide": [
+   "Follow my paws. {result}",
+   "This way, this way. {result}"
+  ],
+  "mochi_ok_fetch": [
+   "Shiny things are my favourite. {result}",
+   "Fetched. Don't tell anyone a wizard does this. {result}"
+  ],
+  "mochi_ok_heal": [
+   "Purrrr... There. Better?",
+   "A purr mends more than you'd think."
+  ],
+  "mochi_who": [
+   "Mochi. A cat, as far as you can tell. Older than your village, as far as I can tell.",
+   "I am Mochi. I see a little, like you. Together we see more."
+  ],
+  "mochi_help": [
+   "Ask me plainly: freeze them, lure them, lend you my sight, guide you to a shard or a village, fetch coins, heal you, or scout around. My stars are few - choose well.",
+   "I can freeze, lure, lend my sight, lead the way, fetch, mend, and scout. Each costs stars, except leading and scouting."
+  ],
+  "mochi_chat": [
+   "Mrrp?",
+   "Words, words. Ask me for something useful - or scratch behind my ears.",
+   "The Spire hums tonight. I don't like it.",
+   "I'm listening. I'm always listening. Mostly."
+  ],
+  "z_any_start": [
+   "So you chose my door.",
+   "Come then. Let us see what your eyes are worth."
+  ],
+  "z_any_hit": [
+   "Lucky.",
+   "Hm. Again?",
+   "That stung."
+  ],
+  "z_any_low": [
+   "I am not done yet!",
+   "You... are better than I thought."
+  ],
+  "z_any_land": [
+   "Ha! Too slow.",
+   "Did you not see that coming?"
+  ],
+  "z_any_defeat": [
+   "Enough. The door is yours.",
+   "Well fought. Take my gift."
+  ],
+  "z_any_power": [
+   "Watch this!"
+  ],
+  "z_rat_start": [
+   "Squeak! I tricked the Cat, I can trick you.",
+   "Which of us is real? Guess!"
+  ],
+  "z_rat_hit": [
+   "That was a decoy! ...probably.",
+   "Eek! My whiskers!"
+  ],
+  "z_rat_low": [
+   "More of me! Split, split!",
+   "You can't catch all of us!"
+  ],
+  "z_rat_land": [
+   "Nibble nibble!",
+   "Too slow, big feet!"
+  ],
+  "z_rat_defeat": [
+   "Fine, fine. Take my tricks. I have spares."
+  ],
+  "z_rat_power": [
+   "Now there are three of me!"
+  ],
+  "z_ox_start": [
+   "I am the Ox. I do not hurry.",
+   "Stand still. It will hurt less."
+  ],
+  "z_ox_hit": [
+   "Hmph.",
+   "A fly bites the ox."
+  ],
+  "z_ox_low": [
+   "My hide grows thin.",
+   "Still standing."
+  ],
+  "z_ox_land": [
+   "Down you go.",
+   "Mountains do not dodge."
+  ],
+  "z_ox_defeat": [
+   "You found the gap in my armour. Good."
+  ],
+  "z_ox_power": [
+   "My hide is iron now."
+  ],
+  "z_tiger_start": [
+   "Look closely. Can you see me? No?",
+   "The jungle has no walls, girl."
+  ],
+  "z_tiger_hit": [
+   "Grrr. You saw me?",
+   "Clever eyes."
+  ],
+  "z_tiger_low": [
+   "My stripes are torn...",
+   "I will not fade so easily."
+  ],
+  "z_tiger_land": [
+   "From nowhere! Rawr!",
+   "Shadows have claws."
+  ],
+  "z_tiger_defeat": [
+   "You see even what hides. Take my strength."
+  ],
+  "z_tiger_power": [
+   "Now you see me..."
+  ],
+  "z_rabbit_start": [
+   "Hee! Here, there, everywhere!",
+   "Catch me, catch me!"
+  ],
+  "z_rabbit_hit": [
+   "Eep! My ears!",
+   "No fair, I was over there!"
+  ],
+  "z_rabbit_low": [
+   "Hop faster, hop faster!",
+   "Oh no oh no oh no."
+  ],
+  "z_rabbit_land": [
+   "Boop! Hee hee!",
+   "Behind you!"
+  ],
+  "z_rabbit_defeat": [
+   "Okay okay, you win! Take my bounce."
+  ],
+  "z_rabbit_power": [
+   "Blink!"
+  ],
+  "z_dragon_start": [
+   "Kneel before the Dragon of the East.",
+   "I have burned greater heroes than you."
+  ],
+  "z_dragon_hit": [
+   "You dare?",
+   "A scratch upon the emperor."
+  ],
+  "z_dragon_low": [
+   "My flames grow cold...",
+   "Impossible!"
+  ],
+  "z_dragon_land": [
+   "Burn!",
+   "The sky itself bows to me."
+  ],
+  "z_dragon_defeat": [
+   "Your fire is small... but it is yours now."
+  ],
+  "z_dragon_power": [
+   "Breathe deep. It is your last."
+  ],
+  "z_snake_start": [
+   "Sssso. A visitor.",
+   "Step carefully, little seer."
+  ],
+  "z_snake_hit": [
+   "Hssss!",
+   "You bite back."
+  ],
+  "z_snake_low": [
+   "My coils... unwind...",
+   "Ssstill hungry."
+  ],
+  "z_snake_land": [
+   "Venom is patient.",
+   "Ssssurprise."
+  ],
+  "z_snake_defeat": [
+   "Ssso be it. My reach is yours."
+  ],
+  "z_snake_power": [
+   "Mind the puddles."
+  ],
+  "z_horse_start": [
+   "Race me! Nobody beats the Horse!",
+   "Ready, set - gallop!"
+  ],
+  "z_horse_hit": [
+   "Neigh! Foul!",
+   "Lucky stride."
+  ],
+  "z_horse_low": [
+   "Second wind! Second wind!",
+   "I am not losing a race!"
+  ],
+  "z_horse_land": [
+   "Trampled! Ha!",
+   "Eat my dust!"
+  ],
+  "z_horse_defeat": [
+   "You... outran me? Take my speed."
+  ],
+  "z_horse_power": [
+   "Full gallop!"
+  ],
+  "z_goat_start": [
+   "Baaa. You are in my way.",
+   "I will ram you flat."
+  ],
+  "z_goat_hit": [
+   "Baaa! Rude!",
+   "My horns are harder."
+  ],
+  "z_goat_low": [
+   "I am too stubborn to fall.",
+   "Baaa... ow."
+  ],
+  "z_goat_land": [
+   "Bonk!",
+   "The ground shakes for me!"
+  ],
+  "z_goat_defeat": [
+   "Hmph. Fine. Take my weight."
+  ],
+  "z_goat_power": [
+   "Feel the mountain!"
+  ],
+  "z_monkey_start": [
+   "Ooh ooh! A new toy!",
+   "Want a peach? Catch!"
+  ],
+  "z_monkey_hit": [
+   "Ow! Not the face!",
+   "Hey, that's my trick!"
+  ],
+  "z_monkey_low": [
+   "Running out of fruit!",
+   "Ooh, this is bad."
+  ],
+  "z_monkey_land": [
+   "Bullseye! Ha ha!",
+   "Fruit to the head!"
+  ],
+  "z_monkey_defeat": [
+   "Ha... you win. Have a peach, and my aim."
+  ],
+  "z_monkey_power": [
+   "Incoming!"
+  ],
+  "z_rooster_start": [
+   "COCK-A-DOODLE-DOO! Wake up and fall!",
+   "Behold the dawn!"
+  ],
+  "z_rooster_hit": [
+   "My feathers!",
+   "How dare you, at this hour!"
+  ],
+  "z_rooster_low": [
+   "The sun is setting...",
+   "Bwak! Bwak!"
+  ],
+  "z_rooster_land": [
+   "Peck peck peck!",
+   "Blinded by my glory!"
+  ],
+  "z_rooster_defeat": [
+   "Fine. The morning is yours."
+  ],
+  "z_rooster_power": [
+   "Behold the DAWN!"
+  ],
+  "z_dog_start": [
+   "Grrr. My pack guards this door.",
+   "Sit. Stay. Lose."
+  ],
+  "z_dog_hit": [
+   "Yelp!",
+   "You hit like a puppy."
+  ],
+  "z_dog_low": [
+   "Pack, to me!",
+   "I don't quit. Ever."
+  ],
+  "z_dog_land": [
+   "Got you! Woof!",
+   "Good bite."
+  ],
+  "z_dog_defeat": [
+   "You're one of the pack now. Take my loyalty."
+  ],
+  "z_dog_power": [
+   "Pack, attack!"
+  ],
+  "z_pig_start": [
+   "Oink. Hold on, finishing my lunch.",
+   "I eat, I heal, I win."
+  ],
+  "z_pig_hit": [
+   "Oof, my belly!",
+   "Just a snack break, then."
+  ],
+  "z_pig_low": [
+   "Time for seconds!",
+   "Munch munch... better."
+  ],
+  "z_pig_land": [
+   "Squashed! Oink!",
+   "Belly slam!"
+  ],
+  "z_pig_defeat": [
+   "Oink... you earned a seat at my table."
+  ],
+  "z_pig_power": [
+   "Munch!"
+  ],
+  "z_mochi_start": [
+   "Twelve doors, and no one ever made one for me.",
+   "The Rat tricked me out of the race. Shall I trick you?",
+   "Your shims are lovely. Some of them are mine."
+  ],
+  "z_mochi_hit": [
+   "Mrrow. Fair.",
+   "You saw through that one."
+  ],
+  "z_mochi_low": [
+   "Your eyes are better than mine ever were...",
+   "Not yet. Not yet."
+  ],
+  "z_mochi_land": [
+   "Did your foresight lie to you? It did.",
+   "Meow."
+  ],
+  "z_mochi_defeat": [
+   "...you'd have let me run the race, wouldn't you?"
+  ],
+  "z_mochi_power": [
+   "Twelve powers, one cat."
+  ]
+ }
 }

@@ -1,4 +1,4 @@
-// test_game.cpp — the RPG (src/levels/game.json): generated sprites, words and
+// test_game.cpp — the RPG (src/levels/world.json): generated sprites, words and
 // places; the creatures and their shims; fighting, falling, buying, finding
 // shards; the Spire and the ending; and that all of it replays exactly.
 #include "test_harness.h"
@@ -24,7 +24,7 @@ namespace {
 
 bool loadGame(Scene& scene) {
     std::string err;
-    bool ok = loadScene("src/levels/game.json", scene, err);
+    bool ok = loadScene("src/levels/world.json", scene, err);
     CHECK_MSG(ok, err.c_str());
     return ok;
 }
@@ -582,7 +582,29 @@ void test_replay_and_description() {
 
 } // namespace
 
+// ZODIAC (src/levels/game.json): twelve animals and the thirteenth, every line they say.
+void test_zodiac_rooms() {
+    Scene scene;
+    std::string err;
+    bool ok = loadScene("src/levels/game.json", scene, err);
+    CHECK_MSG(ok, err.c_str());
+    if (!ok) return;
+    CHECK(scene.game.rooms);
+    CHECK(scene.game.roomDefs.size() == 13);
+    std::set<std::string> powers;
+    for (const RoomDef& r : scene.game.roomDefs) {
+        powers.insert(r.power);
+        std::string lower;
+        for (char c : r.name) lower += static_cast<char>(std::tolower(static_cast<unsigned char>(c)));
+        for (const char* ev : {"start", "hit", "low", "land", "defeat"})
+            CHECK_MSG(scene.grammar.has("z_" + lower + "_" + ev), r.name.c_str());
+    }
+    CHECK(powers.size() == 13);   // every animal fights its own way
+    CHECK(scene.game.roomDefs.back().name == "Mochi");
+}
+
 void test_game() {
+    test_zodiac_rooms();
     test_sprites();
     test_grammar();
     test_worldgen();

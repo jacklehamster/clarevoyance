@@ -34,8 +34,25 @@ struct EnemyKind {
     int   coins = 1;            // dropped when beaten (at most)
 };
 
+// One of the twelve zodiac rooms: an animal with its own way of fighting.
+// `power` names its signature trick (decoys, armour, stealth, teleport, fire,
+// poison, speed, quake, throw, flash, pack, regen) — see game.cpp, "Rooms".
+struct RoomDef {
+    std::string name;           // "Rat"
+    std::string power;
+    std::string persona;        // how it talks (for the language model)
+    EnemyKind kind;             // hp here is in whole hits; the sim counts tenths
+    int variant = 0;            // creature sprite
+    Vec4 tint = {1, 1, 1, 1};
+};
+
 struct GameConfig {
     bool enabled = false;
+    bool rooms = false;          // the zodiac game: a hub and twelve rooms
+    std::vector<RoomDef> roomDefs;
+    float hubX = 11.5f, hubZ = 11.5f;         // hub centre (hero start)
+    float arenaX = 80.5f, arenaZ = 11.0f;     // arena centre (the animal starts here)
+    float arenaEntryZ = 17.5f, arenaExitZ = 3.6f;
     int  peopleSheet = 0, creatureSheet = 0, propSheet = 0;
     int  playerHp = 5;
     int  maxCharms = 3;          // each charm: one more heart
@@ -77,6 +94,27 @@ struct EnemyAI {
     Vec3     faceDir = {1, 0, 0};   // which way it looks (for mirroring the sprite)
     uint64_t region = 0;            // the region it belongs to (for drops)
     uint64_t frozenUntil = 0;       // Mochi's frost: held still (and dazed) until then
+    int      room = -1;             // zodiac animal (index into roomDefs), -1 = none
+    bool     minion = false;        // a decoy or a pup: not needed to clear the room
+    uint64_t powerAt = 0;           // when its power may fire next
+    uint64_t lastHit = 0;
+    bool     wasLunging = false;
+    bool     split = false;         // the rat already split once more
+};
+
+// A patch of fire or poison left on the floor (a segment a→b, radius r).
+struct Hazard {
+    Vec3 a = {0, 0, 0}, b = {0, 0, 0};
+    float r = 0.5f;
+    uint64_t until = 0;
+};
+
+// Something flying in a straight line: Clare's fireball or a thrown fruit.
+struct Bolt {
+    EntityId id = 0;
+    Vec3 pos = {0, 0, 0}, vel = {0, 0, 0};
+    uint64_t until = 0;
+    bool hostile = false;           // thrown at Clare (else hers)
 };
 
 struct NpcAI {
@@ -166,6 +204,22 @@ struct GameState {
     std::string hudSignature;       // rebuild the HUD only when this changes
     uint64_t startTick = 0, endTick = 0;
     MochiState mochi;
+
+    // The zodiac rooms.
+    int room = -1;                  // the animal whose room Clare is in, -1 = the hub
+    uint32_t cleared = 0;           // bit per animal beaten
+    bool roomWon = false;           // this room's animal is down: the exit is open
+    std::vector<EntityId> doors;    // the hub's twelve doors (and their statues after)
+    EntityId exitDoor = 0;
+    int nearDoor = -1;              // the hub door Clare stands at (for the hint)
+    std::vector<Hazard> hazards;
+    std::vector<Bolt> bolts;
+    uint64_t fireReady = 0;
+    uint64_t blindUntil = 0;        // the Rooster's dawn flash: no shims until then
+    uint64_t sayUntil = 0;          // the animal's speech bubble
+    std::string sayText;            // what it said last (for the harness and the bridge)
+    uint64_t saySeq = 0;            // bumps on every new line
+    bool saidLow = false;
 };
 
 } // namespace cv

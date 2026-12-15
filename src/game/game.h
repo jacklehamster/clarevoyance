@@ -68,7 +68,7 @@ Forecast forecastEnemy(const Scene& scene, const EnemyAI& ai, const Instance& in
 
 // Advance one creature by one tick (pure: the same in the forecast and for
 // real). Returns event bits (ENEMY_*).
-constexpr uint32_t ENEMY_WINDUP = 1, ENEMY_LUNGE = 2, ENEMY_NOTICED = 4;
+constexpr uint32_t ENEMY_WINDUP = 1, ENEMY_LUNGE = 2, ENEMY_NOTICED = 4, ENEMY_BLINK = 8;
 uint32_t stepEnemyCore(const Scene& scene, EnemyAI& ai, Instance& inst, Vec3 player, uint64_t tick);
 
 // What a player would see and know right now, as text (the playtest harness).

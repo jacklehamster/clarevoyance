@@ -42,6 +42,21 @@ const float COMBAT_RANGE  = 14.0f;
 const float PLAYER_RADIUS = 0.28f;
 const float NPC_FACE_RANGE = 3.0f;
 
+// The zodiac rooms. Enemy hp counts tenths: a kick or a sword cut takes ten,
+// a fireball one — the ranged attack is ten times weaker, in whole numbers.
+const int MELEE_TENTHS     = 10;
+const int FIRE_TENTHS      = 1;
+const int MINION_TENTHS    = 5;
+const int FIRE_COOLDOWN    = 16;    // between fireballs
+const float FIRE_SPEED     = 9.0f;
+const int FIRE_LIFE        = 70;
+const float THROW_SPEED    = 6.5f;
+const int SAY_TICKS        = 220;   // an animal's line stays this long
+const uint64_t OX_ARMOUR_TICKS = 180;
+const float DOOR_REACH     = 0.75f;
+const float DOOR_HINT      = 2.4f;
+const char* const HUB_NAME = "the Hall of the Twelve";
+
 // Sizes on screen (world units).
 const Vec2 PERSON_SCALE = {0.72f, 1.08f};
 const float SHADOW_ALPHA = 0.5f;
@@ -81,6 +96,7 @@ Vec3 heroPos(const Scene& scene, const SimState& state) {
 }
 
 const EnemyKind& kindOf(const GameConfig& g, const EnemyAI& ai) {
+    if (ai.room >= 0) return g.roomDefs[ai.room].kind;
     return ai.kind < 0 ? g.boss : g.kinds[ai.kind];
 }
 
@@ -116,11 +132,36 @@ std::string personName(const Scene& scene, uint64_t key, const std::string& role
     return name;
 }
 
+// The zodiac animal's signature power ("" for ordinary creatures).
+const std::string& powerOf(const GameConfig& g, const EnemyAI& ai) {
+    static const std::string none;
+    return (ai.room >= 0 && !ai.minion) ? g.roomDefs[ai.room].power : none;
+}
+
+// Mochi, the forgotten thirteenth: he borrows the twelve's powers in turn, and
+// some of his shims lie.
+bool isLiar(const GameConfig& g, const EnemyAI& ai) { return powerOf(g, ai) == "lies"; }
+const std::string& powerAt(const GameConfig& g, const EnemyAI& ai, uint64_t tick) {
+    static const std::string cycle[4] = {"teleport", "fire", "throw", "poison"};
+    const std::string& p = powerOf(g, ai);
+    return p == "lies" ? cycle[(tick / 480u) % 4u] : p;
+}
+
 // --- Creatures ----------------------------------------------------------------------
 
 void setPose(EnemyAI& ai, Instance& inst, int pose, float now) {
     if (ai.pose == pose) return;
     ai.pose = pose;
+    if (ai.variant < 0) {   // Mochi: his own pictures on the prop sheet
+        int cell = PROP_MOCHI, n = 2;
+        float f = 2.0f;
+        if (pose == CPOSE_MOVE0) { cell = PROP_MOCHI + 2; f = 8.0f; }
+        else if (pose == CPOSE_WINDUP || pose == CPOSE_LUNGE) { cell = PROP_MOCHI_CAST; n = 1; }
+        else if (pose == CPOSE_DAZED || pose == CPOSE_HURT) { cell = PROP_MOCHI_NAP; n = 1; }
+        setAnimation(inst, cell, n, f, now);
+        ai.dirty = true;
+        return;
+    }
     int count = 1;
     float fps = 0.0f;
     if (pose == CPOSE_IDLE0) { count = 2; fps = 3.0f; }
@@ -157,7 +198,9 @@ void beginWindup(const Scene& scene, const EnemyKind& k, EnemyAI& ai, Instance& 
     float d = length(dir);
     dir = d > 1e-4f ? dir * (1.0f / d) : ai.faceDir;
     // Aim through the player and a little past, no further than the lunge carries.
-    float reach = std::min(d + 0.8f, k.lungeDist);
+    const std::string& pw = powerAt(scene.game, ai, tick);
+    float reach = std::min(d + (pw == "armour" || pw == "speed" ? 3.0f : 0.8f), k.lungeDist);
+    if (pw == "throw") reach = std::min(d, k.lungeDist);   // aims at her feet
     Vec3 target = pos + dir * reach;
     ai.lungeFrom = pos;
     ai.lungeTo = clipToWalls(scene, pos, target, k.radius * 0.8f);
@@ -233,9 +276,32 @@ uint32_t stepEnemyCore(const Scene& scene, EnemyAI& ai, Instance& inst, Vec3 pla
                 beginWindup(scene, k, ai, inst, pos, player, tick, aiRange(ai, k.windupMin, k.windupMax));
                 ev |= ENEMY_WINDUP;
             } else if (tick >= ai.nextThink) {
+                const std::string& pw = powerAt(scene.game, ai, tick);
                 Vec3 dir = toPlayer * (1.0f / dist);
                 ai.faceDir = dir;
-                setMove(ai, inst, pos, dir * k.speed, now);
+                float speed = k.speed;
+                // Horse: bursts of speed. Snake: slithers side to side.
+                if (pw == "speed" && (tick % 240u) < 90u) speed *= 2.3f;
+                if (pw == "poison") {
+                    const float s = ((tick / 30u) % 2u) ? 0.8f : -0.8f;
+                    dir = normalize(Vec3{dir.x - dir.z * s, 0.0f, dir.z + dir.x * s});
+                }
+                // Monkey: keeps its distance (it throws).
+                if (pw == "throw" && dist < k.lungeRange * 0.6f) dir = dir * -1.0f;
+                // Rabbit: blinks to a spot beside her instead of running.
+                if (pw == "teleport" && tick >= ai.powerAt) {
+                    ai.powerAt = tick + 100 + aiRand(ai) % 60u;
+                    const float a = aiRange(ai, 0.0f, 6.2831853f);
+                    Vec3 to = player + Vec3{std::cos(a) * 2.6f, 0.0f, std::sin(a) * 2.6f};
+                    if (!scene.terrain.blocksCircle(to.x, to.z, k.radius)) {
+                        setMove(ai, inst, to, {0, 0, 0}, now);
+                        ai.faceDir = normalize(flat(player - to));
+                        ai.nextThink = tick + 20;
+                        ev |= ENEMY_BLINK;
+                        break;
+                    }
+                }
+                setMove(ai, inst, pos, dir * speed, now);
                 setPose(ai, inst, CPOSE_MOVE0, now);
                 ai.nextThink = tick + 10;
                 keepOutOfWalls();
@@ -249,6 +315,7 @@ uint32_t stepEnemyCore(const Scene& scene, EnemyAI& ai, Instance& inst, Vec3 pla
                 ai.state = Foe::Lunge;
                 ai.until = tick + ticksOf(k.lungeTime);
                 Vec3 vel = flat(ai.lungeTo - ai.lungeFrom) * (1.0f / k.lungeTime);
+                if (powerAt(scene.game, ai, tick) == "throw") vel = {0, 0, 0};   // it throws, it stays
                 setMove(ai, inst, ai.lungeFrom, vel, now);
                 setPose(ai, inst, CPOSE_LUNGE, now);
                 ev |= ENEMY_LUNGE;
@@ -317,13 +384,15 @@ Forecast forecastEnemy(const Scene& scene, const EnemyAI& ai, const Instance& in
 int foresightTier(const Scene& scene, const SimState& state) {
     auto it = state.inventory.find("shard");
     int n = it == state.inventory.end() ? 0 : it->second;
-    (void)scene;
+    // The zodiac game: every three animals beaten sharpen her sight.
+    if (scene.game.rooms) n = __builtin_popcount(state.game.cleared & 0xFFFu) / 3 + ((state.game.cleared >> 9) & 1u);
     return n > 3 ? 3 : n;
 }
 
 int maxHp(const Scene& scene, const SimState& state) {
     auto it = state.inventory.find("charm");
     int c = it == state.inventory.end() ? 0 : it->second;
+    if (scene.game.rooms) return scene.game.playerHp + static_cast<int>((state.game.cleared >> 10) & 1u);
     return scene.game.playerHp + std::min(c, scene.game.maxCharms);
 }
 
@@ -621,12 +690,15 @@ void flashScreen(const Scene& scene, SimState& state, Vec4 colour, Diff& out) {
              OVERLAY_HEIGHT * 0.5f, 4000.0f, OVERLAY_HEIGHT, -5.0f, colour, out);
 }
 
+bool hasGift(const SimState& state, int animal);
+
 void hurtPlayer(const Scene& scene, SimState& state, int damage, Vec3 where, Diff& out) {
     GameState& g = state.game;
     const uint64_t tick = state.clock.tick;
     const EntityId hero = heroOf(scene, state);
+    if (scene.game.rooms && hasGift(state, 1)) damage = 1;              // the Ox's gift
     g.hp -= damage;
-    g.invulnUntil = tick + INVULN_TICKS;
+    g.invulnUntil = tick + INVULN_TICKS + (scene.game.rooms && hasGift(state, 3) ? 40 : 0);   // the Rabbit's
     g.hurtUntil = tick + HURT_TICKS;
     cue(out, Sfx::Hurt, where, false);
     flashScreen(scene, state, {0.85f, 0.06f, 0.06f, 0.30f}, out);
@@ -656,6 +728,9 @@ void spawnFx(const Scene& scene, SimState& state, int cell, int frames, float fp
     state.game.fx.push_back({state.clock.tick + static_cast<uint64_t>(ticks), id});
 }
 
+void openExit(const Scene& scene, SimState& state, Diff& out);
+void animalSay(const Scene& scene, SimState& state, const char* event, Diff& out);
+
 void killEnemy(const Scene& scene, SimState& state, EntityId id, Diff& out) {
     GameState& g = state.game;
     auto it = g.enemies.find(id);
@@ -682,7 +757,22 @@ void killEnemy(const Scene& scene, SimState& state, EntityId id, Diff& out) {
         addPickup(scene, state, "coin", 1, 0, PROP_COIN, 4, 6.0f, at, 0.45f, ai.region, out);
     }
 
-    if (ai.kind < 0) {               // the boss
+    if (ai.room >= 0 && !ai.minion && g.room == ai.room) {   // the room's animal
+        g.roomWon = true;
+        if (ai.room == 12) {   // Mochi: a last word, then the ending
+            g.ending = 1;
+            g.endingAt = state.clock.tick + 300;
+            g.endTick = state.clock.tick;
+        }
+        g.cleared |= 1u << ai.room;
+        animalSay(scene, state, "defeat", out);
+        cue(out, Sfx::Victory, pos, false);
+        std::vector<EntityId> rest;
+        for (const auto& kv : g.enemies) rest.push_back(kv.first);
+        for (EntityId e : rest) killEnemy(scene, state, e, out);
+        openExit(scene, state, out);
+    }
+    if (ai.kind < 0 && ai.room < 0) {               // the boss
         state.consumed.insert(ai.key);
         g.ending = 1;
         g.endingAt = state.clock.tick + ENDING_DELAY;
@@ -691,27 +781,95 @@ void killEnemy(const Scene& scene, SimState& state, EntityId id, Diff& out) {
     }
 }
 
-void strike(const Scene& scene, SimState& state, Diff& out) {
-    GameState& g = state.game;
-    const uint64_t tick = state.clock.tick;
-    const EntityId hero = heroOf(scene, state);
-    if (tick < g.attackReady) return;
-    g.attackReady = tick + STRIKE_COOLDOWN;
-    g.strikeUntil = tick + STRIKE_POSE;
-    setHeroPose(scene, state, hero, POSE_STRIKE, out);
+// --- Rooms: the zodiac animal speaks (never pausing anything) -----------------------
 
-    // Which way: where Clare last walked, else away from the camera.
+void animalSay(const Scene& scene, SimState& state, const char* event, Diff& out) {
+    GameState& g = state.game;
+    if (g.room < 0) return;
+    const RoomDef& rd = scene.game.roomDefs[g.room];
+    std::string lower;
+    for (char c : rd.name) lower += static_cast<char>(std::tolower(static_cast<unsigned char>(c)));
+    std::string rule = "z_" + lower + "_" + event;
+    if (!scene.grammar.has(rule)) rule = std::string("z_any_") + event;
+    if (!scene.grammar.has(rule)) return;
+    Rng r(hashKey(state.clock.tick, static_cast<uint64_t>(g.room), g.saySeq));
+    g.sayText = expandRule(scene.grammar, rule, r, {{"name", rd.name}});
+    g.saySeq++;
+    g.sayUntil = state.clock.tick + SAY_TICKS;
+    uiClearGroup(state, "game.say", out);
+    const std::string line = rd.name + ": " + g.sayText;
+    const float size = line.size() > 60 ? 22.0f : 26.0f;
+    const float w = textWidth(line, size);
+    const float cx = OVERLAY_WIDTH * 0.5f, top = 600.0f;
+    uiFrameAt(scene, state, "game.say", cx - w * 0.5f - 18.0f, top - size - 14.0f, cx + w * 0.5f + 18.0f,
+              top + 10.0f, 6.0f, {rd.tint.x, rd.tint.y, rd.tint.z, 0.92f}, out);
+    uiTextCentered(scene, state, "game.say", line, cx, top, size, 7.0f, WHITE, out);
+}
+
+// Which way Clare faces: where she last walked, else away from the camera.
+Vec3 heroFacing(const Scene& scene, const SimState& state) {
     Vec3 facing = {0, 0, 0};
-    auto at = state.attrs.find(hero);
+    auto at = state.attrs.find(heroOf(scene, state));
     if (at != state.attrs.end()) facing = flat(at->second.faceDir);
     if (length(facing) < 1e-3f) {
         Vec3 fwd, right;
         rigAxes(state.rig, fwd, right);
         facing = fwd;
     }
-    facing = normalize(facing);
+    return normalize(facing);
+}
+
+// Hurt an enemy by `tenths` (dazed: double). False if nothing landed (armour).
+bool damageEnemy(const Scene& scene, SimState& state, EntityId id, EnemyAI& ai, Instance& inst,
+                 int tenths, Diff& out) {
+    const uint64_t tick = state.clock.tick;
+    const Vec3 pos = motionAt(inst, timeAt(tick));
+    const bool dazed = ai.state == Foe::Recover;
+    // Ox: half the time it is armoured, and only a dazed ox can be hurt.
+    if (powerAt(scene.game, ai, tick) == "armour" && !dazed && (tick / OX_ARMOUR_TICKS) % 2u == 0u) {
+        cue(out, Sfx::Hit, pos, false, 0.45f, 1.0f);
+        spawnFx(scene, state, PROP_SPARKLE, 1, 0.0f, pos + Vec3{0.0f, 0.5f, 0.0f}, 0.6f, 12, out);
+        return false;
+    }
+    ai.hp -= dazed ? tenths * 2 : tenths;
+    ai.lastHit = tick;
+    ai.flashUntil = tick + 6;
+    inst.tint = FLASH_TINT;
+    cue(out, dazed ? Sfx::Crit : Sfx::Hit, pos, false);
+    emitEntity(scene, state, id, out);
+    if (ai.room >= 0 && !ai.minion && ai.hp > 0 && state.game.room == ai.room) {
+        const int maxHp = kindOf(scene.game, ai).hp * 10;
+        if (!state.game.saidLow && ai.hp * 3 <= maxHp) { state.game.saidLow = true; animalSay(scene, state, "low", out); }
+        else if (tick >= state.game.sayUntil) animalSay(scene, state, "hit", out);
+    }
+    return true;
+}
+
+void strike(const Scene& scene, SimState& state, Diff& out) {
+    GameState& g = state.game;
+    const uint64_t tick = state.clock.tick;
+    const EntityId hero = heroOf(scene, state);
+    if (tick < g.attackReady) return;
+    g.attackReady = tick + (scene.game.rooms && hasGift(state, 6) ? 14 : STRIKE_COOLDOWN);
+    g.strikeUntil = tick + STRIKE_POSE;
+    setHeroPose(scene, state, hero, POSE_STRIKE, out);
+
+    Vec3 facing = heroFacing(scene, state);
+    {   // Swing toward the nearest enemy within reach.
+        float best = 2.4f;
+        const Vec3 at = heroPos(scene, state);
+        for (const auto& kv : g.enemies) {
+            Vec3 p = motionAt(state.entities.at(kv.first), timeAt(tick));
+            float d = dist2D(p, at);
+            if (d < best && d > 1e-3f) { best = d; facing = normalize(flat(p - at)); }
+        }
+    }
+    const float bonusReach = scene.game.rooms && hasGift(state, 5) ? 0.35f : 0.0f;
+    int melee = MELEE_TENTHS;
+    if (scene.game.rooms && hasGift(state, 2)) melee += 3;    // the Tiger's
+    if (scene.game.rooms && hasGift(state, 7)) melee += 2;    // the Goat's
     const Vec3 me = heroPos(scene, state);
-    const Vec3 centre = me + facing * STRIKE_REACH;
+    const Vec3 centre = me + facing * (STRIKE_REACH + bonusReach);
     cue(out, Sfx::Swing, me, false, 0.9f + 0.2f * static_cast<float>(tick % 7u) / 7.0f);
 
     // The arc, in front of her; mirrored when she faces screen-left.
@@ -732,10 +890,7 @@ void strike(const Scene& scene, SimState& state, Diff& out) {
         Vec3 pos = motionAt(inst, timeAt(tick));
         if (dist2D(pos, centre) > STRIKE_RADIUS + k.radius) continue;
         const bool dazed = ai.state == Foe::Recover;
-        ai.hp -= dazed ? 2 : 1;
-        ai.flashUntil = tick + 6;
-        inst.tint = FLASH_TINT;
-        cue(out, dazed ? Sfx::Crit : Sfx::Hit, pos, false);
+        if (!damageEnemy(scene, state, kv.first, ai, inst, ai.room >= 0 ? melee : 1, out)) continue;
         if (ai.hp <= 0) { beaten.push_back(kv.first); continue; }
         // Knocked back — the boss shrugs it off unless dazed.
         if (ai.kind >= 0 || dazed) {
@@ -774,6 +929,146 @@ void showExtra(SimState& state, EntityId id, Vec3 pos, float alpha, Diff& out) {
     out.upserts.emplace_back(id, e);
 }
 
+// --- Rooms: the animals and their powers ----------------------------------------------
+
+EntityId fxTinted(const Scene& scene, SimState& state, int cell, int frames, float fps, Vec3 pos,
+                  float size, int ticks, Vec4 tint, Diff& out) {
+    Instance p = propInstance(scene, cell, pos, size, frames, fps);
+    setAnimation(p, cell, frames, fps, timeAt(state.clock.tick));
+    p.tint = tint;
+    EntityId id = addEntity(state, p, 0, out);
+    state.game.fx.push_back({state.clock.tick + static_cast<uint64_t>(ticks), id});
+    return id;
+}
+
+// Put a zodiac animal (or one of its decoys / pups) in the arena.
+EntityId addAnimal(const Scene& scene, SimState& state, int room, Vec3 at, bool minion, Diff& out) {
+    const GameConfig& g = scene.game;
+    const RoomDef& rd = g.roomDefs[room];
+    EnemyAI ai;
+    ai.room = room;
+    ai.minion = minion;
+    ai.variant = rd.variant;
+    ai.key = hashKey(0x5A4F4449u, static_cast<uint64_t>(room), state.clock.tick + (minion ? 7u : 0u) + state.nextDynamicId);
+    ai.hp = minion ? MINION_TENTHS : rd.kind.hp * MELEE_TENTHS;
+    ai.comboLeft = rd.kind.combo;
+    ai.home = at;
+    ai.rng = ai.key | 1u;
+    ai.nextThink = state.clock.tick + 40;
+    ai.powerAt = state.clock.tick + 120;
+    ai.state = Foe::Chase;                          // it came here to fight
+    const float scale = minion ? rd.kind.scale * 0.6f : rd.kind.scale;
+    Instance c = makeBillboard(at, {scale, scale});
+    c.offset = {0.0f, scale * 0.47f};
+    c.sheet = static_cast<float>(rd.variant < 0 ? g.propSheet : g.creatureSheet);
+    c.tint = rd.tint;
+    setPose(ai, c, CPOSE_IDLE0, timeAt(state.clock.tick));
+    EntityId id = addEntity(state, c, 0, out);
+    EntityAttrs a;
+    a.radius = minion ? rd.kind.radius * 0.7f : rd.kind.radius;
+    state.attrs[id] = a;
+    Instance ghost = c;
+    ghost.tint = {SHIM_TINT.x, SHIM_TINT.y, SHIM_TINT.z, 0.0f};
+    ai.ghost = addEntity(state, ghost, 0, out);
+    Instance ring = makeQuad(at + Vec3{0.0f, 0.03f, 0.0f}, {1.1f, 1.1f}, 0.0f, -HALF_PI);
+    ring.sheet = static_cast<float>(g.propSheet);
+    ring.tint = {1, 1, 1, 0.0f};
+    setAnimation(ring, PROP_RING, 1, 0.0f, 0.0f);
+    ai.marker = addEntity(state, ring, 0, out);
+    for (EntityId& t : ai.trail) {
+        Instance dot = propInstance(scene, PROP_DOT, at, 0.32f);
+        dot.offset = {0.0f, 0.3f};
+        dot.tint = {1, 1, 1, 0.0f};
+        t = addEntity(state, dot, 0, out);
+    }
+    ai.shadow = addShadow(scene, state, id, scale * 0.85f, 0, out);
+    state.game.enemies[id] = ai;
+    return id;
+}
+
+// Something flying: Clare's fireball, or what the Monkey throws.
+void spawnBolt(const Scene& scene, SimState& state, Vec3 from, Vec3 dir, float speed, bool hostile, Diff& out) {
+    const uint64_t tick = state.clock.tick;
+    const float now = timeAt(tick);
+    Instance p = propInstance(scene, hostile ? PROP_COIN : PROP_BRAZIER, from, hostile ? 0.5f : 0.62f,
+                              hostile ? 4 : 2, 12.0f);
+    p.offset = {0.0f, 0.45f};
+    if (hostile) p.tint = {0.7f, 1.0f, 0.4f, 1.0f};   // a green fruit
+    setAnimation(p, hostile ? PROP_COIN : PROP_BRAZIER, hostile ? 4 : 2, 12.0f, now);
+    setMotion(p, dir * speed, {0, 0, 0}, now);
+    Bolt b;
+    b.id = addEntity(state, p, 0, out);
+    b.pos = from;
+    b.vel = dir * speed;
+    b.until = tick + FIRE_LIFE;
+    b.hostile = hostile;
+    state.game.bolts.push_back(b);
+}
+
+// What an animal's signature power does this tick (beyond its AI core).
+void roomPowers(const Scene& scene, SimState& state, EntityId id, EnemyAI& ai, Instance& inst,
+                Vec3 was, Vec3 pos, uint32_t ev, Vec3 hero, bool heroAlive,
+                std::vector<std::pair<int, Vec3>>& hits, std::vector<std::pair<int, Vec3>>& splits,
+                Diff& out) {
+    (void)id; (void)inst;
+    if (ai.room < 0) return;
+    GameState& g = state.game;
+    const GameConfig& cfg = scene.game;
+    const uint64_t tick = state.clock.tick;
+    const std::string& pw = powerAt(cfg, ai, tick);
+    const EnemyKind& k = kindOf(cfg, ai);
+    const bool lunging = ai.state == Foe::Lunge;
+    const bool lungeEnded = ai.wasLunging && !lunging;
+    ai.wasLunging = lunging;
+    if (ev & ENEMY_BLINK) {                                   // Rabbit
+        spawnFx(scene, state, PROP_POOF, 4, 14.0f, was, 0.9f, POOF_TICKS, out);
+        spawnFx(scene, state, PROP_SPARKLE, 1, 0.0f, pos + Vec3{0.0f, 0.4f, 0.0f}, 0.7f, 16, out);
+        cue(out, Sfx::Blip, pos, true, 1.6f, 1.0f);
+    }
+    if (pw == "fire" && lungeEnded) {                         // Dragon: a line of fire
+        Hazard h{ai.lungeFrom, ai.lungeTo, 0.45f, tick + 100};
+        g.hazards.push_back(h);
+        const float len = dist2D(h.a, h.b);
+        const int n = std::max(1, static_cast<int>(len / 0.7f));
+        for (int i = 0; i <= n; ++i)
+            fxTinted(scene, state, PROP_BRAZIER, 2, 8.0f, h.a + (h.b - h.a) * (static_cast<float>(i) / n),
+                     0.7f, 100, WHITE, out);
+        cue(out, Sfx::Roar, pos, true, 1.4f, 0.8f);
+    }
+    if (pw == "poison" && lungeEnded) {                       // Snake: a pool of venom
+        g.hazards.push_back({ai.lungeTo, ai.lungeTo, 1.0f, tick + 200});
+        fxTinted(scene, state, PROP_POOF, 4, 2.0f, ai.lungeTo, 2.0f, 200, {0.4f, 1.0f, 0.3f, 0.75f}, out);
+    }
+    if (pw == "quake" && lungeEnded) {                        // Goat: the ground shakes
+        fxTinted(scene, state, PROP_POOF, 4, 10.0f, ai.lungeTo, 3.6f, 24, {0.9f, 0.8f, 0.6f, 0.9f}, out);
+        cue(out, Sfx::Death, pos, true, 0.5f, 0.8f);
+        if (heroAlive && dist2D(ai.lungeTo, hero) < 2.0f) hits.push_back({1, ai.lungeTo});
+    }
+    if (pw == "throw" && (ev & ENEMY_LUNGE)) {                // Monkey: throws fruit
+        Vec3 d = flat(ai.lungeTo - pos);
+        float len = length(d);
+        if (len > 1e-3f) spawnBolt(scene, state, pos, d * (1.0f / len), THROW_SPEED, true, out);
+        cue(out, Sfx::Swing, pos, true, 1.4f, 1.0f);
+    }
+    if (pw == "flash" && ai.state == Foe::Chase && tick >= ai.powerAt) {   // Rooster: dawn flash
+        ai.powerAt = tick + 480;
+        g.blindUntil = tick + 150;
+        g.hurtUntil = std::max(g.hurtUntil, tick + 24);
+        flashScreen(scene, state, {1.0f, 0.95f, 0.75f, 0.85f}, out);
+        cue(out, Sfx::Roar, pos, false, 1.8f, 1.0f);
+        animalSay(scene, state, "power", out);
+    }
+    if (pw == "regen" && ai.hp < k.hp * MELEE_TENTHS && tick > ai.lastHit + 150 && tick % 20u == 0u) {
+        ai.hp += 2;                                           // Pig: eats and mends
+        if (tick % 60u == 0u) spawnFx(scene, state, PROP_HEART_PICKUP, 1, 0.0f, pos + Vec3{0.0f, 0.9f, 0.0f}, 0.45f, 24, out);
+    }
+    if (pw == "decoys" && !ai.split && ai.hp * 2 <= k.hp * MELEE_TENTHS) {  // Rat: splits again
+        ai.split = true;
+        splits.push_back({ai.room, pos});
+        animalSay(scene, state, "power", out);
+    }
+}
+
 void stepEnemies(const Scene& scene, SimState& state, Vec3 hero, bool heroAlive, Diff& out) {
     GameState& g = state.game;
     const GameConfig& cfg = scene.game;
@@ -788,6 +1083,7 @@ void stepEnemies(const Scene& scene, SimState& state, Vec3 hero, bool heroAlive,
     const Vec3 target = heroAlive ? hero : Vec3{1e6f, 0.0f, 1e6f};
 
     std::vector<std::pair<int, Vec3>> hits;
+    std::vector<std::pair<int, Vec3>> splits;     // the Rat splitting: (room, where)
     for (auto& kv : g.enemies) {
         const EntityId id = kv.first;
         EnemyAI& ai = kv.second;
@@ -808,6 +1104,7 @@ void stepEnemies(const Scene& scene, SimState& state, Vec3 hero, bool heroAlive,
             setMove(ai, inst, pos, {0, 0, 0}, now);
             setPose(ai, inst, CPOSE_DAZED, now);
         }
+        roomPowers(scene, state, id, ai, inst, was, pos, ev, hero, heroAlive, hits, splits, out);
         if (ev & ENEMY_WINDUP) cue(out, Sfx::Windup, pos, true, ai.kind < 0 ? 0.7f : 1.0f);
         if (ev & ENEMY_LUNGE) cue(out, Sfx::Lunge, pos, true, ai.kind < 0 ? 0.7f : 1.0f);
         if ((ev & ENEMY_NOTICED) && ai.kind < 0 && !ai.roared) {
@@ -820,8 +1117,13 @@ void stepEnemies(const Scene& scene, SimState& state, Vec3 hero, bool heroAlive,
         // Hit flash wears off.
         if (ai.flashUntil && tick >= ai.flashUntil) {
             ai.flashUntil = 0;
-            inst.tint = WHITE;
+            inst.tint = ai.room >= 0 ? cfg.roomDefs[ai.room].tint : WHITE;
             ai.dirty = true;
+        }
+        // Tiger: gone from sight while it gathers and pounces (the shim still sees it).
+        if (powerAt(cfg, ai, tick) == "stealth" && !ai.flashUntil) {
+            const float want = (ai.state == Foe::Windup || ai.state == Foe::Lunge) ? 0.08f : 1.0f;
+            if (inst.tint.w != want) { inst.tint.w = want; ai.dirty = true; }
         }
         // Face the way it is going (the art faces right).
         const float side = dot(ai.faceDir, right);
@@ -829,20 +1131,26 @@ void stepEnemies(const Scene& scene, SimState& state, Vec3 hero, bool heroAlive,
         if (std::fabs(side) > 1e-3f && want != inst.scale.x) { inst.scale.x = want; ai.dirty = true; }
 
         // Only a lunge hurts.
-        if (heroAlive && ai.state == Foe::Lunge && tick >= g.invulnUntil &&
+        if (heroAlive && ai.state == Foe::Lunge && tick >= g.invulnUntil && powerAt(cfg, ai, tick) != "throw" &&
             dist2D(pos, hero) < k.radius + PLAYER_RADIUS)
             hits.push_back({k.damage, pos});
 
         if (ai.dirty) emitEntity(scene, state, id, out);
 
         // The shim: the creature as it will be `ahead` ticks from now.
-        if (!heroAlive || dist2D(pos, hero) > SHIM_RANGE) {
+        if (!heroAlive || dist2D(pos, hero) > SHIM_RANGE || tick < g.blindUntil) {
             hideExtra(state, ai.ghost, out);
             hideExtra(state, ai.marker, out);
             for (EntityId t : ai.trail) hideExtra(state, t, out);
             continue;
         }
         Forecast f = forecastEnemy(scene, ai, inst, creatureTarget(state, pos, hero), tick, ahead);
+        if (isLiar(cfg, ai) && ((tick / 100u) % 2u) == 0u) {
+            // A false shim: the future, mirrored through him. Only its tint gives it away.
+            f.pos = pos + (pos - f.pos);
+            f.lungeTo = pos + (pos - f.lungeTo);
+            f.lungeFrom = pos + (pos - f.lungeFrom);
+        }
         auto gh = state.entities.find(ai.ghost);
         if (gh != state.entities.end()) {
             Instance shown = f.inst;
@@ -854,6 +1162,7 @@ void stepEnemies(const Scene& scene, SimState& state, Vec3 hero, bool heroAlive,
             shown.scale.x = flip < 0.0f ? -std::fabs(inst.scale.x) : std::fabs(inst.scale.x);
             const bool worth = dist2D(f.pos, pos) > SHIM_MIN_GAP || f.lunge;
             shown.tint = {SHIM_TINT.x, SHIM_TINT.y, SHIM_TINT.z, worth ? alpha : 0.0f};
+            if (isLiar(cfg, ai) && ((tick / 100u) % 2u) == 0u) shown.tint.x = 0.85f;   // a lie is a shade warmer
             const Instance& cur = gh->second;
             if (std::memcmp(&cur, &shown, sizeof(Instance)) != 0) {
                 gh->second = shown;
@@ -872,9 +1181,15 @@ void stepEnemies(const Scene& scene, SimState& state, Vec3 hero, bool heroAlive,
             }
         }
     }
+    for (const auto& sp : splits) {
+        for (int k = 0; k < 2; ++k)
+            addAnimal(scene, state, sp.first, sp.second + Vec3{k ? 0.9f : -0.9f, 0.0f, 0.4f}, true, out);
+        spawnFx(scene, state, PROP_POOF, 4, 14.0f, sp.second, 1.2f, POOF_TICKS, out);
+    }
     for (const auto& h : hits) {
         if (state.game.deadUntil || state.clock.tick < state.game.invulnUntil) break;
         hurtPlayer(scene, state, h.first, h.second, out);
+        if (state.game.room >= 0 && state.game.deadUntil == 0) animalSay(scene, state, "land", out);
     }
 }
 
@@ -951,6 +1266,254 @@ void stepNpcs(const Scene& scene, SimState& state, Vec3 hero, Diff& out) {
     }
 }
 
+// --- Rooms: the hall, the doors, coming and going --------------------------------------
+
+const int CAT_ROOM = 12;            // the thirteenth door: the last fight
+const char* const GIFT_TEXT[12] = {
+    "Rat: twin fireballs", "Ox: hits hurt less", "Tiger: harder kicks", "Rabbit: longer escape",
+    "Dragon: hotter fire", "Snake: longer reach", "Horse: quicker swings", "Goat: heavier blows",
+    "Monkey: faster throws", "Rooster: sharper sight", "Dog: +1 heart", "Pig: slow mending"};
+
+bool hasGift(const SimState& state, int animal) { return (state.game.cleared >> animal) & 1u; }
+bool allTwelve(const SimState& state) { return (state.game.cleared & 0xFFFu) == 0xFFFu; }
+
+// Where door i stands in the hall (three on each wall, clockwise from the north).
+Vec3 doorPos(const GameConfig& cfg, int i) {
+    const float lo = cfg.hubX - 6.0f, hi = cfg.hubX + 6.0f, mid = cfg.hubX;
+    const float n = cfg.hubZ - 10.3f, s = cfg.hubZ + 10.3f, w = cfg.hubX - 10.3f, e = cfg.hubX + 10.3f;
+    const float span[3] = {lo, mid, hi};
+    if (i == CAT_ROOM) return {cfg.hubX, 0.0f, cfg.hubZ - 4.0f};
+    const int side = i / 3, k = i % 3;
+    switch (side) {
+        case 0: return {span[k], 0.0f, n};
+        case 1: return {e, 0.0f, cfg.hubZ - 6.0f + 6.0f * k};
+        case 2: return {span[2 - k], 0.0f, s};
+        default: return {w, 0.0f, cfg.hubZ + 6.0f - 6.0f * k};
+    }
+}
+
+// The hall's doors: a gate and, before it, the animal that waits behind it.
+void refreshDoors(const Scene& scene, SimState& state, Diff& out) {
+    GameState& g = state.game;
+    const GameConfig& cfg = scene.game;
+    for (EntityId id : g.doors) removeEntity(scene, state, id, out);
+    g.doors.clear();
+    const int count = static_cast<int>(cfg.roomDefs.size());
+    for (int i = 0; i < count; ++i) {
+        if (i == CAT_ROOM && !allTwelve(state)) continue;
+        const RoomDef& rd = cfg.roomDefs[i];
+        const bool done = hasGift(state, i) && i != CAT_ROOM;
+        const Vec3 at = doorPos(cfg, i);
+        Instance gate = propInstance(scene, PROP_GATE, at, i == CAT_ROOM ? 2.2f : 1.6f, 1, 0.0f);
+        gate.tint = done ? Vec4{0.45f, 0.45f, 0.5f, 1.0f} : Vec4{rd.tint.x, rd.tint.y, rd.tint.z, 1.0f};
+        g.doors.push_back(addEntity(state, gate, 0, out));
+        Vec3 toCentre = normalize(flat(Vec3{cfg.hubX, 0.0f, cfg.hubZ} - at));
+        Instance statue = makeBillboard(at + toCentre * 1.1f, {0.8f, 0.8f});
+        statue.offset = {0.0f, 0.38f};
+        statue.sheet = static_cast<float>(rd.variant < 0 ? cfg.propSheet : cfg.creatureSheet);
+        statue.tint = done ? Vec4{0.5f, 0.5f, 0.5f, 0.45f} : rd.tint;
+        if (rd.variant < 0) setAnimation(statue, PROP_MOCHI, 2, 2.0f, 0.0f);
+        else setAnimation(statue, creatureFrame(rd.variant, done ? CPOSE_DAZED : CPOSE_IDLE0), done ? 1 : 2, 2.0f, 0.0f);
+        g.doors.push_back(addEntity(state, statue, 0, out));
+    }
+}
+
+void clearArena(const Scene& scene, SimState& state, Diff& out) {
+    GameState& g = state.game;
+    for (auto& kv : g.enemies) {
+        const EnemyAI& ai = kv.second;
+        for (EntityId extra : {ai.ghost, ai.marker, ai.trail[0], ai.trail[1], ai.trail[2]})
+            removeEntity(scene, state, extra, out);
+        removeEntity(scene, state, kv.first, out);
+    }
+    g.enemies.clear();
+    for (const Bolt& b : g.bolts) removeEntity(scene, state, b.id, out);
+    g.bolts.clear();
+    g.hazards.clear();
+    if (g.exitDoor) { removeEntity(scene, state, g.exitDoor, out); g.exitDoor = 0; }
+    uiClearGroup(state, "game.say", out);
+    g.sayUntil = 0;
+    g.blindUntil = 0;
+}
+
+void enterRoom(const Scene& scene, SimState& state, int room, Diff& out) {
+    GameState& g = state.game;
+    const GameConfig& cfg = scene.game;
+    const EntityId hero = heroOf(scene, state);
+    clearArena(scene, state, out);
+    g.room = room;
+    g.roomWon = false;
+    g.saidLow = false;
+    g.nearDoor = -1;
+    uiClearGroup(state, "game.door", out);
+    g.hp = maxHp(scene, state);
+    teleportHero(scene, state, hero, {cfg.arenaX, 0.0f, cfg.arenaEntryZ}, out);
+    g.respawn = {cfg.arenaX, 0.0f, cfg.arenaEntryZ};
+    const RoomDef& rd = cfg.roomDefs[room];
+    const Vec3 at = {cfg.arenaX, 0.0f, cfg.arenaZ};
+    addAnimal(scene, state, room, at, false, out);
+    if (rd.power == "decoys" || rd.power == "pack")
+        for (int k = 0; k < 2; ++k) addAnimal(scene, state, room, at + Vec3{k ? 2.2f : -2.2f, 0.0f, 0.8f}, true, out);
+    Instance gate = propInstance(scene, PROP_GATE, {cfg.arenaX, 0.0f, cfg.arenaExitZ}, 1.6f, 1, 0.0f);
+    gate.tint = {0.35f, 0.2f, 0.2f, 1.0f};
+    g.exitDoor = addEntity(state, gate, 0, out);
+    cue(out, Sfx::Gate, at, false);
+    showToast(scene, state, room == CAT_ROOM ? std::string("The forgotten thirteenth") : "The room of the " + rd.name, out);
+    animalSay(scene, state, "start", out);
+}
+
+void openExit(const Scene& scene, SimState& state, Diff& out) {
+    GameState& g = state.game;
+    auto it = state.entities.find(g.exitDoor);
+    if (it == state.entities.end()) return;
+    it->second.tint = {1.4f, 1.3f, 0.8f, 1.0f};
+    out.upserts.emplace_back(g.exitDoor, it->second);
+    if (g.room == CAT_ROOM) return;
+    showToast(scene, state, "The door is open. You gained: " + std::string(GIFT_TEXT[g.room]), out);
+}
+
+void leaveRoom(const Scene& scene, SimState& state, Diff& out) {
+    GameState& g = state.game;
+    const GameConfig& cfg = scene.game;
+    clearArena(scene, state, out);
+    g.room = -1;
+    g.hp = maxHp(scene, state);
+    const Vec3 hub = {cfg.hubX, 0.0f, cfg.hubZ + 2.0f};
+    teleportHero(scene, state, heroOf(scene, state), hub, out);
+    g.respawn = hub;
+    refreshDoors(scene, state, out);
+    cue(out, Sfx::Open, hub, false);
+    char line[96];
+    std::snprintf(line, sizeof(line), "%s - %d of 12 beaten", HUB_NAME, __builtin_popcount(g.cleared & 0xFFFu));
+    showToast(scene, state, allTwelve(state) ? "All twelve beaten. A last door has opened in the hall." : line, out);
+}
+
+// One tick of the room game: doors, fireballs, hazards, the bubble.
+void stepRooms(const Scene& scene, SimState& state, Vec3 me, bool alive, Diff& out) {
+    GameState& g = state.game;
+    const GameConfig& cfg = scene.game;
+    const uint64_t tick = state.clock.tick;
+    const float now = timeAt(tick);
+    if (g.sayUntil && tick >= g.sayUntil) { g.sayUntil = 0; uiClearGroup(state, "game.say", out); }
+    if (g.title || g.ending) return;
+
+    if (g.room < 0) {
+        // The hall: walk into a door to enter its room.
+        int near = -1;
+        float best = DOOR_HINT;
+        for (int i = 0; i < static_cast<int>(cfg.roomDefs.size()); ++i) {
+            if (i == CAT_ROOM && !allTwelve(state)) continue;
+            float d = dist2D(me, doorPos(cfg, i));
+            if (d < best) { best = d; near = i; }
+        }
+        if (near != g.nearDoor) {
+            g.nearDoor = near;
+            uiClearGroup(state, "game.door", out);
+            if (near >= 0) {
+                const RoomDef& rd = cfg.roomDefs[near];
+                std::string t = near == CAT_ROOM ? "The thirteenth door. Someone small is waiting."
+                               : hasGift(state, near) ? "The " + rd.name + " is beaten (" + GIFT_TEXT[near] + ")."
+                               : "The door of the " + rd.name + " - walk in to fight.";
+                uiTextCentered(scene, state, "game.door", t, OVERLAY_WIDTH * 0.5f, 120.0f, 28.0f, 5.0f, WHITE, out);
+            }
+        }
+        if (alive && near >= 0 && best < DOOR_REACH && (near == CAT_ROOM || !hasGift(state, near)))
+            enterRoom(scene, state, near, out);
+        return;
+    }
+
+    // The arena. Out through the door once the animal is beaten.
+    if (g.roomWon && alive && dist2D(me, {cfg.arenaX, 0.0f, cfg.arenaExitZ}) < DOOR_REACH + 0.3f) {
+        if (g.room == CAT_ROOM) {
+            g.ending = 1;
+            g.endingAt = tick + 20;
+            g.endTick = tick;
+            return;
+        }
+        leaveRoom(scene, state, out);
+        return;
+    }
+
+    // Fireballs and thrown fruit.
+    for (auto it = g.bolts.begin(); it != g.bolts.end(); ) {
+        Bolt& b = *it;
+        auto ent = state.entities.find(b.id);
+        Vec3 p = ent != state.entities.end() ? motionAt(ent->second, now) : b.pos;
+        p.y = 0.0f;
+        b.pos = p;
+        bool gone = tick >= b.until || scene.terrain.blocksCircle(p.x, p.z, 0.12f);
+        if (!gone && b.hostile) {
+            if (alive && dist2D(p, me) < PLAYER_RADIUS + 0.25f && tick >= g.invulnUntil) {
+                hurtPlayer(scene, state, 1, p, out);
+                animalSay(scene, state, "land", out);
+                gone = true;
+            }
+        } else if (!gone) {
+            EntityId struck = 0;
+            for (auto& kv : g.enemies) {
+                Instance& inst = state.entities.at(kv.first);
+                const Vec3 ep = motionAt(inst, now);
+                if (dist2D(ep, p) > kindOf(cfg, kv.second).radius + 0.25f) continue;
+                const int heat = FIRE_TENTHS + (hasGift(state, 4) ? 1 : 0);
+                if (damageEnemy(scene, state, kv.first, kv.second, inst, heat, out) && kv.second.hp <= 0)
+                    struck = kv.first;
+                gone = true;
+                break;
+            }
+            if (struck) killEnemy(scene, state, struck, out);
+        }
+        if (gone) {
+            spawnFx(scene, state, PROP_POOF, 4, 16.0f, p, 0.5f, 12, out);
+            removeEntity(scene, state, b.id, out);
+            it = g.bolts.erase(it);
+            if (g.room < 0) return;
+        } else {
+            ++it;
+        }
+    }
+
+    // Fire and poison on the floor.
+    for (auto it = g.hazards.begin(); it != g.hazards.end(); ) {
+        if (tick >= it->until) { it = g.hazards.erase(it); continue; }
+        Vec3 ab = flat(it->b - it->a);
+        float len2 = dot(ab, ab);
+        float t = len2 > 1e-6f ? std::max(0.0f, std::min(1.0f, dot(flat(me - it->a), ab) / len2)) : 0.0f;
+        Vec3 c = it->a + ab * t;
+        if (alive && g.deadUntil == 0 && tick >= g.invulnUntil && dist2D(c, me) < it->r + PLAYER_RADIUS)
+            hurtPlayer(scene, state, 1, me, out);
+        ++it;
+    }
+}
+
+// The one attack button: close to an enemy, a kick or a cut; far, a fireball.
+void attack(const Scene& scene, SimState& state, Vec3 me, Diff& out) {
+    GameState& g = state.game;
+    const uint64_t tick = state.clock.tick;
+    const float now = timeAt(tick);
+    float best = 1e9f;
+    Vec3 target = me;
+    for (const auto& kv : g.enemies) {
+        Vec3 p = motionAt(state.entities.at(kv.first), now);
+        float d = dist2D(p, me) - kindOf(scene.game, kv.second).radius;
+        if (d < best) { best = d; target = p; }
+    }
+    const float reach = STRIKE_REACH + STRIKE_RADIUS + (hasGift(state, 5) ? 0.35f : 0.0f) + 0.25f;
+    if (!scene.game.rooms || g.enemies.empty() || best <= reach) { strike(scene, state, out); return; }
+    if (tick < g.fireReady) return;
+    g.fireReady = tick + (hasGift(state, 8) ? FIRE_COOLDOWN / 2 : FIRE_COOLDOWN);
+    Vec3 dir = flat(target - me);
+    float len = length(dir);
+    dir = len > 1e-3f ? dir * (1.0f / len) : heroFacing(scene, state);
+    spawnBolt(scene, state, me + dir * 0.4f, dir, FIRE_SPEED, false, out);
+    if (hasGift(state, 0)) {   // the Rat's gift: a twin
+        Vec3 side = normalize(Vec3{dir.x + dir.z * 0.18f, 0.0f, dir.z - dir.x * 0.18f});
+        spawnBolt(scene, state, me + side * 0.4f, side, FIRE_SPEED, false, out);
+    }
+    g.strikeUntil = tick + STRIKE_POSE;
+    setHeroPose(scene, state, heroOf(scene, state), POSE_STRIKE, out);
+    cue(out, Sfx::Swing, me, false, 1.7f, 0.8f);
+}
+
 // --- HUD and screens ------------------------------------------------------------------
 
 const char* facingName(int quarter) {
@@ -968,6 +1531,9 @@ void refreshGameHud(const Scene& scene, SimState& state, Diff& out) {
     std::snprintf(sig, sizeof(sig), "%d/%d|%d|%d|%d|%d|%d|%d|%d|%d", g.hp, mhp, coins, shards,
                   ((state.rig.quarter % 4) + 4) % 4, g.title ? 1 : 0, g.ending, tier,
                   g.mochi.magic, g.mochi.id ? 1 : 0);
+    if (scene.game.rooms)
+        std::snprintf(sig + std::strlen(sig), sizeof(sig) - std::strlen(sig), "|%u|%d|%d", g.cleared, g.room,
+                      state.clock.tick < g.blindUntil ? 1 : 0);
     if (sig == g.hudSignature) return;
     g.hudSignature = sig;
     uiClearGroup(state, "game.hud", out);
@@ -977,9 +1543,24 @@ void refreshGameHud(const Scene& scene, SimState& state, Diff& out) {
     for (int i = 0; i < mhp; ++i)
         uiQuadAt(scene, state, G, cfg.propSheet, i < g.hp ? PROP_HEART_FULL : PROP_HEART_EMPTY,
                  HUD_X + i * HUD_GAP, HUD_TOP, HUD_ICON, HUD_ICON, 2.0f, WHITE, out);
-    for (int i = 0; i < cfg.shardsToWin; ++i)
+    if (cfg.rooms) {
+        char line[96];
+        std::snprintf(line, sizeof(line), "Beaten %d of 12   Foresight %s%s", __builtin_popcount(g.cleared & 0xFFFu),
+                      secondsText(cfg.foresight[tier]).c_str(), state.clock.tick < g.blindUntil ? " (blinded!)" : "");
+        uiTextAt(scene, state, G, line, HUD_X - 16.0f, HUD_TOP - 30.0f, 22.0f, 3.0f, {0.75f, 0.85f, 1.0f, 1.0f}, out);
+        uiTextAt(scene, state, G, "J / Space: attack (near: kick, far: fireball)", HUD_X - 16.0f, HUD_TOP - 58.0f,
+                 18.0f, 3.0f, {0.85f, 0.85f, 0.85f, 0.85f}, out);
+        float y = HUD_TOP - 86.0f;
+        for (int i = 0; i < 12; ++i) {
+            if (!hasGift(state, i)) continue;
+            uiTextAt(scene, state, G, GIFT_TEXT[i], HUD_X - 16.0f, y, 18.0f, 3.0f, {1.0f, 0.9f, 0.6f, 0.95f}, out);
+            y -= 22.0f;
+        }
+    }
+    for (int i = 0; i < (cfg.rooms ? 0 : cfg.shardsToWin); ++i)
         uiQuadAt(scene, state, G, cfg.propSheet, i < shards ? PROP_SHARD_ICON : PROP_SHARD_ICON_EMPTY,
                  HUD_X + i * HUD_GAP, HUD_TOP - 44.0f, HUD_ICON, HUD_ICON, 2.0f, WHITE, out);
+    if (!cfg.rooms) {
     char line[96];
     std::snprintf(line, sizeof(line), "Foresight %s%s", secondsText(cfg.foresight[tier]).c_str(),
                   state.clock.tick < g.mochi.sightUntil ? "  (Mochi's sight)" : "");
@@ -996,6 +1577,7 @@ void refreshGameHud(const Scene& scene, SimState& state, Diff& out) {
         uiTextAt(scene, state, G, "T: whisper to Mochi", HUD_X + 92.0f, HUD_TOP - 120.0f, 20.0f, 3.0f,
                  {0.85f, 0.8f, 1.0f, 0.9f}, out);
     }
+    }
     // Which way the camera looks: no map, but a sense of direction.
     std::string facing = std::string("Facing ") + facingName(state.rig.quarter);
     float w = textWidth(facing, 24.0f);
@@ -1009,11 +1591,14 @@ void showTitle(const Scene& scene, SimState& state, Diff& out) {
     uiQuadAt(scene, state, G, scene.ui.sheet, UI_WHITE, OVERLAY_WIDTH * 0.5f, OVERLAY_HEIGHT * 0.5f,
              4000.0f, OVERLAY_HEIGHT, -4.0f, {0.02f, 0.02f, 0.07f, 0.62f}, out);
     const float cx = OVERLAY_WIDTH * 0.5f;
-    uiTextCentered(scene, state, G, "CLAREVOYANCE", cx, 470.0f, 96.0f, 4.0f, {0.86f, 0.80f, 1.0f, 1.0f}, out);
-    uiTextCentered(scene, state, G, "See what is coming. Step aside. Strike back.", cx, 352.0f, 30.0f, 4.0f,
+    const bool z = scene.game.rooms;
+    uiTextCentered(scene, state, G, z ? "ZODIAC" : "CLAREVOYANCE", cx, 470.0f, 96.0f, 4.0f, {0.86f, 0.80f, 1.0f, 1.0f}, out);
+    uiTextCentered(scene, state, G, z ? "Twelve doors. Twelve animals. Any order. Then the thirteenth."
+                                      : "See what is coming. Step aside. Strike back.", cx, 352.0f, 30.0f, 4.0f,
                    {0.70f, 0.76f, 0.92f, 1.0f}, out);
     uiTextCentered(scene, state, G, "Press SPACE to begin", cx, 270.0f, 36.0f, 4.0f, {1.0f, 0.90f, 0.45f, 1.0f}, out);
-    uiTextCentered(scene, state, G, "WASD / arrows walk   SPACE talk or strike   Q / E turn   V view   M sound",
+    uiTextCentered(scene, state, G, z ? "WASD / arrows walk   J or SPACE attack (near: kick, far: fireball)   Q / E turn   V view   M sound"
+                                      : "WASD / arrows walk   SPACE talk or strike   Q / E turn   V view   M sound",
                    cx, 150.0f, 22.0f, 4.0f, {0.66f, 0.68f, 0.78f, 1.0f}, out);
 }
 
@@ -1024,13 +1609,13 @@ void showTheEnd(const Scene& scene, SimState& state, Diff& out) {
     uiQuadAt(scene, state, G, scene.ui.sheet, UI_WHITE, OVERLAY_WIDTH * 0.5f, OVERLAY_HEIGHT * 0.5f,
              4000.0f, OVERLAY_HEIGHT, -4.0f, {0.02f, 0.02f, 0.06f, 0.7f}, out);
     const float cx = OVERLAY_WIDTH * 0.5f;
-    uiTextCentered(scene, state, G, "THE END", cx, 470.0f, 90.0f, 4.0f, {1.0f, 0.88f, 0.55f, 1.0f}, out);
+    uiTextCentered(scene, state, G, scene.game.rooms ? "ZODIAC - THE END" : "THE END", cx, 470.0f, 90.0f, 4.0f, {1.0f, 0.88f, 0.55f, 1.0f}, out);
     const uint64_t played = (g.endTick > g.startTick ? g.endTick - g.startTick : 0) / 60;
     char line[160];
     std::snprintf(line, sizeof(line), "Time %d:%02d    Creatures beaten %d    Falls %d",
                   static_cast<int>(played / 60), static_cast<int>(played % 60), g.defeated, g.deaths);
     uiTextCentered(scene, state, G, line, cx, 350.0f, 30.0f, 4.0f, {0.80f, 0.84f, 0.96f, 1.0f}, out);
-    uiTextCentered(scene, state, G, "Press SPACE to keep exploring", cx, 260.0f, 32.0f, 4.0f,
+    uiTextCentered(scene, state, G, scene.game.rooms ? "Thank you for playing" : "Press SPACE to keep exploring", cx, 260.0f, 32.0f, 4.0f,
                    {1.0f, 0.90f, 0.45f, 1.0f}, out);
 }
 
@@ -1276,6 +1861,11 @@ void stepGame(const Scene& scene, SimState& state, const ResolvedActions& action
                 if (sp.role == "start") teleportHero(scene, state, hero, {sp.x + 0.5f, 0.0f, sp.z + 0.5f}, out);
             g.respawnName = placeName(scene, *homeSite);
         }
+        if (cfg.rooms) {
+            teleportHero(scene, state, hero, {cfg.hubX, 0.0f, cfg.hubZ + 2.0f}, out);
+            g.respawnName = HUB_NAME;
+            refreshDoors(scene, state, out);
+        }
         g.respawn = heroPos(scene, state);
         g.heroShadow = addShadow(scene, state, hero, 0.62f, 0, out);
         if (g.title) showTitle(scene, state, out);
@@ -1331,12 +1921,18 @@ void stepGame(const Scene& scene, SimState& state, const ResolvedActions& action
         teleportHero(scene, state, hero, g.respawn, out);
         restoreHeroClip(scene, state, hero, out);
         uiClearGroup(state, "game.death", out);
-        showToast(scene, state, "You wake in " + g.respawnName + ".", out);
-        me = g.respawn;
+        if (cfg.rooms && g.room >= 0) {
+            // Only this room starts over: the animal whole again, Clare too.
+            enterRoom(scene, state, g.room, out);
+            me = heroPos(scene, state);
+        } else {
+            showToast(scene, state, "You wake in " + g.respawnName + ".", out);
+            me = g.respawn;
+        }
     }
 
     // The world around her.
-    updateSites(scene, state, me, out);
+    if (!cfg.rooms) updateSites(scene, state, me, out);
 
     // Clare's own animation: strike and hurt poses give way to walking/idle.
     if (g.strikeUntil && tick >= g.strikeUntil) { g.strikeUntil = 0; restoreHeroClip(scene, state, hero, out); }
@@ -1363,12 +1959,18 @@ void stepGame(const Scene& scene, SimState& state, const ResolvedActions& action
     }
 
     // Strike.
-    if (pressed && alive && !gameBlocksInput(state)) strike(scene, state, out);
+    if (pressed && alive && !gameBlocksInput(state)) attack(scene, state, me, out);
+    // The Pig's gift: a heart back now and then, while fighting.
+    if (cfg.rooms && hasGift(state, 11) && g.room >= 0 && tick % 900u == 0u && g.hp < maxHp(scene, state)) {
+        g.hp++;
+        cue(out, Sfx::Heal, me, false, 1.1f, 0.7f);
+    }
 
     const bool canFight = alive && !g.title;
     stepEnemies(scene, state, me, canFight && g.deadUntil == 0, out);
     stepNpcs(scene, state, me, out);
-    if (!g.title) stepMochi(scene, state, me, alive && g.deadUntil == 0, out);
+    if (!g.title && !cfg.rooms) stepMochi(scene, state, me, alive && g.deadUntil == 0, out);
+    if (cfg.rooms) stepRooms(scene, state, me, alive && g.deadUntil == 0, out);
 
     // The Spire opens for three shards.
     if (g.gate && foresightTier(scene, state) >= cfg.shardsToWin) {
@@ -1397,7 +1999,7 @@ void stepGame(const Scene& scene, SimState& state, const ResolvedActions& action
     // Entering a place: say its name.
     auto site = scene.terrain.world.siteAtCell(static_cast<int>(std::floor(me.x)),
                                                static_cast<int>(std::floor(me.z)));
-    const uint64_t place = (site->kind != SiteKind::None && site->contains(me.x, me.z)) ? site->key : 0;
+    const uint64_t place = (!cfg.rooms && site->kind != SiteKind::None && site->contains(me.x, me.z)) ? site->key : 0;
     if (place != g.placeKey) {
         g.placeKey = place;
         if (place && !g.title) showToast(scene, state, placeName(scene, *site), out);
@@ -1474,6 +2076,31 @@ bool readGameConfig(const JsonValue& v, int sheetCount, GameConfig& out, std::st
     }
     if (const JsonValue* b = v.find("boss"))
         if (!readKind(*b, g.boss, "game.boss", error)) return false;
+    if (const JsonValue* rs = v.find("rooms")) {
+        if (!rs->isArray() || rs->arr.empty()) { error = "game.rooms: must be a non-empty array"; return false; }
+        g.rooms = true;
+        for (size_t i = 0; i < rs->arr.size(); ++i) {
+            const JsonValue& r = rs->arr[i];
+            const std::string ctx = "game.rooms[" + std::to_string(i) + "]";
+            RoomDef d;
+            if (!readKind(r, d.kind, ctx, error)) return false;
+            d.name = d.kind.name;
+            if (const JsonValue* x = r.find("power")) d.power = x->string();
+            if (const JsonValue* x = r.find("persona")) d.persona = x->string();
+            if (const JsonValue* x = r.find("variant")) d.variant = static_cast<int>(x->number(0));
+            if (const JsonValue* x = r.find("tint")) {
+                if (!x->isArray() || x->arr.size() < 3) { error = ctx + ".tint: expected [r, g, b]"; return false; }
+                d.tint = {static_cast<float>(x->arr[0].number(1)), static_cast<float>(x->arr[1].number(1)),
+                          static_cast<float>(x->arr[2].number(1)), 1.0f};
+            }
+            g.roomDefs.push_back(d);
+        }
+        auto num = [&](const char* key, float& dst) {
+            if (const JsonValue* x = v.find(key)) dst = static_cast<float>(x->number(dst));
+        };
+        num("hubX", g.hubX); num("hubZ", g.hubZ); num("arenaX", g.arenaX); num("arenaZ", g.arenaZ);
+        num("arenaEntryZ", g.arenaEntryZ); num("arenaExitZ", g.arenaExitZ);
+    }
     out = std::move(g);
     return true;
 }
