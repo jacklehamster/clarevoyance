@@ -13,7 +13,7 @@ simulation is deterministic, so replaying the same inputs with the recorded move
 how-it-works card and the credits.
 
 Env: CV_BIN (game binary, default build/clarevoyance), CV_SESSION (default
-scripts/zodiac_session.txt), CV_FILM_WORK (work folder, default $TMPDIR/cv_film).
+scripts/zodiac_session.txt), CV_FILM_WORK (work folder, default $TMPDIR/cv_film); cover: CV_COVER_TOP / CV_COVER_X pick the crop.
 """
 import os, shutil, subprocess, sys
 from pathlib import Path
@@ -156,9 +156,10 @@ def main():
 def cover(frame, out):
     """The itch.io cover (630x500) from a gameplay frame, with the title."""
     img = Image.open(frame).convert("RGB")
-    cw = int(img.height * 630 / 500)
-    x0 = (img.width - cw) // 2
-    img = img.crop((x0, 0, x0 + cw, img.height)).resize((630, 500), Image.LANCZOS)
+    top = int(os.environ.get("CV_COVER_TOP", "130"))   # below the HUD and the bubble
+    cw = int((img.height - top) * 630 / 500)
+    x0 = int(os.environ.get("CV_COVER_X", (img.width - cw) // 2))
+    img = img.crop((x0, top, x0 + cw, img.height)).resize((630, 500), Image.LANCZOS)
     shade = Image.new("RGB", img.size, (8, 10, 22))
     mask = Image.linear_gradient("L").resize(img.size).point(lambda v: int(max(0, 200 - v * 1.4)))
     img = Image.composite(shade, img, mask)
