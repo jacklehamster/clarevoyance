@@ -10,6 +10,7 @@
 #include "zodiac_sprites.h"
 #include "hero_sprites.h"
 #include "fx_sprites.h"
+#include "zodiac_rooms.h"
 #include "mochi_boss_sprites.h"
 
 #include <algorithm>
@@ -1422,6 +1423,11 @@ void refreshDoors(const Scene& scene, SimState& state, Diff& out) {
         const Vec3 at = doorPos(cfg, i);
         Instance gate = propInstance(scene, PROP_GATE, at, i == CAT_ROOM ? 2.2f : 1.6f, 1, 0.0f);
         gate.tint = done ? Vec4{0.45f, 0.45f, 0.5f, 1.0f} : Vec4{rd.tint.x, rd.tint.y, rd.tint.z, 1.0f};
+        if (cfg.roomsSheet >= 0) {
+            gate.sheet = static_cast<float>(cfg.roomsSheet);
+            gate.tint = WHITE;
+            setAnimation(gate, zodiacDoorTile(i, done ? ZODIAC_DOOR_CLEARED : ZODIAC_DOOR_OPEN), 1, 0.0f, 0.0f);
+        }
         g.doors.push_back(addEntity(state, gate, 0, out));
         Vec3 toCentre = normalize(flat(Vec3{cfg.hubX, 0.0f, cfg.hubZ} - at));
         Instance statue = makeBillboard(at + toCentre * 1.1f, {0.8f, 0.8f});
@@ -1437,6 +1443,65 @@ void refreshDoors(const Scene& scene, SimState& state, Diff& out) {
         }
         else setAnimation(statue, creatureFrame(rd.variant, done ? CPOSE_DAZED : CPOSE_IDLE0), done ? 1 : 2, 2.0f, 0.0f);
         g.doors.push_back(addEntity(state, statue, 0, out));
+    }
+}
+
+// Dress a room in its theme (zodiac_rooms.h): floor tiles, inner wall faces, a few props.
+// Interior cells [x0, x1] x [z0, z1]; walls `h` high (the south one `hSouth`).
+void dressRoom(const Scene& scene, SimState& state, int theme, int x0, int z0, int x1, int z1,
+               int h, int hSouth, Diff& out) {
+    GameState& g = state.game;
+    for (EntityId id : g.decor) removeEntity(scene, state, id, out);
+    g.decor.clear();
+    const int sheet = scene.game.roomsSheet;
+    if (sheet < 0 || theme < 0 || theme >= ZODIAC_ROOM_COUNT) return;
+    const ZodiacRoomTheme& t = ZODIAC_ROOMS[theme];
+    const Vec4 light = {t.light[0], t.light[1], t.light[2], 1.0f};
+    auto put = [&](Instance q, int cell) {
+        q.sheet = static_cast<float>(sheet);
+        setAnimation(q, cell, 1, 0.0f, 0.0f);
+        g.decor.push_back(addEntity(state, q, 0, out));
+    };
+    const int cx = (x0 + x1) / 2, cz = (z0 + z1) / 2;
+    for (int z = z0; z <= z1; ++z)
+        for (int x = x0; x <= x1; ++x) {
+            Instance q = makeQuad({x + 0.5f, 0.006f, z + 0.5f}, {1, 1}, 0.0f, -HALF_PI);
+            q.tint = light;
+            const uint64_t hsh = hashKey(static_cast<uint64_t>(theme), static_cast<uint64_t>(x * 977 + z));
+            put(q, (x == cx && z == cz) ? t.accentTile : (hsh % 100u) < 20u ? t.floorTile2 : t.floorTile);
+        }
+    const float in = 0.012f;
+    for (int x = x0; x <= x1; ++x)
+        for (int level = 0; level < std::max(h, hSouth); ++level) {
+            Instance q = makeQuad({x + 0.5f, level + 0.5f, z0 + in}, {1, 1}, 0.0f, 0.0f);
+            q.tint = {light.x * 0.85f, light.y * 0.85f, light.z * 0.85f, 1.0f};
+            if (level < h) put(q, t.wallTile);
+            if (level < hSouth) {
+                Instance s2 = makeQuad({x + 0.5f, level + 0.5f, z1 + 1.0f - in}, {1, 1}, 0.0f, 0.0f);
+                s2.tint = light;
+                put(s2, t.wallTile);
+            }
+        }
+    for (int z = z0; z <= z1; ++z)
+        for (int level = 0; level < h; ++level) {
+            Instance w = makeQuad({x0 + in, level + 0.5f, z + 0.5f}, {1, 1}, HALF_PI, 0.0f);
+            w.tint = {light.x * 0.75f, light.y * 0.75f, light.z * 0.75f, 1.0f};
+            put(w, t.wallTile);
+            Instance e = makeQuad({x1 + 1.0f - in, level + 0.5f, z + 0.5f}, {1, 1}, HALF_PI, 0.0f);
+            e.tint = {light.x * 0.9f, light.y * 0.9f, light.z * 0.9f, 1.0f};
+            put(e, t.wallTile);
+        }
+    // Props along the walls (not in front of the doors).
+    const Vec3 spots[8] = {{x0 + 1.0f, 0, z0 + 1.2f}, {x1 - 0.0f, 0, z0 + 1.2f}, {x0 + 0.9f, 0, cz - 2.5f},
+                           {x1 + 0.1f, 0, cz - 2.5f}, {x0 + 0.9f, 0, cz + 3.0f}, {x1 + 0.1f, 0, cz + 3.0f},
+                           {x0 + 3.5f, 0, z0 + 0.9f}, {x1 - 2.5f, 0, z0 + 0.9f}};
+    for (int i = 0; i < 8; ++i) {
+        if (theme == ZODIAC_ROOM_HUB && i >= 6) continue;
+        const float size = 1.3f;
+        Instance p = makeBillboard(spots[i], {size, size});
+        p.offset = {0.0f, size * 0.5f};
+        p.tint = light;
+        put(p, t.decor[i % 3]);
     }
 }
 
@@ -1473,6 +1538,8 @@ void enterRoom(const Scene& scene, SimState& state, int room, Diff& out) {
     g.respawn = {cfg.arenaX, 0.0f, cfg.arenaEntryZ};
     const RoomDef& rd = cfg.roomDefs[room];
     const Vec3 at = {cfg.arenaX, 0.0f, cfg.arenaZ};
+    dressRoom(scene, state, room == CAT_ROOM ? ZODIAC_ROOM_MOCHI : room, static_cast<int>(cfg.arenaX) - 9,
+              static_cast<int>(cfg.arenaExitZ), static_cast<int>(cfg.arenaX) + 9, 19, 2, 1, out);
     addAnimal(scene, state, room, at, false, out);
     if (rd.power == "decoys" || rd.power == "pack")
         for (int k = 0; k < 2; ++k) addAnimal(scene, state, room, at + Vec3{k ? 2.2f : -2.2f, 0.0f, 0.8f}, true, out);
@@ -1503,6 +1570,7 @@ void leaveRoom(const Scene& scene, SimState& state, Diff& out) {
     const Vec3 hub = {cfg.hubX, 0.0f, cfg.hubZ + 2.0f};
     teleportHero(scene, state, heroOf(scene, state), hub, out);
     g.respawn = hub;
+    dressRoom(scene, state, ZODIAC_ROOM_HUB, 1, 1, 21, 21, 2, 1, out);
     refreshDoors(scene, state, out);
     cue(out, Sfx::Open, hub, false);
     char line[96];
@@ -1709,14 +1777,12 @@ void refreshGameHud(const Scene& scene, SimState& state, Diff& out) {
         std::snprintf(line, sizeof(line), "Beaten %d of 12   Foresight %s%s", bitCount(g.cleared & 0xFFFu),
                       secondsText(cfg.foresight[tier]).c_str(), state.clock.tick < g.blindUntil ? " (blinded!)" : "");
         uiTextAt(scene, state, G, line, HUD_X - 16.0f, HUD_TOP - 30.0f, 22.0f, 3.0f, {0.75f, 0.85f, 1.0f, 1.0f}, out);
-        uiTextAt(scene, state, G, "J / Space: attack (near: kick, far: fireball)", HUD_X - 16.0f, HUD_TOP - 58.0f,
-                 18.0f, 3.0f, {0.85f, 0.85f, 0.85f, 0.85f}, out);
-        float y = HUD_TOP - 86.0f;
-        for (int i = 0; i < 12; ++i) {
-            if (!hasGift(state, i)) continue;
-            uiTextAt(scene, state, G, GIFT_TEXT[i], HUD_X - 16.0f, y, 18.0f, 3.0f, {1.0f, 0.9f, 0.6f, 0.95f}, out);
-            y -= 22.0f;
-        }
+        uiFrameAt(scene, state, G, HUD_X - 24.0f, HUD_TOP - 92.0f, HUD_X + 470.0f, HUD_TOP - 54.0f, 2.5f,
+                  {0.05f, 0.05f, 0.12f, 0.7f}, out);
+        uiTextAt(scene, state, G, "J / Space: attack (near: kick, far: fireball)", HUD_X - 12.0f, HUD_TOP - 60.0f,
+                 22.0f, 3.0f, {1.0f, 1.0f, 1.0f, 1.0f}, out);
+        std::snprintf(line, sizeof(line), "Gifts %d/12", bitCount(g.cleared & 0xFFFu));
+        uiTextAt(scene, state, G, line, HUD_X - 16.0f, HUD_TOP - 100.0f, 22.0f, 3.0f, {1.0f, 0.9f, 0.6f, 0.95f}, out);
     }
     for (int i = 0; i < (cfg.rooms ? 0 : cfg.shardsToWin); ++i)
         uiQuadAt(scene, state, G, cfg.propSheet, i < shards ? PROP_SHARD_ICON : PROP_SHARD_ICON_EMPTY,
@@ -1758,6 +1824,7 @@ void showTitle(const Scene& scene, SimState& state, Diff& out) {
                                       : "See what is coming. Step aside. Strike back.", cx, 352.0f, 30.0f, 4.0f,
                    {0.70f, 0.76f, 0.92f, 1.0f}, out);
     uiTextCentered(scene, state, G, "Press SPACE to begin", cx, 270.0f, 36.0f, 4.0f, {1.0f, 0.90f, 0.45f, 1.0f}, out);
+    if (z) uiTextCentered(scene, state, G, "Made with Tryll Engine", cx, 90.0f, 24.0f, 4.0f, {0.80f, 0.86f, 1.0f, 0.95f}, out);
     uiTextCentered(scene, state, G, z ? "WASD / arrows walk   J or SPACE attack (near: kick, far: fireball)   Q / E turn   V view   M sound"
                                       : "WASD / arrows walk   SPACE talk or strike   Q / E turn   V view   M sound",
                    cx, 150.0f, 22.0f, 4.0f, {0.66f, 0.68f, 0.78f, 1.0f}, out);
@@ -1773,11 +1840,16 @@ void showTheEnd(const Scene& scene, SimState& state, Diff& out) {
     uiTextCentered(scene, state, G, scene.game.rooms ? "ZODIAC - THE END" : "THE END", cx, 470.0f, 90.0f, 4.0f, {1.0f, 0.88f, 0.55f, 1.0f}, out);
     const uint64_t played = (g.endTick > g.startTick ? g.endTick - g.startTick : 0) / 60;
     char line[160];
-    std::snprintf(line, sizeof(line), "Time %d:%02d    Creatures beaten %d    Falls %d",
-                  static_cast<int>(played / 60), static_cast<int>(played % 60), g.defeated, g.deaths);
+    std::snprintf(line, sizeof(line), scene.game.rooms ? "Time %d:%02d    Animals beaten %d    Falls %d"
+                                                       : "Time %d:%02d    Creatures beaten %d    Falls %d",
+                  static_cast<int>(played / 60), static_cast<int>(played % 60),
+                  scene.game.rooms ? bitCount(g.cleared & 0xFFFu) + 1 : g.defeated, g.deaths);
     uiTextCentered(scene, state, G, line, cx, 350.0f, 30.0f, 4.0f, {0.80f, 0.84f, 0.96f, 1.0f}, out);
     uiTextCentered(scene, state, G, scene.game.rooms ? "Thank you for playing" : "Press SPACE to keep exploring", cx, 260.0f, 32.0f, 4.0f,
                    {1.0f, 0.90f, 0.45f, 1.0f}, out);
+    if (scene.game.rooms)
+        uiTextCentered(scene, state, G, "Made with Tryll Engine - the animals' minds run on a local model", cx, 180.0f, 26.0f,
+                       4.0f, {0.80f, 0.86f, 1.0f, 0.95f}, out);
 }
 
 Mood chooseMood(const Scene& scene, const SimState& state, Vec3 hero) {
@@ -2025,6 +2097,7 @@ void stepGame(const Scene& scene, SimState& state, const ResolvedActions& action
         if (cfg.rooms) {
             teleportHero(scene, state, hero, {cfg.hubX, 0.0f, cfg.hubZ + 2.0f}, out);
             g.respawnName = HUB_NAME;
+            dressRoom(scene, state, ZODIAC_ROOM_HUB, 1, 1, 21, 21, 2, 1, out);
             refreshDoors(scene, state, out);
         }
         g.respawn = heroPos(scene, state);
@@ -2052,6 +2125,19 @@ void stepGame(const Scene& scene, SimState& state, const ResolvedActions& action
             uiClearGroup(state, "game.end", out);
             cue(out, Sfx::Menu, me, false);
             pressed = false;
+            if (cfg.rooms) {   // ZODIAC: back to the title, a fresh hall
+                clearArena(scene, state, out);
+                g.room = -1;
+                g.cleared = 0;
+                g.ending = 0;
+                g.title = true;
+                g.hp = maxHp(scene, state);
+                teleportHero(scene, state, hero, {cfg.hubX, 0.0f, cfg.hubZ + 2.0f}, out);
+                restoreHeroClip(scene, state, hero, out);
+                dressRoom(scene, state, ZODIAC_ROOM_HUB, 1, 1, 21, 21, 2, 1, out);
+                refreshDoors(scene, state, out);
+                showTitle(scene, state, out);
+            }
         }
     }
 
@@ -2213,6 +2299,7 @@ bool readGameConfig(const JsonValue& v, int sheetCount, GameConfig& out, std::st
     inum("heroSheet", g.heroSheet);
     inum("mochiSheet", g.mochiSheet);
     inum("fxSheet", g.fxSheet);
+    inum("roomsSheet", g.roomsSheet);
     inum("playerHp", g.playerHp);
     inum("maxCharms", g.maxCharms);
     inum("charmPrice", g.charmPrice);

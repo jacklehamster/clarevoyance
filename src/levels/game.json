@@ -57,6 +57,11 @@
    "seed": 7,
    "cols": 8,
    "rows": 10
+  },
+  {
+   "path": "art/zodiac_rooms.png",
+   "cols": 16,
+   "rows": 10
   }
  ],
  "ui": {
@@ -238,7 +243,7 @@
      1,
      1
     ],
-    "hp": 5,
+    "hp": 12,
     "speed": 2.6,
     "aggro": 30,
     "lungeRange": 2.6,
@@ -249,8 +254,8 @@
     "recover": 0.8,
     "combo": 2,
     "damage": 1,
-    "scale": 0.7,
-    "radius": 0.28,
+    "scale": 0.95,
+    "radius": 0.34,
     "coins": 0,
     "persona": "A quick, smug rat who once tricked the Cat out of the Great Race and is proud of it."
    },
@@ -263,7 +268,7 @@
      1,
      1
     ],
-    "hp": 6,
+    "hp": 15,
     "speed": 1.3,
     "aggro": 30,
     "lungeRange": 6,
@@ -288,7 +293,7 @@
      1,
      1
     ],
-    "hp": 6,
+    "hp": 15,
     "speed": 2.0,
     "aggro": 30,
     "lungeRange": 3.5,
@@ -313,7 +318,7 @@
      1,
      1
     ],
-    "hp": 6,
+    "hp": 15,
     "speed": 1.8,
     "aggro": 30,
     "lungeRange": 2.5,
@@ -338,7 +343,7 @@
      1,
      1
     ],
-    "hp": 7,
+    "hp": 18,
     "speed": 1.6,
     "aggro": 30,
     "lungeRange": 5,
@@ -363,7 +368,7 @@
      1,
      1
     ],
-    "hp": 6,
+    "hp": 15,
     "speed": 1.5,
     "aggro": 30,
     "lungeRange": 2.8,
@@ -388,7 +393,7 @@
      1,
      1
     ],
-    "hp": 6,
+    "hp": 15,
     "speed": 2.0,
     "aggro": 30,
     "lungeRange": 5,
@@ -413,7 +418,7 @@
      1,
      1
     ],
-    "hp": 6,
+    "hp": 15,
     "speed": 1.6,
     "aggro": 30,
     "lungeRange": 3.6,
@@ -438,7 +443,7 @@
      1,
      1
     ],
-    "hp": 6,
+    "hp": 15,
     "speed": 2.2,
     "aggro": 30,
     "lungeRange": 6,
@@ -463,7 +468,7 @@
      1,
      1
     ],
-    "hp": 6,
+    "hp": 15,
     "speed": 1.9,
     "aggro": 30,
     "lungeRange": 3,
@@ -488,7 +493,7 @@
      1,
      1
     ],
-    "hp": 6,
+    "hp": 15,
     "speed": 2.4,
     "aggro": 30,
     "lungeRange": 2.2,
@@ -513,7 +518,7 @@
      1,
      1
     ],
-    "hp": 8,
+    "hp": 20,
     "speed": 1.2,
     "aggro": 30,
     "lungeRange": 3,
@@ -538,7 +543,7 @@
      1.0,
      1.0
     ],
-    "hp": 10,
+    "hp": 40,
     "speed": 1.8,
     "aggro": 30,
     "lungeRange": 4,
@@ -559,12 +564,13 @@
   "hubZ": 11.5,
   "arenaX": 80.5,
   "arenaZ": 11.0,
-  "arenaEntryZ": 15.5,
+  "arenaEntryZ": 14.0,
   "arenaExitZ": 3.6,
   "zodiacSheet": 6,
   "heroSheet": 7,
   "mochiSheet": 8,
-  "fxSheet": 9
+  "fxSheet": 9,
+  "roomsSheet": 10
  },
  "archetypes": {
   "hero": {
