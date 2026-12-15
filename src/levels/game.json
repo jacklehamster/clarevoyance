@@ -1091,314 +1091,508 @@
   ],
   "z_any_start": [
    "So you chose my door.",
-   "Come then. Let us see what your eyes are worth."
+   "Another visitor. They never bring snacks.",
+   "I have waited a long time for company."
   ],
   "z_any_hit": [
-   "Lucky.",
-   "Hm. Again?",
-   "That stung."
+   "I have had worse days. Not many.",
+   "Hm. You remind me of someone tiresome."
   ],
   "z_any_low": [
-   "I am not done yet!",
-   "You... are better than I thought."
+   "I used to be younger, you know.",
+   "Funny how the old stories end."
   ],
   "z_any_land": [
-   "Ha! Too slow.",
-   "Did you not see that coming?"
+   "Your future-sight needs glasses.",
+   "Did nobody warn you? Oh, you, of all people."
   ],
   "z_any_defeat": [
-   "Enough. The door is yours.",
-   "Well fought. Take my gift."
+   "Fine. The door is yours. Close it gently.",
+   "Take my gift. I never liked it anyway."
   ],
   "z_any_power": [
-   "Watch this!"
+   "Let me show you something I am proud of."
   ],
   "z_rat_start": [
-   "Squeak! I tricked the Cat, I can trick you.",
-   "Which of us is real? Guess!"
+   "First place, Great Race. You may bow now.",
+   "I rode an ox and won. Brains, darling.",
+   "Ah, a visitor! Have you met my trophy?",
+   "Clever beats strong. Every single time.",
+   "Squeak. You look like someone easy to fool."
   ],
   "z_rat_hit": [
-   "That was a decoy! ...probably.",
-   "Eek! My whiskers!"
+   "Rude! I'm in the history books, you know.",
+   "Did I mention I came first?",
+   "Careful, my whiskers are older than your kingdom.",
+   "Ha, I've had worse from the Cat."
   ],
   "z_rat_low": [
-   "More of me! Split, split!",
-   "You can't catch all of us!"
+   "The Ox never complained this much.",
+   "Shh. Don't tell the Cat about this.",
+   "Winning is easy. Staying a winner? Exhausting.",
+   "Maybe I should have napped like the Pig."
   ],
   "z_rat_land": [
-   "Nibble nibble!",
-   "Too slow, big feet!"
+   "You blink like a sleepy ox.",
+   "Seeing the future and still a step behind!",
+   "Oh, you're adorable when you're confused.",
+   "I'd explain, but you'd never keep up."
   ],
   "z_rat_defeat": [
-   "Fine, fine. Take my tricks. I have spares."
+   "Fine. Take it. I still came first.",
+   "Don't tell the Cat. Ever. Promise?",
+   "You're clever. Not first-place clever, but close.",
+   "History remembers winners. Remember me, okay?"
   ],
   "z_rat_power": [
-   "Now there are three of me!"
+   "One of me is good. Three is better.",
+   "Guess which one is the real genius.",
+   "I learned this trick on the Ox's back.",
+   "A little scheme I've been saving."
   ],
   "z_ox_start": [
    "I am the Ox. I do not hurry.",
-   "Stand still. It will hurt less."
+   "I carried the Rat across the river. Once.",
+   "Good evening. Wipe your feet, please.",
+   "I was nearly first. Nearly. I don't mind.",
+   "Sit if you like. I am patient."
   ],
   "z_ox_hit": [
-   "Hmph.",
-   "A fly bites the ox."
+   "Hmph. A fly lands on the ox.",
+   "I have plowed fields harder than you.",
+   "Patience is a muscle. Mine is large.",
+   "The Rat hurt more. In a different way."
   ],
   "z_ox_low": [
-   "My hide grows thin.",
-   "Still standing."
+   "I was honest the whole race. Look where it got me.",
+   "Second place is still a place.",
+   "I should have looked behind me. Just once.",
+   "My mother said I was too trusting."
   ],
   "z_ox_land": [
-   "Down you go.",
-   "Mountains do not dodge."
+   "Slow and steady, little seer.",
+   "You rush. Like the Rat. It ends badly.",
+   "The plow always gets there.",
+   "Did you forget I was here? Many do."
   ],
   "z_ox_defeat": [
-   "You found the gap in my armour. Good."
+   "Take it. Use it honestly.",
+   "Well. I'll go lie down in the field.",
+   "If you see the Rat, say nothing. He'd enjoy it.",
+   "Second again. I am getting used to it."
   ],
   "z_ox_power": [
-   "My hide is iron now."
+   "Here comes the whole harvest.",
+   "This is what forty years of plowing does.",
+   "I don't do clever. I do heavy.",
+   "Steady now. Steady."
   ],
   "z_tiger_start": [
-   "Look closely. Can you see me? No?",
-   "The jungle has no walls, girl."
+   "Bow. I swam the great river alone.",
+   "Third place. Against the current. Remember that.",
+   "Admire my stripes. Everyone does.",
+   "I am the Tiger. That is the whole introduction.",
+   "You may look at me. Briefly."
   ],
   "z_tiger_hit": [
-   "Grrr. You saw me?",
-   "Clever eyes."
+   "My stripes are unharmed. That's what matters.",
+   "I fought a river. You are a puddle.",
+   "Do you know who taught me to swim? Nobody.",
+   "Careful. I just groomed this fur."
   ],
   "z_tiger_low": [
-   "My stripes are torn...",
-   "I will not fade so easily."
+   "The current was stronger than this. Barely.",
+   "Third. Behind a rat and a cow. Ugh.",
+   "Even kings get tired. Quietly.",
+   "Don't look at me while I catch my breath."
   ],
   "z_tiger_land": [
-   "From nowhere! Rawr!",
-   "Shadows have claws."
+   "You move like wet paper.",
+   "Your foresight is cute. Like a kitten's.",
+   "I'd pity you, but pity is beneath me.",
+   "That's why they paint me on banners."
   ],
   "z_tiger_defeat": [
-   "You see even what hides. Take my strength."
+   "Take it. Tell them a tiger gave it freely.",
+   "Even royalty yields. Once a century.",
+   "I lost with excellent posture, at least.",
+   "Fine. But I still look better than you."
   ],
   "z_tiger_power": [
-   "Now you see me..."
+   "Witness true majesty.",
+   "I'll show you why I'm on the banners.",
+   "Hold still and be impressed.",
+   "This is how a king stretches."
   ],
   "z_rabbit_start": [
-   "Hee! Here, there, everywhere!",
-   "Catch me, catch me!"
+   "Lucky me! A visitor!",
+   "I hopped stone to stone and log to log. Fourth!",
+   "My left foot is lucky. So is my right.",
+   "Ooh, are you the one who sees things?",
+   "Fourth place, and I never even got wet!"
   ],
   "z_rabbit_hit": [
-   "Eep! My ears!",
-   "No fair, I was over there!"
+   "My lucky ears say that didn't count.",
+   "Pfft, I was already somewhere else.",
+   "Luck is just me, being me.",
+   "The Dragon blew me a log, you know."
   ],
   "z_rabbit_low": [
-   "Hop faster, hop faster!",
-   "Oh no oh no oh no."
+   "Is my luck... running out? No. Impossible.",
+   "I'm fine! Totally fine! Twitch.",
+   "Maybe I should count my clovers again.",
+   "Ears down. Just for a moment."
   ],
   "z_rabbit_land": [
-   "Boop! Hee hee!",
-   "Behind you!"
+   "Boop! Your serious face is so cute.",
+   "You have the luck of a wet sock.",
+   "Over here! No, here! Hee hee.",
+   "Your eyes are fast. Your feet aren't."
   ],
   "z_rabbit_defeat": [
-   "Okay okay, you win! Take my bounce."
+   "Okay, okay! You're luckier. Today.",
+   "Take my luck. Don't waste it on cards.",
+   "Thank the Dragon for me if you see him.",
+   "Fourth place twice in one life. Fine."
   ],
   "z_rabbit_power": [
-   "Blink!"
+   "Luck, do your thing!",
+   "Hop hop hop, try and count me.",
+   "This is the stone-to-stone dance!",
+   "Don't blink. Ha, you can't help it!"
   ],
   "z_dragon_start": [
-   "Kneel before the Dragon of the East.",
-   "I have burned greater heroes than you."
+   "Child. I was old when mountains were pebbles.",
+   "I came fifth. I stopped to make rain. Worth it.",
+   "Welcome. Mind the smoke, I am thinking.",
+   "I am the Dragon. Kneel, or don't. I am easygoing.",
+   "Do you know how heavy clouds are? I do."
   ],
   "z_dragon_hit": [
-   "You dare?",
-   "A scratch upon the emperor."
+   "A scratch. I've had sunburns worse.",
+   "I once carried a whole monsoon. Go on.",
+   "Hm. The villages never thanked me either.",
+   "My scales have seen empires come and go."
   ],
   "z_dragon_low": [
-   "My flames grow cold...",
-   "Impossible!"
+   "Perhaps I am old after all.",
+   "I gave my breath to the rabbit's log. Worth it.",
+   "Every rain I made cost me something.",
+   "Fifth place... and no regrets. Mostly."
   ],
   "z_dragon_land": [
-   "Burn!",
-   "The sky itself bows to me."
+   "Little seer. The sky sees farther.",
+   "You look at seconds. I look at centuries.",
+   "Rain falls where I please, child.",
+   "Patience. You'll understand in a thousand years."
   ],
   "z_dragon_defeat": [
-   "Your fire is small... but it is yours now."
+   "Take it. Make rain for someone, once.",
+   "Well done. Now help an old dragon up.",
+   "I was kind once. Be kinder.",
+   "Fifth again. The villages were worth it."
   ],
   "z_dragon_power": [
-   "Breathe deep. It is your last."
+   "Let me show you weather.",
+   "The storm remembers my name.",
+   "Old magic. Older than your grandmother's grandmother.",
+   "Clouds, gather. We have a guest."
   ],
   "z_snake_start": [
-   "Sssso. A visitor.",
-   "Step carefully, little seer."
+   "Sssix-th. I rode in the Horse's hoof.",
+   "Come closer. I don't bite. Often.",
+   "Patience is my favourite meal.",
+   "The Horse still shrieks when he sees me. Delicious.",
+   "Ssso. You see the future. How dull."
   ],
   "z_snake_hit": [
-   "Hssss!",
-   "You bite back."
+   "Hm. I shed that skin anyway.",
+   "You missed my best side.",
+   "Every scale is a secret, ssseer.",
+   "I've been coiled in worse places."
   ],
   "z_snake_low": [
-   "My coils... unwind...",
-   "Ssstill hungry."
+   "Perhaps I'll hide in a hoof again.",
+   "Quiet now. Snakes rest silently.",
+   "Even I get tired of being clever.",
+   "Don't tell the Horse I looked like this."
   ],
   "z_snake_land": [
-   "Venom is patient.",
-   "Ssssurprise."
+   "You never see the quiet ones.",
+   "Your foresight tastes of fear.",
+   "Sssurprise. It's always sssurprise.",
+   "Ask the Horse how that feels."
   ],
   "z_snake_defeat": [
-   "Ssso be it. My reach is yours."
+   "Take it. Wear it like a second skin.",
+   "Clever girl. I hate clever girls.",
+   "Ssslither away I go. Don't follow.",
+   "Tell the Horse I said boo."
   ],
   "z_snake_power": [
-   "Mind the puddles."
+   "Ssstay very, very still.",
+   "Coil, uncoil. Did you blink?",
+   "A trick I learned in a hoof.",
+   "Hush now. Watch."
   ],
   "z_horse_start": [
-   "Race me! Nobody beats the Horse!",
-   "Ready, set - gallop!"
+   "Seventh! SEVENTH! Because of a SNAKE!",
+   "Behold my mane. Wind-tousled, naturally.",
+   "I was winning, you know. Then: hoof. Snake.",
+   "Neigh-ver mention the Snake to me.",
+   "The crowd adores me. Where's the crowd?"
   ],
   "z_horse_hit": [
-   "Neigh! Foul!",
-   "Lucky stride."
+   "Unbelievable. Like a snake in a hoof.",
+   "My mane! Do you know how long it takes?",
+   "That's nothing. I've been betrayed by footwear.",
+   "I've been wronged before. Grandly."
   ],
   "z_horse_low": [
-   "Second wind! Second wind!",
-   "I am not losing a race!"
+   "Tell the Snake I'm fine. I'm FINE.",
+   "This is the saddest day since the race.",
+   "Somebody write a ballad about my suffering.",
+   "I need a dramatic lie-down."
   ],
   "z_horse_land": [
-   "Trampled! Ha!",
-   "Eat my dust!"
+   "The wind envies my mane, you know.",
+   "That's what speed looks like, darling.",
+   "Too slow! Like a snake on a sundial.",
+   "Applause would be appropriate now."
   ],
   "z_horse_defeat": [
-   "You... outran me? Take my speed."
+   "Fine! FINE! Take it! Tragedy!",
+   "I'll gallop off into a sad sunset.",
+   "At least I lose beautifully.",
+   "Check your boots for snakes. Trust me."
   ],
   "z_horse_power": [
-   "Full gallop!"
+   "Watch my mane in the wind!",
+   "Thunder in four hooves!",
+   "This part always makes the crowd cry.",
+   "Do try to keep up, darling."
   ],
   "z_goat_start": [
-   "Baaa. You are in my way.",
-   "I will ram you flat."
+   "Oh, hello. Do you like my weaving?",
+   "I built a raft with Monkey and Rooster.",
+   "Eighth place, but the raft was gorgeous.",
+   "Mind the paint, it's still wet.",
+   "Shall we make something beautiful?"
   ],
   "z_goat_hit": [
-   "Baaa! Rude!",
-   "My horns are harder."
+   "Oh dear, my scarf.",
+   "I'll paint this moment later. Softly.",
+   "The raft was harder. Monkey kept wobbling it.",
+   "That's a bit rude, but I forgive you."
   ],
   "z_goat_low": [
-   "I am too stubborn to fall.",
-   "Baaa... ow."
+   "I'm an artist, not an athlete.",
+   "The Rooster would have crowed by now.",
+   "Perhaps a little nap among the clover.",
+   "I miss our silly raft."
   ],
   "z_goat_land": [
-   "Bonk!",
-   "The ground shakes for me!"
+   "Gently does it, dear.",
+   "Oh! Sorry. Not sorry. A bit sorry.",
+   "You need a hobby. Knitting, perhaps?",
+   "Your aura is very... hurried."
   ],
   "z_goat_defeat": [
-   "Hmph. Fine. Take my weight."
+   "Take it, and make something pretty.",
+   "Visit sometime. I'll show you my tapestries.",
+   "Tell Monkey to give back my brushes.",
+   "Lovely meeting you. Truly."
   ],
   "z_goat_power": [
-   "Feel the mountain!"
+   "A little something I made.",
+   "Art should move you. Literally.",
+   "Hold still, I'm composing.",
+   "This one is my favourite."
   ],
   "z_monkey_start": [
-   "Ooh ooh! A new toy!",
-   "Want a peach? Catch!"
+   "Ninth place! I steered the raft. Badly.",
+   "Ooh, a new toy!",
+   "I put a frog in the Rooster's crown once.",
+   "Let's play! I make the rules.",
+   "Want to hear a joke? It's you."
   ],
   "z_monkey_hit": [
-   "Ow! Not the face!",
-   "Hey, that's my trick!"
+   "Ha! That's what the Goat said.",
+   "Nice try! I've been hit by rafts.",
+   "Hee! Tickles!",
+   "I'll copy that later. Thanks!"
   ],
   "z_monkey_low": [
-   "Running out of fruit!",
-   "Ooh, this is bad."
+   "Okay, okay, the joke's on me. Rarely.",
+   "Note to self: less juggling.",
+   "Goat would scold me right now.",
+   "Even monkeys need a banana break."
   ],
   "z_monkey_land": [
-   "Bullseye! Ha ha!",
-   "Fruit to the head!"
+   "Classic monkey. Classic you.",
+   "You fell for the oldest trick. I invented it.",
+   "Peek-a-boo, seer!",
+   "Your face! I'm drawing your face later."
   ],
   "z_monkey_defeat": [
-   "Ha... you win. Have a peach, and my aim."
+   "Fine! But I'm keeping your hat. Kidding!",
+   "Take it. Prank someone with it.",
+   "Best playmate in years. Come back!",
+   "Rooster owes me a banana. Collect it."
   ],
   "z_monkey_power": [
-   "Incoming!"
+   "Now watch this. Or that. Or this!",
+   "Hey, look over there! Hee!",
+   "I copied this from you, actually.",
+   "Mischief managed. Almost."
   ],
   "z_rooster_start": [
-   "COCK-A-DOODLE-DOO! Wake up and fall!",
-   "Behold the dawn!"
+   "Bow before the herald of the dawn!",
+   "Tenth place. A rooster doesn't rush; he arrives.",
+   "Did you see the sunrise? You're welcome.",
+   "My comb is particularly red today.",
+   "Without me, morning would oversleep."
   ],
   "z_rooster_hit": [
-   "My feathers!",
-   "How dare you, at this hour!"
+   "My feathers! Do you know the upkeep?",
+   "The dawn forgives you. I don't.",
+   "That's not my good side. Every side is.",
+   "Monkey did worse with a frog."
   ],
   "z_rooster_low": [
-   "The sun is setting...",
-   "Bwak! Bwak!"
+   "Even the sun sets sometimes. Dramatically.",
+   "Perhaps I'll crow a softer song.",
+   "Goat said I was too loud. Hmph.",
+   "Is my comb still straight? Tell me."
   ],
   "z_rooster_land": [
-   "Peck peck peck!",
-   "Blinded by my glory!"
+   "Cock-a-doodle-doo! My signature, you know.",
+   "Wake up! It's me! The morning!",
+   "You're still half asleep, dear seer.",
+   "Too slow. I'm up at four every day."
   ],
   "z_rooster_defeat": [
-   "Fine. The morning is yours."
+   "Take it. Wake up early with it.",
+   "The sun will still rise. I'll see to it.",
+   "Admire my exit. It's very elegant.",
+   "Tell the sunrise I said hello."
   ],
   "z_rooster_power": [
-   "Behold the DAWN!"
+   "Behold! Morning!",
+   "Let the dawn sing!",
+   "Applause at the end, please.",
+   "My finest feathers for this one."
   ],
   "z_dog_start": [
-   "Grrr. My pack guards this door.",
-   "Sit. Stay. Lose."
+   "Hi! Hi! Are you my friend?",
+   "Eleventh! I stopped for a bath. Totally worth it.",
+   "I'm the most loyal one. Ask anyone!",
+   "Oh wow, you smell like adventure!",
+   "Do you have a stick? Sorry. Focus."
   ],
   "z_dog_hit": [
-   "Yelp!",
-   "You hit like a puppy."
+   "Ow! Okay! We're still friends, right?",
+   "Was that a game? I love games!",
+   "I've had worse from a bathtub.",
+   "Wait, was that a squirrel?"
   ],
   "z_dog_low": [
-   "Pack, to me!",
-   "I don't quit. Ever."
+   "I'm a good dog. Right? Right?",
+   "I should have skipped that bath.",
+   "My tail's tired. My heart isn't.",
+   "Who's a tired boy? Me."
   ],
   "z_dog_land": [
-   "Got you! Woof!",
-   "Good bite."
+   "Woof! Did you see that? Was I good?",
+   "Sorry! Excited! Sorry!",
+   "Fetch! Oh, you didn't throw anything.",
+   "Tag, you're it! Wait, how does tag work?"
   ],
   "z_dog_defeat": [
-   "You're one of the pack now. Take my loyalty."
+   "Good game! Best friend forever?",
+   "Take it. I'd give you anything anyway.",
+   "Scratch my ears before you go?",
+   "Tell the river I said hi."
   ],
   "z_dog_power": [
-   "Pack, attack!"
+   "Zoomies! Here come the zoomies!",
+   "I'm a loyal boy and a fast boy!",
+   "Watch my best trick!",
+   "Did someone say walkies?"
   ],
   "z_pig_start": [
-   "Oink. Hold on, finishing my lunch.",
-   "I eat, I heal, I win."
+   "Last place! And proud! I had lunch.",
+   "Are you hungry? I'm always hungry.",
+   "I napped through the Great Race. Delightful.",
+   "Welcome! Mind the crumbs.",
+   "Ooh, you look like you skipped breakfast."
   ],
   "z_pig_hit": [
-   "Oof, my belly!",
-   "Just a snack break, then."
+   "Oof. Still lighter than my lunch.",
+   "That's alright, I'm well padded.",
+   "Is that dinner I smell? No? Shame.",
+   "I've been woken up ruder than that."
   ],
   "z_pig_low": [
-   "Time for seconds!",
-   "Munch munch... better."
+   "Maybe a little snack break?",
+   "Second nap of the day sounds nice.",
+   "Last place never bothered me. This does, slightly.",
+   "Somebody fetch me a dumpling."
   ],
   "z_pig_land": [
-   "Squashed! Oink!",
-   "Belly slam!"
+   "Oink! Pigs are full of surprises.",
+   "Heavy and happy, that's me.",
+   "Sorry! Got distracted thinking of noodles.",
+   "You should eat more, dear."
   ],
   "z_pig_defeat": [
-   "Oink... you earned a seat at my table."
+   "Take it! Now let's eat something.",
+   "Lovely! Off to my nap.",
+   "Last again! The streak continues!",
+   "Come for dumplings sometime."
   ],
   "z_pig_power": [
-   "Munch!"
+   "Is it lunchtime? It's always lunchtime.",
+   "I wonder what's for dinner.",
+   "I saved my strength. By napping.",
+   "Mmm, this one's crunchy."
   ],
   "z_mochi_start": [
-   "Twelve doors, and no one ever made one for me.",
-   "The Rat tricked me out of the race. Shall I trick you?",
-   "Your shims are lovely. Some of them are mine."
+   "So. You've come to see the forgotten one.",
+   "Twelve doors. Twelve animals. And then me.",
+   "I was the Rat's best friend, once.",
+   "Sit. I've had a very long century.",
+   "Nobody named a year after me. Funny."
   ],
   "z_mochi_hit": [
    "Mrrow. Fair.",
-   "You saw through that one."
+   "I've been forgotten. That hurt more.",
+   "Careful. I'm the only cat in the calendar's margin.",
+   "You saw through that one. Good."
   ],
   "z_mochi_low": [
-   "Your eyes are better than mine ever were...",
-   "Not yet. Not yet."
+   "The Rat promised to wake me. He didn't.",
+   "I slept so well that morning.",
+   "Do you know how quiet a forgotten room is?",
+   "Your eyes are better than mine ever were."
   ],
   "z_mochi_land": [
    "Did your foresight lie to you? It did.",
-   "Meow."
+   "Meow. Old tricks are the best tricks.",
+   "I copied the twelve. You copy no one.",
+   "The Rat taught me deceit. Free of charge."
   ],
   "z_mochi_defeat": [
-   "...you'd have let me run the race, wouldn't you?"
+   "...you'd have let me run the race, wouldn't you?",
+   "Go on. I'll find my way home.",
+   "Thank you for remembering me.",
+   "Perhaps a thirteenth year. Someday."
   ],
   "z_mochi_power": [
-   "Twelve powers, one cat."
+   "Twelve powers. One cat.",
+   "I borrowed this from an old rival.",
+   "They all ran. I only watched. And learned.",
+   "A gift none of them gave me."
   ]
  }
 }
