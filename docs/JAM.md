@@ -8,7 +8,7 @@ Jam: https://itch.io/jam/tryll-engine (deadline 15 Dec 2026, 13:00 UTC).
 
 ## Short description (itch.io "short description")
 
-Twelve doors, twelve zodiac beasts that think, taunt and fight live through Tryll Engine. See their attacks before they land.
+Twelve doors, twelve zodiac beasts that fight and taunt live via Tryll Engine. See their attacks before they land.
 
 ## Page text
 
@@ -18,8 +18,8 @@ She steps into a hall of **twelve doors**. Behind each one waits one of the twel
 the Chinese zodiac — **Rat, Ox, Tiger, Rabbit, Dragon, Snake, Horse, Goat, Monkey, Rooster,
 Dog, Pig**. Every room is open from the start: choose your order, but you must clear all
 twelve. Each animal has its own attacks and a signature power; beat it and that power is yours.
-Then the last door opens on **King Dev** — a human with no magic at all, who fakes attacks.
-Some of his ghosts lie.
+Then a **thirteenth door** opens, on the one the zodiac forgot… and some of its foresight
+ghosts lie.
 
 - One attack key: up close Clare kicks and slashes; from afar she throws a fireball (ten times
   weaker — safe, but slow).
@@ -44,7 +44,7 @@ also what the browser version at https://clare.dobuki.net does).
 
 **Transparency.** The engine, the world, the generated art, sound and music, and the foresight
 combat existed before the jam (from the Clarevoyance project). **The Zodiac game — the hub,
-the twelve animals, their attacks and powers, King Dev's fight — and the Tryll integration
+the twelve animals, their attacks and powers, the thirteenth fight — and the Tryll integration
 were made during the jam.**
 
 Made with Tryll Engine.

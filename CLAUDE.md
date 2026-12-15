@@ -317,8 +317,10 @@ live at https://clare.dobuki.net (landing page with demo cards).
 **The game — Zodiac** (`src/levels/game.json`, `make play`, the "Play Zodiac" card; the
 engine keeps the name Clarevoyance): Clare enters a hub hall with 12 doors, each leading to an
 arena with one of the 12 Chinese zodiac animals. All rooms are open; clear them in any order
-(each victory grants that animal's signature power), then fight King Dev, whose foresight
-ghosts can lie. One attack key: close = melee, far = fireball. Dying restarts only the current
+(each victory grants that animal's signature power), then a 13th door opens on the final boss:
+Mochi, the cat wizard, the animal the zodiac forgot (the Rat tricked the Cat out of the Great
+Race) — he fights with the twelve powers and false foresight ghosts, Tryll-piloted, not truly
+evil. One attack key: close = melee, far = fireball. Dying restarts only the current
 room. The animals are piloted by the Tryll Engine on Windows (`tools/mochi_bridge`: a ToolCall
 node picks the move, a Generate node voices a taunt, nothing pauses); elsewhere they follow
 scripted patterns. Entry for the Tryll AI Companion Jam (`docs/JAM.md`; Windows build in

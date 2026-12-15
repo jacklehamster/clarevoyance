@@ -24,7 +24,8 @@ Clare enters a hall of twelve doors. Behind each waits one of the twelve
 zodiac animals: Rat, Ox, Tiger, Rabbit, Dragon, Snake, Horse, Goat, Monkey,
 Rooster, Dog, Pig. Every room is open: choose your order, clear all twelve.
 Each animal has its own attacks and a signature power - beat it and the power
-is yours. Then face King Dev, who fakes attacks: some of his ghosts lie.
+is yours. Then a thirteenth door opens, on the one the zodiac forgot... and
+some of its foresight ghosts lie.
 
 Clare sees a moment into the future: the pale ghosts ("shims") show where each
 attack WILL land. Step out of its path, then strike back. If you fall, only
