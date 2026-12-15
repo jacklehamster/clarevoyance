@@ -144,16 +144,16 @@
   "charmPrice": 5,
   "shardsToWin": 3,
   "foresight": [
-   0.55,
-   0.85,
-   1.2,
+   0.75,
+   1.0,
+   1.3,
    1.6
   ],
   "shimAlpha": [
-   0.24,
-   0.34,
-   0.44,
-   0.54
+   0.42,
+   0.5,
+   0.58,
+   0.66
   ],
   "kinds": [
    {
@@ -249,7 +249,7 @@
      1,
      1
     ],
-    "hp": 12,
+    "hp": 24,
     "speed": 2.6,
     "aggro": 30,
     "lungeRange": 2.6,
@@ -274,7 +274,7 @@
      1,
      1
     ],
-    "hp": 15,
+    "hp": 45,
     "speed": 1.3,
     "aggro": 30,
     "lungeRange": 6,
@@ -299,7 +299,7 @@
      1,
      1
     ],
-    "hp": 15,
+    "hp": 38,
     "speed": 2.0,
     "aggro": 30,
     "lungeRange": 3.5,
@@ -324,10 +324,10 @@
      1,
      1
     ],
-    "hp": 15,
+    "hp": 30,
     "speed": 1.8,
     "aggro": 30,
-    "lungeRange": 2.5,
+    "lungeRange": 3.0,
     "lungeDist": 3.0,
     "lungeTime": 0.25,
     "windupMin": 0.4,
@@ -349,7 +349,7 @@
      1,
      1
     ],
-    "hp": 18,
+    "hp": 50,
     "speed": 1.6,
     "aggro": 30,
     "lungeRange": 5,
@@ -374,7 +374,7 @@
      1,
      1
     ],
-    "hp": 15,
+    "hp": 38,
     "speed": 1.5,
     "aggro": 30,
     "lungeRange": 2.8,
@@ -399,7 +399,7 @@
      1,
      1
     ],
-    "hp": 15,
+    "hp": 38,
     "speed": 2.0,
     "aggro": 30,
     "lungeRange": 5,
@@ -424,7 +424,7 @@
      1,
      1
     ],
-    "hp": 15,
+    "hp": 38,
     "speed": 1.6,
     "aggro": 30,
     "lungeRange": 3.6,
@@ -449,7 +449,7 @@
      1,
      1
     ],
-    "hp": 15,
+    "hp": 30,
     "speed": 2.2,
     "aggro": 30,
     "lungeRange": 6,
@@ -474,16 +474,16 @@
      1,
      1
     ],
-    "hp": 15,
+    "hp": 38,
     "speed": 1.9,
     "aggro": 30,
     "lungeRange": 3,
     "lungeDist": 3.2,
     "lungeTime": 0.2,
-    "windupMin": 0.3,
-    "windupMax": 0.6,
+    "windupMin": 0.5,
+    "windupMax": 0.8,
     "recover": 0.8,
-    "combo": 3,
+    "combo": 2,
     "damage": 1,
     "scale": 0.8,
     "radius": 0.3,
@@ -499,7 +499,7 @@
      1,
      1
     ],
-    "hp": 15,
+    "hp": 30,
     "speed": 2.4,
     "aggro": 30,
     "lungeRange": 2.2,
@@ -524,7 +524,7 @@
      1,
      1
     ],
-    "hp": 20,
+    "hp": 55,
     "speed": 1.2,
     "aggro": 30,
     "lungeRange": 3,
@@ -549,7 +549,7 @@
      1.0,
      1.0
     ],
-    "hp": 40,
+    "hp": 160,
     "speed": 1.8,
     "aggro": 30,
     "lungeRange": 4,

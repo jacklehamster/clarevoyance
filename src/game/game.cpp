@@ -893,7 +893,7 @@ void animalSay(const Scene& scene, SimState& state, const char* event, Diff& out
     const std::string line = rd.name + ": " + g.sayText;
     const float size = line.size() > 60 ? 22.0f : 26.0f;
     const float w = textWidth(line, size);
-    const float cx = OVERLAY_WIDTH * 0.5f, top = 600.0f;
+    const float cx = OVERLAY_WIDTH * 0.5f, top = 170.0f;
     uiFrameAt(scene, state, "game.say", cx - w * 0.5f - 18.0f, top - size - 14.0f, cx + w * 0.5f + 18.0f,
               top + 10.0f, 6.0f, {rd.tint.x, rd.tint.y, rd.tint.z, 0.92f}, out);
     uiTextCentered(scene, state, "game.say", line, cx, top, size, 7.0f, WHITE, out);
@@ -935,7 +935,7 @@ bool damageEnemy(const Scene& scene, SimState& state, EntityId id, EnemyAI& ai, 
     if (ai.room >= 0 && !ai.minion && ai.hp > 0 && state.game.room == ai.room) {
         const int maxHp = kindOf(scene.game, ai).hp * 10;
         if (!state.game.saidLow && ai.hp * 3 <= maxHp) { state.game.saidLow = true; animalSay(scene, state, "low", out); }
-        else if (tick >= state.game.sayUntil) animalSay(scene, state, "hit", out);
+        else if (tick >= state.game.sayUntil + 300) animalSay(scene, state, "hit", out);
     }
     return true;
 }
@@ -1537,6 +1537,7 @@ void enterRoom(const Scene& scene, SimState& state, int room, Diff& out) {
     g.nearDoor = -1;
     uiClearGroup(state, "game.door", out);
     g.hp = maxHp(scene, state);
+    g.invulnUntil = state.clock.tick + RESPAWN_INVULN;   // the first charge passes through: watch its ghost
     teleportHero(scene, state, hero, {cfg.arenaX, 0.0f, cfg.arenaEntryZ}, out);
     g.respawn = {cfg.arenaX, 0.0f, cfg.arenaEntryZ};
     const RoomDef& rd = cfg.roomDefs[room];
@@ -1729,7 +1730,7 @@ void attack(const Scene& scene, SimState& state, Vec3 me, Diff& out) {
         float d = dist2D(p, me) - kindOf(scene.game, kv.second).radius;
         if (d < best) { best = d; target = p; }
     }
-    const float reach = STRIKE_REACH + STRIKE_RADIUS + (hasGift(state, 5) ? 0.35f : 0.0f) + 0.25f;
+    const float reach = STRIKE_REACH + STRIKE_RADIUS + (hasGift(state, 5) ? 0.35f : 0.0f) - 0.05f;
     if (!scene.game.rooms || g.enemies.empty() || best <= reach) { strike(scene, state, out); return; }
     if (tick < g.fireReady) return;
     g.fireReady = tick + (hasGift(state, 8) ? FIRE_COOLDOWN / 2 : FIRE_COOLDOWN);
@@ -2567,7 +2568,7 @@ void showAnimalLine(const Scene& scene, SimState& state, const std::string& text
     const std::string line = rd.name + ": " + t;
     const float size = line.size() > 60 ? 22.0f : 26.0f;
     const float w = textWidth(line, size);
-    const float cx = OVERLAY_WIDTH * 0.5f, top = 600.0f;
+    const float cx = OVERLAY_WIDTH * 0.5f, top = 170.0f;
     uiFrameAt(scene, state, "game.say", cx - w * 0.5f - 18.0f, top - size - 14.0f, cx + w * 0.5f + 18.0f,
               top + 10.0f, 6.0f, {rd.tint.x, rd.tint.y, rd.tint.z, 0.92f}, out);
     uiTextCentered(scene, state, "game.say", line, cx, top, size, 7.0f, WHITE, out);
