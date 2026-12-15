@@ -8,6 +8,7 @@
 #include <SDL.h>
 
 #include <atomic>
+#include <cstdint>
 #include <cstdio>
 #include <cstdlib>
 #include <string>
@@ -142,14 +143,14 @@ EM_JS(void, cv_js_warm, (), {
     try { if (window.speechSynthesis) window.speechSynthesis.getVoices(); } catch (e) {}
 });
 
-void speakNow(const std::string& text, int voice) {
+void speakTts(const std::string& text, int voice) {
     if (audioIsMuted()) return;
     const VoiceStyle& s = styleOf(voice);
     std::string t = cleanText(text);
     if (t.empty()) return;
     cv_js_speak(t.c_str(), s.web, s.webPitch, s.webRate, voice);
 }
-bool speakingNow() { return cv_js_speaking() != 0; }
+bool speakingNow() { return cv_js_speaking() != 0 || audioVoicePlaying(); }
 
 #elif defined(_WIN32)
 
@@ -228,7 +229,7 @@ void sapiSay(const std::wstring& xml, long rate) {
     sapiWake.notify_one();
 }
 
-void speakNow(const std::string& text, int voice) {
+void speakTts(const std::string& text, int voice) {
     if (audioIsMuted()) return;
     const VoiceStyle& s = styleOf(voice);
     std::string t = cleanText(text);
@@ -246,7 +247,7 @@ bool speakingNow() { return sapiSpeaking.load() || audioVoicePlaying(); }
 std::atomic<unsigned> latestLine{0};
 std::atomic<int>      synthesising{0};
 
-void speakNow(const std::string& text, int voice) {
+void speakTts(const std::string& text, int voice) {
     if (audioIsMuted()) return;
     const unsigned seq = ++latestLine;
     ++synthesising;
@@ -261,10 +262,43 @@ bool speakingNow() { return synthesising.load() > 0 || audioVoicePlaying(); }
 
 #else
 
-void speakNow(const std::string&, int) {}
+void speakTts(const std::string&, int) {}
 bool speakingNow() { return audioVoicePlaying(); }
 
 #endif
+
+
+// --- Pre-rendered clips (scripts/gen_voices.py) ---------------------------------
+// assets/voices/<voice>_<fnv1a32(text)>.mp3: the fixed grammar lines, in a Kokoro
+// voice per animal. Lines without a clip (Tryll's live ones) use the platform TTS.
+
+const char* VOICE_CLIP_DIR = "assets/voices/";
+
+std::string clipPath(const std::string& text, int voice) {
+    uint32_t h = 0x811C9DC5u;
+    for (unsigned char c : text) { h ^= c; h *= 0x01000193u; }
+    char name[32];
+    std::snprintf(name, sizeof(name), "%d_%08x.mp3", voice, h);
+    return std::string(VOICE_CLIP_DIR) + name;
+}
+
+bool loadClip(const std::string& text, int voice, std::vector<float>& pcm) {
+    if (voice < 0 || voice >= VOICE_COUNT) return false;
+    return audioDecodeMp3File(clipPath(text, voice), pcm);
+}
+
+void stopTts();
+
+void speakNow(const std::string& text, int voice) {
+    if (audioIsMuted()) return;
+    std::vector<float> pcm;
+    if (loadClip(text, voice, pcm)) {
+        stopTts();
+        audioQueueVoicePcm(std::move(pcm));
+        return;
+    }
+    speakTts(text, voice);
+}
 
 } // namespace
 
@@ -276,6 +310,18 @@ void speechInstall() {
     cv_js_warm();
 #endif
 }
+
+namespace {
+void stopTts() {
+#if defined(__EMSCRIPTEN__)
+    cv_js_stop();
+#elif defined(_WIN32)
+    if (sapiStarted) sapiSay(L"", 0);
+#elif defined(__APPLE__)
+    ++latestLine;
+#endif
+}
+} // namespace
 
 void speechStop() {
 #if defined(__EMSCRIPTEN__)
@@ -300,6 +346,7 @@ bool speechExternalActive() {
 
 bool speechRenderPcm(const std::string& text, int voice, std::vector<float>& out) {
     out.clear();
+    if (loadClip(text, voice, out)) return true;
 #if defined(__APPLE__) && !defined(__EMSCRIPTEN__)
     static std::atomic<unsigned> fileNo{0};
     const VoiceStyle& s = styleOf(voice);

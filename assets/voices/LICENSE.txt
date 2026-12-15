@@ -1,0 +1,9 @@
+Pre-rendered voice clips for the animals' fixed lines (scripts/gen_voices.py).
+
+Synthesised with Kokoro-82M by hexgrad (https://huggingface.co/hexgrad/Kokoro-82M),
+Apache License 2.0, using its bundled voices (am_puck for the Rat, am_michael for
+the Dog; see VOICES in scripts/gen_voices.py for the full cast), via the `kokoro`
+Python library (Apache-2.0). Encoded with ffmpeg/libmp3lame.
+
+File name: <voice>_<fnv1a32(line text), lowercase hex>.mp3 — voice 0 Rat .. 11 Pig, 12 Mochi.
+Lines without a clip are spoken by the platform text-to-speech at run time.

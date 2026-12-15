@@ -83,5 +83,7 @@ void speechInstall();                                // plugs the platform voice
 void speechStop();
 bool speechExternalActive();                         // a voice the OS plays itself (browser, SAPI)
 bool speechRenderPcm(const std::string& text, int voice, std::vector<float>& out);
+// Decode a whole MP3 file (any rate, mono/stereo) to 44.1 kHz stereo; false if missing.
+bool audioDecodeMp3File(const std::string& path, std::vector<float>& stereo);
 
 } // namespace cv

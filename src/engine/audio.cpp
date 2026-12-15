@@ -607,4 +607,56 @@ bool audioVoicePlaying() {
 
 bool audioIsMuted() { return mutedFlag.load(); }
 
+bool audioDecodeMp3File(const std::string& path, std::vector<float>& stereo) {
+    stereo.clear();
+    FILE* f = std::fopen(path.c_str(), "rb");
+    if (!f) return false;
+    std::vector<uint8_t> data;
+    std::fseek(f, 0, SEEK_END);
+    long size = std::ftell(f);
+    std::fseek(f, 0, SEEK_SET);
+    if (size > 0) {
+        data.resize(static_cast<size_t>(size));
+        if (std::fread(data.data(), 1, data.size(), f) != data.size()) data.clear();
+    }
+    std::fclose(f);
+    if (data.empty()) return false;
+    // Decode to mono floats at the file's rate (a local decoder: the music's keeps streaming).
+    mp3dec_t dec;
+    mp3dec_init(&dec);
+    std::vector<int16_t> frame(MINIMP3_MAX_SAMPLES_PER_FRAME);
+    std::vector<float> mono;
+    int rate = 0;
+    size_t pos = 0;
+    while (pos < data.size()) {
+        mp3dec_frame_info_t info;
+        int n = mp3dec_decode_frame(&dec, data.data() + pos, static_cast<int>(data.size() - pos),
+                                    frame.data(), &info);
+        if (info.frame_bytes <= 0) break;
+        pos += static_cast<size_t>(info.frame_bytes);
+        if (n <= 0) continue;
+        if (!rate) rate = info.hz;
+        const int ch = info.channels == 2 ? 2 : 1;
+        for (int i = 0; i < n; ++i) {
+            float s = frame[static_cast<size_t>(i * ch)] / 32768.0f;
+            if (ch == 2) s = 0.5f * (s + frame[static_cast<size_t>(i * 2 + 1)] / 32768.0f);
+            mono.push_back(s);
+        }
+    }
+    if (mono.empty() || rate <= 0) return false;
+    // Linear resample to the mixer rate, duplicated to both channels.
+    const double step = static_cast<double>(rate) / SAMPLE_RATE;
+    const size_t frames = static_cast<size_t>(static_cast<double>(mono.size()) / step);
+    stereo.resize(frames * 2);
+    for (size_t i = 0; i < frames; ++i) {
+        const double x = static_cast<double>(i) * step;
+        const size_t a = static_cast<size_t>(x);
+        const size_t b = a + 1 < mono.size() ? a + 1 : a;
+        const float t = static_cast<float>(x - static_cast<double>(a));
+        const float s = mono[a] + (mono[b] - mono[a]) * t;
+        stereo[2 * i] = stereo[2 * i + 1] = s;
+    }
+    return true;
+}
+
 } // namespace cv

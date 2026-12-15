@@ -51,6 +51,7 @@ jobs:
           Copy-Item art $out -Recurse
           New-Item -ItemType Directory -Force "$out/assets" | Out-Null
           Copy-Item assets/audio "$out/assets/audio" -Recurse
+          Copy-Item assets/voices "$out/assets/voices" -Recurse
           Copy-Item tools/mochi_bridge/README.txt "$out/README.txt"
           # The Visual C++ runtime, app-local, for machines without the redistributable.
           foreach ($dll in "vcruntime140.dll", "vcruntime140_1.dll", "msvcp140.dll") {
