@@ -23,10 +23,14 @@ COLS = 8
 ROWS = 2
 W, H = COLS * CELL, ROWS * CELL
 
-OUTLINE = (10, 12, 30, 255)
-BORDER = (232, 238, 255, 255)
-BORDER_LO = (150, 164, 220, 255)
-FILL = (22, 32, 88, 238)
+# Ancient Greek palette: a black-figure frame (black rim, terracotta band, gold
+# fillet) around a dark umber panel; a small gold key spiral in each corner.
+OUTLINE = (20, 14, 12, 255)
+BORDER = (204, 112, 58, 255)       # terracotta, lit side
+BORDER_LO = (160, 80, 40, 255)     # terracotta, shaded side
+INK = (24, 16, 14, 255)
+GOLD = (230, 190, 96, 255)
+FILL = (40, 28, 24, 238)
 CLEAR = (0, 0, 0, 0)
 
 img = [[CLEAR] * W for _ in range(H)]
@@ -38,7 +42,7 @@ def put(cell, x, y, color):
 
 # --- the window frame: draw one 48x48 rounded window, cut it in nine ----------
 SIZE = 3 * CELL
-RADIUS = 6
+RADIUS = 3
 
 
 def inside(x, y, inset):
@@ -58,12 +62,30 @@ for y in range(SIZE):
             color = CLEAR
         elif not inside(x, y, 1):
             color = OUTLINE
-        elif not inside(x, y, 3):
+        elif not inside(x, y, 4):
             # lit from the top-left: the lower/right half of the rim is dimmer
             color = BORDER if (x + y) < SIZE else BORDER_LO
+        elif not inside(x, y, 5):
+            color = INK
+        elif not inside(x, y, 6):
+            color = GOLD
         else:
             color = FILL
         put((y // CELL) * 3 + (x // CELL), x % CELL, y % CELL, color)
+
+# a gold key spiral (meander hook) in each corner cell, mirrored
+HOOK = ["#####",
+        "....#",
+        ".##.#",
+        ".#..#",
+        ".####"]
+for cell, fx, fy in ((0, False, False), (2, True, False), (6, False, True), (8, True, True)):
+    for k, row in enumerate(HOOK):
+        for j, ch in enumerate(row):
+            if ch == "#":
+                x = 8 + j if not fx else CELL - 9 - j
+                y = 8 + k if not fy else CELL - 9 - k
+                put(cell, x, y, GOLD)
 
 # --- solid white ---------------------------------------------------------------
 for y in range(CELL):

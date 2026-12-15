@@ -1,6 +1,9 @@
 #!/usr/bin/env python3
 """gen_zodiac_rooms.py — generates art/zodiac_rooms.png, the ZODIAC room atlas.
 
+Art direction: ancient Greece. Every arena is a sanctuary (marble, terracotta,
+black-figure pottery, meander borders, bronze braziers, olive and cypress).
+
 Thirteen arenas (the twelve zodiac animals + Mochi) and the hub hall, each with
 its own floor, wall and decor, plus the hub's thirteen door panels in three
 states. Same conventions as art/terrain.png: 64x64 cells, opaque ground/wall
@@ -271,883 +274,554 @@ def lantern_paper(c, cx, cy, r, color, glow=(255, 236, 170)):
 
 
 # =============================================================================
-# ROOMS
+# ROOMS — every arena is a Greek sanctuary: marble, terracotta, black-figure
+# pottery, meander borders, bronze braziers, olive and cypress.
 # =============================================================================
 
-def room_rat(r):   # cellar granary
-    c = Cell(room_cell(r, FLOOR))
-    slabs(c, (92, 78, 64), (50, 40, 34), n=2)
-    c.speckle(30, [(196, 168, 96), (170, 140, 80)])      # spilled grain
-    c.done()
-    c = Cell(room_cell(r, FLOOR2))
-    ground(c, (86, 70, 54), 5, (-8, 6), specks=(60, [(70, 56, 44), (104, 88, 68)], 2))
-    for _ in range(4):   # grain drifts
-        x, y = c.rng.randrange(8, 56), c.rng.randrange(8, 56)
-        c.disc(x, y, 7, 4, (184, 154, 88))
-        c.speckle(0, [])
-        for _ in range(20):
-            c.put(x + c.rng.randint(-7, 7), y + c.rng.randint(-4, 4), (214, 186, 110))
-    c.strokes(30, [(200, 170, 90), (160, 132, 70)], 2, 5)  # straw bits
-    c.done()
-    c = Cell(room_cell(r, WALL))
-    bricks(c, (106, 80, 62), (44, 34, 30), bw=21, bh=11, jitter=14)
-    for _ in range(3):   # damp streaks
-        x = c.rng.randrange(4, 60)
-        c.line(x, 0, x + c.rng.randint(-2, 2), c.rng.randint(20, 50), (70, 64, 58))
-    c.done()
-    c = Cell(room_cell(r, TOP)); top_of(c, (70, 56, 46), (40, 32, 28)); c.done()
-    # sack
-    c = Cell(room_cell(r, DECOR_A))
-    c.disc(32, 44, 18, 17, (196, 170, 120))
-    c.poly([(22, 30), (32, 18), (42, 30)], (196, 170, 120))
-    c.disc(26, 40, 7, 8, (214, 192, 146))
-    c.line(26, 22, 38, 22, (120, 82, 48), 2)                     # tie
-    c.poly([(28, 18), (32, 12), (36, 18)], (220, 196, 120))       # grain spilling out
-    c.line(20, 50, 44, 50, (166, 140, 96))
-    c.rect(28, 36, 36, 44, (156, 46, 40)); c.rect(30, 38, 34, 42, (220, 196, 120))  # granary stamp
-    c.outline(); c.done()
-    # stacked sacks + barrel
-    c = Cell(room_cell(r, DECOR_B))
-    c.rect(16, 22, 48, BOTTOM, (120, 82, 52))
-    for y in (26, 40, 54):
-        c.line(16, y, 48, y, (70, 50, 34), 2)
-    c.disc(32, 22, 16, 4, (150, 106, 70)); c.disc(32, 22, 12, 3, (198, 166, 96))
-    c.line(20, 24, 20, BOTTOM, shade((120, 82, 52), 20))
-    c.outline(); c.done()
-    # grain heap with a scoop
-    c = Cell(room_cell(r, DECOR_C))
-    c.poly([(6, BOTTOM), (32, 34), (58, BOTTOM)], (200, 168, 92))
-    c.poly([(6, BOTTOM), (32, 34), (24, BOTTOM)], (222, 192, 112))
-    for _ in range(40):
-        x = c.rng.randint(12, 52); y = c.rng.randint(44, BOTTOM - 1)
-        if c.get(x, y)[3]:
-            c.put(x, y, (170, 138, 72))
-    c.line(40, 30, 50, 50, (110, 80, 52), 2); c.disc(52, 52, 4, 3, (140, 104, 66))
-    c.outline(); c.done()
-    # trapdoor
-    c = Cell(room_cell(r, ACCENT))
-    slabs(c, (92, 78, 64), (50, 40, 34), n=2)
-    c.rect(10, 10, 53, 53, (40, 30, 26))
-    for x0 in range(12, 52, 10):
-        c.rect(x0, 12, x0 + 8, 51, shade((112, 80, 52), c.rng.randint(-10, 10)))
-    c.rect(12, 20, 51, 22, (60, 56, 60)); c.rect(12, 42, 51, 44, (60, 56, 60))
-    c.ring(32, 32, 4, 4, (150, 150, 160))
-    c.done()
+MARBLE = (214, 206, 190)
+CREAM = (226, 216, 194)
+TERRA = (190, 98, 52)
+BLACK = (30, 24, 22)
+BRONZE = (176, 118, 52)
+BRONZE_HI = (226, 176, 96)
+GOLD = (226, 184, 80)
+OLIVE = (112, 128, 70)
+OLIVE_HI = (150, 164, 104)
+CYPRESS = (38, 70, 46)
+
+# 8x5 meander (Greek key) unit, repeated along a band
+MEANDER = ["######..",
+           "#....#..",
+           "#.##.#..",
+           "#..#.#..",
+           "####.###"]
 
 
-def room_ox(r):    # paddy field barn
-    c = Cell(room_cell(r, FLOOR))
-    ground(c, (124, 98, 64), 5, (-8, 7),
-           strokes=(70, [(206, 178, 96), (180, 150, 76), (226, 200, 120)], 3, 7))
-    c.done()
-    c = Cell(room_cell(r, FLOOR2))   # paddy: shallow water with rice shoots
-    c.fill((84, 112, 98), jitter=3)
-    c.patches(6, 5, 10, (-6, 6))
-    for y in range(4, CELL, 10):
-        for x in range(4 + (y // 10 % 2) * 5, CELL, 10):
-            c.line(x, y + 4, x - 1, y, (110, 170, 74)); c.line(x, y + 4, x + 2, y + 1, (140, 196, 92))
-    c.line(0, 0, CELL - 1, 0, (100, 82, 56)); c.line(0, CELL - 1, CELL - 1, CELL - 1, (100, 82, 56))
-    for _ in range(5):
-        x, y = c.rng.randrange(CELL), c.rng.randrange(CELL)
-        c.line(x, y, x + 5, y, (150, 186, 190))
-    c.done()
-    c = Cell(room_cell(r, WALL))
-    planks_v(c, (146, 64, 44), (70, 30, 24), width=13)
-    c.rect(0, 26, CELL - 1, 31, (96, 62, 40)); c.line(0, 26, CELL - 1, 26, (130, 90, 60))
-    c.line(0, 28, CELL - 1, 60, (110, 72, 48), 3)       # barn brace
-    c.done()
-    c = Cell(room_cell(r, TOP)); top_of(c, (120, 56, 40), (70, 30, 24)); c.done()
-    # hay bale
-    c = Cell(room_cell(r, DECOR_A))
-    c.rect(8, 30, 56, BOTTOM, (214, 184, 92))
-    for _ in range(60):   # straw texture, kept inside the bale
-        x, y = c.rng.randint(9, 50), c.rng.randint(35, BOTTOM - 1)
-        c.line(x, y, x + c.rng.randint(3, 6), y + c.rng.randint(-1, 1),
-               c.rng.choice([(180, 150, 70), (236, 210, 120)]))
-    c.rect(8, 30, 56, 34, (234, 208, 120))
-    for x in (20, 44):
-        c.line(x, 30, x, BOTTOM, (140, 96, 50), 2)
-    c.outline(); c.done()
-    # yoke on a post
-    c = Cell(room_cell(r, DECOR_B))
-    c.rect(29, 30, 34, BOTTOM, (110, 76, 46))
-    c.d.arc([6, 12, 58, 50], 200, 340, fill=(150, 104, 60), width=6)
-    for x in (16, 48):
-        c.d.arc([x - 8, 24, x + 8, 44], 0, 180, fill=(120, 84, 50), width=3)
-    c.disc(32, 18, 4, 4, (90, 60, 40))
-    c.outline(); c.done()
-    # rice sheaf
-    c = Cell(room_cell(r, DECOR_C))
-    for i in range(9):
-        a = -math.pi / 2 + (i - 4) * 0.12
-        c.line(32, BOTTOM, 32 + math.cos(a) * 40, BOTTOM + math.sin(a) * 40, (196, 164, 76), 2)
-        tx, ty = 32 + math.cos(a) * 40, BOTTOM + math.sin(a) * 40
-        c.disc(tx + (i - 4) * 1.5, ty + 3, 2, 5, (230, 196, 96))
-    c.rect(26, 44, 38, 48, (150, 100, 50))
-    c.outline(); c.done()
-    c = Cell(room_cell(r, ACCENT))   # ox hoofprints in straw
-    ground(c, (124, 98, 64), 5, (-8, 7),
-           strokes=(40, [(206, 178, 96), (180, 150, 76)], 3, 7))
-    for (x, y) in ((18, 14), (40, 26), (22, 40), (44, 52)):
-        c.disc(x - 3, y, 3, 4, (84, 64, 42)); c.disc(x + 3, y, 3, 4, (84, 64, 42))
-    c.done()
+def meander(c, y, fg, bg, x0=0, x1=CELL, scale=1):
+    """A key band 7*scale tall: a rule, the key, a rule."""
+    h = (len(MEANDER) + 4) * scale
+    c.rect(x0, y, x1 - 1, y + h - 1, bg)
+    c.rect(x0, y, x1 - 1, y + scale - 1, fg)
+    c.rect(x0, y + h - scale, x1 - 1, y + h - 1, fg)
+    for x in range(x0, x1):
+        for k, row in enumerate(MEANDER):
+            if row[((x - x0) // scale) % 8] == "#":
+                for s in range(scale):
+                    c.put(x, y + (2 + k) * scale + s, fg)
+    return h
 
 
-def room_tiger(r):  # bamboo forest
-    c = Cell(room_cell(r, FLOOR))
-    ground(c, (60, 92, 56), 5, (-8, 7),
-           strokes=(60, [(150, 160, 80), (120, 140, 64), (90, 120, 60)], 3, 6))
-    c.done()
-    c = Cell(room_cell(r, FLOOR2))
-    ground(c, (60, 92, 56), 5, (-8, 7), strokes=(30, [(150, 160, 80), (90, 120, 60)], 3, 6))
-    for (x, y, rx, ry) in ((16, 18, 11, 8), (44, 40, 12, 9), (14, 50, 8, 6)):
-        c.disc(x, y, rx, ry, (126, 130, 120)); c.disc(x - 2, y - 2, rx - 3, ry - 3, (150, 152, 142))
-        c.ring(x, y, rx, ry, (80, 84, 78))
-    c.done()
-    c = Cell(room_cell(r, WALL))   # dense bamboo
-    c.fill((28, 52, 34), jitter=3)
-    for x0 in (2, 14, 25, 38, 50, 60):
-        w = c.rng.randint(7, 9)
-        g = shade((96, 156, 70), c.rng.randint(-20, 10))
-        c.rect(x0, 0, x0 + w, CELL - 1, g)
-        c.line(x0 + 1, 0, x0 + 1, CELL - 1, shade(g, 26))
-        c.line(x0 + w, 0, x0 + w, CELL - 1, shade(g, -30))
-        for y in range(c.rng.randint(4, 14), CELL, 18):
-            c.rect(x0, y, x0 + w, y + 1, shade(g, -40)); c.line(x0, y + 2, x0 + w, y + 2, shade(g, 30))
-    c.done()
-    c = Cell(room_cell(r, TOP))
-    c.fill((44, 84, 46), jitter=6)
-    c.strokes(80, [(96, 156, 70), (70, 130, 60), (120, 176, 84)], 4, 8)
-    c.done()
-    # bamboo cluster
-    c = Cell(room_cell(r, DECOR_A))
-    for x0, top in ((18, 2), (28, 0), (38, 6), (46, 14)):
-        g = shade((104, 164, 74), c.rng.randint(-16, 8))
-        c.rect(x0, top, x0 + 5, BOTTOM, g)
-        c.line(x0 + 1, top, x0 + 1, BOTTOM, shade(g, 28))
-        for y in range(top + 8, BOTTOM - 2, 12):
-            c.line(x0, y, x0 + 5, y, shade(g, -46))
-            c.line(x0 + 5, y, x0 + 13, y - 6, (90, 150, 70), 2)
-    c.outline(); c.done()
-    # mossy stone
-    c = Cell(room_cell(r, DECOR_B))
-    rock(c, 32, 22, 14, (120, 124, 118), moss=(84, 130, 64))
-    c.outline(); c.done()
-    # bamboo shoots + stone lantern-ish cairn
-    c = Cell(room_cell(r, DECOR_C))
-    for x, h in ((20, 22), (32, 30), (44, 18)):
-        c.poly([(x - 5, BOTTOM), (x, BOTTOM - h), (x + 5, BOTTOM)], (150, 130, 70))
-        c.poly([(x - 5, BOTTOM), (x, BOTTOM - h), (x, BOTTOM)], (176, 156, 88))
-        c.line(x - 4, BOTTOM - h * 0.4, x + 4, BOTTOM - h * 0.55, (110, 94, 50))
-    c.outline(); c.done()
-    c = Cell(room_cell(r, ACCENT))   # claw marks in the earth
-    ground(c, (60, 92, 56), 5, (-8, 7), strokes=(30, [(150, 160, 80), (90, 120, 60)], 3, 6))
-    for k in range(4):
-        c.line(14 + k * 9, 12, 26 + k * 9, 52, (40, 52, 34), 2)
-        c.line(15 + k * 9, 12, 27 + k * 9, 52, (100, 120, 80))
-    c.done()
+def meander_v(c, x, fg, bg, y0=0, y1=CELL):
+    c.rect(x, y0, x + 8, y1 - 1, bg)
+    c.line(x, y0, x, y1 - 1, fg); c.line(x + 8, y0, x + 8, y1 - 1, fg)
+    for y in range(y0, y1):
+        for k, row in enumerate(MEANDER):
+            if row[(y - y0) % 8] == "#":
+                c.put(x + 2 + k, y, fg)
 
 
-def room_rabbit(r):  # moonlit garden
-    c = Cell(room_cell(r, FLOOR))
-    ground(c, (52, 78, 92), 4, (-6, 6),
-           strokes=(70, [(70, 102, 112), (44, 66, 82), (88, 120, 130)], 2, 4.5))
-    c.done()
-    c = Cell(room_cell(r, FLOOR2))
-    ground(c, (52, 78, 92), 4, (-6, 6),
-           strokes=(60, [(70, 102, 112), (44, 66, 82)], 2, 4.5))
-    for _ in range(10):
-        x, y = c.rng.randrange(3, 60), c.rng.randrange(3, 60)
-        c.rect(x, y, x + 1, y + 1, (236, 240, 255)); c.put(x + 2, y, (190, 200, 240))
-    c.done()
-    c = Cell(room_cell(r, WALL))   # white plaster garden wall, tile coping
-    c.fill((206, 210, 222), jitter=3)
-    c.patches(4, 5, 9, (-8, -5))
-    c.rect(0, 0, CELL - 1, 9, (52, 60, 84))
-    for x in range(0, CELL, 8):
-        c.rect(x + 1, 2, x + 6, 9, (70, 80, 110)); c.line(x + 1, 2, x + 6, 2, (110, 120, 150))
-    c.rect(0, 10, CELL - 1, 11, (40, 44, 60))
-    c.rect(0, CELL - 8, CELL - 1, CELL - 1, (120, 124, 140))
-    c.ring(32, 34, 11, 11, (150, 156, 176), 3)                  # round lattice window
-    c.line(21, 34, 43, 34, (150, 156, 176), 2); c.line(32, 23, 32, 45, (150, 156, 176), 2)
-    c.done()
-    c = Cell(room_cell(r, TOP)); top_of(c, (64, 74, 102), (40, 44, 60)); c.done()
-    # moon lantern on a post
-    c = Cell(room_cell(r, DECOR_A))
-    c.rect(30, 26, 33, BOTTOM, (66, 52, 44))
-    c.line(24, BOTTOM, 39, BOTTOM, (66, 52, 44), 2)
-    lantern_paper(c, 32, 18, 11, (250, 236, 180))
-    c.outline(); c.done()
-    # pampas grass
-    c = Cell(room_cell(r, DECOR_B))
-    for i in range(7):
-        a = -math.pi / 2 + (i - 3) * 0.22
-        ex, ey = 32 + math.cos(a) * 44, BOTTOM + math.sin(a) * 44
-        c.line(32, BOTTOM, ex, ey, (110, 140, 120), 2)
-        c.disc(ex, ey + 4, 3, 6, (226, 230, 240))
-    c.outline(); c.done()
-    # mochi mortar and mallet
-    c = Cell(room_cell(r, DECOR_C))
-    c.poly([(16, 34), (48, 34), (44, BOTTOM), (20, BOTTOM)], (128, 96, 66))
-    c.disc(32, 34, 16, 4, (96, 70, 48)); c.disc(32, 34, 11, 3, (246, 246, 240))
-    c.line(42, 30, 54, 8, (140, 104, 70), 3); c.rect(48, 2, 60, 10, (110, 80, 54))
-    c.outline(); c.done()
-    c = Cell(room_cell(r, ACCENT))   # pond with the moon's reflection
-    c.fill((30, 44, 78), jitter=3)
-    c.disc(32, 32, 11, 11, (236, 232, 200)); c.disc(36, 29, 9, 9, (30, 44, 78))
-    for _ in range(6):
-        x, y = c.rng.randrange(4, 56), c.rng.randrange(4, 60)
-        c.line(x, y, x + 6, y, (70, 90, 140))
-    c.done()
+def veins(c, n, col):
+    for _ in range(n):
+        x, y = c.rng.uniform(0, CELL), c.rng.uniform(0, CELL)
+        a = c.rng.uniform(0, math.tau)
+        for _ in range(c.rng.randint(14, 34)):
+            a += c.rng.uniform(-0.5, 0.5)
+            x, y = x + math.cos(a), y + math.sin(a)
+            c.put(x % CELL, y % CELL, col)
 
 
-def room_dragon(r):  # red-gold temple
-    RED, GOLD = (168, 40, 36), (226, 176, 64)
-    c = Cell(room_cell(r, FLOOR))
-    slabs(c, (150, 44, 40), (90, 22, 22), n=2, jitter=8)
-    c.done()
-    c = Cell(room_cell(r, FLOOR2))
-    slabs(c, (146, 42, 38), (90, 22, 22), n=2, jitter=8)
-    for (x, y) in ((0, 0), (32, 0), (0, 32), (32, 32)):   # gold studs at the seams
-        c.disc(x, y, 2.5, 2.5, GOLD)
-    c.patches(3, 3, 6, (-10,))
-    c.done()
-    c = Cell(room_cell(r, WALL))
-    c.fill(RED, jitter=4)
-    c.rect(0, 0, CELL - 1, 7, (110, 26, 24)); c.rect(0, 8, CELL - 1, 10, GOLD)
-    c.rect(0, CELL - 11, CELL - 1, CELL - 9, GOLD); c.rect(0, CELL - 8, CELL - 1, CELL - 1, (110, 26, 24))
-    for row, y in enumerate(range(14, CELL - 14, 6)):     # dragon-scale frieze
-        for x in range((row % 2) * 4, CELL, 8):
-            c.d.arc([x - 4, y - 4, x + 4, y + 4], 0, 180, fill=(214, 150, 56))
-    for x in range(4, CELL, 16):
-        c.rect(x, 1, x + 3, 6, GOLD)
-    c.done()
-    c = Cell(room_cell(r, TOP))
-    c.fill((86, 28, 26), jitter=3)
-    for y in range(0, CELL, 8):
-        c.line(0, y, CELL - 1, y, (60, 18, 18)); c.line(0, y + 1, CELL - 1, y + 1, (120, 44, 40))
-    c.done()
-    # red pillar with gold bands
-    c = Cell(room_cell(r, DECOR_A))
-    c.rect(22, 0, 41, BOTTOM, RED)
-    c.rect(24, 0, 27, BOTTOM, (200, 72, 60)); c.rect(38, 0, 41, BOTTOM, (120, 26, 24))
-    for y in (2, 40):
-        c.rect(20, y, 43, y + 5, GOLD); c.line(20, y, 43, y, (252, 222, 120))
-    c.rect(18, BOTTOM - 6, 45, BOTTOM, (120, 110, 100)); c.line(18, BOTTOM - 6, 45, BOTTOM - 6, (160, 150, 140))
-    c.poly([(28, 20), (32, 14), (36, 20), (32, 26)], GOLD)
-    c.outline(); c.done()
-    # brazier
-    c = Cell(room_cell(r, DECOR_B))
-    c.line(22, BOTTOM, 28, 40, (110, 80, 30), 3); c.line(42, BOTTOM, 36, 40, (110, 80, 30), 3)
-    c.line(32, BOTTOM, 32, 40, (110, 80, 30), 3)
-    c.poly([(14, 30), (50, 30), (44, 42), (20, 42)], GOLD)
-    c.line(14, 30, 50, 30, (252, 222, 120), 2); c.line(20, 41, 44, 41, (150, 104, 30), 2)
-    flame(c, 32, 30, 26, 13)
-    c.outline(); c.done()
-    # gold incense burner
-    c = Cell(room_cell(r, DECOR_C))
-    c.disc(32, 44, 15, 10, GOLD); c.disc(28, 41, 6, 4, (252, 222, 120))
-    c.rect(22, 50, 25, BOTTOM, (150, 104, 30)); c.rect(39, 50, 42, BOTTOM, (150, 104, 30))
-    c.d.arc([14, 34, 22, 46], 90, 270, fill=(150, 104, 30), width=2)
-    c.d.arc([42, 34, 50, 46], 270, 90, fill=(150, 104, 30), width=2)
-    for x in (28, 32, 36):
-        c.line(x, 34, x, 22, (120, 90, 60)); c.put(x, 21, (255, 120, 60))
-    for y in range(4, 20, 3):
-        c.put(32 + int(3 * math.sin(y * 0.6)), y, (200, 200, 210, 200))
-    c.outline(); c.done()
-    c = Cell(room_cell(r, ACCENT))   # pearl medallion
-    slabs(c, (150, 44, 40), (90, 22, 22), n=1, jitter=4)
-    c.disc(32, 32, 22, 22, GOLD); c.disc(32, 32, 19, 19, (120, 30, 28))
-    c.disc(32, 32, 9, 9, (240, 236, 226)); c.disc(29, 29, 3, 3, (255, 255, 255))
-    for k in range(12):
-        a = k * math.tau / 12
-        c.line(32 + math.cos(a) * 11, 32 + math.sin(a) * 11,
-               32 + math.cos(a) * 18, 32 + math.sin(a) * 18, (252, 200, 90))
-    c.done()
+def marble(c, base, n=2, vein=None, seam=None):
+    """Calm veined marble slabs (low contrast: characters stay readable)."""
+    c.fill(base, jitter=2)
+    s = CELL // n
+    for sy in range(n):
+        for sx in range(n):
+            d = c.rng.randint(-5, 5)
+            c.rect(sx * s, sy * s, (sx + 1) * s - 1, (sy + 1) * s - 1, shade(base, d))
+    veins(c, 5, vein or shade(base, -22))
+    seam = seam or shade(base, -34)
+    for k in range(0, CELL, s):
+        c.line(0, k, CELL - 1, k, seam); c.line(k, 0, k, CELL - 1, seam)
+        c.line(0, k + 1, CELL - 1, k + 1, shade(base, 10)); c.line(k + 1, 0, k + 1, CELL - 1, shade(base, 10))
 
 
-def room_snake(r):  # misty marsh
-    c = Cell(room_cell(r, FLOOR))
-    ground(c, (64, 72, 52), 5, (-8, 6),
-           strokes=(30, [(84, 98, 62), (52, 60, 42)], 2, 5))
-    for _ in range(4):   # puddles
-        x, y = c.rng.randrange(6, 58), c.rng.randrange(6, 58)
-        c.disc(x, y, c.rng.randint(5, 9), c.rng.randint(3, 5), (60, 84, 80))
-        c.line(x - 3, y - 1, x + 2, y - 1, (110, 136, 124))
-    c.done()
-    c = Cell(room_cell(r, FLOOR2))   # murky water
-    c.fill((46, 70, 66), jitter=3)
-    c.patches(6, 6, 12, (-6, 5, 9))
-    for _ in range(12):
-        x, y = c.rng.randrange(CELL), c.rng.randrange(CELL)
-        c.line(x, y, x + c.rng.randint(4, 8), y, (90, 120, 110))
-    c.done()
-    c = Cell(room_cell(r, WALL))   # tangled reed and dead-wood wall
-    c.fill((40, 48, 40), jitter=4)
-    for _ in range(28):
-        x = c.rng.randrange(-4, 68)
-        g = c.rng.choice([(96, 110, 64), (120, 126, 70), (74, 90, 54)])
-        c.line(x, CELL - 1, x + c.rng.randint(-8, 8), c.rng.randint(0, 20), g, 2)
-    for _ in range(3):
-        y = c.rng.randrange(10, 50)
-        c.line(-2, y, 66, y + c.rng.randint(-10, 10), (86, 70, 56), 4)
-    c.rect(0, CELL - 6, CELL - 1, CELL - 1, (46, 66, 60))
-    c.done()
-    c = Cell(room_cell(r, TOP))
-    c.fill((58, 70, 48), jitter=6); c.strokes(70, [(96, 110, 64), (74, 90, 54)], 3, 6)
-    c.done()
-    # reeds / cattails
-    c = Cell(room_cell(r, DECOR_A))
-    for i, (x, h) in enumerate(((18, 40), (26, 54), (34, 46), (42, 58), (48, 36))):
-        c.line(x, BOTTOM, x + (i - 2), BOTTOM - h, (110, 130, 70), 2)
-        if i % 2 == 1:
-            c.disc(x + (i - 2), BOTTOM - h + 8, 2, 6, (110, 70, 44))
-    for i in range(4):
-        c.line(20 + i * 8, BOTTOM, 10 + i * 12, BOTTOM - 26, (86, 112, 60), 2)
-    c.outline(); c.done()
-    # water lily
-    c = Cell(room_cell(r, DECOR_B))
-    c.disc(32, 54, 24, 6, (60, 120, 66)); c.poly([(32, 54), (52, 48), (56, 54)], (0, 0, 0, 0))
-    c.disc(30, 52, 18, 3, (80, 146, 80))
-    for k in range(6):
-        a = math.pi + k * math.pi / 5
-        c.poly([(32, 48), (32 + math.cos(a) * 13, 48 + math.sin(a) * 15 - 2),
-                (32 + math.cos(a + 0.3) * 8, 48 + math.sin(a + 0.3) * 8)], (236, 190, 214))
-    c.disc(32, 44, 5, 5, (250, 226, 240)); c.disc(32, 44, 2, 2, (250, 220, 90))
-    c.outline(); c.done()
-    # dead stump with a coiled snake skin
-    c = Cell(room_cell(r, DECOR_C))
-    c.poly([(18, BOTTOM), (22, 24), (42, 24), (46, BOTTOM)], (92, 76, 60))
-    c.disc(32, 24, 10, 3, (140, 120, 90)); c.ring(32, 24, 6, 2, (110, 92, 70))
-    c.line(26, 30, 26, BOTTOM - 2, (70, 58, 46)); c.line(38, 34, 38, BOTTOM - 2, (70, 58, 46))
-    c.line(22, 26, 12, 14, (92, 76, 60), 3)
-    c.disc(32, 50, 14, 4, (96, 150, 84)); c.disc(32, 50, 9, 2, (64, 72, 52))
-    c.outline(); c.done()
-    c = Cell(room_cell(r, ACCENT))   # snake trail in mud
-    ground(c, (64, 72, 52), 5, (-8, 6), strokes=(20, [(84, 98, 62)], 2, 5))
-    pts = [(int(32 + 16 * math.sin(y * 0.18)), y) for y in range(0, CELL, 2)]
-    for (x0, y0), (x1, y1) in zip(pts, pts[1:]):
-        c.line(x0, y0, x1, y1, (44, 50, 36), 4)
-        c.line(x0 + 2, y0, x1 + 2, y1, (92, 100, 72))
-    c.done()
+def tesserae(c, colors, size=4, jitter=6):
+    """Mosaic ground: small square stones with thin grout."""
+    grout = shade(colors[0], -40)
+    c.fill(grout)
+    for y in range(0, CELL, size):
+        for x in range(0, CELL, size):
+            col = shade(c.rng.choice(colors), c.rng.randint(-jitter, jitter))
+            c.rect(x, y, x + size - 2, y + size - 2, col)
 
 
-def room_horse(r):  # steppe
-    c = Cell(room_cell(r, FLOOR))
-    ground(c, (176, 156, 86), 5, (-9, 7),
-           strokes=(90, [(200, 182, 104), (150, 132, 70), (214, 196, 120)], 3, 6, -0.4, 0.5))
-    c.done()
-    c = Cell(room_cell(r, FLOOR2))
-    ground(c, (150, 150, 84), 5, (-9, 7),
-           strokes=(90, [(170, 172, 98), (120, 128, 66), (190, 190, 116)], 3, 7, -0.4, 0.5))
-    c.speckle(8, [(226, 120, 160), (240, 230, 120)], 2)
-    c.done()
-    c = Cell(room_cell(r, WALL))   # felt-covered palisade
-    c.fill((210, 196, 168), jitter=3)
-    for x in range(0, CELL, 16):
-        c.line(x, 0, x, CELL - 1, (150, 120, 80), 2)
-    for y in (14, 44):
-        c.rect(0, y, CELL - 1, y + 5, (52, 90, 150))
-        for x in range(0, CELL, 8):    # meander band
-            c.rect(x + 2, y + 1, x + 4, y + 4, (220, 200, 120))
-    c.line(0, 0, CELL - 1, 0, (120, 96, 66), 2)
-    c.done()
-    c = Cell(room_cell(r, TOP)); top_of(c, (180, 164, 134), (120, 96, 66)); c.done()
-    # wind grass
-    c = Cell(room_cell(r, DECOR_A))
-    for i in range(9):
-        x = 14 + i * 4
-        c.line(x, BOTTOM, x + 14 + i % 3 * 3, BOTTOM - 22 - (i * 7) % 16,
-               (196, 180, 100) if i % 2 else (166, 150, 80), 2)
-    c.outline(); c.done()
-    # banner on a pole
-    c = Cell(room_cell(r, DECOR_B))
-    c.rect(18, 2, 21, BOTTOM, (110, 80, 50))
-    c.disc(19, 3, 3, 3, (220, 190, 80))
-    c.poly([(22, 6), (54, 10), (48, 20), (56, 30), (22, 30)], (196, 52, 44))
-    c.poly([(22, 6), (54, 10), (52, 13), (22, 10)], (226, 88, 70))
-    c.disc(34, 19, 4, 4, (240, 210, 110))
-    c.line(19, BOTTOM, 12, BOTTOM, (110, 80, 50), 2); c.line(21, BOTTOM, 28, BOTTOM, (110, 80, 50), 2)
-    c.outline(); c.done()
-    # stone cairn with blue scarf (ovoo)
-    c = Cell(room_cell(r, DECOR_C))
-    for (cx, cy, rx, ry) in ((32, 52, 18, 8), (30, 40, 13, 7), (33, 30, 9, 6), (32, 22, 6, 4)):
-        c.disc(cx, cy, rx, ry, (136, 132, 124)); c.disc(cx - 2, cy - 2, rx - 4, ry - 3, (162, 158, 150))
-    c.line(32, 18, 32, 4, (110, 80, 50), 2)
-    c.line(32, 8, 46, 14, (70, 130, 210), 3)
-    c.outline(); c.done()
-    c = Cell(room_cell(r, ACCENT))   # bare earth with hoofprints
-    ground(c, (150, 120, 80), 5, (-9, 7), strokes=(20, [(200, 182, 104)], 3, 6))
-    for (x, y) in ((16, 14), (30, 28), (18, 44), (34, 58), (44, 10)):
-        c.d.arc([x - 4, y - 4, x + 4, y + 4], 200, 340, fill=(96, 72, 48), width=2)
-    c.done()
+def earth(c, base, specks):
+    c.fill(base, jitter=3)
+    c.patches(8, 4, 9, (-6, 5))
+    c.speckle(40, specks)
 
 
-def room_goat(r):  # mountain ledge
-    c = Cell(room_cell(r, FLOOR))
-    ground(c, (122, 120, 116), 5, (-10, 8), specks=(70, [(96, 94, 92), (150, 148, 144)], 2))
-    for _ in range(4):
-        x, y = c.rng.randrange(CELL), c.rng.randrange(CELL)
-        c.line(x, y, x + c.rng.randint(-12, 12), y + c.rng.randint(4, 12), (80, 78, 76))
-    c.done()
-    c = Cell(room_cell(r, FLOOR2))
-    ground(c, (122, 120, 116), 5, (-10, 8), specks=(50, [(96, 94, 92), (150, 148, 144)], 2))
-    for _ in range(4):
-        x, y = c.rng.randrange(CELL), c.rng.randrange(CELL)
-        c.disc(x, y, c.rng.randint(6, 11), c.rng.randint(4, 7), (228, 234, 242))
-        c.disc(x - 1, y - 1, 4, 2, (248, 250, 255))
-    c.done()
-    c = Cell(room_cell(r, WALL))   # cliff face
-    c.fill((106, 102, 98), jitter=6)
-    for _ in range(7):
-        y0 = c.rng.randrange(-4, CELL)
-        pts = [(x, y0 + int(4 * math.sin(x * 0.2 + y0))) for x in range(0, CELL + 8, 8)]
-        for (a, b), (cc, dd) in zip(pts, pts[1:]):
-            c.line(a, b, cc, dd, (70, 66, 64), 2); c.line(a, b + 2, cc, dd + 2, (140, 136, 130))
-    for _ in range(4):
-        x = c.rng.randrange(CELL)
-        c.line(x, c.rng.randrange(CELL), x + c.rng.randint(-4, 4), c.rng.randrange(CELL), (78, 74, 72))
-    c.rect(0, 0, CELL - 1, 3, (230, 236, 244))
-    c.done()
-    c = Cell(room_cell(r, TOP))
-    c.fill((214, 222, 232), jitter=4); c.speckle(30, [(190, 198, 212), (244, 248, 255)], 2)
-    c.done()
-    c = Cell(room_cell(r, DECOR_A)); rock(c, 32, 24, 16, (128, 124, 120)); c.disc(26, 30, 12, 4, (236, 240, 248)); c.outline(); c.done()
-    c = Cell(room_cell(r, DECOR_B)); pine_tree(c, 32, snow=True); c.outline(); c.done()
-    # prayer-stone cairn with horn
-    c = Cell(room_cell(r, DECOR_C))
-    for (cx, cy, rx, ry) in ((32, 54, 14, 6), (32, 44, 11, 5), (32, 35, 8, 4)):
-        c.disc(cx, cy, rx, ry, (150, 146, 140)); c.disc(cx - 2, cy - 1, rx - 4, ry - 2, (176, 172, 166))
-    c.d.arc([22, 12, 42, 32], 180, 360, fill=(220, 206, 170), width=4)
-    c.d.arc([26, 18, 36, 28], 0, 180, fill=(220, 206, 170), width=3)
-    c.outline(); c.done()
-    c = Cell(room_cell(r, ACCENT))   # ledge edge: rock with a crack to the drop
-    ground(c, (122, 120, 116), 5, (-10, 8), specks=(40, [(96, 94, 92)], 2))
-    c.rect(0, 46, CELL - 1, CELL - 1, (40, 46, 60))
-    for x in range(0, CELL, 4):
-        c.line(x, 44 + (x * 7) % 5, x + 4, 44 + ((x + 4) * 7) % 5, (70, 66, 64), 2)
-    c.speckle(10, [(200, 210, 230)])
-    c.done()
+def tile_floor(c, base, seam):
+    """Terracotta floor tiles, 16 px squares."""
+    c.fill(seam)
+    for y in range(0, CELL, 16):
+        for x in range(0, CELL, 16):
+            b = shade(base, c.rng.randint(-8, 8))
+            c.rect(x + 1, y + 1, x + 14, y + 14, b)
+            c.line(x + 1, y + 1, x + 14, y + 1, shade(b, 10))
+            for _ in range(4):
+                c.put(c.rng.randint(x + 2, x + 13), c.rng.randint(y + 2, y + 13), shade(b, -10))
 
 
-def room_monkey(r):  # jungle ruins
-    c = Cell(room_cell(r, FLOOR))
-    slabs(c, (112, 118, 96), (56, 64, 48), n=2)
-    c.patches(5, 4, 8, (-14,))
-    c.speckle(30, [(84, 130, 64), (70, 112, 56)], 2)
-    c.done()
-    c = Cell(room_cell(r, FLOOR2))
-    slabs(c, (112, 118, 96), (56, 64, 48), n=2)
-    for _ in range(3):
-        y = c.rng.randrange(CELL)
-        pts = [(x, y + int(6 * math.sin(x * 0.15 + y))) for x in range(-4, CELL + 6, 4)]
-        for (a, b), (cc, dd) in zip(pts, pts[1:]):
-            c.line(a, b, cc, dd, (60, 110, 50), 2)
-        for (a, b) in pts[::3]:
-            c.disc(a, b - 2, 3, 2, (90, 156, 70))
-    c.done()
-    c = Cell(room_cell(r, WALL))   # carved ruin with vines
-    bricks(c, (124, 128, 104), (60, 66, 50), bw=32, bh=21)
-    c.ring(32, 32, 9, 9, (80, 86, 66), 2)
-    c.d.arc([27, 27, 37, 37], 0, 270, fill=(80, 86, 66)); c.d.arc([30, 30, 34, 34], 90, 360, fill=(80, 86, 66))
-    for x0 in (6, 50):
-        for y in range(0, CELL, 2):
-            c.put(x0 + int(3 * math.sin(y * 0.3)), y, (60, 120, 52))
-            if y % 8 == 0:
-                c.disc(x0 + int(3 * math.sin(y * 0.3)) + 2, y, 2, 2, (96, 168, 72))
-    c.done()
-    c = Cell(room_cell(r, TOP))
-    c.fill((70, 110, 56), jitter=6); c.strokes(60, [(96, 160, 72), (50, 90, 44)], 3, 7)
-    c.done()
-    # vine-hung broken column
-    c = Cell(room_cell(r, DECOR_A))
-    c.rect(22, 14, 42, BOTTOM, (140, 144, 120))
-    c.rect(24, 14, 27, BOTTOM, (168, 172, 148)); c.rect(38, 14, 42, BOTTOM, (106, 110, 90))
-    c.poly([(22, 14), (30, 8), (36, 16), (42, 10), (42, 14)], (140, 144, 120))
-    for x0 in (26, 36):
-        for y in range(10, BOTTOM, 2):
-            c.put(x0 + int(4 * math.sin(y * 0.25 + x0)), y, (60, 120, 52))
-            if y % 7 == 0:
-                c.disc(x0 + int(4 * math.sin(y * 0.25 + x0)) + 2, y, 2, 2, (96, 168, 72))
-    c.rect(18, BOTTOM - 5, 46, BOTTOM, (118, 122, 100))
-    c.outline(); c.done()
-    # fruit pile (peaches and bananas)
-    c = Cell(room_cell(r, DECOR_B))
-    for (x, y) in ((22, 52), (34, 52), (46, 52), (28, 42), (40, 42), (34, 32)):
-        c.disc(x, y, 7, 7, (240, 150, 110)); c.disc(x - 2, y - 2, 3, 3, (255, 200, 160))
-        c.line(x, y - 7, x + 2, y - 10, (90, 130, 50), 2)
-    c.d.arc([10, 26, 34, 50], 200, 300, fill=(240, 210, 70), width=4)
-    c.outline(); c.done()
-    # hanging vines
-    c = Cell(room_cell(r, DECOR_C))
-    for x0, ln in ((16, 52), (26, 60), (38, 46), (48, 58)):
-        for y in range(0, ln):
-            c.put(x0 + int(3 * math.sin(y * 0.2 + x0)), y, (54, 110, 48))
-            c.put(x0 + 1 + int(3 * math.sin(y * 0.2 + x0)), y, (72, 130, 56))
-            if y % 6 == 0:
-                c.disc(x0 + int(3 * math.sin(y * 0.2 + x0)) + 3, y, 3, 2, (100, 172, 76))
-    c.outline(); c.done()
-    c = Cell(room_cell(r, ACCENT))   # carved face glyph tile
-    slabs(c, (112, 118, 96), (56, 64, 48), n=1)
-    c.d.rectangle([8, 8, 55, 55], outline=(70, 76, 58), width=2)
-    prev = None
-    for i in range(140):   # carved spiral
-        a = i * 0.16
-        rr = 2 + i * 0.13
-        pt = (32 + math.cos(a) * rr, 32 + math.sin(a) * rr)
-        if prev:
-            c.line(prev[0], prev[1], pt[0], pt[1], (70, 76, 58), 2)
-        prev = pt
-    c.speckle(16, [(84, 130, 64)], 2)
-    c.done()
+def flutes(c, x0, x1, y0, y1, base):
+    c.rect(x0, y0, x1, y1, base)
+    c.rect(x0, y0, x0 + 1, y1, shade(base, 18))
+    c.rect(x1 - 2, y0, x1, y1, shade(base, -30))
+    for x in range(x0 + 3, x1 - 2, 3):
+        c.line(x, y0, x, y1, shade(base, -16))
 
 
-def room_rooster(r):  # sunrise courtyard
-    c = Cell(room_cell(r, FLOOR))
-    slabs(c, (214, 170, 126), (150, 104, 76), n=2, jitter=8)
-    c.done()
-    c = Cell(room_cell(r, FLOOR2))
-    ground(c, (196, 160, 112), 5, (-8, 8), specks=(50, [(236, 210, 140), (170, 130, 86)], 1))
-    for _ in range(3):
-        x, y = c.rng.randrange(8, 56), c.rng.randrange(8, 56)
-        c.line(x, y, x + 6, y - 4, (240, 240, 236), 2); c.line(x + 1, y, x + 6, y - 3, (226, 90, 60))
-    c.done()
-    c = Cell(room_cell(r, WALL))   # picket fence against the dawn
-    for y in range(CELL):
-        t = y / (CELL - 1)
-        col = mix((250, 170, 110), (255, 224, 150), t) if t > 0.5 else mix((180, 120, 170), (250, 170, 110), t * 2)
-        c.line(0, y, CELL - 1, y, col)
-    c.disc(32, 44, 14, 14, (255, 236, 160))
+# --- Greek walls ---------------------------------------------------------------
+
+def wall_colonnade(c, stone, back, frieze_fg, frieze_bg, vines=False):
+    c.fill(back, jitter=2)
+    c.patches(4, 4, 8, (-6,))
+    for x0 in (6, 38):                                   # two fluted columns per tile
+        flutes(c, x0, x0 + 19, 14, CELL - 7, stone)
+        c.rect(x0 - 3, 12, x0 + 22, 14, shade(stone, 12))    # echinus / capital
+    c.rect(0, 0, CELL - 1, 11, shade(stone, -6))         # architrave
+    meander(c, 2, frieze_fg, frieze_bg)
+    c.rect(0, CELL - 6, CELL - 1, CELL - 1, shade(stone, -10))   # stylobate
+    c.line(0, CELL - 6, CELL - 1, CELL - 6, shade(stone, 14))
+    if vines:
+        for x0 in (8, 42):
+            for y in range(16, CELL - 8, 5):
+                xx = x0 + int(6 * math.sin(y * 0.35))
+                c.disc(xx, y, 2.5, 2, (70, 112, 52)); c.put(xx + 1, y - 1, (110, 150, 70))
+
+
+def wall_ashlar(c, stone, mortar, fg, bg):
+    bricks(c, stone, mortar, bw=32, bh=13, jitter=6, bevel=10)
+    c.rect(0, 0, CELL - 1, 3, shade(stone, -18))
+    meander(c, 4, fg, bg)
+    c.rect(0, CELL - 5, CELL - 1, CELL - 1, shade(stone, -22))
+
+
+def wall_blackfigure(c, animal, clay=TERRA, ink=BLACK):
+    """Terracotta frieze like a pot band: key band, animal silhouette, tongues."""
+    c.fill(clay, jitter=2)
+    c.rect(0, 0, CELL - 1, 3, ink)
+    meander(c, 4, ink, clay)
+    c.rect(0, 13, CELL - 1, 13, ink)
+    emblem(c, animal, 17, 18, ink, clay)
+    c.rect(0, 50, CELL - 1, 50, ink)
+    for x in range(0, CELL, 8):                          # tongue pattern
+        c.poly([(x, 51), (x + 7, 51), (x + 4, 58)], ink)
+    c.rect(0, 59, CELL - 1, CELL - 1, ink)
+
+
+def wall_fresco(c, plaster, band, sky, figure):
+    """Minoan fresco: plaster, red dado, running spirals, a painted beast."""
+    c.fill(plaster, jitter=2)
+    c.rect(0, 0, CELL - 1, 7, band)
+    for x in range(4, CELL, 12):                         # running spiral
+        c.ring(x, 4, 3, 2, (232, 220, 190)); c.put(x + 3, 4, (232, 220, 190))
+    c.rect(0, 8, CELL - 1, 44, sky)
+    c.d.arc([-10, 26, 30, 60], 180, 360, fill=shade(sky, -30), width=2)   # hills
+    c.d.arc([30, 30, 74, 62], 180, 360, fill=shade(sky, -30), width=2)
+    figure(c)
+    c.rect(0, 45, CELL - 1, 47, BLACK)
+    c.rect(0, 48, CELL - 1, CELL - 1, band)
     for x in range(2, CELL, 10):
-        c.rect(x, 10, x + 6, CELL - 1, (236, 226, 210))
-        c.poly([(x, 10), (x + 3, 5), (x + 6, 10)], (236, 226, 210))
-        c.line(x + 6, 10, x + 6, CELL - 1, (180, 164, 150))
-    c.rect(0, 22, CELL - 1, 25, (210, 196, 180)); c.rect(0, 48, CELL - 1, 51, (210, 196, 180))
-    c.done()
-    c = Cell(room_cell(r, TOP)); top_of(c, (236, 226, 210), (180, 164, 150)); c.done()
-    # sunflower
-    c = Cell(room_cell(r, DECOR_A))
-    c.line(32, BOTTOM, 32, 24, (80, 140, 60), 3)
-    c.poly([(32, 44), (20, 36), (30, 40)], (90, 156, 66)); c.poly([(32, 50), (44, 42), (34, 46)], (90, 156, 66))
-    for k in range(12):
-        a = k * math.tau / 12
-        c.disc(32 + math.cos(a) * 11, 16 + math.sin(a) * 11, 5, 5, (250, 204, 50))
-    c.disc(32, 16, 8, 8, (120, 76, 40)); c.speckle(0, [])
-    c.outline(); c.done()
-    # weathervane rooster on a post
-    c = Cell(room_cell(r, DECOR_B))
-    c.rect(30, 26, 33, BOTTOM, (90, 80, 76))
-    c.line(20, 28, 44, 28, (90, 80, 76), 2)
-    c.disc(32, 16, 9, 6, (60, 56, 60))                                     # body
-    c.poly([(38, 14), (46, 2), (48, 12), (42, 18)], (60, 56, 60))          # tail
-    c.disc(25, 10, 4, 4, (60, 56, 60)); c.poly([(21, 9), (17, 11), (21, 12)], (230, 180, 60))
-    c.rect(23, 4, 27, 6, (210, 60, 50))
-    c.outline(); c.done()
-    # chicken coop / feed basket
-    c = Cell(room_cell(r, DECOR_C))
-    c.poly([(10, 30), (32, 12), (54, 30)], (170, 70, 50))
-    c.rect(14, 30, 50, BOTTOM, (200, 160, 110))
-    c.rect(26, 40, 38, BOTTOM, (80, 56, 40)); c.disc(32, 40, 6, 6, (80, 56, 40))
-    for x in range(16, 50, 6):
-        c.line(x, 30, x, BOTTOM, (170, 130, 86))
-    c.outline(); c.done()
-    c = Cell(room_cell(r, ACCENT))   # sun emblem paving
-    slabs(c, (214, 170, 126), (150, 104, 76), n=1, jitter=4)
-    for k in range(16):
-        a = k * math.tau / 16
-        ln = 26 if k % 2 == 0 else 20
-        c.line(32, 32, 32 + math.cos(a) * ln, 32 + math.sin(a) * ln, (240, 150, 60), 2)
-    c.disc(32, 32, 11, 11, (250, 196, 80)); c.disc(30, 30, 5, 5, (255, 232, 150))
-    c.done()
+        c.d.rectangle([x, 51, x + 6, 59], outline=(232, 220, 190))
 
 
-def room_dog(r):   # old shrine yard
-    c = Cell(room_cell(r, FLOOR))   # raked gravel
-    c.fill((176, 170, 156), jitter=6, block=1)
-    for y in range(3, CELL, 6):
-        for x in range(CELL):
-            c.put(x, y + int(1.5 * math.sin(x * 0.2)), (150, 144, 132))
-    c.done()
-    c = Cell(room_cell(r, FLOOR2))  # mossy stepping path
-    c.fill((176, 170, 156), jitter=6, block=1)
-    for (x, y) in ((20, 14), (40, 32), (22, 52)):
-        c.disc(x, y, 13, 9, (126, 124, 116)); c.disc(x - 2, y - 2, 9, 6, (148, 146, 138))
-        c.disc(x + 5, y + 3, 4, 3, (96, 130, 70))
-    c.done()
-    c = Cell(room_cell(r, WALL))   # weathered shrine fence: dark wood, red posts, tile roof
-    c.fill((84, 62, 48), jitter=3)
-    for x in range(0, CELL, 8):
-        c.line(x, 14, x, CELL - 1, (62, 44, 34))
-    c.rect(0, 0, CELL - 1, 10, (60, 64, 76))
-    for x in range(0, CELL, 6):
-        c.rect(x + 1, 1, x + 4, 10, (80, 86, 100))
-    c.rect(0, 11, CELL - 1, 13, (40, 40, 48))
-    for x0 in (0, 30, 58):
-        c.rect(x0, 14, x0 + 5, CELL - 1, (178, 48, 38)); c.line(x0 + 1, 14, x0 + 1, CELL - 1, (214, 90, 70))
-    c.line(0, 30, CELL - 1, 36, (220, 210, 170), 2)          # shimenawa rope
-    for x in (14, 44):
-        c.poly([(x, 33), (x + 4, 33), (x + 2, 42)], (244, 244, 236))
-    c.done()
-    c = Cell(room_cell(r, TOP)); top_of(c, (70, 74, 88), (40, 40, 48)); c.done()
-    # stone lantern
-    c = Cell(room_cell(r, DECOR_A))
-    S = (150, 148, 140)
-    c.rect(22, BOTTOM - 6, 42, BOTTOM, S); c.rect(28, 34, 36, BOTTOM - 6, S)
-    c.rect(20, 28, 44, 34, S); c.rect(24, 16, 40, 28, S)
-    c.rect(28, 19, 36, 25, (255, 210, 110))
-    c.poly([(14, 16), (32, 4), (50, 16)], (130, 128, 120)); c.rect(30, 0, 34, 5, S)
-    c.disc(40, 10, 4, 2, (96, 130, 70))
-    c.outline(); c.done()
-    # kennel
-    c = Cell(room_cell(r, DECOR_B))
-    c.poly([(8, 30), (32, 12), (56, 30)], (150, 52, 40))
-    c.poly([(8, 30), (32, 12), (32, 16), (12, 30)], (180, 80, 60))
-    c.rect(12, 30, 52, BOTTOM, (156, 110, 70))
-    for y in range(34, BOTTOM, 6):
-        c.line(12, y, 52, y, (126, 86, 56))
-    c.rect(24, 38, 40, BOTTOM, (40, 30, 26)); c.disc(32, 38, 8, 6, (40, 30, 26))
-    c.rect(28, 24, 36, 28, (230, 210, 150))                    # name plate
-    c.outline(); c.done()
-    # red lantern on a post (hanging)
-    c = Cell(room_cell(r, DECOR_C))
-    c.rect(14, 4, 17, BOTTOM, (90, 62, 44)); c.line(14, 6, 38, 6, (90, 62, 44), 2)
-    c.line(36, 6, 36, 14, (40, 30, 26))
-    lantern_paper(c, 36, 26, 9, (210, 60, 44), glow=(255, 190, 110))
-    c.outline(); c.done()
-    c = Cell(room_cell(r, ACCENT))   # paw prints in the gravel
-    c.fill((176, 170, 156), jitter=6, block=1)
-    for (x, y) in ((18, 50), (30, 38), (20, 24), (34, 10), (46, 56)):
-        c.disc(x, y, 4, 3, (120, 112, 100))
-        for dx in (-4, 0, 4):
-            c.disc(x + dx, y - 5, 1.5, 1.5, (120, 112, 100))
-    c.done()
-
-
-def room_pig(r):   # farm & feast
-    c = Cell(room_cell(r, FLOOR))
-    ground(c, (112, 88, 60), 5, (-9, 7),
-           strokes=(40, [(206, 178, 96), (180, 150, 76)], 3, 6))
-    for _ in range(3):
-        x, y = c.rng.randrange(8, 56), c.rng.randrange(8, 56)
-        c.disc(x, y, 7, 4, (86, 66, 46)); c.line(x - 3, y - 2, x + 2, y - 2, (130, 110, 84))
-    c.done()
-    c = Cell(room_cell(r, FLOOR2))   # feast cloth (checked)
-    for y in range(CELL):
-        for x in range(CELL):
-            a, b = (x // 8) % 2, (y // 8) % 2
-            col = (226, 222, 210) if a == b == 0 else (196, 60, 54) if a and b else (214, 136, 124)
-            c.put(x, y, shade(col, c.rng.randint(-4, 4)))
-    c.done()
-    c = Cell(room_cell(r, WALL))   # pen fence, horizontal rails
-    c.fill((150, 120, 80), jitter=3)
-    for y0 in range(0, CELL, 16):
-        d = c.rng.randint(-12, 12)
-        b = shade((168, 124, 80), d)
-        c.rect(0, y0 + 1, CELL - 1, y0 + 14, b)
-        c.line(0, y0 + 1, CELL - 1, y0 + 1, shade(b, 16)); c.line(0, y0 + 14, CELL - 1, y0 + 14, shade(b, -24))
-        for _ in range(3):
-            gx = c.rng.randrange(CELL)
-            c.line(gx, y0 + 5, gx + 10, y0 + 5, shade(b, -14))
-    for x0 in (4, 36):
-        c.rect(x0, 0, x0 + 7, CELL - 1, (120, 86, 56)); c.line(x0, 0, x0, CELL - 1, (150, 110, 74))
-    c.strokes(20, [(220, 190, 100)], 3, 6, angle=-1.2, spread=0.6)
-    c.done()
-    c = Cell(room_cell(r, TOP)); top_of(c, (130, 96, 64), (90, 64, 44)); c.done()
-    # trough
-    c = Cell(room_cell(r, DECOR_A))
-    c.poly([(6, 34), (58, 34), (52, BOTTOM - 6), (12, BOTTOM - 6)], (140, 100, 64))
-    c.rect(8, 34, 56, 38, (112, 78, 50)); c.rect(10, 36, 54, 38, (200, 176, 110))
-    c.rect(12, BOTTOM - 6, 16, BOTTOM, (110, 76, 48)); c.rect(48, BOTTOM - 6, 52, BOTTOM, (110, 76, 48))
-    c.line(6, 44, 58, 44, (110, 76, 48))
-    c.outline(); c.done()
-    # cabbages
-    c = Cell(room_cell(r, DECOR_B))
-    for (x, y, rr) in ((20, 50, 11), (42, 50, 11), (31, 36, 11)):
-        c.disc(x, y, rr, rr * 0.9, (110, 170, 80))
-        c.disc(x, y, rr * 0.6, rr * 0.55, (170, 214, 120))
-        c.line(x, y - rr * 0.6, x, y + rr * 0.5, (90, 140, 66))
-        c.d.arc([x - rr, y - rr, x + rr, y + rr], 200, 340, fill=(70, 130, 56))
-    c.outline(); c.done()
-    # bamboo steamer stack with buns
-    c = Cell(room_cell(r, DECOR_C))
-    for i, y in enumerate((48, 36, 24)):
-        c.rect(14, y, 50, y + 11, (206, 170, 110)); c.line(14, y, 50, y, (230, 200, 140))
-        c.line(14, y + 11, 50, y + 11, (150, 116, 70))
-        for x in range(18, 50, 6):
-            c.line(x, y + 2, x, y + 9, (184, 148, 94))
-    c.disc(32, 20, 18, 5, (176, 140, 90)); c.disc(32, 17, 5, 4, (200, 160, 100))
-    for k, x in enumerate((24, 32, 40)):
-        c.disc(x, 12 - (k % 2) * 2, 4, 3, (250, 244, 232))
-    for y in range(2, 10, 2):
-        c.put(30 + y % 3, y, (220, 220, 228))
-    c.outline(); c.done()
-    c = Cell(room_cell(r, ACCENT))   # mud wallow
-    ground(c, (112, 88, 60), 5, (-9, 7))
-    c.disc(32, 32, 26, 20, (84, 62, 42)); c.disc(32, 32, 20, 14, (100, 76, 52))
-    c.disc(26, 28, 6, 3, (126, 104, 80))
-    c.done()
-
-
-def room_mochi(r):  # starry void library
-    VOID = (24, 18, 48)
-
-    def stars(c, n):
-        for _ in range(n):
-            x, y = c.rng.randrange(CELL), c.rng.randrange(CELL)
-            b = c.rng.choice([(150, 150, 220), (210, 210, 255), (255, 240, 200)])
-            c.put(x, y, b)
-            if c.rng.random() < 0.15:
-                for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)):
-                    c.put(x + dx, y + dy, shade(b, -70))
-
-    c = Cell(room_cell(r, FLOOR))
-    c.fill(VOID, jitter=3); c.patches(5, 6, 12, (6, 10)); stars(c, 40)
-    c.done()
-    c = Cell(room_cell(r, FLOOR2))   # floating glass tile with faint rune
-    c.fill(VOID, jitter=3)
-    c.patches(6, 8, 14, (8, 14))            # nebula wisps
-    stars(c, 45)
-    c.d.arc([10, 10, 54, 54], 200, 260, fill=(90, 80, 170))   # a stray rune arc
-    c.line(46, 18, 50, 14, (90, 80, 170))
-    c.done()
-    c = Cell(room_cell(r, WALL))   # bookshelf
-    c.fill((60, 36, 40), jitter=2)
-    for y0 in (2, 22, 42):
-        x = 3
-        while x < 60:
-            w = c.rng.randint(3, 6)
-            h = c.rng.randint(12, 17)
-            col = c.rng.choice([(110, 50, 60), (60, 70, 130), (70, 110, 80), (150, 120, 60), (90, 60, 120)])
-            c.rect(x, y0 + 18 - h, x + w - 1, y0 + 17, col)
-            c.line(x, y0 + 18 - h, x, y0 + 17, shade(col, 30))
-            c.put(x + w // 2, y0 + 20 - h + 2, (230, 200, 120))
-            x += w + (1 if c.rng.random() < 0.8 else 4)
-        c.rect(0, y0 + 18, CELL - 1, y0 + 19, (96, 62, 50))
-    c.rect(0, 0, 1, CELL - 1, (96, 62, 50)); c.rect(CELL - 2, 0, CELL - 1, CELL - 1, (96, 62, 50))
-    c.done()
-    c = Cell(room_cell(r, TOP))
-    c.fill((40, 26, 34), jitter=3); stars(c, 12)
-    c.done()
-    # floating books
-    c = Cell(room_cell(r, DECOR_A))
-    for (x, y, col, tilt) in ((18, 14, (110, 50, 60), 4), (40, 26, (60, 70, 130), -5), (24, 40, (150, 120, 60), 2)):
-        c.poly([(x - 10, y + tilt), (x + 10, y - tilt), (x + 10, y - tilt + 7), (x - 10, y + tilt + 7)], col)
-        c.poly([(x - 10, y + tilt), (x + 10, y - tilt), (x + 10, y - tilt + 2), (x - 10, y + tilt + 2)], (240, 230, 200))
-    c.disc(32, BOTTOM - 2, 10, 2, (90, 80, 170))           # glow below them
-    c.outline(); c.done()
-    # rune stone (glowing obelisk)
-    c = Cell(room_cell(r, DECOR_B))
-    c.poly([(22, BOTTOM), (26, 10), (32, 4), (38, 10), (42, BOTTOM)], (46, 40, 70))
-    c.poly([(22, BOTTOM), (26, 10), (32, 4), (32, BOTTOM)], (60, 54, 92))
-    for i, y in enumerate((16, 28, 40)):
-        c.line(28, y, 36, y + 4, (140, 220, 255)); c.line(36, y, 28, y + 4, (140, 220, 255))
-        c.put(32, y - 2, (200, 240, 255))
-    c.outline(); c.done()
-    # candle stand with floating star
-    c = Cell(room_cell(r, DECOR_C))
-    c.rect(30, 24, 33, BOTTOM, (200, 170, 80)); c.rect(24, BOTTOM - 3, 39, BOTTOM, (200, 170, 80))
-    c.rect(28, 16, 35, 24, (240, 232, 210)); flame(c, 31, 16, 10, 3)
-    c.poly([(48, 6), (50, 11), (55, 11), (51, 14), (53, 19), (48, 16), (43, 19), (45, 14), (41, 11), (46, 11)],
-           (255, 230, 120))
-    c.outline(); c.done()
-    c = Cell(room_cell(r, ACCENT))   # rune circle
-    c.fill(VOID, jitter=3); stars(c, 15)
-    c.ring(32, 32, 27, 27, (150, 130, 255), 2); c.ring(32, 32, 20, 20, (110, 96, 220))
-    for k in range(8):
-        a = k * math.tau / 8
-        x, y = 32 + math.cos(a) * 23.5, 32 + math.sin(a) * 23.5
-        c.line(x - 2, y - 2, x + 2, y + 2, (200, 190, 255)); c.line(x - 2, y + 2, x + 2, y - 2, (200, 190, 255))
-    for k in range(4):     # two crossed squares: an eight-point star
-        a0 = k * math.pi / 2 + math.pi / 4
-        a1 = a0 + math.pi / 2
-        for off in (0, math.pi / 4):
-            c.line(32 + math.cos(a0 + off) * 18, 32 + math.sin(a0 + off) * 18,
-                   32 + math.cos(a1 + off) * 18, 32 + math.sin(a1 + off) * 18, (170, 150, 255))
-    c.disc(32, 32, 8, 5, (250, 220, 110)); c.disc(32, 32, 1.5, 4.5, (24, 18, 48))   # cat's eye
-    c.done()
-
-
-def room_hub(r):   # the hall of twelve doors
-    MARBLE = (196, 190, 178)
-    c = Cell(room_cell(r, FLOOR))   # marble with arcs of the great ring
-    c.fill(MARBLE, jitter=3)
-    c.patches(6, 5, 10, (-6, 5))
-    for _ in range(4):
+def wall_rock(c, base):
+    c.fill(base, jitter=4)
+    c.patches(10, 4, 10, (-14, -8, 8))
+    for _ in range(7):
         x, y = c.rng.randrange(CELL), c.rng.randrange(CELL)
-        c.line(x, y, x + c.rng.randint(-14, 14), y + c.rng.randint(-14, 14), (170, 164, 156))
-    c.d.arc([-40, -40, 104, 104], 0, 360, fill=(150, 120, 70), width=2)
-    c.d.arc([-28, -28, 92, 92], 0, 360, fill=(170, 140, 80))
-    c.done()
-    c = Cell(room_cell(r, FLOOR2))  # dark marble inlay
-    c.fill((70, 72, 86), jitter=3)
-    c.patches(6, 5, 10, (-6, 6))
-    for _ in range(4):
-        x, y = c.rng.randrange(CELL), c.rng.randrange(CELL)
-        c.line(x, y, x + c.rng.randint(-14, 14), y + c.rng.randint(-14, 14), (110, 112, 128))
-    c.d.rectangle([0, 0, CELL - 1, CELL - 1], outline=(170, 140, 80))
-    c.done()
-    c = Cell(room_cell(r, WALL))   # hall wall: dressed stone, gold string course
-    bricks(c, (150, 144, 136), (80, 76, 76), bw=32, bh=16, jitter=8)
-    c.rect(0, 0, CELL - 1, 5, (110, 104, 98)); c.rect(0, 6, CELL - 1, 7, (200, 160, 80))
-    c.rect(0, CELL - 6, CELL - 1, CELL - 1, (110, 104, 98))
-    c.done()
-    c = Cell(room_cell(r, TOP)); top_of(c, (130, 124, 116), (80, 76, 76)); c.done()
-    # tall brazier on a tripod
-    c = Cell(room_cell(r, DECOR_A))
-    c.line(32, 30, 22, BOTTOM, (170, 130, 60), 2); c.line(32, 30, 42, BOTTOM, (170, 130, 60), 2)
-    c.line(32, 30, 32, BOTTOM, (200, 160, 80), 2)
-    c.poly([(20, 22), (44, 22), (38, 32), (26, 32)], (210, 170, 80))
-    c.line(20, 22, 44, 22, (250, 220, 130), 2)
-    flame(c, 32, 22, 20, 10)
-    c.outline(); c.done()
-    # zodiac banner on a stand
-    c = Cell(room_cell(r, DECOR_B))
-    c.rect(30, 2, 33, BOTTOM, (110, 80, 50)); c.rect(16, 4, 47, 6, (110, 80, 50))
-    c.rect(18, 7, 45, 46, (60, 40, 100))
-    c.poly([(18, 46), (31, 54), (45, 46)], (60, 40, 100))
-    c.ring(31, 26, 10, 10, (230, 190, 90), 2)
-    for k in range(12):
-        a = k * math.tau / 12
-        c.put(31 + math.cos(a) * 7, 26 + math.sin(a) * 7, (230, 190, 90))
-    c.rect(26, BOTTOM - 2, 37, BOTTOM, (110, 80, 50))
-    c.outline(); c.done()
-    # column
-    c = Cell(room_cell(r, DECOR_C))
-    c.rect(22, 6, 41, BOTTOM, (206, 200, 190))
-    for x in range(24, 41, 4):
-        c.line(x, 10, x, BOTTOM - 6, (170, 164, 156))
-    c.rect(18, 2, 45, 7, (220, 214, 204)); c.rect(18, BOTTOM - 5, 45, BOTTOM, (220, 214, 204))
-    c.line(18, 7, 45, 7, (200, 160, 80))
-    c.outline(); c.done()
-    # zodiac wheel medallion (draw it as one big flat quad at the hall's centre)
-    c = Cell(room_cell(r, ACCENT))
-    c.fill((70, 72, 86), jitter=2)
-    c.disc(32, 32, 30, 30, (200, 160, 80)); c.disc(32, 32, 27, 27, (60, 46, 96))
-    c.ring(32, 32, 18, 18, (200, 160, 80))
-    for k in range(12):
-        a = k * math.tau / 12 - math.pi / 2
-        c.line(32 + math.cos(a) * 18, 32 + math.sin(a) * 18,
-               32 + math.cos(a) * 27, 32 + math.sin(a) * 27, (200, 160, 80))
-        am = a + math.pi / 12
-        c.disc(32 + math.cos(am) * 22.5, 32 + math.sin(am) * 22.5, 2, 2, ROOM_ACCENT[k])
-    c.disc(32, 32, 8, 8, (200, 160, 80)); c.disc(32, 32, 5, 5, (240, 220, 150))
-    c.done()
+        c.line(x, y, x + c.rng.randint(-10, 10), y + c.rng.randint(4, 12), shade(base, -30))
+    c.rect(0, CELL - 4, CELL - 1, CELL - 1, shade(base, -26))
 
 
-# Each animal's signature colour: door lacquer, wheel gems, emblem plate.
+def wall_scrolls(c):
+    c.fill((58, 36, 26))
+    meander(c, 0, (200, 160, 80), (58, 36, 26))
+    for row, y in enumerate(range(10, CELL - 4, 13)):
+        for x in range(2, CELL, 12):
+            c.rect(x, y, x + 9, y + 10, (26, 16, 14))
+            for k in range(c.rng.randint(2, 4)):          # scroll ends
+                sx, sy = x + 2 + (k % 2) * 4, y + 3 + (k // 2) * 4
+                c.disc(sx + 1, sy + 1, 2, 2, (226, 210, 168)); c.put(sx + 1, sy + 1, (150, 120, 80))
+        c.rect(0, y + 11, CELL - 1, y + 12, (96, 62, 40))
+
+
+def wall_top(c, base):
+    c.fill(base, jitter=3)
+    veins(c, 2, shade(base, -16))
+    for k in (0, CELL - 1):
+        c.line(0, k, CELL - 1, k, shade(base, -40)); c.line(k, 0, k, CELL - 1, shade(base, -40))
+    c.rect(3, 3, CELL - 4, 5, shade(base, -14))
+
+
+# --- Greek props (billboards standing on the cell's bottom) ---------------------
+
+def p_column(c, stone=MARBLE, broken=False, vines=False, ionic=False):
+    top = 26 if broken else 8
+    flutes(c, 23, 40, top, BOTTOM - 6, stone)
+    if broken:
+        c.poly([(23, top), (28, top - 5), (33, top - 1), (37, top - 6), (40, top)], stone)
+    else:
+        c.rect(18, 2, 45, 5, shade(stone, 10))           # abacus
+        c.disc(32, 7, 12, 3, shade(stone, -6))           # echinus
+        if ionic:
+            c.ring(19, 7, 4, 4, shade(stone, -40), 2); c.ring(44, 7, 4, 4, shade(stone, -40), 2)
+    c.rect(19, BOTTOM - 6, 44, BOTTOM, shade(stone, -12))
+    c.line(19, BOTTOM - 6, 44, BOTTOM - 6, shade(stone, 12))
+    if broken:
+        c.rect(44, BOTTOM - 6, 56, BOTTOM, shade(stone, -18))   # a fallen drum
+        c.disc(50, BOTTOM - 7, 6, 2, shade(stone, 6))
+    if vines:
+        for y in range(top + 2, BOTTOM - 4, 4):
+            x = 31 + int(9 * math.sin(y * 0.3))
+            c.disc(x, y, 3, 2, (66, 110, 48)); c.put(x + 1, y - 1, (120, 160, 70))
+    c.outline(); c.done()
+
+
+def p_amphora(c, clay=TERRA, ink=BLACK, animal=None, cx=32):
+    c.rect(cx - 4, 8, cx + 3, 18, clay)                  # neck
+    c.rect(cx - 7, 6, cx + 6, 9, clay)                   # lip
+    c.disc(cx, 34, 15, 17, clay)                         # belly
+    c.poly([(cx - 8, 46), (cx + 7, 46), (cx + 3, 56), (cx - 4, 56)], clay)
+    c.rect(cx - 7, 56, cx + 6, BOTTOM, ink)              # foot
+    c.d.arc([cx - 13, 10, cx - 3, 26], 90, 270, fill=rgba(ink), width=2)   # handles
+    c.d.arc([cx + 2, 10, cx + 12, 26], 270, 90, fill=rgba(ink), width=2)
+    c.rect(cx - 13, 22, cx + 12, 23, ink)
+    if animal is not None:
+        emblem(c, animal, cx - 15, 24, ink, clay)
+    else:
+        for x in range(cx - 12, cx + 12, 4):
+            c.rect(x, 25, x + 1, 30, ink)
+    c.rect(cx - 13, 44, cx + 12, 45, ink)
+    c.disc(cx - 7, 30, 2, 5, shade(clay, 30))            # sheen
+    c.outline(); c.done()
+
+
+def p_pithos(c, clay=(176, 104, 62)):
+    c.disc(32, 38, 22, 22, clay)
+    c.rect(22, 8, 41, 18, clay); c.rect(19, 6, 44, 10, shade(clay, 14))
+    for y in (24, 34, 44):                               # rope bands
+        for x in range(12, 53, 4):
+            c.disc(x, y, 1.5, 1.5, shade(clay, -34))
+    c.rect(18, BOTTOM - 3, 45, BOTTOM, shade(clay, -40))
+    c.disc(22, 30, 3, 8, shade(clay, 24))
+    c.outline(); c.done()
+
+
+def p_brazier(c, bronze=BRONZE, fire=True, tall=False):
+    y0 = 18 if tall else 30
+    for x in (22, 32, 42):                               # tripod legs with lion feet
+        c.line(32, y0 + 8, x, BOTTOM - 2, shade(bronze, -30), 2)
+        c.disc(x, BOTTOM - 1, 2, 1.5, shade(bronze, -30))
+    c.poly([(14, y0), (50, y0), (44, y0 + 10), (20, y0 + 10)], bronze)
+    c.line(14, y0, 50, y0, BRONZE_HI, 2)
+    for x in range(18, 47, 6):
+        c.put(x, y0 + 5, BRONZE_HI)
+    if fire:
+        flame(c, 32, y0, 22 if tall else 24, 12)
+    c.outline(); c.done()
+
+
+def p_olive(c):
+    trunk = (110, 92, 70)
+    c.poly([(28, BOTTOM), (36, BOTTOM), (34, 40), (40, 30), (36, 28), (31, 38), (26, 28), (24, 30), (30, 42)], trunk)
+    c.line(30, 44, 33, 56, shade(trunk, -24), 2)
+    for (x, y, rx, ry) in ((20, 22, 13, 9), (42, 20, 14, 10), (31, 12, 14, 9), (14, 32, 8, 6), (50, 30, 8, 6)):
+        c.disc(x, y, rx, ry, OLIVE)
+        for _ in range(16):
+            c.put(x + c.rng.randint(-rx + 2, rx - 2), y + c.rng.randint(-ry + 2, ry - 2),
+                  c.rng.choice((OLIVE_HI, (176, 184, 140), shade(OLIVE, -20))))
+    for _ in range(5):
+        c.put(c.rng.randint(12, 52), c.rng.randint(10, 32), (40, 44, 40))   # olives
+    c.outline(); c.done()
+
+
+def p_cypress(c, dark=CYPRESS):
+    c.rect(30, BOTTOM - 6, 33, BOTTOM, (92, 66, 46))
+    c.poly([(32, 1), (22, 30), (24, 50), (32, BOTTOM - 5), (40, 50), (42, 30)], dark)
+    c.poly([(32, 1), (22, 30), (24, 50), (32, BOTTOM - 5)], shade(dark, 16))
+    for _ in range(18):
+        c.put(c.rng.randint(25, 39), c.rng.randint(10, 52), shade(dark, c.rng.choice((-14, 26))))
+    c.outline(); c.done()
+
+
+def p_laurel(c):
+    c.rect(30, 46, 33, BOTTOM, (100, 76, 52))
+    c.disc(32, 34, 18, 16, (58, 100, 56))
+    for _ in range(40):
+        x, y = 32 + c.rng.randint(-15, 15), 34 + c.rng.randint(-13, 13)
+        if (x - 32) ** 2 / 225 + (y - 34) ** 2 / 169 < 1:
+            c.disc(x, y, 2, 1, c.rng.choice(((84, 132, 70), (40, 78, 44))))
+    c.outline(); c.done()
+
+
+def p_altar(c, stone=MARBLE, fire=True, horns=False):
+    c.rect(14, 34, 49, BOTTOM, stone)
+    c.rect(12, 30, 51, 35, shade(stone, 12))
+    c.rect(12, BOTTOM - 4, 51, BOTTOM, shade(stone, -16))
+    c.rect(18, 40, 45, 52, shade(stone, -10))
+    meander(c, 41, shade(stone, -60), shade(stone, -10), 19, 45)
+    if horns:                                            # Minoan horns of consecration
+        c.poly([(14, 30), (16, 14), (22, 22), (26, 30)], (226, 216, 194))
+        c.poly([(38, 30), (42, 22), (48, 14), (50, 30)], (226, 216, 194))
+        c.rect(14, 26, 50, 30, (226, 216, 194))
+    elif fire:
+        flame(c, 32, 30, 22, 11)
+    c.outline(); c.done()
+
+
+def p_herm(c, stone=MARBLE, beard=(90, 80, 70)):
+    c.rect(25, 24, 38, BOTTOM - 4, stone)
+    c.rect(22, BOTTOM - 4, 41, BOTTOM, shade(stone, -14))
+    c.disc(31, 14, 8, 10, stone)
+    c.disc(31, 20, 6, 5, beard)
+    c.rect(28, 13, 29, 14, BLACK); c.rect(33, 13, 34, 14, BLACK)
+    c.rect(23, 26, 40, 28, shade(stone, -18))            # shoulder blocks
+    c.outline(); c.done()
+
+
+def p_basin(c, stone=MARBLE, water=(70, 140, 170)):
+    c.disc(32, 42, 24, 9, stone)
+    c.rect(26, 44, 37, BOTTOM, shade(stone, -14))
+    c.rect(20, BOTTOM - 3, 43, BOTTOM, shade(stone, -24))
+    c.disc(32, 41, 19, 6, water); c.disc(26, 40, 6, 2, shade(water, 50))
+    for y in range(10, 36, 4):                           # the sacred spring trickling
+        c.put(32 + int(2 * math.sin(y)), y, (150, 210, 230))
+    c.outline(); c.done()
+
+
+def p_tripod(c):
+    """Pythia's tall bronze tripod with a cauldron and laurel smoke."""
+    for x in (20, 32, 44):
+        c.line(32, 26, x, BOTTOM, shade(BRONZE, -24), 2)
+    c.disc(32, 22, 14, 8, BRONZE); c.line(18, 18, 46, 18, BRONZE_HI, 2)
+    c.ring(20, 12, 4, 4, BRONZE, 2); c.ring(44, 12, 4, 4, BRONZE, 2)
+    for y in range(2, 16, 2):
+        c.put(32 + int(3 * math.sin(y * 0.7)), y, (210, 220, 210, 200))
+    c.outline(); c.done()
+
+
+def p_krater(c, clay=TERRA, animal=None):
+    c.poly([(10, 14), (54, 14), (46, 44), (18, 44)], clay)
+    c.rect(8, 12, 55, 15, BLACK)
+    c.rect(28, 44, 35, 54, BLACK); c.rect(22, 54, 41, BOTTOM, BLACK)
+    c.d.arc([4, 18, 16, 32], 90, 270, fill=rgba(BLACK), width=2)
+    c.d.arc([48, 18, 60, 32], 270, 90, fill=rgba(BLACK), width=2)
+    if animal is not None:
+        emblem(c, animal, 17, 15, BLACK, clay)
+    c.outline(); c.done()
+
+
+def p_shelf(c):
+    c.rect(10, 4, 53, BOTTOM, (88, 56, 36))
+    for y in range(8, BOTTOM - 6, 12):
+        c.rect(13, y, 50, y + 9, (30, 18, 14))
+        for x in range(15, 49, 5):
+            if c.rng.random() < 0.8:
+                c.disc(x + 1, y + 6, 2, 2, (226, 210, 168)); c.put(x + 1, y + 6, (150, 120, 80))
+    c.rect(8, 2, 55, 5, (120, 80, 50))
+    c.outline(); c.done()
+
+
+def p_turnpost(c):
+    """Hippodrome turning post: three bronze-capped cones on a plinth."""
+    c.rect(10, BOTTOM - 8, 53, BOTTOM, MARBLE)
+    c.line(10, BOTTOM - 8, 53, BOTTOM - 8, shade(MARBLE, 14))
+    for x in (18, 32, 46):
+        c.poly([(x - 6, BOTTOM - 8), (x, 8 if x == 32 else 16), (x + 6, BOTTOM - 8)], (200, 190, 170))
+        c.poly([(x - 2, 20 if x == 32 else 26), (x, 8 if x == 32 else 16), (x + 2, 20 if x == 32 else 26)], BRONZE_HI)
+    c.outline(); c.done()
+
+
+def accent_medallion(c, animal, ground, ring=BLACK, clay=TERRA):
+    """Flat floor medallion: a black-figure tondo of the room's animal."""
+    c.disc(32, 32, 27, 27, ring); c.disc(32, 32, 25, 25, clay)
+    for k in range(24):                                  # dotted rim
+        a = k * math.tau / 24
+        c.put(32 + math.cos(a) * 23, 32 + math.sin(a) * 23, ring)
+    emblem(c, animal, 17, 17, ring, clay)
+
+
+def room(r, floor, floor2, wall, top, props, accent):
+    for slot, fn in ((FLOOR, floor), (FLOOR2, floor2), (WALL, wall), (TOP, top), (ACCENT, accent)):
+        c = Cell(room_cell(r, slot)); fn(c); c.done()
+    for k, fn in enumerate(props):
+        c = Cell(room_cell(r, DECOR_A + k)); fn(c)
+
+
+def build_rooms():
+    MB, MB_DARK = MARBLE, (150, 144, 136)
+
+    def mosaic_border(colors, fg, bg):
+        """Floor variant: the same mosaic with a muted key band (stays calm)."""
+        def f(c):
+            tesserae(c, colors)
+            muted = mix(fg, colors[0], 0.55)
+            meander(c, 0, muted, colors[0]); meander(c, CELL - 9, muted, colors[0])
+        return f
+
+    def acc(animal, ground_fn, clay=TERRA, ring=BLACK):
+        def f(c):
+            ground_fn(c); accent_medallion(c, animal, None, ring, clay)
+        return f
+
+    # 0 Rat — granary storeroom with pithoi
+    fl = lambda c: tile_floor(c, (150, 96, 64), (96, 62, 44))
+    room(0, fl, lambda c: (fl(c), c.patches(4, 3, 7, (-14,))),
+         lambda c: wall_ashlar(c, (150, 120, 92), (84, 64, 50), (60, 40, 30), (170, 100, 60)),
+         lambda c: wall_top(c, (120, 96, 74)),
+         [p_pithos, lambda c: p_amphora(c, animal=0), lambda c: p_pithos(c, (150, 92, 58))],
+         acc(0, fl))
+    # 1 Ox — Cretan bull court
+    fl = lambda c: marble(c, (222, 210, 186))
+    def bull(c):
+        emblem(c, 1, 17, 12, (40, 30, 26), (226, 216, 194))
+    room(1, fl, mosaic_border([(200, 160, 110), (214, 180, 130)], (130, 40, 30), (214, 180, 130)),
+         lambda c: wall_fresco(c, (226, 214, 190), (150, 44, 34), (120, 170, 200), bull),
+         lambda c: wall_top(c, (200, 190, 170)),
+         [lambda c: p_column(c, (176, 52, 40)), lambda c: p_altar(c, horns=True), p_olive],
+         acc(1, fl, clay=(196, 110, 60)))
+    # 2 Tiger — Bronze Age hunting fresco
+    fl = lambda c: earth(c, (176, 150, 112), [(150, 126, 92), (196, 172, 130)])
+    def hunt(c):
+        emblem(c, 2, 17, 12, (200, 110, 30), BLACK)
+        for x in (4, 50):
+            c.line(x, 40, x + 8, 14, BLACK, 2)            # spears
+    room(2, fl, lambda c: (fl(c), c.speckle(20, [(120, 110, 80)], 2)),
+         lambda c: wall_fresco(c, (224, 206, 170), (120, 60, 30), (200, 180, 120), hunt),
+         lambda c: wall_top(c, (170, 150, 120)),
+         [p_cypress, lambda c: p_column(c, broken=True), p_brazier],
+         acc(2, fl, clay=(214, 130, 50)))
+    # 3 Rabbit — moonlit garden of Artemis
+    fl = lambda c: earth(c, (70, 92, 64), [(90, 116, 80), (56, 76, 52), (200, 200, 220)])
+    room(3, fl, lambda c: marble(c, (180, 186, 196)),
+         lambda c: wall_colonnade(c, (210, 214, 224), (60, 70, 96), (210, 214, 224), (90, 100, 130)),
+         lambda c: wall_top(c, (170, 176, 190)),
+         [p_cypress, p_laurel, lambda c: p_herm(c, (220, 224, 232))],
+         acc(3, lambda c: marble(c, (180, 186, 196)), clay=(200, 206, 226), ring=(40, 50, 80)))
+    # 4 Dragon — temple with bronze braziers and a dragon mosaic
+    tess = [(150, 52, 40), (140, 48, 38), (158, 58, 44)]
+    fl = lambda c: tesserae(c, tess)
+    room(4, fl, mosaic_border(tess, BLACK, (190, 110, 60)),
+         lambda c: wall_blackfigure(c, 4),
+         lambda c: wall_top(c, (130, 60, 40)),
+         [lambda c: p_brazier(c, tall=True), p_column, lambda c: p_amphora(c, animal=4)],
+         acc(4, fl))
+    # 5 Snake — oracle cave with a sacred spring
+    fl = lambda c: earth(c, (104, 108, 100), [(88, 92, 86), (124, 128, 118)])
+    room(5, fl, lambda c: (fl(c), c.patches(4, 4, 8, (-10,)), c.disc(20, 40, 8, 4, (70, 120, 130))),
+         lambda c: wall_rock(c, (96, 98, 92)),
+         lambda c: wall_top(c, (86, 88, 82)),
+         [p_basin, p_tripod, p_laurel],
+         acc(5, fl, clay=(120, 150, 110)))
+    # 6 Horse — hippodrome
+    fl = lambda c: earth(c, (210, 186, 140), [(190, 166, 120), (226, 204, 160)])
+    room(6, fl, lambda c: (fl(c), c.strokes(14, [(186, 160, 116)], 4, 10, 0, 0.3)),
+         lambda c: wall_ashlar(c, (210, 196, 170), (150, 136, 110), (120, 60, 30), (220, 200, 160)),
+         lambda c: wall_top(c, (196, 180, 150)),
+         [p_turnpost, lambda c: p_amphora(c, animal=6), p_olive],
+         acc(6, fl))
+    # 7 Goat — mountain shrine to Pan
+    fl = lambda c: earth(c, (122, 130, 96), [(150, 150, 140), (100, 110, 80), (170, 170, 160)])
+    room(7, fl, lambda c: (fl(c), c.disc(30, 30, 10, 6, (150, 150, 144)), c.disc(28, 28, 6, 3, (170, 170, 164))),
+         lambda c: wall_rock(c, (150, 150, 146)),
+         lambda c: wall_top(c, (140, 140, 136)),
+         [lambda c: p_altar(c), lambda c: p_cypress(c, (50, 84, 56)), lambda c: p_herm(c, beard=(60, 50, 40))],
+         acc(7, fl))
+    # 8 Monkey — ruined palaestra with vines
+    fl = lambda c: (marble(c, (200, 194, 176)), c.patches(5, 3, 7, (-12,)), c.speckle(30, [(90, 120, 60)]))
+    room(8, fl, lambda c: (earth(c, (150, 140, 100), [(90, 120, 60)])),
+         lambda c: wall_colonnade(c, (200, 194, 178), (90, 100, 70), (60, 50, 40), (200, 194, 178), vines=True),
+         lambda c: wall_top(c, (170, 166, 150)),
+         [lambda c: p_column(c, broken=True, vines=True), p_olive, lambda c: p_column(c, vines=True)],
+         acc(8, fl))
+    # 9 Rooster — dawn colonnade
+    fl = lambda c: marble(c, (230, 210, 186), vein=(214, 176, 150))
+    room(9, fl, mosaic_border([(220, 170, 120), (230, 186, 140)], (150, 60, 30), (230, 186, 140)),
+         lambda c: wall_colonnade(c, (236, 220, 196), (190, 120, 90), (150, 60, 30), (236, 200, 160)),
+         lambda c: wall_top(c, (220, 200, 176)),
+         [lambda c: p_column(c, (236, 220, 196), ionic=True), p_brazier, lambda c: p_amphora(c, animal=9)],
+         acc(9, fl))
+    # 10 Dog — Cerberus gate
+    fl = lambda c: marble(c, (110, 106, 108), seam=(70, 66, 70))
+    room(10, fl, lambda c: (fl(c), c.patches(4, 4, 8, (-10,))),
+         lambda c: wall_ashlar(c, (104, 98, 100), (56, 52, 56), (180, 60, 40), (50, 44, 46)),
+         lambda c: wall_top(c, (90, 86, 88)),
+         [lambda c: p_brazier(c, tall=True), lambda c: p_column(c, (130, 124, 124)), lambda c: p_herm(c, (140, 134, 134))],
+         acc(10, fl))
+    # 11 Pig — feast hall with amphorae
+    tess = [(200, 170, 130), (190, 160, 120), (210, 180, 140)]
+    room(11, lambda c: tesserae(c, tess), mosaic_border(tess, (140, 60, 30), (210, 180, 140)),
+         lambda c: wall_blackfigure(c, 11),
+         lambda c: wall_top(c, (150, 90, 56)),
+         [lambda c: p_amphora(c, animal=11), lambda c: p_krater(c, animal=11), p_pithos],
+         acc(11, lambda c: tesserae(c, tess)))
+    # 12 Mochi — starlit library of scrolls
+    def starry(c):
+        marble(c, (54, 50, 76), vein=(80, 76, 110), seam=(36, 32, 54))
+        for _ in range(6):
+            c.put(c.rng.randrange(CELL), c.rng.randrange(CELL), (230, 220, 160))
+    room(12, starry, mosaic_border([(50, 44, 80), (60, 54, 92)], (200, 170, 90), (50, 44, 80)),
+         wall_scrolls, lambda c: wall_top(c, (70, 48, 36)),
+         [p_shelf, lambda c: p_column(c, (120, 116, 150), ionic=True), lambda c: p_brazier(c, (140, 110, 170))],
+         acc(12, starry, clay=(110, 90, 170), ring=(24, 18, 48)))
+    # 13 Hub — circular tholos / agora
+    def hub_floor(c):
+        marble(c, (220, 212, 196), n=1)
+        c.d.arc([-40, -40, 104, 104], 0, 360, fill=(170, 130, 80), width=2)
+        c.d.arc([-28, -28, 92, 92], 0, 360, fill=(190, 160, 110))
+
+    def hub_floor2(c):   # slightly darker marble with a small terracotta rosette inlay
+        marble(c, (204, 194, 176), n=1)
+        c.disc(32, 32, 7, 7, (186, 120, 80)); c.disc(32, 32, 4, 4, (214, 200, 180))
+        for k in range(8):
+            a = k * math.tau / 8
+            c.disc(32 + math.cos(a) * 11, 32 + math.sin(a) * 11, 2, 2, (186, 120, 80))
+
+    def hub_wheel(c):
+        tesserae(c, [(176, 100, 60), (168, 94, 56)], jitter=4)
+        c.disc(32, 32, 30, 30, BLACK); c.disc(32, 32, 28, 28, TERRA)
+        c.ring(32, 32, 18, 18, BLACK)
+        for k in range(12):
+            a = k * math.tau / 12 - math.pi / 2
+            c.line(32 + math.cos(a) * 18, 32 + math.sin(a) * 18,
+                   32 + math.cos(a) * 28, 32 + math.sin(a) * 28, BLACK)
+            am = a + math.pi / 12
+            c.disc(32 + math.cos(am) * 23, 32 + math.sin(am) * 23, 2, 2, ROOM_ACCENT[k])
+        c.disc(32, 32, 9, 9, BLACK); c.disc(32, 32, 6, 6, GOLD)
+
+    room(13, hub_floor, hub_floor2,
+         lambda c: wall_colonnade(c, (224, 216, 200), (120, 70, 50), BLACK, TERRA),
+         lambda c: wall_top(c, (200, 192, 176)),
+         [lambda c: p_brazier(c, tall=True), p_olive, lambda c: p_column(c, ionic=True)],
+         hub_wheel)
+
+
+# Each animal's signature colour: wheel gems, door emblem plate.
 ROOM_ACCENT = [
-    (150, 120, 90),    # Rat      grain brown
-    (150, 70, 50),     # Ox       barn red
-    (220, 140, 40),    # Tiger    orange
-    (170, 190, 230),   # Rabbit   moon blue
-    (210, 50, 40),     # Dragon   red
-    (70, 130, 90),     # Snake    marsh green
-    (200, 170, 80),    # Horse    steppe gold
-    (150, 160, 180),   # Goat     slate
-    (90, 160, 70),     # Monkey   jungle green
-    (240, 150, 70),    # Rooster  dawn orange
-    (170, 60, 50),     # Dog      shrine red
-    (230, 150, 150),   # Pig      pink
+    (176, 128, 80),    # Rat      grain
+    (170, 50, 40),     # Ox       Cretan red
+    (220, 140, 40),    # Tiger    ochre
+    (176, 190, 226),   # Rabbit   moon silver
+    (200, 50, 36),     # Dragon   red
+    (70, 140, 110),    # Snake    spring green
+    (210, 176, 90),    # Horse    sand gold
+    (150, 160, 170),   # Goat     mountain grey
+    (100, 150, 70),    # Monkey   vine green
+    (240, 150, 70),    # Rooster  dawn
+    (120, 60, 50),     # Dog      underworld
+    (220, 150, 140),   # Pig      wine rose
     (130, 100, 220),   # Mochi    violet
 ]
 
@@ -1258,76 +932,65 @@ def emblem(c, animal, ox, oy, col, eye):
 
 
 # =============================================================================
-# DOORS
+# DOORS — temple doors in a marble frame with a black-figure emblem panel
 # =============================================================================
 
 def door(animal, state):
     c = Cell(door_cell(animal, state))
-    c.rng = random.Random(9100 + animal)   # same wood grain for all three states
+    c.rng = random.Random(9100 + animal)   # same marble for all three states
     accent = ROOM_ACCENT[animal]
-    # stone frame (the hall wall around the door)
-    bricks(c, (150, 144, 136), (80, 76, 76), bw=32, bh=16, jitter=8)
-    c.rect(0, 0, CELL - 1, 5, (110, 104, 98)); c.rect(0, 6, CELL - 1, 7, (200, 160, 80))
-    # arched door leaf
-    leaf = mix(accent, (60, 40, 30), 0.45)
-    c.rect(8, 22, 55, CELL - 1, (60, 50, 46))
-    c.disc(32, 22, 24, 16, (60, 50, 46))
-    c.rect(10, 22, 53, CELL - 1, leaf)
-    c.disc(32, 22, 22, 14, leaf)
-    for x in range(12, 53, 7):     # planks
-        c.line(x, 14 if abs(x - 32) < 16 else 20, x, CELL - 1, shade(leaf, -22))
-    c.line(32, 9, 32, CELL - 1, (40, 32, 28), 2)    # the two leaves meet
-    for y in (26, 52):              # iron straps with studs
-        c.rect(10, y, 53, y + 2, (70, 66, 70))
-        for x in range(13, 53, 8):
-            c.put(x, y + 1, (170, 170, 176))
-    # emblem plate
-    plate = (226, 190, 96) if state == 2 else (56, 44, 40)
-    c.disc(32, 34, 17, 17, (40, 32, 28)); c.disc(32, 34, 16, 16, plate)
-    c.ring(32, 34, 16, 16, (200, 160, 80) if state != 1 else (120, 110, 100), 2)
-    if state == 2:
-        emblem(c, animal, 17, 19, (96, 60, 24), (240, 220, 160))
-    else:
-        emblem(c, animal, 17, 19, mix(accent, (255, 255, 255), 0.35), (40, 30, 26))
-    if state == 1:   # sealed: dim, crossed chains, red paper seal
-        c.multiply((140, 140, 158))
-        # two sagging chains, above and below the emblem (which stays readable)
-        for (yl, sag) in ((14, 4), (55, 3)):
-            n = 14
-            for i in range(n + 1):
-                t = i / n
-                x = 6 + 52 * t
-                y = yl + sag * math.sin(t * math.pi)
-                if i % 2:
-                    c.disc(x, y, 2.5, 2, (70, 70, 78)); c.ring(x, y, 2.5, 2, (160, 160, 170))
-                else:
-                    c.ring(x, y, 2, 3, (130, 130, 140), 2)
-        c.rect(27, 55, 37, 63, (60, 56, 62)); c.d.rectangle([27, 55, 37, 63], outline=(24, 22, 26))  # padlock
-        c.d.arc([28, 49, 36, 59], 180, 360, fill=(170, 170, 180), width=2)
-        c.rect(31, 58, 32, 60, (20, 18, 20))
-        # red paper seal across the seam, top
-        c.rect(27, 2, 37, 22, (232, 220, 186)); c.d.rectangle([27, 2, 37, 22], outline=(150, 40, 30))
-        c.disc(32, 11, 4, 4, (196, 40, 30))
-        c.line(30, 11, 34, 11, (250, 200, 180)); c.line(32, 9, 32, 13, (250, 200, 180))
-        c.line(29, 17, 35, 17, (60, 40, 40)); c.line(29, 19, 35, 19, (60, 40, 40))
-    elif state == 2:  # cleared: gold trim and a gold mark above
-        c.d.arc([8, 6, 56, 38], 180, 360, fill=(240, 200, 90), width=2)
-        c.line(10, 22, 10, CELL - 1, (240, 200, 90), 2); c.line(53, 22, 53, CELL - 1, (240, 200, 90), 2)
-        c.disc(32, 10, 6, 6, (255, 220, 110)); c.ring(32, 10, 6, 6, (150, 100, 30))
-        c.line(29, 10, 31, 13, (120, 70, 20), 2); c.line(31, 13, 36, 7, (120, 70, 20), 2)
-        for (x, y) in ((14, 30), (50, 30), (20, 58), (44, 58)):
-            c.put(x, y, (255, 250, 210)); c.put(x - 1, y, (240, 200, 90)); c.put(x + 1, y, (240, 200, 90))
-            c.put(x, y - 1, (240, 200, 90)); c.put(x, y + 1, (240, 200, 90))
+    # marble wall + pediment-topped frame
+    c.fill((224, 216, 200), jitter=2)
+    veins(c, 3, (200, 192, 176))
+    meander(c, 0, BLACK, TERRA)
+    c.poly([(4, 22), (32, 10), (59, 22)], (214, 206, 190))        # pediment
+    c.line(4, 22, 32, 10, (150, 140, 124)); c.line(32, 10, 59, 22, (150, 140, 124))
+    c.rect(4, 22, 59, 24, (170, 160, 144))
+    c.rect(6, 25, 13, CELL - 1, (206, 198, 182)); c.rect(50, 25, 57, CELL - 1, (206, 198, 182))   # jambs
+    c.line(13, 25, 13, CELL - 1, (150, 140, 124)); c.line(50, 25, 50, CELL - 1, (150, 140, 124))
+    # bronze-studded wooden leaves
+    leaf = mix(accent, (70, 44, 30), 0.55)
+    c.rect(14, 25, 49, CELL - 1, leaf)
+    c.line(31, 25, 31, CELL - 1, (36, 24, 18), 2)
+    for (x0, x1) in ((16, 29), (34, 47)):
+        for (y0, y1) in ((27, 40), (52, 62)):
+            c.d.rectangle([x0, y0, x1, y1], outline=rgba(shade(leaf, -26)))
+    for x in (17, 28, 35, 46):
+        for y in (44, 50):
+            c.put(x, y, BRONZE_HI)
+    # black-figure emblem panel on terracotta
+    plate = GOLD if state == 2 else TERRA
+    c.disc(32, 16 + 18, 15, 15, BLACK); c.disc(32, 34, 13, 13, plate)
+    sub = Image.new("RGBA", (30, 30), (0, 0, 0, 0))
+    tmp = Cell.__new__(Cell)
+    tmp.im = sub; tmp.px = sub.load(); tmp.d = ImageDraw.Draw(sub); tmp.rng = c.rng
+    emblem(tmp, animal, 0, 0, BLACK, plate)
+    c.im.alpha_composite(sub.resize((22, 22), Image.NEAREST), (21, 23))
+    c.px = c.im.load(); c.d = ImageDraw.Draw(c.im)
+    if state == 1:   # sealed: dim, bronze bars, red wax seal
+        c.multiply((150, 146, 156))
+        for y in (30, 46):
+            c.rect(8, y, 55, y + 3, BRONZE); c.line(8, y, 55, y, BRONZE_HI)
+            for x in (10, 53):
+                c.disc(x, y + 1.5, 2.5, 2.5, shade(BRONZE, -30))
+        c.line(31, 38, 31, 56, (190, 170, 120))                   # cord
+        c.disc(31, 56, 5, 5, (170, 30, 26)); c.disc(31, 56, 3, 3, (210, 60, 46))
+        c.put(30, 55, (240, 140, 120))
+    elif state == 2:  # cleared: a golden laurel wreath around the emblem
+        for k in range(18):
+            a = k * math.tau / 18
+            if abs(a - math.pi / 2) < 0.5:
+                continue                                          # wreath opens at the bottom
+            x, y = 32 + math.cos(a) * 16, 34 + math.sin(a) * 16
+            c.disc(x, y, 2.5, 1.5, (110, 150, 60)); c.put(x, y - 1, (240, 210, 110))
+        c.disc(32, 51, 2, 2, (200, 40, 30))                       # ribbon
+        c.line(4, 22, 32, 10, GOLD, 2); c.line(32, 10, 59, 22, GOLD, 2)
     c.done()
 
 
 # --- build the sheet ----------------------------------------------------------
 
-ROOM_BUILDERS = [room_rat, room_ox, room_tiger, room_rabbit, room_dragon, room_snake,
-                 room_horse, room_goat, room_monkey, room_rooster, room_dog, room_pig,
-                 room_mochi, room_hub]
-for r, build in enumerate(ROOM_BUILDERS):
-    build(r)
+build_rooms()
 for a in range(13):
     for s in range(3):
         door(a, s)

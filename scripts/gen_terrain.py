@@ -140,7 +140,7 @@ def grass(index, base, blades, flowers=None):
 
 def sand(index, pebbles):
     c = Cell(index)
-    c.fill((214, 190, 132), jitter=5, block=2)
+    c.fill((222, 198, 150), jitter=5, block=2)
     for _ in range(7):   # wind ripples
         y = c.rng.randrange(CELL)
         x = c.rng.randrange(CELL)
@@ -158,8 +158,8 @@ def sand(index, pebbles):
 
 def road(index):
     c = Cell(index)
-    c.fill((150, 118, 82), jitter=6, block=2)
-    c.speckle(60, [(132, 102, 70), (166, 134, 96)], size=2)
+    c.fill((170, 124, 86), jitter=6, block=2)
+    c.speckle(60, [(150, 106, 72), (188, 144, 104)], size=2)
     for _ in range(8):
         x, y = c.rng.randrange(3, CELL - 4), c.rng.randrange(3, CELL - 4)
         c.disc(x, y, 2, 1.5, (118, 104, 92))
@@ -168,7 +168,7 @@ def road(index):
 
 def flagstones(index):
     c = Cell(index)
-    c.fill((112, 114, 124), jitter=4, block=2)
+    c.fill((196, 188, 170), jitter=4, block=2)
     half = CELL // 2
     for sy in range(2):
         for sx in range(2):
@@ -177,19 +177,19 @@ def flagstones(index):
                 for x in range(sx * half + 1, (sx + 1) * half - 1):
                     c.put(x, y, shade(c.get(x, y), d))
             # highlight on the top-left edge, shadow bottom-right
-            c.line(sx * half + 1, sy * half + 1, (sx + 1) * half - 2, sy * half + 1, shade((112, 114, 124), d + 16))
-            c.line(sx * half + 1, (sy + 1) * half - 2, (sx + 1) * half - 2, (sy + 1) * half - 2, shade((112, 114, 124), d - 16))
+            c.line(sx * half + 1, sy * half + 1, (sx + 1) * half - 2, sy * half + 1, shade((196, 188, 170), d + 16))
+            c.line(sx * half + 1, (sy + 1) * half - 2, (sx + 1) * half - 2, (sy + 1) * half - 2, shade((196, 188, 170), d - 16))
     for i in range(CELL):   # seams
         for k in (0, half - 1, half, CELL - 1):
-            c.put(i, k, (62, 62, 72))
-            c.put(k, i, (62, 62, 72))
-    c.speckle(18, [(92, 94, 104), (130, 132, 142)])
+            c.put(i, k, (140, 128, 110))
+            c.put(k, i, (140, 128, 110))
+    c.speckle(18, [(176, 168, 150), (212, 204, 188)])
 
 
 def stone_wall(index, moss):
     c = Cell(index)
     c.rng = random.Random(1009)   # same masonry for both variants
-    mortar = (58, 54, 60)
+    mortar = (110, 96, 82)
     c.fill(mortar)
     course = 16
     for row in range(CELL // course):
@@ -197,7 +197,7 @@ def stone_wall(index, moss):
         for col in range(-1, 3):
             x0 = col * 32 + offset
             d = c.rng.randint(-12, 12)
-            base = shade((140, 134, 128), d)
+            base = shade((198, 184, 158), d)
             for y in range(row * course + 1, (row + 1) * course - 1):
                 for x in range(x0 + 1, x0 + 31):
                     c.put(x, y, shade(base, c.rng.randint(-4, 4)))
@@ -212,21 +212,21 @@ def stone_wall(index, moss):
 
 def wall_top(index):
     c = Cell(index)
-    c.fill((86, 84, 92), jitter=5, block=2)
-    c.speckle(30, [(72, 70, 78), (104, 102, 110)], size=2)
+    c.fill((176, 120, 84), jitter=5, block=2)
+    c.speckle(30, [(156, 102, 70), (196, 140, 100)], size=2)
     for i in range(CELL):
         for k in (0, 1):
-            c.put(i, k, (120, 118, 126)); c.put(k, i, (120, 118, 126))
+            c.put(i, k, (210, 160, 116)); c.put(k, i, (210, 160, 116))
         for k in (CELL - 2, CELL - 1):
-            c.put(i, k, (58, 56, 64)); c.put(k, i, (58, 56, 64))
+            c.put(i, k, (120, 76, 52)); c.put(k, i, (120, 76, 52))
 
 
 def hedge(index, top):
     c = Cell(index)
-    c.fill((44, 92, 46), jitter=6, block=2)
+    c.fill((52, 88, 50), jitter=6, block=2)
     for _ in range(46):
         x, y = c.rng.randrange(CELL), c.rng.randrange(CELL)
-        col = c.rng.choice([(66, 128, 60), (58, 112, 52), (34, 74, 38), (84, 148, 70)])
+        col = c.rng.choice([(78, 120, 64), (66, 106, 56), (40, 70, 40), (98, 136, 76)])
         c.disc(x, y, c.rng.uniform(2, 4), c.rng.uniform(1.5, 3), col)
     if not top:
         for x in range(CELL):   # shadow under the crown, darker foot
@@ -236,14 +236,14 @@ def hedge(index, top):
 
 def water(index, phase):
     c = Cell(index)
-    c.fill((52, 116, 190), jitter=3, block=2)
+    c.fill((28, 104, 168), jitter=3, block=2)
     for row in range(5):
         y = 6 + row * 13
         for x in range(CELL):
             yy = y + math.sin((x + phase * 32 + row * 11) / CELL * math.tau * 2) * 2.2
             if (x + row * 9 + int(phase * 16)) % 21 < 13:
-                c.put(x, yy, (126, 180, 232))
-                c.put(x, yy + 1, (40, 96, 168))
+                c.put(x, yy, (110, 190, 226))
+                c.put(x, yy + 1, (20, 80, 146))
 
 
 def planks(index):
@@ -407,12 +407,12 @@ def dry_shrub(index):
 
 # --- build the sheet ----------------------------------------------------------
 
-grass(0, (88, 152, 62), [(104, 170, 72), (72, 132, 52), (120, 184, 84)])
-grass(1, (84, 148, 60), [(108, 174, 76), (68, 126, 50), (96, 160, 66)])
-grass(2, (90, 154, 64), [(104, 170, 72), (72, 132, 52)],
-      flowers=[(250, 240, 120), (244, 244, 244), (240, 130, 150)])
-grass(3, (58, 110, 58), [(72, 128, 66), (44, 90, 48), (82, 138, 72)])
-grass(4, (56, 106, 56), [(70, 124, 64), (42, 86, 46)],
+grass(0, (118, 138, 72), [(136, 154, 86), (98, 118, 60), (150, 164, 96)])
+grass(1, (114, 134, 70), [(138, 156, 88), (94, 114, 58), (126, 146, 80)])
+grass(2, (120, 140, 74), [(136, 154, 86), (98, 118, 60)],
+      flowers=[(250, 226, 110), (244, 240, 230), (200, 90, 150)])
+grass(3, (76, 104, 60), [(92, 120, 70), (60, 86, 48), (102, 128, 76)])
+grass(4, (74, 100, 58), [(90, 116, 68), (58, 82, 46)],
       flowers=[(150, 104, 60), (176, 128, 70)])   # fallen leaves
 sand(5, pebbles=False)
 sand(6, pebbles=True)
