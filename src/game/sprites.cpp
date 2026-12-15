@@ -3,6 +3,7 @@
 #include "zodiac_sprites.h"
 #include "hero_sprites.h"
 #include "fx_sprites.h"
+#include "ambient_sprites.h"
 #include "mochi_boss_sprites.h"
 #include "rng.h"
 
@@ -855,6 +856,7 @@ bool generateSheet(const std::string& kind, uint32_t seed, PixelSheet& out) {
     if (kind == "zodiac")    { out = generateZodiac(); return true; }
     if (kind == "hero")      { out = generateHeroSheet(); return true; }
     if (kind == "fx")        { out = generateFxSheet(); return true; }
+    if (kind == "ambient")   { out = generateAmbientSheet(); return true; }
     if (kind == "mochiboss") {
         uint32_t colors[ZODIAC_COUNT];
         for (int i = 0; i < ZODIAC_COUNT; ++i) colors[i] = zodiacColor(i);

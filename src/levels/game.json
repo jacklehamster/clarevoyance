@@ -62,6 +62,12 @@
    "path": "art/zodiac_rooms.png",
    "cols": 16,
    "rows": 10
+  },
+  {
+   "generate": "ambient",
+   "seed": 1,
+   "cols": 8,
+   "rows": 17
   }
  ],
  "ui": {
@@ -570,7 +576,8 @@
   "heroSheet": 7,
   "mochiSheet": 8,
   "fxSheet": 9,
-  "roomsSheet": 10
+  "roomsSheet": 10,
+  "ambientSheet": 11
  },
  "archetypes": {
   "hero": {

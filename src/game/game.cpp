@@ -11,6 +11,7 @@
 #include "hero_sprites.h"
 #include "fx_sprites.h"
 #include "zodiac_rooms.h"
+#include "ambient.h"
 #include "mochi_boss_sprites.h"
 
 #include <algorithm>
@@ -1503,6 +1504,8 @@ void dressRoom(const Scene& scene, SimState& state, int theme, int x0, int z0, i
         p.tint = light;
         put(p, t.decor[i % 3]);
     }
+    for (const Instance& a : buildRoomAmbience(theme, x0, z0, x1 + 1, z1 + 1, 0, scene.game.ambientSheet))
+        g.decor.push_back(addEntity(state, a, 0, out));
 }
 
 void clearArena(const Scene& scene, SimState& state, Diff& out) {
@@ -2300,6 +2303,7 @@ bool readGameConfig(const JsonValue& v, int sheetCount, GameConfig& out, std::st
     inum("mochiSheet", g.mochiSheet);
     inum("fxSheet", g.fxSheet);
     inum("roomsSheet", g.roomsSheet);
+    inum("ambientSheet", g.ambientSheet);
     inum("playerHp", g.playerHp);
     inum("maxCharms", g.maxCharms);
     inum("charmPrice", g.charmPrice);
