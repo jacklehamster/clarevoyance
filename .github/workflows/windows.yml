@@ -90,7 +90,7 @@ jobs:
           CV_MOCHI_TIMEOUT: '300'
         run: |
           # --yes: the licence was accepted by the game's author for this build machine.
-          # scripts/zodiac_session.txt: hub, then Rat and Dragon, each animal's moves and
+          # scripts/zodiac_session.txt: hub, then Rat and Monkey, each animal's moves and
           # taunts chosen live by its Tryll agent (recorded in tryll-out/mochi_transcript.txt
           # and mochi_turns.jsonl; scripts/make_video.py replays them frame-exact on a Mac).
           & "Zodiac/Play Zodiac.exe" --yes --playtest scripts/zodiac_session.txt --out tryll-out

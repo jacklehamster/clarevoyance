@@ -67,7 +67,7 @@ yourself and is ignored.
 
 - `scripts/zodiac_session.txt` is the session played on CI (Windows workflow, job
   `tryll-session`) with the real Tryll Engine piloting the animals: a look around the hall,
-  then the Rat and the Dragon, fought by the `fight` autopilot (a few fireballs from
+  then the Rat and the Monkey, fought by the `fight` autopilot (a few fireballs from
   afar first). Waits are long because a model turn takes 5–25 s on a CPU runner. `cheat
   teleport 80.5 4.3` (walk out through the open door) only skips a walk that depends on how
   the fight went.

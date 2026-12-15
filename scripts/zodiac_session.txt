@@ -47,12 +47,16 @@ cheat hp 5
 fight 20 won
 cheat hp 5
 fight 20 won
+cheat hp 5
+fight 20 won
+cheat hp 5
+fight 20 won
 wait 2
 cheat teleport 80.5 4.3
 wait 1.5
-# The Dragon (east wall, middle door).
-hold w 0.55
-hold d 3.3
+# The Monkey (south wall, west door).
+hold a 1.76
+hold s 2.6
 wait 0.8
 # Keep a distance and throw fireballs (ten times weaker than a kick) while the animal's
 # Tryll agent picks its moves and taunts, then let the autopilot finish the fight.
@@ -73,6 +77,10 @@ wait 1.5
 press j 2
 hold a 1.0
 press j 2
+cheat hp 5
+fight 20 won
+cheat hp 5
+fight 20 won
 cheat hp 5
 fight 20 won
 cheat hp 5
