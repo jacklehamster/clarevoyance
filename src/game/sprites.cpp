@@ -1,6 +1,8 @@
 // sprites.cpp — see sprites.h. Pixel art, painted by code.
 #include "sprites.h"
 #include "zodiac_sprites.h"
+#include "hero_sprites.h"
+#include "mochi_boss_sprites.h"
 #include "rng.h"
 
 #include <algorithm>
@@ -850,6 +852,13 @@ bool generateSheet(const std::string& kind, uint32_t seed, PixelSheet& out) {
     if (kind == "creatures") { out = generateCreatures(seed); return true; }
     if (kind == "props")     { out = generateProps(seed); return true; }
     if (kind == "zodiac")    { out = generateZodiac(); return true; }
+    if (kind == "hero")      { out = generateHeroSheet(); return true; }
+    if (kind == "mochiboss") {
+        uint32_t colors[ZODIAC_COUNT];
+        for (int i = 0; i < ZODIAC_COUNT; ++i) colors[i] = zodiacColor(i);
+        out = generateMochiBoss(colors, ZODIAC_COUNT);
+        return true;
+    }
     return false;
 }
 

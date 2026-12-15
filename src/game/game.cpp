@@ -8,6 +8,8 @@
 #include "sprites.h"
 #include "text.h"
 #include "zodiac_sprites.h"
+#include "hero_sprites.h"
+#include "mochi_boss_sprites.h"
 
 #include <algorithm>
 #include <cmath>
@@ -60,7 +62,9 @@ const uint64_t OX_ARMOUR_TICKS = 180;
 const float DOOR_REACH     = 0.75f;
 const float DOOR_HINT      = 2.4f;
 const char* const HUB_NAME = "the Hall of the Twelve";
-const int ZODIAC_VARIANT   = 100;   // room "variant" 100+n: zodiac animal n on the zodiac sheet
+const int ZODIAC_VARIANT   = 100;
+const int HERO_POSE_CAST   = 100;   // setHeroPose: throwing a fireball
+const int MOCHI_BOSS_VARIANT = -2;  // room "variant" -2: Mochi on his own boss sheet   // room "variant" 100+n: zodiac animal n on the zodiac sheet
 
 // Sizes on screen (world units).
 const Vec2 PERSON_SCALE = {0.72f, 1.08f};
@@ -157,6 +161,21 @@ const std::string& powerAt(const GameConfig& g, const EnemyAI& ai, uint64_t tick
 void setPose(EnemyAI& ai, Instance& inst, int pose, float now) {
     if (ai.pose == pose) return;
     ai.pose = pose;
+    if (ai.variant == MOCHI_BOSS_VARIANT) {   // Mochi, the boss: his painted clips
+        int clip = MB_IDLE;
+        switch (pose) {
+            case CPOSE_MOVE0: clip = MB_PROWL; break;
+            case CPOSE_WINDUP: clip = ai.feint ? MB_FEINT : MB_CAST; break;
+            case CPOSE_LUNGE: clip = MB_POUNCE; break;
+            case CPOSE_HURT: clip = MB_HURT; break;
+            default: break;
+        }
+        int first = mochiBossFrame(clip, 0);
+        if (clip == MB_CAST) first = mochiBossCastFrame(static_cast<int>((ai.rng >> 40) % 12u), 0);
+        setAnimation(inst, first, mochiBossClipFrames(clip), static_cast<float>(mochiBossClipFps(clip)), now);
+        ai.dirty = true;
+        return;
+    }
     if (ai.variant < 0) {   // Mochi: his own pictures on the prop sheet
         int cell = PROP_MOCHI, n = 2;
         float f = 2.0f;
@@ -681,6 +700,14 @@ void setHeroClip(const Scene& scene, SimState& state, EntityId hero, const char*
 void setHeroPose(const Scene& scene, SimState& state, EntityId hero, int pose, Diff& out) {
     auto it = state.entities.find(hero);
     if (it == state.entities.end()) return;
+    if (scene.game.heroSheet >= 0) {   // Clare's painted clips
+        int clip = pose == POSE_HURT ? HC_HURT : pose == HERO_POSE_CAST ? HC_CAST
+                 : (state.clock.tick / 23u) % 2u ? HC_SWORD : HC_KICK;
+        setAnimation(it->second, heroFrame(clip, 0), heroClipFrames(clip), heroClipFps(clip) * 2.0f,
+                     timeAt(state.clock.tick));
+        emitEntity(scene, state, hero, out);
+        return;
+    }
     setAnimation(it->second, personFrame(PERSON_CLARE, pose), 1, 0.0f, timeAt(state.clock.tick));
     emitEntity(scene, state, hero, out);
 }
@@ -985,7 +1012,8 @@ EntityId addAnimal(const Scene& scene, SimState& state, int room, Vec3 at, bool 
     const float scale = minion ? rd.kind.scale * 0.6f : rd.kind.scale;
     Instance c = makeBillboard(at, {scale, scale});
     c.offset = {0.0f, scale * 0.47f};
-    c.sheet = static_cast<float>(rd.variant < 0 ? g.propSheet : rd.variant >= ZODIAC_VARIANT ? g.zodiacSheet : g.creatureSheet);
+    c.sheet = static_cast<float>(rd.variant == MOCHI_BOSS_VARIANT ? g.mochiSheet : rd.variant < 0 ? g.propSheet
+                                 : rd.variant >= ZODIAC_VARIANT ? g.zodiacSheet : g.creatureSheet);
     c.tint = rd.tint;
     setPose(ai, c, CPOSE_IDLE0, timeAt(state.clock.tick));
     EntityId id = addEntity(state, c, 0, out);
@@ -1335,9 +1363,11 @@ void refreshDoors(const Scene& scene, SimState& state, Diff& out) {
         Vec3 toCentre = normalize(flat(Vec3{cfg.hubX, 0.0f, cfg.hubZ} - at));
         Instance statue = makeBillboard(at + toCentre * 1.1f, {0.8f, 0.8f});
         statue.offset = {0.0f, 0.38f};
-        statue.sheet = static_cast<float>(rd.variant < 0 ? cfg.propSheet : rd.variant >= ZODIAC_VARIANT ? cfg.zodiacSheet : cfg.creatureSheet);
+        statue.sheet = static_cast<float>(rd.variant == MOCHI_BOSS_VARIANT ? cfg.mochiSheet : rd.variant < 0 ? cfg.propSheet
+                                          : rd.variant >= ZODIAC_VARIANT ? cfg.zodiacSheet : cfg.creatureSheet);
         statue.tint = done ? Vec4{0.5f, 0.5f, 0.5f, 0.45f} : rd.tint;
-        if (rd.variant < 0) setAnimation(statue, PROP_MOCHI, 2, 2.0f, 0.0f);
+        if (rd.variant == MOCHI_BOSS_VARIANT) setAnimation(statue, mochiBossFrame(MB_IDLE, 0), 4, 3.0f, 0.0f);
+        else if (rd.variant < 0) setAnimation(statue, PROP_MOCHI, 2, 2.0f, 0.0f);
         else if (rd.variant >= ZODIAC_VARIANT) {
             const int a = rd.variant - ZODIAC_VARIANT, clip = done ? ZC_DEFEATED : ZC_IDLE;
             setAnimation(statue, zodiacFrame(a, clip, done ? 3 : 0), done ? 1 : 4, 4.0f, 0.0f);
@@ -1577,7 +1607,7 @@ void attack(const Scene& scene, SimState& state, Vec3 me, Diff& out) {
         spawnBolt(scene, state, me + side * 0.4f, side, FIRE_SPEED, false, out);
     }
     g.strikeUntil = tick + STRIKE_POSE;
-    setHeroPose(scene, state, heroOf(scene, state), POSE_STRIKE, out);
+    setHeroPose(scene, state, heroOf(scene, state), HERO_POSE_CAST, out);
     cue(out, Sfx::Swing, me, false, 1.7f, 0.8f);
 }
 
@@ -2116,6 +2146,8 @@ bool readGameConfig(const JsonValue& v, int sheetCount, GameConfig& out, std::st
     inum("creatureSheet", g.creatureSheet);
     inum("propSheet", g.propSheet);
     inum("zodiacSheet", g.zodiacSheet);
+    inum("heroSheet", g.heroSheet);
+    inum("mochiSheet", g.mochiSheet);
     inum("playerHp", g.playerHp);
     inum("maxCharms", g.maxCharms);
     inum("charmPrice", g.charmPrice);

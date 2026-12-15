@@ -39,6 +39,18 @@
    "seed": 7,
    "cols": 29,
    "rows": 12
+  },
+  {
+   "generate": "hero",
+   "seed": 7,
+   "cols": 8,
+   "rows": 5
+  },
+  {
+   "generate": "mochiboss",
+   "seed": 7,
+   "cols": 10,
+   "rows": 9
   }
  ],
  "ui": {
@@ -514,7 +526,7 @@
    {
     "name": "Mochi",
     "power": "lies",
-    "variant": -1,
+    "variant": -2,
     "tint": [
      1.0,
      1.0,
@@ -543,14 +555,16 @@
   "arenaZ": 11.0,
   "arenaEntryZ": 15.5,
   "arenaExitZ": 3.6,
-  "zodiacSheet": 6
+  "zodiacSheet": 6,
+  "heroSheet": 7,
+  "mochiSheet": 8
  },
  "archetypes": {
   "hero": {
    "name": "Clare",
-   "sheet": 3,
+   "sheet": 7,
    "scale": [
-    0.72,
+    1.08,
     1.08
    ],
    "offset": [
@@ -567,18 +581,18 @@
    "clips": {
     "idle": {
      "first": 0,
-     "count": 2,
-     "fps": 1.5
+     "count": 4,
+     "fps": 4
     },
     "walk": {
-     "first": 2,
-     "count": 4,
-     "fps": 8
+     "first": 4,
+     "count": 8,
+     "fps": 14
     },
     "chat": {
-     "first": 8,
-     "count": 2,
-     "fps": 5
+     "first": 0,
+     "count": 4,
+     "fps": 4
     }
    }
   }
@@ -646,27 +660,27 @@
   "rows": [
    "#######################                                                                    ",
    "#.....................#                                                                    ",
-   "#.....................#                                               WWWWWWWWWWWWWWWWWWWWW",
-   "#.....................#                                               WpppppppppppppppppppW",
-   "#.....=...=.=...=.....#                                               WpppppppppppppppppppW",
-   "#....=...=...=...=....#                                               WpppppppppppppppppppW",
-   "#...=...=.....=...=...#                                               WpppppppppppppppppppW",
-   "#......=...=...=......#                                               WpppppppppppppppppppW",
-   "#.....=...=.=...=.....#                                               WpppppppppppppppppppW",
-   "#....=...=...=...=....#                                               WpppppppppppppppppppW",
-   "#...=...=.....=...=...#                                               WpppppppppppppppppppW",
-   "#......=...=...=......#                                               WpppppppppppppppppppW",
-   "#...=...=.....=...=...#                                               WpppppppppppppppppppW",
-   "#....=...=...=...=....#                                               WpppppppppppppppppppW",
-   "#.....=...=.=...=.....#                                               WpppppppppppppppppppW",
-   "#......=...=...=......#                                               WpppppppppppppppppppW",
-   "#...=...=.....=...=...#                                               WpppppppppppppppppppW",
-   "#....=...=...=...=....#                                               WpppppppppppppppppppW",
-   "#.....=...=.=...=.....#                                               WpppppppppppppppppppW",
-   "#.....................#                                               WpppppppppppppppppppW",
-   "#.....................#                                               WWWWWWWWWWWWWWWWWWWWW",
+   "#.....................#                                               #####################",
+   "#.....................#                                               #ppppppppppppppppppp#",
+   "#.....=...=.=...=.....#                                               #ppppppppppppppppppp#",
+   "#....=...=...=...=....#                                               #ppppppppppppppppppp#",
+   "#...=...=.....=...=...#                                               #ppppppppppppppppppp#",
+   "#......=...=...=......#                                               #ppppppppppppppppppp#",
+   "#.....=...=.=...=.....#                                               #ppppppppppppppppppp#",
+   "#....=...=...=...=....#                                               #ppppppppppppppppppp#",
+   "#...=...=.....=...=...#                                               #ppppppppppppppppppp#",
+   "#......=...=...=......#                                               #ppppppppppppppppppp#",
+   "#...=...=.....=...=...#                                               #ppppppppppppppppppp#",
+   "#....=...=...=...=....#                                               #ppppppppppppppppppp#",
+   "#.....=...=.=...=.....#                                               #ppppppppppppppppppp#",
+   "#......=...=...=......#                                               #ppppppppppppppppppp#",
+   "#...=...=.....=...=...#                                               #ppppppppppppppppppp#",
+   "#....=...=...=...=....#                                               #ppppppppppppppppppp#",
+   "#.....=...=.=...=.....#                                               #ppppppppppppppppppp#",
+   "#.....................#                                               #ppppppppppppppppppp#",
+   "%.....................%                                               %%%%%%%%%%%%%%%%%%%%%",
    "#.....................#                                                                    ",
-   "#######################                                                                    "
+   "%%%%%%%%%%%%%%%%%%%%%%%                                                                    "
   ]
  },
  "dialogues": {
