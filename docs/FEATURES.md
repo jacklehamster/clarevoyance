@@ -8,6 +8,20 @@ Unit tests that cover a feature are named in the last column.
 Status of the latest playtest round is kept in the **Verified** column:
 ✅ passed as a player would see it · ⚠️ works with a concern · ❌ broken · — not yet played.
 
+## ZODIAC (the current game, `src/levels/game.json`)
+
+| ID | Feature | How to check it by playing | Expected | Unit tests | Verified |
+|----|---------|----------------------------|----------|------------|----------|
+| Z01 | Title | Open the game. | "ZODIAC", tagline, controls, "Made with Tryll Engine". SPACE starts, a short intro follows. | — | ✅ |
+| Z02 | Hall of doors | Walk around the hall. | Twelve themed doors (three per wall), each with its animal in front; a hint names the door you stand at; walking in enters its room. Any order. | `test_zodiac_rooms` | ✅ |
+| Z03 | One attack key | J or Space near an animal / far from it. | Near: kick or sword cut (10 tenths of damage). Far: a fireball flies at the nearest animal (1 tenth). | — | ✅ |
+| Z04 | Animals talk while fighting | Fight any animal. | Lines appear in a bubble at start, when hit, at low health, when it hurts you, on defeat; nothing pauses. | `test_zodiac_rooms` | ✅ |
+| Z05 | Twelve powers | Fight each animal. | Rat decoys and splits, Ox armour, Tiger fades while pouncing, Rabbit blinks, Dragon fire lines, Snake venom pools, Horse speed bursts, Goat quake, Monkey throws, Rooster dawn flash (no shims), Dog pack, Pig regenerates. | — | ✅ |
+| Z06 | Gifts | Beat an animal, leave through the open door. | Back in the hall; the door shows as cleared; the HUD counts gifts; the gift's effect applies in later rooms. | — | ✅ |
+| Z07 | Falling | Lose all hearts in a room. | Only that room starts over (animal whole, Clare full hearts). | — | ✅ |
+| Z08 | Mochi, the thirteenth | Beat all twelve (`cheat beaten 4095`). | A door opens in the hall's centre; Mochi borrows four powers and some of his shims lie (a warmer tint); his last line, then the ending, the end screen, SPACE → title. | — | ✅ |
+| Z09 | Tryll pilots the animals | Run through `tools/mochi_bridge`. | Status "Animal mind: Tryll Engine"; the model's moves (attack, power, close in, keep away, feint) and words show up in the fight. Offline: scripted. | — | — |
+
 ## Starting out
 
 | ID | Feature | How to check it by playing | Expected | Unit tests | Verified |
