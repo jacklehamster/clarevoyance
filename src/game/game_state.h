@@ -53,7 +53,7 @@ struct GameConfig {
     float hubX = 11.5f, hubZ = 11.5f;         // hub centre (hero start)
     float arenaX = 80.5f, arenaZ = 11.0f;     // arena centre (the animal starts here)
     float arenaEntryZ = 17.5f, arenaExitZ = 3.6f;
-    int  peopleSheet = 0, creatureSheet = 0, propSheet = 0, zodiacSheet = -1, heroSheet = -1, mochiSheet = -1;
+    int  peopleSheet = 0, creatureSheet = 0, propSheet = 0, zodiacSheet = -1, heroSheet = -1, mochiSheet = -1, fxSheet = -1;
     int  playerHp = 5;
     int  maxCharms = 3;          // each charm: one more heart
     int  charmPrice = 5;         // in coins

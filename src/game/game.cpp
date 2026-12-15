@@ -9,6 +9,7 @@
 #include "text.h"
 #include "zodiac_sprites.h"
 #include "hero_sprites.h"
+#include "fx_sprites.h"
 #include "mochi_boss_sprites.h"
 
 #include <algorithm>
@@ -787,6 +788,21 @@ void spawnFx(const Scene& scene, SimState& state, int cell, int frames, float fp
     state.game.fx.push_back({state.clock.tick + static_cast<uint64_t>(ticks), id});
 }
 
+// A painted effect (the fx sheet), gone after `ticks`. False when there is no fx sheet.
+bool fxAt(const Scene& scene, SimState& state, int clip, Vec3 pos, float size, int ticks, Vec4 tint,
+          Diff& out, bool mirror = false, EntityId* made = nullptr) {
+    if (scene.game.fxSheet < 0) return false;
+    Instance p = makeBillboard(pos, {mirror ? -size : size, size});
+    p.offset = {0.0f, size * 0.5f};
+    p.sheet = static_cast<float>(scene.game.fxSheet);
+    p.tint = {tint.x, tint.y, tint.z, std::min(tint.w, 0.99f)};
+    setAnimation(p, fxFrame(clip, 0), fxClipFrames(clip), static_cast<float>(fxClipFps(clip)), timeAt(state.clock.tick));
+    EntityId id = addEntity(state, p, 0, out);
+    if (made) *made = id;
+    if (ticks > 0) state.game.fx.push_back({state.clock.tick + static_cast<uint64_t>(ticks), id});
+    return true;
+}
+
 void openExit(const Scene& scene, SimState& state, Diff& out);
 void animalSay(const Scene& scene, SimState& state, const char* event, Diff& out);
 
@@ -911,6 +927,8 @@ bool damageEnemy(const Scene& scene, SimState& state, EntityId id, EnemyAI& ai, 
     ai.flashUntil = tick + 6;
     inst.tint = FLASH_TINT;
     cue(out, dazed ? Sfx::Crit : Sfx::Hit, pos, false);
+    fxAt(scene, state, tenths >= MELEE_TENTHS ? FX_KICK_IMPACT : FX_HIT_SPARK, pos + Vec3{0.0f, 0.0f, 0.05f},
+         tenths >= MELEE_TENTHS ? 1.0f : 0.6f, 14, WHITE, out);
     emitEntity(scene, state, id, out);
     if (ai.room >= 0 && !ai.minion && ai.hp > 0 && state.game.room == ai.room) {
         const int maxHp = kindOf(scene.game, ai).hp * 10;
@@ -950,12 +968,14 @@ void strike(const Scene& scene, SimState& state, Diff& out) {
     // The arc, in front of her; mirrored when she faces screen-left.
     Vec3 fwd, right;
     rigAxes(state.rig, fwd, right);
-    Instance slash = propInstance(scene, PROP_SLASH, centre, 1.15f, 3, 20.0f);
-    slash.offset = {0.0f, 0.62f};
-    if (dot(facing, right) < 0.0f) slash.scale.x = -slash.scale.x;
-    setAnimation(slash, PROP_SLASH, 3, 20.0f, timeAt(tick));
-    EntityId sid = addEntity(state, slash, 0, out);
-    g.fx.push_back({tick + SLASH_TICKS, sid});
+    if (!fxAt(scene, state, FX_SLASH, centre, 1.3f, SLASH_TICKS + 3, WHITE, out, dot(facing, right) < 0.0f)) {
+        Instance slash = propInstance(scene, PROP_SLASH, centre, 1.15f, 3, 20.0f);
+        slash.offset = {0.0f, 0.62f};
+        if (dot(facing, right) < 0.0f) slash.scale.x = -slash.scale.x;
+        setAnimation(slash, PROP_SLASH, 3, 20.0f, timeAt(tick));
+        EntityId sid = addEntity(state, slash, 0, out);
+        g.fx.push_back({tick + SLASH_TICKS, sid});
+    }
 
     std::vector<EntityId> beaten;
     for (auto& kv : g.enemies) {
@@ -1072,6 +1092,16 @@ void spawnBolt(const Scene& scene, SimState& state, Vec3 from, Vec3 dir, float s
     if (hostile) p.tint = {0.7f, 1.0f, 0.4f, 1.0f};   // a green fruit
     setAnimation(p, hostile ? PROP_COIN : PROP_BRAZIER, hostile ? 4 : 2, 12.0f, now);
     setMotion(p, dir * speed, {0, 0, 0}, now);
+    if (!hostile && scene.game.fxSheet >= 0) {   // the painted fireball
+        Vec3 fwd, right;
+        rigAxes(state.rig, fwd, right);
+        p = makeBillboard(from, {dot(dir, right) < 0.0f ? -0.7f : 0.7f, 0.7f});
+        p.offset = {0.0f, 0.45f};
+        p.sheet = static_cast<float>(scene.game.fxSheet);
+        p.tint = {1, 1, 1, 0.99f};
+        setAnimation(p, fxFrame(FX_FIREBALL, 0), fxClipFrames(FX_FIREBALL), static_cast<float>(fxClipFps(FX_FIREBALL)), now);
+        setMotion(p, dir * speed, {0, 0, 0}, now);
+    }
     Bolt b;
     b.id = addEntity(state, p, 0, out);
     b.pos = from;
@@ -1097,8 +1127,12 @@ void roomPowers(const Scene& scene, SimState& state, EntityId id, EnemyAI& ai, I
     const bool lungeEnded = ai.wasLunging && !lunging;
     ai.wasLunging = lunging;
     if (ev & ENEMY_BLINK) {                                   // Rabbit
-        spawnFx(scene, state, PROP_POOF, 4, 14.0f, was, 0.9f, POOF_TICKS, out);
-        spawnFx(scene, state, PROP_SPARKLE, 1, 0.0f, pos + Vec3{0.0f, 0.4f, 0.0f}, 0.7f, 16, out);
+        if (!fxAt(scene, state, FX_TELEPORT, was, 1.2f, 24, WHITE, out)) {
+            spawnFx(scene, state, PROP_POOF, 4, 14.0f, was, 0.9f, POOF_TICKS, out);
+            spawnFx(scene, state, PROP_SPARKLE, 1, 0.0f, pos + Vec3{0.0f, 0.4f, 0.0f}, 0.7f, 16, out);
+        } else {
+            fxAt(scene, state, FX_TELEPORT, pos, 1.2f, 24, WHITE, out);
+        }
         cue(out, Sfx::Blip, pos, true, 1.6f, 1.0f);
     }
     if (pw == "fire" && lungeEnded) {                         // Dragon: a line of fire
@@ -1106,17 +1140,21 @@ void roomPowers(const Scene& scene, SimState& state, EntityId id, EnemyAI& ai, I
         g.hazards.push_back(h);
         const float len = dist2D(h.a, h.b);
         const int n = std::max(1, static_cast<int>(len / 0.7f));
-        for (int i = 0; i <= n; ++i)
-            fxTinted(scene, state, PROP_BRAZIER, 2, 8.0f, h.a + (h.b - h.a) * (static_cast<float>(i) / n),
-                     0.7f, 100, WHITE, out);
+        for (int i = 0; i <= n; ++i) {
+            const Vec3 at = h.a + (h.b - h.a) * (static_cast<float>(i) / n);
+            if (!fxAt(scene, state, FX_FIRE_LINE, at, 0.9f, 100, WHITE, out))
+                fxTinted(scene, state, PROP_BRAZIER, 2, 8.0f, at, 0.7f, 100, WHITE, out);
+        }
         cue(out, Sfx::Roar, pos, true, 1.4f, 0.8f);
     }
     if (pw == "poison" && lungeEnded) {                       // Snake: a pool of venom
         g.hazards.push_back({ai.lungeTo, ai.lungeTo, 1.0f, tick + 200});
-        fxTinted(scene, state, PROP_POOF, 4, 2.0f, ai.lungeTo, 2.0f, 200, {0.4f, 1.0f, 0.3f, 0.75f}, out);
+        if (!fxAt(scene, state, FX_POISON_CLOUD, ai.lungeTo, 2.0f, 200, WHITE, out))
+            fxTinted(scene, state, PROP_POOF, 4, 2.0f, ai.lungeTo, 2.0f, 200, {0.4f, 1.0f, 0.3f, 0.75f}, out);
     }
     if (pw == "quake" && lungeEnded) {                        // Goat: the ground shakes
-        fxTinted(scene, state, PROP_POOF, 4, 10.0f, ai.lungeTo, 3.6f, 24, {0.9f, 0.8f, 0.6f, 0.9f}, out);
+        if (!fxAt(scene, state, FX_QUAKE, ai.lungeTo, 3.8f, 30, WHITE, out))
+            fxTinted(scene, state, PROP_POOF, 4, 10.0f, ai.lungeTo, 3.6f, 24, {0.9f, 0.8f, 0.6f, 0.9f}, out);
         cue(out, Sfx::Death, pos, true, 0.5f, 0.8f);
         if (heroAlive && dist2D(ai.lungeTo, hero) < 2.0f) hits.push_back({1, ai.lungeTo});
     }
@@ -1136,7 +1174,8 @@ void roomPowers(const Scene& scene, SimState& state, EntityId id, EnemyAI& ai, I
     }
     if (pw == "regen" && ai.hp < k.hp * MELEE_TENTHS && tick > ai.lastHit + 150 && tick % 20u == 0u) {
         ai.hp += 2;                                           // Pig: eats and mends
-        if (tick % 60u == 0u) spawnFx(scene, state, PROP_HEART_PICKUP, 1, 0.0f, pos + Vec3{0.0f, 0.9f, 0.0f}, 0.45f, 24, out);
+        if (tick % 60u == 0u && !fxAt(scene, state, FX_REGEN, pos, 1.1f, 30, WHITE, out))
+            spawnFx(scene, state, PROP_HEART_PICKUP, 1, 0.0f, pos + Vec3{0.0f, 0.9f, 0.0f}, 0.45f, 24, out);
     }
     if (pw == "decoys" && !ai.split && ai.hp * 2 <= k.hp * MELEE_TENTHS) {  // Rat: splits again
         ai.split = true;
@@ -1260,7 +1299,8 @@ void stepEnemies(const Scene& scene, SimState& state, Vec3 hero, bool heroAlive,
     for (const auto& sp : splits) {
         for (int k = 0; k < 2; ++k)
             addAnimal(scene, state, sp.first, sp.second + Vec3{k ? 0.9f : -0.9f, 0.0f, 0.4f}, true, out);
-        spawnFx(scene, state, PROP_POOF, 4, 14.0f, sp.second, 1.2f, POOF_TICKS, out);
+        if (!fxAt(scene, state, FX_DECOY_POOF, sp.second, 1.4f, 20, WHITE, out))
+            spawnFx(scene, state, PROP_POOF, 4, 14.0f, sp.second, 1.2f, POOF_TICKS, out);
     }
     for (const auto& h : hits) {
         if (state.game.deadUntil || state.clock.tick < state.game.invulnUntil) break;
@@ -1583,7 +1623,8 @@ void stepRooms(const Scene& scene, SimState& state, Vec3 me, bool alive, Diff& o
             if (struck) killEnemy(scene, state, struck, out);
         }
         if (gone) {
-            spawnFx(scene, state, PROP_POOF, 4, 16.0f, p, 0.5f, 12, out);
+            if (b.hostile || !fxAt(scene, state, FX_FIREBALL_HIT, p, 0.9f, 22, WHITE, out))
+                spawnFx(scene, state, PROP_POOF, 4, 16.0f, p, 0.5f, 12, out);
             removeEntity(scene, state, b.id, out);
             it = g.bolts.erase(it);
             if (g.room < 0) return;
@@ -2171,6 +2212,7 @@ bool readGameConfig(const JsonValue& v, int sheetCount, GameConfig& out, std::st
     inum("zodiacSheet", g.zodiacSheet);
     inum("heroSheet", g.heroSheet);
     inum("mochiSheet", g.mochiSheet);
+    inum("fxSheet", g.fxSheet);
     inum("playerHp", g.playerHp);
     inum("maxCharms", g.maxCharms);
     inum("charmPrice", g.charmPrice);
