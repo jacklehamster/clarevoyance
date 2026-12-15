@@ -7,6 +7,7 @@
 #include "rng.h"
 #include "sprites.h"
 #include "text.h"
+#include "zodiac_sprites.h"
 
 #include <algorithm>
 #include <cmath>
@@ -56,6 +57,7 @@ const uint64_t OX_ARMOUR_TICKS = 180;
 const float DOOR_REACH     = 0.75f;
 const float DOOR_HINT      = 2.4f;
 const char* const HUB_NAME = "the Hall of the Twelve";
+const int ZODIAC_VARIANT   = 100;   // room "variant" 100+n: zodiac animal n on the zodiac sheet
 
 // Sizes on screen (world units).
 const Vec2 PERSON_SCALE = {0.72f, 1.08f};
@@ -159,6 +161,21 @@ void setPose(EnemyAI& ai, Instance& inst, int pose, float now) {
         else if (pose == CPOSE_WINDUP || pose == CPOSE_LUNGE) { cell = PROP_MOCHI_CAST; n = 1; }
         else if (pose == CPOSE_DAZED || pose == CPOSE_HURT) { cell = PROP_MOCHI_NAP; n = 1; }
         setAnimation(inst, cell, n, f, now);
+        ai.dirty = true;
+        return;
+    }
+    if (ai.variant >= ZODIAC_VARIANT) {   // a zodiac animal: its painted clips
+        int clip = ZC_IDLE;
+        switch (pose) {
+            case CPOSE_MOVE0: clip = ZC_WALK; break;
+            case CPOSE_WINDUP: clip = ZC_WINDUP; break;
+            case CPOSE_LUNGE: clip = ZC_ATTACK; break;
+            case CPOSE_DAZED: clip = ZC_RECOVER; break;
+            case CPOSE_HURT: clip = ZC_HURT; break;
+            default: break;
+        }
+        setAnimation(inst, zodiacFrame(ai.variant - ZODIAC_VARIANT, clip, 0), zodiacClipFrames(clip),
+                     static_cast<float>(zodiacClipFps(clip)), now);
         ai.dirty = true;
         return;
     }
@@ -960,7 +977,7 @@ EntityId addAnimal(const Scene& scene, SimState& state, int room, Vec3 at, bool 
     const float scale = minion ? rd.kind.scale * 0.6f : rd.kind.scale;
     Instance c = makeBillboard(at, {scale, scale});
     c.offset = {0.0f, scale * 0.47f};
-    c.sheet = static_cast<float>(rd.variant < 0 ? g.propSheet : g.creatureSheet);
+    c.sheet = static_cast<float>(rd.variant < 0 ? g.propSheet : rd.variant >= ZODIAC_VARIANT ? g.zodiacSheet : g.creatureSheet);
     c.tint = rd.tint;
     setPose(ai, c, CPOSE_IDLE0, timeAt(state.clock.tick));
     EntityId id = addEntity(state, c, 0, out);
@@ -1310,9 +1327,13 @@ void refreshDoors(const Scene& scene, SimState& state, Diff& out) {
         Vec3 toCentre = normalize(flat(Vec3{cfg.hubX, 0.0f, cfg.hubZ} - at));
         Instance statue = makeBillboard(at + toCentre * 1.1f, {0.8f, 0.8f});
         statue.offset = {0.0f, 0.38f};
-        statue.sheet = static_cast<float>(rd.variant < 0 ? cfg.propSheet : cfg.creatureSheet);
+        statue.sheet = static_cast<float>(rd.variant < 0 ? cfg.propSheet : rd.variant >= ZODIAC_VARIANT ? cfg.zodiacSheet : cfg.creatureSheet);
         statue.tint = done ? Vec4{0.5f, 0.5f, 0.5f, 0.45f} : rd.tint;
         if (rd.variant < 0) setAnimation(statue, PROP_MOCHI, 2, 2.0f, 0.0f);
+        else if (rd.variant >= ZODIAC_VARIANT) {
+            const int a = rd.variant - ZODIAC_VARIANT, clip = done ? ZC_DEFEATED : ZC_IDLE;
+            setAnimation(statue, zodiacFrame(a, clip, done ? 3 : 0), done ? 1 : 4, 4.0f, 0.0f);
+        }
         else setAnimation(statue, creatureFrame(rd.variant, done ? CPOSE_DAZED : CPOSE_IDLE0), done ? 1 : 2, 2.0f, 0.0f);
         g.doors.push_back(addEntity(state, statue, 0, out));
     }
@@ -2048,6 +2069,7 @@ bool readGameConfig(const JsonValue& v, int sheetCount, GameConfig& out, std::st
     inum("peopleSheet", g.peopleSheet);
     inum("creatureSheet", g.creatureSheet);
     inum("propSheet", g.propSheet);
+    inum("zodiacSheet", g.zodiacSheet);
     inum("playerHp", g.playerHp);
     inum("maxCharms", g.maxCharms);
     inum("charmPrice", g.charmPrice);

@@ -1,5 +1,6 @@
 // sprites.cpp — see sprites.h. Pixel art, painted by code.
 #include "sprites.h"
+#include "zodiac_sprites.h"
 #include "rng.h"
 
 #include <algorithm>
@@ -848,6 +849,7 @@ bool generateSheet(const std::string& kind, uint32_t seed, PixelSheet& out) {
     if (kind == "people")    { out = generatePeople(seed); return true; }
     if (kind == "creatures") { out = generateCreatures(seed); return true; }
     if (kind == "props")     { out = generateProps(seed); return true; }
+    if (kind == "zodiac")    { out = generateZodiac(); return true; }
     return false;
 }
 
