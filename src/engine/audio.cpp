@@ -1,16 +1,36 @@
 // audio.cpp — see audio.h.
 #include "audio.h"
 
+#include "speech.h"
+
 #include <SDL.h>
 
+#include <algorithm>
+#include <atomic>
 #include <cmath>
+#include <cstdio>
 #include <cstring>
+#include <vector>
+
+// minimp3 (CC0, https://github.com/lieff/minimp3): decodes the music track.
+#define MINIMP3_IMPLEMENTATION
+#define MINIMP3_ONLY_MP3
+#if defined(__clang__) || defined(__GNUC__)
+#pragma GCC diagnostic push
+#pragma GCC diagnostic ignored "-Wsign-compare"
+#pragma GCC diagnostic ignored "-Wunused-parameter"
+#pragma GCC diagnostic ignored "-Wunused-function"
+#endif
+#include "third_party/minimp3/minimp3.h"
+#if defined(__clang__) || defined(__GNUC__)
+#pragma GCC diagnostic pop
+#endif
 
 namespace cv {
 
 namespace {
 
-const int   SAMPLE_RATE = 44100;
+const int   SAMPLE_RATE = AUDIO_SAMPLE_RATE;
 const int   MAX_VOICES  = 48;
 const float TWO_PI      = 6.28318530718f;
 
@@ -18,6 +38,16 @@ const float TWO_PI      = 6.28318530718f;
 const float MASTER_GAIN = 2.2f;
 const float SFX_GAIN    = 0.9f;
 const float MUSIC_GAIN  = 0.42f;
+
+// The music track and the spoken voices (mixed after the effects' soft clip).
+const char* MUSIC_PATH       = "assets/audio/music.mp3";
+const float MUSIC_TRACK_GAIN = 0.35f;
+const float MUSIC_FADE_MS    = 1200.0f;   // in when a mood starts, out on Silent
+const float VOICE_GAIN       = 0.9f;
+const float DUCK_GAIN        = 0.316f;    // -10 dB under a voice
+const float DUCK_DOWN_MS     = 150.0f;
+const float DUCK_HOLD_MS     = 400.0f;    // after the voice ends
+const float DUCK_UP_MS       = 350.0f;
 
 // Positional cues: how far a sound carries, and how wide the stereo field is.
 const float HEAR_RANGE  = 22.0f;
@@ -45,6 +75,63 @@ struct Voice {
 };
 
 Voice voices[MAX_VOICES];
+
+// Music track: the whole MP3 in memory, decoded a frame at a time.
+std::vector<uint8_t> musicFile;
+size_t   musicPos = 0;
+mp3dec_t mp3dec;
+int16_t  mp3Pcm[MINIMP3_MAX_SAMPLES_PER_FRAME];
+int      mp3Len = 0, mp3At = 0, mp3Ch = 2;
+bool     musicLoaded = false, musicTried = false;
+float    musicLevel = 0.0f;               // fade, 0..1
+
+// The current spoken line (44.1 kHz stereo), and the ducking it drives.
+std::vector<float> voicePcm;
+size_t   voiceAt = 0;
+float    duck = 1.0f;
+long     sinceVoice = 1L << 30;           // samples since a voice was last heard
+
+std::atomic<bool> mutedFlag{false};
+uint32_t audioDevice = 0;
+
+void loadMusic() {
+    if (musicTried) return;
+    musicTried = true;
+    FILE* f = std::fopen(MUSIC_PATH, "rb");
+    if (!f) { SDL_Log("Audio: no music track at %s — generative music instead", MUSIC_PATH); return; }
+    std::fseek(f, 0, SEEK_END);
+    long size = std::ftell(f);
+    std::fseek(f, 0, SEEK_SET);
+    if (size > 0) {
+        musicFile.resize(static_cast<size_t>(size));
+        if (std::fread(musicFile.data(), 1, musicFile.size(), f) != musicFile.size()) musicFile.clear();
+    }
+    std::fclose(f);
+    mp3dec_init(&mp3dec);
+    musicPos = 0;
+    mp3Len = mp3At = 0;
+    musicLoaded = !musicFile.empty();
+}
+
+// Next stereo frame of the track, looping at the end.
+void nextMusic(float& l, float& r) {
+    l = r = 0.0f;
+    for (int tries = 0; mp3At >= mp3Len && tries < 16; ++tries) {
+        if (musicPos >= musicFile.size()) { musicPos = 0; mp3dec_init(&mp3dec); }
+        mp3dec_frame_info_t info;
+        int n = mp3dec_decode_frame(&mp3dec, musicFile.data() + musicPos,
+                                    static_cast<int>(musicFile.size() - musicPos), mp3Pcm, &info);
+        if (info.frame_bytes == 0) { musicPos = musicFile.size(); continue; }
+        musicPos += static_cast<size_t>(info.frame_bytes);
+        mp3Len = n;
+        mp3At = 0;
+        mp3Ch = info.channels == 1 ? 1 : 2;
+    }
+    if (mp3At >= mp3Len) return;
+    if (mp3Ch == 2) { l = mp3Pcm[2 * mp3At] / 32768.0f; r = mp3Pcm[2 * mp3At + 1] / 32768.0f; }
+    else l = r = mp3Pcm[mp3At] / 32768.0f;
+    ++mp3At;
+}
 uint32_t rng = 0x9E3779B9u;
 float masterGain = MASTER_GAIN;
 
@@ -286,7 +373,7 @@ void musicStep() {
         if (pendingMood != currentMood) { currentMood = pendingMood; barIndex = 0; }
     }
     const MoodDef& m = MOODS[currentMood];
-    if (currentMood == 0) {
+    if (currentMood == 0 || musicLoaded) {   // the track plays instead
         stepInBar = (stepInBar + 1) % 16;
         if (stepInBar == 0) ++barIndex;
         return;
@@ -364,13 +451,20 @@ bool Audio::init() {
         SDL_Log("Audio: cannot open a device (%s) — running silent", SDL_GetError());
         return false;
     }
+    audioDevice = device_;
+    loadMusic();
+    speechInstall();
     SDL_PauseAudioDevice(device_, 0);
     return true;
 }
 
 void Audio::shutdown() {
+    speechStop();
+    speechHooks().speak = nullptr;
+    speechHooks().speaking = nullptr;
     if (device_) SDL_CloseAudioDevice(device_);
     device_ = 0;
+    audioDevice = 0;
 }
 
 void Audio::callback(void* user, uint8_t* stream, int len) {
@@ -381,6 +475,12 @@ void Audio::callback(void* user, uint8_t* stream, int len) {
 void Audio::render(float* out, int frames) {
     std::memset(out, 0, static_cast<size_t>(frames) * 2 * sizeof(float));
     const MoodDef* m = &MOODS[currentMood];
+    const bool external = speechExternalActive();       // the browser or SAPI is talking
+    const float on = masterGain > 0.0f ? 1.0f : 0.0f;   // M mutes the track and voices too
+    const float fadeStep = 1.0f / (MUSIC_FADE_MS * SAMPLE_RATE / 1000.0f);
+    const float duckDown = (1.0f - DUCK_GAIN) / (DUCK_DOWN_MS * SAMPLE_RATE / 1000.0f);
+    const float duckUp = (1.0f - DUCK_GAIN) / (DUCK_UP_MS * SAMPLE_RATE / 1000.0f);
+    const long duckHold = static_cast<long>(DUCK_HOLD_MS * SAMPLE_RATE / 1000.0f);
     for (int f = 0; f < frames; ++f) {
         if (--samplesToStep <= 0) {
             musicStep();
@@ -399,8 +499,36 @@ void Audio::render(float* out, int frames) {
         // Gentle soft clip so stacked sounds never crack.
         l *= masterGain;
         r *= masterGain;
-        out[2 * f]     = l / (1.0f + std::fabs(l));
-        out[2 * f + 1] = r / (1.0f + std::fabs(r));
+        l = l / (1.0f + std::fabs(l));
+        r = r / (1.0f + std::fabs(r));
+
+        // The spoken line.
+        float vl = 0.0f, vr = 0.0f;
+        const bool talking = external || voiceAt < voicePcm.size();
+        if (voiceAt + 1 < voicePcm.size()) { vl = voicePcm[voiceAt]; vr = voicePcm[voiceAt + 1]; }
+        if (voiceAt < voicePcm.size()) voiceAt += 2;
+        sinceVoice = talking ? 0 : (sinceVoice < (1L << 30) ? sinceVoice + 1 : sinceVoice);
+        // Ducking: down while a voice speaks, back up a moment after it ends.
+        if (sinceVoice < duckHold) duck = duck - duckDown > DUCK_GAIN ? duck - duckDown : DUCK_GAIN;
+        else duck = duck + duckUp < 1.0f ? duck + duckUp : 1.0f;
+
+        // The music track, faded in while a mood plays.
+        float ml = 0.0f, mr = 0.0f;
+        if (musicLoaded) {
+            const float target = currentMood != 0 ? 1.0f : 0.0f;
+            if (musicLevel < target) musicLevel = std::min(target, musicLevel + fadeStep);
+            else if (musicLevel > target) musicLevel = std::max(target, musicLevel - fadeStep);
+            if (musicLevel > 0.0f) {
+                nextMusic(ml, mr);
+                const float g = MUSIC_TRACK_GAIN * musicLevel * duck;
+                ml *= g;
+                mr *= g;
+            }
+        }
+        l += (ml + vl * VOICE_GAIN) * on;
+        r += (mr + vr * VOICE_GAIN) * on;
+        out[2 * f]     = l > 1.0f ? 1.0f : (l < -1.0f ? -1.0f : l);
+        out[2 * f + 1] = r > 1.0f ? 1.0f : (r < -1.0f ? -1.0f : r);
     }
 }
 
@@ -422,7 +550,25 @@ void Audio::play(const SoundCue& cue, Vec3 listener, Vec3 listenerRight) {
 
 void Audio::cueNow(const SoundCue& cue, float pan) { playSfx(cue.sfx, cue.pitch, cue.gain, pan); }
 
-void Audio::setMoodOffline(Mood mood) { pendingMood = static_cast<int>(mood); }
+void Audio::setMoodOffline(Mood mood) {
+    loadMusic();
+    pendingMood = static_cast<int>(mood);
+}
+
+void Audio::restartMusicOffline() {
+    loadMusic();
+    musicPos = 0;
+    mp3Len = mp3At = 0;
+    musicLevel = 0.0f;
+    mp3dec_init(&mp3dec);
+    voicePcm.clear();
+    voiceAt = 0;
+}
+
+void Audio::speakOffline(const std::string& text, int voice) {
+    std::vector<float> pcm;
+    if (speechRenderPcm(text, voice, pcm)) { voicePcm.swap(pcm); voiceAt = 0; }
+}
 
 void Audio::setMood(Mood mood) {
     if (!device_) return;
@@ -433,10 +579,32 @@ void Audio::setMood(Mood mood) {
 
 void Audio::setMuted(bool muted) {
     muted_ = muted;
+    mutedFlag = muted;
+    if (muted) speechStop();
     if (!device_) return;
     SDL_LockAudioDevice(device_);
     masterGain = muted ? 0.0f : MASTER_GAIN;
     SDL_UnlockAudioDevice(device_);
 }
+
+} // namespace cv
+
+namespace cv {
+
+void audioQueueVoicePcm(std::vector<float> stereo) {
+    if (audioDevice) SDL_LockAudioDevice(audioDevice);
+    voicePcm.swap(stereo);
+    voiceAt = 0;
+    if (audioDevice) SDL_UnlockAudioDevice(audioDevice);
+}
+
+bool audioVoicePlaying() {
+    if (audioDevice) SDL_LockAudioDevice(audioDevice);
+    const bool playing = voiceAt < voicePcm.size();
+    if (audioDevice) SDL_UnlockAudioDevice(audioDevice);
+    return playing;
+}
+
+bool audioIsMuted() { return mutedFlag.load(); }
 
 } // namespace cv

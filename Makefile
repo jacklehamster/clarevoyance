@@ -20,6 +20,7 @@ WASM_FLAGS := -std=c++17 -O2 -ffp-contract=off -Isrc/engine -Isrc/game \
               --emrun \
               --preload-file art \
               --preload-file src/levels@scenes \
+              --preload-file assets/audio \
               --shell-file web/shell.html \
               --pre-js web/pre.js
 
@@ -134,6 +135,7 @@ bundle: $(BIN)
 
 run: bundle
 	@cp -r art $(APP)/Contents/MacOS/
+	@mkdir -p $(APP)/Contents/MacOS/assets && cp -r assets/audio $(APP)/Contents/MacOS/assets/
 	open $(APP)
 
 # ---------------------------------------------------------------------------

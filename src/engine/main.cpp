@@ -49,6 +49,7 @@
 #include "renderer.h"
 #include "screenshot.h"
 #include "sdl_input.h"
+#include "speech.h"
 #include "scene.h"
 #include "events.h"
 #include "input.h"
@@ -207,6 +208,7 @@ struct LoopContext {
     bool        recording = false;
     std::vector<std::pair<uint64_t, SoundCue>> recSounds;
     std::vector<std::pair<uint64_t, Mood>> recMoods;
+    std::vector<std::pair<uint64_t, SpokenLine>> recVoices;   // the animals' spoken lines
 };
 
 // --- Mochi ---------------------------------------------------------------------------
@@ -540,7 +542,9 @@ static void tickScene(LoopContext* ctx) {
         for (const SoundCue& c : diff.sounds) ctx->recSounds.push_back({t, c});
         if (ctx->recMoods.empty() || ctx->recMoods.back().second != ctx->sim->game.mood)
             ctx->recMoods.push_back({t, ctx->sim->game.mood});
+        for (const SpokenLine& s : speechHooks().recorded) ctx->recVoices.push_back({t, s});
     }
+    speechHooks().recorded.clear();
 }
 
 static void frame(void* arg) {
@@ -584,6 +588,11 @@ static void frame(void* arg) {
                 ctx->activeCam = (ctx->activeCam + 1) % 2;
             if (event.key.keysym.sym == SDLK_m && event.key.repeat == 0 && ctx->audio)
                 ctx->audio->setMuted(!ctx->audio->muted());
+            if (event.key.keysym.sym == SDLK_F8 && event.key.repeat == 0) {   // voice check
+                static int v = 0;
+                audioSpeak("You cannot outrun the year of the animal, little seer!", v);
+                v = (v + 1) % VOICE_COUNT;
+            }
         }
         if (event.type == SDL_WINDOWEVENT &&
             (event.window.event == SDL_WINDOWEVENT_RESIZED ||
@@ -1200,8 +1209,12 @@ static int runPlaytest(LoopContext* ctx, const std::string& cmdPath, const std::
                 const int perTick = 44100 / 60;
                 std::vector<float> buf(static_cast<size_t>(perTick) * 2);
                 std::vector<int16_t> pcm;
-                size_t si = 0, mi = 0;
+                size_t si = 0, mi = 0, vi = 0;
+                a.restartMusicOffline();
+                speechHooks().record = false;
                 for (uint64_t t = recFirstTick; t <= ctx->sim->clock.tick; ++t) {
+                    for (; vi < ctx->recVoices.size() && ctx->recVoices[vi].first <= t; ++vi)
+                        a.speakOffline(ctx->recVoices[vi].second.text, ctx->recVoices[vi].second.voice);
                     while (mi < ctx->recMoods.size() && ctx->recMoods[mi].first <= t) a.setMoodOffline(ctx->recMoods[mi++].second);
                     while (si < ctx->recSounds.size() && ctx->recSounds[si].first <= t) a.playOffline(ctx->recSounds[si++].second);
                     int extra = 0;
@@ -1228,7 +1241,13 @@ static int runPlaytest(LoopContext* ctx, const std::string& cmdPath, const std::
                 ctx->recSounds.clear();
                 ctx->recMoods.clear();
                 ctx->recMoods.push_back({recFirstTick, ctx->sim->game.mood});
+                ctx->recVoices.clear();
+                speechHooks().record = true;
+                speechHooks().recorded.clear();
             }
+        } else if (cmd == "say" && w.size() >= 3) {
+            // say <voice 0..12> <words>: an animal speaks (heard in a recording's sound.wav).
+            audioSpeak(line.substr(line.find(w[2], line.find(w[1]) + w[1].size())), std::atoi(w[1].c_str()));
         } else if (cmd == "wait") {
             idle(static_cast<int>(std::lround(seconds(1, 1.0f) * 60.0f)));
         } else if (cmd == "look") {

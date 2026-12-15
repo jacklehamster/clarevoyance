@@ -8,7 +8,7 @@ name: Windows build + Tryll run
 on:
   push:
     branches: [main]
-    paths: ['src/**', 'tools/**', 'scripts/zodiac_session.txt', 'CMakeLists.txt', '.github/workflows/windows.yml']
+    paths: ['src/**', 'tools/**', 'assets/**', 'scripts/zodiac_session.txt', 'CMakeLists.txt', '.github/workflows/windows.yml']
   workflow_dispatch:
 
 jobs:
@@ -49,6 +49,8 @@ jobs:
           New-Item -ItemType Directory -Force "$out/src" | Out-Null
           Copy-Item src/levels "$out/src/levels" -Recurse
           Copy-Item art $out -Recurse
+          New-Item -ItemType Directory -Force "$out/assets" | Out-Null
+          Copy-Item assets/audio "$out/assets/audio" -Recurse
           Copy-Item tools/mochi_bridge/README.txt "$out/README.txt"
           # The Visual C++ runtime, app-local, for machines without the redistributable.
           foreach ($dll in "vcruntime140.dll", "vcruntime140_1.dll", "msvcp140.dll") {
