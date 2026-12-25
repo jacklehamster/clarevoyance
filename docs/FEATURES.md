@@ -112,16 +112,17 @@ check: `make -j4 test-solstice` (a bot finishes each chapter) and `tests/test_so
 
 | # | Feature | How to see it | What should happen |
 |---|---------|---------------|--------------------|
-| S1 | The late blade | Chapter I, first Lanternman. | The cut lands one second after the strike, where you planted it: aim at the ghost. |
+| S1 | Two weapons | Chapter I. | The sword (SPACE) hits the enemy in front of you at once. The bomb (X or B, pad Y) flies to his ghost and goes off one second later: it takes two knots, breaks a guard, interrupts, and never hurts Clare. Labels above the enemy and the ghost say which key is for which. |
 | S2 | Two kinds of future | Any fight. | Blue dashes = he may still change his mind; gold = certain, whatever you do. |
-| S3 | The Sight | Hold E (from the middle of chapter I). | The world slows to a crawl; several cuts can be planted before letting go. |
+| S3 | The Sight | Hold E (from the middle of chapter I). | The world slows to a crawl; several bombs can be laid before letting go. |
 | S4 | Refused deaths | Let yourself be hit. | The world un-sews, the fight rewinds and starts again; the hint comes back. |
 | S5 | The sewn world | Walk. | Ground and trees sew themselves around Clare; what is beyond is bare indigo cloth. |
 | S6 | The bridge | Chapter IV. | Giant hands fall on the gold discs while the bridge comes undone behind you. |
-| S7 | The cut from the dream | Chapter VII, the end. | The blow struck in the prologue finally lands. |
+| S7 | The bomb from the dream | Chapter VII, the end. | The bomb thrown in the prologue finally goes off. |
 | S8 | Two endings | Chapter VIII, the fork. | Left: the North. Right: home. |
 | S9 | Two languages | L. | English / French, everywhere. |
 | S10 | Close places | Any chapter. | A few seconds of walking at most between two encounters; Clare walks faster out of combat. |
 | S11 | The rush | SHIFT / K / middle click / pad B, taught in chapter I. | A 3.4 m burst during which nothing touches Clare. Rushing *through* a blow makes the sword glow: the next cut deals double damage and interrupts. |
-| S12 | Hammering does not pay | Press strike over and over. | Two cuts may hang in the air at once (three on the ice, five in the Sight); one more and Clare stumbles, and the nearest foes stop waiting. A cut that lands on nobody also provokes one. A blow under way is not interrupted by an ordinary cut. |
-| S13 | The Seamstress | Chapter VI. | A machine: her pattern never depends on the player, so every ghost is gold. Only her open heart can be hurt, for about a second; strike the ghost whose heart is open. The turning thread can only be crossed with the rush. `SOL_BOT=2` (hammering) never lands a single cut on her. |
+| S12 | Hammering is not enough | Play with the sword only (`SOL_BOT=2`). | It gets through soldiers, at the price of blood. It does not beat Spirolo (bombs must break the ice), nor the Seamstress. The Twins parry the sword until they have struck; the King sidesteps it, then gloats and can be hit. |
+| S13 | The Seamstress | Chapter VI. | A machine: her pattern never depends on the player, so every ghost is gold. Only her open heart can be hurt, for about a second; strike her then, or bomb the ghost whose heart is open. The turning thread can only be crossed with the rush. `SOL_BOT=2` (hammering) never beats her. |
+| S14 | Close-ups | Any dialogue. | The speakers appear in large on each side, drawn and stitched, with an expression per line; they blink, their mouth moves, and the one who listens reacts. `[sad]` or `[angry>tears]` (speaker > Clare) before a line of `story.txt` picks it; `make faces` redraws them. |

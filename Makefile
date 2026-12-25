@@ -58,7 +58,7 @@ IMGDIFF   := tools/imgdiff
 TEST_FRAMES := 120
 TEST_TIME   := 2.0
 
-.PHONY: all build bundle run demo demo-controls demo-events demo-menu demo-world demo-quest \
+.PHONY: faces all build bundle run demo demo-controls demo-events demo-menu demo-world demo-quest \
         demo-explore demo-dungeon demo-village play clean \
         build-wasm run-wasm \
         deploy \
@@ -178,6 +178,10 @@ test-solstice-%: $(SOL_BIN)
 	@SOL_BOT=1 SOL_ONE=1 SOL_CHAPTER=$* SOL_SHOTS=$(TEST_DIR)/solstice/$* SOL_TIME=400 SOL_EVERY=20 ./$(SOL_BIN) > $(TEST_DIR)/solstice/$*.log 2>&1
 	@tail -1 $(TEST_DIR)/solstice/$*.log
 	@grep -q "finished=1 gl=0" $(TEST_DIR)/solstice/$*.log
+
+# Redraw the faces of the dialogues (needs Chrome and Pillow), and the index of their expressions.
+faces:
+	python3 tools/faces/faces.py
 
 # Repaint every character sheet from its 3D model (tools/bake).
 bake: tools/bake/bake.cpp

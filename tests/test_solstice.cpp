@@ -34,6 +34,7 @@ Input scripted(int i) {
     in.strike = i % 41 == 7;
     in.dash = i % 97 == 50;
     in.sight = i % 300 > 240;
+    in.bomb = i % 130 == 20;
     return in;
 }
 
@@ -78,18 +79,57 @@ void visionsComeTrue() {
     CHECK(checked > 0);
 }
 
-void theBladeIsLate() {
+// A dummy: a guard who stands still in front of Clare.
+World dummy(float z) {
     World w;
     w.p.x = 0; w.p.z = 0; w.p.dx = 0; w.p.dz = -1; w.p.yaw = 3.14159f;
-    Enemy* e = w.spawn(K_GUARD, 0, -1.1f, 3);
-    CHECK(e != nullptr);
-    e->st = E_IDLE;                                     // a dummy: it stands still
-    const int hp = e->hp;
+    w.spawn(K_GUARD, 0, z, 9)->st = E_IDLE;
+    return w;
+}
+
+// The sword hits the one she sees, at once.
+void theSwordIsNow() {
+    World w = dummy(-1.1f);
+    const int hp = w.e[0].hp;
     Input hit; hit.strike = true;
     w.step(hit, nullptr);
     int landed = -1;
-    for (int i = 1; i < HORIZON * 2 && landed < 0; i++) { w.step(Input(), nullptr); if (w.e[0].hp < hp) landed = i; }
-    CHECK(landed >= HORIZON - 2 && landed <= HORIZON + 12);
+    for (int i = 1; i < HORIZON && landed < 0; i++) { w.step(Input(), nullptr); if (w.e[0].hp < hp) landed = i; }
+    CHECK(landed >= 0 && landed <= CUT_T + 2);
+}
+
+// The bomb hurts whoever stands there one second later, and nobody before.
+void theBombIsLate() {
+    World w = dummy(-3.0f);
+    const int hp = w.e[0].hp;
+    std::vector<Ev> ev;
+    Input in; in.bomb = true;
+    w.step(in, &ev);
+    int landed = -1, burst = -1;
+    for (int i = 1; i < HORIZON * 2; i++) {
+        ev.clear(); w.step(Input(), &ev);
+        for (const Ev& x : ev) if (x.k == EV_BURST && burst < 0) burst = i;
+        if (w.e[0].hp < hp && landed < 0) landed = i;
+    }
+    CHECK(burst >= HORIZON - 2 && burst <= HORIZON + 2);
+    CHECK(landed == burst && w.e[0].hp == hp - BOMB_DMG);
+}
+
+// Thrown at a man who walks away, it goes to his ghost and still catches him.
+void theBombFindsTheGhost() {
+    int hit = 0, thrown = 0;
+    for (int seed = 1; seed <= 12; seed++) {
+        World w; w.rng = (uint32_t)seed; w.p.z = 4; w.p.dz = -1; w.p.yaw = 3.14159f; w.sightOk = 1;
+        w.spawn(K_GUARD, (seed % 5) - 2.0f, -2.0f, 9);
+        for (int i = 0; i < 30 + seed * 3; i++) w.step(Input(), nullptr);
+        const int hp = w.e[0].hp;
+        Input in; in.bomb = true;
+        w.step(in, nullptr); thrown++;
+        for (int i = 0; i < HORIZON + 3; i++) w.step(Input(), nullptr);
+        hit += w.e[0].hp < hp;
+    }
+    std::printf("solstice: %d bombs thrown at a ghost, %d hit the man\n", thrown, hit);
+    CHECK(hit >= 10);
 }
 
 // A guard one lunge away, already winding up: his blow is on its way.
@@ -118,29 +158,6 @@ void theRushGoesThrough() {
     CHECK(rush.p.edge > 0);                             // and the next cut is sharp
 }
 
-void twoCutsAtMost() {
-    World w = duel(9);
-    w.e[0].st = E_IDLE;
-    std::vector<Ev> ev;
-    int most = 0, fumbles = 0;
-    for (int i = 0; i < 50; i++) {
-        Input in; in.strike = i % 6 == 0;
-        w.step(in, &ev);
-        if (w.hanging() > most) most = w.hanging();
-    }
-    for (const Ev& x : ev) fumbles += x.k == EV_FUMBLE;
-    CHECK(most == HANG && fumbles > 0);
-}
-
-void aBlowUnderWayIsCertain() {
-    World w = duel(9);
-    w.p.x = 3;                                          // out of the way
-    Cut& c = w.c[0]; c.on = 1; c.x = 0; c.z = -1.2f; c.yaw = 3.14159f; c.t = 6;
-    int hp = w.e[0].hp; bool struck = false;
-    for (int i = 0; i < 45; i++) { w.step(Input(), nullptr); struck |= w.e[0].st == E_STRIKE; }
-    CHECK(w.e[0].hp < hp && struck);                    // he bleeds, and strikes all the same
-}
-
 // How one kind of player does against a given crowd: fights won out of `n`, and blows taken.
 struct Score { int won = 0, hurts = 0, dealt = 0; };
 template <class Crowd> Score fights(int n, bool reads, Crowd crowd) {
@@ -159,16 +176,16 @@ template <class Crowd> Score fights(int n, bool reads, Crowd crowd) {
     return s;
 }
 
-// Hammering the sword costs blood against soldiers, and loses to a hammer with archers behind it.
-void hammeringLoses() {
+// Hammering the sword gets through soldiers, but it costs blood. A brute with archers behind him asks for more.
+void hammeringCosts() {
     auto soldiers = [](World& w) { w.spawn(K_GUARD, -4, -3); w.spawn(K_GUARD, 4, -3); w.spawn(K_GUARD, -2, -5); w.spawn(K_GUARD, 2, -5); w.spawn(K_LANCER, 0, -7); };
     auto brute = [](World& w) { w.spawn(K_BRUTE, 0, -3); w.spawn(K_ARCHER, -5, -6); w.spawn(K_ARCHER, 5, -6); };
     Score hs = fights(12, false, soldiers), rs = fights(12, true, soldiers), hb = fights(12, false, brute), rb = fights(12, true, brute);
     std::printf("solstice: 12 fights, hammering / reading. soldiers: %d / %d won, %d / %d blows taken. brute and archers: %d / %d won\n", hs.won, rs.won, hs.hurts, rs.hurts, hb.won, rb.won);
     CHECK(rs.won == 12);
     CHECK(hs.hurts >= 12 && rs.hurts * 4 <= hs.hurts);
-    CHECK(hb.won <= 4);
-    CHECK(rb.won >= 9);
+    CHECK(rb.won >= 11);
+    CHECK(hb.won <= 8);
 }
 
 // The Seamstress is a machine: nothing Clare does changes what she will do.
@@ -200,12 +217,12 @@ void onlyReadingBeatsTheMachine() {
 
 void test_solstice() {
     theRushGoesThrough();
-    twoCutsAtMost();
-    aBlowUnderWayIsCertain();
-    hammeringLoses();
+    theSwordIsNow();
+    theBombIsLate();
+    theBombFindsTheGhost();
+    hammeringCosts();
     theMachineNeverChangesHerMind();
     onlyReadingBeatsTheMachine();
     replay();
     visionsComeTrue();
-    theBladeIsLate();
 }

@@ -35,14 +35,14 @@ struct Sprite {
     float lift = 0;                 // height above its shadow
 };
 
-enum FxKind { FX_GLOW, FX_ARC, FX_RING, FX_DISC, FX_BEAM, FX_BLOB, FX_SHARD, FX_LINE, FX_SMOKE, FX_CRACK, FX_THREAD };
+enum FxKind { FX_GLOW, FX_ARC, FX_RING, FX_DISC, FX_BEAM, FX_BLOB, FX_SHARD, FX_LINE, FX_SMOKE, FX_CRACK, FX_THREAD, FX_BALL };   // FX_BALL: a solid ball of wound thread, par.x = its spin
 // One quad: centre, half-axes, kind, four free parameters. Premultiplied alpha:
 // a = 0 adds light, a = 1 covers.
 struct Fx { V3 c, u, v; int kind = 0; V4 col{1, 1, 1, 0}; V4 par; };
 
 struct Draw { int mesh; M4 model; V4 tint{1, 1, 1, 0}; };
 
-struct UiQuad { float x, y, w, h, u0, v0, u1, v1; V4 col; float kind; float par; };
+struct UiQuad { float x, y, w, h, u0, v0, u1, v1; V4 col; float kind; float par; };   // kind 7, 8: a piece of Frame::face[0], [1]
 
 struct Post {
     float exposure = 1, bloom = 1, vignette = 1, aberration = 0, grain = 1;
@@ -72,7 +72,7 @@ struct Frame {
     std::vector<Draw> draws;
     std::vector<Sprite> sprites;
     std::vector<Fx> fx;
-    std::vector<UiQuad> ui;
+    std::vector<UiQuad> ui; int face[2] = {-1, -1};   // the two portraits UiQuad kinds 7 and 8 are cut from (gfxFace)
     Post post;
 };
 
@@ -83,6 +83,7 @@ bool gfxInit(const char* assetDir);
 void gfxResize(int w, int h, float quality = 1);   // output size in pixels; the 3D is drawn at quality × that, words stay sharp
 void gfxFinish();                              // wait for the GPU (benchmarks only)
 int  gfxMesh(const std::vector<Vtx>& v, const std::vector<uint32_t>& idx, int reuse = -1);
+int  gfxFace(const char* name);                 // loads art/solstice/face_<name>.png once; -1 if missing
 void gfxNeedSheet(int id, const char* name);   // loads art/solstice/<name>_{c,n}.png once
 void gfxDropSheets();                          // forget all (chapter change)
 bool gfxSheetReady(int id);

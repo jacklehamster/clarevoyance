@@ -47,6 +47,7 @@ void key(SDL_Scancode k) {
     switch (k) {
     case SDL_SCANCODE_SPACE: case SDL_SCANCODE_J: case SDL_SCANCODE_RETURN: pressed.in.strike = pressed.ok = true; break;
     case SDL_SCANCODE_LSHIFT: case SDL_SCANCODE_RSHIFT: case SDL_SCANCODE_K: pressed.in.dash = true; break;
+    case SDL_SCANCODE_X: case SDL_SCANCODE_B: pressed.in.bomb = true; break;
     case SDL_SCANCODE_Q: case SDL_SCANCODE_Z: pressed.turnL = true; break;
     case SDL_SCANCODE_C: pressed.turnR = true; break;
     case SDL_SCANCODE_LEFT: case SDL_SCANCODE_A: if (game.onTitle()) pressed.turnL = true; break;
@@ -63,7 +64,7 @@ void poll() {
         case SDL_MOUSEBUTTONDOWN: if (e.button.button == SDL_BUTTON_LEFT) pressed.in.strike = pressed.ok = true; if (e.button.button == SDL_BUTTON_MIDDLE) pressed.in.dash = true; break;
         case SDL_CONTROLLERDEVICEADDED: if (!pad) pad = SDL_GameControllerOpen(e.cdevice.which); break;
         case SDL_CONTROLLERDEVICEREMOVED: if (pad) { SDL_GameControllerClose(pad); pad = nullptr; } break;
-        case SDL_CONTROLLERBUTTONDOWN: switch (e.cbutton.button) { case SDL_CONTROLLER_BUTTON_A: case SDL_CONTROLLER_BUTTON_X: pressed.in.strike = pressed.ok = true; break; case SDL_CONTROLLER_BUTTON_B: pressed.in.dash = true; break; case SDL_CONTROLLER_BUTTON_LEFTSHOULDER: pressed.turnL = true; break; case SDL_CONTROLLER_BUTTON_RIGHTSHOULDER: pressed.turnR = true; break; } break; }
+        case SDL_CONTROLLERBUTTONDOWN: switch (e.cbutton.button) { case SDL_CONTROLLER_BUTTON_A: case SDL_CONTROLLER_BUTTON_X: pressed.in.strike = pressed.ok = true; break; case SDL_CONTROLLER_BUTTON_Y: pressed.in.bomb = true; break; case SDL_CONTROLLER_BUTTON_B: pressed.in.dash = true; break; case SDL_CONTROLLER_BUTTON_LEFTSHOULDER: pressed.turnL = true; break; case SDL_CONTROLLER_BUTTON_RIGHTSHOULDER: pressed.turnR = true; break; } break; }
     const Uint8* s = SDL_GetKeyboardState(nullptr); Input& in = pressed.in; in.mx = (float)((s[SDL_SCANCODE_D] || s[SDL_SCANCODE_RIGHT]) - (s[SDL_SCANCODE_A] || s[SDL_SCANCODE_LEFT])); in.mz = (float)((s[SDL_SCANCODE_S] || s[SDL_SCANCODE_DOWN]) - (s[SDL_SCANCODE_W] || s[SDL_SCANCODE_UP])); in.sight = s[SDL_SCANCODE_E] || (SDL_GetMouseState(nullptr, nullptr) & SDL_BUTTON_RMASK);
     if (pad) { float x = SDL_GameControllerGetAxis(pad, SDL_CONTROLLER_AXIS_LEFTX) / 32767.f, y = SDL_GameControllerGetAxis(pad, SDL_CONTROLLER_AXIS_LEFTY) / 32767.f; if (x * x + y * y > .06f) { in.mx = x; in.mz = y; } in.sight |= SDL_GameControllerGetAxis(pad, SDL_CONTROLLER_AXIS_TRIGGERRIGHT) > 9000 || SDL_GameControllerGetAxis(pad, SDL_CONTROLLER_AXIS_TRIGGERLEFT) > 9000; } }
 void step() { game.tick(pressed); Input held = pressed.in; pressed = Keys(); pressed.in.mx = held.mx; pressed.in.mz = held.mz; pressed.in.sight = held.sight; }

@@ -105,6 +105,9 @@ int gfxMesh(const std::vector<Vtx>& v, const std::vector<uint32_t>& idx, int reu
 }
 bool gfxSheetReady(int id) { return sheetLayer.count(id) > 0; }
 void gfxDropSheets() { sheetLayer.clear(); }
+int gfxFace(const char* name) {
+    static std::vector<std::pair<std::string, GLuint>> all; for (size_t i = 0; i < all.size(); i++) if (all[i].first == name) return (int)all[i].second; int w, h, n; std::string p = dir + "/face_" + name + ".png"; unsigned char* px = stbi_load(p.c_str(), &w, &h, &n, 4); if (!px) { fprintf(stderr, "face missing %s\n", p.c_str()); return -1; }
+    for (int i = 0; i < w * h; i++) for (int k = 0; k < 3; k++) px[i * 4 + k] = (unsigned char)(px[i * 4 + k] * px[i * 4 + 3] / 255); GLuint t = tex2d(w, h, GL_RGBA8, GL_RGBA, GL_UNSIGNED_BYTE, GL_LINEAR, px); stbi_image_free(px); all.push_back({name, t}); return (int)t; }
 void gfxNeedSheet(int id, const char* name) {
     if (sheetLayer.count(id)) return; int layer = (int)sheetLayer.size(); if (layer >= SHEET_LAYERS) { fprintf(stderr, "too many sheets: %s\n", name); return; } sheetLayer[id] = layer;
     for (int k = 0; k < 2; k++) { int w, h, n; std::string p = dir + "/" + name + (k ? "_n.png" : "_c.png"); unsigned char* px = stbi_load(p.c_str(), &w, &h, &n, 4); if (!px) { fprintf(stderr, "sheet missing %s\n", p.c_str()); continue; } bindTex(0, GL_TEXTURE_2D_ARRAY, k ? nrmArr : colArr); glPixelStorei(GL_UNPACK_ALIGNMENT, 1); glTexSubImage3D(GL_TEXTURE_2D_ARRAY, 0, 0, 0, layer, w, std::min(h, LAYER_H), 1, GL_RGBA, GL_UNSIGNED_BYTE, px); stbi_image_free(px); }
@@ -181,7 +184,7 @@ void gfxRender(const Frame& f, unsigned fbo) {
 
     // ---- composite
     glBindFramebuffer(GL_FRAMEBUFFER, fbo); glViewport(0, 0, outW, outH); glUseProgram(pPost.id); bindTex(0, GL_TEXTURE_2D, hdr.tex); bindTex(1, GL_TEXTURE_2D, upRt[0].tex); bindTex(2, GL_TEXTURE_2D, bloomRt[0].tex); bindTex(3, GL_TEXTURE_2D, bloomRt[1].tex); bindTex(4, GL_TEXTURE_2D, air2.tex); pPost.i("uHdr", 0); pPost.i("uBloom", 1); pPost.i("uSoft", 2); pPost.i("uSoft2", 3); pPost.i("uAir", 4); pPost.i("uDepth", 6); const Post& P = f.post; pPost.m("uInv", inv); pPost.v("uEye", f.eye); pPost.f("uTime", f.time); pPost.v("uP0", V4{P.exposure, P.bloom, P.vignette, P.aberration}); pPost.v("uP1", V4{P.focus, P.dof, P.sight, P.rewind}); pPost.v("uP2", V4{P.grain, P.letterbox, 0, 0}); pPost.v("uFade", P.fade); pPost.v("uLift", P.lift); pPost.v("uGain", P.gain); pPost.f2("uRes", (float)outW, (float)outH); full();
-    if (!f.ui.empty()) { std::vector<UiI> v; for (const UiQuad& q : f.ui) v.push_back({{q.x, q.y, q.w, q.h}, {q.u0, q.v0, q.u1, q.v1}, {q.col.x, q.col.y, q.col.z, q.col.w}, {q.kind, q.par, q.kind == 4 ? q.u0 : 0, 0}}); upload(uiVbo, v); glEnable(GL_BLEND); glBlendFunc(GL_ONE, GL_ONE_MINUS_SRC_ALPHA); glUseProgram(pUi.id); bindTex(0, GL_TEXTURE_2D, fontTex); pUi.i("uFont", 0); pUi.f2("uScreen", 1280, 720); pUi.f("uTime", f.time); glBindVertexArray(uiVao); glDrawArraysInstanced(GL_TRIANGLE_STRIP, 0, 4, (int)v.size()); glDisable(GL_BLEND); }
+    if (!f.ui.empty()) { std::vector<UiI> v; for (const UiQuad& q : f.ui) v.push_back({{q.x, q.y, q.w, q.h}, {q.u0, q.v0, q.u1, q.v1}, {q.col.x, q.col.y, q.col.z, q.col.w}, {q.kind, q.par, q.kind == 4 ? q.u0 : 0, 0}}); upload(uiVbo, v); glEnable(GL_BLEND); glBlendFunc(GL_ONE, GL_ONE_MINUS_SRC_ALPHA); glUseProgram(pUi.id); bindTex(0, GL_TEXTURE_2D, fontTex); pUi.i("uFont", 0); for (int k = 0; k < 2; k++) { bindTex(1 + k, GL_TEXTURE_2D, f.face[k] >= 0 ? (GLuint)f.face[k] : fontTex); pUi.i(k ? "uFace1" : "uFace0", 1 + k); } pUi.f2("uScreen", 1280, 720); pUi.f("uTime", f.time); glBindVertexArray(uiVao); glDrawArraysInstanced(GL_TRIANGLE_STRIP, 0, 4, (int)v.size()); glDisable(GL_BLEND); }
     glBindVertexArray(0);
 }
 }  // namespace st
