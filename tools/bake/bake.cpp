@@ -236,6 +236,24 @@ static void shadow(Model&m,const Pose&p){ Build bd; Body b=solve(p,bd); int blk=
   legs(m,b,blk,blk,.058f); m.group(.06f); m.cap(b.pelvis+V{0,.05f,0},b.chest,.12f,.14f,blk); m.skirt(b.pelvis,mix((b.hipR+b.hipL)*.5f,(b.anR+b.anL)*.5f,.7f),.12f,.2f,blk); arms(m,b,blk,blk,blk,.05f); m.group(.05f); strands(m,b,p,b.chest+b.cy*.06f-b.cz*.09f,.15f,6,.82f,.06f,.08f,p.cape,.12f,blk,edge,.28f,.07f);
   m.group(.04f); m.ell(b.head+b.hy*.01f,{.17f,.18f,.17f},blk,b.hx,b.hy,b.hz); m.cap(b.head+b.hy*.1f,b.head+b.hy*.12f-b.hz*.2f,.12f,.04f,edge); sword(m,b.haR,b.wd,.82f,blade,edge); }
 
+// The Seamstress: a sewing machine in the shape of a woman. A spool of thread for a
+// skirt, a pincushion for a hat, a needle for an arm, a wound spring for a heart.
+static void seam(Model&m,const Pose&p){ Build bd; bd.hip=.86f;bd.spine=.40f;bd.shW=.17f;bd.arm=.32f; Body b=solve(p,bd);
+  int brass=m.mat(0xc08a3a,.06f),dark=m.mat(0x4a3020),wood=m.mat(0x7a4c2a),thread=m.mat(0x24407e),thread2=m.mat(0x3a62b4),porc=m.mat(0xf6efe4,.05f,true),pin=m.mat(0xb8202e),steel=m.mat(0xe6eefc,.25f),heart=m.mat(0xff5a3a,p.open>.05f?1.f:.0f),ink=m.mat(0x14101a),gold=m.mat(0xffd070,.35f);
+  V o{p.root.x*.4f,0,p.root.z*.4f}; m.group(0); m.ell(o+V{0,.10f,0},{.36f,.055f,.36f},wood); m.ell(o+V{0,.17f,0},{.31f,.03f,.31f},brass);
+  for(int i=0;i<7;i++){ float y=.24f+i*.072f; float r=.265f+.035f*sinf(PI*(i+.5f)/7); m.ell(mix(o,V{b.pelvis.x,0,b.pelvis.z},i/7.f)+V{0,y,0},{r,.050f,r},i&1?thread2:thread); }
+  m.ell(b.pelvis+V{0,-.10f,0},{.30f,.045f,.30f},wood); m.ell(b.pelvis+V{0,-.05f,0},{.22f,.03f,.22f},brass);
+  m.group(.04f); m.cap(b.pelvis+b.cy*.02f,b.chest-b.cy*.06f,.075f,.125f,brass); m.ell(b.chest+b.cy*.02f,{.155f,.13f,.125f},brass,b.cx,b.cy,b.cz);
+  m.group(0); for(int s=-1;s<=1;s+=2){ float w=.055f+p.open*.15f; m.ell(b.chest+b.cx*(s*w)+b.cz*(.105f+p.open*.05f),{.060f,.095f,.030f},dark,norm(b.cx-b.cz*(s*p.open*.9f)),b.cy,norm(b.cz+b.cx*(s*p.open*.9f))); }
+  if(p.open>.05f){ m.ell(b.chest+b.cz*(.10f+.05f*p.open),{.135f,.145f,.10f},heart,b.cx,b.cy,b.cz); m.ell(b.chest+b.cz*(.20f+.05f*p.open),{.055f,.06f,.035f},gold,b.cx,b.cy,b.cz); }
+  m.group(.0f); m.ell(b.shR,{.075f,.075f,.075f},dark); m.ell(b.shL,{.075f,.075f,.075f},dark); m.cap(b.shR,b.elR,.032f,.032f,brass); m.cap(b.elR,b.haR,.030f,.026f,brass); m.ell(b.elR,{.05f,.05f,.05f},dark); m.cap(b.shL,b.elL,.032f,.032f,brass); m.cap(b.elL,b.haL,.030f,.026f,brass); m.ell(b.elL,{.05f,.05f,.05f},dark); m.ell(b.haL,{.05f,.05f,.05f},brass); m.ell(b.haR,{.055f,.055f,.055f},dark);
+  { V d=b.wd; m.cap(b.haR-d*.16f,b.haR+d*.62f,.026f,.020f,steel); m.cap(b.haR+d*.62f,b.haR+d*1.0f,.020f,.004f,steel); V e=b.haR-d*.10f; m.cap(e,mix(e,b.haL,.5f)-V{0,.16f,0},.010f,.010f,thread2); m.cap(mix(e,b.haL,.5f)-V{0,.16f,0},b.haL,.010f,.010f,thread2); }
+  { V k=b.chest-b.cz*.13f; m.cap(k,k-b.cz*.12f,.022f,.022f,dark); float a=p.ph*2*PI; V u=b.cx*cosf(a)+b.cy*sinf(a),v=b.cx*-sinf(a)+b.cy*cosf(a); for(int s=-1;s<=1;s+=2) m.ell(k-b.cz*.14f+u*(s*.10f),{.085f,.055f,.018f},brass,u,v,b.cz); }
+  m.cap(b.neck-b.cy*.02f,b.head,.032f,.032f,dark); m.ell(b.head,{.135f,.165f,.135f},porc,b.hx,b.hy,b.hz);
+  for(int s=-1;s<=1;s+=2){ m.ell(b.head+b.hx*(s*.052f)+b.hy*.0f+b.hz*.120f,{.030f,.009f,.03f},ink,b.hx,b.hy,b.hz); for(int i=-1;i<=1;i++) m.cap(b.head+b.hx*(s*.052f+i*.02f)-b.hy*.004f+b.hz*.136f,b.head+b.hx*(s*.052f+i*.026f)-b.hy*.024f+b.hz*.134f,.004f,.003f,ink); }
+  m.ell(b.head-b.hy*.082f+b.hz*.118f,{.020f,.011f,.02f},pin,b.hx,b.hy,b.hz); m.ell(b.head+b.hy*.10f,{.150f,.030f,.150f},brass,b.hx,b.hy,b.hz); m.ell(b.head+b.hy*.155f,{.155f,.085f,.155f},pin,b.hx,b.hy,b.hz);
+  for(int i=0;i<6;i++){ float a=i*PI/3+.4f; V d=norm(b.hx*(sinf(a)*.7f)+b.hz*(cosf(a)*.7f)+b.hy); V c=b.head+b.hy*.17f+d*.05f; m.cap(c,c+d*.12f,.006f,.006f,steel); m.ell(c+d*.13f,{.018f,.018f,.018f},i&1?gold:porc); } }
+
 // ---------------------------------------------------------------- animation
 struct Clip { string name; vector<Pose> f; };
 struct Style { V restR{-.24f,.66f,.10f},restL{.24f,.68f,.06f}; V wd{-.15f,-.55f,.55f}; float hipDrop=0,stride=.30f,cape=.25f,hair=.2f,scale=1; float hs=1; };
@@ -283,6 +301,10 @@ static vector<Actor> cast(){
   { Style s; s.restR={-.24f,.74f,.10f};s.restL={.22f,.80f,.18f};s.cape=.3f; Pose r=rest(s); Pose w=r;w.hR={-.36f,1.22f,.10f};w.hL={.30f,1.0f,.20f};w.lean=-.1f;w.twist=-.4f; Pose a=r;a.hR={-.06f,.96f,.52f};a.hL={.30f,.72f,-.1f};a.lean=.25f;a.twist=.5f;a.cape=1; soldier("amblico",amblico,s,{lerp(r,w,.5f),w},{a,a},1.02f,.30f); }
   { Style s; s.restR={-.30f,.76f,.12f};s.restL={.30f,.78f,.06f};s.wd={-.12f,-.75f,.35f};s.cape=.2f; Pose r=rest(s); Pose w=r;w.twist=-.75f;w.hR={-.36f,1.30f,-.12f};w.hL={.18f,.96f,.30f};w.wd={-.2f,.9f,-.45f};w.fL={.1f,0,.24f};w.fR={-.12f,0,-.2f}; Pose a=r;a.twist=.4f;a.lean=.35f;a.hR={-.02f,.88f,.54f};a.wd={.1f,-.12f,1};a.hL={.34f,.80f,-.2f};a.fL={.1f,0,.42f};a.fR={-.12f,0,-.3f};a.cape=1; Pose a2=a;a2.twist=.9f;a2.hR={.22f,.70f,.42f};a2.wd={.8f,-.4f,.5f}; soldier("king",king,s,{lerp(r,w,.5f),w},{a,a2},1.10f,.28f); Pose k=r;k.root={0,-.42f,0};k.lean=.28f;k.headP=.1f;k.fR={-.12f,0,-.4f};k.fL={.12f,0,.2f};k.hR={-.24f,.46f,.34f};k.wd={0,-.9f,.1f}; out.back().clips.push_back(keys("kneel",{k},{1})); }
   int vi=0; for(Dress d:{Dress(villA),Dress(villB),Dress(villC)}){ Style s; float k=vi==2?.66f:1; s.restR={-.22f*k,.86f*k,.26f*k};s.restL={.22f,.66f*k,.08f}; out.push_back({string("vill")+char('a'+vi),d,{idle(s,4)}}); vi++; }
+  { Style s; s.restR={-.30f,.84f,.16f};s.restL={.28f,.92f,.20f};s.wd={-.35f,-.45f,.75f}; Pose r=rest(s); vector<Pose> id; for(int i=0;i<4;i++){ Pose q=r; q.ph=i/4.f*.5f; q.hR.y+=(i&1)?.035f:0; q.hL.y+=(i&1)?0:.035f; q.headY=(i&2)?.10f:-.10f; id.push_back(q); }
+    Pose w=r;w.twist=-.55f;w.lean=-.10f;w.hR={-.38f,1.18f,-.20f};w.hL={.14f,1.02f,.34f};w.wd={.1f,.05f,1}; Pose a=r;a.twist=.35f;a.lean=.45f;a.root.z=.08f;a.hR={-.06f,.96f,.60f};a.wd={.03f,-.05f,1};a.hL={.36f,.90f,-.24f}; Pose st=r;st.lean=-.22f;st.headP=-.25f;st.hR={-.50f,.78f,-.02f};st.hL={.50f,.80f,-.02f};st.wd={-.9f,-.25f,.2f};st.open=1; Pose h=st;h.lean=-.45f;h.headP=-.45f; Pose h0=lerp(r,st,.5f);
+    Pose d1=st;d1.lean=.35f;d1.headP=.5f;d1.hR={-.34f,.44f,.20f};d1.hL={.34f,.44f,.20f}; Pose d2=d1;d2.lean=.95f;d2.root.y=-.12f;d2.headP=.9f;d2.open=.6f; Pose d3=d2;d3.lean=1.35f;d3.root.y=-.22f;d3.open=0; vector<Pose> op; for(int i=0;i<4;i++){ Pose q=st; q.lean+=(i&1)*.03f; q.ph=i*.25f; op.push_back(q); }
+    out.push_back({"seam",seam,{keys("idle",id,{1,1,1,1}),keys("windup",{lerp(r,w,.35f),lerp(r,w,.7f),w,w},{1,1,1,1}),keys("strike",{a,a},{1,1}),keys("recover",{a,lerp(a,r,.4f),lerp(a,r,.8f),r},{1,1,1,1}),keys("hurt",{h},{1}),keys("open",op,{1,1,1,1}),keys("die",{h,d1,d2,d3},{1,1,1,1})},1.16f}); }
   return out;
 }
 

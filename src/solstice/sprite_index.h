@@ -23,6 +23,7 @@ static const SheetDef SHEETS[] = {
   {"villa",4,1.00f,1,{{"idle",0,4},}},
   {"villb",4,1.00f,1,{{"idle",0,4},}},
   {"villc",4,1.00f,1,{{"idle",0,4},}},
+  {"seam",23,1.16f,7,{{"idle",0,4},{"windup",4,4},{"strike",8,2},{"recover",10,4},{"hurt",14,1},{"open",15,4},{"die",19,4},}},
 };
-enum SheetId { SH_CLARE, SH_SHADOW, SH_GUARD, SH_LANCER, SH_ARCHER, SH_BRUTE, SH_HIRI, SH_HELPER, SH_SPIROLO, SH_DESIRIS, SH_DOLLR, SH_DOLLB, SH_AMBLICO, SH_KING, SH_VILLA, SH_VILLB, SH_VILLC, SH_COUNT };
+enum SheetId { SH_CLARE, SH_SHADOW, SH_GUARD, SH_LANCER, SH_ARCHER, SH_BRUTE, SH_HIRI, SH_HELPER, SH_SPIROLO, SH_DESIRIS, SH_DOLLR, SH_DOLLB, SH_AMBLICO, SH_KING, SH_VILLA, SH_VILLB, SH_VILLC, SH_SEAM, SH_COUNT };
 }

@@ -2,7 +2,7 @@
 //
 // Headless test hooks (environment, or ?NAME=value on the web):
 //   SOL_CHAPTER=n   start there            SOL_FR=1    in French
-//   SOL_BOT=1       the bot plays          SOL_MUTE=1  silent
+//   SOL_BOT=1       the bot plays (2: it only hammers the sword; 3: slow to react)      SOL_MUTE=1  silent
 //   SOL_ONE=1       with SOL_SHOTS: stop as soon as that chapter is over (finished=1)
 //   SOL_BENCH=1     with SOL_SHOTS: print the mean cost of a picture (GPU included)
 //   SOL_SHOTS=dir   no window: run SOL_TIME seconds as fast as possible, writing a
@@ -108,7 +108,7 @@ int main(int, char**) {
     glewExperimental = GL_TRUE; glewInit();
 #endif
     SDL_GL_SetSwapInterval(1); if (!st::gfxInit("art/solstice") || !game.load(env("SOL_STORY", "src/levels/solstice/story.txt"))) return 1;
-    game.unlocked = headless ? 0 : loadInt("chapter"); savedChapter = game.unlocked; game.french = savedFr = headless ? false : loadInt("french") != 0; if (*env("SOL_FR")) game.french = true; game.bot = *env("SOL_BOT") != 0; game.title(); if (*env("SOL_CHAPTER") || (headless && game.bot)) game.startChapter(atoi(env("SOL_CHAPTER")));
+    game.unlocked = headless ? 0 : loadInt("chapter"); savedChapter = game.unlocked; game.french = savedFr = headless ? false : loadInt("french") != 0; if (*env("SOL_FR")) game.french = true; game.bot = *env("SOL_BOT") != 0; game.masher = env("SOL_BOT")[0] == '2'; game.slowBot = env("SOL_BOT")[0] == '3'; game.title(); if (*env("SOL_CHAPTER") || (headless && game.bot)) game.startChapter(atoi(env("SOL_CHAPTER")));
 #ifndef __EMSCRIPTEN__
     if (headless) {
         const int W = atoi(env("SOL_W", "1280")), H = W * 9 / 16; st::gfxResize(W, H); GLuint tex, fbo; glGenTextures(1, &tex); glBindTexture(GL_TEXTURE_2D, tex); glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA8, W, H, 0, GL_RGBA, GL_UNSIGNED_BYTE, nullptr); glGenFramebuffers(1, &fbo); glBindFramebuffer(GL_FRAMEBUFFER, fbo); glFramebufferTexture2D(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_2D, tex, 0);

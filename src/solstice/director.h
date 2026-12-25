@@ -19,7 +19,7 @@ public:
     void startChapter(int n);
     void tick(const Keys& k);                    // 1/60 s
     void compose(st::Frame& f, int w, int h);
-    bool french = false; bool bot = false; int unlocked = 0;
+    bool french = false; bool bot = false, masher = false, slowBot = false; Input slowIn; int unlocked = 0;
     int  chapterNow() const { return chapter; }
     bool onTitle() const { return mode == M_TITLE; }
     int  refused = 0; bool finished = false;
@@ -27,9 +27,9 @@ public:
 private:
     enum Mode { M_TITLE, M_PLAY, M_DYING, M_REWIND, M_CREDITS };
     std::vector<Cmd> cmds; size_t pc = 0; int mode = M_TITLE; int chapter = 0, menu = 0; double now = 0; float modeT = 0;
-    World w; Vision vis, alt; Set set; int setId = -1; int meshA = -1, handMesh = -1; std::vector<Actor> actors; std::vector<Ev> evs; std::vector<Part> parts;
+    World w; Vision vis, alt; Set set; int setId = -1; int meshA = -1, handMesh = -1, gearMesh = -1; std::vector<Actor> actors; std::vector<Ev> evs; std::vector<Part> parts;
     // waiting
-    float waitT = 0; int waitFor = 0; float reachZ = 0; int fightLeft = 0; float nearX = 0, nearZ = 0, nearR = 0; float walkX = 0, walkZ = 0; double lineAt = 0; bool lineDone = false; int curLine = -1; bool struck = false;
+    float waitT = 0; int waitFor = 0; float reachZ = 0; int fightLeft = 0; float nearX = 0, nearZ = 0, nearR = 0; float walkX = 0, walkZ = 0; double lineAt = 0; bool lineDone = false; int curLine = -1; bool struck = false; int slips = 0, rushes = 0; double fumbleAt = -99;
     // picture
     float camDist = 12, camDistTo = 12, camPitch = .5f, camPitchTo = .5f, camYaw = 0; int camQ = 0; int camMode = 0; st::V3 camAt, camFix; float bars = 0, barsTo = 0, sewn = 1, sewTo = 1, sewSpeed = 1; st::V4 fade, fadeTo; float fadeSpeed = 1; float shake = 0, sightK = 0, rewindK = 0, hitstop = 0; float boundsBack[4] = {0, 0, 0, 0}; float cardT = -1; float aberr = 0;
     std::string hintEn, hintFr, barkEn, barkFr, barkWhoEn, barkWhoFr, bossEn, bossFr, thinkEn, thinkFr; float hintT = 0, barkT = 0, thinkT = 0; double lastBlip = 0;

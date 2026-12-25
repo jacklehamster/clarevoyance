@@ -4,6 +4,7 @@
 using namespace st;
 namespace sol {
 namespace {
+float hyp2(float x, float z) { return std::sqrt(x * x + z * z); }
 void torch(Set& s, V3 p, float r = 8, float k = 1, V3 c = LIGHT_WARM) { s.lights.push_back({p, c * k, r, .16f, true}); }
 void lamp(Set& s, Builder& b, V3 p, float yaw, float r = 7) { b.lanternPost(p, yaw); s.solids.push_back({p.x, p.z, .28f}); torch(s, p + V3{std::sin(yaw) * .5f, 2.15f, std::cos(yaw) * .5f}, r, .9f); }
 void fire(Set& s, Builder& b, V3 p, float r = 8.5f, float k = 1.15f) { b.brazier(p); s.solids.push_back({p.x, p.z, .5f}); torch(s, p + V3{0, 1.6f, 0}, r, k); }
@@ -93,10 +94,29 @@ void north(Set& s, Builder& b) {   // the epilogue: a fork in the road at first 
     // the northern keep, small and far, with one window lit
     V3 k{-24, 3.5f, -56}; Mat ic{hex(0x8ab4d8), M_STONE, .05f, 0, .8f}; b.box(k + V3{0, 4, 0}, {4, 5, 3}, ic); for (int q = -1; q <= 1; q++) { b.tube(k + V3{q * 4.f, 0, 1}, k + V3{q * 4.f, 12.f - std::abs(q) * 2.5f, 1}, 1.3f, 1.1f, 10, ic); b.tube(k + V3{q * 4.f, 12.f - std::abs(q) * 2.5f, 1}, k + V3{q * 4.f, 17.f - std::abs(q) * 3, 1}, 1.6f, 0, 10, {hex(0x5a80b8), M_ROOF}); } b.box(k + V3{0, 9.6f, 2.15f}, {.34f, .7f, .1f}, {hex(0xffc060), M_GLOW, 4, 0, 0});
 }
+void hoop(Set& s, Builder& b) {   // the Seamstress's workshop: an embroidery hoop as wide as a room
+    Frame& f = s.look; night(f); s.round = 8; s.snow = false; f.stars = 0; f.moonDisc = 0; f.skyTop = {.010f, .008f, .016f}; f.skyHor = {.05f, .03f, .04f}; f.moonDir = {-.4f, .85f, .35f}; f.moonCol = V3{.62f, .55f, .62f}; f.ambUp = {.11f, .09f, .13f}; f.ambDown = {.07f, .045f, .04f}; f.fogCol = {.035f, .022f, .034f}; f.fogDen = .012f; f.snowfall = 0; f.shafts = .8f; f.air = .9f; f.post.exposure = 1.2f;
+    Mat linen{hex(0x3b3a66), M_CLOTH, 0, 0, 0}, wd{hex(0x5a3a26), M_WOOD, 0, 0, 0}, wl{hex(0x9a6a3c), M_WOOD, 0, 0, 0}, brass{hex(0xc08a3a), M_PLAIN, .10f, 0, 0}, steel{hex(0xb8c4d8), M_PLAIN, .06f, 0, 0}, red{hex(0xa01828), M_CLOTH, 0, 0, 0}, blue{hex(0x2c4c96), M_CLOTH, 0, 0, 0}, gold{hex(0xe0a840), M_PLAIN, .28f, 0, 0}, dark{hex(0x2a1c1c), M_WOOD, 0, 0, 0};
+    b.ground(-30, -30, 30, 22, 1.5f, [](float x, float z) { return hyp2(x, z) < 8.7f ? -.35f : 0.f; }, wd); b.tube({0, -.30f, 0}, {0, 0, 0}, 8.5f, 8.5f, 64, linen);
+    for (int k = 0; k < 64; k++) { float a = k * 2 * PI / 64, a2 = (k + 1) * 2 * PI / 64; b.tube({std::sin(a) * 8.65f, .06f, std::cos(a) * 8.65f}, {std::sin(a2) * 8.65f, .06f, std::cos(a2) * 8.65f}, .20f, .20f, 8, wl, false); b.tube({std::sin(a) * 9.05f, .02f, std::cos(a) * 9.05f}, {std::sin(a2) * 9.05f, .02f, std::cos(a2) * 9.05f}, .20f, .20f, 8, wd, false); }
+    b.tube({8.9f, .25f, .6f}, {8.9f, .25f, -.6f}, .13f, .13f, 10, brass); b.tube({9.0f, .25f, .75f}, {9.0f, .25f, 1.1f}, .34f, .34f, 12, brass);
+    // the pattern she follows is drawn on the cloth: whoever looks down can read it
+    for (int k = 0; k < 8; k++) { float a = PI + k * 2.35619f, a2 = a + 2.35619f; V3 p{std::sin(a) * 5.6f, 0, std::cos(a) * 5.6f}, q{std::sin(a2) * 5.6f, 0, std::cos(a2) * 5.6f}; V3 d = q - p; float yaw = std::atan2(d.x, d.z); for (int j = 0; j < 21; j++) b.box(p + d * ((j + .5f) / 21) + V3{0, .008f, 0}, {.035f, .008f, .15f}, {hex(0x9a94c8), M_CLOTH, 0, 0, 0}, yaw); for (int j = 0; j < 12; j++) { float c = j * PI / 6; b.box(p + V3{std::sin(c) * .62f, .010f, std::cos(c) * .62f}, {.045f, .010f, .12f}, {hex(0xd02a3c), M_CLOTH, .12f, 0, 0}, c + PI / 2); } }
+    auto spool = [&](V3 p, float r, float h, Mat t) { b.tube(p, p + V3{0, h * .10f, 0}, r * 1.25f, r * 1.25f, 20, wl); b.tube(p + V3{0, h * .9f, 0}, p + V3{0, h, 0}, r * 1.25f, r * 1.25f, 20, wl); int n = (int)(h / .17f); for (int k = 0; k < n; k++) { float y = h * (.10f + .8f * (k + .5f) / n); Mat q = t; q.col = t.col * (k & 1 ? 1.f : .78f); b.tube(p + V3{0, y - h * .4f / n, 0}, p + V3{0, y + h * .4f / n, 0}, r * (k & 1 ? 1.f : .97f), r * (k & 1 ? 1.f : .97f), 20, q, false); } };
+    static const float SP[13][4] = {{-9.8f, -8.2f, 1.2f, 3.4f}, {-7.0f, -10.6f, .9f, 2.2f}, {-4.2f, -12.2f, 1.5f, 5.0f}, {4.4f, -12.0f, 1.4f, 4.4f}, {7.4f, -10.4f, 1.0f, 2.6f}, {10.2f, -7.8f, 1.3f, 3.8f}, {-12.4f, -4.2f, 1.5f, 5.2f}, {12.6f, -3.4f, 1.4f, 4.6f}, {-11.6f, .6f, .9f, 2.0f}, {11.8f, 1.6f, .9f, 1.8f}, {-13.4f, 4.4f, 1.3f, 2.4f}, {-8.0f, -14.5f, 1.6f, 7.0f}, {8.6f, -14.6f, 1.6f, 6.4f}};
+    for (int k = 0; k < 13; k++) spool({SP[k][0], 0, SP[k][1]}, SP[k][2], SP[k][3], k % 4 == 3 ? red : k % 5 == 4 ? Mat{hex(0xb89a62), M_CLOTH, 0, 0, 0} : blue);
+    // needles as tall as doors, cloth waiting on its rails, the window with nothing in it
+    for (int k = 0; k < 6; k++) { float x = -13.f + k * 5.2f, z = -16.5f; b.tube({x, 0, z}, {x + .5f, 8.5f, z}, .02f, .13f, 8, steel); b.box({x + .55f, 8.7f, z}, {.05f, .32f, .10f}, steel); }
+    for (int k = -2; k <= 2; k++) b.banner({k * 5.4f, 9.2f, -18.f}, 0, 3.6f, 7.4f, k & 1 ? hex(0x24407e) : hex(0x5c1420), hex(0xe0a840)); b.box({0, 9.5f, -18.1f}, {15, .16f, .16f}, wd); for (int q = -1; q <= 1; q += 2) b.box({q * 17.f, 6, -8}, {.5f, 6.5f, 14}, dark); b.box({0, 6, -21}, {18, 6.5f, .5f}, dark);
+    // her table, and tonight's pattern on it
+    b.box({0, .95f, -10.9f}, {1.9f, .07f, .75f}, wl); for (int q = -1; q <= 1; q += 2) b.box({q * 1.7f, .45f, -10.9f}, {.09f, .45f, .6f}, wd); b.box({-.2f, 1.03f, -10.8f}, {1.1f, .012f, .5f}, {hex(0xcfc4b0), M_CLOTH, 0, 0, 0}); b.box({-.5f, 1.05f, -10.8f}, {.10f, .01f, .3f}, red); b.box({.2f, 1.05f, -10.75f}, {.07f, .01f, .16f}, blue); b.ball({1.4f, 1.16f, -10.9f}, {.17f, .15f, .17f}, 10, red);
+    for (int k = 0; k < 8; k++) { float a = PI / 8 + k * PI / 4; V3 p{std::sin(a) * 10.4f, 0, std::cos(a) * 10.4f}; if (p.z > 7) continue; b.tube(p, p + V3{0, 1.5f, 0}, .06f, .05f, 8, brass); b.tube(p + V3{0, 1.5f, 0}, p + V3{0, 1.56f, 0}, .30f, .30f, 12, brass); b.tube(p + V3{0, 1.56f, 0}, p + V3{0, 1.92f, 0}, .10f, .09f, 8, {hex(0xf0e0c0), M_PLAIN, .25f, 0, 0}); b.ball(p + V3{0, 2.05f, 0}, {.06f, .13f, .06f}, 8, {hex(0xffb050), M_GLOW, 3, 0, 0}); torch(s, p + V3{0, 2.2f, 0}, 9.5f, .95f); }
+    s.lights.push_back({{0, 6.5f, 0}, V3{1.5f, 1.05f, .72f}, 13, .03f, false}); (void)gold;
+}
 }  // namespace
 
 Set buildSet(int id, bool dream, int mesh) {
-    Set s; Builder b; switch (id) { case SET_PLAZA: plaza(s, b, dream); break; case SET_ROAD: road(s, b); break; case SET_COURT: court(s, b); break; case SET_LAKE: lake(s, b); break; case SET_BRIDGE: bridge(s, b); break; case SET_MIRRORS: mirrors(s, b); break; default: north(s, b); }
+    Set s; Builder b; switch (id) { case SET_PLAZA: plaza(s, b, dream); break; case SET_ROAD: road(s, b); break; case SET_COURT: court(s, b); break; case SET_LAKE: lake(s, b); break; case SET_BRIDGE: bridge(s, b); break; case SET_MIRRORS: mirrors(s, b); break; case SET_HOOP: hoop(s, b); break; default: north(s, b); }
     s.mesh = gfxMesh(b.v, b.i, mesh); return s;
 }
 }  // namespace sol

@@ -6,6 +6,7 @@
 #include "../src/solstice/sim.h"
 
 #include <cmath>
+#include <cstdio>
 #include <cstring>
 #include <vector>
 
@@ -91,9 +92,119 @@ void theBladeIsLate() {
     CHECK(landed >= HORIZON - 2 && landed <= HORIZON + 12);
 }
 
+// A guard one lunge away, already winding up: his blow is on its way.
+World duel(int foeHp) {
+    World w;
+    w.p.x = 0; w.p.z = 0; w.p.dx = 0; w.p.dz = -1; w.p.yaw = 3.14159f;
+    Enemy* e = w.spawn(K_GUARD, 0, -2.0f, foeHp);
+    e->st = E_WIND; e->t = 0; e->dx = 0; e->dz = 1; e->yaw = 0;
+    return w;
+}
+
+void theRushGoesThrough() {
+    World stand = duel(9), rush = duel(9);
+    bool rushed = false, slipped = false;
+    std::vector<Ev> ev;
+    for (int i = 0; i < 70; i++) {
+        stand.step(Input(), nullptr);
+        Input in; in.mz = -1;
+        if (!rushed && rush.e[0].st == E_STRIKE) in.dash = rushed = true; else in.mz = 0;
+        ev.clear();
+        rush.step(in, &ev);
+        for (const Ev& x : ev) slipped |= x.k == EV_SLIP;
+    }
+    CHECK(stand.p.hp == PLAYER_HP - 1);                 // standing still, the blow lands
+    CHECK(rushed && slipped && rush.p.hp == PLAYER_HP); // rushing through it, it does not
+    CHECK(rush.p.edge > 0);                             // and the next cut is sharp
+}
+
+void twoCutsAtMost() {
+    World w = duel(9);
+    w.e[0].st = E_IDLE;
+    std::vector<Ev> ev;
+    int most = 0, fumbles = 0;
+    for (int i = 0; i < 50; i++) {
+        Input in; in.strike = i % 6 == 0;
+        w.step(in, &ev);
+        if (w.hanging() > most) most = w.hanging();
+    }
+    for (const Ev& x : ev) fumbles += x.k == EV_FUMBLE;
+    CHECK(most == HANG && fumbles > 0);
+}
+
+void aBlowUnderWayIsCertain() {
+    World w = duel(9);
+    w.p.x = 3;                                          // out of the way
+    Cut& c = w.c[0]; c.on = 1; c.x = 0; c.z = -1.2f; c.yaw = 3.14159f; c.t = 6;
+    int hp = w.e[0].hp; bool struck = false;
+    for (int i = 0; i < 45; i++) { w.step(Input(), nullptr); struck |= w.e[0].st == E_STRIKE; }
+    CHECK(w.e[0].hp < hp && struck);                    // he bleeds, and strikes all the same
+}
+
+// How one kind of player does against a given crowd: fights won out of `n`, and blows taken.
+struct Score { int won = 0, hurts = 0, dealt = 0; };
+template <class Crowd> Score fights(int n, bool reads, Crowd crowd) {
+    Score s;
+    for (int seed = 1; seed <= n; seed++) {
+        World w;
+        w.rng = (uint32_t)seed; w.p.z = 1 + seed * .3f; w.p.x = (seed % 5) * .8f - 1.6f; w.sightOk = 1;
+        crowd(w);
+        Vision v;
+        for (int i = 0; i < 60 * HZ && w.foes() && w.p.st != P_DEAD; i++) {
+            foresee(w, v, false);
+            w.step(reads ? botPlay(w, v) : mashPlay(w), nullptr);
+        }
+        s.won += !w.foes(); s.hurts += w.hurtsTaken; s.dealt += w.cutsHit;
+    }
+    return s;
+}
+
+// Hammering the sword costs blood against soldiers, and loses to a hammer with archers behind it.
+void hammeringLoses() {
+    auto soldiers = [](World& w) { w.spawn(K_GUARD, -4, -3); w.spawn(K_GUARD, 4, -3); w.spawn(K_GUARD, -2, -5); w.spawn(K_GUARD, 2, -5); w.spawn(K_LANCER, 0, -7); };
+    auto brute = [](World& w) { w.spawn(K_BRUTE, 0, -3); w.spawn(K_ARCHER, -5, -6); w.spawn(K_ARCHER, 5, -6); };
+    Score hs = fights(12, false, soldiers), rs = fights(12, true, soldiers), hb = fights(12, false, brute), rb = fights(12, true, brute);
+    std::printf("solstice: 12 fights, hammering / reading. soldiers: %d / %d won, %d / %d blows taken. brute and archers: %d / %d won\n", hs.won, rs.won, hs.hurts, rs.hurts, hb.won, rb.won);
+    CHECK(rs.won == 12);
+    CHECK(hs.hurts >= 12 && rs.hurts * 4 <= hs.hurts);
+    CHECK(hb.won <= 4);
+    CHECK(rb.won >= 9);
+}
+
+// The Seamstress is a machine: nothing Clare does changes what she will do.
+void theMachineNeverChangesHerMind() {
+    World a; a.b.round = 8; a.p.z = 4; a.spawn(K_SEAM, 0, -5.6f);
+    World b = a; b.p.x = -5; b.p.z = -1;
+    for (int i = 0; i < 40 * HZ; i++) {
+        a.p.hp = b.p.hp = PLAYER_HP;
+        Input ia, ib; ib.mx = std::sin(i * .03f); ib.mz = std::cos(i * .05f); ib.dash = i % 50 == 0;
+        a.step(ia, nullptr); b.step(ib, nullptr);
+        bool same = a.e[0].x == b.e[0].x && a.e[0].z == b.e[0].z && a.e[0].st == b.e[0].st && a.e[0].t == b.e[0].t;
+        for (int k = 0; k < MAX_HAZ; k++) same = same && a.h[k].on == b.h[k].on && a.h[k].t == b.h[k].t && a.h[k].x == b.h[k].x;
+        if (!same) { CHECK(same); return; }
+    }
+    CHECK(a.e[0].st != E_DEAD);
+}
+
+// Strength is no use against her. Reading is.
+void onlyReadingBeatsTheMachine() {
+    auto seam = [](World& w) { w.b.round = 8; w.spawn(K_SEAM, 0, -5.6f); };
+    Score h = fights(12, false, seam), r = fights(12, true, seam);
+    std::printf("solstice: 12 duels with the Seamstress: hammering wins %d and lands %d cuts, reading the future wins %d\n", h.won, h.dealt, r.won);
+    CHECK(h.won == 0);
+    CHECK(h.dealt <= 2);
+    CHECK(r.won >= 9);
+}
+
 }  // namespace
 
 void test_solstice() {
+    theRushGoesThrough();
+    twoCutsAtMost();
+    aBlowUnderWayIsCertain();
+    hammeringLoses();
+    theMachineNeverChangesHerMind();
+    onlyReadingBeatsTheMachine();
     replay();
     visionsComeTrue();
     theBladeIsLate();

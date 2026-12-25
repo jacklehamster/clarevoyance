@@ -312,18 +312,22 @@ Agents working on this repo should drive tasks to completion without waiting to 
 ## Current Status
 
 **The new game — Clarevoyance: Solstice** (`make solstice`, `solstice.html`, first card of the
-landing page): a bilingual (EN/FR) story game in eight chapters and two endings, in an
+landing page): a bilingual (EN/FR) story game in nine chapters (0 to 8) and two endings, in an
 **embroidered world**. Rule: *Clare's sword cuts one second late*, so you strike the ghost of
 where an enemy will be. It does not use `src/engine` or `src/game`:
 - `src/stage/` — its renderer (silk-stitch shaders, 8-direction billboards, shadows, fog,
   bloom, procedural synth). Un-sewn cloth = future not yet written; blue dashed ghost = a
   possible future; gold couched ghost = a certain one (it does not depend on what you do)
-- `src/solstice/sim.*` — the fight: copyable, deterministic World; `foresee()` steps a copy
+- `src/solstice/sim.*` — the fight: copyable, deterministic World; `foresee()` steps a copy.
+  Reading beats hammering: at most two cuts hang at once (`HANG`), the rush goes through blows and
+  sharpens the next cut, and the Seamstress (chapter 6, `PATTERN`) is a pure machine — nothing the
+  player does may ever change her pattern (`theMachineNeverChangesHerMind`)
 - `src/solstice/director.*` — runs `src/levels/solstice/story.txt` (all dialogue, staging and
   fights are data; the commands are listed at the top of `director.cpp`)
 - `tools/bake` — paints the character sheets in `art/solstice` from 3D models (`make bake`)
 - Tests: `make -j4 test-solstice` (a bot finishes every chapter, no window) and
-  `tests/test_solstice.cpp`. Hooks (`SOL_CHAPTER`, `SOL_BOT`, `SOL_SHOTS`…): top of `main.cpp`
+  `tests/test_solstice.cpp`. Hooks (`SOL_CHAPTER`, `SOL_BOT`, `SOL_SHOTS`…): top of `main.cpp`.
+  `SOL_BOT=2` only hammers the sword and `3` reacts slowly: check balance with all three
 
 The engine demos and Zodiac, below, are untouched by it.
 

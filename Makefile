@@ -169,7 +169,7 @@ solstice: $(SOL_BIN)
 
 # The bot plays every chapter, without a window. Each chapter is its own test, so
 # `make -j4 test-solstice` runs them side by side. Fails if one cannot be finished.
-SOL_CHAPTERS := 0 1 2 3 4 5 6 7
+SOL_CHAPTERS := 0 1 2 3 4 5 6 7 8
 test-solstice: $(SOL_CHAPTERS:%=test-solstice-%)
 	@echo "Solstice: every chapter can be finished"
 
@@ -183,6 +183,7 @@ test-solstice-%: $(SOL_BIN)
 bake: tools/bake/bake.cpp
 	@mkdir -p build
 	$(CXX) -std=c++17 -O3 -ffast-math -Wno-deprecated -o build/bake $< && ./build/bake art/solstice
+	python3 scripts/opt_png.py art/solstice
 
 # ---------------------------------------------------------------------------
 # WebAssembly
