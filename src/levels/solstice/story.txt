@@ -42,7 +42,7 @@ gone hood
 wait .5
 line I throw it. I always throw it. | Je la lance. Je la lance toujours.
 line [worried] It never goes off. | Elle n'explose jamais.
-line [surprised] And there is no one there. | Et il n'y a personne.
+line [worried] And there is no one there. | Et il n'y a personne.
 camera 7 .34 0 -4.6
 wait .4
 sfx slam
@@ -190,7 +190,7 @@ say hiri [grin] HIRI | HIRI : Welcome! Three hundred duels, not one scratch. | B
 say hiri [smug] HIRI | HIRI : I never lift a finger. The gods strike for me. | Je ne lève jamais le petit doigt. Les dieux frappent pour moi.
 camera 9 .42 0 5
 line [worried] I see three futures around this man. | Je vois trois futurs autour de cet homme.
-line [surprised] Three. | Trois.
+line [doubt] Three. | Trois.
 bars 0
 hold 0
 camera 12 .54 follow
@@ -207,7 +207,7 @@ hold 1
 bars 1
 camera 8 .36 boss
 pose hiri cower
-line [surprised] Two servants in cloth the colour of nothing. | Deux serviteurs vêtus d'une étoffe couleur de rien.
+line [doubt] Two servants in cloth the colour of nothing. | Deux serviteurs vêtus d'une étoffe couleur de rien.
 say hiri [fear>sad] HIRI | HIRI : ...Please. They applaud me. Do you know what that is, to be applauded? | ...Pitié. On m'applaudit. Tu sais ce que c'est, être applaudi ?
 line [calm] Go home, Hiri. | Rentre chez toi, Hiri.
 say hiri [sad>surprised] HIRI | HIRI : He warned me about you. "She always watches the one who is talking." | Il m'avait prévenu. « Elle regarde toujours celui qui parle. »
@@ -308,7 +308,7 @@ walk 1.7 -52.2
 boss dollr -1.1 -56
 boss dollb 1.1 -56
 hold 1
-line [surprised] You are... small. | Vous êtes... petites.
+line [doubt] You are... small. | Vous êtes... petites.
 say dollr [grin] THE RED TWIN | LA JUMELLE ROUGE : The hands are puppets. | Les mains, ce sont des marionnettes.
 say dollb [smile] THE BLACK TWIN | LA JUMELLE NOIRE : The puppets are puppets. | Les marionnettes, ce sont des marionnettes.
 say dollr [smile>worried] THE RED TWIN | LA JUMELLE ROUGE : He gave us a doll of you. | Il nous a donné une poupée de toi.
@@ -347,7 +347,7 @@ actor amb amblico 1.1 -3.2 -25
 camera 7.5 .32 0 -2
 walk -1.4 -1
 say amb [smirk>surprised] AMBLICO | AMBLICO : You still walk ahead of your own feet. | Tu marches toujours plus vite que tes pieds.
-line [surprised] Amblico. | Amblico.
+line [sad] Amblico. | Amblico.
 say amb [smile>sad] AMBLICO | AMBLICO : We used to play here. You always won at hide and seek. It was very annoying. | On jouait ici. Tu gagnais toujours à cache-cache. C'était très agaçant.
 line [determined] Let me pass. The King is going to die. | Laisse-moi passer. Le Roi va mourir.
 say amb [smirk>angry] AMBLICO | AMBLICO : You "have never been wrong". Is that still what you tell people? | Tu « ne t'es jamais trompée ». C'est toujours ce que tu racontes ?
@@ -398,13 +398,13 @@ bars 1
 sew 1 3.5
 card
 line [worried] The cellars of the palace. Something down here is keeping time. | Les caves du palais. Quelque chose, ici, bat la mesure.
-line [surprised] A workshop. Thread up to the ceiling. All of it the blue of my coat. | Un atelier. Du fil jusqu'au plafond. Tout est du bleu de mon manteau.
+line [worried] A workshop. Thread up to the ceiling. All of it the blue of my coat. | Un atelier. Du fil jusqu'au plafond. Tout est du bleu de mon manteau.
 camera 8 .32 0 -3
 walk 0 -1.2
 say sm [still] THE SEAMSTRESS | LA COUSEUSE : Tick. | Tic.
-line [worried] Did Dev build you? | C'est Dev qui t'a construite ?
+line [doubt] Did Dev build you? | C'est Dev qui t'a construite ?
 say sm [still>worried] THE SEAMSTRESS | LA COUSEUSE : Tick. Tick. | Tic. Tic.
-line [surprised] She isn't listening. She isn't even looking at me. | Elle n'écoute pas. Elle ne me regarde même pas.
+line [doubt] She isn't listening. She isn't even looking at me. | Elle n'écoute pas. Elle ne me regarde même pas.
 line And her futures are all gold. Everything she will do is already sewn. | Et ses futurs sont tous dorés. Tout ce qu'elle fera est déjà cousu.
 line [sad] Everyone has been lying to me. She can't. | Tout le monde me ment. Elle, elle ne peut pas.
 walk 0 2.6
@@ -521,7 +521,7 @@ sew 1 4
 card
 line [smile] Morning. The longest night is over. | Le matin. La plus longue nuit est finie.
 line I look for the next second, out of habit. | Je cherche la seconde suivante, par habitude.
-line [surprised] There are two of me. | Il y a deux moi.
+line [doubt] There are two of me. | Il y a deux moi.
 fork 1
 line Neither is certain. | Aucune n'est certaine.
 line [shut] How restful. | Comme c'est reposant.

@@ -11,7 +11,7 @@ Needs Python with Pillow, and Google Chrome (it turns the SVG into pixels).
   faces.py [name ...]        paint (default: all)
   faces.py --look OUT name   a contact sheet of one character, to look at
 """
-import math, os, subprocess, sys, tempfile
+import math, os, shutil, subprocess, sys, tempfile, time
 from PIL import Image
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
@@ -56,35 +56,38 @@ def lock(a, c1, tip, c2, b, col, ink=2.6, shade=None):
     return s + line(d, INK, ink)
 
 # ------------------------------------------------------------------ a face that can feel
-# up: how far the upper lid is raised; low: how far the lower lid pushes up; tilt: outer
+# up: how far the upper lid is raised (.65 at rest: only fear and surprise show the whole iris); lid: which end of
+# it hangs, inner (-, anger) or outer (+, grief); asym: one eye narrower than the other; drop: brows pressed down;
+# low: how far the lower lid pushes up; tilt: outer
 # corner up (cat) or down (sad); inner/outer: height of the brow's ends; arch; iris size;
 # gaze x, y; mouth: kind, width, curl (corners up +), open height; extras.
-CALM = dict(up=1, low=0, tilt=0, inner=0, outer=0, arch=1, iris=1, gx=0, gy=0, mouth='line', mw=1, curl=.15, skew=0, mo=0, blush=0, tear=0, sweat=0, dark=0, crease=0)
+CALM = dict(up=.61, low=.12, lid=.04, asym=0, drop=0, tilt=0, inner=0, outer=0, arch=1, iris=1, gx=0, gy=0, mouth='line', mw=1, curl=.22, skew=0, mo=0, blush=0, tear=0, sweat=0, dark=0, crease=0)
 def ex(**k): d = dict(CALM); d.update(k); return d
 E = dict(
     calm=ex(),
-    smile=ex(up=.92, low=.35, inner=4, outer=2, arch=1.2, mouth='line', mw=1.25, curl=1, blush=.55),
-    worried=ex(up=1.02, inner=13, outer=-5, arch=.6, gy=.1, mw=.75, curl=-.55, sweat=.0, crease=.5),
-    sad=ex(up=.72, low=.12, tilt=-.5, inner=15, outer=-8, arch=.5, gy=.55, mw=.8, curl=-.8, crease=.4),
-    tears=ex(up=.78, low=.34, tilt=-.4, inner=17, outer=-8, arch=.5, gy=.1, mw=.85, curl=-1, tear=1, blush=.6, crease=.5, mouth='wavy'),
-    surprised=ex(up=1.32, inner=13, outer=12, arch=1.5, iris=.76, mouth='o', mw=.55, mo=17),
-    angry=ex(up=.74, low=.30, tilt=.35, inner=-15, outer=9, arch=.7, iris=.92, mouth='grit', mw=1.05, mo=9, crease=1),
-    determined=ex(up=.84, low=.2, tilt=.2, inner=-10, outer=5, arch=.9, mw=.95, curl=-.18, crease=.35),
-    tired=ex(up=.5, inner=5, outer=-4, arch=.5, gy=.45, mw=.75, curl=-.3, dark=.5),
-    shut=ex(up=0, inner=3, outer=-1, arch=.8, mw=.8, curl=.1),
-    cold=ex(up=.62, inner=-2, outer=2, arch=.8, gy=.05, mw=.75, curl=-.1),
-    smirk=ex(up=.7, low=.25, tilt=.2, inner=-6, outer=6, arch=1.2, mw=1.15, curl=.8, skew=.8),
-    grin=ex(up=.95, low=.45, tilt=.15, inner=-3, outer=9, arch=1.4, iris=.9, mouth='teeth', mw=1.7, curl=1, mo=17),
-    fear=ex(up=1.35, low=-.1, inner=16, outer=-6, arch=.7, iris=.55, mouth='wavy', mw=1.1, curl=-.9, sweat=1, crease=.6),
-    pain=ex(up=.42, low=.42, tilt=-.1, inner=10, outer=-4, arch=.4, mouth='grit', mw=.95, mo=8, sweat=1, crease=.8),
-    mad=ex(up=1.25, low=.25, tilt=.3, inner=-8, outer=12, arch=1.4, iris=.6, mouth='teeth', mw=1.9, curl=1, mo=22),
+    smile=ex(up=.62, low=.58, inner=3, outer=3, arch=1.6, mw=1.4, curl=1.15, blush=.6),
+    worried=ex(up=.78, low=.06, lid=.24, inner=17, outer=-9, arch=.3, gx=.75, gy=.2, iris=.92, mw=.72, curl=-.75, skew=.25, crease=.6),
+    sad=ex(up=.50, low=.14, lid=.36, tilt=-.6, inner=19, outer=-12, arch=.3, gy=.8, mw=.8, curl=-.95, crease=.4),
+    tears=ex(up=.50, low=.48, lid=.34, tilt=-.5, inner=21, outer=-11, arch=.3, gy=.25, mw=.95, curl=-1, tear=1, blush=.7, crease=.6, mouth='wavy'),
+    surprised=ex(up=1.26, low=-.06, inner=15, outer=15, arch=1.7, iris=.70, mouth='o', mw=.6, mo=18),
+    angry=ex(up=.58, low=.36, lid=-.46, tilt=.4, inner=-20, outer=11, arch=.5, drop=5, iris=.86, mouth='grit', mw=1.15, mo=10, crease=1),
+    determined=ex(up=.60, low=.26, lid=-.30, tilt=.25, inner=-14, outer=6, arch=.8, drop=4, mw=.95, curl=-.25, crease=.4),
+    tired=ex(up=.36, low=.10, lid=.18, tilt=-.2, inner=6, outer=-7, arch=.4, gy=.6, mw=.75, curl=-.4, dark=.6),
+    doubt=ex(up=.58, low=.30, lid=-.10, asym=.45, inner=-7, outer=3, arch=1, skew=-1, gx=.9, gy=.05, mw=.85, curl=-.2),
+    shut=ex(up=0, inner=3, outer=-1, arch=.8, mw=.8, curl=.15),
+    cold=ex(up=.44, low=.10, lid=-.08, tilt=.1, inner=-3, outer=3, arch=.7, gy=.12, mw=.75, curl=-.15),
+    smirk=ex(up=.50, low=.38, lid=-.12, asym=.3, tilt=.2, inner=-7, outer=6, arch=1.2, gx=.35, mw=1.2, curl=.9, skew=.9),
+    grin=ex(up=.60, low=.62, lid=-.10, tilt=.2, inner=-5, outer=11, arch=1.5, iris=.9, mouth='teeth', mw=1.7, curl=1, mo=17),
+    fear=ex(up=1.28, low=-.1, lid=.12, inner=20, outer=-9, arch=.5, iris=.52, gx=.4, mouth='wavy', mw=1.15, curl=-.9, sweat=1, crease=.7),
+    pain=ex(up=.26, low=.52, lid=-.2, tilt=-.1, inner=-9, outer=-3, arch=.2, drop=5, mouth='grit', mw=1.05, mo=9, sweat=1, crease=1),
+    mad=ex(up=1.05, low=.34, lid=-.26, tilt=.4, inner=-13, outer=15, arch=1.3, iris=.55, mouth='teeth', mw=1.9, curl=1, mo=22),
 )
 
 def eye(c, s, e, uid):
     """s = -1 left on the page, +1 right. c is the character's measures."""
     cx, y, w, h = 300 + s * c['ex'], c['ey'], c['ew'], c['eh']; X = lambda u: cx + s * u * w
-    slant = (c.get('slant', 0) + e['tilt']) * h * .55; yi, yo = y + slant * .5 + h * .16, y - slant * .5; up = h * e['up']; low = h * (.72 - .75 * e['low'])
-    A, B = (X(-1), yi), (X(1), yo); U = [A, (X(-.72), yi - up * 1.28), (X(.42), yo - up * 1.42), B]; D = [B, (X(.62), yo + low * 1.02), (X(-.45), yi + low * .98), A]
+    slant = (c.get('slant', 0) + e['tilt']) * h * .55; yi, yo = y + slant * .5 + h * .16, y - slant * .5; up = h * e['up'] * (1 - max(0, s * e['asym'])); low = h * (.72 - .75 * e['low']); ui, uo = up * (1 + e['lid']), up * (1 - e['lid'])
+    A, B = (X(-1), yi), (X(1), yo); U = [A, (X(-.66), yi - ui * 1.36), (X(.42), yo - uo * 1.40), B]; D = [B, (X(.62), yo + low * 1.02), (X(-.45), yi + low * .98), A]
     lash = c.get('lash', 7); out = ''
     if e['up'] < .06:                                   # shut: one soft curve
         out += brush([A, (X(-.5), yi + h * .52), (X(.5), yo + h * .60), (X(1.08), yo + h * .06)], lash * .95, INK, .6)
@@ -94,20 +97,23 @@ def eye(c, s, e, uid):
     ir = h * .80 * c.get('irisk', 1) * (.55 + .45 * e['iris']); ix = cx + (c.get('look', 0) + e['gx']) * w * .30 - s * w * .03; iy = y - h * .20 + e['gy'] * h * .5; g = f'<g clip-path="url(#{uid})">'
     g += ell(ix, iy, ir * .86, ir, c['iris'][0]) + ell(ix, iy + ir * .30, ir * .72, ir * .66, c['iris'][1]) + ell(ix, iy + ir * .62, ir * .46, ir * .30, c['iris'][2]) + ell(ix, iy, ir * .40 * (.6 + .4 * e['iris']), ir * .47 * (.6 + .4 * e['iris']), c.get('pupil', '#120a22')) + f'<ellipse cx="{ix:.1f}" cy="{iy:.1f}" rx="{ir*.86:.1f}" ry="{ir:.1f}" fill="none" stroke="{INK}" stroke-width="3"/>'
     sh = [(x, yy + h * .30) for x, yy in bez(U)]; g += fill(P(bez(U) + sh[::-1]), '#3a2a66', 'opacity=".30"')
-    g += ell(ix - ir * .34, iy - ir * .42, ir * .27, ir * .32, '#fff') + ell(ix + ir * .36, iy + ir * .40, ir * .13, ir * .15, '#fff', 'opacity=".9"')
+    lidy = min(y_ for x_, y_ in bez(U) if abs(x_ - ix) < w * .3); g += ell(ix - ir * .32, max(iy - ir * .42, lidy + h * .30), ir * .25, ir * .28, '#fff') + ell(ix + ir * .36, iy + ir * .40, ir * .13, ir * .15, '#fff', 'opacity=".9"')
     if e['tear']: g += ell(ix, iy + ir * .95, w * .8, h * .20, '#dff3ff', 'opacity=".95"')
     out += g + '</g>'
-    out += brush([(X(-1.02), yi + 1), (X(-.72), yi - up * 1.30), (X(.42), yo - up * 1.46), (X(1.10), yo - 1)], lash, INK, .62, .25)
+    k = h * (.20 + .42 * max(0, 1 - e['up'])); fold = [(X(-.86), yi - ui * .45 - k * .45), (X(-.45), yi - ui * 1.16 - k * .9), (X(.45), yo - uo * 1.18 - k * .95), (X(1.06), yo - uo * .30 - k * .55)]   # the lid itself: the lower it hangs, the more of it shows
+    if e['up'] < 1: out += fill(P(bez(U) + bez(fold)[::-1]), c['skin2'], 'opacity=".9"')
+    out += brush(fold, 2.8, c['skin3'], .5)
+    out += brush([(X(-1.02), yi + 1), (X(-.66), yi - ui * 1.38), (X(.42), yo - uo * 1.44), (X(1.12), yo - 1)], lash, INK, .62, .25)
     if c.get('fem'):
-        out += brush([(X(.80), yo - up * .52), (X(1.0), yo - up * .5), (X(1.18), yo - up * .55), (X(1.30), yo - up * .78)], lash * .75, INK, .2) + brush([(X(.95), yo - up * .1), (X(1.1), yo - 2), (X(1.24), yo - up * .12), (X(1.34), yo - up * .34)], lash * .7, INK, .2)
+        lx = max(uo, h * .45); out += brush([(X(.80), yo - uo * .50), (X(1.0), yo - lx * .5), (X(1.18), yo - lx * .55), (X(1.30), yo - lx * .85)], lash * .75, INK, .2) + brush([(X(.95), yo - uo * .1), (X(1.1), yo - 2), (X(1.24), yo - lx * .12), (X(1.36), yo - lx * .38)], lash * .7, INK, .2)
     out += brush([(X(.92), yo + low * .32), (X(.5), yo + low * .92), (X(-.1), yi + low * .86), (X(-.45), yi + low * .62)], 2.6, c.get('lower', c['skin3']), .3)
-    if e['up'] > .45: out += brush([(X(-.66), yi - up * 1.02 - h * .20), (X(-.2), yi - up * 1.22 - h * .24), (X(.5), yo - up * 1.24 - h * .20), (X(.98), yo - up * .56 - h * .22)], 2.2, c['skin3'], .5)
+    if e['low'] > .4: out += brush([(X(-.30), y + h * .74), (X(.05), y + h * .84), (X(.45), y + h * .80), (X(.75), y + h * .60)], 2, c['skin3'], .5, .12, 'opacity=".7"')   # the cheek pushes up
     if e['tear']:
         tx, ty = X(.12), y + low * .75; out += fill(f'M{tx-5},{ty} C{tx-7},{ty+30} {tx-9},{ty+46} {tx-2},{ty+58} C{tx+8},{ty+58} {tx+9},{ty+44} {tx+5},{ty} Z', '#cfeaff', 'opacity=".92"') + line(f'M{tx-5},{ty+2} C{tx-7},{ty+30} {tx-9},{ty+46} {tx-2},{ty+58}', '#6fa8dc', 1.8)
     return out
 def brow(c, s, e):
-    cx, y, w = 300 + s * c['ex'], c['ey'] - c['eh'] - c.get('browup', 21), c['ew'] * 1.12; X = lambda u: cx + s * u * w; a, b = y - e['inner'], y - e['outer']; ar = 8 * e['arch']
-    if s * e['skew'] > 0: b -= 7; a -= 5
+    cx, y, w = 300 + s * c['ex'], c['ey'] - c['eh'] - c.get('browup', 21), c['ew'] * 1.12; X = lambda u: cx + s * u * w; a, b = y - e['inner'] + e['drop'], y - e['outer'] + e['drop'] * .5; ar = 8 * e['arch']
+    if s * e['skew'] > 0: b -= 12 * abs(e['skew']); a -= 8 * abs(e['skew'])
     return brush([(X(-.92), a + 2), (X(-.3), (a * 2 + b) / 3 - ar), (X(.4), (a + b * 2) / 3 - ar * 1.25), (X(1.05), b + 4)], c.get('browt', 8), c['brow'], .34, .2)
 def mouth(c, e, talk):
     y, w = c['my'], c['mw'] * e['mw']; k = e['curl']; sk = e['skew'] * 5; L, R = (300 - w, y - k * 6 + sk), (300 + w, y - k * 6 - sk); kind, mo = e['mouth'], e['mo']; lip = c.get('lip', INK); out = ''
@@ -115,7 +121,7 @@ def mouth(c, e, talk):
     if kind == 'line':
         out += brush([L, (300 - w * .4, y + k * 7 + 1), (300 + w * .4, y + k * 7 + 1), R], c.get('lipw', 4.6), lip, .5, .2) + brush([(300 - w * .35, y + 13 + k * 4), (300 - w * .1, y + 15 + k * 4), (300 + w * .1, y + 15 + k * 4), (300 + w * .35, y + 13 + k * 4)], 2.4, c['skin3'], .5)
         for p, s in ((L, -1), (R, 1)):
-            if k > .5: out += brush([(p[0] - s * 1, p[1] + 3), (p[0] + s * 4, p[1] - 1), (p[0] + s * 6, p[1] - 5), (p[0] + s * 6, p[1] - 8)], 3, lip, .5)
+            if k > .5: out += brush([(p[0] - s * 1, p[1] + 3), (p[0] + s * 4, p[1] - 1), (p[0] + s * 5, p[1] - 4), (p[0] + s * 5, p[1] - 6)], 2.6, lip, .5)
         return out
     if kind == 'wavy': return brush([L, (300 - w * .6, y - 9), (300 - w * .3, y - 7), (300, y), (300 + w * .3, y + 7), (300 + w * .6, y - 4), R], 4.6, lip, .5, .3)
     if kind == 'o': d = f'M{300-w*.8},{y+3} C{300-w*.8},{y-mo*.75} {300+w*.8},{y-mo*.75} {300+w*.8},{y+3} C{300+w*.85},{y+mo*1.25} {300-w*.85},{y+mo*1.25} {300-w*.8},{y+3}Z'; tt = ''
@@ -132,8 +138,12 @@ def mouth(c, e, talk):
     return out + '</g>' + line(d, lip, 3.4)
 
 def head_path(c):
-    j, ch = c.get('jaw', 0), c['chin']; w = c.get('half', 100)
-    return f'M{300-w},286 C{300-w-1},{338+j*.3} {300-w*.84-j*.45},{ch-46} {300-w*.40-j*.5},{ch-13} Q{300-w*.16},{ch+3} 300,{ch+3} Q{300+w*.16},{ch+3} {300+w*.40+j*.5},{ch-13} C{300+w*.84+j*.45},{ch-46} {300+w+1},{338+j*.3} {300+w},286 C{300+w},196 {300+w*.62},150 300,150 C{300-w*.62},150 {300-w},196 {300-w},286Z'
+    """half: the temples; cheek: the cheekbones; jaw: its corners, jy above the chin; tip: how broad the chin is"""
+    w, ch = c.get('half', 100), c['chin']; ck, jw, jy, t = c.get('cheek', w), c.get('jaw', w * .62), c.get('jy', 38), c.get('tip', 16)
+    def side(q, back):
+        a = [(w, 280), (ck + (ck - w) * .3, 318), (ck + (ck - jw) * .12, ch - jy - 44), (jw, ch - jy), (jw - (jw - t) * .34, ch - jy * .42), (t + (jw - t) * .30, ch), (t * .6, ch + 2)]
+        a = a[::-1] if back else a; f = lambda p: f'{300+q*p[0]:.1f},{p[1]:.1f}'; return (f'M{f(a[0])}' if not back else f' Q300,{ch+5} {f(a[0])}') + f' C{f(a[1])} {f(a[2])} {f(a[3])} C{f(a[4])} {f(a[5])} {f(a[6])}'
+    return side(-1, False) + side(1, True) + f' C{300+w},196 {300+w*.62},150 300,150 C{300-w*.62},150 {300-w},196 {300-w},280Z'
 def face(c, e, talk, under=''):
     """the moving part, on its head: shadows, nose, cheeks, eyes, brows, mouth; under: what the hair throws on it"""
     hd = head_path(c); s = f'<clipPath id="hd"><path d="{hd}"/></clipPath>' + fill(hd, c['skin']) + '<g clip-path="url(#hd)">'
@@ -154,9 +164,9 @@ def cast(name, exprs):
     def add(f): CAST[name] = (exprs, f); return f
     return add
 
-@cast('clare', ['calm', 'smile', 'worried', 'sad', 'tears', 'surprised', 'angry', 'determined', 'tired', 'shut'])
+@cast('clare', ['calm', 'smile', 'worried', 'sad', 'tears', 'surprised', 'angry', 'determined', 'tired', 'doubt', 'shut'])
 def clare(e, talk):
-    c = dict(skin='#fbdcc0', skin2='#efbd9f', skin3='#c97f6c', half=98, chin=430, ex=45, ey=322, ew=27, eh=25, slant=.12, fem=1, lash=7.5, iris=('#2b2f7a', '#4c62c8', '#9cc4ff'), brow='#8e2412', my=397, mw=25, lip='#7a2430', look=.25)
+    c = dict(jy=40, tip=15, jaw=68, cheek=99, skin='#fbdcc0', skin2='#efbd9f', skin3='#c97f6c', half=98, chin=431, ex=45, ey=322, ew=27, eh=25, slant=.12, fem=1, lash=7.5, iris=('#2b2f7a', '#4c62c8', '#9cc4ff'), brow='#8e2412', my=397, mw=25, lip='#7a2430', look=.25)
     H1, H2, H3, HL = '#d8401f', '#a92a16', '#7d1c14', '#ff8a4a'; s = ''
     # hair behind
     s += fill('M196,250 C150,330 158,470 128,590 C190,640 250,600 300,600 C350,600 412,640 470,590 C444,470 450,330 404,250 C380,160 220,160 196,250Z', H3) + line('M196,250 C150,330 158,470 128,590 M404,250 C450,330 444,470 470,590', INK, 4)
@@ -194,7 +204,7 @@ def coat(col, col2, y=480, wide=212):
 
 @cast('desiris', ['cold', 'calm', 'sad', 'smile', 'surprised'])
 def desiris(e, talk):
-    c = dict(skin='#eceaf8', skin2='#c9cdec', skin3='#8f97c8', half=94, chin=434, ex=44, ey=322, ew=28, eh=22, slant=.5, fem=1, lash=7.5, iris=('#1f4d94', '#58a6e4', '#d4f6ff'), brow='#8fb4dc', browt=6.5, my=399, mw=20, lip='#4a5aa0', look=-.25, blushc='#7a9be0')
+    c = dict(tip=11, jy=50, jaw=57, cheek=89, skin='#eceaf8', skin2='#c9cdec', skin3='#8f97c8', half=89, chin=450, ex=42, ey=320, ew=28, eh=22, slant=.5, fem=1, lash=7.5, iris=('#1f4d94', '#58a6e4', '#d4f6ff'), brow='#8fb4dc', browt=6.5, my=405, mw=20, lip='#4a5aa0', look=-.25, blushc='#7a9be0')
     A, B, C, L = '#eaf4ff', '#b9d6f4', '#83a8dc', '#ffffff'
     s = fill('M200,230 C140,320 168,460 112,690 H488 C432,460 460,320 400,230 C380,150 220,150 200,230Z', C) + both('M200,230 C140,320 168,460 112,690', INK)
     s += ''.join(brush([(x, 400), (x + d, 480), (x + d * 2, 580), (x + d * 3, 680)], 6, '#6a8fc8', .5) for x, d in ((186, -9), (208, -6), (392, 6), (414, 9))) + neck(c, 34)
@@ -212,7 +222,7 @@ def desiris(e, talk):
 
 @cast('hiri', ['smug', 'grin', 'fear', 'sad'])
 def hiri(e, talk):
-    c = dict(skin='#f6e6c6', skin2='#dfc49a', skin3='#a8744a', half=99, jaw=14, chin=438, ex=44, ey=318, ew=26, eh=17, slant=.05, lash=6.5, iris=('#4a2414', '#8a4a20', '#d89048'), brow='#2a1410', browt=9, my=398, mw=25, lip='#7a2a20', look=-.2, ny=370, blushc='#e0703a')
+    c = dict(tip=46, jy=36, cheek=113, skin='#f6e6c6', skin2='#dfc49a', skin3='#a8744a', half=101, jaw=88, chin=438, ex=48, ey=318, ew=26, eh=17, slant=.05, lash=6.5, iris=('#4a2414', '#8a4a20', '#d89048'), brow='#2a1410', browt=9, my=394, mw=30, lip='#7a2a20', look=-.2, ny=370, blushc='#e0703a')
     T, T2, T3 = '#d49a6c', '#b0744a', '#8a5434'
     s = fill('M240,158 C232,96 262,78 300,78 C338,78 368,96 360,158Z', '#24120e') + fill('M282,92 C270,40 286,14 312,20 C330,26 326,60 318,92Z', '#2a1612') + line('M282,92 C270,40 286,14 312,20 C330,26 326,60 318,92', INK, 4) + brush([(292, 80), (288, 54), (294, 38), (304, 32)], 5, '#6a4030', .5)
     s += fill('M196,300 C172,288 168,340 188,360 L204,364Z', T) + fill('M404,300 C428,288 432,340 412,360 L396,364Z', T2) + both('M196,300 C172,288 168,340 188,360 L204,364 M184,318 C180,330 186,342 194,346', INK, 3.6)
@@ -223,11 +233,11 @@ def hiri(e, talk):
     s += face(c, e, talk) + fill('M200,300 C196,190 240,148 300,148 C360,148 404,190 400,300 C392,250 360,214 300,214 C240,214 208,250 200,300Z', T) + fill('M300,148 C360,148 404,190 400,300 C392,250 360,214 316,214 C350,200 340,160 300,148Z', T2) + line('M201,292 C198,190 240,148 300,148 C360,148 402,190 399,292', INK, 4) + brush([(222, 232), (232, 196), (258, 174), (284, 168)], 10, '#f0c498', .5)
     s += fill('M240,150 C262,136 338,136 360,150 C340,166 260,166 240,150Z', '#24120e') + ell(300, 252, 12, 14, INK) + ell(300, 252, 9, 11, '#ffc83c') + ell(297, 248, 3, 4, '#fff6cc')
     return s + brows(c, e)
-E['smug'] = ex(up=0, inner=3, outer=8, arch=1.6, mouth='line', mw=1.3, curl=1)
+E['smug'] = ex(up=0, low=.12, inner=3, outer=8, arch=1.6, mouth='line', mw=1.3, curl=1)
 
 @cast('spirolo', ['grin', 'mad', 'surprised'])
 def spirolo(e, talk):
-    c = dict(skin='#eef8f0', skin2='#b9d8d2', skin3='#5f9a98', half=90, jaw=-12, chin=446, ex=44, ey=314, ew=32, eh=21, slant=1.1, lash=9, white='#17262e', iris=('#ffb81e', '#ffe650', '#fffbd0'), pupil='#5a2600', irisk=.92, brow='#0c3a48', browt=9, my=392, mw=30, lip='#0c3a48', ny=364, nose=lambda y: line(f'M296,{y-6} l-3,8 M305,{y-6} l3,8', '#5f9a98', 3), look=-.3)
+    c = dict(tip=6, jy=56, cheek=89, skin='#eef8f0', skin2='#b9d8d2', skin3='#5f9a98', half=92, jaw=52, chin=456, ex=46, ey=314, ew=32, eh=21, slant=1.1, lash=9, white='#17262e', iris=('#ffb81e', '#ffe650', '#fffbd0'), pupil='#5a2600', irisk=.92, brow='#0c3a48', browt=9, my=396, mw=24, lip='#0c3a48', ny=364, nose=lambda y: line(f'M296,{y-6} l-3,8 M305,{y-6} l3,8', '#5f9a98', 3), look=-.3)
     A, B, C, Y = '#1a9698', '#10666e', '#0a3c48', '#f8e060'
     s = fill('M226,180 C262,150 250,70 334,18 C326,80 352,140 374,180Z', B) + line('M226,180 C262,150 250,70 334,18 C326,80 352,140 374,180', INK, 4) + fill('M270,170 C284,130 280,80 326,34 C316,90 322,130 330,170Z', A) + neck(dict(c, skin=C, skin3='#062630'), 40)
     s += coat(A, B, 478, 200) + fill('M226,490 L300,600 L374,490 L396,510 L300,652 L204,510Z', Y) + fill('M300,600 L374,490 L396,510 L300,652Z', '#d8a828') + line('M226,490 L300,600 L374,490 L396,510 L300,652 L204,510Z', INK, 4) + mirror(line('M120,560 C160,590 180,640 184,690', INK, 4) + line('M96,610 L150,600 M92,640 L158,630', Y, 7))
@@ -238,7 +248,7 @@ def spirolo(e, talk):
     return s
 
 def twin(e, talk, K, K2, K3, F, side):
-    c = dict(skin='#fffaf6', skin2='#e6dbe6', skin3='#b89ab0', half=100, jaw=10, chin=426, ex=47, ey=326, ew=27, eh=26, slant=.1, fem=1, lash=8, iris=('#1c1026', '#3c2038', '#a02840'), pupil='#08040c', brow='#2a1a2a', browt=6, browup=16, my=392, mw=13, lip='#d01830', lipw=9, ny=368, look=-.2 * side, blushc='#ff6a78')
+    c = dict(tip=30, jy=42, cheek=106, skin='#fffaf6', skin2='#e6dbe6', skin3='#b89ab0', half=100, jaw=77, chin=414, ex=49, ey=328, ew=27, eh=26, slant=.1, fem=1, lash=8, iris=('#1c1026', '#3c2038', '#a02840'), pupil='#08040c', brow='#2a1a2a', browt=6, browup=16, my=384, mw=13, lip='#d01830', lipw=9, ny=368, look=-.2 * side, blushc='#ff6a78')
     c['nose'] = lambda y: brush([(300, y - 4), (303, y), (304, y + 2), (298, y + 3)], 3, c['skin3'], .7); e = dict(e, blush=max(e['blush'], .8)); A, B, HL = '#1d1826', '#0f0b16', '#5a4e78'
     s = fill('M186,220 C160,320 168,420 172,506 H428 C432,420 440,320 414,220Z', B) + both('M186,220 C160,320 168,420 172,506', INK) + neck(c, 32) + coat(K, K2, 480, 214)
     s += fill('M350,470 L262,690 H180 L320,500Z', K) + fill('M256,470 L236,512 L330,690 H372 L262,486Z', F) + fill('M352,466 L372,506 L276,690 H232 L336,480Z', K3) + line('M256,470 L236,512 L326,690 M262,484 L372,690 M352,466 L372,506 L276,690 M340,478 L232,690', INK, 4)
@@ -256,7 +266,7 @@ def dollb(e, talk): return twin(e, talk, '#2c2636', '#1c1824', '#c02038', '#e836
 
 @cast('amblico', ['calm', 'smirk', 'sad', 'angry', 'smile'])
 def amblico(e, talk):
-    c = dict(skin='#ecdadd', skin2='#c8aebc', skin3='#8a6684', half=94, jaw=2, chin=440, ex=44, ey=322, ew=27, eh=20, slant=.35, lash=7, iris=('#5a1c8c', '#b04ae8', '#f4b8ff'), brow='#7a7098', browt=7.5, my=402, mw=22, lip='#5a2a4a', look=-.25)
+    c = dict(tip=11, jy=52, cheek=90, skin='#ecdadd', skin2='#c8aebc', skin3='#8a6684', half=93, jaw=60, chin=450, ex=44, ey=322, ew=27, eh=20, slant=.35, lash=7, iris=('#5a1c8c', '#b04ae8', '#f4b8ff'), brow='#7a7098', browt=7.5, my=406, mw=22, lip='#5a2a4a', look=-.25)
     A, B, C, L = '#c9c2e2', '#9a90c0', '#6a6094', '#f0edff'
     s = fill('M190,250 C170,330 176,410 196,470 H404 C424,410 430,330 410,250Z', C) + both('M190,250 C170,330 176,410 196,470', INK) + neck(c, 36) + coat('#54307e', '#3a1e5c', 486, 202)
     s += fill('M262,486 L300,560 L338,486 V690 H262Z', '#dfe2f4') + fill('M300,560 L338,486 V690 H300Z', '#b4b8d8') + ''.join(ell(300, y, 6.5, 6.5, INK) + ell(299, y - 1, 4, 4, '#b04ae8') for y in (590, 626, 662))
@@ -271,7 +281,7 @@ def amblico(e, talk):
 
 @cast('king', ['calm', 'smirk', 'smile', 'cold', 'surprised', 'pain'])
 def king(e, talk):
-    c = dict(skin='#dcae8c', skin2='#b98566', skin3='#7a4a3a', half=98, jaw=16, chin=440, ex=44, ey=320, ew=25, eh=16, slant=.25, lash=7, iris=('#2a2018', '#6a5030', '#d0a060'), brow='#4a4240', browt=11, browup=17, my=406, mw=27, lip='#1e0a0c', lipw=6, ny=368, look=-.25)
+    c = dict(tip=52, jy=30, cheek=101, skin='#dcae8c', skin2='#b98566', skin3='#7a4a3a', half=100, jaw=86, chin=444, ex=44, ey=320, ew=25, eh=16, slant=.25, lash=7, iris=('#2a2018', '#6a5030', '#d0a060'), brow='#4a4240', browt=11, browup=17, my=406, mw=27, lip='#1e0a0c', lipw=6, ny=368, look=-.25)
     c['nose'] = lambda y: brush([(308, y - 48), (318, y - 20), (322, y - 4), (306, y + 6)], 5, c['skin3'], .8) + brush([(290, y + 2), (286, y - 2), (284, y - 6), (288, y - 11)], 3, c['skin3'], .5) + ell(302, y - 18, 3.4, 11, '#fff', 'opacity=".35"')
     G, G2, G3 = '#7c736e', '#574f4e', '#3a3434'
     s = fill('M196,250 C176,320 184,400 204,450 H396 C416,400 424,320 404,250Z', G2) + both('M196,250 C176,320 184,400 204,450', INK) + neck(c, 50) + coat('#a01c30', '#741222', 484, 222)
@@ -287,7 +297,7 @@ def king(e, talk):
 
 @cast('seam', ['still', 'fast'])
 def seam(e, talk):
-    c = dict(skin='#fbf4ea', skin2='#dccfc4', skin3='#a08878', half=94, jaw=0, chin=432, ex=45, ey=322, ew=27, eh=25, slant=0, fem=1, lash=7, white='#f4fbff', iris=('#7a5a28', '#d8a040', '#fff0b0'), pupil='#1a1008', brow='#7a4c2a', browt=4.5, my=396, mw=12, lip='#c01c30', lipw=9, look=0, ny=366, blushc='#ff8a7a')
+    c = dict(tip=28, jy=46, cheek=97, skin='#fbf4ea', skin2='#dccfc4', skin3='#a08878', half=92, jaw=74, chin=430, ex=45, ey=322, ew=27, eh=25, slant=0, fem=1, lash=7, white='#f4fbff', iris=('#7a5a28', '#d8a040', '#fff0b0'), pupil='#1a1008', brow='#7a4c2a', browt=4.5, my=394, mw=12, lip='#c01c30', lipw=9, look=0, ny=366, blushc='#ff8a7a')
     R, R2, BR, BR2 = '#d02c3c', '#961a2a', '#d8a04a', '#8a5a28'
     s = ''.join(ell(300, y, w, 13, INK) + ell(300, y, w - 4, 9.5, BR) + ell(300 + w * .4, y, w * .5, 8, BR2, 'opacity=".7"') + ell(300 - w * .4, y - 3, w * .3, 3, '#fff0c0') for y, w in ((436, 38), (456, 42), (476, 48)))
     s += coat('#c08a3a', '#8a5a28', 486, 196) + ''.join(line(f'M{x},{y} C{x+40},{y+20} {560-x},{y+20} {600-x},{y}', '#5a3818', 4) for x, y in ((170, 540), (150, 600), (140, 660))) + ell(300, 600, 62, 66, INK) + ell(300, 600, 56, 60, '#3a2414') + ell(300, 600, 40, 42, '#7a2a18') + ell(300, 600, 24, 26, '#ff7a3a') + ell(296, 594, 10, 11, '#fff0a0') + ''.join(line(f'M{300+52*math.cos(a*.785):.0f},{600+56*math.sin(a*.785):.0f} L{300+40*math.cos(a*.785):.0f},{600+44*math.sin(a*.785):.0f}', '#d8a04a', 5) for a in range(8))
@@ -298,7 +308,7 @@ def seam(e, talk):
     s += line('M190,268 Q300,214 410,268', INK, 15) + line('M190,268 Q300,214 410,268', '#f6efe4', 9) + line('M194,268 Q300,216 406,268', '#d0b89a', 2.4, 'stroke-dasharray="8 7"')
     for x, y, a, q in ((236, 130, -.5, '#8fd0ff'), (272, 108, -.2, '#fff'), (318, 104, .1, '#ffd070'), (352, 122, .4, '#8fd0ff'), (384, 160, .7, '#fff')): X, Y = x + 62 * math.sin(a), y - 62 * math.cos(a); s += line(f'M{x},{y} L{X:.0f},{Y:.0f}', INK, 7) + line(f'M{x},{y} L{X:.0f},{Y:.0f}', '#e6eefc', 3) + ell(X, Y, 10, 10, INK) + ell(X, Y, 7, 7, q)
     return s
-E['still'] = ex(up=1.12, iris=.8, inner=6, outer=4, arch=1.4, mouth='line', mw=1, curl=.1); E['fast'] = ex(up=1.4, iris=.45, inner=10, outer=10, arch=1.6, mouth='o', mw=.8, mo=9)
+E['still'] = ex(up=.98, low=0, lid=0, iris=.8, inner=6, outer=4, arch=1.4, mouth='line', mw=1, curl=.1); E['fast'] = ex(up=1.3, low=0, lid=0, iris=.45, inner=10, outer=10, arch=1.6, mouth='o', mw=.8, mo=9)
 
 @cast('guard', ['calm', 'pain'])
 def guard(e, talk):
@@ -321,8 +331,13 @@ def paint(name):
         for st in range(3): e = dict(E[x]) if isinstance(x, str) else x; e.update(up=0) if st == 2 else 0; cells.append(f(e, st == 1))
     cols, d = 6, tempfile.mkdtemp(); rows = -(-len(cells) // cols)
     html = '<body style="margin:0;background:transparent">' + ''.join(f'<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H}" viewBox="{VX} {VY+dy} {W/ZOOM} {H/ZOOM}" style="position:absolute;left:{i%cols*W}px;top:{i//cols*H}px;overflow:hidden">{RIM}<g filter="url(#rim)">{uniq(s, i)}</g></svg>' for i, s in enumerate(cells))
-    open(d + '/p.html', 'w').write(html); subprocess.run([CHROME, '--headless=new', '--disable-gpu', '--hide-scrollbars', '--force-device-scale-factor=1', '--default-background-color=00000000', f'--user-data-dir={d}/u', f'--window-size={cols*W},{rows*H}', f'--screenshot={d}/p.png', f'file://{d}/p.html'], check=True, capture_output=True, timeout=90)
-    im = Image.open(d + '/p.png').convert('RGBA'); return exprs, [im.crop((i % cols * W, i // cols * H, (i % cols + 1) * W, (i // cols + 1) * H)) for i in range(len(cells))]
+    open(d + '/p.html', 'w').write(html)
+    chrome = subprocess.Popen([CHROME, '--headless=new', '--disable-gpu', '--hide-scrollbars', '--force-device-scale-factor=1', '--default-background-color=00000000', f'--user-data-dir={d}/u', f'--window-size={cols*W},{rows*H}', f'--screenshot={d}/p.png', f'file://{d}/p.html'], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    for _ in range(600):                    # Chrome sometimes writes the picture and then never leaves: do not wait for it
+        if os.path.exists(d + '/p.png') and open(d + '/p.png', 'rb').read()[-8:-4] == b'IEND': break
+        time.sleep(.1)
+    chrome.terminate(); chrome.wait()
+    im = Image.open(d + '/p.png').convert('RGBA'); shutil.rmtree(d, ignore_errors=True); return exprs, [im.crop((i % cols * W, i // cols * H, (i % cols + 1) * W, (i // cols + 1) * H)) for i in range(len(cells))]
 def uniq(s, i):
     for k in ('hd', 'e0', 'e2'): s = s.replace(f'id="{k}"', f'id="{k}_{i}"').replace(f'url(#{k})', f'url(#{k}_{i})')
     return s

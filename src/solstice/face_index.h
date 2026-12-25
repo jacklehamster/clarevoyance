@@ -4,7 +4,7 @@ namespace sol {
 struct FaceDef { const char* name; int w, h, cols, n, py; const char* expr[12]; };
 static const int FACE_W=600, FACE_H=680, FACE_PX=168, FACE_PW=264, FACE_PH=262;
 static const FaceDef FACES[] = {
-  {"clare",1930,1584,5,10,168,{"calm","smile","worried","sad","tears","surprised","angry","determined","tired","shut"}},
+  {"clare",1930,1848,5,11,168,{"calm","smile","worried","sad","tears","surprised","angry","determined","tired","doubt","shut"}},
   {"desiris",1930,792,5,5,223,{"cold","calm","sad","smile","surprised"}},
   {"hiri",1930,792,5,4,243,{"smug","grin","fear","sad"}},
   {"spirolo",1930,680,5,3,243,{"grin","mad","surprised"}},
