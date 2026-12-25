@@ -18,12 +18,24 @@ WASM_FLAGS := -std=c++17 -O2 -ffp-contract=off -Isrc/engine -Isrc/game \
               -sMIN_WEBGL_VERSION=2 -sMAX_WEBGL_VERSION=2 \
               -sALLOW_MEMORY_GROWTH=1 -sEXIT_RUNTIME=1 \
               --emrun \
-              --preload-file art \
+              --preload-file art --exclude-file '*art/solstice*' \
               --preload-file src/levels@scenes \
               --preload-file assets/audio \
               --preload-file assets/voices \
               --shell-file web/shell.html \
               --pre-js web/pre.js
+
+# Clarevoyance: Solstice — its own renderer (src/stage) and game (src/solstice).
+SOL_SRC  := $(wildcard src/stage/*.cpp) $(wildcard src/solstice/*.cpp)
+SOL_HDR  := $(wildcard src/stage/*.h) $(wildcard src/solstice/*.h)
+SOL_OBJ  := $(SOL_SRC:src/%.cpp=build/obj/%.o)
+SOL_BIN  := build/solstice
+SOL_WOBJ := $(SOL_SRC:src/%.cpp=build/obj-wasm/%.o)
+SOL_WCXX := -std=c++17 -O2 -ffp-contract=off -sUSE_SDL=2
+SOL_WASM := $(SOL_WCXX) -sMIN_WEBGL_VERSION=2 -sMAX_WEBGL_VERSION=2 \
+            -sINITIAL_MEMORY=268435456 -sALLOW_MEMORY_GROWTH=1 -sSTACK_SIZE=1048576 \
+            --preload-file art/solstice --preload-file src/levels/solstice \
+            --shell-file web/solstice.html --pre-js web/pre.js
 
 SRC      := $(wildcard src/engine/*.cpp) $(wildcard src/game/*.cpp)
 GAME_SRC := $(wildcard src/game/*.cpp)
@@ -140,6 +152,39 @@ run: bundle
 	open $(APP)
 
 # ---------------------------------------------------------------------------
+# Clarevoyance: Solstice
+# ---------------------------------------------------------------------------
+
+build/obj/%.o: src/%.cpp $(SOL_HDR)
+	@mkdir -p $(dir $@)
+	$(CXX) $(CXXFLAGS) $(shell sdl2-config --cflags) -c $< -o $@
+
+$(SOL_BIN): $(SOL_OBJ)
+	$(CXX) $(SOL_OBJ) $(SDL2) $(GL_FLAGS) -o $@
+
+build-solstice: $(SOL_BIN)
+
+solstice: $(SOL_BIN)
+	./$(SOL_BIN)
+
+# The bot plays every chapter, without a window. Each chapter is its own test, so
+# `make -j4 test-solstice` runs them side by side. Fails if one cannot be finished.
+SOL_CHAPTERS := 0 1 2 3 4 5 6 7
+test-solstice: $(SOL_CHAPTERS:%=test-solstice-%)
+	@echo "Solstice: every chapter can be finished"
+
+test-solstice-%: $(SOL_BIN)
+	@mkdir -p $(TEST_DIR)/solstice/$*
+	@SOL_BOT=1 SOL_ONE=1 SOL_CHAPTER=$* SOL_SHOTS=$(TEST_DIR)/solstice/$* SOL_TIME=400 SOL_EVERY=20 ./$(SOL_BIN) > $(TEST_DIR)/solstice/$*.log 2>&1
+	@tail -1 $(TEST_DIR)/solstice/$*.log
+	@grep -q "finished=1 gl=0" $(TEST_DIR)/solstice/$*.log
+
+# Repaint every character sheet from its 3D model (tools/bake).
+bake: tools/bake/bake.cpp
+	@mkdir -p build
+	$(CXX) -std=c++17 -O3 -ffast-math -Wno-deprecated -o build/bake $< && ./build/bake art/solstice
+
+# ---------------------------------------------------------------------------
 # WebAssembly
 # ---------------------------------------------------------------------------
 
@@ -147,15 +192,26 @@ build-wasm: $(SRC) $(wildcard src/engine/*.h) $(wildcard src/game/*.h) web/pre.j
 	@mkdir -p $(WASM_OUT)
 	bash -c '$(EMSDK_ENV) && emcc $(WASM_FLAGS) $(SRC) -o $(WASM_OUT)/stress.html'
 
+build/obj-wasm/%.o: src/%.cpp $(SOL_HDR)
+	@mkdir -p $(dir $@)
+	bash -c '$(EMSDK_ENV) && emcc $(SOL_WCXX) -c $< -o $@'
+
+$(WASM_OUT)/solstice.html: $(SOL_WOBJ) web/solstice.html web/pre.js $(wildcard art/solstice/*) src/levels/solstice/story.txt
+	@mkdir -p $(WASM_OUT)
+	bash -c '$(EMSDK_ENV) && emcc $(SOL_WASM) $(SOL_WOBJ) -o $@'
+
+build-solstice-wasm: $(WASM_OUT)/solstice.html
+
 run-wasm: build-wasm
 	bash -c '$(EMSDK_ENV) && emrun $(WASM_OUT)/stress.html'
 
-deploy: build-wasm
+deploy: build-wasm build-solstice-wasm
 	@mkdir -p docs-web
 	cp $(WASM_OUT)/stress.html  docs-web/stress.html
 	cp $(WASM_OUT)/stress.js    docs-web/stress.js
 	cp $(WASM_OUT)/stress.wasm  docs-web/stress.wasm
 	cp $(WASM_OUT)/stress.data  docs-web/stress.data
+	cp $(WASM_OUT)/solstice.*   docs-web/
 	cp web/landing.html         docs-web/index.html
 	@echo "Built to docs-web/ — commit and push to deploy"
 
@@ -168,9 +224,9 @@ $(IMGDIFF): tools/imgdiff.c src/engine/third_party/stb_image.h
 
 # Unit tests: pure CPU (json parser, event system, determinism replay, scene
 # loading). Compiles the game layer only — no GL, no SDL, no window needed.
-$(TEST_UNIT): $(TEST_SRC) $(GAME_SRC) $(wildcard tests/*.h) $(wildcard src/game/*.h) $(wildcard src/engine/*.h)
+$(TEST_UNIT): $(TEST_SRC) $(GAME_SRC) src/solstice/sim.cpp $(wildcard src/solstice/*.h) $(wildcard tests/*.h) $(wildcard src/game/*.h) $(wildcard src/engine/*.h)
 	@mkdir -p build
-	$(CXX) $(CXXFLAGS) $(TEST_SRC) $(GAME_SRC) -o $@
+	$(CXX) $(CXXFLAGS) $(TEST_SRC) $(GAME_SRC) src/solstice/sim.cpp -o $@
 
 test-unit: $(TEST_UNIT)
 	./$(TEST_UNIT)

@@ -311,6 +311,22 @@ Agents working on this repo should drive tasks to completion without waiting to 
 
 ## Current Status
 
+**The new game — Clarevoyance: Solstice** (`make solstice`, `solstice.html`, first card of the
+landing page): a bilingual (EN/FR) story game in eight chapters and two endings, in an
+**embroidered world**. Rule: *Clare's sword cuts one second late*, so you strike the ghost of
+where an enemy will be. It does not use `src/engine` or `src/game`:
+- `src/stage/` — its renderer (silk-stitch shaders, 8-direction billboards, shadows, fog,
+  bloom, procedural synth). Un-sewn cloth = future not yet written; blue dashed ghost = a
+  possible future; gold couched ghost = a certain one (it does not depend on what you do)
+- `src/solstice/sim.*` — the fight: copyable, deterministic World; `foresee()` steps a copy
+- `src/solstice/director.*` — runs `src/levels/solstice/story.txt` (all dialogue, staging and
+  fights are data; the commands are listed at the top of `director.cpp`)
+- `tools/bake` — paints the character sheets in `art/solstice` from 3D models (`make bake`)
+- Tests: `make -j4 test-solstice` (a bot finishes every chapter, no window) and
+  `tests/test_solstice.cpp`. Hooks (`SOL_CHAPTER`, `SOL_BOT`, `SOL_SHOTS`…): top of `main.cpp`
+
+The engine demos and Zodiac, below, are untouched by it.
+
 The engine core, a data-driven script layer, and an explorable world are implemented and
 live at https://clare.dobuki.net (landing page with demo cards).
 
@@ -373,7 +389,7 @@ scripted patterns. Entry for the Tryll AI Companion Jam (`docs/JAM.md`; Windows 
 - Cross-platform: desktop (OpenGL 3.3 Core) and browser (WebGL 2), built with
   `-ffp-contract=off` so both compute the same floats
 
-**Make targets:** `build`, `run`, `play`, `demo` (SCENE=…), `demo-village`, `demo-explore`, `demo-dungeon`,
+**Make targets:** `solstice`, `build-solstice`, `build-solstice-wasm`, `test-solstice`, `bake`, `build`, `run`, `play`, `demo` (SCENE=…), `demo-village`, `demo-explore`, `demo-dungeon`,
 `demo-quest`, `demo-world`, `demo-events`, `demo-controls`, `demo-menu`, `build-wasm`,
 `run-wasm`, `deploy`, `test`, `test-unit`, `test-wasm`, `test-parity`, `clean`.
 

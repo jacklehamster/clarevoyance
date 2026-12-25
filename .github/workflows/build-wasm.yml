@@ -28,7 +28,7 @@ jobs:
         run: make test-unit
 
       - name: Desktop compile gate
-        run: make build
+        run: make -j4 build build-solstice
 
   build:
     needs: test
@@ -47,7 +47,7 @@ jobs:
           version: 3.1.61
 
       - name: Build stress-test WASM
-        run: make build-wasm
+        run: make build-wasm && make -j4 build-solstice-wasm
 
       - name: Deploy (wrangler direct upload, docs-web commit as fallback)
         if: github.ref == 'refs/heads/main'

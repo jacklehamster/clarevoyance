@@ -1,0 +1,127 @@
+// main.cpp — window, input and clock for Clarevoyance: Solstice.
+//
+// Headless test hooks (environment, or ?NAME=value on the web):
+//   SOL_CHAPTER=n   start there            SOL_FR=1    in French
+//   SOL_BOT=1       the bot plays          SOL_MUTE=1  silent
+//   SOL_ONE=1       with SOL_SHOTS: stop as soon as that chapter is over (finished=1)
+//   SOL_BENCH=1     with SOL_SHOTS: print the mean cost of a picture (GPU included)
+//   SOL_SHOTS=dir   no window: run SOL_TIME seconds as fast as possible, writing a
+//                   PNG every SOL_EVERY seconds (desktop only)
+#include <SDL.h>
+#include <cstdio>
+#include <cstdlib>
+#include <string>
+#include <vector>
+#include "../engine/gl.h"
+#include "director.h"
+#define STB_IMAGE_IMPLEMENTATION
+#include "../engine/third_party/stb_image.h"
+#ifdef __EMSCRIPTEN__
+#include <emscripten.h>
+#include <emscripten/html5.h>
+#else
+#define STB_IMAGE_WRITE_IMPLEMENTATION
+#include "../engine/third_party/stb_image_write.h"
+#endif
+using namespace sol;
+namespace {
+SDL_Window* win = nullptr; SDL_GameController* pad = nullptr; Director game; Keys pressed; double acc = 0; float quality = 1, slow = 0; int timed = 0; Uint64 last = 0; int fbW = 0, fbH = 0, savedChapter = -1; bool savedFr = false; bool running = true;
+const float MAX_LINES = 900, MIN_LINES = 480;
+const char* env(const char* n, const char* d = "") { const char* v = getenv(n); return v ? v : d; }
+
+int  loadInt(const char* key) {
+#ifdef __EMSCRIPTEN__
+    return EM_ASM_INT({ try { return parseInt(localStorage.getItem('solstice.' + UTF8ToString($0)) || '0'); } catch (e) { return 0; } }, key);
+#else
+    int v = 0; char* d = SDL_GetPrefPath("Clarevoyance", "Solstice"); if (!d) return 0; if (FILE* f = fopen((std::string(d) + key).c_str(), "r")) { if (fscanf(f, "%d", &v) != 1) v = 0; fclose(f); } SDL_free(d); return v;
+#endif
+}
+void saveInt(const char* key, int v) {
+#ifdef __EMSCRIPTEN__
+    EM_ASM({ try { localStorage.setItem('solstice.' + UTF8ToString($0), $1); } catch (e) {} }, key, v);
+#else
+    char* d = SDL_GetPrefPath("Clarevoyance", "Solstice"); if (!d) return; if (FILE* f = fopen((std::string(d) + key).c_str(), "w")) { fprintf(f, "%d", v); fclose(f); } SDL_free(d);
+#endif
+}
+void key(SDL_Scancode k) {
+    switch (k) {
+    case SDL_SCANCODE_SPACE: case SDL_SCANCODE_J: case SDL_SCANCODE_RETURN: pressed.in.strike = pressed.ok = true; break;
+    case SDL_SCANCODE_LSHIFT: case SDL_SCANCODE_RSHIFT: case SDL_SCANCODE_K: pressed.in.dash = true; break;
+    case SDL_SCANCODE_Q: case SDL_SCANCODE_Z: pressed.turnL = true; break;
+    case SDL_SCANCODE_C: pressed.turnR = true; break;
+    case SDL_SCANCODE_LEFT: case SDL_SCANCODE_A: if (game.onTitle()) pressed.turnL = true; break;
+    case SDL_SCANCODE_E: case SDL_SCANCODE_RIGHT: case SDL_SCANCODE_D: if (game.onTitle()) pressed.turnR = true; break;
+    case SDL_SCANCODE_L: pressed.lang = true; break;
+    case SDL_SCANCODE_M: st::synthMute(!st::synthMuted()); break;
+    case SDL_SCANCODE_F: SDL_SetWindowFullscreen(win, SDL_GetWindowFlags(win) & SDL_WINDOW_FULLSCREEN_DESKTOP ? 0 : SDL_WINDOW_FULLSCREEN_DESKTOP); break;
+    case SDL_SCANCODE_ESCAPE: if (!game.onTitle()) game.title(); break;
+    default: break; } }
+void poll() {
+    SDL_Event e; while (SDL_PollEvent(&e)) switch (e.type) {
+        case SDL_QUIT: running = false; break;
+        case SDL_KEYDOWN: if (!e.key.repeat) key(e.key.keysym.scancode); break;
+        case SDL_MOUSEBUTTONDOWN: if (e.button.button == SDL_BUTTON_LEFT) pressed.in.strike = pressed.ok = true; if (e.button.button == SDL_BUTTON_MIDDLE) pressed.in.dash = true; break;
+        case SDL_CONTROLLERDEVICEADDED: if (!pad) pad = SDL_GameControllerOpen(e.cdevice.which); break;
+        case SDL_CONTROLLERDEVICEREMOVED: if (pad) { SDL_GameControllerClose(pad); pad = nullptr; } break;
+        case SDL_CONTROLLERBUTTONDOWN: switch (e.cbutton.button) { case SDL_CONTROLLER_BUTTON_A: case SDL_CONTROLLER_BUTTON_X: pressed.in.strike = pressed.ok = true; break; case SDL_CONTROLLER_BUTTON_B: pressed.in.dash = true; break; case SDL_CONTROLLER_BUTTON_LEFTSHOULDER: pressed.turnL = true; break; case SDL_CONTROLLER_BUTTON_RIGHTSHOULDER: pressed.turnR = true; break; } break; }
+    const Uint8* s = SDL_GetKeyboardState(nullptr); Input& in = pressed.in; in.mx = (float)((s[SDL_SCANCODE_D] || s[SDL_SCANCODE_RIGHT]) - (s[SDL_SCANCODE_A] || s[SDL_SCANCODE_LEFT])); in.mz = (float)((s[SDL_SCANCODE_S] || s[SDL_SCANCODE_DOWN]) - (s[SDL_SCANCODE_W] || s[SDL_SCANCODE_UP])); in.sight = s[SDL_SCANCODE_E] || (SDL_GetMouseState(nullptr, nullptr) & SDL_BUTTON_RMASK);
+    if (pad) { float x = SDL_GameControllerGetAxis(pad, SDL_CONTROLLER_AXIS_LEFTX) / 32767.f, y = SDL_GameControllerGetAxis(pad, SDL_CONTROLLER_AXIS_LEFTY) / 32767.f; if (x * x + y * y > .06f) { in.mx = x; in.mz = y; } in.sight |= SDL_GameControllerGetAxis(pad, SDL_CONTROLLER_AXIS_TRIGGERRIGHT) > 9000 || SDL_GameControllerGetAxis(pad, SDL_CONTROLLER_AXIS_TRIGGERLEFT) > 9000; } }
+void step() { game.tick(pressed); Input held = pressed.in; pressed = Keys(); pressed.in.mx = held.mx; pressed.in.mz = held.mz; pressed.in.sight = held.sight; }
+void resize() {
+    int w, h;
+#ifdef __EMSCRIPTEN__
+    double cw, ch; emscripten_get_element_css_size("#canvas", &cw, &ch); double dpr = emscripten_get_device_pixel_ratio(); double k = std::min(dpr, 1920.0 / std::max(1.0, cw)); w = (int)(cw * k); h = (int)(ch * k); if (w != fbW || h != fbH) emscripten_set_canvas_element_size("#canvas", w, h);
+#else
+    SDL_GL_GetDrawableSize(win, &w, &h);
+#endif
+    if (w > 8 && h > 8 && (w != fbW || h != fbH)) { fbW = w; fbH = h; quality = std::min(1.f, MAX_LINES / h); st::gfxResize(w, h, quality); } }
+// A machine that cannot keep up gets fewer pixels, never fewer frames. If fewer
+// pixels do not help (a throttled tab, a slow display), the picture is given back.
+void adapt(double dt) {
+    static float before = 0; static int useless = 0;
+    if (dt > .1 || useless > 1) { slow = 0; timed = 0; return; }
+    slow += (float)dt; if (++timed < 50) return;
+    float mean = slow / timed; slow = 0; timed = 0;
+    if (before > 0 && mean > before * .94f && ++useless > 1) { quality = std::min(1.f, MAX_LINES / fbH); st::gfxResize(fbW, fbH, quality); return; }
+    before = 0;
+    if (mean > 1 / 55.f && quality * fbH > MIN_LINES) { before = mean; quality = std::max(MIN_LINES / fbH, quality * std::max(.72f, std::sqrt(1 / 62.f / mean))); st::gfxResize(fbW, fbH, quality); }
+}
+void frame() {
+    poll(); resize(); Uint64 n = SDL_GetPerformanceCounter(); double dt = (n - last) / (double)SDL_GetPerformanceFrequency(); last = n; adapt(dt); acc += std::min(dt, .1); const double T = 1.0 / HZ; if (std::fabs(dt - T) < .002) acc = std::max(acc, T);   // lock to a 60 Hz screen
+    for (int i = 0; acc >= T * .999 && i < 5; i++) { step(); acc = std::max(0.0, acc - T); }
+    static st::Frame f; game.compose(f, fbW, fbH); st::gfxRender(f, 0);
+#ifndef __EMSCRIPTEN__
+    SDL_GL_SwapWindow(win);
+#endif
+    if (game.unlocked != savedChapter) saveInt("chapter", savedChapter = game.unlocked); if (game.french != savedFr) saveInt("french", savedFr = game.french); }
+}  // namespace
+
+int main(int, char**) {
+    const std::string shots = env("SOL_SHOTS"); const bool headless = !shots.empty(); if (SDL_Init(SDL_INIT_VIDEO | SDL_INIT_GAMECONTROLLER) != 0) { fprintf(stderr, "SDL: %s\n", SDL_GetError()); return 1; }
+#ifdef __EMSCRIPTEN__
+    SDL_GL_SetAttribute(SDL_GL_CONTEXT_PROFILE_MASK, SDL_GL_CONTEXT_PROFILE_ES); SDL_GL_SetAttribute(SDL_GL_CONTEXT_MAJOR_VERSION, 3); SDL_GL_SetAttribute(SDL_GL_CONTEXT_MINOR_VERSION, 0);
+#else
+    SDL_GL_SetAttribute(SDL_GL_CONTEXT_PROFILE_MASK, SDL_GL_CONTEXT_PROFILE_CORE); SDL_GL_SetAttribute(SDL_GL_CONTEXT_MAJOR_VERSION, 3); SDL_GL_SetAttribute(SDL_GL_CONTEXT_MINOR_VERSION, 3); SDL_GL_SetAttribute(SDL_GL_CONTEXT_FLAGS, SDL_GL_CONTEXT_FORWARD_COMPATIBLE_FLAG);
+#endif
+    SDL_GL_SetAttribute(SDL_GL_DEPTH_SIZE, 0); win = SDL_CreateWindow("Clarevoyance: Solstice", SDL_WINDOWPOS_CENTERED, SDL_WINDOWPOS_CENTERED, 1280, 720, SDL_WINDOW_OPENGL | (headless ? SDL_WINDOW_HIDDEN : SDL_WINDOW_RESIZABLE | SDL_WINDOW_ALLOW_HIGHDPI)); if (!win || !SDL_GL_CreateContext(win)) { fprintf(stderr, "GL: %s\n", SDL_GetError()); return 1; }
+#if !defined(__APPLE__) && !defined(__EMSCRIPTEN__)
+    glewExperimental = GL_TRUE; glewInit();
+#endif
+    SDL_GL_SetSwapInterval(1); if (!st::gfxInit("art/solstice") || !game.load(env("SOL_STORY", "src/levels/solstice/story.txt"))) return 1;
+    game.unlocked = headless ? 0 : loadInt("chapter"); savedChapter = game.unlocked; game.french = savedFr = headless ? false : loadInt("french") != 0; if (*env("SOL_FR")) game.french = true; game.bot = *env("SOL_BOT") != 0; game.title(); if (*env("SOL_CHAPTER") || (headless && game.bot)) game.startChapter(atoi(env("SOL_CHAPTER")));
+#ifndef __EMSCRIPTEN__
+    if (headless) {
+        const int W = atoi(env("SOL_W", "1280")), H = W * 9 / 16; st::gfxResize(W, H); GLuint tex, fbo; glGenTextures(1, &tex); glBindTexture(GL_TEXTURE_2D, tex); glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA8, W, H, 0, GL_RGBA, GL_UNSIGNED_BYTE, nullptr); glGenFramebuffers(1, &fbo); glBindFramebuffer(GL_FRAMEBUFFER, fbo); glFramebufferTexture2D(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_2D, tex, 0);
+        const int total = (int)(atof(env("SOL_TIME", "20")) * HZ), every = std::max(1, (int)(atof(env("SOL_EVERY", "2")) * HZ)), from = (int)(atof(env("SOL_FROM", "0")) * HZ); std::vector<unsigned char> px(W * H * 4); st::Frame f; stbi_flip_vertically_on_write(1); if (!*env("SOL_CHAPTER")) pressed.ok = false;
+        for (int i = 1; i <= total && !game.finished; i++) { step(); if (*env("SOL_ONE") && game.unlocked > atoi(env("SOL_CHAPTER"))) game.finished = true; game.compose(f, W, H); bool shot = i >= from && i % every == 0; if (shot || i % 60 == 0) st::gfxRender(f, fbo);
+            if (*env("SOL_BENCH") && i % 480 == 0) { for (int k = 0; k < 6; k++) st::gfxRender(f, fbo); st::gfxFinish(); Uint64 t0 = SDL_GetPerformanceCounter(); for (int k = 0; k < 20; k++) st::gfxRender(f, fbo); st::gfxFinish(); slow += (SDL_GetPerformanceCounter() - t0) * 1000.f / SDL_GetPerformanceFrequency(); timed += 20; } if (shot) { glBindFramebuffer(GL_FRAMEBUFFER, fbo); glPixelStorei(GL_PACK_ALIGNMENT, 1); glReadPixels(0, 0, W, H, GL_RGBA, GL_UNSIGNED_BYTE, px.data()); for (size_t k = 3; k < px.size(); k += 4) px[k] = 255; char n[512]; snprintf(n, sizeof n, "%s/s%05d.png", shots.c_str(), i); stbi_write_png(n, W, H, 4, px.data(), W * 4); } if (i % (HZ * 5) == 0) printf("%s\n", game.status().c_str()); }
+        if (timed) printf("BENCH %.2f ms over %d pictures\n", slow / timed, timed);
+        printf("END %s finished=%d gl=%d\n", game.status().c_str(), game.finished, st::gfxError()); return 0; }
+#endif
+    if (!*env("SOL_MUTE")) st::synthOpen(); last = SDL_GetPerformanceCounter();
+#ifdef __EMSCRIPTEN__
+    emscripten_set_main_loop(frame, 0, 1);
+#else
+    while (running) frame(); SDL_Quit();
+#endif
+    return 0; }

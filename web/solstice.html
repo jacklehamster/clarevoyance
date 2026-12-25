@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Clarevoyance: Solstice</title>
+  <style>
+    html, body { margin: 0; height: 100%; background: #05060f; overflow: hidden; }
+    canvas {
+      display: block; position: fixed; inset: 0; margin: auto; outline: none;
+      width: min(100vw, calc(100vh * 16 / 9)); height: min(100vh, calc(100vw * 9 / 16));
+    }
+    #cover {
+      position: fixed; inset: 0; display: grid; place-content: center; justify-items: center; gap: 18px;
+      color: #ece8dc; font: 20px/1.5 Georgia, serif; background: #0a1030; transition: opacity 1.2s;
+      background-image: radial-gradient(circle at 50% 45%, #17225a, #060918 75%);
+    }
+    #cover.done { opacity: 0; pointer-events: none; }
+    #cover b { font-weight: normal; letter-spacing: .28em; font-size: 26px; }
+    /* the loading bar is a running stitch */
+    #thread { width: min(420px, 70vw); height: 3px; overflow: hidden; }
+    #thread i { display: block; width: 0; height: 100%; transition: width .3s;
+      background: repeating-linear-gradient(90deg, #e2b25c 0 12px, transparent 12px 19px); }
+    #word { font-style: italic; font-size: 16px; opacity: .75; }
+    #back { position: fixed; top: 10px; left: 14px; color: #b9c4ea; font: 13px Georgia, serif; text-decoration: none; opacity: .45; }
+    #back:hover { opacity: 1; }
+  </style>
+</head>
+<body>
+  <canvas id="canvas" oncontextmenu="event.preventDefault()" tabindex="-1"></canvas>
+  <a id="back" href="index.html">&larr;</a>
+  <div id="cover"><b>SOLSTICE</b><div id="thread"><i></i></div><div id="word">threading the needle&hellip;</div></div>
+  <script>
+    var cover = document.getElementById('cover'), bar = document.querySelector('#thread i'), word = document.getElementById('word');
+    var Module = {
+      canvas: document.getElementById('canvas'),
+      print: function (t) { console.log(t); },
+      printErr: function (t) { console.error(t); },
+      setStatus: function (t) { var m = /\((\d+)\/(\d+)\)/.exec(t); if (m) bar.style.width = (100 * m[1] / m[2]) + '%'; },
+      onRuntimeInitialized: function () { bar.style.width = '100%'; setTimeout(function () { cover.className = 'done'; }, 400); }
+    };
+    // Browsers keep sound suspended until the page is touched, and a hidden tab must be silent.
+    function audio(on) { var s = Module.SDL2, c = s && s.audioContext; if (c) on ? c.resume() : c.suspend(); }
+    addEventListener('keydown', function (e) { audio(true); if ([32, 37, 38, 39, 40].indexOf(e.keyCode) >= 0) e.preventDefault(); });
+    addEventListener('pointerdown', function () { audio(true); });
+    document.addEventListener('visibilitychange', function () { audio(!document.hidden); });
+    window.onerror = function () { cover.className = ''; word.textContent = 'The thread broke. Please use a recent desktop browser with WebGL 2.'; };
+  </script>
+  {{{ SCRIPT }}}
+</body>
+</html>

@@ -1,0 +1,481 @@
+# Clarevoyance: Solstice — the whole game as a script. One command per line.
+# Text is "English | Français". Commands are explained in src/solstice/director.cpp.
+# Coordinates in metres: x right, z towards the camera at yaw 0.
+
+# ============================================================ 0. THE DREAM
+chapter 0 THE DREAM | LE RÊVE
+set plaza dream
+music dream
+sew 0
+clare 0 8.2 180
+actor king king 0 -5.2 0
+actor hood shadow 1.5 -4.4 -40
+actor v1 villa -3.6 2 80
+actor v2 villb 3.4 0 -80
+actor v3 villc -4.2 -2.4 70
+actor v4 villa 4.4 -3 -60
+actor v5 villb -3.2 5 100
+allow
+camera 15 .38 0 1
+bars 1
+wait .6
+sew 1 4
+line I have the same dream every night. | Je fais le même rêve toutes les nuits.
+line The snow falls upward. Nobody moves. | La neige tombe vers le haut. Personne ne bouge.
+line It is the winter solstice. A hooded figure stands behind the King. | C'est le solstice d'hiver. Une silhouette encapuchonnée se tient derrière le Roi.
+camera 10.5 .50 follow
+bars 0
+allow move
+record 1
+hint WASD / arrows: walk to the King | ZQSD / flèches : marche vers le Roi
+near 1.5 -4.4 3.1
+allow move strike
+hint SPACE: strike the figure | ESPACE : frappe la silhouette
+struck
+record 0
+allow
+bars 1
+wait .35
+fade 1 1 1 0 .05
+sfx bell
+gone hood
+wait .5
+line I strike. I always strike. | Je frappe. Je frappe toujours.
+line And there is no one there. | Et il n'y a personne.
+camera 7 .34 0 -4.6
+wait .4
+sfx land
+pose king kneel
+flash king
+wait .9
+line But the King falls. | Mais le Roi tombe.
+line My name is Clare. I see what will happen. | Je m'appelle Clare. Je vois ce qui va arriver.
+line I have never been wrong. | Je ne me suis jamais trompée.
+sfx rewind
+sew 0 1.6
+fade 0 0 0 1 1.2
+wait 1.2
+
+# ============================================================ 1. THE ROAD
+chapter 1 THE ROAD | LA ROUTE
+set road
+music road
+clare 0 5.5 180
+camera 13 .40 follow
+allow
+sew 1 3.5
+card
+bars 1
+line Two nights before the solstice. If I walk fast, I can warn him. | Deux nuits avant le solstice. Si je marche vite, je peux le prévenir.
+line The world is a cloth. Most people only feel the stitch under their thumb. | Le monde est une étoffe. La plupart des gens ne sentent que le point sous leur pouce.
+line I see where the needle goes next. | Moi, je vois où l'aiguille va passer.
+bars 0
+camera 11.5 .45 follow
+allow move
+hint WASD / arrows: walk | ZQSD / flèches : marcher
+reach 2.5
+allow
+bars 1
+spawn guard 0 -3.5 1
+hold 1
+line The King's Lanternmen. They stopped being men some winters ago. | Les Lanterniers du Roi. Ils ont cessé d'être des hommes il y a quelques hivers.
+line My father left me his sword. It has one flaw: | Mon père m'a laissé son épée. Elle a un défaut :
+line it cuts one second late. | elle coupe avec une seconde de retard.
+line So I don't aim at a man. I aim at where he will be. | Alors je ne vise pas l'homme. Je vise l'endroit où il sera.
+bars 0
+hold 0
+allow move strike
+hint The dashed shape is his FUTURE. SPACE: strike it, not him | La silhouette en pointillé est son FUTUR. ESPACE : frappe-la, pas lui
+fight
+wait .5
+think It lands when he gets there. He always gets there. | Le coup tombe quand il arrive. Il arrive toujours.
+reach -6
+spawn guard -2.5 -12.5
+spawn guard 2.5 -13.5
+allow move strike dash
+hint SHIFT: dash. Gold shapes are certain: that blow WILL come | MAJ : esquive. Une forme dorée est certaine : ce coup VA venir
+fight
+reach -15
+think Father used to say: do not be fast. Be early. | Père disait : ne sois pas rapide. Sois en avance.
+spawn lancer -3 -22.5
+spawn archer 3.5 -24.5
+spawn guard 0 -21.5
+fight
+wait .4
+allow
+bars 1
+camera 8 .42 follow
+line I can hold the next second still. Not for long. | Je peux retenir la seconde qui vient. Pas longtemps.
+bars 0
+camera 11.5 .45 follow
+allow move strike dash sight
+meter 1
+hint Hold E or right click: THE SIGHT. Plant several cuts, then let go | Maintiens E ou clic droit : LA VISION. Pose plusieurs coups, puis relâche
+reach -24
+spawn guard -4 -31
+spawn guard 4 -31
+spawn guard -2 -33
+spawn guard 2 -33
+spawn lancer 0 -35
+fight
+reach -33
+spawn brute 0 -41
+spawn archer -4.5 -42
+spawn archer 4.5 -42
+hint They can hit each other | Ils peuvent se frapper entre eux
+fight
+allow
+bars 1
+actor dying guard 1.6 -42.5 -30
+pose dying hurt
+camera 7.5 .36 .6 -42
+walk -.9 -42.1
+face 100
+line You there. Breathe. Who sent you? | Toi. Respire. Qui vous a envoyés ?
+say dying THE LANTERNMAN | LE LANTERNIER : He said you would come by this road. | Il a dit que tu viendrais par cette route.
+line The King? He cannot know. I told no one. | Le Roi ? Il ne peut pas savoir. Je ne l'ai dit à personne.
+say dying THE LANTERNMAN | LE LANTERNIER : He said you would say that, too. | Il a dit que tu dirais ça aussi.
+gone dying
+wait 1.2
+line ... | ...
+bars 0
+allow move strike dash sight
+camera 11.5 .45 follow
+reach -47.5
+sew 0 1.2
+wait 1.2
+
+# ============================================================ 2. HANDS OF GOD
+chapter 2 THE HANDS OF GOD | LES MAINS DE DIEU
+set court
+music court
+clare 0 6.6 180
+boss hiri 0 -5.2
+hold 1
+camera 14 .36 0 0
+allow
+bars 1
+sew 1 3
+card
+camera 8 .34 0 -4.4
+say hiri HIRI | HIRI : Welcome! Three hundred duels, not one scratch. | Bienvenue ! Trois cents duels, pas une égratignure.
+say hiri HIRI | HIRI : I never lift a finger. The gods strike for me. | Je ne lève jamais le petit doigt. Les dieux frappent pour moi.
+camera 9 .42 0 5
+line I see three futures around this man. | Je vois trois futurs autour de cet homme.
+line Three. | Trois.
+bars 0
+hold 0
+camera 12 .54 follow
+allow move strike dash sight
+meter .5
+helper -3 -3 0
+helper 3 -3 1
+hint Nothing there. But snow keeps footprints, and you see futures | Rien. Mais la neige garde les traces, et toi tu vois les futurs
+bossbar HIRI, HANDS OF GOD | HIRI, MAINS DE DIEU
+bark hiri HIRI | HIRI : You feel it? Divine breath! | Tu le sens ? Le souffle divin !
+fight 1
+allow
+hold 1
+bars 1
+camera 8 .36 boss
+pose hiri cower
+line Two servants in cloth the colour of nothing. | Deux serviteurs vêtus d'une étoffe couleur de rien.
+say hiri HIRI | HIRI : ...Please. They applaud me. Do you know what that is, to be applauded? | ...Pitié. On m'applaudit. Tu sais ce que c'est, être applaudi ?
+line Go home, Hiri. | Rentre chez toi, Hiri.
+say hiri HIRI | HIRI : He warned me about you. "She always watches the one who is talking." | Il m'avait prévenu. « Elle regarde toujours celui qui parle. »
+line Who is he, to know that? | Qui est-il, pour savoir ça ?
+gone hiri
+sew 0 1.6
+wait 1.6
+
+# ============================================================ 3. THE LAKE
+chapter 3 THE LAKE | LE LAC
+set lake
+music lake
+clare 0 7.5 180
+actor desiris desiris -7.2 -3.4 60
+camera 15 .30 0 0
+allow
+bars 1
+sew 1 3.5
+card
+line Somebody has been standing on this ice for a very long time. | Quelqu'un est debout sur cette glace depuis très longtemps.
+camera 7.5 .32 -5.6 -2.6
+walk -4.2 -1.6
+face -120
+say desiris DESIRIS WINTER | DESIRIS WINTER : Most people scream. | D'habitude, les gens crient.
+line You are the ice witch. | Vous êtes la sorcière des glaces.
+say desiris DESIRIS WINTER | DESIRIS WINTER : And you are the girl who sees. What do you see when you look at me? | Et toi, la fille qui voit. Que vois-tu quand tu me regardes ?
+line Snow. Nothing else. | De la neige. Rien d'autre.
+line It is restful. | C'est reposant.
+say desiris DESIRIS WINTER | DESIRIS WINTER : ... | ...
+say desiris DESIRIS WINTER | DESIRIS WINTER : Get down. | Baisse-toi.
+sfx strike
+boss spirolo 7 -5
+hold 1
+camera 11 .42 0 -1
+say spirolo SPIROLO | SPIROLO : TooslowtooslowTOOSLOW! | Troplenttroplent TROP LENT !
+line He is faster than my second. | Il est plus rapide que ma seconde.
+say desiris DESIRIS WINTER | DESIRIS WINTER : Then do not cut him. Cut the ice. I will do the rest. | Alors ne le coupe pas, lui. Coupe la glace. Je m'occupe du reste.
+hold 0
+bars 0
+camera 13 .60 follow
+allow move strike dash sight
+meter .6
+ice 1
+bossbar SPIROLO | SPIROLO
+hint Your cuts break the ice. Put a hole on his GOLD line, then strike while he is stuck | Tes coups brisent la glace. Mets un trou sur sa ligne DORÉE, puis frappe-le quand il est pris
+barkhp 5 spirolo SPIROLO | SPIROLO : Icanseeyourthoughts they are SO SLOW! | Jevoistespensées elles sont SI LENTES !
+fight
+allow
+bars 1
+ice 0
+camera 8 .32 -3 -1.5
+walk -2.2 -.8
+move desiris -4.3 -1.6 2
+wait 1.4
+face -100
+line Thank you. | Merci.
+say desiris DESIRIS WINTER | DESIRIS WINTER : Someone walked across this lake for me once. His name was Aiden. | Un jour, quelqu'un a traversé ce lac pour moi. Il s'appelait Aiden.
+say desiris DESIRIS WINTER | DESIRIS WINTER : I froze the water so that he would not fall in. Then I could not stop. | J'ai gelé l'eau pour qu'il ne tombe pas. Ensuite, je n'ai plus su m'arrêter.
+line I dream that someone kills the King at the solstice. I run to stop the blade. | Je rêve que quelqu'un tue le Roi au solstice. Je cours arrêter la lame.
+say desiris DESIRIS WINTER | DESIRIS WINTER : You have run all this way to stop a blade. | Tu as couru jusqu'ici pour arrêter une lame.
+say desiris DESIRIS WINTER | DESIRIS WINTER : Have you asked whose it is? | T'es-tu demandé à qui elle est ?
+wait .8
+line ...I have to go. | ...Je dois y aller.
+say desiris DESIRIS WINTER | DESIRIS WINTER : I know. It is what people do. If you come back, be on time. | Je sais. C'est ce que font les gens. Si tu reviens, sois à l'heure.
+sew 0 1.6
+wait 1.6
+
+# ============================================================ 4. THE BRIDGE
+chapter 4 THE BRIDGE | LE PONT
+set bridge
+music bridge
+clare 0 3.6 180
+camera 13 .30 follow
+allow
+bars 1
+sew 1 2.5
+card
+line This bridge was not here last year. | Ce pont n'était pas là l'an dernier.
+giants 1
+sfx slam
+wait .8
+line Oh. | Oh.
+think Little doll, little doll, walk for us! | Petite poupée, petite poupée, marche pour nous !
+bars 0
+allow move dash
+camera 13.5 .40 follow
+hint RUN. Read where the hands will fall. The bridge comes undone behind you | COURS. Lis où les mains vont tomber. Le pont se découd derrière toi
+chase 1
+reach -47.6
+chase 0
+giants 0
+sfx sew
+allow
+bars 1
+wait .8
+camera 6.3 .27 0 -53.6
+walk 1.7 -52.2
+boss dollr -1.1 -56
+boss dollb 1.1 -56
+hold 1
+line You are... small. | Vous êtes... petites.
+say dollr THE RED TWIN | LA JUMELLE ROUGE : The hands are puppets. | Les mains, ce sont des marionnettes.
+say dollb THE BLACK TWIN | LA JUMELLE NOIRE : The puppets are puppets. | Les marionnettes, ce sont des marionnettes.
+say dollr THE RED TWIN | LA JUMELLE ROUGE : He gave us a doll of you. | Il nous a donné une poupée de toi.
+say dollb THE BLACK TWIN | LA JUMELLE NOIRE : We have been practising. | On s'est entraînées.
+hold 0
+bars 0
+arena 0 -54 7.4
+camera 11.5 .56 follow
+allow move strike dash sight
+meter .5
+bossbar THE TWINS | LES JUMELLES
+hint They mirror each other. Stand between them, then don't | Elles sont en miroir. Reste entre elles, puis n'y sois plus
+fight
+allow
+bars 1
+camera 8 .36 0 -54
+line The doll. Show me. | La poupée. Montrez-la-moi.
+line It is me. The coat, the braid. Even the scar I got last winter. | C'est moi. Le manteau, la tresse. Même la cicatrice de l'hiver dernier.
+line He has been studying me for years. | Il m'étudie depuis des années.
+sew 0 1.6
+wait 1.6
+
+# ============================================================ 5. AMBLICO
+chapter 5 THE ONE WHO LIES | CELUI QUI MENT
+set mirrors
+music mirror
+clare 0 6.4 180
+camera 14 .34 0 0
+allow
+bars 1
+sew 1 3.5
+card
+line Dawn. I know this place. The well. The swing. | L'aube. Je connais cet endroit. Le puits. La balançoire.
+line I grew up here, before it burned. | J'ai grandi ici, avant l'incendie.
+actor amb amblico 1.1 -3.2 -25
+camera 7.5 .32 0 -2
+walk -1.4 -1
+say amb AMBLICO | AMBLICO : You still walk ahead of your own feet. | Tu marches toujours plus vite que tes pieds.
+line Amblico. | Amblico.
+say amb AMBLICO | AMBLICO : We used to play here. You always won at hide and seek. It was very annoying. | On jouait ici. Tu gagnais toujours à cache-cache. C'était très agaçant.
+line Let me pass. The King is going to die. | Laisse-moi passer. Le Roi va mourir.
+say amb AMBLICO | AMBLICO : You "have never been wrong". Is that still what you tell people? | Tu « ne t'es jamais trompée ». C'est toujours ce que tu racontes ?
+gone amb
+boss amblico 0 -4.4
+lies 3
+hold 1
+wait .4
+bossbar AMBLICO | AMBLICO
+say amblico AMBLICO | AMBLICO : Then find me. | Alors trouve-moi.
+hold 0
+bars 0
+camera 12 .54 follow
+allow move strike dash sight
+meter .6
+hint He lies to your Sight. But a lie casts no SHADOW | Il ment à ta vision. Mais un mensonge n'a pas d'OMBRE
+barkhp 6 amblico AMBLICO | AMBLICO : Ask yourself why you remember no failure. | Demande-toi pourquoi tu ne te souviens d'aucun échec.
+barkhp 3 amblico AMBLICO | AMBLICO : I did it for you, Clare! | Je l'ai fait pour toi, Clare !
+fight
+allow
+bars 1
+actor amb amblico 1.1 -1.6 -40
+pose amb hurt
+camera 6.5 .32 0 -1
+walk -1.2 -.6
+face 120
+say amb AMBLICO | AMBLICO : You were wrong once. | Tu t'es trompée une fois.
+say amb AMBLICO | AMBLICO : You were nine. You saw your father come home through the snow. You set the table. | Tu avais neuf ans. Tu as vu ton père rentrer sous la neige. Tu as mis la table.
+say amb AMBLICO | AMBLICO : You waited three days. You stopped eating. So I took the memory away. | Tu as attendu trois jours. Tu ne mangeais plus. Alors j'ai retiré le souvenir.
+line My father... | Mon père...
+say amb AMBLICO | AMBLICO : Dev had him killed on the road. He wanted to know if you could be wrong. | Dev l'a fait tuer sur la route. Il voulait savoir si tu pouvais te tromper.
+say amb AMBLICO | AMBLICO : You can. He has built everything on it since. | Tu peux. Il a tout bâti là-dessus.
+wait 1
+line Then the dream can be wrong. | Alors le rêve peut se tromper.
+say amb AMBLICO | AMBLICO : Dreams don't lie. We do, about what we are looking at. Go. | Les rêves ne mentent pas. C'est nous, sur ce qu'on y regarde. Va.
+sew 0 1.8
+wait 1.8
+
+# ============================================================ 6. SOLSTICE
+chapter 6 SOLSTICE | SOLSTICE
+set plaza
+music king
+clare 0 8 180
+actor king king 0 -5.2 0
+actor v1 villa -8.6 0 80
+actor v2 villb 8.6 -1 -80
+actor v3 villc -8.8 -3.6 70
+actor v4 villa 8.8 -4.6 -60
+actor v5 villb -8.4 6.6 100
+camera 15 .38 0 1
+allow
+bars 1
+sew 1 3.5
+card
+line The snow falls the right way. | La neige tombe dans le bon sens.
+line Nobody is standing behind the King. | Personne ne se tient derrière le Roi.
+walk -1.7 -2.4
+camera 7.5 .33 -.4 -3.6
+say king KING DEV | LE ROI DEV : You are late, Clare. I had the carpet cleaned at noon. | Tu es en retard, Clare. J'ai fait nettoyer le tapis à midi.
+line I came to save you. | Je suis venue vous sauver.
+say king KING DEV | LE ROI DEV : I know. I sent you the dream. | Je sais. C'est moi qui t'ai envoyé le rêve.
+say king KING DEV | LE ROI DEV : Not by magic. I just made sure that each night you had a reason to be afraid for me. | Pas par magie. J'ai seulement veillé à ce que chaque soir, tu aies une raison d'avoir peur pour moi.
+line Why? | Pourquoi ?
+say king KING DEV | LE ROI DEV : A seer who loves her King sees his enemies. A seer who does not... sees him. | Une voyante qui aime son Roi voit ses ennemis. Une voyante qui ne l'aime pas... le voit, lui.
+line You killed my father. | Vous avez tué mon père.
+say king KING DEV | LE ROI DEV : There she is. Strike, then. I know exactly where. | La voilà. Frappe, alors. Je sais exactement où.
+gone king
+boss king 0 -4.8
+bars 0
+camera 12 .55 follow
+allow move strike dash sight
+meter 1
+bossbar KING DEV | LE ROI DEV
+hint He reads your blade and steps aside. Your vision shows WHERE. Plant a second cut there | Il lit ta lame et s'écarte. Ta vision montre OÙ. Pose un second coup à cet endroit
+barkhp 8 king KING DEV | LE ROI DEV : Left. You always go left when you are angry. | À gauche. Tu vas toujours à gauche quand tu es en colère.
+barkhp 5 king KING DEV | LE ROI DEV : Your father stepped back, too. Just like that. | Ton père a reculé, lui aussi. Exactement comme ça.
+barkhp 3 king KING DEV | LE ROI DEV : ...I did not foresee that. | ...Ça, je ne l'avais pas prévu.
+mercy 1
+fight
+allow
+bars 1
+camera 8 .36 boss
+stand 2
+wait .3
+say king KING DEV | LE ROI DEV : Well? You have seen it a thousand times. Finish it. | Eh bien ? Tu l'as vu mille fois. Finis-en.
+line He is right. I have seen it. A hooded figure. A blade. The King falls. | Il a raison. Je l'ai vu. Une silhouette encapuchonnée. Une lame. Le Roi tombe.
+line And under the hood, nobody. | Et sous la capuche, personne.
+line I never asked whose hand it was. | Je n'ai jamais demandé à qui était la main.
+line It was mine. | C'était la mienne.
+line No. I will not be your dream. | Non. Je ne serai pas votre rêve.
+say king KING DEV | LE ROI DEV : And you lower your sword. That, too, I expected. | Et tu baisses ton épée. Ça aussi, je m'y attendais.
+bars 0
+allow move dash
+camera 12 .55 follow
+hint You struck in the dream. And your sword cuts LATE. Get out of its way | Dans le rêve, tu as frappé. Et ton épée coupe EN RETARD. Écarte-toi
+finale
+allow
+bars 1
+camera 7.5 .34 boss
+music none
+wait 1.0
+stand 1.9
+say king KING DEV | LE ROI DEV : You... did not strike. | Tu... n'as pas frappé.
+line I did. The first night. | Si. La première nuit.
+line It arrives late. | Elle arrive en retard.
+say king KING DEV | LE ROI DEV : ...That is very good, Clare. | ...C'est très bien joué, Clare.
+goneboss
+sfx bell
+wait 2.2
+line I have never been wrong. | Je ne me suis jamais trompée.
+line I only mistook who I was looking at. | Je m'étais seulement trompée sur la personne que je regardais.
+sew 0 2.4
+wait 2.6
+
+# ============================================================ 7. NORTH
+chapter 7 NORTH | LE NORD
+set north
+music home
+clare 0 0 180
+camera 13 .30 follow
+allow
+bars 1
+sew 1 4
+card
+line Morning. The longest night is over. | Le matin. La plus longue nuit est finie.
+line I look for the next second, out of habit. | Je cherche la seconde suivante, par habitude.
+line There are two of me. | Il y a deux moi.
+fork 1
+line Neither is certain. | Aucune n'est certaine.
+line How restful. | Comme c'est reposant.
+bars 0
+allow move
+camera 12 .42 follow
+hint Left, the North: someone waits in the snow. Right, home | À gauche, le Nord : quelqu'un attend dans la neige. À droite, la maison
+ending
+allow
+sew 0 1.6
+wait 1.7
+north set lake
+north clare -3.6 -1 -120
+north actor desiris desiris -5.6 -2.2 60
+home set mirrors
+home clare -3.2 -4.6 -140
+home actor amb amblico -4.7 -6 40
+north camera 8 .30 -4.6 -1.6
+home camera 8 .30 -4 -5.2
+bars 1
+sew 1 3
+wait 1
+north say desiris DESIRIS WINTER | DESIRIS WINTER : You are late. | Tu es en retard.
+north line It's the sword. | C'est l'épée.
+north say desiris DESIRIS WINTER | DESIRIS WINTER : What do you see, when you look at me? | Que vois-tu, quand tu me regardes ?
+north line I'm not looking ahead. I'm just looking. | Je ne regarde plus devant. Je regarde, c'est tout.
+home say amb AMBLICO | AMBLICO : I hid behind the well. You were supposed to seek. | J'étais caché derrière le puits. Tu devais chercher.
+home line I stopped counting. | J'ai arrêté de compter.
+home say amb AMBLICO | AMBLICO : You could have just looked where I would be. | Tu aurais pu regarder où je serais.
+home line I wanted to be surprised. | Je voulais être surprise.
+wait 1.5
+credits

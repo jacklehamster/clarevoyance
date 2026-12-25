@@ -590,3 +590,19 @@ These are non-negotiable — see [CLAUDE.md](../CLAUDE.md) for full rationale.
 - Shader-based frame animation — animation state never moves to CPU.
 - Game simulation must remain fully deterministic.
 - Engine and game logic stay in separate layers.
+
+---
+
+## The Solstice renderer (`src/stage`)
+
+Clarevoyance: Solstice draws with its own small renderer; nothing above applies to it. The
+contract is `src/stage/gfx.h`: the game fills one `Frame` (camera, sky, lights, meshes,
+sprites, world effects, UI quads) and calls `gfxRender`. The renderer keeps no game state.
+
+- **Animation stays on the GPU.** A `Sprite` carries first frame, count, fps and start time;
+  the shader picks the frame from `Frame.time`.
+- **Stitches.** Every surface is divided into threads in its own plane; `Frame.sewR` (radius
+  around `focus`), `sewn` (0..1) and `unpickZ` decide which stitches exist yet.
+- **Cost.** Lamps whose reach misses the view are dropped; a depth-only pass runs first where
+  every stitch is in place. `gfxResize(w, h, quality)` lowers the 3D resolution only (words stay
+  sharp), and `main.cpp` adapts it to the machine.

@@ -104,3 +104,21 @@ Status of the latest playtest round is kept in the **Verified** column:
 | F62 | Sound effects | Do everything. | Footsteps, blips, coins, hits, hurt, wind-ups, lunges, shards, the gate, fanfare. (Not observable in the harness.) | — | — |
 | F63 | Web build | Open the site's Play card. | Full window, controls under the game, runs smoothly. | — | — |
 | F64 | Deterministic | Replay a session. | Identical every time (what the playtest harness relies on). | `test_replay_and_description` | — |
+
+## Clarevoyance: Solstice (`make solstice`, `solstice.html`)
+
+A separate game with its own renderer; it shares no code with the features above. Automated
+check: `make -j4 test-solstice` (a bot finishes each chapter) and `tests/test_solstice.cpp`.
+
+| # | Feature | How to see it | What should happen |
+|---|---------|---------------|--------------------|
+| S1 | The late blade | Chapter I, first Lanternman. | The cut lands one second after the strike, where you planted it: aim at the ghost. |
+| S2 | Two kinds of future | Any fight. | Blue dashes = he may still change his mind; gold = certain, whatever you do. |
+| S3 | The Sight | Hold E (from the middle of chapter I). | The world slows to a crawl; several cuts can be planted before letting go. |
+| S4 | Refused deaths | Let yourself be hit. | The world un-sews, the fight rewinds and starts again; the hint comes back. |
+| S5 | The sewn world | Walk. | Ground and trees sew themselves around Clare; what is beyond is bare indigo cloth. |
+| S6 | The bridge | Chapter IV. | Giant hands fall on the gold discs while the bridge comes undone behind you. |
+| S7 | The cut from the dream | Chapter VI, the end. | The blow struck in the prologue finally lands. |
+| S8 | Two endings | Chapter VII, the fork. | Left: the North. Right: home. |
+| S9 | Two languages | L. | English / French, everywhere. |
+| S10 | Close places | Any chapter. | A few seconds of walking at most between two encounters; Clare walks faster out of combat. |

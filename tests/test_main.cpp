@@ -14,6 +14,7 @@ void test_quest();
 void test_world();
 void test_dialogue();
 void test_game();
+void test_solstice();
 
 int main() {
     test_json();
@@ -26,6 +27,7 @@ int main() {
     test_world();
     test_dialogue();
     test_game();
+    test_solstice();
 
     std::printf("%s: %d checks, %d failures\n",
                 g_failures == 0 ? "OK" : "FAILED", g_checks, g_failures);
