@@ -3,6 +3,8 @@
 // Headless test hooks (environment, or ?NAME=value on the web):
 //   SOL_CHAPTER=n   start there            SOL_FR=1    in French
 //   SOL_BOT=1       the bot plays (2: it only hammers the sword; 3: slow to react)      SOL_MUTE=1  silent
+//   SOL_AFTER=1     with SOL_SHOTS: go on after the credits, pressing SPACE every second (2: by the other
+//                   ending, 3: straight on between the two roads), until the story has begun again (again=1)
 //   SOL_ONE=1       with SOL_SHOTS: stop as soon as that chapter is over (finished=1)
 //   SOL_BENCH=1     with SOL_SHOTS: print the mean cost of a picture (GPU included)
 //   SOL_SHOTS=dir   no window: run SOL_TIME seconds as fast as possible, writing a
@@ -25,7 +27,7 @@
 #endif
 using namespace sol;
 namespace {
-SDL_Window* win = nullptr; SDL_GameController* pad = nullptr; Director game; Keys pressed; double acc = 0; float quality = 1, slow = 0; int timed = 0; Uint64 last = 0; int fbW = 0, fbH = 0, savedChapter = -1; bool savedFr = false; bool running = true;
+SDL_Window* win = nullptr; SDL_GameController* pad = nullptr; Director game; Keys pressed; double acc = 0; float quality = 1, slow = 0; int timed = 0; Uint64 last = 0; int fbW = 0, fbH = 0, savedChapter = -1, savedResume = -1; bool savedFr = false; bool running = true;
 const float MAX_LINES = 900, MIN_LINES = 480;
 const char* env(const char* n, const char* d = "") { const char* v = getenv(n); return v ? v : d; }
 
@@ -94,7 +96,7 @@ void frame() {
 #ifndef __EMSCRIPTEN__
     SDL_GL_SwapWindow(win);
 #endif
-    if (game.unlocked != savedChapter) saveInt("chapter", savedChapter = game.unlocked); if (game.french != savedFr) saveInt("french", savedFr = game.french); }
+    if (game.unlocked != savedChapter) saveInt("chapter", savedChapter = game.unlocked); if (game.resume != savedResume) saveInt("resume", (savedResume = game.resume) + 1); if (game.french != savedFr) saveInt("french", savedFr = game.french); }
 }  // namespace
 
 int main(int, char**) {
@@ -109,15 +111,16 @@ int main(int, char**) {
     glewExperimental = GL_TRUE; glewInit();
 #endif
     SDL_GL_SetSwapInterval(1); if (!st::gfxInit("art/solstice") || !game.load(env("SOL_STORY", "src/levels/solstice/story.txt"))) return 1;
-    game.unlocked = headless ? 0 : loadInt("chapter"); savedChapter = game.unlocked; game.french = savedFr = headless ? false : loadInt("french") != 0; if (*env("SOL_FR")) game.french = true; game.bot = *env("SOL_BOT") != 0; game.masher = env("SOL_BOT")[0] == '2'; game.slowBot = env("SOL_BOT")[0] == '3'; game.title(); if (*env("SOL_CHAPTER") || (headless && game.bot)) game.startChapter(atoi(env("SOL_CHAPTER")));
+    game.unlocked = headless ? 0 : loadInt("chapter"); savedChapter = game.unlocked; const int saved = headless ? 0 : loadInt("resume"); game.resume = saved ? saved - 1 : game.unlocked >= 8 ? 0 : game.unlocked; game.french = savedFr = headless ? false : loadInt("french") != 0; if (*env("SOL_FR")) game.french = true; game.bot = *env("SOL_BOT") != 0; game.masher = env("SOL_BOT")[0] == '2'; game.slowBot = env("SOL_BOT")[0] == '3'; game.title(); if (*env("SOL_CHAPTER") || (headless && game.bot)) game.startChapter(atoi(env("SOL_CHAPTER")));
 #ifndef __EMSCRIPTEN__
     if (headless) {
         const int W = atoi(env("SOL_W", "1280")), H = W * 9 / 16; st::gfxResize(W, H); GLuint tex, fbo; glGenTextures(1, &tex); glBindTexture(GL_TEXTURE_2D, tex); glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA8, W, H, 0, GL_RGBA, GL_UNSIGNED_BYTE, nullptr); glGenFramebuffers(1, &fbo); glBindFramebuffer(GL_FRAMEBUFFER, fbo); glFramebufferTexture2D(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_2D, tex, 0);
         const int total = (int)(atof(env("SOL_TIME", "20")) * HZ), every = std::max(1, (int)(atof(env("SOL_EVERY", "2")) * HZ)), from = (int)(atof(env("SOL_FROM", "0")) * HZ); std::vector<unsigned char> px(W * H * 4); st::Frame f; stbi_flip_vertically_on_write(1); if (!*env("SOL_CHAPTER")) pressed.ok = false;
-        for (int i = 1; i <= total && !game.finished; i++) { step(); if (*env("SOL_ONE") && game.unlocked > atoi(env("SOL_CHAPTER"))) game.finished = true; game.compose(f, W, H); bool shot = i >= from && i % every == 0; if (shot || i % 60 == 0) st::gfxRender(f, fbo);
+        const bool after = *env("SOL_AFTER"); game.botHome = env("SOL_AFTER")[0] == '2'; game.botStraight = env("SOL_AFTER")[0] == '3'; bool again = false;
+        for (int i = 1; i <= total && (!game.finished || after); i++) { if (after && game.finished && i % HZ == 0) pressed.ok = true; step(); if (*env("SOL_ONE") && game.unlocked > atoi(env("SOL_CHAPTER"))) game.finished = true; if (game.finished && !game.onTitle() && game.resume == 1) { again = true; break; } game.compose(f, W, H); bool shot = i >= from && i % every == 0; if (shot || i % 60 == 0) st::gfxRender(f, fbo);
             if (*env("SOL_BENCH") && i % 480 == 0) { for (int k = 0; k < 6; k++) st::gfxRender(f, fbo); st::gfxFinish(); Uint64 t0 = SDL_GetPerformanceCounter(); for (int k = 0; k < 20; k++) st::gfxRender(f, fbo); st::gfxFinish(); slow += (SDL_GetPerformanceCounter() - t0) * 1000.f / SDL_GetPerformanceFrequency(); timed += 20; } if (shot) { glBindFramebuffer(GL_FRAMEBUFFER, fbo); glPixelStorei(GL_PACK_ALIGNMENT, 1); glReadPixels(0, 0, W, H, GL_RGBA, GL_UNSIGNED_BYTE, px.data()); for (size_t k = 3; k < px.size(); k += 4) px[k] = 255; char n[512]; snprintf(n, sizeof n, "%s/s%05d.png", shots.c_str(), i); stbi_write_png(n, W, H, 4, px.data(), W * 4); } if (i % (HZ * 5) == 0) printf("%s\n", game.status().c_str()); }
         if (timed) printf("BENCH %.2f ms over %d pictures\n", slow / timed, timed);
-        printf("END %s finished=%d gl=%d\n", game.status().c_str(), game.finished, st::gfxError()); return 0; }
+        printf("END %s again=%d finished=%d gl=%d\n", game.status().c_str(), again, game.finished, st::gfxError()); return 0; }
 #endif
     if (!*env("SOL_MUTE")) st::synthOpen(); last = SDL_GetPerformanceCounter();
 #ifdef __EMSCRIPTEN__

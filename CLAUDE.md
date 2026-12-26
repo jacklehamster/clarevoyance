@@ -327,7 +327,7 @@ one second late: throw it at the ghost of where he will be. It does not use `src
 - `tools/faces` — draws the dialogue close-ups from curves, in silk thread (`make faces`); a line of `story.txt` picks its
   expression with `[sad]` or `[angry>tears]` (speaker > Clare). No picture generator is used anywhere
 - `tools/bake` — paints the character sheets in `art/solstice` from 3D models (`make bake`)
-- Tests: `make -j4 test-solstice` (a bot finishes every chapter, no window) and
+- Tests: `make -j4 test-solstice` (a bot finishes every chapter, then starts again after the credits, no window) and
   `tests/test_solstice.cpp`. Hooks (`SOL_CHAPTER`, `SOL_BOT`, `SOL_SHOTS`…): top of `main.cpp`.
   `SOL_BOT=2` only hammers the sword and `3` reacts slowly: check balance with all three
 

@@ -170,7 +170,7 @@ solstice: $(SOL_BIN)
 # The bot plays every chapter, without a window. Each chapter is its own test, so
 # `make -j4 test-solstice` runs them side by side. Fails if one cannot be finished.
 SOL_CHAPTERS := 0 1 2 3 4 5 6 7 8
-test-solstice: $(SOL_CHAPTERS:%=test-solstice-%)
+test-solstice: $(SOL_CHAPTERS:%=test-solstice-%) test-end-solstice-1 test-end-solstice-2 test-end-solstice-3
 	@echo "Solstice: every chapter can be finished"
 
 test-solstice-%: $(SOL_BIN)
@@ -178,6 +178,13 @@ test-solstice-%: $(SOL_BIN)
 	@SOL_BOT=1 SOL_ONE=1 SOL_CHAPTER=$* SOL_SHOTS=$(TEST_DIR)/solstice/$* SOL_TIME=400 SOL_EVERY=20 ./$(SOL_BIN) > $(TEST_DIR)/solstice/$*.log 2>&1
 	@tail -1 $(TEST_DIR)/solstice/$*.log
 	@grep -q "finished=1 gl=0" $(TEST_DIR)/solstice/$*.log
+
+# After the end: the credits, the title, and the story from the start, by each of the last roads.
+test-end-solstice-%: $(SOL_BIN)
+	@mkdir -p $(TEST_DIR)/solstice/after$*
+	@SOL_BOT=1 SOL_AFTER=$* SOL_CHAPTER=8 SOL_SHOTS=$(TEST_DIR)/solstice/after$* SOL_TIME=200 SOL_EVERY=5 ./$(SOL_BIN) > $(TEST_DIR)/solstice/after$*.log 2>&1
+	@tail -1 $(TEST_DIR)/solstice/after$*.log
+	@grep -q "again=1 finished=1 gl=0" $(TEST_DIR)/solstice/after$*.log
 
 # Redraw the faces of the dialogues (needs Chrome and Pillow), and the index of their expressions.
 faces:

@@ -119,7 +119,7 @@ check: `make -j4 test-solstice` (a bot finishes each chapter) and `tests/test_so
 | S5 | The sewn world | Walk. | Ground and trees sew themselves around Clare; what is beyond is bare indigo cloth. |
 | S6 | The bridge | Chapter IV. | Giant hands fall on the gold discs while the bridge comes undone behind you. |
 | S7 | The bomb from the dream | Chapter VII, the end. | The bomb thrown in the prologue finally goes off. |
-| S8 | Two endings | Chapter VIII, the fork. | Left: the North. Right: home. |
+| S8 | Two endings | Chapter VIII, the fork. | Left: the North. Right: home. Straight on works too: the side she passes the signpost on decides. After THE END, SPACE goes back to the title, which offers to play again from the start; LEFT / RIGHT choose a chapter. |
 | S9 | Two languages | L. | English / French, everywhere. |
 | S10 | Close places | Any chapter. | A few seconds of walking at most between two encounters; Clare walks faster out of combat. |
 | S11 | The rush | SHIFT / K / middle click / pad B, taught in chapter I. | A 3.4 m burst during which nothing touches Clare. Rushing *through* a blow makes the sword glow: the next cut deals double damage and interrupts. |

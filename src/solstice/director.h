@@ -19,7 +19,7 @@ public:
     void startChapter(int n);
     void tick(const Keys& k);                    // 1/60 s
     void compose(st::Frame& f, int w, int h);
-    bool french = false; bool bot = false, masher = false, slowBot = false; Input slowIn; int unlocked = 0;
+    bool french = false; bool bot = false, masher = false, slowBot = false, botHome = false, botStraight = false; Input slowIn; int unlocked = 0, resume = 0;   // resume: the chapter the title offers first
     int  chapterNow() const { return chapter; }
     bool onTitle() const { return mode == M_TITLE; }
     int  refused = 0; bool finished = false;
