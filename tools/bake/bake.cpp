@@ -435,6 +435,7 @@ int main(int argc,char**argv){
   string en="enum SheetId {";
   for(Actor&a:all){ int frames=0; string cl; for(Clip&c:a.clips){ snprintf(buf,sizeof buf,"{\"%s\",%d,%d},",c.name.c_str(),frames,(int)c.f.size()); cl+=buf; frames+=(int)c.f.size(); }
     snprintf(buf,sizeof buf,"  {\"%s\",%d,%.2ff,%d,{",a.name.c_str(),frames,a.scale,(int)a.clips.size()); idx+=string(buf)+cl+"}},\n"; string U=a.name; for(char&ch:U)ch=toupper(ch); en+=" SH_"+U+","; { Model m; a.dress(m,a.clips[0].f[0]); if(m.mats.size()>42){ fprintf(stderr,"%s: too many colours\n",a.name.c_str()); return 1; } pal+="  {"; for(Mat&q:m.mats){ snprintf(buf,sizeof buf,"0x%02x%02x%02x,",q.r,q.g,q.b); pal+=buf; } pal+="},\n"; }
+    if(a.name=="dollb") continue;   // the same drawing as her sister: the game reads dollr for both (gfxNeedSheet)
     if(!only.empty()&&only.find(a.name)==string::npos) continue;
     int cells=frames*5,rows=(cells+COLS-1)/COLS; int W=CW*COLS,H=rows*CH,FW=W*FINE; vector<unsigned char> C(FW*H*FINE),N(W*H*2,0x88);
     vector<const Pose*> ps; for(Clip&c:a.clips) for(Pose&p:c.f) ps.push_back(&p);

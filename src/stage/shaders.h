@@ -149,8 +149,8 @@ static const char* VS_SPRITE = R"(
 layout(location=0) in vec2 aQ;
 layout(location=4) in vec4 iPos; layout(location=5) in vec4 iAnim; layout(location=6) in vec4 iTint; layout(location=7) in vec4 iA; layout(location=8) in vec4 iB;
 uniform mat4 uVP; uniform vec3 uEyeV; uniform float uCamYaw,uT,uFlip,uShadowPass; uniform vec4 uCell; uniform vec4 uGrid; uniform vec3 uLightDir;
-out vec2 vUV; out vec3 vP; flat out vec3 vBase; flat out vec3 vR,vT; flat out vec4 vTint,vA,vB; out vec2 vQ;
-void main(){ float face=uShadowPass>0.?atan(uLightDir.x,uLightDir.z):uCamYaw; vec3 T=vec3(sin(face),0.,cos(face)),R=vec3(cos(face),0.,-sin(face)); 
+out vec2 vUV; out vec3 vP; flat out vec3 vBase; flat out vec3 vR,vT; flat out vec4 vTint,vA,vB; out vec2 vQ; layout(location=10) in vec4 iD; flat out float vLive;
+void main(){ vLive=iD.y; float face=uShadowPass>0.?atan(uLightDir.x,uLightDir.z):uCamYaw; vec3 T=vec3(sin(face),0.,cos(face)),R=vec3(cos(face),0.,-sin(face)); 
  float rel=iPos.w-uCamYaw; float o=floor(rel/(PI/4.)+.5); o=mod(o,8.); float flip=1.; if(o>4.5){o=8.-o;flip=-1.;}
  float dt=max(0.,uT-iAnim.w); float fr=floor(dt*iAnim.z); fr=iB.y>0.?mod(fr,iAnim.y):min(fr,iAnim.y-1.); float cell=(iAnim.x+fr)*5.+o;
  float col=mod(cell,uGrid.x),row=floor(cell/uGrid.x); vec2 q=aQ; vec2 cq=vec2(flip>0.?q.x:1.-q.x,1.-q.y); vUV=(vec2(col,row)+mix(vec2(.002),vec2(.998),cq))*uGrid.yz;
@@ -174,6 +174,7 @@ in vec2 vUV; in vec3 vP; flat in vec3 vBase; flat in vec3 vR,vT; flat in vec4 vT
 uniform highp sampler2DArray uNrm; uniform sampler2D uPal; uniform vec2 uTexel; uniform float uPitch,uFlip; uniform vec4 uCell; uniform vec4 uSew;
 vec4 dye(float k){ if(k<.5||k>127.5) return vec4(0); float m=floor((k-1.)/3.),ink=k-1.-m*3.; return vec4(texelFetch(uPal,ivec2(int(m+.5),int(vA.x+.5)),0).rgb*(ink>1.5?.70:ink>.5?.90:1.),1.); }
 vec4 near(vec2 t){ return dye(sheet(ivec2(floor(t)),cellOf(vUV/uTexel*uFine),vA.x)); }
+flat in float vLive; uniform float uUnder,uCord;
 void main(){ vec3 uv=vec3(vUV,vA.x); vec2 tx=vUV/uTexel*uFine; float far; vec4 c=dye(pick(tx,vA.x,far)); vec4 nn=texture(uNrm,uv); vec2 sp=vQ*vec2(128.,112.); vec2 px=floor(sp); float fw=fwidth(sp.x);
  if(uFlip>0.&&vP.y<-.02) discard;
  // the couched cord around every figure: 1.2 cells outside the silhouette
@@ -181,10 +182,10 @@ void main(){ vec3 uv=vec3(vUV,vA.x); vec2 tx=vUV/uTexel*uFine; float far; vec4 c
  vec3 U=vec3(0.,cos(uPitch),0.)-vT*sin(uPitch),K=vec3(0.,sin(uPitch),0.)+vT*cos(uPitch); vec3 V=normalize(uEye-vP);
  if(vB.z<=0.){ float sh=moonShadow(vBase+vec3(0.,.7,0.)+uMoonDir*.75);
   float id2; vec2 cc2,T; vec3 v=nn.xyz*2.-1.; float ang=(v.x>0.?.62:-.62)+(v.y<-.2?.5:0.); vec2 k=stitch(sp,ang,1.,6.5,cc2,T,id2); if(id2*.9>vTint.a||k.y>vTint.a*4.-id2*3.) discard;
-  if(c.a<.5){ float tw=.55+.45*sin((sp.x+sp.y*1.0)*2.6); vec3 cd=mix(vec3(.030,.022,.050),GOLD*.55,vA.z>1.5?1.:.0); vec3 L=uAmbUp*2.+uMoonCol*sh*.6+pointLights(vP,K,.5); vec3 col=cd*tw*L*1.6+vec3(1.,.85,.6)*pow(tw,6.)*L*(vA.z>1.5?.35:.03); col=mix(col,vec3(2.2,2.3,2.6),vA.y); o=vec4(fogged(sighted(col),vP),1.); return; }
+  if(c.a<.5){ if(vLive>0.&&far>uCord*uFine) discard; float tw=.55+.45*sin((sp.x+sp.y*1.0)*2.6); vec3 cd=mix(vec3(.030,.022,.050),GOLD*.55,vA.z>1.5?1.:.0); vec3 L=uAmbUp*2.+uMoonCol*sh*.6+pointLights(vP,K,.5); vec3 col=cd*tw*L*1.6+vec3(1.,.85,.6)*pow(tw,6.)*L*(vA.z>1.5?.35:.03); col=mix(col,vec3(2.2,2.3,2.6),vA.y); o=vec4(fogged(sighted(col),vP),1.); return; }
   vec3 n=normalize(vR*v.x+U*v.y+K*v.z); vec3 T3=normalize(vR*T.x+U*T.y),B3=normalize(vR*-T.y+U*T.x); float det=smoothstep(.75,.35,fw); float rnd=sqrt(max(0.,1.-k.x*k.x)); vec3 tn=normalize(n+B3*k.x*.55*det); float body=mix(.92,(.50+.50*rnd)*(.72+.28*smoothstep(0.,.12,k.y)*smoothstep(1.,.88,k.y)),det);
   vec3 alb=c.rgb*c.rgb*vTint.rgb*(.86+.28*id2); vec3 p=vP+n*.10; float dl=max(0.,dot(tn,uMoonDir)*.75+.25); vec3 D,S; silkLights(p,tn,T3,V,.35,D,S); vec3 L=mix(uAmbDown,uAmbUp,n.y*.5+.5)*1.35+uMoonCol*dl*sh+D; float th=dot(T3,normalize(uMoonDir+V)); S+=uMoonCol*pow(max(0.,1.-th*th),20.)*sh*.8;
-  vec3 col=alb*L*body*1.15+(alb*.7+vec3(.035))*S*rnd*1.1; float rl=pow(1.-max(0.,dot(n,V)),2.5)*max(0.,dot(n,uMoonDir)+.25); col+=uMoonCol*rl*(.35+.65*sh)*.45*body; col+=c.rgb*c.rgb*nn.a*min(vA.z,1.5)*2.4*(.55+.6*rnd); col=mix(col,vec3(2.2,2.3,2.6),vA.y); col=sighted(col); o=vec4(fogged(col,vP),1.); return; }
+  vec3 col=alb*L*body*1.15+(alb*.7+vec3(.035))*S*rnd*1.1; float rl=pow(1.-max(0.,dot(n,V)),2.5)*max(0.,dot(n,uMoonDir)+.25); col+=uMoonCol*rl*(.35+.65*sh)*.45*body; col+=c.rgb*c.rgb*nn.a*min(vA.z,1.5)*2.4*(.55+.6*rnd); if(vLive>0.){ float kk=pick(tx,vA.x,far); float big=texelFetch(uPal,ivec2(int((kk-1.)/3.),int(vA.x+.5)),0).a; col*=mix(1.,uUnder,big*(1.-min(1.,nn.a*1.5))); } col=mix(col,vec3(2.2,2.3,2.6),vA.y); col=sighted(col); o=vec4(fogged(col,vP),1.); return; }
  // A vision: the pattern before the silk. Loose basting while it may still change, gold laid down once it will not.
  float cert=vA.w; float dash=step(fract((sp.x-sp.y)*.115+(cert>.5?0.:uTime*.55)),mix(.60,1.,cert)); if(c.a<.5){ float tw=.7+.3*sin((sp.x+sp.y)*2.6); vec3 col=vTint.rgb*(1.55+1.1*cert)*tw*dash; o=vec4(col*vB.z*vTint.a,(.20+.6*dash)*vB.z*vTint.a); return; }
  float lum=dot(c.rgb,vec3(.3,.6,.1)); float row=mod(px.y+floor(cert>.5?0.:(px.x*.0)),cert>.5?2.:4.); float run=step(fract(px.x*.09+px.y*.37+(cert>.5?0.:uTime*.25)),mix(.45,.92,cert)); float fil=step(row,.5)*run; float inner=0.; { vec4 a1=near(tx+vec2(uFine,0)),a2=near(tx+vec2(0,uFine)); inner=step(.16,max(abs(dot(a1.rgb,vec3(.3,.6,.1))-lum),abs(dot(a2.rgb,vec3(.3,.6,.1))-lum)))*a1.a; }
@@ -193,6 +194,57 @@ void main(){ vec3 uv=vec3(vUV,vA.x); vec2 tx=vUV/uTexel*uFine; float far; vec4 c
 static const char* FS_SPRITE_DEPTH = SHEET_PICK R"(
 in vec2 vUV; in vec3 vP; flat in vec3 vBase; flat in vec3 vR,vT; flat in vec4 vTint,vA,vB; in vec2 vQ; uniform vec4 uGrid;
 void main(){ float far; vec2 t=vUV/uGrid.yz*vec2(128.,112.)*uFine; if(vTint.a<.4||pick(t,vA.x,far)<.5) discard; }
+)";
+
+// The living: a body is a swarm of silk. Each thread belongs to one material of the figure (hair, cloth, skin) for good,
+// and uHome says where that material is in every picture: a thread therefore runs down the hair it is part of, and
+// goes from pose to pose instead of being cut. No thread is stored anywhere: all of it is worked out here from the time.
+static const char* VS_MOTE = R"(
+layout(location=0) in vec2 aQ;
+layout(location=4) in vec4 iPos; layout(location=5) in vec4 iAnim; layout(location=6) in vec4 iTint; layout(location=7) in vec4 iA; layout(location=8) in vec4 iB; layout(location=9) in vec4 iC; layout(location=10) in vec4 iD;
+uniform mat4 uVP; uniform vec3 uEyeV; uniform float uCamYaw,uT,uPitch,uFine; uniform vec4 uCell,uGrid; uniform int uMotes; uniform vec4 uLook;
+uniform highp sampler2D uHome,uRows; uniform highp sampler2DArray uNrm,uCol_; uniform sampler2D uPal;
+out vec2 vQ; out vec2 vCellP; flat out vec3 vCol,vSpec; flat out vec4 vK; out vec3 vW;
+const float ROWS=64.,COLS=16.;
+vec2 tex(float cell,float row,float col){ vec2 c=vec2(mod(cell,uGrid.x),floor(cell/uGrid.x)); return texelFetch(uHome,ivec2(int(c.x*COLS+col+.5),int(iA.x*768.+c.y*ROWS+row+.5)),0).rg; }
+// where the thread (k down the material, b across it) is in that picture; x < 0 where the material is out of sight
+vec2 home(float cell,float r0,float n,float k,float b){ float r=clamp(k*n-.5,0.,n-1.),c=clamp(b*COLS-.5,0.,COLS-1.); float ri=min(floor(r),max(0.,n-2.)),ci=min(floor(c),COLS-2.); vec2 f=vec2(c-ci,min(1.,r-ri)); vec2 p=tex(cell,r0+ri,ci); if(p.x<0.) return vec2(-1.); float o=n>1.5?1.:0.; return mix(mix(p,tex(cell,r0+ri,ci+1.),f.x),mix(tex(cell,r0+ri+o,ci),tex(cell,r0+ri+o,ci+1.),f.x),f.y); }
+void none(){ gl_Position=vec4(2.,2.,2.,1.); vQ=vec2(0); vCellP=vec2(0); vCol=vSpec=vec3(0); vK=vec4(0); vW=vec3(0); }
+void main(){ float id=float(gl_InstanceID%uMotes)+iD.x*7919.; vec4 h=vec4(h21(vec2(id,1.3)),h21(vec2(id,7.7)),h21(vec2(id,13.1)),h21(vec2(id,29.9)));
+ vec3 T=vec3(sin(uCamYaw),0.,cos(uCamYaw)),R=vec3(cos(uCamYaw),0.,-sin(uCamYaw)); float rel=iPos.w-uCamYaw; float o=mod(floor(rel/(PI/4.)+.5),8.),flip=1.; if(o>4.5){o=8.-o;flip=-1.;}
+ float dt=max(0.,uT-iAnim.w)*iAnim.z, f0=floor(dt), fr=iB.y>0.?mod(f0,iAnim.y):min(f0,iAnim.y-1.), pr=iB.y>0.?mod(f0+iAnim.y-1.,iAnim.y):clamp(f0-1.,0.,iAnim.y-1.); float cell=(iAnim.x+fr)*5.+o,was=(iAnim.x+pr)*5.+o;
+ vec4 m=floor(texelFetch(uRows,ivec2(int(fract(id*.7548776662+.5)*ROWS),int(iA.x+.5)),0)*255.+.5); if(m.y<.5){ none(); return; }
+ float share=m.w/255.; float run=iD.y*(.05+.10*h.x)*smoothstep(.02,.10,share)*4./max(4.,m.y*.5); float k=fract(fract(id*.7548776662+.5)*ROWS/m.y-m.x/m.y+uT*run),b=fract(id*.5698402910+.013*sin(uT*.7+h.y*40.)*iD.y);
+ vec2 A=home(was,m.x,m.y,k,b),B=home(cell,m.x,m.y,k,b); if(B.x<0.){ none(); return; } float u=A.x<0.?1.:smoothstep(0.,.75,dt-f0); if(iB.y<=0.&&f0>=iAnim.y) u=1.; vec2 p=mix(A,B,u); float dk=.9/max(2.,m.y); vec2 B2=home(cell,m.x,m.y,k<.5?k+dk:k-dk,b); vec2 dir=(k<.5?B2-B:B-B2)*vec2(uCell.x,-uCell.y); dir.x*=flip;
+ vec2 at=vec2(mod(cell,uGrid.x),floor(cell/uGrid.x))+B; float in_=0.; { ivec2 e=ivec2(at*uGrid.yz*vec2(textureSize(uCol_,0).xy)); for(int i=0;i<5;i++){ float t=floor(texelFetch(uCol_,ivec3(e+ivec2(i==1?2:i==2?-2:0,i==3?2:i==4?-2:0),int(iA.x+.5)),0).r*255.+.5); if(t>.5&&t<127.5&&abs(floor((t-1.)/3.)-m.z)<.5) in_=1.; } }   // between two sleeves there is no sleeve
+ vec4 nn=textureLod(uNrm,vec3(at*uGrid.yz,iA.x),0.); vec3 v=nn.xyz*2.-1.; if(flip<0.) p.x=1.-p.x; vec3 U=vec3(0.,cos(uPitch),0.)-T*sin(uPitch),K=vec3(0.,sin(uPitch),0.)+T*cos(uPitch); vec3 n=normalize(R*flip*v.x+U*v.y+K*max(.2,v.z));
+ float s=iB.x; vec3 up=vec3(0.,1.,0.); vec3 w=iPos.xyz+vec3(0.,iB.w,0.)+R*((p.x-.5)*uCell.x*s)+up*(((1.-p.y)*uCell.y-uCell.z)*s);
+ float ends=smoothstep(0.,.10,k)*smoothstep(1.,.90,k); float size=mix(1.,ends,step(.0001,run))*in_;
+ float hgt=clamp(w.y-iPos.y,0.,2.5); vec3 off=vec3(0); float free=0.;
+ // it breathes
+ vec2 wv=vec2(vn(vec2(w.y*3.+uT*.8,h.z*9.)),vn(vec2(w.x*3.-uT*.7,h.w*9.+5.)))-.5; off+=(R*wv.x+up*wv.y)*.085*s*iD.y*(.4+h.y);
+ // some threads come loose, drift away and are sewn again
+ float lo=step(1.-uLook.x*iD.z,h.w); if(lo>0.){ float l=fract(uT*(.22+.2*h.y)+h.z); free=l; float a=h.x*6.28+uT*(1.2+h.y); off+=(R*(sin(a)*.20+.28*l)+up*(.55*l+.05*cos(a))+T*cos(a)*.18)*l*1.35*s; size*=smoothstep(0.,.1,l)*(1.-l); }
+ // it trails behind when it runs, the loosest threads most
+ float sp=length(iC.xyz); vec3 lag=iC.xyz*(.006+.060*h.z*h.z*h.z+.13*lo*h.x)*(.45+.4*hgt); float ll=length(lag); lag*=min(1.,1.1*s/max(ll,.001)); off-=lag; off+=(R*sin(uT*9.+hgt*4.+h.x*6.)+up*cos(uT*8.+h.y*6.))*min(sp,8.)*.004*h.y*s;
+ // struck, it flies apart; dead, it comes undone from one side to the other
+ vec3 rd=normalize(vec3(h.x-.5,h.y*.8-.15,h.z-.5)+n*.35); off+=rd*iC.w*(.10+.75*h.w*h.w)*s; float gone=clamp((h.x*.55+.45*(1.-clamp(hgt/1.8,0.,1.))-iTint.w)*3.2+step(iTint.w,.999)*.12,0.,1.)*step(iTint.w,.999); off+=(rd*.5+up*.9+R*.4*sin(uT*2.+h.y*6.))*gone*s; size*=1.-gone; free=max(free,gone);
+ if(size<.02){ none(); return; } w+=off; vec3 V=normalize(uEyeV-w);
+ vec3 D3=R*dir.x+up*dir.y; float dl0=length(D3); D3=dl0>.0005?D3/dl0:up; float a0=(h.y-.5)*mix(1.2,.42,smoothstep(.03,.12,share)); D3=normalize(D3*cos(a0)+cross(K,D3)*sin(a0)); D3=normalize(mix(D3,normalize(R*sin(h.x*6.3+uT)+up*cos(h.x*6.3+uT)),free*.8)); if(sp>1.) D3=normalize(mix(D3,(dot(D3,iC.xyz)<0.?-1.:1.)*iC.xyz/sp,min(.65,sp*.05)*h.z));
+ vec3 S3=normalize(cross(V,D3)); float cp=uCell.x/128.*s; float L=cp*mix(1.7,4.6,smoothstep(.02,.14,share))*(.65+.7*h.z)*uLook.z*(1.+min(.8,ll*1.5)),W=max(cp*uLook.y*(.75+.5*h.x),.55*uLook.w*length(uEyeV-w)); size=sqrt(size);
+ vec3 P=w+D3*((aQ.y-.5)*L*size)+S3*((aQ.x-.5)*W*mix(.5,1.,size)*2.); vW=P; vQ=vec2(aQ.x*2.-1.,aQ.y*2.-1.); vec3 ce=P-off-iPos.xyz-vec3(0.,iB.w,0.); vCellP=vec2(dot(P-iPos.xyz-vec3(0.,iB.w,0.),R)/(uCell.x*s),((P.y-iPos.y-iB.w)/s+uCell.z)/uCell.y); if(flip<0.) vCellP.x=-vCellP.x; vCellP.x+=.5; vCellP.y=1.-vCellP.y;
+ // one light for the whole thread
+ vec3 c=texelFetch(uPal,ivec2(int(m.z+.5),int(iA.x+.5)),0).rgb; vec3 alb=c*c*iTint.rgb*(.62+.75*h.y*h.y+.25*h.x); float sh=moonShadow(iPos.xyz+vec3(0.,.7,0.)+uMoonDir*.75); vec3 tn=normalize(n+S3*(h.x-.5)*.7); float dl=max(0.,dot(tn,uMoonDir)*.75+.25); vec3 D,S; silkLights(w+n*.1,tn,D3,V,.35,D,S); vec3 Li=mix(uAmbDown,uAmbUp,n.y*.5+.5)*1.35+uMoonCol*dl*sh+D; float th=dot(D3,normalize(uMoonDir+V)); S+=uMoonCol*pow(max(0.,1.-th*th),20.)*sh*.8;
+ float glint=pow(.5+.5*sin(k*m.y*.55-uT*2.6+h.x*1.2),8.)*smoothstep(.03,.10,share)*iD.y; float rl=pow(1.-max(0.,dot(n,V)),2.5)*max(0.,dot(n,uMoonDir)+.25);
+ vCol=alb*Li*1.12+uMoonCol*rl*(.35+.65*sh)*.40+c*c*nn.a*min(iA.z,1.5)*2.4; vCol+=alb*(uAmbUp+uMoonCol*.35)*(free*1.6+glint*.9); vSpec=(alb*.8+vec3(.03))*S*(1.+glint*1.6); vCol=mix(vCol,vec3(2.2,2.3,2.6),iA.y);
+ vK=vec4(iA.x,cell,m.z,free); gl_Position=uVP*vec4(P,1.); vec4 q=uVP*vec4(P+V*(.58+.10*h.w-.34*min(1.,free*2.5)*step(.001,free))*s,1.); gl_Position.z=q.z/q.w*gl_Position.w; }
+)";
+static const char* FS_MOTE = R"(
+in vec2 vQ; in vec2 vCellP; flat in vec3 vCol,vSpec; flat in vec4 vK; in vec3 vW; layout(location=0) out vec4 o; uniform highp sampler2DArray uCol_; uniform sampler2D uPal; uniform vec4 uGrid; uniform float uFlip;
+void main(){ float e=1.-vQ.y*vQ.y; if(abs(vQ.x)>sqrt(max(0.,e))) discard; if(uFlip>0.&&vW.y<-.02) discard;
+ // eyes, mouths, buckles: the small things of a figure stay in sight, no thread lies over them
+ if(vCellP.x>0.&&vCellP.x<1.&&vCellP.y>0.&&vCellP.y<1.){ vec2 at=vec2(mod(vK.y,uGrid.x),floor(vK.y/uGrid.x))+vCellP; float t=floor(texelFetch(uCol_,ivec3(at*uGrid.yz*vec2(textureSize(uCol_,0).xy),int(vK.x+.5)),0).r*255.+.5); if(t>.5&&t<127.5&&texelFetch(uPal,ivec2(int((t-1.)/3.),int(vK.x+.5)),0).a<.5) discard; }
+ float rnd=sqrt(max(0.,1.-vQ.x*vQ.x)); vec3 c=vCol*(.42+.62*rnd)*(.80+.20*e)+vSpec*rnd*e; o=vec4(fogged(sighted(c),vW),1.); }
 )";
 
 // The shadow a lamp throws: the actor's own outline laid on the ground.
@@ -290,10 +342,66 @@ layout(location=0) in vec2 aQ; layout(location=4) in vec4 iR; layout(location=5)
 void main(){ q=aQ; uv=mix(iUV.xy,iUV.zw,aQ); c=iC; p=iP; sz=iR.zw; vec2 s=iR.xy+aQ*iR.zw; vec2 n=vec2(s.x/uScreen.x*2.-1.,1.-s.y/uScreen.y*2.); gl_Position=vec4(n,0.,1.); }
 )";
 static const char* FS_UI = R"(
-in vec2 uv,q; flat in vec4 c,p; flat in vec2 sz; layout(location=0) out vec4 o; uniform sampler2D uFont,uFace0,uFace1; uniform float uTime;
+in vec2 uv,q; flat in vec4 c,p; flat in vec2 sz; layout(location=0) out vec4 o; uniform sampler2D uFont; uniform float uTime;
 void main(){ float a=1.; int k=int(p.x+.5); vec3 col=c.rgb;
- if(k>=7){ vec4 t=k==7?texture(uFace0,uv):texture(uFace1,uv); vec2 s=uv*vec2(k==7?textureSize(uFace0,0):textureSize(uFace1,0)); float r=floor((s.x*.9+s.y*.42)/4.); float y=fract((s.x*.9+s.y*.42)/4.)*2.-1., x=fract((s.y*.9-s.x*.42)/26.+h21(vec2(r,3.))); float silk=.90+.16*sqrt(max(0.,1.-y*y))-.10*smoothstep(.06,0.,min(x,1.-x)); o=vec4(t.rgb*c.rgb*silk,t.a)*c.a; return; } if(k==0) a=texture(uFont,uv).r; else if(k==2){ float d=length(q-.5)*2.; float w=fwidth(d); a=smoothstep(1.,1.-w*1.5,d); if(p.y>0.) a*=smoothstep(1.-p.y-w,1.-p.y+w,d); } else if(k==3){ a=1.-abs(q.y-.5)*2.; a*=smoothstep(0.,.35,q.x)*smoothstep(1.,.65,q.x); } else if(k==4){ vec2 d=abs(q-.5)*2.; float m=d.x+d.y; float w=fwidth(m); a=smoothstep(1.,1.-w*1.5,m); if(p.y>0.) a*=max(smoothstep(1.-p.y-w,1.-p.y+w,m),step(1.-q.y,p.z)*.95); } else if(k==5){ a=smoothstep(0.,1.,1.-q.y);} else if(k==6){ vec2 d=abs(q-.5)*sz-(sz*.5-8.); float r=length(max(d,0.))+min(max(d.x,d.y),0.)-8.; a=smoothstep(1.,-.5,r); if(p.y>0.) a*=smoothstep(-p.y-1.,-p.y,r); }
+ if(k==0) a=texture(uFont,uv).r; else if(k==2){ float d=length(q-.5)*2.; float w=fwidth(d); a=smoothstep(1.,1.-w*1.5,d); if(p.y>0.) a*=smoothstep(1.-p.y-w,1.-p.y+w,d); } else if(k==3){ a=1.-abs(q.y-.5)*2.; a*=smoothstep(0.,.35,q.x)*smoothstep(1.,.65,q.x); } else if(k==4){ vec2 d=abs(q-.5)*2.; float m=d.x+d.y; float w=fwidth(m); a=smoothstep(1.,1.-w*1.5,m); if(p.y>0.) a*=max(smoothstep(1.-p.y-w,1.-p.y+w,m),step(1.-q.y,p.z)*.95); } else if(k==5){ a=smoothstep(0.,1.,1.-q.y);} else if(k==6){ vec2 d=abs(q-.5)*sz-(sz*.5-8.); float r=length(max(d,0.))+min(max(d.x,d.y),0.)-8.; a=smoothstep(1.,-.5,r); if(p.y>0.) a*=smoothstep(-p.y-1.,-p.y,r); }
  a*=c.a; o=vec4(col*a,a); }
+)";
+// ---- the portraits. They stay where they are, but nothing in them is ever quite still: they breathe, the head turns a
+// little, the hair hangs in some wind, and threads run down it. p is a place in the drawing, 600 x 680.
+#define BUST_WARP R"(
+uniform sampler2D uMap; uniform float uTime; uniform vec4 uLife,uAt;   // uLife: phase, wind, talking, glow; uAt: how deep the breath, -, the height of the middle of the medallion, of the face
+vec4 maps(vec2 p,float side){ return textureLod(uMap,clamp(p+vec2(600.*side,0.),vec2(600.*side+3.,3.),vec2(600.*side+597.,677.))/vec2(1200.,680.),0.); }
+vec4 lock(vec2 p){ return maps(p,0.); }   // how free the hair is, which way it falls
+vec2 hairAt(vec2 p){ return maps(p,1.).rg; }   // hair or not, how far down the lock
+float inFace(vec2 p){ vec2 e=(p-vec2(300.,uAt.w))/vec2(122.,158.); return sqrt(max(0.,1.-dot(e,e))); }
+// where the picture is read for what is seen at p
+vec2 bend(vec2 p){ float t=uTime+uLife.x; vec2 s=p; float br=sin(t*1.35)*uAt.x,ch=smoothstep(430.,610.,p.y),hd=1.-smoothstep(400.,540.,p.y); s.y+=br*3.6*ch; s.x-=(p.x-300.)*.008*br*ch; s.y+=hd*br*1.8;
+ float a=(.013*sin(t*.47)+.007*sin(t*1.13+1.)+uLife.z*.010*sin(t*5.3))*hd; vec2 q=s-vec2(300.,480.); s+=vec2(-q.y,q.x)*a; float d=inFace(p); vec2 turn=vec2(sin(t*.61)+.5*sin(t*.23+2.),.7*sin(t*.41+1.)+uLife.z*.9*sin(t*6.1)); s-=turn*d*vec2(6.,3.6);
+ vec4 m=lock(s); float f=m.r; vec2 dir=(m.gb-.498)*2.; vec2 side=vec2(-dir.y,dir.x); float g=sin(t*1.7-m.r*5.+p.y*.006)+.55*sin(t*3.1-m.r*9.+p.x*.02)+.8*sin(t*.37)*sin(t*.83); s-=side*g*f*(4.+9.*f)*uLife.y; return s; }
+)"
+static const char* VS_BUST = R"(layout(location=0) in vec2 aQ; uniform vec4 uRect; uniform vec2 uScreen; out vec2 vP; void main(){ vP=mix(vec2(-30.,-30.),vec2(630.,680.),aQ); vec2 s=uRect.xy+vP*uRect.z; gl_Position=vec4(s.x/uScreen.x*2.-1.,1.-s.y/uScreen.y*2.,0.,1.); })";
+static const char* FS_BUST = BUST_WARP R"(
+in vec2 vP; layout(location=0) out vec4 o; uniform sampler2D uSheet,uBack; uniform vec4 uCut,uPatch,uK; uniform vec3 uKey; uniform vec2 uSize; uniform float uPass,uSpin;   // uK: new expression 0..1, sewn 0..1, lit 0..1
+vec4 on(vec4 a,vec4 b){ return b+a*(1.-b.a); }
+vec4 part(vec4 c,vec2 s,vec2 at){ vec2 q=s-uPatch.xy; if(q.x<.5||q.y<.5||q.x>uPatch.z-.5||q.y>uPatch.w-.5) return c; return on(c,texture(uSheet,(at+q)/uSize)); }
+void main(){ float t=uTime+uLife.x; vec4 c=vec4(0);
+ if(uPass<.5){ vec2 q=vP-vec2(300.,uAt.z)-vec2(3.*sin(t*.61),2.*sin(t*.41+1.)); float r=length(q); if(r>262.) discard; vec2 u=mat2(cos(uSpin),sin(uSpin),-sin(uSpin),cos(uSpin))*q+vec2(300.,uAt.z); c=texture(uBack,u/vec2(600.,680.)); float an=atan(q.y,q.x); float gold=smoothstep(.35,.8,max(c.r,max(c.g,c.b))); c.rgb*=.86+gold*(1.3*pow(max(0.,cos((an-t*.55)*.5)),40.)+.8*pow(max(0.,cos((an+t*.38+2.)*.5)),60.)); c.rgb+=c.a*uKey*.05*smoothstep(250.,60.,r); float id=h21(floor(vec2(r/7.,an*r/22.+h21(vec2(floor(r/7.),2.)))));  if(id>uK.y*1.15) discard; }
+ else { vec2 s=bend(vP); if(s.x<.5||s.y<.5||s.x>599.4||s.y>679.4) discard; vec4 b=texture(uSheet,s/uSize); c=part(b,s,uCut.xy); if(uK.x<1.) c=mix(part(b,s,uCut.zw),c,uK.x); if(c.a<.004) discard;
+  float R=(s.x*.9+s.y*.42)/4.,rw=floor(R),y=fract(R)*2.-1.,X=(s.y*.9-s.x*.42)/26.+h21(vec2(rw,3.)),x=fract(X); float id=h21(vec2(rw,floor(X)+7.)); if(id>uK.y*1.3-.3*(s.y/680.)*step(uK.y,.999)) discard;
+  c.rgb*=.90+.16*sqrt(max(0.,1.-y*y))-.10*smoothstep(.06,0.,min(x,1.-x));
+  vec2 hr=hairAt(s); float hair=hr.x*smoothstep(.6,1.,c.a); if(hair>.05){ vec2 d=(lock(s).gb-.498)*2.; d/=max(length(d),.2); float th=0.; for(int i=-5;i<=5;i++) th+=vn((s+d*float(i)*2.6)/1.5); th=smoothstep(.38,.66,th/11.);   // single threads, lying the way the hair falls
+   float n=vn(s*vec2(.020,.010)+3.); float run=pow(.5+.5*sin(hr.y*9.-t*1.25+n*5.),6.); c.rgb+=(c.rgb*.85+.05)*hair*run*th; c.rgb*=1.-.10*hair*(1.-th); }
+  float band=(s.x*.8+s.y*.6-mod(t*190.,2600.)+300.)/46.; c.rgb+=c.rgb*exp(-band*band)*.15*(1.-.8*inFace(s)); c.rgb*=mix(vec3(1.),uKey,.42); c.rgb*=1.+uLife.w*inFace(s)*(.22*sin(t*9.)+.14*sin(t*23.)+.10*sin(t*3.7)); }
+ float L=.62+.38*uK.z; o=vec4(c.rgb*vec3(L,L,L+.05*(1.-uK.z)),c.a); }
+)";
+// One quad per thread or mote. uKind: 0 threads of the hair, else what floats round them: 1 dust, 2 snow, 3 embers, 4 petals, 5 wind, 6 sparks, 7 crosses.
+static const char* VS_STRAND = BUST_WARP R"(
+uniform vec4 uRect,uK; uniform vec2 uScreen,uSize; uniform sampler2D uSheet; uniform float uKind,uFront,uSeg; uniform vec3 uMote; out vec2 q; flat out vec4 vC; flat out float vKind;
+vec2 fall(vec2 p){ vec2 d=(lock(p).gb-.498)*2.; float l=length(d); return l<.15?vec2(0.,1.):d/l; }
+// a loose thread, from the place on the edge where it still holds (s=0) to its free end
+vec2 loose(float s,vec2 p,vec2 dir,vec2 d0,float len,float h,float t){ vec2 wind=vec2(dir.x*.9+(.75*sin(t*.21)+.35*sin(t*.57))*min(uLife.y,1.5),dir.y*(dir.y<0.?.22:.6)+.10); vec2 w=mix(d0,normalize(wind+vec2(1e-3)),smoothstep(0.,.85,s)*.86)*len*s; vec2 n=vec2(-dir.y,dir.x); w+=n*(sin(s*4.2-t*1.3+h*40.)*.20+sin(s*8.5-t*2.1+h*90.)*.07)*len*s; return p+w; }
+void main(){ vec2 aQ=vec2(float(gl_VertexID&1),float(gl_VertexID/2)/uSeg); float id=float(gl_InstanceID)+uFront*500.; float t=uTime+uLife.x; vec2 p,d=vec2(0.,1.); vec2 z; float a; vec3 c; q=aQ*2.-1.; vKind=uKind; gl_Position=vec4(2.,2.,2.,1.); vC=vec4(0);
+ if(uKind<.5){ float l,cy,u=t*(.09+.10*h21(vec2(id,3.)))+h21(vec2(id,5.)),sq=aQ.y; l=fract(u); cy=floor(u); float h=h21(vec2(id,cy+4.)); vec2 e=vec2(h21(vec2(id,cy+1.)),h21(vec2(id,cy+71.)));
+  if(mod(id,8.)<4.){ // a thread that runs along the figure: down the hair, or along the stitches of the cloth
+   bool in_=false; for(int i=0;i<6&&!in_;i++){ p=vec2(h21(vec2(id*7.+float(i),cy+1.)),h21(vec2(id*7.+float(i),cy+71.)))*vec2(600.,680.); in_=(hairAt(p).x>.8||p.y>uAt.w+165.)&&textureLod(uSheet,p/uSize,0.).a>.95; } if(!in_) return;
+   bool cloth=hairAt(p).x<.8; c=textureLod(uSheet,p/uSize,0.).rgb; c=cloth?c*1.2+.02:c*1.5+.06; float go=((l*1.5-.75)+(sq-.5)*.55)*(cloth?60.:130.); d=vec2(-.42,.90); if(cloth) p+=d*go; else for(int i=0;i<8;i++){ d=fall(p); p+=d*go/8.; }
+   float on=cloth?step(p.y,676.)*(1.-smoothstep(.1,.4,hairAt(p).x)):smoothstep(.4,.8,hairAt(p).x); a=sin(l*PI)*on*step(.9,textureLod(uSheet,clamp(p,vec2(1.),vec2(599.,679.))/uSize,0.).a)*(cloth?.40:.80); z=vec2(1.1+.5*h,0.); p+=p-bend(p); }
+  else { // the edge is never finished: threads come undone, wave, and are sewn in again
+   float an=-PI*.5+(e.x*2.-1.)*2.2; vec2 dir=vec2(cos(an),sin(an)),C=vec2(300.,uAt.w+40.); float R=0.; for(int i=0;i<30;i++){ float k=430.-float(i)*13.; vec2 g=C+dir*k; if(g.x>4.&&g.y>4.&&g.x<596.&&g.y<650.&&textureLod(uSheet,g/uSize,0.).a>.95){ R=k-8.; break; } } if(R<=0.) return;
+   p=C+dir*R; float hr=hairAt(p).x; if(hr<.5&&(h<.5||p.y<uAt.w+150.)) return; if(dir.y<-.8&&h<.55) return; c=textureLod(uSheet,p/uSize,0.).rgb; vec2 tn=vec2(-dir.y,dir.x); vec2 d0=hr>.4?fall(p):tn*(h>.8?1.:-1.); p+=p-bend(p); float open=smoothstep(0.,.42,l)*smoothstep(1.,.62,l),len=(45.+150.*e.y*e.y)*(.35+.5*min(uLife.y,1.6))*(hr>.4?1.:.6),s0=sq*open;
+   vec2 p1=loose(s0+.03,p,dir,d0,len,h,t); p=loose(s0,p,dir,d0,len,h,t); d=normalize(p1-p+vec2(1e-4)); c=c*(1.1+.7*s0)+.02; a=.92*open; z=vec2(1.5*(1.-.7*sq)+.25,0.); }
+  a*=smoothstep(.55,1.,uK.y); }
+ else { vec4 h=vec4(h21(vec2(id,11.)),h21(vec2(id,17.)),h21(vec2(id,23.)),h21(vec2(id,31.))); vec2 v=vec2(4.,-11.); z=vec2(2.6); a=.75; c=uMote; int k=int(uKind+.5); if(k==2){ v=vec2(-16.,44.); z=vec2(5.5); } else if(k==3){ v=vec2(9.,-58.); z=vec2(1.7,5.); } else if(k==4){ v=vec2(-34.,42.); z=vec2(5.,8.5); } else if(k==5){ v=vec2(520.,18.); z=vec2(1.2,46.); } else if(k==6){ v=vec2(0.); z=vec2(9.,26.); } else if(k==7){ v=vec2(0.); z=vec2(5.); }
+  float big=uFront>.5?1.45:.8; z*=big*(.7+.7*h.w); vec2 B=vec2(700.,760.); p=mod(h.xy*B+v*t*(.6+.8*h.z)*big,B)-vec2(50.,40.); p+=vec2(sin(t*(.5+h.z)+h.w*6.),.4*cos(t*(.6+h.x)+h.z*6.))*(k==5?3.:14.); d=vec2(sin(t*(.8+h.x)*.8+h.y*6.),cos(t*(.8+h.x)*.8+h.y*6.)); if(k==3||k==5) d=normalize(v+vec2(sin(t*2.+h.x*6.)*18.,0.)); 
+  a*=.55+.45*sin(t*(1.+2.*h.z)+h.w*6.); if(k==6){ float s=t*1.7+h.x*7.,cy=floor(s); p=vec2(300.+300.*sin(cy*2.4+h.y*6.),uAt.z+250.*cos(cy*3.1+h.z*6.)); a=step(fract(s),.16)*(h.w>.5?1.3:.0+.9); d=vec2(sin(cy+h.x*9.),cos(cy+h.x*9.)); } if(k==7){ p=(floor(h.xy*vec2(17.,19.))+.5)*vec2(36.); d=vec2(0.,1.); a=max(0.,sin(t*.9+h.z*6.28))*.55; }
+  a*=smoothstep(-46.,40.,p.x)*smoothstep(646.,560.,p.x)*smoothstep(-36.,40.,p.y)*smoothstep(680.,600.,p.y)*uK.y; if(uFront>.5) a*=.8*smoothstep(90.,190.,length((p-vec2(300.,uAt.w))*vec2(1.,.8))); }
+ float L=.62+.38*uK.z; vC=vec4(c*L,a); vec2 w=p+d*q.y*z.y+vec2(-d.y,d.x)*q.x*z.x; if(w.y>679.) w.y=679.; vec2 s=uRect.xy+w*uRect.z; gl_Position=vec4(s.x/uScreen.x*2.-1.,1.-s.y/uScreen.y*2.,0.,1.); }
+)";
+static const char* FS_STRAND = R"(
+in vec2 q; flat in vec4 vC; flat in float vKind; layout(location=0) out vec4 o;
+void main(){ int k=int(vKind+.5); float r=length(q),a=1.,add=0.; if(k==0) a=(1.-q.x*q.x)*smoothstep(1.,.6,abs(q.y)); else if(k==1){ a=smoothstep(1.,.2,r); add=.8; } else if(k==2){ vec2 d=vec2(q.x+q.y,q.x-q.y)*.7071; a=max(max(step(abs(q.x),.13)*step(abs(q.y),1.),step(abs(q.y),.13)),max(step(abs(d.x),.11)*step(abs(d.y),.72),step(abs(d.y),.11)*step(abs(d.x),.72)))*step(r,1.); } else if(k==3){ a=smoothstep(1.,0.,r); a*=a*2.; add=1.; } else if(k==4){ float w=.95*sqrt(max(0.,1.-q.y*q.y))*(.65+.35*q.y); a=smoothstep(w,w-.18,abs(q.x))*(.75+.25*step(.12,abs(q.x))); } else if(k==5){ a=(1.-q.x*q.x)*smoothstep(1.,-.6,abs(q.y)); add=.5; } else if(k==6){ float y=q.y*3.; float z=abs(fract(y)-.5)*1.4-.35; a=smoothstep(.22,.04,abs(q.x-z*(1.-abs(q.y)))); add=1.; } else { a=max(step(abs(q.x-q.y),.30),step(abs(q.x+q.y),.30))*step(max(abs(q.x),abs(q.y)),.95); }
+ a=clamp(a*vC.a,0.,1.); o=vec4(vC.rgb*a,a*(1.-add)); }
 )";
 static const char* VS_STAMP = R"(layout(location=0) in vec2 aQ; uniform vec4 uS; uniform vec2 uRot; out vec2 q; void main(){ q=aQ*2.-1.; vec2 r=vec2(q.x*uS.z,q.y*uS.w); r=vec2(r.x*uRot.x+r.y*uRot.y,-r.x*uRot.y+r.y*uRot.x); gl_Position=vec4((uS.xy+r)*2.-1.,0.,1.); })";
 static const char* FS_STAMP = R"(in vec2 q; layout(location=0) out vec4 o; uniform float uD; void main(){ float r=length(q); o=vec4(uD*smoothstep(1.,.45,r),0.,0.,1.); })";

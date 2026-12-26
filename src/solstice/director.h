@@ -26,6 +26,7 @@ struct Keys { Input in; bool ok = false, back = false, turnL = false, turnR = fa
 
 class Director {
 public:
+    std::string gallery;   // two portraits to look at, for tests: name:expression,name:expression
     bool load(const char* path);
     void title();
     void startChapter(int n);
@@ -53,11 +54,12 @@ private:
     // picture
     float camDist = 12, camDistTo = 12, camPitch = .5f, camPitchTo = .5f, camYaw = 0; int camQ = 0; int camMode = 0; st::V3 camAt, camFix; float bars = 0, barsTo = 0, sewn = 1, sewTo = 1, sewSpeed = 1; st::V4 fade, fadeTo; float fadeSpeed = 1; float shake = 0, sightK = 0, rewindK = 0, hitstop = 0; float boundsBack[4] = {0, 0, 0, 0}; float cardT = -1; float aberr = 0;
     std::string hintEn, hintFr, barkEn, barkFr, barkWhoEn, barkWhoFr, bossEn, bossFr, thinkEn, thinkFr; float hintT = 0, barkT = 0, thinkT = 0; double lastBlip = 0; std::string tagEn[2], tagFr[2];   // 0 over the nearest foe, 1 over his ghost
-    struct Bust { int id = -1, expr = 0, tex = -1; float in = 0, lit = 0; bool on = false; }; Bust bust[2]; void showBust(int side, const std::string& who, const std::string& expr);   // 0 Clare, 1 whoever she talks to
+    struct Bust { int id = -1, expr = 0, tex = -1, back = -1, map = -1, cell = 0, was = 0; float in = 0, lit = 0, talk = 0; double turned = -9; float turn = .1f; bool on = false; }; Bust bust[2]; void showBust(int side, const std::string& who, const std::string& expr);   // 0 Clare, 1 whoever she talks to
     std::vector<std::pair<std::string, std::string>> nextHints; int missed = 0;   // each mistake shows the next one; cuts wasted on Hiri
     struct HpBark { int hp; int cmd; bool done; }; std::vector<HpBark> hpBarks;
     struct Land { st::V3 p; float yaw; double at; bool foe; uint8_t side; }; std::vector<Land> lands;
     struct Mark { float x, z, yaw; }; std::vector<Mark> marks;
+    struct Wake { int sheet; st::V3 p, v; float burst; double at; }; std::vector<Wake> wakes; void trail(st::Frame& f);   // how each body was moving: its threads follow
     // time
     std::vector<World> past; World save; size_t savePc = 0; bool canRewind = false; float rewindPos = 0; int deathsHere = 0; int wounds[MAX_E] = {0}, twinsLeft = 0; int hpMax = PLAYER_HP; std::vector<HpBark> saveBarks;
     // the dream, recorded, and the last cut

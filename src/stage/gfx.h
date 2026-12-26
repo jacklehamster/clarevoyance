@@ -33,6 +33,10 @@ struct Sprite {
     float certain = 0;              // vision only: 0 shimmering, 1 locked
     float shadow = 1;               // 0 = casts none (a lie)
     float lift = 0;                 // height above its shadow
+    V3 vel;                         // metres per second: a living body trails behind itself
+    float burst = 0;                // 0..1, its threads fly apart
+    float live = 1;                 // how much the threads move; 0 = a still figure, sewn flat
+    float loose = 1;                // how many of them come undone
 };
 
 enum FxKind { FX_GLOW, FX_ARC, FX_RING, FX_DISC, FX_BEAM, FX_BLOB, FX_SHARD, FX_LINE, FX_SMOKE, FX_CRACK, FX_THREAD, FX_BALL, FX_STONE };   // FX_BALL: a solid ball of wound thread; FX_STONE: a cut stone in satin facets. par.x = the spin
@@ -42,7 +46,17 @@ struct Fx { V3 c, u, v; int kind = 0; V4 col{1, 1, 1, 0}; V4 par; };
 
 struct Draw { int mesh; M4 model; V4 tint{1, 1, 1, 0}; };
 
-struct UiQuad { float x, y, w, h, u0, v0, u1, v1; V4 col; float kind; float par; };   // kind 7, 8: a piece of Frame::face[0], [1]
+struct UiQuad { float x, y, w, h, u0, v0, u1, v1; V4 col; float kind; float par; };   // kind 7: Frame::portraits[par] goes here
+
+// A portrait, kept alive by FS_BUST: three pictures and how the person is.
+struct Portrait {
+    int sheet = -1, back = -1, map = -1; float w = 1, h = 1;     // the pictures, the size of the first
+    float x = 0, y = 0, scale = 1;               // on the screen
+    float patch[4] = {}, now[2] = {}, was[2] = {}, mix = 1;      // the moving part of the face, its picture for this expression and for the last one
+    float medal = 260, face = 300;               // the height of the two middles
+    float sewn = 1, lit = 1, talk = 0;
+    float phase = 0, wind = 1, breath = 1, glow = 0, spin = 0; int kind = 1, motes = 40; V3 mote{1, .8f, .4f}, key{1, 1, 1};   // kind: see VS_STRAND
+};
 
 struct Post {
     float exposure = 1, bloom = 1, vignette = 1, aberration = 0, grain = 1;
@@ -73,7 +87,7 @@ struct Frame {
     std::vector<Draw> draws;
     std::vector<Sprite> sprites;
     std::vector<Fx> fx;
-    std::vector<UiQuad> ui; int face[2] = {-1, -1};   // the two portraits UiQuad kinds 7 and 8 are cut from (gfxFace)
+    std::vector<UiQuad> ui; std::vector<Portrait> portraits;
     Post post;
 };
 
@@ -84,7 +98,7 @@ bool gfxInit(const char* assetDir);
 void gfxResize(int w, int h, float quality = 1);   // output size in pixels; the 3D is drawn at quality × that, words stay sharp
 void gfxFinish();                              // wait for the GPU (benchmarks only)
 int  gfxMesh(const std::vector<Vtx>& v, const std::vector<uint32_t>& idx, int reuse = -1);
-int  gfxFace(const char* name);                 // loads art/solstice/face_<name>.png once; -1 if missing
+int  gfxFace(const char* name);                 // loads art/solstice/face_<name>.png once; -1 if missing (<name>_b: the medallion, <name>_h: the map of the hair)
 void gfxNeedSheet(int id, const char* name);   // loads art/solstice/<name>_{c,n}.png once
 void gfxDropSheets();                          // forget all (chapter change)
 bool gfxSheetReady(int id);

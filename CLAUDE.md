@@ -340,7 +340,10 @@ one second late: throw it at the ghost of where he will be. It does not use `src
 - `src/levels/solstice/knights.mid` — the user's song ("Knights from another galaxy"), their own MIDI file, read as it is (`src/stage/midi.h`)
   and played by the synth on the title, in the great duels and the credits. Never retouch its notes; `src/stage/knights.h` only says
   who plays them: one `Band` per tune (tempo, an instrument per voice, drums). There is no recording in Solstice
-- `tools/faces` — draws the dialogue close-ups from curves, in silk thread (`make faces`); a line of `story.txt` picks its
+- Bodies are swarms of threads (`VS_MOTE` in `shaders.h`): all of it is computed in the vertex shader from the time, and from `Sprite::vel`, `burst`, `loose`
+  (set in `Director::trail`); `live = 0` sews a figure flat (only the passers-by of chapter 4). Eyes, mouths and buckles are never covered. `SOL_MOTES=n` sets how many threads
+- Portraits are alive (`Portrait` in `gfx.h`, `FS_BUST` and `VS_STRAND` in `shaders.h`; who has what air: `MOODS` in `director.cpp`). `SOL_FACES=name:expression,name:expression` shows two of them
+- `tools/faces` — draws the dialogue close-ups from curves, in silk thread (`make faces`), in three pictures: the person, the medallion (`_b`), the map of the hair (`_h`); a line of `story.txt` picks its
   expression with `[sad]` or `[angry>tears]` (speaker > Clare). No picture generator is used anywhere
 - `tools/bake` — paints the character sheets in `art/solstice` from 3D models (`make bake`)
 - Tests: `make -j4 test-solstice` (a bot finishes every chapter, starts again after the credits, and visits every side place, no window) and

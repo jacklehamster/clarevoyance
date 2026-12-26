@@ -12,16 +12,24 @@ beside it, one small patch per expression and state (mouth closed, mouth open,
 eyes shut): the game lays the patch over the bust. What a patch does not change
 is left empty. Names and sizes go to src/solstice/face_index.h.
 
-Needs Python with Pillow, and Google Chrome (it turns the SVG into pixels).
+The game keeps the portraits alive (FS_BUST in src/stage/shaders.h). For that two
+more pictures: face_<name>_b.png, the medallion alone, which turns behind the
+head; and face_<name>_h.png, two small maps of the hair (hairmap()).
+
+Needs Python with Pillow and numpy, and Google Chrome (it turns the SVG into pixels).
   faces.py [name ...]        paint (default: all)
   faces.py --look OUT name [state]   a contact sheet of one character, to look at
 """
 import math, os, random, re, shutil, subprocess, sys, tempfile, time
+import numpy as np
 from PIL import Image, ImageChops
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 CHROME = '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'
 W, H = 600, 680                      # one bust, in pixels
+BACK, MAP = (300, 340), (150, 170)   # the medallion (it is out of focus, behind) and the map of the hair
+LAYER = ['bust']                     # which of the three pictures is being drawn
+RIGHT = ('clare', 'gown')            # who looks to the right; the others are mirrored
 VX, VY, ZOOM = 60, 88, 1.25          # what of the 600 x 690 drawing is in the picture, and how much larger
 PX, PW, PH = 168, 264, 262           # the part of it that moves, in pixels
 FACE_TOP = 234                       # where that part starts, in the drawing
@@ -68,9 +76,18 @@ def grad(attrs, stops):
 
 # ------------------------------------------------------------------ silk
 SHAPE = dict(taper=lambda t: min(1, .55 + t * 4) * (1 - t ** 2.6) ** .8, leaf=lambda t: math.sin(math.pi * min(1, max(0, t))) ** .75, band=lambda t: 1)
+def hang(N):
+    """the same ribbon in the map of the hair: how free it is, and which way it runs"""
+    n = len(N) - 1; free = min(1, sum(math.hypot(N[i+1][0] - N[i][0], N[i+1][1] - N[i][1]) for i in range(n)) / 430); o = ''
+    for i in range(0, n, 3):
+        j = min(n, i + 3); a, b = N[i], N[j]; dx, dy = b[0] - a[0], b[1] - a[1]; m = math.hypot(dx, dy) or 1; c = '#%02x%02x%02x' % (round(40 + 215 * free * (i / n) ** 1.2), round(127 + 127 * dx / m), round(127 + 127 * dy / m))
+        k = N[i:j + 1]; o += f'<path d="{outline(k)}" style="fill:{c};stroke:{c};stroke-width:1.5"/>'
+    return o
 def rib(p, w, pal, rnd, kind='taper'):
     """a ribbon of threads along p; pal goes from the dark of the hair to its light"""
-    q = bez(p); N = across(q, lambda t: w / 2 * SHAPE[kind](t)); dk, md, lt, hi = pal; (x0, y0), (x1, y1) = q[0], q[-1]; u = []
+    q = bez(p); N = across(q, lambda t: w / 2 * SHAPE[kind](t))
+    if LAYER[0] == 'map': return hang(N)
+    dk, md, lt, hi = pal; (x0, y0), (x1, y1) = q[0], q[-1]; u = []
     for v in range(5):
         h, j = .30 + .05 * v, (v - 2) * .10; stops = [(0, mix(dk, md, .35 + j)), (h - .17, mix(md, lt, .15 + j)), (h, mix(lt, hi, .55 + j * 2)), (h + .15, mix(md, lt, .35 + j)), (.72, mix(dk, md, .75 + j)), (1, mix(dk, md, .25 + j))]
         u.append(grad(f'gradientUnits="userSpaceOnUse" x1="{x0:.0f}" y1="{y0:.0f}" x2="{x1:.0f}" y2="{y1:.0f}"', stops))
@@ -86,12 +103,13 @@ def cloth(d, c, c2=None, shade='', lw=2.4):
     return fill(d, g) + (fill(shade, c2, 'opacity=".55"') if shade else '') + fill(d, 'url(#satin)', 'opacity=".5"') + line(d, mix(c2, INK, .6), lw)
 def braid(d, w=7, c='#e8b04a'): return line(d, mix(c, INK, .6), w + 3) + line(d, c, w) + line(d, mix(c, '#ffffff', .7), w * .3, 'stroke-dasharray="3 6"')
 def gem(x, y, a, b, c): return ell(x, y, a + 5, b + 5, '#5e3a12') + ell(x, y, a + 3, b + 3, '#f0c060') + ell(x, y, a, b, c) + ell(x - a * .35, y - b * .4, a * .35, b * .32, '#ffffff', 'opacity=".85"')
+def behind(o): return f'<g class="med">{o}</g>'
 def medallion(mark, n, ground=NIGHT, thread=GOLD, rings=(204, 193, 150)):
     """the disc behind the head: gold couched on night cloth, and n times the sign of who it is"""
     o = ell(300, 296, 204, 204, ground) + fill('M300,92 a204,204 0 1,0 .1,0Z', 'url(#satin)', 'opacity=".35"')
     for r in rings:
         w = 5 if r > 200 else 1.6; c = f'<circle cx="300" cy="296" r="{r}" fill="none" '; o += c + f'stroke="{mix(thread, INK, .6)}" stroke-width="{w+2}"/>' + c + f'stroke="{thread}" stroke-width="{w}"/>' + c + f'stroke="{mix(thread, "#ffffff", .7)}" stroke-width="{w*.4:.1f}" stroke-dasharray="4 5"/>'
-    return o + ''.join(turn(i * 360 / n, 300, 296, mark(i)) for i in range(n))
+    return behind(o + ''.join(turn(i * 360 / n, 300, 296, mark(i)) for i in range(n)))
 DEFS = '<defs>' + ''.join(f'<filter id="b{k}" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="{k*.8}"/></filter>' for k in (3, 5, 9, 14)) + '<pattern id="satin" width="60" height="3" patternUnits="userSpaceOnUse" patternTransform="rotate(-24)"><path d="M0,.7 H60" stroke="#fff" stroke-width=".8" opacity=".35"/><path d="M0,2.2 H60" stroke="#000" stroke-width=".7" opacity=".28"/></pattern><filter id="rim" x="-5%" y="-5%" width="110%" height="110%"><feMorphology in="SourceAlpha" operator="dilate" radius="2" result="a"/><feFlood flood-color="' + INK + '"/><feComposite in2="a" operator="in" result="ink"/><feMerge><feMergeNode in="ink"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>'
 
 # ------------------------------------------------------------------ a face that can feel
@@ -274,7 +292,7 @@ def spirolo(e, talk):
 def doll(e, talk, flower, robe, lapel, sash, seed):
     r = random.Random(seed); m = dict(WOMAN, face=skull(5, -6, 6), skin='#fffafa', sk2='#e8d4e2', sk3='#a87a9c', blush='#ff6a80', lash='#160a1c', lw=8, wing=.45, eh=22, slant=5, iris=('#1c0a18', '#7a1a34', '#f06a7a'), brow='#2a1a34', bw=6, bu=12, my=390, mw=14, lip='#d81e34', lipi='#7a0a20', lipo=1, under='M196,150 H404 V292 H196Z', undero=.34)
     hair, back = ('#0c0814', '#1e1830', '#453c70', '#a9a4e8'), ('#07050e', '#130f20', '#2a2446', '#4a4478')
-    o = ell(300, 296, 204, 204, INK) + ell(300, 296, 200, 200, '#b8182c') + fill('M300,92 a204,204 0 1,0 .1,0Z', 'url(#satin)', 'opacity=".5"') + ''.join(turn(i * 18, 300, 296, line('M284,112 a16,16 0 0,1 32,0 M290,112 a10,10 0 0,1 20,0', '#ffd98a', 1.8)) for i in range(20)) + f'<circle cx="300" cy="296" r="202" fill="none" stroke="{GOLD}" stroke-width="4"/>'      # the red sun, and waves
+    o = behind(ell(300, 296, 204, 204, INK) + ell(300, 296, 200, 200, '#b8182c') + fill('M300,92 a204,204 0 1,0 .1,0Z', 'url(#satin)', 'opacity=".5"') + ''.join(turn(i * 18, 300, 296, line('M284,112 a16,16 0 0,1 32,0 M290,112 a10,10 0 0,1 20,0', '#ffd98a', 1.8)) for i in range(20)) + f'<circle cx="300" cy="296" r="202" fill="none" stroke="{GOLD}" stroke-width="4"/>')      # the red sun, and waves
     o += fan([(240, 160), (170, 260), (186, 420), (150, 620)], [(320, 180), (260, 300), (270, 440), (250, 640)], 5, 56, back, r) + fan([(380, 180), (430, 270), (420, 420), (444, 610)], [(350, 200), (390, 300), (380, 420), (384, 630)], 3, 48, back, r)
     o += neck(m, -4) + cloth('M240,470 C170,506 108,522 80,570 L56,700 H544 L520,576 C490,526 430,506 366,474 L304,590Z', robe, mix(robe, INK, .5), 'M400,500 C470,520 520,560 544,700 H430Z')
     for x, y, k in ((120, 600, 1.1), (180, 650, .8), (462, 610, 1), (410, 660, .8)): o += ''.join(turn(i * 72, x, y, ell(x, y - 11 * k, 7 * k, 10 * k, flower) + ell(x, y - 11 * k, 3 * k, 6 * k, '#ffffff', 'opacity=".35"')) for i in range(5)) + ell(x, y, 4 * k, 4 * k, '#ffd25e')
@@ -375,16 +393,18 @@ def guard(e, talk):
     return look_left(o + cloth('M246,168 C250,132 270,122 300,122 C330,122 350,132 354,168 C320,178 280,178 246,168Z', '#332e50', '#191430') + line('M300,122 a11,13 0 1,1 .1,0', '#e0b04a', 4.5) + cloth('M244,424 C280,436 320,436 356,424 L350,444 C320,452 280,452 250,444Z', '#332e50', '#191430'))
 
 # ------------------------------------------------------------------ SVG -> pixels -> sheet
-def paint(name):
+CSS = dict(bust='.med{display:none}', back='svg *{visibility:hidden} .med,.med *{visibility:visible}', map='.med,[opacity],image{display:none} path[fill]:not([fill="none"]),ellipse[fill]:not([fill="none"]),circle[fill]:not([fill="none"]),rect{fill:#000} [stroke]{stroke:#000}')
+def paint(name, layer='bust'):
     """every expression, three states each: closed, talking, eyes shut"""
-    exprs, f = CAST[name]; cells = []
-    for x in exprs:
-        for st in range(3): e = dict(E[x]); e.update(open=0) if st == 2 else 0; IDS[0] = 0; cells.append(f(e, st == 1))
+    exprs, f = CAST[name]; cells, LAYER[0] = [], layer
+    for x in exprs if layer == 'bust' else exprs[:1]:
+        for st in range(3 if layer == 'bust' else 1): e = dict(E[x]); e.update(open=0) if st == 2 else 0; IDS[0] = 0; cells.append(f(e, st == 1))
     cols, d = 6, tempfile.mkdtemp(); rows = -(-len(cells) // cols)
-    html = '<meta charset="utf-8"><body style="margin:0;background:transparent"><svg width="0" height="0" style="position:absolute">' + DEFS + '<defs>' + ''.join(f'<linearGradient id="{k}" {b}</linearGradient>' for b, k in list(GRADS.items())) + '</defs></svg>'
+    html = '<meta charset="utf-8"><style>' + CSS[layer] + '</style><body style="margin:0;background:transparent"><svg width="0" height="0" style="position:absolute">' + DEFS + '<defs>' + ''.join(f'<linearGradient id="{k}" {b}</linearGradient>' for b, k in list(GRADS.items())) + '</defs></svg>'
+    rim = 'filter="url(#rim)"' if layer != 'map' else ''
     for i, s in enumerate(cells):
         s = re.sub(r'(id="|url\(#)(u\d+x|fc)\b', rf'\1c{i}_\2', s)
-        html += f'<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H}" viewBox="{VX} {VY+HEAD.get(name,0)} {W/ZOOM} {H/ZOOM}" style="position:absolute;left:{i%cols*W}px;top:{i//cols*H}px;overflow:hidden"><g filter="url(#rim)">{s}</g></svg>'
+        html += f'<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H}" viewBox="{VX} {VY+HEAD.get(name,0)} {W/ZOOM} {H/ZOOM}" style="position:absolute;left:{i%cols*W}px;top:{i//cols*H}px;overflow:hidden"><g {rim}>{s}</g></svg>'
     open(d + '/p.html', 'w').write(html)
     chrome = subprocess.Popen([CHROME, '--headless=new', '--disable-gpu', '--hide-scrollbars', '--force-device-scale-factor=1', '--default-background-color=00000000', f'--user-data-dir={d}/u', f'--window-size={cols*W},{rows*H}', f'--screenshot={d}/p.png', f'file://{d}/p.html'], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     for _ in range(600):                    # Chrome sometimes writes the picture and then never leaves: do not wait for it
@@ -407,7 +427,20 @@ def sheet(name):
         p = im.crop(box); r, g, b, _ = ImageChops.difference(p, base).split(); d = ImageChops.lighter(ImageChops.lighter(r, g), b).point(lambda v: 255 if v > 3 else 0); q = Image.new('RGBA', p.size); q.paste(p, (0, 0), d); out.paste(q, (W + i % cols * (PW + 2), i // cols * (PH + 2)))
         side = max(sum(1 for v in d.crop(k).getdata() if v) / (18 * d.height) for k in ((0, 0, 18, d.height), (d.width - 18, 0, d.width, d.height)))
         if side > .25 and name != 'guard': raise RuntimeError(f'{name}: the hair changed in picture {i}')   # the guard is a lantern: all of it glows
-    out.paste(ims[0], (0, 0)); p = f'{ROOT}/art/solstice/face_{name}.png'; save(out, p); print(name, len(exprs), 'expressions', out.size, os.path.getsize(p) // 1024, 'KB')
+    out.paste(ims[0], (0, 0)); p = f'{ROOT}/art/solstice/face_{name}.png'; save(out, p); q = p[:-4]; save(paint(name, 'back')[1][0].resize(BACK, Image.LANCZOS), q + '_b.png'); hairmap(paint(name, 'map')[1][0], ims[0], name).save(q + '_h.png', optimize=True); print(name, len(exprs), 'expressions', out.size, os.path.getsize(p) // 1024, 'KB')
+def hairmap(im, bust, name):
+    """Two small maps side by side. Left, very soft, so that nothing tears where hair meets skin: how freely it hangs, and which way
+    it falls. Right: where there is hair, and how far down the lock."""
+    a = np.asarray(im.convert('RGB').resize(MAP, Image.BOX), float); own = np.clip((a[..., 0] - 18) / 20, 0, 1)
+    if name not in RIGHT: a[..., 1] = np.where(own > 0, 254 - a[..., 1], 0)
+    def blur(v, r):
+        k = np.exp(-np.arange(-int(3 * r) - 1, int(3 * r) + 2) ** 2 / (2 * r * r)); k /= k.sum()
+        for x in (0, 1): v = np.apply_along_axis(lambda q: np.convolve(np.pad(q, len(k) // 2, 'edge'), k, 'valid'), x, v)
+        return v
+    def spread(r): w = blur(own, r); return np.stack([blur(a[..., k] * own, r) / np.maximum(w, 1e-3) for k in range(3)], -1), w
+    near, w1 = spread(1.0); wide, w3 = spread(3.0); hair = np.clip(w1 * 2.2 - .6, 0, 1)      # the ink between two locks is hair too
+    sway = np.clip(wide[..., 0] - 40, 0, 255) * np.clip(w3 * 1.6, 0, 1); left = np.dstack([sway, np.where(w3 > .01, wide[..., 1], 127), np.where(w3 > .01, wide[..., 2], 127)]); right = np.dstack([hair * 255, near[..., 0], np.zeros_like(sway)])
+    return Image.fromarray(np.clip(np.concatenate([left, right], 1) + .5, 0, 255).astype('uint8') // 2 * 2)
 def index():
     o = ['// face_index.h - GENERATED by tools/faces/faces.py. Do not edit.', '#pragma once', 'namespace sol {', 'struct FaceDef { const char* name; int w, h, cols, n, py; const char* expr[12]; };', f'static const int FACE_W={W}, FACE_H={H}, FACE_PX={PX}, FACE_PW={PW}, FACE_PH={PH};', 'static const FaceDef FACES[] = {']
     for n, (x, _) in CAST.items(): cols, w, h = size(len(x) * 3); o.append('  {"%s",%d,%d,%d,%d,%d,{%s}},' % (n, w, h, cols, len(x), top(n), ','.join(f'"{q}"' for q in x)))
