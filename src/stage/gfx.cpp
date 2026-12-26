@@ -16,7 +16,7 @@
 
 namespace st {
 namespace {
-const int SHADOW = 2048, SNOWTEX = 1024, SHEET_LAYERS = 9, LAYER_W = 2048, LAYER_H = 1344;
+const int SHADOW = 2048, SNOWTEX = 1024, SHEET_LAYERS = 9, LAYER_W = 2048, LAYER_H = 1344, PAL_W = 42, PAL_UNIT = 8;
 const float SNOW_SPAN = 44.f, SHADOW_HALF = 21.f, BAKE_PITCH = .42f;
 const int BLOOM_LEVELS = 6;
 
@@ -32,7 +32,7 @@ struct UiI { float r[4], uv[4], c[4], p[4]; };
 std::string dir; int outW = 1280, outH = 720;
 Prog pMesh, pMeshD, pSewn, pSpr, pSprD, pCast, pFx, pSnowF, pSky, pAir, pDown, pUp, pPost, pUi, pStamp, pFlat;
 Rt hdr, mirror, air, air2, bloomRt[BLOOM_LEVELS], upRt[BLOOM_LEVELS]; GLuint hdrDepth = 0, mirrorDepth = 0, shadowTex = 0, shadowFbo = 0, snowFbo = 0, snowTex = 0;
-GLuint quadVbo = 0, sprVao = 0, sprVbo = 0, fxVao = 0, fxVbo = 0, uiVao = 0, uiVbo = 0, emptyVao = 0, snowVao = 0, colArr = 0, nrmArr = 0, fontTex = 0; int fontW = 1, fontH = 1;
+GLuint quadVbo = 0, sprVao = 0, sprVbo = 0, fxVao = 0, fxVbo = 0, uiVao = 0, uiVbo = 0, emptyVao = 0, snowVao = 0, colArr = 0, nrmArr = 0, palTex = 0, fontTex = 0; int fontW = 1, fontH = 1;
 std::vector<MeshGl> meshes; std::map<int, int> sheetLayer; Font fonts[3]; bool floatRt = true; V3 lastFocus{1e9f, 0, 0};
 
 GLuint compile(GLenum t, const std::string& body, const char* name) {
@@ -87,7 +87,8 @@ bool gfxInit(const char* assetDir) {
     shadowTex = tex2d(SHADOW, SHADOW, GL_DEPTH_COMPONENT24, GL_DEPTH_COMPONENT, GL_UNSIGNED_INT, GL_LINEAR); glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_COMPARE_MODE, GL_COMPARE_REF_TO_TEXTURE); glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_COMPARE_FUNC, GL_LEQUAL);
     glGenFramebuffers(1, &shadowFbo); glBindFramebuffer(GL_FRAMEBUFFER, shadowFbo); glFramebufferTexture2D(GL_FRAMEBUFFER, GL_DEPTH_ATTACHMENT, GL_TEXTURE_2D, shadowTex, 0); GLenum none = GL_NONE; glDrawBuffers(1, &none); glReadBuffer(GL_NONE);
     snowTex = tex2d(SNOWTEX, SNOWTEX, GL_RGBA8, GL_RGBA, GL_UNSIGNED_BYTE, GL_LINEAR); glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_REPEAT); glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_REPEAT); glGenFramebuffers(1, &snowFbo); glBindFramebuffer(GL_FRAMEBUFFER, snowFbo); glFramebufferTexture2D(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_2D, snowTex, 0); gfxClearSnow();
-    for (int k = 0; k < 2; k++) { GLuint t; glGenTextures(1, &t); glBindTexture(GL_TEXTURE_2D_ARRAY, t); glTexImage3D(GL_TEXTURE_2D_ARRAY, 0, k ? GL_RGBA4 : GL_RGB5_A1, LAYER_W, LAYER_H, SHEET_LAYERS, 0, GL_RGBA, GL_UNSIGNED_BYTE, nullptr); glTexParameteri(GL_TEXTURE_2D_ARRAY, GL_TEXTURE_MIN_FILTER, GL_NEAREST); glTexParameteri(GL_TEXTURE_2D_ARRAY, GL_TEXTURE_MAG_FILTER, GL_NEAREST); glTexParameteri(GL_TEXTURE_2D_ARRAY, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE); glTexParameteri(GL_TEXTURE_2D_ARRAY, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE); (k ? nrmArr : colArr) = t; }
+    for (int k = 0; k < 2; k++) { GLuint t; glGenTextures(1, &t); glBindTexture(GL_TEXTURE_2D_ARRAY, t); int z = k ? 1 : sol::CELL_FINE; glTexImage3D(GL_TEXTURE_2D_ARRAY, 0, k ? GL_RGBA4 : GL_R8, LAYER_W * z, LAYER_H * z, SHEET_LAYERS, 0, k ? GL_RGBA : GL_RED, GL_UNSIGNED_BYTE, nullptr); int q = k ? GL_LINEAR : GL_NEAREST; glTexParameteri(GL_TEXTURE_2D_ARRAY, GL_TEXTURE_MIN_FILTER, q); glTexParameteri(GL_TEXTURE_2D_ARRAY, GL_TEXTURE_MAG_FILTER, q); glTexParameteri(GL_TEXTURE_2D_ARRAY, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE); glTexParameteri(GL_TEXTURE_2D_ARRAY, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE); (k ? nrmArr : colArr) = t; }
+    palTex = tex2d(PAL_W, SHEET_LAYERS, GL_RGBA8, GL_RGBA, GL_UNSIGNED_BYTE, GL_NEAREST, nullptr);
     loadFont(); return true;
 }
 
@@ -110,7 +111,11 @@ int gfxFace(const char* name) {
     for (int i = 0; i < w * h; i++) for (int k = 0; k < 3; k++) px[i * 4 + k] = (unsigned char)(px[i * 4 + k] * px[i * 4 + 3] / 255); GLuint t = tex2d(w, h, GL_RGBA8, GL_RGBA, GL_UNSIGNED_BYTE, GL_LINEAR, px); stbi_image_free(px); all.push_back({name, t}); return (int)t; }
 void gfxNeedSheet(int id, const char* name) {
     if (sheetLayer.count(id)) return; int layer = (int)sheetLayer.size(); if (layer >= SHEET_LAYERS) { fprintf(stderr, "too many sheets: %s\n", name); return; } sheetLayer[id] = layer;
-    for (int k = 0; k < 2; k++) { int w, h, n; std::string p = dir + "/" + name + (k ? "_n.png" : "_c.png"); unsigned char* px = stbi_load(p.c_str(), &w, &h, &n, 4); if (!px) { fprintf(stderr, "sheet missing %s\n", p.c_str()); continue; } bindTex(0, GL_TEXTURE_2D_ARRAY, k ? nrmArr : colArr); glPixelStorei(GL_UNPACK_ALIGNMENT, 1); glTexSubImage3D(GL_TEXTURE_2D_ARRAY, 0, 0, 0, layer, w, std::min(h, LAYER_H), 1, GL_RGBA, GL_UNSIGNED_BYTE, px); stbi_image_free(px); }
+    for (int k = 0; k < 2; k++) { int w, h, n; std::string p = dir + "/" + name + (k ? "_n.png" : "_c.png"); unsigned char* px = stbi_load(p.c_str(), &w, &h, &n, k ? 2 : 1); if (!px) { fprintf(stderr, "sheet missing %s\n", p.c_str()); continue; } bindTex(0, GL_TEXTURE_2D_ARRAY, k ? nrmArr : colArr); glPixelStorei(GL_UNPACK_ALIGNMENT, 1); h = std::min(h, LAYER_H * (k ? 1 : sol::CELL_FINE));
+        if (!k) glTexSubImage3D(GL_TEXTURE_2D_ARRAY, 0, 0, 0, layer, w, h, 1, GL_RED, GL_UNSIGNED_BYTE, px);
+        else { std::vector<unsigned char> q((size_t)w * h * 4); for (size_t j = 0; j < (size_t)w * h; j++) { int x = px[j * 2] >> 4, y = px[j * 2] & 15; float a = x / 7.5f - 1, b = y / 7.5f - 1; q[j * 4] = (unsigned char)(x * 17); q[j * 4 + 1] = (unsigned char)(y * 17); q[j * 4 + 2] = (unsigned char)(127.5f + 127.5f * std::sqrt(std::max(0.f, 1 - a * a - b * b))); q[j * 4 + 3] = px[j * 2 + 1]; } glTexSubImage3D(GL_TEXTURE_2D_ARRAY, 0, 0, 0, layer, w, h, 1, GL_RGBA, GL_UNSIGNED_BYTE, q.data()); }
+        stbi_image_free(px); }
+    std::vector<unsigned char> pal(PAL_W * 4, 255); for (int k = 0; k < PAL_W; k++) for (int c = 0; c < 3; c++) pal[k * 4 + c] = (unsigned char)(sol::SHEET_PAL[id][k] >> (16 - 8 * c)); bindTex(0, GL_TEXTURE_2D, palTex); glTexSubImage2D(GL_TEXTURE_2D, 0, 0, layer, PAL_W, 1, GL_RGBA, GL_UNSIGNED_BYTE, pal.data());
 }
 void gfxClearSnow() { glBindFramebuffer(GL_FRAMEBUFFER, snowFbo); glClearColor(0, 0, 0, 1); glClear(GL_COLOR_BUFFER_BIT); }
 void gfxStampSnow(V3 p, float r, float depth, float yaw, float aspect) {
@@ -128,7 +133,7 @@ void lightUniforms(Prog& p, const Frame& f, const std::vector<Light>& L, const M
 }
 void drawMeshes(Prog& p, const Frame& f) { for (const Draw& d : f.draws) { const MeshGl& m = meshes[d.mesh]; if (!m.n) continue; p.m("uM", d.model); if (p.id == pMesh.id) p.v("uTint", d.tint); glBindVertexArray(m.vao); glDrawElements(GL_TRIANGLES, m.n, GL_UNSIGNED_INT, nullptr); } }
 SprI pack(const Sprite& s) { auto it = sheetLayer.find(s.sheet); float layer = it == sheetLayer.end() ? 0.f : (float)it->second; return {{s.pos.x, s.pos.y, s.pos.z, s.yaw}, {s.anim.x, s.anim.y, s.anim.z, s.anim.w}, {s.tint.x, s.tint.y, s.tint.z, s.tint.w}, {layer, s.flash, s.glow, s.certain}, {s.scale, s.loop, s.ghost, s.lift}}; }
-void sprUniforms(Prog& p, const Frame& f, const M4& vp) { using namespace sol; p.m("uVP", vp); p.f("uCamYaw", f.camYaw); p.f("uT", f.time); p.v("uCell", V4{CELL_W * CELL_PX, CELL_H * CELL_PX, CELL_FOOT * CELL_PX, 0}); p.v("uGrid", V4{(float)SHEET_COLS, CELL_W / (float)LAYER_W, CELL_H / (float)LAYER_H, 0}); p.i("uCol", 2); p.i("uNrm", 3); p.v("uLightDir", norm(f.moonDir)); }
+void sprUniforms(Prog& p, const Frame& f, const M4& vp) { using namespace sol; p.m("uVP", vp); p.f("uCamYaw", f.camYaw); p.f("uT", f.time); p.v("uCell", V4{CELL_W * CELL_PX, CELL_H * CELL_PX, CELL_FOOT * CELL_PX, 0}); p.v("uGrid", V4{(float)SHEET_COLS, CELL_W / (float)LAYER_W, CELL_H / (float)LAYER_H, 0}); p.i("uCol", 2); p.i("uNrm", 3); p.i("uPal", PAL_UNIT); p.f("uDist", CELL_DIST); p.f("uFine", (float)CELL_FINE); p.v("uLightDir", norm(f.moonDir)); }
 template <class T> void upload(GLuint vbo, const std::vector<T>& v) { glBindBuffer(GL_ARRAY_BUFFER, vbo); glBufferData(GL_ARRAY_BUFFER, v.size() * sizeof(T), v.data(), GL_STREAM_DRAW); }
 void full() { glBindVertexArray(emptyVao); glDrawArrays(GL_TRIANGLES, 0, 3); }
 void target(const Rt& r) { glBindFramebuffer(GL_FRAMEBUFFER, r.fbo); glViewport(0, 0, r.w, r.h); }
@@ -150,7 +155,7 @@ void gfxRender(const Frame& f, unsigned fbo) {
     glBindFramebuffer(GL_FRAMEBUFFER, shadowFbo); glViewport(0, 0, SHADOW, SHADOW); glEnable(GL_DEPTH_TEST); glDepthMask(GL_TRUE); glDisable(GL_BLEND); glClear(GL_DEPTH_BUFFER_BIT); glEnable(GL_POLYGON_OFFSET_FILL); glPolygonOffset(1.5f, 3);
     float wx = f.wind * .10f, wz = f.wind * .05f;
     glUseProgram(pMeshD.id); pMeshD.m("uVP", sm); pMeshD.f("uT", f.time); pMeshD.f2("uWind", wx, wz); pMeshD.f("uFlip", 0); drawMeshes(pMeshD, f);
-    bindTex(2, GL_TEXTURE_2D_ARRAY, colArr); bindTex(3, GL_TEXTURE_2D_ARRAY, nrmArr);
+    bindTex(2, GL_TEXTURE_2D_ARRAY, colArr); bindTex(3, GL_TEXTURE_2D_ARRAY, nrmArr); bindTex(PAL_UNIT, GL_TEXTURE_2D, palTex);
     if (!body.empty()) { glUseProgram(pSprD.id); sprUniforms(pSprD, f, sm); pSprD.f("uShadowPass", 1); pSprD.f("uFlip", 0); pSprD.v("uEyeV", f.eye); upload(sprVbo, body); glBindVertexArray(sprVao); glDrawArraysInstanced(GL_TRIANGLE_STRIP, 0, 4, (int)body.size()); }
     glDisable(GL_POLYGON_OFFSET_FILL);
 

@@ -9,7 +9,7 @@ from PIL import Image
 
 WORKERS = 4
 FILTERS = (0, 1, 2, 4)                  # none, left, up, Paeth
-COLOUR_TYPE = {1: 0, 3: 2, 4: 6}        # number of channels -> PNG colour type
+COLOUR_TYPE = {1: 0, 2: 4, 3: 2, 4: 6}        # number of channels -> PNG colour type
 
 
 def filtered(raw, stride, bpp, kind):

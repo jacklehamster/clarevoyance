@@ -3,8 +3,10 @@
 // Each character is a small skeleton (two-bone IK limbs) dressed in rounded
 // primitives. Every animation frame is ray-marched from five directions (the
 // other three are mirrored at draw time) into a CELL_W x CELL_H cell, as
-//   <name>_c.png  colour, alpha = coverage
-//   <name>_n.png  view-space normal in RGB, alpha = emission
+//   <name>_c.png  one byte per pixel, FINE times finer than the cell: 0 = nothing near, 1..127 = 1 + material * 3 + ink,
+//                 128..255 = outside, 128 + distance to the figure * DIST. The colours are in sprite_index.h (SHEET_PAL)
+//   <name>_n.png  two bytes per pixel: view-space normal (x and y, four bits each), emission. Spread a little past the outline
+// The shader lets neighbouring pixels vote (`pick` in shaders.h), so an outline is a curve and never a staircase.
 // The game lights the sprites with those normals, so a torch really does light
 // the side of a face it is on. Nothing here ships: only the PNGs do.
 //
@@ -118,7 +120,7 @@ static void arms(Model&m,const Body&b,int sleeve,int fore,int hand,float r=.05f)
   m.group(.02f); m.cap(b.shR,b.elR,r*1.15f,r,sleeve); m.cap(b.elR,b.haR,r,r*.8f,fore); m.ell(b.haR,{r,r,r},hand);
   m.group(.02f); m.cap(b.shL,b.elL,r*1.15f,r,sleeve); m.cap(b.elL,b.haL,r,r*.8f,fore); m.ell(b.haL,{r,r,r},hand); }
 static void eyes(Model&m,const Body&b,float R,int eye,float w=.4f,float y=-.02f,float sz=1){
-  m.group(0); for(int s=-1;s<=1;s+=2) m.ell(b.head+b.hx*(s*R*w)+b.hy*(R*y)+b.hz*(R*.86f),{.022f*sz,.034f*sz,.03f},eye,b.hx,b.hy,b.hz); }
+  int shine=m.mat(0xffffff,.25f,true); m.group(0); for(int s=-1;s<=1;s+=2){ m.ell(b.head+b.hx*(s*R*w)+b.hy*(R*y)+b.hz*(R*.88f),{.024f*sz,.040f*sz,.016f},eye,b.hx,b.hy,b.hz); m.ell(b.head+b.hx*(s*R*w-.008f*sz)+b.hy*(R*y+.017f*sz)+b.hz*(R*.88f+.014f),{.010f*sz,.012f*sz,.008f},shine,b.hx,b.hy,b.hz); } }
 static void sword(Model&m,V h,V d,float L,int blade,int guard,float w=.026f){
   V side=norm(cross(d,V{0,1,.01f})); m.group(0); V up=norm(cross(side,d));
   m.box(h+d*(L*.5f+.09f),{L*.5f,w,.010f},.006f,blade,d,up,side); m.box(h+d*.075f,{.016f,.07f,.022f},.008f,guard,d,up,side); m.cap(h-d*.09f,h+d*.06f,.02f,.02f,guard); }
@@ -135,7 +137,8 @@ static void clare(Model&m,const Pose&p){ Build bd; Body b=solve(p,bd);
   m.group(.05f); strands(m,b,p,b.chest+b.cy*.06f-b.cz*.09f,.15f,6,.78f,.055f,.075f,p.cape,.12f,cloak,trim,.28f,.07f);
   m.group(.03f); m.cap(b.shR+b.cy*.005f-b.cz*.02f,b.shL+b.cy*.005f-b.cz*.02f,.070f,.070f,cloak); m.ell(b.chest+b.cy*.06f+b.cz*.12f,{.032f,.032f,.02f},gold,b.cx,b.cy,b.cz);
   m.group(.02f); m.cap(b.neck-b.cy*.02f,b.head,.05f,.05f,skin); m.ell(b.head,{.150f,.158f,.150f},skin,b.hx,b.hy,b.hz);
-  eyes(m,b,.155f,eye,.38f,-.12f);
+  eyes(m,b,.155f,eye,.36f,-.16f,1.05f);
+  { int lip=m.mat(0xb8483e,0,true),blush=m.mat(0xf0a48c,0,true); m.group(0); m.ell(b.head-b.hy*.088f+b.hz*.126f,{.022f,.0095f,.014f},lip,b.hx,b.hy,b.hz); for(int s=-1;s<=1;s+=2) m.ell(b.head+b.hx*(s*.092f)-b.hy*.062f+b.hz*.108f,{.022f,.014f,.014f},blush,b.hx,b.hy,b.hz); }
   m.group(.035f); m.ell(b.head+b.hy*.035f-b.hz*.035f,{.182f,.175f,.168f},hair,b.hx,b.hy,b.hz);
   for(int i=-2;i<=2;i++) m.ell(b.head+b.hx*(i*.062f)+b.hy*(.112f-abs(i)*.012f)+b.hz*(.118f-abs(i)*.022f),{.045f,.052f,.04f},i&1?hair2:hair,b.hx,b.hy,b.hz);
   for(int s=-1;s<=1;s+=2) m.cap(b.head+b.hx*(s*.15f)+b.hy*.03f+b.hz*.05f,b.head+b.hx*(s*.155f)-b.hy*.17f+b.hz*.03f,.04f,.02f,hair2);
@@ -256,6 +259,54 @@ static void seam(Model&m,const Pose&p){ Build bd; bd.hip=.86f;bd.spine=.40f;bd.s
 
 // ---------------------------------------------------------------- animation
 struct Clip { string name; vector<Pose> f; };
+// ---------------------------------------------------------------- the people of the margins (src/levels/solstice/world.txt)
+// They walk on `ph` (0..1); `open` is how much they move: 0 standing, 1 running.
+static V bez(V a,V b,V c,float t){ return mix(mix(a,b,t),mix(b,c,t),t); }
+static void curve(Model&m,V a,V b,V c,float r0,float r1,int mat,int n=5){ V q=a; for(int i=1;i<=n;i++){ V r=bez(a,b,c,i/(float)n); m.cap(q,r,mixf(r0,r1,(i-1)/(float)n),mixf(r0,r1,i/(float)n),mat); q=r; } }
+static void gaze(Model&m,V c,V ex,V ey,V ez,float s,int dark,int shine){ m.group(0); m.ell(c,{.030f*s,.044f*s,.018f*s},dark,ex,ey,ez); m.ell(c+ex*(-.010f*s)+ey*(.018f*s)+ez*(.015f*s),{.011f*s,.013f*s,.008f*s},shine,ex,ey,ez); }
+static void moth(Model&m,const Pose&p){ int fur=m.mat(0xe8dcc4),fur2=m.mat(0xc8b08c),wing=m.mat(0xb89468),wing2=m.mat(0x7a5540),spot=m.mat(0xf2e2b0,.15f),spot2=m.mat(0x2c4a7c),dark=m.mat(0x1c1420,0,true),shine=m.mat(0xffffff,.3f,true),glass=m.mat(0xe0b050,.1f),leg=m.mat(0x5a4438);
+  float w=sinf(p.ph*2*PI),st=p.open*sinf(p.ph*2*PI)*.12f,y=p.root.y+.02f*w; V hd{0,y+.98f,.05f};
+  m.group(.02f); for(int s=-1;s<=1;s+=2){ m.cap({s*.08f,.32f,0},{s*.09f,.05f,s*st},.045f,.035f,leg); m.cap({s*.09f,.045f,s*st},{s*.09f,.035f,s*st+.09f},.034f,.030f,leg); }
+  m.group(.06f); m.ell({0,y+.50f,-.02f},{.19f,.29f,.17f},fur); m.ell({0,y+.70f,.02f},{.205f,.13f,.18f},fur); m.group(0); m.ell({0,y+.42f,.10f},{.13f,.17f,.09f},fur2);
+  m.group(.03f); m.ell(hd,{.17f,.155f,.155f},fur); for(int s=-1;s<=1;s+=2){ gaze(m,hd+V{s*.066f,-.012f,.140f},{1,0,0},{0,1,0},{0,0,1},1.25f,dark,shine); m.group(0); for(int k=0;k<10;k++){ float a=k*PI/5,b=a+PI/5; m.cap(hd+V{s*.066f+cosf(a)*.055f,-.012f+sinf(a)*.055f,.160f},hd+V{s*.066f+cosf(b)*.055f,-.012f+sinf(b)*.055f,.160f},.0075f,.0075f,glass); }
+    m.group(0); V A=hd+V{s*.06f,.12f,.03f},C=hd+V{s*(.24f+.02f*w),.40f,.10f}; curve(m,A,hd+V{s*.07f,.34f,.02f},C,.016f,.010f,wing2); for(int k=2;k<7;k++){ V q=bez(A,hd+V{s*.07f,.34f,.02f},C,k/7.f); m.cap(q+V{-s*.05f,.03f,0},q+V{s*.05f,-.01f,0},.010f,.010f,wing2); }
+    float fl=.35f+.22f*w*(1+p.open); V ax=norm(V{s*cosf(fl),0,-sinf(fl)}),nz=cross(ax,{0,1,0}); m.group(.02f); m.ell(V{s*.10f,y+.72f,-.14f}+ax*.24f,{.27f,.33f,.020f},wing,ax,{0,1,0},nz); m.ell(V{s*.08f,y+.40f,-.15f}+ax*.17f,{.19f,.24f,.020f},wing2,ax,{0,1,0},nz); m.group(0); m.ell(V{s*.10f,y+.78f,-.14f}+ax*.28f,{.10f,.11f,.034f},spot,ax,{0,1,0},nz); m.ell(V{s*.10f,y+.78f,-.14f}+ax*.28f,{.052f,.058f,.044f},spot2,ax,{0,1,0},nz);
+    m.group(.02f); m.cap({s*.17f,y+.66f,.06f},{s*.14f,y+.48f,.19f},.038f,.030f,fur2); } }
+static void knot(Model&m,const Pose&p){ int a=m.mat(0xd84a3c),b=m.mat(0xa82c30),c=m.mat(0xf08a5a),dark=m.mat(0x1c1420,0,true),shine=m.mat(0xffffff,.3f,true),leg=m.mat(0x6a2024),lip=m.mat(0x5a1418,0,true);
+  float hop=p.open*fabsf(sinf(p.ph*2*PI))*.10f,y=.33f+hop+.012f*sinf(p.ph*2*PI),st=p.open*sinf(p.ph*2*PI)*.09f; m.group(.01f); for(int s=-1;s<=1;s+=2){ m.cap({s*.09f,.14f+hop,0},{s*.10f,.035f+hop*.5f,s*st},.030f,.028f,leg); m.ell({s*.10f,.030f+hop*.5f,s*st+.03f},{.040f,.028f,.06f},leg); }
+  m.group(.015f); m.ell({0,y,0},{.25f,.225f,.235f},a); m.group(.012f); for(int k=0;k<4;k++){ float t=-.6f+k*.42f; V ex=norm(V{cosf(t),.35f*sinf(k*2.f),sinf(t)}),ez=norm(cross(ex,{0,1,0})),ey=cross(ez,ex); V q=ex*.255f; for(int j=1;j<=14;j++){ float g=j*2*PI/14; V r=ex*(cosf(g)*.250f)+ey*(sinf(g)*.226f); m.cap(V{0,y,0}+q,V{0,y,0}+r,.022f,.022f,k&1?b:c); q=r; } }
+  for(int s=-1;s<=1;s+=2) gaze(m,{s*.085f,y+.02f,.236f},{1,0,0},{0,1,0},{0,0,1},1.35f,dark,shine); m.group(0); m.ell({0,y-.055f,.244f},{.024f,.012f,.012f},lip); m.group(0); curve(m,{0,y+.20f,0},{.02f,y+.42f,0},{.16f+.03f*sinf(p.ph*2*PI),y+.36f,-.04f},.022f,.013f,c); }
+// four legs, a back and a neck; everybody with paws is made of it
+struct Beast { float leg,body,girth,thick,neck; };
+static V beast(Model&m,const Pose&p,const Beast&q,int fur,int belly,int paw){ float a=p.ph*2*PI,h=q.leg+q.girth*.7f+p.open*.05f*fabsf(sinf(a))+.006f*sinf(a); m.group(.04f); m.ell({0,h,-q.body*.30f},{q.girth,q.girth*1.02f,q.body*.42f},fur); m.ell({0,h+.01f,q.body*.28f},{q.girth*.94f,q.girth*1.06f,q.body*.38f},fur); m.group(0); m.ell({0,h-q.girth*.35f,q.body*.05f},{q.girth*.7f,q.girth*.72f,q.body*.5f},belly);
+  for(int k=0;k<4;k++){ int s=k&1?1:-1; bool front=k&2; float ph=a+(front?0:PI)+(s>0?.6f:0),sw=p.open*sinf(ph)*q.leg*.75f,up=p.open*std::max(0.f,cosf(ph))*q.leg*.3f; V hip{s*q.girth*.55f,h-q.girth*.3f,front?q.body*.40f:-q.body*.42f},ft{s*q.girth*.55f,q.thick+up,hip.z+sw}; V kn=mix(hip,ft,.5f)+V{0,0,front?.03f:-.05f}; m.group(.02f); m.cap(hip,kn,q.thick*1.5f,q.thick*1.05f,fur); m.cap(kn,ft,q.thick*1.05f,q.thick*.9f,paw); m.ell(ft+V{0,-q.thick*.2f,q.thick*.5f},{q.thick*1.05f,q.thick*.8f,q.thick*1.35f},paw); }
+  return {0,h+q.girth*.6f,q.body*.52f}; }
+static void hare(Model&m,const Pose&p){ int fur=m.mat(0xb8a898),belly=m.mat(0xf0e8dc),paw=m.mat(0x8a786c),in=m.mat(0xe0a090),dark=m.mat(0x1c1420,0,true),shine=m.mat(0xffffff,.3f,true),red=m.mat(0xb8283a);
+  V n=beast(m,p,{.17f,.44f,.135f,.034f,.1f},fur,belly,paw); V h=n+V{0,.17f,.10f}; m.group(.04f); m.cap(n+V{0,-.02f,-.03f},h,.085f,.07f,fur); m.ell(h,{.105f,.105f,.125f},fur); m.ell(h+V{0,-.03f,.085f},{.062f,.055f,.07f},belly); m.group(0); m.ell(h+V{0,-.008f,.150f},{.018f,.013f,.012f},in);
+  for(int s=-1;s<=1;s+=2){ gaze(m,h+V{s*.074f,.022f,.078f},norm(V{.6f,0,-s*.8f}),{0,1,0},norm(V{s*.8f,0,.6f}),.95f,dark,shine); float b=.10f+p.open*.42f+.03f*sinf(p.ph*2*PI+s); V A=h+V{s*.045f,.08f,-.02f},E=A+V{s*.05f,.36f*cosf(b),-.36f*sinf(b)}; m.group(.01f); m.cap(A,mix(A,E,.55f),.030f,.046f,fur); m.cap(mix(A,E,.55f),E,.046f,.018f,fur); m.group(0); m.cap(mix(A,E,.25f)+V{0,.0f,.026f},mix(A,E,.8f)+V{0,0,.026f},.014f,.018f,in); }
+  m.group(0); m.ell({0,.30f,-.37f},{.062f,.062f,.055f},belly); m.group(.01f); m.cap(n+V{-.07f,.05f,.03f},n+V{.07f,.05f,.03f},.055f,.055f,red); m.cap(n+V{.05f,.03f,-.02f},n+V{.10f,.00f,-.20f-.12f*p.open},.032f,.022f,red); }
+static void stag(Model&m,const Pose&p){ int fur=m.mat(0x4a5a86),belly=m.mat(0xc8d0e4),paw=m.mat(0x2c3352),ant=m.mat(0xd8c49a),wax=m.mat(0xf4ead4,.12f),fl=m.mat(0xffc060,1),dark=m.mat(0x0c0c18,0,true),shine=m.mat(0xffffff,.4f,true),star=m.mat(0xe8f0ff,.35f);
+  V n=beast(m,p,{.62f,.92f,.225f,.045f,.4f},fur,belly,paw); V h=n+V{0,.46f+.01f*sinf(p.ph*2*PI),.26f}; m.group(.06f); m.cap(n+V{0,-.10f,-.10f},h,.145f,.085f,fur); m.ell(h+V{0,.02f,.05f},{.090f,.092f,.13f},fur); m.cap(h+V{0,.0f,.10f},h+V{0,-.05f,.26f},.070f,.048f,fur); m.group(0); m.ell(h+V{0,-.03f,.305f},{.028f,.022f,.016f},dark); m.group(.04f); m.ell(n+V{0,.05f,.02f},{.13f,.19f,.13f},belly);
+  for(int s=-1;s<=1;s+=2){ gaze(m,h+V{s*.082f,.035f,.095f},norm(V{.35f,0,-s*.94f}),{0,1,0},norm(V{s*.94f,0,.35f}),.95f,dark,shine); m.group(.01f); m.cap(h+V{s*.07f,.07f,-.02f},h+V{s*.21f,.10f,-.05f},.038f,.016f,fur); m.group(.01f); V A=h+V{s*.045f,.09f,0},B=h+V{s*.34f,.22f,-.10f},C=h+V{s*.36f,.64f,.02f}; curve(m,A,B,C,.028f,.016f,ant,6); static const float T[4]={.38f,.62f,.82f,1}; for(int k=0;k<4;k++){ V q=bez(A,B,C,T[k]),e=k==3?q:q+V{s*(k==1?.17f:-.10f),.13f,k==1?.02f:.06f}; m.group(.008f); if(k<3) m.cap(q,e,.018f,.012f,ant); m.group(0); m.cap(e+V{0,.01f,0},e+V{0,.085f,0},.019f,.019f,wax); m.ell(e+V{.004f*sinf(p.ph*6.28f+k),.130f,0},{.016f,.034f,.016f},fl); } }
+  m.group(0); for(int k=0;k<9;k++){ float a=k*2.4f; m.ell({(k&1?1:-1)*.215f*cosf(a*.3f),.86f+.10f*sinf(a),-.42f+k*.095f},{.020f,.020f,.020f},star); } m.group(0); m.ell(h+V{0,.075f,.155f},{.018f,.034f,.014f},star); m.group(.01f); m.cap({0,.92f,-.72f},{0,.76f,-.80f},.045f,.025f,belly); }
+static void whale(Model&m,const Pose&p){ static const int C[6]={0x2c4c8c,0x3c6ea8,0x243a70,0x5a88b8,0x34589c,0x2a6a90}; int k0[6]; for(int i=0;i<6;i++) k0[i]=m.mat(C[i]); int belly=m.mat(0xd8dce8),dark=m.mat(0x080c18,0,true),shine=m.mat(0xffffff,.6f,true),star=m.mat(0xfff0c8,.7f),red=m.mat(0xb8323c); float a=p.ph*2*PI; auto wv=[&](float z){ return 1.15f+.05f*sinf(a+z*2.2f)*(1-z*.4f); };
+  static const float R[9]={.05f,.11f,.20f,.31f,.39f,.42f,.41f,.36f,.24f}; for(int i=0;i<8;i++){ float z=-1.12f+i*.262f,z2=z+.262f; m.group(.0f); m.cap({0,wv(z),z},{0,wv(z2),z2},R[i],R[i+1],k0[(i*5+1)%6]); } m.group(0); m.cap({0,wv(.0f)-.10f,-.10f},{0,wv(.95f)-.08f,.88f},.33f,.24f,belly);
+  for(int s=-1;s<=1;s+=2){ gaze(m,{s*.345f,wv(.7f)+.02f,.72f},norm(V{.25f,0,-s*.97f}),{0,1,0},norm(V{s*.97f,0,.25f}),1.3f,dark,shine); float f=.35f*sinf(a+1); V ax=norm(V{s*.8f,-.45f+f*.6f,-.35f}); m.group(.02f); m.ell(V{s*.34f,wv(.3f)-.20f,.30f}+ax*.22f,{.30f,.035f,.11f},k0[2],ax,norm(cross({0,0,1},ax)),cross(ax,norm(cross({0,0,1},ax)))); V t{0,wv(-1.15f)+.02f*sinf(a),-1.15f}; V tx=norm(V{s*.85f,.18f+.25f*sinf(a-.8f),-.5f}); m.ell(t+tx*.19f,{.23f,.030f,.10f},k0[1],tx,norm(cross({0,0,1},tx)),cross(tx,norm(cross({0,0,1},tx)))); }
+  m.group(0); for(int k=0;k<16;k++){ float z=-.75f+k*.105f,g=.5f+.9f*sinf(k*2.7f); int i=(int)((z+1.12f)/.262f); float r=R[std::min(i+1,8)]; m.ell({r*cosf(g)*(k&1?1:-1)*.98f,wv(z)+r*sinf(g)*.98f,z},{.022f,.022f,.022f},star); } m.box({0,wv(.15f)+.41f,.15f},{.13f,.012f,.12f},.01f,red); }
+static void cat(Model&m,const Pose&p){ int fur=m.mat(0xf2e6d2),g=m.mat(0x8a7868),in=m.mat(0xe8a8a0),eye=m.mat(0x58d0b0,.55f,true),dark=m.mat(0x14101c,0,true),shine=m.mat(0xffffff,.4f,true),bow=m.mat(0x3c4c9c),bell=m.mat(0xf0c050,.2f);
+  V n=beast(m,p,{.12f,.36f,.105f,.030f,.1f},fur,fur,g); V h=n+V{0,.13f,.09f}; m.group(.03f); m.cap(n+V{0,-.03f,-.04f},h,.08f,.07f,fur); m.ell(h,{.135f,.118f,.115f},fur); m.group(0); m.ell(h+V{0,.075f,-.02f},{.10f,.055f,.09f},g); m.ell(h+V{0,-.035f,.10f},{.045f,.030f,.030f},fur); m.group(0); m.ell(h+V{0,-.018f,.130f},{.013f,.009f,.009f},in);
+  for(int s=-1;s<=1;s+=2){ V c=h+V{s*.058f,.012f,.094f}; m.group(0); m.ell(c,{.033f,.034f,.018f},eye); m.ell(c+V{0,0,.010f},{.009f,.028f,.014f},dark); m.ell(c+V{-.010f,.014f,.016f},{.007f,.008f,.006f},shine); m.group(.008f); m.cap(h+V{s*.075f,.07f,0},h+V{s*.105f,.165f,-.005f},.045f,.010f,g); m.group(0); m.cap(h+V{s*.078f,.09f,.028f},h+V{s*.100f,.140f,.018f},.020f,.006f,in); }
+  float w=.10f*sinf(p.ph*2*PI); m.group(.01f); curve(m,{0,.24f,-.30f},{w*.5f,.22f,-.56f},{w*1.6f,.56f,-.50f},.034f,.026f,g,6); m.group(0); m.cap(n+V{-.05f,.03f,.05f},n+V{.05f,.03f,.05f},.068f,.068f,bow); m.ell(n+V{0,-.02f,.125f},{.026f,.026f,.024f},bell); }
+static void snail(Model&m,const Pose&p){ int skin=m.mat(0xd8c08a),rim=m.mat(0x2f7a78),face=m.mat(0x49a39a),hole=m.mat(0x123038),th=m.mat(0xe8dcc0),dark=m.mat(0x1c1420,0,true),shine=m.mat(0xffffff,.3f,true); float w=sinf(p.ph*2*PI);
+  m.group(.03f); m.cap({0,.07f,-.30f},{0,.075f,.22f+.02f*w},.045f,.075f,skin); m.cap({0,.08f,.22f+.02f*w},{0,.28f,.33f+.015f*w},.07f,.062f,skin); V h{0,.29f,.335f+.015f*w}; m.ell(h,{.085f,.075f,.08f},skin); for(int s=-1;s<=1;s+=2){ V e=h+V{s*.075f,.16f+.01f*w,.03f}; m.group(.005f); m.cap(h+V{s*.04f,.04f,0},e,.018f,.014f,skin); gaze(m,e+V{0,.012f,.010f},{1,0,0},{0,1,0},{0,0,1},.80f,dark,shine); }
+  V c{0,.40f,-.06f}; V ax=norm(V{1,.0f,.12f}); m.group(0); for(int k=0;k<18;k++){ float a=k*PI/9,b=a+PI/9; auto P=[&](float t,float r){ return c+V{0,sinf(t)*r,cosf(t)*r}; }; m.cap(P(a,.285f),P(b,.285f),.052f,.052f,rim); } m.ell(c,{.055f,.285f,.285f},face,ax,{0,1,0},cross(ax,{0,1,0})); for(int k=0;k<4;k++){ float a=PI/4+k*PI/2; V q=c+V{0,sinf(a)*.085f,cosf(a)*.085f}; m.group(0); m.ell(q,{.066f,.036f,.036f},hole); } for(int s=-1;s<=1;s+=2){ m.group(0); m.cap(c+V{s*.062f,.060f,.060f},c+V{s*.062f,-.060f,-.060f},.016f,.016f,th); m.cap(c+V{s*.062f,.060f,-.060f},c+V{s*.062f,-.060f,.060f},.016f,.016f,th); } }
+static void skivana(Model&m,const Pose&p){ Build bd; bd.hip=.74f; Body b=solve(p,bd); int skin=m.mat(0xdcc4cc,0,true),dr=m.mat(0x7a1e4a),dr2=m.mat(0x3c1030),silver=m.mat(0xe8dcf0,.12f),hair=m.mat(0xc8bcd8),eye=m.mat(0x701848,.35f,true),lip=m.mat(0x9a2850,0,true); legs(m,b,dr2,dr2,.050f);
+  m.group(.05f); m.cap(b.pelvis+V{0,.10f,0},b.chest,.088f,.112f,dr); m.skirt(b.pelvis+V{0,.07f,0},V{b.pelvis.x*.5f,.16f,0},.10f,.27f,dr); m.group(0); m.cap(b.pelvis+V{0,.10f,0}-b.cx*.02f,b.pelvis+V{0,.10f,0}+b.cx*.02f,.103f,.103f,silver); arms(m,b,dr,dr2,skin,.040f); m.group(.03f); m.cap(b.shR+b.cy*.01f,b.shL+b.cy*.01f,.062f,.062f,dr2);
+  m.group(.02f); m.cap(b.neck-b.cy*.02f,b.head,.042f,.042f,skin); m.ell(b.head,{.138f,.155f,.142f},skin,b.hx,b.hy,b.hz); eyes(m,b,.150f,eye,.38f,-.14f,1.0f); m.group(0); m.ell(b.head-b.hy*.088f+b.hz*.122f,{.020f,.009f,.013f},lip,b.hx,b.hy,b.hz); m.group(.035f); m.ell(b.head+b.hy*.04f-b.hz*.035f,{.170f,.168f,.160f},hair,b.hx,b.hy,b.hz); for(int s=-1;s<=1;s+=2) m.cap(b.head+b.hx*(s*.05f)+b.hy*.13f+b.hz*.09f,b.head+b.hx*(s*.135f)+b.hy*.01f+b.hz*.10f,.050f,.022f,hair);
+  m.group(.04f); strands(m,b,p,b.head-b.hz*.06f+b.hy*.02f,.13f,6,.92f,.060f,.040f,p.hair,.12f,hair,silver,.10f,.05f); m.group(0); m.ell(b.head+b.hx*.12f+b.hy*.12f+b.hz*.05f,{.045f,.045f,.030f},dr,b.hx,b.hy,b.hz); }
+static void father(Model&m,const Pose&p){ Build bd; bd.shW=.20f; bd.hip=.82f; bd.leg=.42f; Body b=solve(p,bd); int skin=m.mat(0xe8bc98,0,true),coat=m.mat(0x24407e),coat2=m.mat(0x1a2c58),shirt=m.mat(0xe8dcc4),gold=m.mat(0xe8b04a),boot=m.mat(0x4a2f2a),hair=m.mat(0xa83020),grey=m.mat(0xc8604a),eye=m.mat(0x2a2a66,0,true); legs(m,b,boot,boot,.064f);
+  m.group(.05f); m.cap(b.pelvis+V{0,.09f,0},b.chest,.120f,.155f,coat); m.skirt(b.pelvis+V{0,.05f,0},mix((b.hipR+b.hipL)*.5f,(b.knR+b.knL)*.5f,.75f),.13f,.20f,coat); m.group(0); m.cap(b.chest+b.cz*.115f+b.cy*.07f,b.pelvis+b.cz*.115f+b.cy*.05f,.050f,.030f,shirt); m.cap(b.pelvis+V{0,.09f,0}-b.cx*.03f,b.pelvis+V{0,.09f,0}+b.cx*.03f,.134f,.134f,gold); arms(m,b,coat,coat2,skin,.054f); m.group(.03f); m.cap(b.shR+b.cy*.02f,b.shL+b.cy*.02f,.080f,.080f,coat2);
+  m.group(.02f); m.cap(b.neck-b.cy*.02f,b.head,.055f,.055f,skin); m.ell(b.head,{.145f,.158f,.148f},skin,b.hx,b.hy,b.hz); eyes(m,b,.153f,eye,.36f,-.04f,.95f); m.group(.03f); m.ell(b.head-b.hy*.085f+b.hz*.045f,{.125f,.090f,.105f},hair,b.hx,b.hy,b.hz); m.group(0); m.ell(b.head-b.hy*.070f+b.hz*.145f,{.035f,.010f,.014f},skin,b.hx,b.hy,b.hz); m.group(.03f); m.ell(b.head+b.hy*.055f-b.hz*.04f,{.160f,.150f,.150f},hair,b.hx,b.hy,b.hz); for(int i=-1;i<=1;i++) m.ell(b.head+b.hx*(i*.065f)+b.hy*.125f+b.hz*.085f,{.05f,.04f,.045f},i?hair:grey,b.hx,b.hy,b.hz); }
 struct Style { V restR{-.24f,.66f,.10f},restL{.24f,.68f,.06f}; V wd{-.15f,-.55f,.55f}; float hipDrop=0,stride=.30f,cape=.25f,hair=.2f,scale=1; float hs=1; };
 static Pose rest(const Style&s){ Pose p; p.hR=s.restR;p.hL=s.restL;p.wd=s.wd;p.cape=s.cape;p.hair=s.hair; p.fR={-.10f,0,-.04f};p.fL={.10f,0,.05f}; return p; }
 static Clip idle(const Style&s,int n){ Clip c{"idle",{}}; for(int i=0;i<n;i++){ float t=i/(float)n; Pose p=rest(s); float w=sinf(t*2*PI); p.root.y=-.012f+.010f*w; p.hR.y+=.012f*w; p.hL.y+=.012f*w; p.ph=t; p.cape+=.06f*sinf(t*2*PI+1); c.f.push_back(p);} return c; }
@@ -305,45 +356,52 @@ static vector<Actor> cast(){
     Pose w=r;w.twist=-.55f;w.lean=-.10f;w.hR={-.38f,1.18f,-.20f};w.hL={.14f,1.02f,.34f};w.wd={.1f,.05f,1}; Pose a=r;a.twist=.35f;a.lean=.45f;a.root.z=.08f;a.hR={-.06f,.96f,.60f};a.wd={.03f,-.05f,1};a.hL={.36f,.90f,-.24f}; Pose st=r;st.lean=-.22f;st.headP=-.25f;st.hR={-.50f,.78f,-.02f};st.hL={.50f,.80f,-.02f};st.wd={-.9f,-.25f,.2f};st.open=1; Pose h=st;h.lean=-.45f;h.headP=-.45f; Pose h0=lerp(r,st,.5f);
     Pose d1=st;d1.lean=.35f;d1.headP=.5f;d1.hR={-.34f,.44f,.20f};d1.hL={.34f,.44f,.20f}; Pose d2=d1;d2.lean=.95f;d2.root.y=-.12f;d2.headP=.9f;d2.open=.6f; Pose d3=d2;d3.lean=1.35f;d3.root.y=-.22f;d3.open=0; vector<Pose> op; for(int i=0;i<4;i++){ Pose q=st; q.lean+=(i&1)*.03f; q.ph=i*.25f; op.push_back(q); }
     out.push_back({"seam",seam,{keys("idle",id,{1,1,1,1}),keys("windup",{lerp(r,w,.35f),lerp(r,w,.7f),w,w},{1,1,1,1}),keys("strike",{a,a},{1,1}),keys("recover",{a,lerp(a,r,.4f),lerp(a,r,.8f),r},{1,1,1,1}),keys("hurt",{h},{1}),keys("open",op,{1,1,1,1}),keys("die",{h,d1,d2,d3},{1,1,1,1})},1.16f}); }
+  auto gait=[](const char*n,int k,float move){ Clip c{n,{}}; for(int i=0;i<k;i++){ Pose p; p.ph=i/(float)k; p.open=move; c.f.push_back(p); } return c; };
+  out.push_back({"moth",moth,{gait("idle",4,0),gait("run",4,1)}}); out.push_back({"knot",knot,{gait("idle",4,0),gait("run",4,1)}}); out.push_back({"hare",hare,{gait("idle",4,0),gait("run",6,1)}}); out.push_back({"stag",stag,{gait("idle",4,0)},.88f}); out.push_back({"whale",whale,{gait("idle",6,1)}}); out.push_back({"cat",cat,{gait("idle",4,0),gait("run",4,1)}}); out.push_back({"snail",snail,{gait("idle",4,0)}});
+  { Style s; s.restR={-.20f,.72f,.14f};s.restL={.20f,.72f,.14f};s.hair=.10f; out.push_back({"skiv",skivana,{idle(s,4)}}); } { Style s; s.restR={-.28f,.66f,.06f};s.restL={.28f,.68f,.08f}; out.push_back({"father",father,{idle(s,4)}}); }
   return out;
 }
 
 // ---------------------------------------------------------------- rendering
-static const int CW=128,CH=112,COLS=16,SS=3; static const float PX=.0262f; static const float FOOT=20; static const float PITCH=.42f;
-struct Px { unsigned char c[4],n[4]; };
-static void renderCell(const Model&m,float yaw,float scale,Px*out,int W,int H,float px,float foot,float pitch,V lookOff={0,0,0}){
-  V fwd=norm(V{0,-sinf(pitch),-cosf(pitch)}),right{1,0,0},up=cross(right,fwd); // camera looks along fwd
-  auto toM=[&](V p){ return rotY(p,-yaw)*(1/scale)+lookOff; }; auto dirM=[&](V p){ return rotY(p,-yaw); };
-  vector<float> depth(W*H,1e9f); vector<char> softm(W*H,0);
+static const int CW=128,CH=112,COLS=16,SS=2,FINE=2; static const float DIST=20; static const float PX=.0262f; static const float FOOT=20; static const float PITCH=.42f;
+struct Nrm { unsigned char n[2]; };
+static void renderCell(const Model&m,float yaw,float scale,unsigned char*idx,Nrm*nrm){
+  const int W=CW*FINE,H=CH*FINE; const float px=PX/FINE,foot=FOOT*FINE;
+  V fwd=norm(V{0,-sinf(PITCH),-cosf(PITCH)}),right{1,0,0},up=cross(right,fwd); // camera looks along fwd
+  auto toM=[&](V p){ return rotY(p,-yaw)*(1/scale); }; auto dirM=[&](V p){ return rotY(p,-yaw); };
+  vector<float> depth(W*H,1e9f),em(W*H,0); vector<int> mat(W*H,-1); vector<V> vn(W*H);
   for(int y=0;y<H;y++) for(int x=0;x<W;x++){
-    { float sx=(x+.5f-W*.5f)*px,sy=((H-1-y)+.5f-foot)*px; V om=toM(right*sx+up*(sy*cosf(pitch))-fwd*4.f),dm=dirM(fwd); float t=0,mn=1e9; for(int i=0;i<60&&t<8/scale;i++){ float d=scene(m,om+dm*t,0); mn=std::min(mn,d); if(d<px)break; t+=d*.95f; } if(mn>px*1.6f/scale){ memset(&out[y*W+x],0,sizeof(Px)); continue; } }
-    int hits=0; int votes[64]={0}; V nsum; float zsum=0; int mats[SS*SS],nm=0;
+    { float sx=(x+.5f-W*.5f)*px,sy=((H-1-y)+.5f-foot)*px; V om=toM(right*sx+up*(sy*cosf(PITCH))-fwd*4.f),dm=dirM(fwd); float t=0,mn=1e9; for(int i=0;i<60&&t<8/scale;i++){ float d=scene(m,om+dm*t,0); mn=std::min(mn,d); if(d<px)break; t+=d*.95f; } if(mn>px*1.6f/scale) continue; }
+    int hits=0; int votes[64]={0}; V nsum; float zsum=0;
     for(int s=0;s<SS*SS;s++){ float sx=(x+(s%SS+.5f)/SS-W*.5f)*px, sy=((H-1-y)+(s/SS+.5f)/SS-foot)*px;
       // The sprite plane is upright; stretch by 1/cos so a head-on quad shows true height.
-      V o=right*sx+up*(sy*cosf(pitch))-fwd*4.f; V om=toM(o),dm=dirM(fwd); float t=0; bool hit=false; int mt=0; float tmax=8/scale;
+      V o=right*sx+up*(sy*cosf(PITCH))-fwd*4.f; V om=toM(o),dm=dirM(fwd); float t=0; bool hit=false; int mt=0; float tmax=8/scale;
       for(int i=0;i<70&&t<tmax;i++){ float d=scene(m,om+dm*t,&mt); if(d<.0025f){hit=true;break;} t+=d*.9f; }
-      if(hit){ hits++; mats[nm++]=mt; if(mt<64)votes[mt]++; zsum+=t; V p=om+dm*t; const float e=.006f; V n{scene(m,p+V{e,0,0},0)-scene(m,p-V{e,0,0},0),scene(m,p+V{0,e,0},0)-scene(m,p-V{0,e,0},0),scene(m,p+V{0,0,e},0)-scene(m,p-V{0,0,e},0)}; n=rotY(norm(n),yaw); nsum=nsum+n; } }
-    Px&q=out[y*W+x]; memset(&q,0,sizeof q); if(hits*2<SS*SS) continue; int bm=0; for(int i=1;i<64;i++) if(votes[i]>votes[bm]) bm=i;
-    V n=norm(nsum); V vn{dot(n,right),dot(n,up),-dot(n,fwd)}; if(m.mats[bm].soft) vn=norm(mix(vn,V{0,.38f,.92f},.65f)); // faces stay readable under a fringe
-    depth[y*W+x]=zsum/hits; const Mat&mt=m.mats[bm]; softm[y*W+x]=mt.soft;
-    q.c[0]=mt.r;q.c[1]=mt.g;q.c[2]=mt.b;q.c[3]=255; q.n[0]=(unsigned char)(clampf(vn.x*.5f+.5f,0,1)*255);q.n[1]=(unsigned char)(clampf(vn.y*.5f+.5f,0,1)*255);q.n[2]=(unsigned char)(clampf(vn.z*.5f+.5f,0,1)*255);q.n[3]=(unsigned char)(clampf(mt.emit,0,1)*255); }
-  // Ink: darken pixels that sit just behind a nearer edge, and the outer rim.
-  vector<Px> src(out,out+W*H);
-  for(int y=0;y<H;y++) for(int x=0;x<W;x++){ Px&q=out[y*W+x]; if(!q.c[3]||q.n[3]>90) continue; float d0=depth[y*W+x]; float k=1; const int dx[4]={1,-1,0,0},dy[4]={0,0,1,-1};
-    for(int i=0;i<4;i++){ int a=x+dx[i],b=y+dy[i]; if(a<0||b<0||a>=W||b>=H) continue; float d1=depth[b*W+a]; if(d1>1e8f) k=std::min(k,.62f); else if(d0-d1>.07f) k=std::min(k,softm[y*W+x]?.90f:.68f);} 
-    if(k<1) for(int c=0;c<3;c++) q.c[c]=(unsigned char)(q.c[c]*k); }
+      if(hit){ hits++; if(mt<64)votes[mt]++; zsum+=t; V p=om+dm*t; const float e=.006f; V n{scene(m,p+V{e,0,0},0)-scene(m,p-V{e,0,0},0),scene(m,p+V{0,e,0},0)-scene(m,p-V{0,e,0},0),scene(m,p+V{0,0,e},0)-scene(m,p-V{0,0,e},0)}; nsum=nsum+rotY(norm(n),yaw); } }
+    if(hits*2<SS*SS) continue; int bm=0; for(int i=1;i<64;i++) if(votes[i]>votes[bm]) bm=i; int k=y*W+x;
+    V n=norm(nsum); vn[k]=V{dot(n,right),dot(n,up),-dot(n,fwd)}; if(m.mats[bm].soft) vn[k]=norm(mix(vn[k],V{0,.38f,.92f},.65f)); // faces stay readable under a fringe
+    depth[k]=zsum/hits; mat[k]=bm; em[k]=m.mats[bm].emit; }
+  // Ink: a thin dark line where something passes in front (the outer edge has its cord). Outside: how far the figure is.
+  for(int y=0;y<H;y++) for(int x=0;x<W;x++){ int k=y*W+x; if(mat[k]>=0){ int ink=0; if(em[k]<.35f) for(int d=1;d<=FINE;d++) for(int q=0;q<4;q++){ int a=x+(q==0)*d-(q==1)*d,b=y+(q==2)*d-(q==3)*d; if(a<0||b<0||a>=W||b>=H) continue; float d1=depth[b*W+a]; if(d1<1e8f&&depth[k]-d1>.07f) ink=m.mats[mat[k]].soft?1:2; } idx[k]=(unsigned char)(1+mat[k]*3+ink); continue; }
+    const int R=4; float best=1e9; for(int b=std::max(0,y-R);b<=std::min(H-1,y+R);b++) for(int a=std::max(0,x-R);a<=std::min(W-1,x+R);a++) if(mat[b*W+a]>=0) best=std::min(best,sqrtf(float((a-x)*(a-x)+(b-y)*(b-y)))-.5f); idx[k]=best<R?(unsigned char)(128+(int)(best*4+.5f)*(int)(DIST/4)):0; }
+  vector<V> c(CW*CH); vector<float> e(CW*CH,0); vector<char> on(CW*CH,0);
+  for(int y=0;y<CH;y++) for(int x=0;x<CW;x++){ V s; int n=0; float g=0; for(int j=0;j<FINE*FINE;j++){ int k=(y*FINE+j/FINE)*W+x*FINE+j%FINE; if(mat[k]>=0){ s=s+vn[k]; g+=em[k]; n++; } } if(n){ c[y*CW+x]=norm(s); e[y*CW+x]=g/n; on[y*CW+x]=1; } }
+  for(int pass=0;pass<3;pass++){ vector<char> o2=on; for(int y=0;y<CH;y++) for(int x=0;x<CW;x++) if(!on[y*CW+x]){ V s; float g=0; int n=0; for(int b=-1;b<=1;b++) for(int a=-1;a<=1;a++){ int u=x+a,v=y+b; if(u<0||v<0||u>=CW||v>=CH||!on[v*CW+u]) continue; s=s+c[v*CW+u]; g+=e[v*CW+u]; n++; } if(n){ c[y*CW+x]=norm(s); e[y*CW+x]=g/n; o2[y*CW+x]=1; } } on=o2; }
+  auto q4=[](float v){ return (int)(clampf(v,0,1)*15+.5f); };   // the card keeps four bits: so does the file
+  for(int k=0;k<CW*CH;k++) nrm[k]=on[k]?Nrm{{(unsigned char)(q4(c[k].x*.5f+.5f)*16+q4(c[k].y*.5f+.5f)),(unsigned char)(17*q4(e[k]))}}:Nrm{{0x88,0}};
 }
 
 int main(int argc,char**argv){
   string outDir=argc>1?argv[1]:"art/solstice"; string only=argc>2?argv[2]:""; int threads=std::max(1u,std::thread::hardware_concurrency());
   vector<Actor> all=cast(); string idx="// sprite_index.h — GENERATED by tools/bake/bake.cpp. Do not edit.\n#pragma once\nnamespace sol {\nstruct ClipDef { const char* name; int first, count; };\nstruct SheetDef { const char* name; int frames; float scale; int nclips; ClipDef clips[12]; };\n";
-  char buf[512]; snprintf(buf,sizeof buf,"static const int CELL_W=%d, CELL_H=%d, SHEET_COLS=%d, SHEET_DIRS=5;\nstatic const float CELL_PX=%.5ff, CELL_FOOT=%.1ff;\nstatic const SheetDef SHEETS[] = {\n",CW,CH,COLS,PX,FOOT); idx+=buf;
+  char buf[512]; snprintf(buf,sizeof buf,"static const int CELL_W=%d, CELL_H=%d, SHEET_COLS=%d, SHEET_DIRS=5;\nstatic const float CELL_PX=%.5ff, CELL_FOOT=%.1ff;\nstatic const SheetDef SHEETS[] = {\n",CW,CH,COLS,PX,FOOT); idx+=buf; string pal="};\n// the colours of each sheet, by material (0xRRGGBB)\nstatic const unsigned int SHEET_PAL[][42] = {\n"; snprintf(buf,sizeof buf,"static const int CELL_FINE=%d; static const float CELL_DIST=%.1ff;\n",FINE,DIST); idx.insert(idx.find("static const SheetDef"),buf);
   string en="enum SheetId {";
   for(Actor&a:all){ int frames=0; string cl; for(Clip&c:a.clips){ snprintf(buf,sizeof buf,"{\"%s\",%d,%d},",c.name.c_str(),frames,(int)c.f.size()); cl+=buf; frames+=(int)c.f.size(); }
-    snprintf(buf,sizeof buf,"  {\"%s\",%d,%.2ff,%d,{",a.name.c_str(),frames,a.scale,(int)a.clips.size()); idx+=string(buf)+cl+"}},\n"; string U=a.name; for(char&ch:U)ch=toupper(ch); en+=" SH_"+U+",";
+    snprintf(buf,sizeof buf,"  {\"%s\",%d,%.2ff,%d,{",a.name.c_str(),frames,a.scale,(int)a.clips.size()); idx+=string(buf)+cl+"}},\n"; string U=a.name; for(char&ch:U)ch=toupper(ch); en+=" SH_"+U+","; { Model m; a.dress(m,a.clips[0].f[0]); if(m.mats.size()>42){ fprintf(stderr,"%s: too many colours\n",a.name.c_str()); return 1; } pal+="  {"; for(Mat&q:m.mats){ snprintf(buf,sizeof buf,"0x%02x%02x%02x,",q.r,q.g,q.b); pal+=buf; } pal+="},\n"; }
     if(!only.empty()&&only.find(a.name)==string::npos) continue;
-    int cells=frames*5,rows=(cells+COLS-1)/COLS; int W=CW*COLS,H=rows*CH; vector<unsigned char> C(W*H*4),N(W*H*4);
+    int cells=frames*5,rows=(cells+COLS-1)/COLS; int W=CW*COLS,H=rows*CH,FW=W*FINE; vector<unsigned char> C(FW*H*FINE),N(W*H*2,0x88);
     vector<const Pose*> ps; for(Clip&c:a.clips) for(Pose&p:c.f) ps.push_back(&p);
-    std::atomic<int> next{0}; vector<std::thread> th; for(int t=0;t<threads;t++) th.emplace_back([&]{ vector<Px> cell(CW*CH); int i; while((i=next++)<cells){ int f=i/5,d=i%5; Model m; a.dress(m,*ps[f]); renderCell(m,d*PI/4,a.scale,cell.data(),CW,CH,PX,FOOT,PITCH); int cx=(i%COLS)*CW,cy=(i/COLS)*CH; for(int y=0;y<CH;y++) for(int x=0;x<CW;x++){ memcpy(&C[((cy+y)*W+cx+x)*4],cell[y*CW+x].c,4); memcpy(&N[((cy+y)*W+cx+x)*4],cell[y*CW+x].n,4);} } }); for(auto&t:th)t.join();
-    stbi_write_png((outDir+"/"+a.name+"_c.png").c_str(),W,H,4,C.data(),W*4); stbi_write_png((outDir+"/"+a.name+"_n.png").c_str(),W,H,4,N.data(),W*4); printf("%s: %d frames, %dx%d\n",a.name.c_str(),frames,W,H); fflush(stdout); }
-  idx+="};\n"+en+" SH_COUNT };\n}\n"; FILE*f=fopen("src/solstice/sprite_index.h","w"); fputs(idx.c_str(),f); fclose(f); return 0; }
+    std::atomic<int> next{0}; vector<std::thread> th; for(int t=0;t<threads;t++) th.emplace_back([&]{ vector<unsigned char> ci(CW*CH*FINE*FINE); vector<Nrm> cn(CW*CH); int i; while((i=next++)<cells){ int f=i/5,d=i%5; Model m; a.dress(m,*ps[f]); renderCell(m,d*PI/4,a.scale,ci.data(),cn.data()); int cx=(i%COLS)*CW,cy=(i/COLS)*CH;
+      for(int y=0;y<CH;y++) for(int x=0;x<CW;x++) memcpy(&N[((cy+y)*W+cx+x)*2],cn[y*CW+x].n,2); for(int y=0;y<CH*FINE;y++) memcpy(&C[(cy*FINE+y)*FW+cx*FINE],&ci[y*CW*FINE],CW*FINE); } }); for(auto&t:th)t.join();
+    stbi_write_png((outDir+"/"+a.name+"_c.png").c_str(),FW,H*FINE,1,C.data(),FW); stbi_write_png((outDir+"/"+a.name+"_n.png").c_str(),W,H,2,N.data(),W*2); printf("%s: %d frames, %dx%d\n",a.name.c_str(),frames,FW,H*FINE); fflush(stdout); }
+  idx+=pal+"};\n"+en+" SH_COUNT };\n}\n"; FILE*f=fopen("src/solstice/sprite_index.h","w"); fputs(idx.c_str(),f); fclose(f); return 0; }

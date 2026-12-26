@@ -148,14 +148,26 @@ void main(){ float face=uShadowPass>0.?atan(uLightDir.x,uLightDir.z):uCamYaw; ve
  if(uFlip>0.) w.y=-w.y; gl_Position=uVP*vec4(w,1.);
  if(uShadowPass<=0.&&uFlip<=0.){ vec4 n=uVP*vec4(w+normalize(uEyeV-w)*.55*s,1.); gl_Position.z=n.z/n.w*gl_Position.w; } }
 )";
-static const char* FS_SPRITE = R"(
+// A figure is a map of materials. Every pixel asks the sixteen around it which one it belongs to, and the nearest
+// count most: so an outline drawn on a grid comes out as a curve, at any size.
+#define SHEET_PICK R"(
+uniform highp sampler2DArray uCol; uniform float uDist,uFine;
+float sheet(ivec2 p,ivec2 c,float l){ ivec2 z=ivec2(128.*uFine,112.*uFine); return floor(texelFetch(uCol,ivec3(clamp(p,c,c+z-1),int(l+.5)),0).r*255.+.5); }
+ivec2 cellOf(vec2 t){ vec2 z=vec2(128.,112.)*uFine; return ivec2(floor(t/z)*z); }
+float pick(vec2 t,float l,out float far){ ivec2 c=cellOf(t); far=9.; if(sheet(ivec2(floor(t)),c,l)<.5) return 0.; vec2 g=t-.5,b=floor(g),f=g-b; ivec2 o=ivec2(b); vec4 who=vec4(0),n=vec4(0); vec4 d=vec4(0); float s[16];
+ for(int i=0;i<16;i++) s[i]=sheet(o+ivec2(i%4-1,i/4-1),c,l); vec4 q=vec4(s[5],s[6],s[9],s[10]); d=mix(vec4(0),max(q-128.,0.)/uDist,step(127.5,q)); d=mix(d,vec4(9.),1.-step(.5,q)); far=mix(mix(d.x,d.y,f.x),mix(d.z,d.w,f.x),f.y);
+ who=mix(q,vec4(0),step(127.5,q)); for(int i=0;i<16;i++){ float v=s[i]>127.5?0.:s[i]; vec2 e=vec2(i%4-1,i/4-1)-f; n+=exp(-dot(e,e)*.85)*vec4(equal(vec4(v),who)); }
+ float m=max(max(n.x,n.y),max(n.z,n.w)); return n.x>=m?who.x:n.y>=m?who.y:n.z>=m?who.z:who.w; }
+)"
+static const char* FS_SPRITE = SHEET_PICK R"(
 in vec2 vUV; in vec3 vP; flat in vec3 vBase; flat in vec3 vR,vT; flat in vec4 vTint,vA,vB; in vec2 vQ; layout(location=0) out vec4 o;
-uniform highp sampler2DArray uCol,uNrm; uniform vec2 uTexel; uniform float uPitch,uFlip; uniform vec4 uCell; uniform vec4 uSew;
-float al(vec2 d){ return texture(uCol,vec3(vUV+d*uTexel,vA.x)).a; }
-void main(){ vec3 uv=vec3(vUV,vA.x); vec4 c=texture(uCol,uv); vec4 nn=texture(uNrm,uv); vec2 sp=vQ*vec2(128.,112.); vec2 px=floor(sp); float fw=fwidth(sp.x);
+uniform highp sampler2DArray uNrm; uniform sampler2D uPal; uniform vec2 uTexel; uniform float uPitch,uFlip; uniform vec4 uCell; uniform vec4 uSew;
+vec4 dye(float k){ if(k<.5||k>127.5) return vec4(0); float m=floor((k-1.)/3.),ink=k-1.-m*3.; return vec4(texelFetch(uPal,ivec2(int(m+.5),int(vA.x+.5)),0).rgb*(ink>1.5?.70:ink>.5?.90:1.),1.); }
+vec4 near(vec2 t){ return dye(sheet(ivec2(floor(t)),cellOf(vUV/uTexel*uFine),vA.x)); }
+void main(){ vec3 uv=vec3(vUV,vA.x); vec2 tx=vUV/uTexel*uFine; float far; vec4 c=dye(pick(tx,vA.x,far)); vec4 nn=texture(uNrm,uv); vec2 sp=vQ*vec2(128.,112.); vec2 px=floor(sp); float fw=fwidth(sp.x);
  if(uFlip>0.&&vP.y<-.02) discard;
  // the couched cord around every figure: 1.2 cells outside the silhouette
- float rim=0.; const float R=1.25; if(c.a<.5){ if(vQ.x<.02||vQ.x>.98||vQ.y<.02||vQ.y>.98) discard; for(int i=0;i<8;i++){ float a=float(i)*.7854; rim=max(rim,al(vec2(cos(a),sin(a))*R)); } if(rim<.5) discard; }
+ const float R=1.25; if(c.a<.5&&(far>R*uFine||vQ.x<.01||vQ.x>.99||vQ.y<.01||vQ.y>.99)) discard;
  vec3 U=vec3(0.,cos(uPitch),0.)-vT*sin(uPitch),K=vec3(0.,sin(uPitch),0.)+vT*cos(uPitch); vec3 V=normalize(uEye-vP);
  if(vB.z<=0.){ float sh=moonShadow(vBase+vec3(0.,.7,0.)+uMoonDir*.75);
   float id2; vec2 cc2,T; vec3 v=nn.xyz*2.-1.; float ang=(v.x>0.?.62:-.62)+(v.y<-.2?.5:0.); vec2 k=stitch(sp,ang,1.,6.5,cc2,T,id2); if(id2*.9>vTint.a||k.y>vTint.a*4.-id2*3.) discard;
@@ -165,12 +177,12 @@ void main(){ vec3 uv=vec3(vUV,vA.x); vec4 c=texture(uCol,uv); vec4 nn=texture(uN
   vec3 col=alb*L*body*1.15+(alb*.7+vec3(.035))*S*rnd*1.1; float rl=pow(1.-max(0.,dot(n,V)),2.5)*max(0.,dot(n,uMoonDir)+.25); col+=uMoonCol*rl*(.35+.65*sh)*.45*body; col+=c.rgb*c.rgb*nn.a*min(vA.z,1.5)*2.4*(.55+.6*rnd); col=mix(col,vec3(2.2,2.3,2.6),vA.y); col=sighted(col); o=vec4(fogged(col,vP),1.); return; }
  // A vision: the pattern before the silk. Loose basting while it may still change, gold laid down once it will not.
  float cert=vA.w; float dash=step(fract((sp.x-sp.y)*.115+(cert>.5?0.:uTime*.55)),mix(.60,1.,cert)); if(c.a<.5){ float tw=.7+.3*sin((sp.x+sp.y)*2.6); vec3 col=vTint.rgb*(1.55+1.1*cert)*tw*dash; o=vec4(col*vB.z*vTint.a,(.20+.6*dash)*vB.z*vTint.a); return; }
- float lum=dot(c.rgb,vec3(.3,.6,.1)); float row=mod(px.y+floor(cert>.5?0.:(px.x*.0)),cert>.5?2.:4.); float run=step(fract(px.x*.09+px.y*.37+(cert>.5?0.:uTime*.25)),mix(.45,.92,cert)); float fil=step(row,.5)*run; float inner=0.; { float a1=al(vec2(1.,0)),l1=dot(texture(uCol,vec3(vUV+vec2(uTexel.x,0),vA.x)).rgb,vec3(.3,.6,.1)),l2=dot(texture(uCol,vec3(vUV+vec2(0,uTexel.y),vA.x)).rgb,vec3(.3,.6,.1)); inner=step(.16,max(abs(l1-lum),abs(l2-lum)))*a1; }
+ float lum=dot(c.rgb,vec3(.3,.6,.1)); float row=mod(px.y+floor(cert>.5?0.:(px.x*.0)),cert>.5?2.:4.); float run=step(fract(px.x*.09+px.y*.37+(cert>.5?0.:uTime*.25)),mix(.45,.92,cert)); float fil=step(row,.5)*run; float inner=0.; { vec4 a1=near(tx+vec2(uFine,0)),a2=near(tx+vec2(0,uFine)); inner=step(.16,max(abs(dot(a1.rgb,vec3(.3,.6,.1))-lum),abs(dot(a2.rgb,vec3(.3,.6,.1))-lum)))*a1.a; }
  vec3 col=vTint.rgb*(fil*(.16+.50*lum)*(1.+cert*.9)+inner*.38+.035); o=vec4(col*vB.z*vTint.a,(.36+.14*cert)*vB.z*vTint.a); }
 )";
-static const char* FS_SPRITE_DEPTH = R"(
-in vec2 vUV; in vec3 vP; flat in vec3 vBase; flat in vec3 vR,vT; flat in vec4 vTint,vA,vB; in vec2 vQ; uniform highp sampler2DArray uCol; 
-void main(){ if(texture(uCol,vec3(vUV,vA.x)).a<.5||vTint.a<.4) discard; }
+static const char* FS_SPRITE_DEPTH = SHEET_PICK R"(
+in vec2 vUV; in vec3 vP; flat in vec3 vBase; flat in vec3 vR,vT; flat in vec4 vTint,vA,vB; in vec2 vQ; uniform vec4 uGrid;
+void main(){ float far; vec2 t=vUV/uGrid.yz*vec2(128.,112.)*uFine; if(vTint.a<.4||pick(t,vA.x,far)<.5) discard; }
 )";
 
 // The shadow a lamp throws: the actor's own outline laid on the ground.
@@ -183,9 +195,9 @@ void main(){ vec2 d=iB.zw; float dl=length(d); vec2 D=d/max(dl,.001); vec3 T=vec
  float dt=max(0.,uT-iAnim.w); float fr=floor(dt*iAnim.z); fr=iB.y>0.?mod(fr,iAnim.y):min(fr,iAnim.y-1.); float cell=(iAnim.x+fr)*5.+o; float col=mod(cell,uGrid.x),row=floor(cell/uGrid.x); vec2 q=aQ; vec2 cq=vec2(flip>0.?q.x:1.-q.x,1.-q.y); vUV=(vec2(col,row)+mix(vec2(.002),vec2(.998),cq))*uGrid.yz;
  float s=iB.x; float y=(q.y*uCell.y-uCell.z)*s; float hh=max(y,-.12); vec3 w=iPos.xyz+vec3(0.,.03,0.)-R*((q.x-.5)*uCell.x*s*(1.+max(y,0.)*.10*dl))+T*(hh*dl); vK=iA; vTint=iTint; vQy=max(0.,y)/1.8; gl_Position=uVP*vec4(w,1.); }
 )";
-static const char* FS_CAST = R"(
-in vec2 vUV; flat in vec4 vK; flat in vec4 vTint; in float vQy; layout(location=0) out vec4 o; uniform highp sampler2DArray uCol;
-void main(){ float a=texture(uCol,vec3(vUV,vK.x)).a; if(a<.5) discard; float k=vK.y*(1.-vQy*.75); o=vec4(vTint.rgb*k,k); }
+static const char* FS_CAST = SHEET_PICK R"(
+in vec2 vUV; flat in vec4 vK; flat in vec4 vTint; in float vQy; layout(location=0) out vec4 o; uniform vec4 uGrid;
+void main(){ float far; if(pick(vUV/uGrid.yz*vec2(128.,112.)*uFine,vK.x,far)<.5) discard; float k=vK.y*(1.-vQy*.75); o=vec4(vTint.rgb*k,k); }
 )";
 
 static const char* VS_FX = R"(
