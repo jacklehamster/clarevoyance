@@ -65,7 +65,8 @@ private:
 
     // the places (places.cpp)
     std::map<std::string, int> vars; std::string place, theme, placeEn, placeFr, travelTo, slabVar; std::vector<Lane> lanes; std::vector<Prop> props; std::vector<Gate> gates; std::vector<Rule> rules; std::vector<Thing> things; std::vector<std::string> melody; std::vector<st::V3> course; std::vector<Cmd> straw; Stash stash; Game game;
-    float travelT = 0; double placeAt = -99, sightAt = 0; int tuneStep = -1, heard = 0, tune = 0; bool inRule = false, ruleTalked = false; size_t explorePc = 0; st::V3 ruleCam; Input botHeld; int botLeg = 0; std::vector<std::string> botBeen, botLost;
+    float travelT = 0; double placeAt = -99, sightAt = 0; int tuneStep = -1, heard = 0, tune = 0; std::string pushed, stance; double stanceAt = 0; int dress = 0; float rolled = 0;   // what she pushes, what she wears
+    bool inRule = false, ruleTalked = false; size_t explorePc = 0; st::V3 ruleCam; Input botHeld; int botLeg = 0; std::vector<std::string> botBeen, botLost;
     int var(const std::string& n) const; bool holds(const std::vector<std::string>& w1) const; int baseHp() const; bool placeCmd(const Cmd& c, bool& go); void install(uint32_t seed); void leave(const std::string& to); void travel(); void fire(Rule& r); int listener() const; void solved(const std::string& v); void wander(Actor& a);
     void exploreTick(Keys& k); void thingsTick(); void thingEvent(const Ev& e); void startGame(const Cmd& c); void endGame(bool won); void gameTick(); void drawPlace(st::Frame& f); void placeUi(st::Frame& f); bool route(float gx, float gz, float r, Input& in, bool& dash); void placeBot(Keys& k);
 

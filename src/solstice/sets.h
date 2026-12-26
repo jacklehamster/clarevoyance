@@ -4,7 +4,7 @@
 #include "../stage/build.h"
 #include "sim.h"
 namespace sol {
-enum SetId { SET_PLAZA, SET_ROAD, SET_COURT, SET_LAKE, SET_BRIDGE, SET_MIRRORS, SET_NORTH, SET_HOOP, SET_COUNT };
+enum SetId { SET_PLAZA, SET_ROAD, SET_COURT, SET_LAKE, SET_BRIDGE, SET_MIRRORS, SET_NORTH, SET_HOOP, SET_LAB, SET_CITY, SET_COUNT };
 struct Solid { float x, z, r; };
 struct Set {
     int mesh = -1;

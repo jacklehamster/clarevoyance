@@ -248,20 +248,24 @@ line [calm] Somebody has been standing on this ice for a very long time. | Quelq
 camera 7.5 .32 -5.6 -2.6
 walk -4.2 -1.6
 face -120
-say desiris [cold] DESIRIS WINTER | DESIRIS WINTER : Most people scream. | D'habitude, les gens crient.
-line You are the ice witch. | Vous êtes la sorcière des glaces.
-say desiris [cold] DESIRIS WINTER | DESIRIS WINTER : And you are the girl who sees. What do you see when you look at me? | Et toi, la fille qui voit. Que vois-tu quand tu me regardes ?
+say desiris [cold] DESIRIS WINTER | DESIRIS WINTER : You are standing on my lake. | Tu marches sur mon lac.
+line [calm] I only want to cross it. The road goes north. | Je veux seulement le traverser. La route va vers le nord.
+say desiris [cold] DESIRIS WINTER | DESIRIS WINTER : The King's soldiers cross it. The King's enemies cross it. I hate them equally, and I keep them all. Look down. | Les soldats du Roi le traversent. Ses ennemis aussi. Je les déteste autant, et je les garde tous. Regarde sous tes pieds.
+line [worried] ...There are faces under the ice. | ...Il y a des visages sous la glace.
+say desiris [cold] DESIRIS WINTER | DESIRIS WINTER : So you are the girl who sees. What do you see, when you look at me? | C'est donc toi, la fille qui voit. Que vois-tu, quand tu me regardes ?
 line [calm] Snow. Nothing else. | De la neige. Rien d'autre.
-line [shut] It is restful. | C'est reposant.
-say desiris [surprised] DESIRIS WINTER | DESIRIS WINTER : ... | ...
-say desiris [cold>surprised] DESIRIS WINTER | DESIRIS WINTER : Get down. | Baisse-toi.
+say desiris [calm] DESIRIS WINTER | DESIRIS WINTER : Turn back, little seer. Or stay, like the others. | Fais demi-tour, petite voyante. Ou reste, comme les autres.
+line [determined] I can't turn back. | Je ne peux pas faire demi-tour.
+say desiris [smile] DESIRIS WINTER | DESIRIS WINTER : Then stay. | Alors reste.
 sfx strike
 boss spirolo 7 -5
 hold 1
 camera 11 .42 0 -1
 say spirolo [grin>angry] SPIROLO | SPIROLO : Hesaidyouwouldstophere! Tooslowtooslow TOO SLOW! | Iladitquetut'arrêteraisici ! Troplentetroplente TROP LENTE !
 line [worried] He is faster than my second. | Il est plus rapide que ma seconde.
-say desiris [cold>determined] DESIRIS WINTER | DESIRIS WINTER : Then forget him. Break the ice. I will do the rest. | Alors oublie-le. Brise la glace. Je m'occupe du reste.
+line [determined] Desiris Winter! He is running on YOUR lake! | Desiris Winter ! Il court sur VOTRE lac !
+say desiris [cold] DESIRIS WINTER | DESIRIS WINTER : I noticed. He is even louder than you. | J'ai vu. Il est encore plus bruyant que toi.
+say desiris [cold>determined] DESIRIS WINTER | DESIRIS WINTER : Break the ice, then. Whatever falls into my water, I keep. | Alors brise la glace. Ce qui tombe dans mon eau, je le garde.
 hold 0
 bars 0
 camera 13 .60 follow
@@ -277,12 +281,315 @@ music lake
 allow
 bars 1
 ice 0
-camera 8 .32 -3 -1.5
-walk -2.2 -.8
-move desiris -4.3 -1.6 2
+camera 10 .36 0 -.6
+walk 2.8 .8
+move desiris -3.4 -1.8 2.4
+wait 2.2
+face -115
+say desiris [calm] DESIRIS WINTER | DESIRIS WINTER : There. He is quiet now. | Voilà. Il se tait, maintenant.
+line [smile] Thank you. We did... | Merci. On a...
+say desiris [cold>surprised] DESIRIS WINTER | DESIRIS WINTER : We? I said that I would keep him. I said nothing of you. | « On » ? J'ai dit que je le gardais, lui. De toi, je n'ai rien dit.
+line [worried] I don't want to fight you. | Je ne veux pas me battre avec vous.
+say desiris [angry>determined] DESIRIS WINTER | DESIRIS WINTER : Nobody ever does. | Personne ne le veut jamais.
+gone desiris
+boss desiris -3.4 -1.8
+bars 0
+camera 13 .60 follow
+allow move strike bomb dash sight
+meter .6
+mercy 1
+music duel_ice
+bossbar DESIRIS WINTER | DESIRIS WINTER
+hint She wears her ice like armour, and it is thin just AFTER she has cast. Dodge, come close, then {strike} | Sa glace lui sert d'armure, et elle est mince juste APRÈS chaque sort. Esquive, approche, puis {strike}
+hint2 Your blade slides on the ice. Wait until her hands come down, then {strike} | Ta lame glisse sur la glace. Attends que ses mains retombent, puis {strike}
+hint2 A bomb goes through the ice at any time: {bomb} at her ghost | Une bombe traverse la glace à tout moment : {bomb} sur son fantôme
+hint2 {dash} through a spell, then strike: a rushed cut goes through the ice too | {dash} à travers un sort, puis frappe : un coup après l'élan traverse aussi la glace
+barkhp 7 desiris DESIRIS WINTER | DESIRIS WINTER : You do not scream. The others all screamed. | Tu ne cries pas. Les autres criaient tous.
+barkhp 3 desiris DESIRIS WINTER | DESIRIS WINTER : Why... won't you... FALL? | Pourquoi... tu ne... TOMBES pas ?
+fight
+music none
+allow
+bars 1
+camera 9 .38 follow
+stand 2.4
+pose desiris kneel
+stance kneel
+camera 8.5 .34 follow
+wait 1
+say desiris [tired>tired] DESIRIS WINTER | DESIRIS WINTER : Nobody has ever... stood here this long. | Personne n'est jamais resté... aussi longtemps.
+line [tired] You're out of breath. | Vous êtes essoufflée.
+say desiris [tired] DESIRIS WINTER | DESIRIS WINTER : So are you. | Toi aussi.
+wait .7
+actor mad mad 0 -7.5 0
+move mad 0 -4.2 1.3
+camera 10 .36 0 -2
+say desiris [surprised>surprised] DESIRIS WINTER | DESIRIS WINTER : ...Who is that? | ...Qui est-ce ?
+wait .8
+say mad [calm] DR. MAD | DR. MAD : Fascinating. | Fascinant.
+line [surprised] I didn't see him coming. I see EVERYTHING coming. | Je ne l'ai pas vu venir. Je vois TOUT venir.
+say mad [grin] DR. MAD | DR. MAD : One sees what is not yet. The other stops what already is. And both too tired to stand! | L'une voit ce qui n'est pas encore. L'autre arrête ce qui est déjà. Et toutes les deux trop fatiguées pour se lever !
+say desiris [angry] DESIRIS WINTER | DESIRIS WINTER : Get off my lake. | Hors de mon lac.
+say mad [mad>surprised] DR. MAD | DR. MAD : I shall take both. | Je prends les deux.
+sfx slam
+music none
+fade 1 1 1 1 .5
+wait 1.5
+
+chapter 4 THE WHITE CITY | LA VILLE BLANCHE
+set lab dream
+music none
+wear gown
+clare 3 -6.8 0
+actor desiris wheel -3.4 -3.0 40
+pose desiris floor
+actor chair wheel 5.6 1.6 -60
+pose chair empty
+camera 8 .40 2 -5.6
+allow
+bars 1
+sew 1 2.5
+card
+wait 4.6
+line [surprised] ...Where is my sword? | ...Où est mon épée ?
+line [worried] There is light, and no flame. The walls are humming. | Il y a de la lumière, et pas de flamme. Les murs bourdonnent.
+line [shut] One second ahead... | Une seconde en avant...
+wait .9
+line [surprised] Nothing. There is nothing there. | Rien. Il n'y a rien.
+music mirror
+camera 8 .38 -2.2 -3.6
+say desiris [pain>surprised] DESIRIS WINTER | DESIRIS WINTER : My legs. I can't... MY LEGS! | Mes jambes. Je ne peux pas... MES JAMBES !
+bars 0
+camera 10.5 .48 follow
+allow move
+hint {walk}: go to her | {walk} : va la voir
+near -3.4 -3.0 1.8
+allow
+bars 1
+camera 7 .36 -2.6 -2.8
+say desiris [pain>worried] DESIRIS WINTER | DESIRIS WINTER : Don't touch me! | Ne me touche pas !
+line [worried] You can't stand. | Vous ne tenez pas debout.
+say desiris [cold] DESIRIS WINTER | DESIRIS WINTER : I have a thousand soldiers of ice. I do not need... | J'ai mille soldats de glace. Je n'ai pas besoin...
+say desiris [tired] DESIRIS WINTER | DESIRIS WINTER : ...It does not come. The cold. It does not come. | ...Il ne vient pas. Le froid. Il ne vient pas.
+line [sad] An hour ago you wanted to keep me under a lake. | Il y a une heure, vous vouliez me garder sous un lac.
+say desiris [cold] DESIRIS WINTER | DESIRIS WINTER : Then go. I would leave you here. | Alors pars. Moi, je te laisserais là.
+wait .8
+line [determined] I know. | Je sais.
+bars 0
+camera 10.5 .48 follow
+allow move
+hint There is a chair with wheels, by the bed on the right | Il y a une chaise avec des roues, près du lit de droite
+near 5.6 1.6 1.4
+line [doubt] A chair. With wheels. Somebody thought of everything. | Une chaise. Avec des roues. Quelqu'un a pensé à tout.
+push chair
+hint Bring it to her | Amène-la-lui
+near -3.4 -3.0 1.9
+allow
+fade 1 1 1 1 .4
+wait .5
+push nothing
+gone chair
+actor desiris wheel -2.6 -2.2 60
+clare -1.0 -1.4 -120
+bars 1
+camera 7 .34 -1.8 -2.0
+wait .9
+fade 1 1 1 0 .6
+say desiris [tired>calm] DESIRIS WINTER | DESIRIS WINTER : This changes nothing. | Cela ne change rien.
+line [smile] No. | Non.
+say desiris [cold] DESIRIS WINTER | DESIRIS WINTER : I still hate you. | Je te déteste toujours.
+line [calm] I know. Hold on tight. | Je sais. Accrochez-vous.
+push desiris
+fade 1 1 1 1 .9
+wait 1
+# the first day
+set city
+music home
+wear gown
+clare -3.9 4.5 180
+actor desiris wheel -3.9 3.7 180
+push desiris
+actor man citya -5.5 0 0
+fly man -5.5 -46 -5.5 8 0 27
+actor lady cityb -2.7 0 180
+fly lady -2.7 9 -2.7 -46 0 24
+actor man2 citya 8.6 0 0
+fly man2 8.6 9 8.6 -50 0 31
+actor lady2 cityb 6.6 0 0
+fly lady2 6.6 -50 6.6 9 0 28
+camera 9.5 .46 follow
+allow
+bars 1
+sew 1 2.5
+wait 2.2
+line [surprised] It is a road. I think it is a road. | C'est une route. Je crois que c'est une route.
+say desiris [surprised>worried] DESIRIS WINTER | DESIRIS WINTER : The houses are made of windows. | Les maisons sont faites de fenêtres.
+bars 0
+allow move
+hint {walk}: push the chair, straight on | {walk} : pousse la chaise, tout droit
+reach -4.6
+allow
+bars 1
+say desiris [surprised] DESIRIS WINTER | DESIRIS WINTER : That cart sells snow. In a cup. And people PAY for it. | Cette charrette vend de la neige. Dans un gobelet. Et les gens PAIENT.
+line [smile] You could be rich. | Vous seriez riche.
+say desiris [smile>smile] DESIRIS WINTER | DESIRIS WINTER : I buried a whole kingdom in it, for nothing. | J'en ai enseveli un royaume entier, pour rien.
+bars 0
+allow move
+reach -11.5
+allow
+bars 1
+line [doubt] Why do the iron carts not move? | Pourquoi les chariots de fer n'avancent pas ?
+say desiris [calm] DESIRIS WINTER | DESIRIS WINTER : The lamp is red. I think they obey it. | La lampe est rouge. Je crois qu'ils lui obéissent.
+line [doubt] And whom does the lamp obey? | Et la lampe, elle obéit à qui ?
+bars 0
+allow move
+reach -20.4
+allow
+bars 1
+say desiris [calm] DESIRIS WINTER | DESIRIS WINTER : Stop here a moment. | Arrête-toi un instant.
+say desiris [smile] DESIRIS WINTER | DESIRIS WINTER : My hands are warm. Do you know how long it has been... No. You don't. | J'ai les mains chaudes. Tu sais depuis combien de temps... Non. Tu ne sais pas.
+line [worried] We have to find the way out. | Il faut trouver la sortie.
+say desiris [calm>sad] DESIRIS WINTER | DESIRIS WINTER : Out of what? Nobody is chasing us. | La sortie de quoi ? Personne ne nous poursuit.
+bars 0
+allow move
+reach -33
+line [doubt] Three o'clock. | Trois heures.
+reach -41
+allow
+fade 1 1 1 1 .8
+wait 1
+# the ninth day
+clare -3.9 4.5 180
+actor desiris wheel -3.9 3.7 180
+bars 1
+fade 1 1 1 0 .8
+wait .8
+line [calm] The ninth day. | Le neuvième jour.
+say desiris [smile] DESIRIS WINTER | DESIRIS WINTER : The lady with the yellow bag wished me a good morning. She does it every morning. | La dame au sac jaune m'a souhaité le bonjour. Elle le fait tous les matins.
+line [doubt] Yes. With the same words. | Oui. Avec les mêmes mots.
+say desiris [smile>surprised] DESIRIS WINTER | DESIRIS WINTER : You may call me Desiris, you know. | Tu peux me dire « tu », tu sais.
+line [smile] ...Desiris. | ...D'accord. Toi.
+bars 0
+allow move
+reach -12
+allow
+bars 1
+line [worried] That man. Yesterday he looked at his little mirror here too. On the same step. | Cet homme. Hier aussi, il regardait son petit miroir ici. Au même pas.
+say desiris [calm] DESIRIS WINTER | DESIRIS WINTER : People have habits. | Les gens ont des habitudes.
+line [determined] He has no shadow. | Il n'a pas d'ombre.
+sfx sew
+sew .92 .8
+say desiris [sad] DESIRIS WINTER | DESIRIS WINTER : ...Don't look at it. Please. | ...Ne regarde pas. S'il te plaît.
+bars 0
+allow move
+reach -20.4
+allow
+bars 1
+say desiris [calm] DESIRIS WINTER | DESIRIS WINTER : I had a throne and an army. I never had anyone to push a chair. | J'avais un trône et une armée. Je n'ai jamais eu personne pour pousser une chaise.
+say desiris [smile] DESIRIS WINTER | DESIRIS WINTER : I laughed, yesterday. Did you hear? | J'ai ri, hier. Tu as entendu ?
+line [sad] I heard. | J'ai entendu.
+bars 0
+allow move
+reach -33
+allow
+bars 1
+line [determined] Three o'clock. It has been three o'clock for nine days! | Trois heures. Il est trois heures depuis neuf jours !
+sfx sew
+sew .86 .8
+bars 0
+allow move
+reach -41
+clare -3.9 4.5 180
+actor desiris wheel -3.9 3.7 180
+allow
+bars 1
+wait .5
+line [surprised] ...This is where we set out from. | ...C'est de là qu'on est parties.
+line [determined] The street isn't long. It is SHORT. It repeats itself, like a pattern. | La rue n'est pas longue. Elle est COURTE. Elle se répète, comme un motif.
+say desiris [sad] DESIRIS WINTER | DESIRIS WINTER : What if it does? It is warm here. | Et alors ? Il fait chaud, ici.
+line [determined] All the stitches are the same. No hand is that regular. | Tous les points sont pareils. Aucune main n'est aussi régulière.
+sfx sew
+sew .78 .8
+bars 0
+allow move
+hint Look at the ground: one stitch must be crooked | Regarde le sol : il y a forcément un point de travers
+near -4.3 -25.5 1.7
+allow
+bars 1
+camera 7.5 .40 -4.2 -25
+line [surprised] Here. A red one. Somebody's hand slipped. | Là. Un rouge. La main de quelqu'un a glissé.
+say desiris [sad] DESIRIS WINTER | DESIRIS WINTER : If you pull it, I will be cold again. | Si tu tires dessus, j'aurai de nouveau froid.
+line [sad] I know. | Je sais.
+wait .6
+line [sad] I can't live in a place that isn't there. | Je ne peux pas vivre dans un endroit qui n'existe pas.
+say desiris [calm] DESIRIS WINTER | DESIRIS WINTER : No. You can't. And I could. That is all the difference between us. | Non. Toi, tu ne peux pas. Moi, je pourrais. C'est toute la différence entre nous.
+wait .6
+say desiris [smile>sad] DESIRIS WINTER | DESIRIS WINTER : Pull, then. Quickly. Before I ask you not to. | Tire, alors. Vite. Avant que je te demande de ne pas le faire.
+music none
+sfx sew
+gone man
+gone lady
+gone man2
+gone lady2
+sew 0 3.4
+wait 3.6
+# the same room, as it is
+set lab
+music mirror
+clare 3 -6.8 0
+actor desiris desiris -3 -6.8 0
+actor mad mad 0 -1.4 180
+camera 10.5 .42 0 -3.6
+allow
+bars 1
+sew 1 1.8
+wait 1.6
+say mad [surprised] DR. MAD | DR. MAD : Awake? Nobody wakes! It was PERFECT! | Réveillées ? Personne ne se réveille ! C'était PARFAIT !
+line [determined] Yes. That was the mistake. | Oui. C'était ça, l'erreur.
+say mad [calm] DR. MAD | DR. MAD : But she was happy in there! I have the figures! | Mais elle était heureuse, là-dedans ! J'ai les chiffres !
+wait .5
+say desiris [sad] DESIRIS WINTER | DESIRIS WINTER : Yes. I was. | Oui. Je l'étais.
+say desiris [angry>determined] DESIRIS WINTER | DESIRIS WINTER : Clare. You throw. I freeze. | Clare. Tu lances. Je gèle.
+move desiris -6.6 -2.6 4
+gone mad
+boss mad 0 -1.4
+bars 0
+camera 14.5 .70 follow
+allow move strike bomb dash sight
+meter 1
+music duel_glass
+bossbar DR. MAD | DR. MAD
+hint {bomb} at his ghost: Desiris freezes him as soon as he staggers. Then {strike}! | {bomb} sur son fantôme : Desiris le gèle dès qu'il chancelle. Ensuite {strike} !
+hint2 He leaps away from a blade. Not from a bomb: {bomb} | Il s'écarte d'un bond quand il voit une lame. Pas une bombe : {bomb}
+hint2 The beam turns round the room: {dash} through it | Le rayon tourne autour de la pièce : {dash} à travers
+barkhp 9 mad DR. MAD | DR. MAD : Subjects do not COOPERATE! It is in none of my notes! | Des sujets ne COOPÈRENT pas ! Ce n'est dans aucune de mes notes !
+barkhp 4 mad DR. MAD | DR. MAD : You could go back! I kept the street warm for you! | Vous pourriez y retourner ! J'ai gardé la rue au chaud !
+fight
+music none
+allow
+bars 1
+camera 8.5 .36 follow
+move desiris -1.6 -1.8 2.4
+walk .6 -1
 wait 1.4
 face -100
-line [smile] Thank you. | Merci.
+say desiris [calm] DESIRIS WINTER | DESIRIS WINTER : That was quick. | C'était rapide.
+line [smile] We know each other's step. | On connaît le pas de l'autre.
+wait .5
+line [calm] You're standing. | Tu es debout.
+say desiris [sad] DESIRIS WINTER | DESIRIS WINTER : Yes. | Oui.
+sew 0 1.6
+wait 1.7
+# the lake again
+set lake
+music lake
+clare -1.9 -.8 -110
+actor desiris desiris -4.3 -1.6 80
+camera 8 .32 -3 -1.5
+allow
+bars 1
+sew 1 2.5
+wait 1.8
+line [calm] The same night. The snow hasn't even covered our footsteps. | La même nuit. La neige n'a même pas recouvert nos pas.
 say desiris [sad>sad] DESIRIS WINTER | DESIRIS WINTER : Someone walked across this lake for me once. His name was Aiden. | Un jour, quelqu'un a traversé ce lac pour moi. Il s'appelait Aiden.
 say desiris [sad] DESIRIS WINTER | DESIRIS WINTER : I froze the water so that he would not fall in. Then I could not stop. | J'ai gelé l'eau pour qu'il ne tombe pas. Ensuite, je n'ai plus su m'arrêter.
 line [determined] I dream that someone kills the King at the solstice. I run to stop it. | Je rêve que quelqu'un tue le Roi au solstice. Je cours pour l'empêcher.
@@ -290,7 +597,11 @@ say desiris [calm] DESIRIS WINTER | DESIRIS WINTER : You have run all this way t
 say desiris [cold>surprised] DESIRIS WINTER | DESIRIS WINTER : Have you asked whose it is? | T'es-tu demandé à qui elle est ?
 wait .8
 line [sad] ...I have to go. | ...Je dois y aller.
-say desiris [smile] DESIRIS WINTER | DESIRIS WINTER : I know. It is what people do. If you come back, be on time. | Je sais. C'est ce que font les gens. Si tu reviens, sois à l'heure.
+say desiris [calm] DESIRIS WINTER | DESIRIS WINTER : I know. I will not thank you, and I will not fight you. | Je sais. Je ne te dirai pas merci, et je ne me battrai pas.
+wait .6
+say desiris [sad>sad] DESIRIS WINTER | DESIRIS WINTER : My hands are cold. | J'ai les mains froides.
+wait .8
+say desiris [smile] DESIRIS WINTER | DESIRIS WINTER : If you ever come back, be on time. | Si tu reviens un jour, sois à l'heure.
 bars 0
 allow move strike bomb dash sight
 camera 12.5 .50 follow
@@ -302,7 +613,7 @@ sew 0 1.6
 wait 1.6
 
 # ============================================================ 4. THE BRIDGE
-chapter 4 THE BRIDGE | LE PONT
+chapter 5 THE BRIDGE | LE PONT
 set bridge
 music bridge
 clare 0 3.6 180
@@ -374,7 +685,7 @@ sew 0 1.6
 wait 1.6
 
 # ============================================================ 5. AMBLICO
-chapter 5 THE ONE WHO LIES | CELUI QUI MENT
+chapter 6 THE ONE WHO LIES | CELUI QUI MENT
 set mirrors
 music mirror
 clare 0 6.4 180
@@ -441,7 +752,7 @@ sew 0 1.8
 wait 1.8
 
 # ============================================================ 6. THE SEAMSTRESS
-chapter 6 THE ONE WHO CANNOT LIE | CELLE QUI NE PEUT PAS MENTIR
+chapter 7 THE ONE WHO CANNOT LIE | CELLE QUI NE PEUT PAS MENTIR
 set hoop
 music loom
 clare 0 7 180
@@ -495,7 +806,7 @@ sew 0 1.8
 wait 1.8
 
 # ============================================================ 7. SOLSTICE
-chapter 7 SOLSTICE | SOLSTICE
+chapter 8 SOLSTICE | SOLSTICE
 set plaza
 music king
 clare 0 8 180
@@ -576,7 +887,7 @@ sew 0 2.4
 wait 2.6
 
 # ============================================================ 8. NORTH
-chapter 8 NORTH | LE NORD
+chapter 9 NORTH | LE NORD
 set north
 music home
 clare 0 0 180

@@ -16,7 +16,7 @@ static const SheetDef SHEETS[] = {
   {"hiri",29,1.08f,8,{{"idle",0,4},{"run",4,8},{"windup",12,4},{"strike",16,2},{"recover",18,4},{"hurt",22,1},{"die",23,4},{"cower",27,2},}},
   {"helper",27,1.00f,7,{{"idle",0,4},{"run",4,8},{"windup",12,4},{"strike",16,2},{"recover",18,4},{"hurt",22,1},{"die",23,4},}},
   {"spirolo",27,1.05f,7,{{"idle",0,4},{"run",4,8},{"windup",12,4},{"strike",16,2},{"recover",18,4},{"hurt",22,1},{"die",23,4},}},
-  {"desiris",27,1.02f,7,{{"idle",0,4},{"run",4,8},{"windup",12,4},{"strike",16,2},{"recover",18,4},{"hurt",22,1},{"die",23,4},}},
+  {"desiris",28,1.02f,8,{{"idle",0,4},{"run",4,8},{"windup",12,4},{"strike",16,2},{"recover",18,4},{"hurt",22,1},{"die",23,4},{"kneel",27,1},}},
   {"dollr",30,1.00f,9,{{"idle",0,4},{"run",4,8},{"windup",12,4},{"strike",16,2},{"recover",18,4},{"hurt",22,1},{"die",23,4},{"giggle",27,2},{"point",29,1},}},
   {"dollb",30,1.00f,9,{{"idle",0,4},{"run",4,8},{"windup",12,4},{"strike",16,2},{"recover",18,4},{"hurt",22,1},{"die",23,4},{"giggle",27,2},{"point",29,1},}},
   {"amblico",27,1.02f,7,{{"idle",0,4},{"run",4,8},{"windup",12,4},{"strike",16,2},{"recover",18,4},{"hurt",22,1},{"die",23,4},}},
@@ -34,6 +34,11 @@ static const SheetDef SHEETS[] = {
   {"snail",4,1.00f,1,{{"idle",0,4},}},
   {"skiv",4,1.00f,1,{{"idle",0,4},}},
   {"father",4,1.00f,1,{{"idle",0,4},}},
+  {"gown",8,1.00f,2,{{"idle",0,2},{"run",2,6},}},
+  {"wheel",7,1.00f,3,{{"idle",0,4},{"floor",4,2},{"empty",6,1},}},
+  {"mad",18,1.06f,7,{{"idle",0,2},{"run",2,6},{"windup",8,2},{"strike",10,1},{"recover",11,3},{"hurt",14,1},{"die",15,3},}},
+  {"citya",5,1.00f,2,{{"idle",0,1},{"run",1,4},}},
+  {"cityb",5,1.00f,2,{{"idle",0,1},{"run",1,4},}},
 };
 // the colours of each sheet, by material (0xRRGGBB)
 static const unsigned int SHEET_PAL[][42] = {
@@ -64,6 +69,11 @@ static const unsigned int SHEET_PAL[][42] = {
   {0xd8c08a,0x2f7a78,0x49a39a,0x123038,0xe8dcc0,0x1c1420,0xffffff,},
   {0xdcc4cc,0x7a1e4a,0x3c1030,0xe8dcf0,0xc8bcd8,0x701848,0x9a2850,0xffffff,},
   {0xe8bc98,0x24407e,0x1a2c58,0xe8dcc4,0xe8b04a,0x4a2f2a,0xa83020,0xc8604a,0x2a2a66,0xffffff,},
+  {0xf6cfae,0xb4cfc8,0x8fb0ac,0xc8361f,0xe4572a,0x2a2a66,0xb8483e,0xf4f4ee,0xffffff,},
+  {0xe6e4f4,0xc4cfd8,0xeaf4ff,0xa8cdf0,0x2458a8,0xb0626a,0xd8a08c,0x9aa6b4,0x2a2c34,0x3a5a78,0xffffff,},
+  {0xe6cdb0,0xf2f4f0,0xc2ccd0,0x2f8a68,0x23262e,0x7affc0,0xb98a42,0xdcdce6,0x8a2438,0x58f0a0,0x5a1c26,},
+  {0xf0cda8,0x55606e,0x3a424e,0x1a1a1e,0x6a4a30,0xf4f6fa,0x14161c,0xa0d8ff,0x181014,0xffffff,},
+  {0xc98f68,0xc65a4c,0x34507a,0xf0f0f0,0x2a1c18,0xf0e0b0,0xe8c040,0xa0d8ff,0x181014,0xffffff,},
 };
-enum SheetId { SH_CLARE, SH_SHADOW, SH_GUARD, SH_LANCER, SH_ARCHER, SH_BRUTE, SH_HIRI, SH_HELPER, SH_SPIROLO, SH_DESIRIS, SH_DOLLR, SH_DOLLB, SH_AMBLICO, SH_KING, SH_VILLA, SH_VILLB, SH_VILLC, SH_SEAM, SH_MOTH, SH_KNOT, SH_HARE, SH_STAG, SH_WHALE, SH_CAT, SH_SNAIL, SH_SKIV, SH_FATHER, SH_COUNT };
+enum SheetId { SH_CLARE, SH_SHADOW, SH_GUARD, SH_LANCER, SH_ARCHER, SH_BRUTE, SH_HIRI, SH_HELPER, SH_SPIROLO, SH_DESIRIS, SH_DOLLR, SH_DOLLB, SH_AMBLICO, SH_KING, SH_VILLA, SH_VILLB, SH_VILLC, SH_SEAM, SH_MOTH, SH_KNOT, SH_HARE, SH_STAG, SH_WHALE, SH_CAT, SH_SNAIL, SH_SKIV, SH_FATHER, SH_GOWN, SH_WHEEL, SH_MAD, SH_CITYA, SH_CITYB, SH_COUNT };
 }

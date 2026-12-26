@@ -312,20 +312,22 @@ Agents working on this repo should drive tasks to completion without waiting to 
 ## Current Status
 
 **The new game — Clarevoyance: Solstice** (`make solstice`, `solstice.html`, first card of the
-landing page): a bilingual (EN/FR) story game in nine chapters (0 to 8) and two endings, in an
+landing page): a bilingual (EN/FR) story game in ten chapters (0 to 9) and two endings, in an
 **embroidered world**. Rule: *two weapons*. The sword hits now: strike the enemy. The bomb goes off
 one second late: throw it at the ghost of where he will be. It does not use `src/engine` or `src/game`:
 - `src/stage/` — its renderer (silk-stitch shaders, 8-direction billboards, shadows, fog,
   bloom, procedural synth). Un-sewn cloth = future not yet written; blue dashed ghost = a
   possible future; gold couched ghost = a certain one (it does not depend on what you do).
   Each place has its own stitches: a ground's `snow` value is the hand that sewed it (`HAND` in `sets.cpp`, `hand` in `FS_MESH`).
+  The modern world of chapter 4 (`SET_CITY`, and `set lab dream`) is all `M_CROSS`: counted, regular, made by a machine; one red stitch in it is not. Never use it elsewhere
   No gold and no dashes in sewn ground: those belong to danger and to ghosts
 - `src/solstice/sim.*` — the fight: copyable, deterministic World; `foresee()` steps a copy.
   Reading beats hammering: the rush goes through blows and sharpens the next cut, bombs (`BOMB_*`)
-  break guards and ice, and the Seamstress (chapter 6, `PATTERN`) is a pure machine — nothing the
+  break guards and ice, and the Seamstress (chapter 7, `PATTERN`) is a pure machine — nothing the
   player does may ever change her pattern (`theMachineNeverChangesHerMind`).
   After `HELP_AFTER` defeats in one fight the wounds stay and Desiris breaks Spirolo's ice (`World::help`): the game can be finished.
   The great ones (Hiri's helpers, the twins, Amblico, the King) take one plain cut per opening, then guard: `theGreatOnesAreRead`
+  Desiris starts as an enemy (chapter 3: her ice refuses plain cuts except just after a spell) and is an ally against Dr. Mad (chapter 4): `theWitchAndTheDoctor`.
   Hiri's two helpers are never shown, not even as ghosts (`Enemy::unseen`): only their impact is (`H_FIST`); Hiri herself leaps away from everything: `nobodyTouchesHiri`
 - `src/solstice/director.*` — runs `src/levels/solstice/story.txt` (all dialogue, staging and
   fights are data; the commands are listed at the top of `director.cpp`)
