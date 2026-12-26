@@ -235,7 +235,7 @@ build/obj-wasm/%.o: src/%.cpp $(SOL_HDR)
 	@mkdir -p $(dir $@)
 	bash -c '$(EMSDK_ENV) && emcc $(SOL_WCXX) -c $< -o $@'
 
-$(WASM_OUT)/solstice.html: $(SOL_WOBJ) web/solstice.html web/pre.js $(wildcard art/solstice/*) $(wildcard src/levels/solstice/*.txt)
+$(WASM_OUT)/solstice.html: $(SOL_WOBJ) web/solstice.html web/pre.js $(wildcard art/solstice/*) $(wildcard src/levels/solstice/*)
 	@mkdir -p $(WASM_OUT)
 	bash -c '$(EMSDK_ENV) && emcc $(SOL_WASM) $(SOL_WOBJ) -o $@'
 

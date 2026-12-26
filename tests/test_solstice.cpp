@@ -6,11 +6,14 @@
 #include "../src/solstice/prompts.h"
 #include "../src/solstice/sim.h"
 #include "../src/stage/knights.h"
+#include "../src/stage/midi.h"
 
 #include <cmath>
 #include <cstdio>
 #include <cstring>
 #include <fstream>
+#include <iterator>
+#include <algorithm>
 #include <string>
 #include <vector>
 
@@ -259,19 +262,22 @@ void theScreenNamesTheRightButton() {
     CHECK(controls >= 15);
 }
 
-// The song is written by hand: every line of a phrase has its bars, every bar its six eighths, and every band can play its form.
-void theSongIsWellWritten() {
-    const size_t bar = st::KNIGHTS_STEPS + 1;
-    for (const st::Phrase& p : st::KNIGHTS)
-        for (const char* part : {p.mel, p.under, p.low, p.low2}) { std::string l = part; CHECK(l.size() == p.bars * bar - 1); for (size_t i = 0; i < l.size(); i++) CHECK(i % bar == bar - 1 ? l[i] == '|' : l[i] == '.' || (l[i] >= '0' && l[i] <= '9') || (l[i] >= 'a' && l[i] <= 'l')); }
-    for (const st::Phrase& p : st::KNIGHTS) for (int b = 0; b < p.bars; b++) { CHECK(p.low[b * bar] != '.'); CHECK(p.low2[b * bar] != '.'); }   // the pads hold them
-    for (const st::Band& b : st::BANDS) { for (const char* f = b.form; *f; f++) { bool known = false; for (const st::Phrase& p : st::KNIGHTS) known |= p.name == *f; CHECK(known); } if (b.drumG > 0) { CHECK(std::strlen(b.skin) == 2 * st::KNIGHTS_STEPS); CHECK(std::strlen(b.tick) == 2 * st::KNIGHTS_STEPS); } }
+// The song is the composer's own file: six voices, every note on the sixteenth, and every band has something to play.
+void theSongIsTheComposers() {
+    std::ifstream f(st::SONG_FILE, std::ios::binary); CHECK(f.good()); std::vector<unsigned char> d((std::istreambuf_iterator<char>(f)), std::istreambuf_iterator<char>());
+    std::vector<st::MidiNote> n; int ticks = 0; CHECK(st::readMidi(d.data(), d.size(), n, ticks)); CHECK(ticks == 96); CHECK(n.size() == 2162);
+    int voice[st::V_COUNT] = {0}, last = 0; const int bar = ticks * st::SONG_BEATS;
+    for (const st::MidiNote& m : n) { CHECK(m.track >= 1 && m.track <= st::V_COUNT); CHECK(m.len > 0); CHECK(m.at * st::SONG_STEPS % bar == 0); voice[m.track - 1]++; last = std::max(last, m.at / bar); }
+    for (int v : voice) CHECK(v > 50);
+    const int opening[] = {60, 64, 67, 55, 59, 62, 57, 60, 64}; int k = 0; for (const st::MidiNote& m : n) if (m.track == st::V_ARP + 1 && k < 9) CHECK(m.key == opening[k++]);   // C E G, G B D, A C E
+    for (const st::Band& b : st::BANDS) { CHECK(b.start >= 0 && b.from < b.to && b.start < b.to && b.to <= last + 2); if (b.drum > 0) { CHECK(std::strlen(b.skin) == st::SONG_STEPS); CHECK(std::strlen(b.tick) == st::SONG_STEPS); } }
+    CHECK(!st::readMidi(d.data(), 40, n, ticks)); CHECK(!st::readMidi(d.data(), 0, n, ticks));   // a broken file is refused, not played
 }
 
 }  // namespace
 
 void test_solstice() {
-    theSongIsWellWritten();
+    theSongIsTheComposers();
     theScreenNamesTheRightButton();
     theRibbonsHold();
     theStrawManIsWhereSheSaw();

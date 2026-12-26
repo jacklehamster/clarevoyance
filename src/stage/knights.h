@@ -1,34 +1,29 @@
-// knights.h — "Knights from another galaxy" by Jack Le Hamster, written down from
-// the recording and given to the instruments of synth.cpp. The notes are the
-// song's; who plays them depends on the place.
-//
-// 3/4, six eighths a bar. A character is a white key, counted from C2:
-//   0 C2 .. 6 B2   7 C3 .. d B3   e C4 .. k B4   l C5      '.' nothing new
+// knights.h — "Knights from another galaxy" by Jack Le Hamster. The notes are the
+// composer's own file, src/levels/solstice/knights.mid (from BeepBox), read as
+// they are; only who plays them changes with the place. To change the song,
+// replace the file. Six voices, in 3/4:
 #pragma once
 namespace st {
-const int KNIGHTS_STEPS = 6;                  // eighths in a bar
-struct Phrase { char name; int bars; const char *mel, *under, *low, *low2; };
-const Phrase KNIGHTS[] = {
-    {'A', 8, "gegegi|dbdbgh|ecgcfe|dbdbgh|ececfg|bdedfh|ge.efe|fb.b.h",         // the arpeggio that opens it
-             "......|......|......|......|......|......|......|......",
-             "5..5..|4..4..|3..3..|4..4..|3..3..|4..4..|7..7..|4..4..", "7.....|9.....|5.....|6.....|5.....|6.....|9.....|6....."},
-    {'B', 4, "g.g.hg|f.fghi|j.e.ef|g.hgf.",                                     // the theme
-             ".e.e..|.d.b..|.c.c..|....bb", "7...7.|6.....|5...7.|9...4.", "9.....|b.....|9.....|b...8."},
-    {'C', 4, "h..egf|ec.c.j|gc.j.e|fde.fg",                                     // its answer
-             "......|......|......|......", "a.....|5.....|9.....|8.....", "7..7..|7..7..|7..7..|6..6.."},
-    {'E', 4, "g.....|f.....|...f..|...d..",                                     // it breathes
-             "......|......|......|......", "7.....|8.....|6.....|4.....", "9.....|b.....|b.....|b....."}};
-// Who plays. An instrument is a name of synth.cpp's Inst; gains are for one note.
-enum Player { PL_NONE, PL_STRING, PL_BELL, PL_CHOIR, PL_VIOLIN };
-struct Band { const char* form; float bpm, swing; int key; Player lead, twin; float leadG, twinG, padG, bassG, drumG; const char *skin, *tick; bool mirror; };
+enum SongVoice { V_LEAD, V_THEME, V_HIGH, V_ARP, V_CHORD, V_BASS, V_COUNT };   // tracks 1 to 6 of the file
+const char* const SONG_FILE = "src/levels/solstice/knights.mid";
+const int SONG_BEATS = 3, SONG_STEPS = 12;                     // quarters and sixteenths in a bar
+enum Player { PL_NONE, PL_STRING, PL_BELL, PL_CHOIR, PL_VIOLIN, PL_PAD, PL_BASS };
+struct Part { Player who; float gain; };
+struct Band { int start, from, to; float bpm; Part part[V_COUNT]; float drum; const char *skin, *tick; bool mirror; };   // bars: where it begins, then the part that goes round
 const Band BANDS[] = {
-    // form          bpm swing key lead       twin       gains: lead twin  pad   bass  drum   x deep  o high   ticks       each bar answers from the other side
-    {"AABBCCBBE",     92, .05f,  0, PL_STRING, PL_BELL,   .342f, .057f, .038f, .000f, .000f, "......",        "......",       false},   // the title: slow, almost a lullaby
-    {"BBCCBBAAE",    163, 0,     0, PL_STRING, PL_VIOLIN, .336f, .109f, .025f, .031f, .173f, "x...o.x.o.oo", "h.h.hhh.h.hh", false},   // Hiri: a procession in a hurry
-    {"AABBCCBB",     168, 0,     2, PL_STRING, PL_BELL,   .361f, .090f, .033f, .025f, .146f, "x.....x...o.", "h.hhh.h.hhhh", false},   // Spirolo: bells, on ice
-    {"BBAACCBBE",    150, .10f,  5, PL_STRING, PL_BELL,   .418f, .067f, .024f, .029f, .178f, "x.o.o.x.o.o.", "..h.h...h.h.", true},    // the twins: a toy waltz, left, right
-    {"AACCBBE",      144, 0,    -3, PL_STRING, PL_VIOLIN, .327f, .112f, .039f, .031f, .177f, "x..o..x..oo.", "h.....h.....", false},   // Amblico: darker, with a limp
-    {"BBCCBBAABBCC", 172, 0,     0, PL_STRING, PL_VIOLIN, .296f, .118f, .026f, .031f, .194f, "x.x.o.x.xoxo", "hhhhhhhhhhhh", false},   // the King: everyone
-    {"EBBCCBBE",      84, .04f,  0, PL_STRING, PL_CHOIR,  .340f, .060f, .045f, .020f, .000f, "......",       "......",       false}};  // the credits
+    // the title: slow, almost a lullaby
+    {0, 0, 224, 108, {{PL_BELL, .026f}, {PL_STRING, .179f}, {PL_CHOIR, .022f}, {PL_STRING, .357f}, {PL_PAD, .045f}, {PL_STRING, .057f}}, 0, "", "", false},
+    // Hiri: a procession in a hurry
+    {16, 16, 216, 163, {{PL_VIOLIN, .060f}, {PL_VIOLIN, .086f}, {PL_CHOIR, .030f}, {PL_STRING, .515f}, {PL_PAD, .052f}, {PL_BASS, .077f}}, .17f, "x...o.x...x.", "h...hhh.hhh.", false},
+    // Spirolo: bells, on ice
+    {84, 16, 216, 170, {{PL_BELL, .050f}, {PL_BELL, .071f}, {PL_VIOLIN, .046f}, {PL_STRING, .547f}, {PL_PAD, .061f}, {PL_BASS, .073f}}, .15f, "x.....x...o.", "h.h.hhh.hhh.", false},
+    // the twins: a toy waltz, left, right
+    {68, 16, 216, 152, {{PL_BELL, .040f}, {PL_STRING, .300f}, {PL_BELL, .040f}, {PL_STRING, .515f}, {PL_PAD, .037f}, {PL_BASS, .077f}}, .17f, "x.o.o.x.o.o.", "..h.h...h.h.", true},
+    // Amblico: slower, more shadow
+    {132, 16, 216, 150, {{PL_VIOLIN, .055f}, {PL_STRING, .270f}, {PL_CHOIR, .046f}, {PL_STRING, .483f}, {PL_PAD, .077f}, {PL_BASS, .088f}}, .17f, "x..o..x..oo.", "h.....h.....", false},
+    // the King: everyone
+    {176, 16, 216, 172, {{PL_VIOLIN, .058f}, {PL_VIOLIN, .089f}, {PL_CHOIR, .046f}, {PL_STRING, .483f}, {PL_PAD, .052f}, {PL_BASS, .082f}}, .19f, "x.x.o.x.xoxo", "hhhhhhhhhhhh", false},
+    // the credits
+    {64, 0, 224, 100, {{PL_VIOLIN, .037f}, {PL_STRING, .224f}, {PL_CHOIR, .043f}, {PL_STRING, .416f}, {PL_PAD, .064f}, {PL_STRING, .081f}}, 0, "", "", false}};
 const int BAND_COUNT = sizeof BANDS / sizeof *BANDS;
 }  // namespace st

@@ -20,6 +20,7 @@
 #include <vector>
 #include "../engine/gl.h"
 #include "director.h"
+#include "../stage/knights.h"
 #define STB_IMAGE_IMPLEMENTATION
 #include "../engine/third_party/stb_image.h"
 #ifdef __EMSCRIPTEN__
@@ -158,7 +159,7 @@ int main(int, char**) {
         if (timed) printf("BENCH %.2f ms over %d pictures\n", slow / timed, timed);
         printf("END %s again=%d finished=%d gl=%d\n", game.status().c_str(), again, game.finished, st::gfxError()); return 0; }
 #endif
-    if (!*env("SOL_MUTE")) st::synthOpen(); last = SDL_GetPerformanceCounter();
+    if (!st::synthSong(st::SONG_FILE)) fprintf(stderr, "no song in %s\n", st::SONG_FILE); if (!*env("SOL_MUTE")) st::synthOpen(); last = SDL_GetPerformanceCounter();
 #ifdef __EMSCRIPTEN__
     emscripten_set_main_loop(frame, 0, 1);
 #else
