@@ -67,7 +67,7 @@ allow
 sew 1 3.5
 card
 bars 1
-line [determined] Two nights before the solstice. If I walk fast, I can warn him. | Deux nuits avant le solstice. Si je marche vite, je peux le prévenir.
+line [determined] Two nights before the solstice. If I walk fast, I can warn the King. | Deux nuits avant le solstice. Si je marche vite, je peux prévenir le Roi.
 line The world is a cloth. Most people only feel the stitch under their thumb. | Le monde est une étoffe. La plupart des gens ne sentent que le point sous leur pouce.
 line [smile] I see where the needle goes next. | Moi, je vois où l'aiguille va passer.
 bars 0
@@ -80,12 +80,12 @@ bars 1
 spawn guard 0 -3.5 1
 hold 1
 line [worried] The King's Lanternmen. They stopped being men some winters ago. | Les Lanterniers du Roi. Ils ont cessé d'être des hommes il y a quelques hivers.
-line [determined] My father left me his sword. For whoever stands in front of me. | Mon père m'a laissé son épée. Pour celui qui se tient devant moi.
+line [determined] My father never came home. His sword did. It is for whoever stands in front of me. | Mon père n'est jamais rentré. Son épée, si. Elle est pour celui qui se tient devant moi.
 bars 0
 hold 0
 allow move strike
 tag foe SPACE: hit him | ESPACE : frappe-le
-hint SPACE: the SWORD. Get close, and hit the lantern man | ESPACE : l'ÉPÉE. Approche, et frappe l'homme-lanterne
+hint SPACE: the SWORD. Get close, and hit the Lanternman | ESPACE : l'ÉPÉE. Approche, et frappe le Lanternier
 fight
 wait .5
 reach -6
@@ -116,7 +116,7 @@ spawn guard 1.6 -21.5
 hold 1
 line My father also left me his bombs. They all have the same flaw: | Mon père m'a aussi laissé ses bombes. Elles ont toutes le même défaut :
 line [worried] they go off one second late. | elles explosent avec une seconde de retard.
-line [smile] So I never throw one at a man. I throw it where he will be. | Alors je n'en lance jamais sur un homme. J'en lance où il sera.
+line [smile] So I never throw one at a man. I throw it where he will be. | Alors je n'en lance jamais sur un homme. Je vise l'endroit où il sera.
 bars 0
 hold 0
 allow move strike bomb dash
@@ -150,7 +150,7 @@ reach -33
 spawn brute 0 -41
 spawn archer -4.5 -42
 spawn archer 4.5 -42
-hint They can hit each other | Ils peuvent se frapper entre eux
+hint Their blows hurt each other too. Stand between two of them, then get out of the way | Leurs coups les blessent aussi entre eux. Place-toi au milieu, puis écarte-toi
 fight
 allow
 bars 1
@@ -165,7 +165,7 @@ line [surprised] The King? He cannot know. I told no one. | Le Roi ? Il ne peut 
 say dying [pain] THE LANTERNMAN | LE LANTERNIER : He said you would say that, too. | Il a dit que tu dirais ça aussi.
 gone dying
 wait 1.2
-line [worried] ... | ...
+line [worried] Then someone gives orders in his name. Someone who stands right behind him. | Alors quelqu'un donne des ordres à sa place. Quelqu'un qui se tient juste derrière lui.
 bars 0
 allow move strike bomb dash sight
 camera 11.5 .45 follow
@@ -186,8 +186,8 @@ bars 1
 sew 1 3
 card
 camera 8 .34 0 -4.4
-say hiri [grin] HIRI | HIRI : Welcome! Three hundred duels, not one scratch. | Bienvenue ! Trois cents duels, pas une égratignure.
-say hiri [smug] HIRI | HIRI : I never lift a finger. The gods strike for me. | Je ne lève jamais le petit doigt. Les dieux frappent pour moi.
+say hiri [grin] HIRI | HIRI : Welcome! The road to the King goes through me. Three hundred duels, not one scratch. | Bienvenue ! Pour aller chez le Roi, on passe par moi. Trois cents duels, pas une égratignure.
+say hiri [smug] HIRI | HIRI : I never lift a finger. God strikes for me. | Je ne lève jamais le petit doigt. Dieu frappe pour moi.
 camera 9 .42 0 5
 line [worried] I see three futures around this man. | Je vois trois futurs autour de cet homme.
 line [doubt] Three. | Trois.
@@ -198,7 +198,8 @@ allow move strike bomb dash sight
 meter .5
 helper -3 -3 0
 helper 3 -3 1
-hint They are INVISIBLE, but you see their ghosts: throw bombs at those. Snow keeps footprints, too | Ils sont INVISIBLES, mais tu vois leurs fantômes : vise-les à la bombe. Et la neige garde les traces
+hint Two INVISIBLE men strike for him: throw your bombs at their GHOSTS | Deux hommes INVISIBLES frappent pour lui : tes bombes, sur leurs FANTÔMES
+hint2 One cut, then they guard. RUSH through their blow, or bomb their ghosts. Snow keeps their footprints | Un coup, puis ils se protègent. TRAVERSE leur attaque, ou bombarde leurs fantômes. La neige garde leurs traces
 bossbar HIRI, HANDS OF GOD | HIRI, MAINS DE DIEU
 bark hiri HIRI | HIRI : You feel it? Divine breath! | Tu le sens ? Le souffle divin !
 fight 1
@@ -208,10 +209,10 @@ bars 1
 camera 8 .36 boss
 pose hiri cower
 line [doubt] Two servants in cloth the colour of nothing. | Deux serviteurs vêtus d'une étoffe couleur de rien.
-say hiri [fear>sad] HIRI | HIRI : ...Please. They applaud me. Do you know what that is, to be applauded? | ...Pitié. On m'applaudit. Tu sais ce que c'est, être applaudi ?
+say hiri [fear>sad] HIRI | HIRI : ...Please. They applaud me. Do you know what that is, to be applauded? | ...Pitié. On m'applaudit. Tu sais ce que c'est, d'être applaudi ?
 line [calm] Go home, Hiri. | Rentre chez toi, Hiri.
 say hiri [sad>surprised] HIRI | HIRI : He warned me about you. "She always watches the one who is talking." | Il m'avait prévenu. « Elle regarde toujours celui qui parle. »
-line [worried] Who is he, to know that? | Qui est-il, pour savoir ça ?
+line [worried] Him again. The man behind the King. | Encore lui. L'homme derrière le Roi.
 gone hiri
 sew 0 1.6
 wait 1.6
@@ -242,7 +243,7 @@ sfx strike
 boss spirolo 7 -5
 hold 1
 camera 11 .42 0 -1
-say spirolo [grin>angry] SPIROLO | SPIROLO : TooslowtooslowTOOSLOW! | Troplenttroplent TROP LENT !
+say spirolo [grin>angry] SPIROLO | SPIROLO : Hesaidyouwouldstophere! Tooslowtooslow TOO SLOW! | Iladitquetut'arrêteraisici ! Troplentetroplente TROP LENTE !
 line [worried] He is faster than my second. | Il est plus rapide que ma seconde.
 say desiris [cold>determined] DESIRIS WINTER | DESIRIS WINTER : Then forget him. Break the ice. I will do the rest. | Alors oublie-le. Brise la glace. Je m'occupe du reste.
 hold 0
@@ -294,7 +295,11 @@ think Little doll, little doll, walk for us! | Petite poupée, petite poupée, m
 bars 0
 allow move dash
 camera 13.5 .40 follow
-hint RUN. Read where the hands will fall. The bridge comes undone behind you | COURS. Lis où les mains vont tomber. Le pont se découd derrière toi
+hint RUN. Read where the hands will fall. The bridge comes undone behind you | COURS. Regarde où les mains vont tomber. Le pont se découd derrière toi
+chase 1
+reach -20
+chase 1
+reach -34
 chase 1
 reach -47.6
 chase 0
@@ -320,14 +325,16 @@ camera 11.5 .56 follow
 allow move strike bomb dash sight
 meter .5
 bossbar THE TWINS | LES JUMELLES
-hint They parry the sword. Dodge, and hit them right AFTER they strike. A bomb always gets through | Elles parent l'épée. Esquive, et frappe juste APRÈS leur coup. Une bombe passe toujours
+hint Hit them just AFTER they strike | Frappe-les juste APRÈS leur coup
+hint2 They parry. One cut after each of their blows, no more. A BOMB always gets through | Elles parent. Un seul coup d'épée après chaque attaque. Une BOMBE passe toujours
 fight
 allow
 bars 1
 camera 8 .36 0 -54
+walk 0 -52.4
 line [angry] The doll. Show me. | La poupée. Montrez-la-moi.
 line [surprised] It is me. The coat, the braid. Even the scar I got last winter. | C'est moi. Le manteau, la tresse. Même la cicatrice de l'hiver dernier.
-line [worried] He has been studying me for years. | Il m'étudie depuis des années.
+line [worried] He has been studying me for years. And I have never seen his face. | Il m'étudie depuis des années. Et moi, je n'ai jamais vu son visage.
 sew 0 1.6
 wait 1.6
 
@@ -341,7 +348,7 @@ allow
 bars 1
 sew 1 3.5
 card
-line [tired] Dawn. I know this place. The well. The swing. | L'aube. Je connais cet endroit. Le puits. La balançoire.
+line [tired] Solstice morning. I know this place. The well. The swing. | Le matin du solstice. Je connais cet endroit. Le puits. La balançoire.
 line [sad] I grew up here, before it burned. | J'ai grandi ici, avant l'incendie.
 actor amb amblico 1.1 -3.2 -25
 camera 7.5 .32 0 -2
@@ -363,9 +370,10 @@ bars 0
 camera 12 .54 follow
 allow move strike bomb dash sight
 meter .6
-hint He lies to your Sight. But a lie casts no SHADOW | Il ment à ta vision. Mais un mensonge n'a pas d'OMBRE
-barkhp 6 amblico AMBLICO | AMBLICO : Ask yourself why you remember no failure. | Demande-toi pourquoi tu ne te souviens d'aucun échec.
-barkhp 3 amblico AMBLICO | AMBLICO : I did it for you, Clare! | Je l'ai fait pour toi, Clare !
+hint A lie casts no SHADOW: hit the one who has one | Un mensonge n'a pas d'OMBRE : frappe celui qui en a une
+hint2 One cut, then he guards. RUSH through his blow, or bomb his ghost. And look for the SHADOW | Un coup, puis il se protège. TRAVERSE son attaque, ou bombarde son fantôme. Et cherche l'OMBRE
+barkhp 10 amblico AMBLICO | AMBLICO : Ask yourself why you cannot remember ever being wrong. | Demande-toi pourquoi tu ne te souviens d'aucune erreur.
+barkhp 5 amblico AMBLICO | AMBLICO : I did it for you, Clare! | Je l'ai fait pour toi, Clare !
 fight
 allow
 bars 1
@@ -376,13 +384,14 @@ walk -1.2 -.6
 face 120
 say amb [sad>surprised] AMBLICO | AMBLICO : You were wrong once. | Tu t'es trompée une fois.
 say amb [sad>sad] AMBLICO | AMBLICO : You were nine. You saw your father come home through the snow. You set the table. | Tu avais neuf ans. Tu as vu ton père rentrer sous la neige. Tu as mis la table.
-say amb [sad>tears] AMBLICO | AMBLICO : You waited three days. You stopped eating. So I took the memory away. | Tu as attendu trois jours. Tu ne mangeais plus. Alors j'ai retiré le souvenir.
+say amb [sad>tears] AMBLICO | AMBLICO : You waited three days. You stopped eating. So I took the memory away. | Tu as attendu trois jours. Tu ne mangeais plus. Alors je t'ai retiré ce souvenir.
 line [tears] My father... | Mon père...
-say amb [angry>tears] AMBLICO | AMBLICO : Dev had him killed on the road. He wanted to know if you could be wrong. | Dev l'a fait tuer sur la route. Il voulait savoir si tu pouvais te tromper.
-say amb [calm>angry] AMBLICO | AMBLICO : You can. He has built everything on it since. | Tu peux. Il a tout bâti là-dessus.
+say amb [angry>tears] AMBLICO | AMBLICO : King Dev killed him on the road. He wanted to know if you could be wrong. | Le Roi Dev l'a tué sur la route. Il voulait savoir si tu pouvais te tromper.
+say amb [calm>angry] AMBLICO | AMBLICO : You can. He has studied you ever since. The man behind the King is the King. | Tu peux. Depuis, il t'étudie. L'homme derrière le Roi, c'est le Roi.
+line [angry] And I was running to save him. | Et moi qui courais le sauver.
 wait 1
-line [determined] Then the dream can be wrong. | Alors le rêve peut se tromper.
-say amb [sad>determined] AMBLICO | AMBLICO : Dreams don't lie. We do, about what we are looking at. Go. | Les rêves ne mentent pas. C'est nous, sur ce qu'on y regarde. Va.
+line [determined] Then my dream can be wrong, too. | Alors mon rêve aussi peut se tromper.
+say amb [sad>determined] AMBLICO | AMBLICO : Dreams don't lie. We do, about what we are looking at. Go and look at him. | Les rêves ne mentent pas. C'est nous, sur ce qu'on y regarde. Va le regarder, lui.
 sew 0 1.8
 wait 1.8
 
@@ -398,7 +407,7 @@ bars 1
 sew 1 3.5
 card
 line [worried] The cellars of the palace. Something down here is keeping time. | Les caves du palais. Quelque chose, ici, bat la mesure.
-line [worried] A workshop. Thread up to the ceiling. All of it the blue of my coat. | Un atelier. Du fil jusqu'au plafond. Tout est du bleu de mon manteau.
+line [worried] A workshop. Thread up to the ceiling, all the blue of my coat. The doll was made here. | Un atelier. Du fil jusqu'au plafond, du bleu de mon manteau. La poupée vient d'ici.
 camera 8 .32 0 -3
 walk 0 -1.2
 say sm [still] THE SEAMSTRESS | LA COUSEUSE : Tick. | Tic.
@@ -415,7 +424,8 @@ camera 15 .64 follow
 allow move strike bomb dash sight
 meter 1
 bossbar THE SEAMSTRESS | LA COUSEUSE
-hint RUSH through the turning thread. Hit her only when her HEART is open. A bomb on the ghost with the open heart is just in time | FONCE à travers le fil qui tourne. Frappe-la seulement quand son CŒUR est ouvert. Une bombe sur le fantôme au cœur ouvert tombe pile
+hint RUSH through the turning thread. Hit her only when her HEART is open | FONCE à travers le fil qui tourne. Frappe-la seulement quand son CŒUR est ouvert
+hint2 Her brass feels nothing. As soon as her GHOST's heart opens, throw your bomb: it gets there in time | Le laiton ne sent rien. Dès que le cœur de son FANTÔME s'ouvre, lance ta bombe : elle arrivera à temps
 barkhp 4 seam THE SEAMSTRESS | LA COUSEUSE : Tick-tick. Tick-tick. | Tic-tic. Tic-tic.
 barkhp 2 seam THE SEAMSTRESS | LA COUSEUSE : Tickticktickticktick. | Tictictictictictic.
 fight
@@ -423,11 +433,11 @@ allow
 bars 1
 camera 8 .34 0 -3
 walk 0 -1.6
-line [tired] She never missed a stitch. She never changed her mind, either. | Elle n'a pas raté un seul point. Elle n'a jamais changé d'avis non plus.
+line [tired] She never missed a stitch. She never changed her mind, either. | Elle n'a jamais raté un point. Ni changé d'avis.
 walk 0 -5.4
 line [worried] There is a pattern on her table. The plaza. The carpet. The King. | Il y a un patron sur sa table. La place. Le tapis. Le Roi.
-line [surprised] And me, with my arm raised. | Et moi, le bras levé.
-line [angry] Dev has already had tonight sewn. | Dev a déjà fait coudre la nuit de ce soir.
+line [surprised] Where the hooded figure should be, there is a hole. My size. | À la place de la silhouette encapuchonnée, un trou. À ma taille.
+line [angry] Dev has already had tonight sewn. | Dev a déjà fait coudre ce qui arrive ce soir.
 wait .6
 line [smile] Good thing I am not a machine. | Heureusement que je ne suis pas une machine.
 sew 0 1.8
@@ -454,11 +464,11 @@ line [worried] Nobody is standing behind the King. | Personne ne se tient derri�
 walk -1.7 -2.4
 camera 7.5 .33 -.4 -3.6
 say king [calm>determined] KING DEV | LE ROI DEV : You are late, Clare. I had the carpet cleaned at noon. | Tu es en retard, Clare. J'ai fait nettoyer le tapis à midi.
-line [calm] I came to save you. | Je suis venue vous sauver.
+line [calm] I was coming to save you. | Je venais vous sauver.
 say king [smile>surprised] KING DEV | LE ROI DEV : I know. I sent you the dream. | Je sais. C'est moi qui t'ai envoyé le rêve.
-say king [calm>worried] KING DEV | LE ROI DEV : Not by magic. I just made sure that each night you had a reason to be afraid for me. | Pas par magie. J'ai seulement veillé à ce que chaque soir, tu aies une raison d'avoir peur pour moi.
+say king [calm>worried] KING DEV | LE ROI DEV : Not by magic. I just made sure that you were afraid for me, every night. | Pas par magie. J'ai seulement veillé à ce que tu aies peur pour moi, chaque soir.
 line [worried] Why? | Pourquoi ?
-say king [cold>worried] KING DEV | LE ROI DEV : A seer who loves her King sees his enemies. A seer who does not... sees him. | Une voyante qui aime son Roi voit ses ennemis. Une voyante qui ne l'aime pas... le voit, lui.
+say king [cold>worried] KING DEV | LE ROI DEV : A seer who fears for her King watches his enemies. Never him. | Une voyante inquiète pour son Roi surveille ses ennemis. Jamais lui.
 line [angry] You killed my father. | Vous avez tué mon père.
 say king [smirk>angry] KING DEV | LE ROI DEV : There she is. Strike, then. I know exactly where. | La voilà. Frappe, alors. Je sais exactement où.
 gone king
@@ -468,10 +478,11 @@ camera 12 .55 follow
 allow move strike bomb dash sight
 meter 1
 bossbar KING DEV | LE ROI DEV
-hint He sidesteps your sword, then gloats: hit him THEN. He does not see bombs coming | Il esquive ton épée, puis il fait le malin : frappe-le À CE MOMENT-LÀ. Et il ne voit pas venir les bombes
-barkhp 8 king KING DEV | LE ROI DEV : Left. You always go left when you are angry. | À gauche. Tu vas toujours à gauche quand tu es en colère.
-barkhp 5 king KING DEV | LE ROI DEV : Your father stepped back, too. Just like that. | Ton père a reculé, lui aussi. Exactement comme ça.
-barkhp 3 king KING DEV | LE ROI DEV : ...I did not foresee that. | ...Ça, je ne l'avais pas prévu.
+hint He sidesteps, then gloats: hit him THEN | Il esquive, puis il fait le malin : frappe-le À CE MOMENT-LÀ
+hint2 One cut, then he guards. He never sees BOMBS coming: throw them at his ghost | Un coup, puis il se protège. Il ne voit jamais venir les BOMBES : vise son fantôme
+barkhp 12 king KING DEV | LE ROI DEV : Left. You always go left when you are angry. | À gauche. Tu vas toujours à gauche quand tu es en colère.
+barkhp 8 king KING DEV | LE ROI DEV : Your father stepped back, too. Just like that. | Ton père a reculé, lui aussi. Exactement comme ça.
+barkhp 4 king KING DEV | LE ROI DEV : ...I did not foresee that. | ...Ça, je ne l'avais pas prévu.
 mercy 1
 fight
 allow
@@ -480,8 +491,8 @@ camera 8 .36 boss
 stand 2
 wait .3
 say king [pain>angry] KING DEV | LE ROI DEV : Well? You have seen it a thousand times. Finish it. | Eh bien ? Tu l'as vu mille fois. Finis-en.
-line [worried] He is right. I have seen it. A hooded figure. A raised arm. The King falls. | Il a raison. Je l'ai vu. Une silhouette encapuchonnée. Un bras levé. Le Roi tombe.
-line [worried] And under the hood, nobody. | Et sous la capuche, personne.
+line [worried] He is right. I have seen it. The hood. The raised hand. The King falls. | Il a raison. Je l'ai vu. La capuche. La main levée. Le Roi tombe.
+line [worried] Under the hood, nobody. On the pattern, a hole my size. | Sous la capuche, personne. Sur le patron, un trou à ma taille.
 line [sad] I never asked whose hand it was. | Je n'ai jamais demandé à qui était la main.
 line [surprised] It was mine. | C'était la mienne.
 line [determined] No. I will not be your dream. | Non. Je ne serai pas votre rêve.
@@ -489,7 +500,8 @@ say king [smirk>determined] KING DEV | LE ROI DEV : And you lower your sword. Th
 bars 0
 allow move dash
 camera 12 .55 follow
-hint In the dream, you threw a bomb. It goes off LATE: now. Stay out of the circle | Dans le rêve, tu as lancé une bombe. Elle explose EN RETARD : maintenant. Sors du cercle
+hint Get out of the circle! | Sors du cercle !
+hint2 The bomb you threw in the dream goes off LATE: now. Get out of the circle, and stay out | La bombe lancée dans le rêve explose EN RETARD : maintenant. Sors du cercle, et restes-en loin
 finale
 allow
 bars 1
@@ -504,8 +516,8 @@ say king [smile>sad] KING DEV | LE ROI DEV : ...That is very good, Clare. | ...C
 goneboss
 sfx bell
 wait 2.2
-line [calm] I have never been wrong. | Je ne me suis jamais trompée.
-line [tired] I only mistook who I was looking at. | Je m'étais seulement trompée sur la personne que je regardais.
+line [calm] The dream was never wrong. | Le rêve ne s'est jamais trompé.
+line [tired] I was. I did not recognise myself. | Moi, si. Je ne m'y étais pas reconnue.
 sew 0 2.4
 wait 2.6
 
@@ -521,9 +533,9 @@ sew 1 4
 card
 line [smile] Morning. The longest night is over. | Le matin. La plus longue nuit est finie.
 line I look for the next second, out of habit. | Je cherche la seconde suivante, par habitude.
-line [doubt] There are two of me. | Il y a deux moi.
+line [doubt] There are two of me. | Je me vois. Deux fois.
 fork 1
-line Neither is certain. | Aucune n'est certaine.
+line Neither is certain. | Aucune des deux n'est certaine.
 line [shut] How restful. | Comme c'est reposant.
 bars 0
 allow move

@@ -188,6 +188,16 @@ void hammeringCosts() {
     CHECK(hb.won <= 8);
 }
 
+// The great ones cannot be hammered down: one plain cut, and they guard.
+void theGreatOnesAreRead() {
+    auto king = [](World& w) { w.b.round = 9; w.spawn(K_KING, 0, -4); };
+    auto friendOfOld = [](World& w) { w.b.round = 9; w.lies = 2; w.spawn(K_AMBLICO, 0, -4); };
+    Score hk = fights(12, false, king), rk = fights(12, true, king), ha = fights(12, false, friendOfOld), ra = fights(12, true, friendOfOld);
+    std::printf("solstice: 12 duels, hammering / reading. King: %d / %d won. Amblico: %d / %d won\n", hk.won, rk.won, ha.won, ra.won);
+    CHECK(hk.won <= 5 && rk.won >= 11);
+    CHECK(ha.won <= 5 && ra.won >= 11);
+}
+
 // The Seamstress is a machine: nothing Clare does changes what she will do.
 void theMachineNeverChangesHerMind() {
     World a; a.b.round = 8; a.p.z = 4; a.spawn(K_SEAM, 0, -5.6f);
@@ -221,6 +231,7 @@ void test_solstice() {
     theBombIsLate();
     theBombFindsTheGhost();
     hammeringCosts();
+    theGreatOnesAreRead();
     theMachineNeverChangesHerMind();
     onlyReadingBeatsTheMachine();
     replay();

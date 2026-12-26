@@ -5,6 +5,7 @@
 //   SOL_BOT=1       the bot plays (2: it only hammers the sword; 3: slow to react)      SOL_MUTE=1  silent
 //   SOL_AFTER=1     with SOL_SHOTS: go on after the credits, pressing SPACE every second (2: by the other
 //                   ending, 3: straight on between the two roads), until the story has begun again (again=1)
+//   SOL_PAUSE=s     with SOL_SHOTS: ESC after s seconds
 //   SOL_ONE=1       with SOL_SHOTS: stop as soon as that chapter is over (finished=1)
 //   SOL_BENCH=1     with SOL_SHOTS: print the mean cost of a picture (GPU included)
 //   SOL_SHOTS=dir   no window: run SOL_TIME seconds as fast as possible, writing a
@@ -57,7 +58,7 @@ void key(SDL_Scancode k) {
     case SDL_SCANCODE_L: pressed.lang = true; break;
     case SDL_SCANCODE_M: st::synthMute(!st::synthMuted()); break;
     case SDL_SCANCODE_F: SDL_SetWindowFullscreen(win, SDL_GetWindowFlags(win) & SDL_WINDOW_FULLSCREEN_DESKTOP ? 0 : SDL_WINDOW_FULLSCREEN_DESKTOP); break;
-    case SDL_SCANCODE_ESCAPE: if (!game.onTitle()) game.title(); break;
+    case SDL_SCANCODE_ESCAPE: game.escape(); break;
     default: break; } }
 void poll() {
     SDL_Event e; while (SDL_PollEvent(&e)) switch (e.type) {
@@ -66,7 +67,7 @@ void poll() {
         case SDL_MOUSEBUTTONDOWN: if (e.button.button == SDL_BUTTON_LEFT) pressed.in.strike = pressed.ok = true; if (e.button.button == SDL_BUTTON_MIDDLE) pressed.in.dash = true; break;
         case SDL_CONTROLLERDEVICEADDED: if (!pad) pad = SDL_GameControllerOpen(e.cdevice.which); break;
         case SDL_CONTROLLERDEVICEREMOVED: if (pad) { SDL_GameControllerClose(pad); pad = nullptr; } break;
-        case SDL_CONTROLLERBUTTONDOWN: switch (e.cbutton.button) { case SDL_CONTROLLER_BUTTON_A: case SDL_CONTROLLER_BUTTON_X: pressed.in.strike = pressed.ok = true; break; case SDL_CONTROLLER_BUTTON_Y: pressed.in.bomb = true; break; case SDL_CONTROLLER_BUTTON_B: pressed.in.dash = true; break; case SDL_CONTROLLER_BUTTON_LEFTSHOULDER: pressed.turnL = true; break; case SDL_CONTROLLER_BUTTON_RIGHTSHOULDER: pressed.turnR = true; break; } break; }
+        case SDL_CONTROLLERBUTTONDOWN: switch (e.cbutton.button) { case SDL_CONTROLLER_BUTTON_A: case SDL_CONTROLLER_BUTTON_X: pressed.in.strike = pressed.ok = true; break; case SDL_CONTROLLER_BUTTON_Y: pressed.in.bomb = true; break; case SDL_CONTROLLER_BUTTON_B: pressed.in.dash = true; break; case SDL_CONTROLLER_BUTTON_START: if (game.onTitle()) pressed.ok = true; else if (game.paused) game.resumePlay(); else game.escape(); break; case SDL_CONTROLLER_BUTTON_BACK: if (game.onTitle()) pressed.lang = true; else game.escape(); break; case SDL_CONTROLLER_BUTTON_DPAD_LEFT: case SDL_CONTROLLER_BUTTON_LEFTSHOULDER: pressed.turnL = true; break; case SDL_CONTROLLER_BUTTON_DPAD_RIGHT: case SDL_CONTROLLER_BUTTON_RIGHTSHOULDER: pressed.turnR = true; break; } break; }
     const Uint8* s = SDL_GetKeyboardState(nullptr); Input& in = pressed.in; in.mx = (float)((s[SDL_SCANCODE_D] || s[SDL_SCANCODE_RIGHT]) - (s[SDL_SCANCODE_A] || s[SDL_SCANCODE_LEFT])); in.mz = (float)((s[SDL_SCANCODE_S] || s[SDL_SCANCODE_DOWN]) - (s[SDL_SCANCODE_W] || s[SDL_SCANCODE_UP])); in.sight = s[SDL_SCANCODE_E] || (SDL_GetMouseState(nullptr, nullptr) & SDL_BUTTON_RMASK);
     if (pad) { float x = SDL_GameControllerGetAxis(pad, SDL_CONTROLLER_AXIS_LEFTX) / 32767.f, y = SDL_GameControllerGetAxis(pad, SDL_CONTROLLER_AXIS_LEFTY) / 32767.f; if (x * x + y * y > .06f) { in.mx = x; in.mz = y; } in.sight |= SDL_GameControllerGetAxis(pad, SDL_CONTROLLER_AXIS_TRIGGERRIGHT) > 9000 || SDL_GameControllerGetAxis(pad, SDL_CONTROLLER_AXIS_TRIGGERLEFT) > 9000; } }
 void step() { game.tick(pressed); Input held = pressed.in; pressed = Keys(); pressed.in.mx = held.mx; pressed.in.mz = held.mz; pressed.in.sight = held.sight; }
@@ -116,8 +117,8 @@ int main(int, char**) {
     if (headless) {
         const int W = atoi(env("SOL_W", "1280")), H = W * 9 / 16; st::gfxResize(W, H); GLuint tex, fbo; glGenTextures(1, &tex); glBindTexture(GL_TEXTURE_2D, tex); glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA8, W, H, 0, GL_RGBA, GL_UNSIGNED_BYTE, nullptr); glGenFramebuffers(1, &fbo); glBindFramebuffer(GL_FRAMEBUFFER, fbo); glFramebufferTexture2D(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_2D, tex, 0);
         const int total = (int)(atof(env("SOL_TIME", "20")) * HZ), every = std::max(1, (int)(atof(env("SOL_EVERY", "2")) * HZ)), from = (int)(atof(env("SOL_FROM", "0")) * HZ); std::vector<unsigned char> px(W * H * 4); st::Frame f; stbi_flip_vertically_on_write(1); if (!*env("SOL_CHAPTER")) pressed.ok = false;
-        const bool after = *env("SOL_AFTER"); game.botHome = env("SOL_AFTER")[0] == '2'; game.botStraight = env("SOL_AFTER")[0] == '3'; bool again = false;
-        for (int i = 1; i <= total && (!game.finished || after); i++) { if (after && game.finished && i % HZ == 0) pressed.ok = true; step(); if (*env("SOL_ONE") && game.unlocked > atoi(env("SOL_CHAPTER"))) game.finished = true; if (game.finished && !game.onTitle() && game.resume == 1) { again = true; break; } game.compose(f, W, H); bool shot = i >= from && i % every == 0; if (shot || i % 60 == 0) st::gfxRender(f, fbo);
+        const int pauseAt = atoi(env("SOL_PAUSE")) * HZ; const bool after = *env("SOL_AFTER"); game.botHome = env("SOL_AFTER")[0] == '2'; game.botStraight = env("SOL_AFTER")[0] == '3'; bool again = false;
+        for (int i = 1; i <= total && (!game.finished || after); i++) { if (pauseAt && i == pauseAt) game.escape(); if (after && game.finished && i % HZ == 0) pressed.ok = true; step(); if (*env("SOL_ONE") && game.unlocked > atoi(env("SOL_CHAPTER"))) game.finished = true; if (game.finished && !game.onTitle() && game.resume == 1) { again = true; break; } game.compose(f, W, H); bool shot = i >= from && i % every == 0; if (shot || i % 60 == 0) st::gfxRender(f, fbo);
             if (*env("SOL_BENCH") && i % 480 == 0) { for (int k = 0; k < 6; k++) st::gfxRender(f, fbo); st::gfxFinish(); Uint64 t0 = SDL_GetPerformanceCounter(); for (int k = 0; k < 20; k++) st::gfxRender(f, fbo); st::gfxFinish(); slow += (SDL_GetPerformanceCounter() - t0) * 1000.f / SDL_GetPerformanceFrequency(); timed += 20; } if (shot) { glBindFramebuffer(GL_FRAMEBUFFER, fbo); glPixelStorei(GL_PACK_ALIGNMENT, 1); glReadPixels(0, 0, W, H, GL_RGBA, GL_UNSIGNED_BYTE, px.data()); for (size_t k = 3; k < px.size(); k += 4) px[k] = 255; char n[512]; snprintf(n, sizeof n, "%s/s%05d.png", shots.c_str(), i); stbi_write_png(n, W, H, 4, px.data(), W * 4); } if (i % (HZ * 5) == 0) printf("%s\n", game.status().c_str()); }
         if (timed) printf("BENCH %.2f ms over %d pictures\n", slow / timed, timed);
         printf("END %s again=%d finished=%d gl=%d\n", game.status().c_str(), again, game.finished, st::gfxError()); return 0; }

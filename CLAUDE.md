@@ -321,7 +321,8 @@ one second late: throw it at the ghost of where he will be. It does not use `src
 - `src/solstice/sim.*` — the fight: copyable, deterministic World; `foresee()` steps a copy.
   Reading beats hammering: the rush goes through blows and sharpens the next cut, bombs (`BOMB_*`)
   break guards and ice, and the Seamstress (chapter 6, `PATTERN`) is a pure machine — nothing the
-  player does may ever change her pattern (`theMachineNeverChangesHerMind`)
+  player does may ever change her pattern (`theMachineNeverChangesHerMind`).
+  The great ones (Hiri's helpers, the twins, Amblico, the King) take one plain cut per opening, then guard: `theGreatOnesAreRead`
 - `src/solstice/director.*` — runs `src/levels/solstice/story.txt` (all dialogue, staging and
   fights are data; the commands are listed at the top of `director.cpp`)
 - `tools/faces` — draws the dialogue close-ups from curves, in silk thread (`make faces`); a line of `story.txt` picks its

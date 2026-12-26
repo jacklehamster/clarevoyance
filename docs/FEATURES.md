@@ -120,6 +120,10 @@ check: `make -j4 test-solstice` (a bot finishes each chapter) and `tests/test_so
 | S6 | The bridge | Chapter IV. | Giant hands fall on the gold discs while the bridge comes undone behind you. |
 | S7 | The bomb from the dream | Chapter VII, the end. | The bomb thrown in the prologue finally goes off. |
 | S8 | Two endings | Chapter VIII, the fork. | Left: the North. Right: home. Straight on works too: the side she passes the signpost on decides. After THE END, SPACE goes back to the title, which offers to play again from the start; LEFT / RIGHT choose a chapter. |
+| S9 | One plain cut per opening | Any great duel (II, IV, V, VII): cut twice in a row. | The second plain cut clinks: they guard at once. A rush through a blow, or a bomb, still goes through. Hammering alone no longer wins. |
+| S10 | Pause | ESC (Start on a pad) in play; SPACE goes on, ESC again leaves. | Everything stops and every key is listed. |
+| S11 | Hints that come back | Do nothing in the dream, stop on the road, or die in a duel. | The hint returns; after a refused cut or a death a second, fuller one replaces it (`hint2`). |
+| S12 | The chase has two halts | Chapter IV, the bridge: die in the second half. | She starts again from the last halt, not from the gate. |
 | S9 | Two languages | L. | English / French, everywhere. |
 | S10 | Close places | Any chapter. | A few seconds of walking at most between two encounters; Clare walks faster out of combat. |
 | S11 | The rush | SHIFT / K / middle click / pad B, taught in chapter I. | A 3.4 m burst during which nothing touches Clare. Rushing *through* a blow makes the sword glow: the next cut deals double damage and interrupts. |
