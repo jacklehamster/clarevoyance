@@ -324,7 +324,7 @@ one second late: throw it at the ghost of where he will be. It does not use `src
   player does may ever change her pattern (`theMachineNeverChangesHerMind`)
 - `src/solstice/director.*` — runs `src/levels/solstice/story.txt` (all dialogue, staging and
   fights are data; the commands are listed at the top of `director.cpp`)
-- `tools/faces` — draws the dialogue close-ups from curves (`make faces`); a line of `story.txt` picks its
+- `tools/faces` — draws the dialogue close-ups from curves, in silk thread (`make faces`); a line of `story.txt` picks its
   expression with `[sad]` or `[angry>tears]` (speaker > Clare). No picture generator is used anywhere
 - `tools/bake` — paints the character sheets in `art/solstice` from 3D models (`make bake`)
 - Tests: `make -j4 test-solstice` (a bot finishes every chapter, no window) and
