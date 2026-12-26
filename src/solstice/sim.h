@@ -58,7 +58,7 @@ struct World {
     uint32_t tick = 0, wtick = 0, rng = 1;
     Player p; Enemy e[MAX_E]; Cut c[MAX_CUT]; Bomb o[MAX_BOMB]; Shot s[MAX_SHOT]; Haz h[MAX_HAZ];
     Bounds b;
-    uint8_t ice = 0, sightOk = 0, canStrike = 1, canDash = 1, canBomb = 1, mercy = 0, ally = 0, lies = 0, chase = 0, truce = 0;   // truce: nobody attacks; ally: Clare is the player's to move; mercy: the King stops at one breath; lies: false Amblicos to keep up
+    uint8_t ice = 0, sightOk = 0, canStrike = 1, canDash = 1, canBomb = 1, mercy = 0, ally = 0, lies = 0, chase = 0, truce = 0, help = 0;   // help: Desiris breaks the ice for her, after too many defeats; truce: nobody attacks; ally: Clare is the player's to move; mercy: the King stops at one breath; lies: false Amblicos to keep up
     float chaseZ = 0; int16_t chaseT = 0; int16_t bossHp = 0, bossMax = 0; int16_t hurtsTaken = 0, cutsHit = 0;
 
     Enemy* spawn(int kind, float x, float z, int hp = 0);

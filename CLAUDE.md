@@ -324,13 +324,14 @@ one second late: throw it at the ghost of where he will be. It does not use `src
   Reading beats hammering: the rush goes through blows and sharpens the next cut, bombs (`BOMB_*`)
   break guards and ice, and the Seamstress (chapter 6, `PATTERN`) is a pure machine — nothing the
   player does may ever change her pattern (`theMachineNeverChangesHerMind`).
+  After `HELP_AFTER` defeats in one fight the wounds stay and Desiris breaks Spirolo's ice (`World::help`): the game can be finished.
   The great ones (Hiri's helpers, the twins, Amblico, the King) take one plain cut per opening, then guard: `theGreatOnesAreRead`
 - `src/solstice/director.*` — runs `src/levels/solstice/story.txt` (all dialogue, staging and
   fights are data; the commands are listed at the top of `director.cpp`)
 - `src/solstice/places.cpp`, `regions.*` + `src/levels/solstice/world.txt` — the world off the road:
   12 side places (ribbons of ground, people, puzzles, minigames, 20 loose ends), entered by `gate`s
   while an `explore` waits on the main road. Commands: top of `places.cpp`. Never needed to finish,
-  and never a new control. The bot tries every place (`SOL_PLACE=name`) and every gate (`SOL_SIDE=1`)
+  and never a new control. The way on is an arch too (`ONWARD`): every `explore` of the main road shows its exit. The bot tries every place (`SOL_PLACE=name`) and every gate (`SOL_SIDE=1`)
 - `src/solstice/prompts.h` — the names of the controls for the keyboard and for Xbox, PlayStation and Switch pads. A text
   never names a key: write `{strike}`, `{bomb}`, `{dash}`, `{sight}`, `{walk}`… The last device touched decides (`theScreenNamesTheRightButton`)
 - `src/levels/solstice/knights.mid` — the user's song ("Knights from another galaxy"), their own MIDI file, read as it is (`src/stage/midi.h`)

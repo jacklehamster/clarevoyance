@@ -9,6 +9,7 @@ const float TRAVEL = 1.35f;   // with nobody to fight, Clare does not dawdle
 const float P_SPEED = 4.3f / HZ, P_R = .30f, E_R = .38f, DASH_SPEED = 15.5f / HZ;
 const int   DASH_T = 15, DASH_FULL = 11, DASH_CD = 20, SWING_T = 15, FINISH_T = 34, COMBO_T = 34, INV_T = 66, HURT_T = 18;
 const int   HEAVY = 2;                          // knots of life a heavy blow undoes (lance, hammer, rock, King)
+const float HELP_NEAR = 1.5f;                   // Desiris never opens the ice nearer than this to Clare
 const float FALL_R = .45f;                      // this near the middle of a hole in the ice, Clare falls in too
 const float PROVOKED = 6.f;                     // a cut that lands on nobody calls the nearest foe within this many metres
 const float CUT_FWD = .85f, CUT_R = 1.12f, LEAN = 2.7f; const int CUT_ACTIVE = 5;
@@ -146,7 +147,9 @@ void spirolo(World& w, int i, std::vector<Ev>* ev) {
     case E_IDLE: face(e, p.x, p.z); return;   // held by the script: she is being talked to
     case E_ENTER: face(e, p.x, p.z); if (e.t > 30) { set(e, E_MOVE); e.cd = 30; } return;
     case E_MOVE: { face(e, p.x, p.z); float d = hyp(e.x, e.z); if (d < 9.2f && d > .1f) go(w, e, e.x / d, e.z / d, t.speed); go(w, e, e.dz, -e.dx, 3.2f); if (e.cd <= 0) { e.combo = (int16_t)(e.hp * 2 <= e.hpMax ? 4 : 3); begin(w, e, ev, p.x, p.z); } return; }
-    case E_WIND: if (e.t >= (e.atk ? 17 : t.wind)) { set(e, E_STRIKE); emit(ev, EV_STRIKE, e.x, e.z, e.kind); } return;
+    case E_WIND:
+        if (w.help && w.ice && e.t == 1) { float d = hyp(p.x - e.x, p.z - e.z) * .5f; bool open = d < HELP_NEAR; for (Haz& h : w.h) open |= h.on && h.kind == H_HOLE; float x = e.x + e.dx * d, z = e.z + e.dz * d; if (!open && hazard(w, x, z, 1.15f, 600, H_HOLE, 99)) emit(ev, EV_HOLE, x, z); }   // half way along his line
+        if (e.t >= (e.atk ? 17 : t.wind)) { set(e, E_STRIKE); emit(ev, EV_STRIKE, e.x, e.z, e.kind); } return;
     case E_STRIKE: for (int k = 0; k < 4; k++) { go(w, e, e.dx, e.dz, 88.f / 4); for (Haz& h : w.h) if (h.on && h.kind == H_HOLE && h.t < 600 - 8 && hyp(e.x - h.x, e.z - h.z) < h.r + .25f) { e.x = h.x; e.z = h.z; set(e, E_STUN); h.t = 175; emit(ev, EV_TRIP, e.x, e.z); return; } lungeHits(w, e, i, t.width, ev); if (e.st != E_STRIKE) return; }
         if (e.t >= t.strike || hyp(e.x, e.z) > w.b.round - .7f) { e.combo--; if (e.combo > 0) { e.atk = 1; begin(w, e, ev, p.x, p.z); } else { e.atk = 0; set(e, E_RECOVER); } } return;
     case E_RECOVER: face(e, p.x, p.z); if (e.t > 34) { set(e, E_MOVE); e.cd = t.cd; } return;

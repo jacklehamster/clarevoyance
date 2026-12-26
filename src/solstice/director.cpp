@@ -35,6 +35,7 @@ using namespace st;
 namespace sol {
 namespace {
 const int SLOW_REACT = 20;                 // the average test player decides three times a second
+const int HELP_AFTER = 4;                 // defeats in one fight before the wounds stay, and Desiris helps
 const float DT = 1.f / HZ, TYPE_CPS = 46, REWIND_TIME = 1.7f, DYING_TIME = 1.15f; const size_t PAST_MAX = 2600; const int PAST_EVERY = 2;
 const V4 BLUE{.34f, .82f, 1.55f, 1}, GOLD{1.75f, .98f, .30f, 1};
 const char* KINDS[K_COUNT] = {"guard", "lancer", "archer", "brute", "hiri", "helper", "spirolo", "dollr", "dollb", "amblico", "king", "seam", "dummy"};
@@ -154,10 +155,15 @@ void Director::showBust(int side, const std::string& who, const std::string& exp
     b.on = true; }
 
 // ---------------------------------------------------------------- refusing a future
-void Director::checkpoint() { save = w; save.p.hp = (int16_t)hpMax; save.p.st = P_FREE; savePc = pc; past.clear(); canRewind = true; deathsHere = 0; saveBarks = hpBarks; w.p.hp = (int16_t)hpMax; }
+void Director::checkpoint() { save = w; save.p.hp = (int16_t)hpMax; save.p.st = P_FREE; savePc = pc; past.clear(); canRewind = true; deathsHere = 0; for (int& h : wounds) h = 0; twinsLeft = 0; saveBarks = hpBarks; w.p.hp = (int16_t)hpMax; }
 void Director::mistake() { if (hint2En.empty()) return; hintEn = hint2En; hintFr = hint2Fr; hint2En.clear(); hintT = 11; }
-void Director::die() { mode = M_DYING; modeT = 0; refused++; deathsHere++; deathAt = now; marks.push_back({w.p.x, w.p.z, w.p.yaw}); synthMood(0, .9f); }
-void Director::restore() { float m = std::max(save.p.meter, .5f); w = save; w.p.meter = m; w.p.hp = (int16_t)(hpMax = baseHp() + std::min(2, deathsHere / 3)); w.rng = save.rng + 7919u * deathsHere; pc = savePc; hpBarks = saveBarks; parts.clear(); lands.clear(); past.clear(); if (finaleT >= 0) finaleT = 0; mode = M_PLAY; }
+void Director::die() { mode = M_DYING; modeT = 0; refused++; deathsHere++; for (int i = 0; i < MAX_E; i++) if (save.e[i].on && !save.e[i].lie && w.e[i].kind == save.e[i].kind) { int hp = w.e[i].on && w.e[i].st != E_DEAD ? std::max<int>(1, w.e[i].hp) : 1; wounds[i] = wounds[i] ? std::min(wounds[i], hp) : hp; }
+    if (save.bossHp > 0) { int hp = std::max<int>(1, w.bossHp); twinsLeft = twinsLeft ? std::min(twinsLeft, hp) : hp; }   // the twins share one life
+    deathAt = now; marks.push_back({w.p.x, w.p.z, w.p.yaw}); synthMood(0, .9f); }
+void Director::restore() { float m = std::max(save.p.meter, .5f); w = save; w.p.meter = m; w.p.hp = (int16_t)(hpMax = baseHp() + std::min(2, deathsHere / 3)); w.rng = save.rng + 7919u * deathsHere;
+    if (deathsHere >= HELP_AFTER) { bool hurt = false; for (int i = 0; i < MAX_E; i++) if (w.e[i].on && wounds[i] && wounds[i] < w.e[i].hp) { w.e[i].hp = (int16_t)wounds[i]; hurt = true; } if (twinsLeft && twinsLeft < w.bossHp) { w.bossHp = (int16_t)twinsLeft; hurt = true; }   // whoever insists gets there: the wounds stay
+        if (w.ice) { w.help = 1; thinkEn = "Desiris breaks the ice herself, now. Hit him when he falls in."; thinkFr = "Desiris brise la glace elle-même, maintenant. Frappe quand il tombe dedans."; thinkT = 6; } else if (hurt) { thinkEn = "This time, the wounds already given are kept."; thinkFr = "Cette fois, les blessures déjà données restent."; thinkT = 5; } }
+    pc = savePc; hpBarks = saveBarks; parts.clear(); lands.clear(); past.clear(); if (finaleT >= 0) finaleT = 0; mode = M_PLAY; }
 
 void Director::burst(V3 p, int n, V4 col, float sp, int kind, float up) { static uint32_t r = 99; auto R = [&] { r ^= r << 13; r ^= r >> 17; r ^= r << 5; return (r & 0xffffff) / 8388608.f - 1; }; for (int i = 0; i < n && parts.size() < 420; i++) { Part q; q.p = p + V3{R() * .25f, R() * .5f, R() * .25f}; q.v = V3{R() * sp, up + R() * sp * .7f, R() * sp}; q.max = q.life = .5f + .5f * std::fabs(R()); q.size = kind == 1 ? .30f + .25f * std::fabs(R()) : .05f + .07f * std::fabs(R()); q.col = col; q.kind = kind; parts.push_back(q); } }
 

@@ -58,7 +58,7 @@ private:
     struct Land { st::V3 p; float yaw; double at; bool foe; uint8_t side; }; std::vector<Land> lands;
     struct Mark { float x, z, yaw; }; std::vector<Mark> marks;
     // time
-    std::vector<World> past; World save; size_t savePc = 0; bool canRewind = false; float rewindPos = 0; int deathsHere = 0; int hpMax = PLAYER_HP; std::vector<HpBark> saveBarks;
+    std::vector<World> past; World save; size_t savePc = 0; bool canRewind = false; float rewindPos = 0; int deathsHere = 0; int wounds[MAX_E] = {0}, twinsLeft = 0; int hpMax = PLAYER_HP; std::vector<HpBark> saveBarks;
     // the dream, recorded, and the last cut
     struct Rec { float x, z, yaw; uint8_t st; int16_t t; }; std::vector<Rec> rec; bool recording = false; float recCutX = 0, recCutZ = 0; int finaleT = -1; bool giants = false, fork = false, holdFoes = false, ending = false; int north = 0; float giantZ = 0; st::V3 lastStep; int stepSide = 0; double deathAt = 0;
 

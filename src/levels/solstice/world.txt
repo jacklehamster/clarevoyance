@@ -248,6 +248,10 @@ prop table -11.8 -2 0 1
 prop candle -2.7 -1.4 0 .9
 prop candle 2.8 -1.4 0 .9
 prop candle 10.8 -14 0 .8
+prop candle -2.1 -10.4 0 .8
+prop candle 2.1 -10.4 0 .8
+prop candle -2.1 -12.6 0 .8
+prop candle 2.1 -12.6 0 .8
 prop shelf 0 -20 0 1.2
 prop loom 4.2 -18.4 -40 .9
 build
@@ -277,6 +281,7 @@ when talk arch
 say arch THE ARCHIVIST | L'ARCHIVISTE : The King's chronicle has holes on every page. All but one line. "He was afraid of a child." | La chronique du Roi a des trous à toutes les pages. Sauf une ligne. « Il eut peur d'une enfant. »
 line [worried] What child? | Quelle enfant ?
 say arch THE ARCHIVIST | L'ARCHIVISTE : It does not say. It did taste of snow. | Ce n'est pas écrit. Mais ça avait un goût de neige.
+!slabs say arch THE ARCHIVIST | L'ARCHIVISTE : Behind me, follow the candles: two stones, and a door for those who weigh enough. The road is where you left it, at the other end. | Derrière moi, suis les bougies : deux dalles, et une porte pour qui pèse assez lourd. La route, elle, est restée où tu l'as laissée, à l'autre bout.
 end
 when talk m1
 say m1 A READER | UNE LECTRICE : "Of the first seers." There were many. They married, argued, got the weather wrong. | « Des premières voyantes. » Il y en avait beaucoup. Elles se mariaient, se disputaient, se trompaient sur la météo.

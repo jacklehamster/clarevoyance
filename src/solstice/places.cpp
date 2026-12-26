@@ -40,6 +40,7 @@ const int   ROPE_GAP = 26, ROPE_TIME = 75;    // ticks between two turns of the 
 const float STATUE_MOVE = .7f; const int STATUE_GRACE = 11, STATUE_LIVES = 3;   // m/s that count as moving
 const int   GAME_BOMB_CD = 34, STRAW_BACK = 50;   // ticks before a straw man is stood up again
 const float COURSE_R = 3.2f;                  // how near one must pass to each point of a race
+const char* const ONWARD = "onward"; const float ONWARD_GAP = .5f, ONWARD_SEEN = 16.f;   // the arch where the main road goes on: crossing reachZ is what counts, not the arch
 const float GATE_FACE = .80f;                 // an arch on the side of the road is turned a little towards the eye: never a mere post
 const float CARD_T = 4.2f;                    // seconds the name of a place stays up
 const V4 BLUE{.34f, .82f, 1.55f, 1};
@@ -83,6 +84,7 @@ bool Director::placeCmd(const Cmd& c, bool& go) {   // true: it was one of ours.
     else if (o == "dummy") { gfxNeedSheet(SH_GUARD, "guard"); straw.push_back(c); }
     else if (o == "game") { startGame(c); go = false; }
     else if (o == "explore") { reachZ = c.a.empty() ? -1e9f : num(c, 0); if (setId == SET_ROAD) reachZ = std::min(reachZ, w.p.z - 3.f);   // wherever the fight ended, there is a moment to look around
+        if (place.empty()) gates.push_back({{}, 0, reachZ - ONWARD_GAP, 0, ONWARD, "The road goes on", "La route continue", true});   // the way out is seen like the others
         explorePc = pc; w.b.solids = set.solids.data(); w.b.n = (int)set.solids.size(); w.b.lanes = set.lanes.data(); w.b.nl = (int)set.lanes.size(); w.ally = 1; enterWait(W_EXPLORE); go = false; }
     else return false;
     return true; }
@@ -97,7 +99,9 @@ void Director::travel() {
         if (!stash.on && place.empty()) { stash.on = true; stash.w = w; stash.actors = actors; stash.rules = rules; stash.gates = gates; stash.pc = explorePc; stash.reachZ = reachZ; stash.setId = setId; stash.sewR = set.look.sewR; stash.cam = {camDistTo, camPitchTo, (float)camMode}; stash.tune = tune; from = "back"; stash.left = to; }
         w.p.x = w.p.z = 0; pc = i; waitFor = W_NONE; mode = M_PLAY; camDistTo = 11.5f; camPitchTo = .47f; camMode = 0; run(); vars["seen_" + to] = 1; placeAt = now; }
     w.ally = 1; w.p.vx = w.p.vz = 0; for (Gate& g : gates) if (g.to == from) { float s = std::sin(g.yaw), c = std::cos(g.yaw); w.p.x = g.x + s * GATE_OUT; w.p.z = g.z + c * GATE_OUT; w.p.yaw = g.yaw; w.p.dx = s; w.p.dz = c; g.armed = false; }
-    w.p.st = P_FREE; w.p.hp = (int16_t)(hpMax = baseHp()); camAt = {w.p.x, 1, w.p.z}; lastStep = {w.p.x, 0, w.p.z}; sewn = 0; sewTo = 1; sewSpeed = .75f; bars = barsTo = 0; canRewind = false; hintEn.clear(); hintFr.clear(); hintT = 0; }
+    w.p.st = P_FREE; w.p.hp = (int16_t)(hpMax = baseHp()); camAt = {w.p.x, 1, w.p.z}; lastStep = {w.p.x, 0, w.p.z}; sewn = 0; sewTo = 1; sewSpeed = .75f; bars = barsTo = 0; canRewind = false; hintEn.clear(); hintFr.clear(); hintT = 0;
+    if (place.empty()) { hintEn = "North: the road goes on"; hintFr = "Au nord, la route continue"; hintT = 11; }
+    else for (const Gate& g : gates) if (g.to == from) { hintEn = "To go back: the arch called \"" + g.en + "\""; hintFr = "Pour repartir : l'arche « " + g.fr + " »"; } }   // read by whoever stands still; on the main road, at once: which way was it?
 
 void Director::visit(const std::string& to) { mode = M_PLAY; useSet(SET_ROAD, false); chapter = 1; waitFor = W_NONE; barsTo = 0; fade = fadeTo = {0, 0, 0, 0}; cardT = -1; travelTo = to; travel(); }
 
@@ -116,7 +120,7 @@ void Director::exploreTick(Keys& k) {
     if (!place.empty()) w.p.meter = std::min(1.f, w.p.meter + DT * .14f);
     if (k.ok) { int i = listener(); if (i >= 0) { k.in.strike = false; synthSfx(SFX_UI, .8f); fire(rules[i]); return; } }
     for (size_t i = 0; i < rules.size(); i++) if (!rules[i].talk) { Rule& r = rules[i]; bool in = std::hypot(w.p.x - r.x, w.p.z - r.z) < r.r, was = r.in; r.in = in; if (in && !was) { if (holds(r.when)) { fire(r); return; } } }
-    for (Gate& g : gates) { float d = std::hypot(w.p.x - g.x, w.p.z - g.z); if (d > GATE_OUT * .8f) g.armed = true; if (d < GATE_R && g.armed && holds(g.when)) { if (botSide && place.empty()) { botBeen.push_back(g.to); printf("SIDE %s\n", g.to.c_str()); } leave(g.to); return; } } }
+    for (Gate& g : gates) { float d = std::hypot(w.p.x - g.x, w.p.z - g.z); if (d > GATE_OUT * .8f) g.armed = true; if (d < GATE_R && g.armed && g.to != ONWARD && holds(g.when)) { if (botSide && place.empty()) { botBeen.push_back(g.to); printf("SIDE %s\n", g.to.c_str()); } leave(g.to); return; } } }
 
 void Director::thingsTick() {   // runs whatever Clare is doing
     if (things.empty()) return; const Player& p = w.p; bool all = !slabVar.empty(), any = false;
@@ -172,7 +176,7 @@ void Director::drawPlace(Frame& f) {
 void Director::placeUi(Frame& f) {
     const V4 GOLDT{.93f, .72f, .38f, 1}, PALE{.95f, .94f, .90f, 1}, SKY{.55f, .85f, 1, 1}, INK{.012f, .020f, .065f, .86f}; auto rect = [&](float x, float y, float w1, float h, V4 c, float kind = 6, float par = 0) { f.ui.push_back({x, y, w1, h, 0, 0, 1, 1, c, kind, par}); };
     M4 vp = perspective(f.fovY, 1280.f / 720, .3f, 160.f) * lookAt(f.eye, f.at, V3{0, 1, 0}); auto label = [&](V3 o, const std::string& s, V4 col, float size) { const float* m = vp.m; float cw = m[3] * o.x + m[7] * o.y + m[11] * o.z + m[15]; if (cw < .1f) return; float sx = 640 + 640 * (m[0] * o.x + m[4] * o.y + m[8] * o.z + m[12]) / cw, y = 360 - 360 * (m[1] * o.x + m[5] * o.y + m[9] * o.z + m[13]) / cw + 3 * std::sin((float)now * 4), wd = text(f, 0, size, 0, 0, s, {0, 0, 0, 0}); sx = clamp(sx, wd / 2 + 24, 1256 - wd / 2); y = clamp(y, 40, 620); rect(sx - wd / 2 - 12, y - size * 1.05f, wd + 24, size * 1.5f, INK); rect(sx - wd / 2 - 10, y - size * .95f, wd + 20, size * 1.3f, col, 6, 1.4f); text(f, 0, size, sx, y, s, PALE, 1); };
-    if (waitFor == W_EXPLORE && travelT <= 0) { int i = listener(); if (i >= 0) { for (const Actor& a : actors) if (a.name == rules[i].who) label({a.x, 1.f + 1.25f * a.scale * (a.sheet == SH_KNOT || a.sheet == SH_HARE || a.sheet == SH_CAT || a.sheet == SH_SNAIL ? .35f : 1.f), a.z}, tr("{strike} - talk", "{strike} - parler"), SKY, 20); } if (bars < .1f && (place.empty() || now - placeAt > CARD_T)) for (const Gate& g : gates) if (holds(g.when) && std::hypot(g.x - w.p.x, g.z - w.p.z) < (g.z > w.p.z + 1.5f ? 3.6f : 5.5f)) label({g.x, 3.35f, g.z}, tr(g.en, g.fr), GOLDT, 20); }
+    if (waitFor == W_EXPLORE && travelT <= 0) { int i = listener(); if (i >= 0) { for (const Actor& a : actors) if (a.name == rules[i].who) label({a.x, 1.f + 1.25f * a.scale * (a.sheet == SH_KNOT || a.sheet == SH_HARE || a.sheet == SH_CAT || a.sheet == SH_SNAIL ? .35f : 1.f), a.z}, tr("{strike} - talk", "{strike} - parler"), SKY, 20); } if (bars < .1f && (place.empty() || now - placeAt > CARD_T)) for (const Gate& g : gates) if (holds(g.when) && std::hypot(g.x - w.p.x, g.z - w.p.z) < (g.to == ONWARD ? ONWARD_SEEN : g.z > w.p.z + 1.5f ? 3.6f : 5.5f)) label({g.x, 3.35f, g.z}, tr(g.en, g.fr), GOLDT, 20); }
     if (!place.empty()) { float a = clamp((float)(now - placeAt) * 1.2f - .4f, 0, 1) * clamp(CARD_T - (float)(now - placeAt), 0, 1); if (a > 0) { V4 c = PALE; c.w = a; text(f, 2, 46, 640, 190, tr(placeEn, placeFr), c, 1); rect(480, 208, 320, 3, {.93f, .72f, .38f, a}, 3); } }
     if (var("threads") > 0 && (!place.empty() || waitFor == W_EXPLORE) && bars < .5f) { std::string s = std::to_string(var("threads")) + " / " + std::to_string(THREADS); float wd = text(f, 0, 22, 0, 0, s, {0, 0, 0, 0}); rect(1280 - wd - 82, 22, wd + 58, 36, {.008f, .014f, .045f, .62f}); rect(1280 - wd - 70, 32, 16, 16, {.40f, .78f, 1, 1}, 4); text(f, 0, 22, 1280 - wd - 44, 47, s, PALE); }
     if (waitFor == W_GAME) { std::string s; float left = game.time - game.t / (float)HZ; if (game.kind == G_ROPE || game.kind == G_TARGETS) s = std::to_string(game.score) + " / " + std::to_string(game.goal) + "     " + std::to_string((int)std::max(0.f, std::ceil(left))) + " s"; else if (game.kind == G_STATUES) s = tr("Caught: ", "Repérée : ") + std::to_string(game.score) + " / " + std::to_string(STATUE_LIVES); else if (game.t <= 126) s = std::to_string(3 - std::min(2, (game.t - 1) / 42)); if (!s.empty()) { float wd = text(f, 0, 30, 0, 0, s, {0, 0, 0, 0}); rect(640 - wd / 2 - 24, 26, wd + 48, 48, {.008f, .014f, .045f, .66f}); text(f, 0, 30, 640, 60, s, GOLDT, 1); } } }
@@ -199,7 +203,7 @@ void Director::placeBot(Keys& k) {
         else k.in.bomb = p.bombCd <= 0; return; }
     if (waitFor != W_EXPLORE) return;
     if (!place.empty() && botSide) { for (Gate& g : gates) if (g.to == "back") go(g.x, g.z, .5f); return; }
-    if (place.empty()) { if (botSide) for (Gate& g : gates) if (holds(g.when) && std::find(botBeen.begin(), botBeen.end(), g.to) == botBeen.end()) { if (!go(g.x, g.z, .5f)) { lost("gate " + g.to); botBeen.push_back(g.to); } return; } go(0, reachZ - 1.f, .9f); return; }
+    if (place.empty()) { if (botSide) for (Gate& g : gates) if (g.to != ONWARD && holds(g.when) && std::find(botBeen.begin(), botBeen.end(), g.to) == botBeen.end()) { if (!go(g.x, g.z, .5f)) { lost("gate " + g.to); botBeen.push_back(g.to); } return; } for (Gate& g : gates) if (g.to == ONWARD) { go(g.x, g.z - .5f, .9f); return; } lost("the way on"); return; }   // by the arch, as a player would
     for (Thing& t : things) { std::string id = "thing " + t.name + std::to_string(t.kind); if (std::find(botLost.begin(), botLost.end(), id) != botLost.end()) continue; if (t.kind == TH_THREAD) { if (go(t.x, t.z, .6f)) return; } }
     if (melody.size() > 1 && !var(melody[0])) for (Thing& t : things) if (t.kind == TH_BELL && t.name == melody[heard + 1]) { if (std::hypot(t.x - w.p.x, t.z - w.p.z) < 1.5f) { k.in.strike = w.p.st == P_FREE; return; } if (go(t.x, t.z, 1.2f)) return; }
     for (Thing& t : things) if (t.kind == TH_CRACK) { float dx = t.x - w.p.x, dz = t.z - w.p.z, d = std::hypot(dx, dz); if (d < 3.6f) { k.in.mx = dx / d * .3f; k.in.mz = dz / d * .3f; k.in.bomb = w.p.dx * dx + w.p.dz * dz > .9f * d; botHeld = Input(); return; } if (go(t.x, t.z, 3.3f)) return; }

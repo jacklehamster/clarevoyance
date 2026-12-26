@@ -230,6 +230,13 @@ void onlyReadingBeatsTheMachine() {
     CHECK(r.won >= 9);
 }
 
+// After too many defeats Desiris opens the ice on Spirolo's line, never under Clare; before that she does not.
+void desirisHelpsWhoeverInsists() {
+    for (int help = 0; help < 2; help++) { World w; w.ice = 1; w.help = (uint8_t)help; w.p.x = 0; w.p.z = 5; w.p.hp = 99; Enemy* e = w.spawn(K_SPIROLO, 0, -4); CHECK(e != nullptr); int holes = 0, trips = 0; bool under = false;
+        for (int i = 0; i < 60 * 30; i++) { std::vector<Ev> ev; w.p.inv = 999; w.step(Input(), &ev); for (const Ev& q : ev) { if (q.k == EV_HOLE) { holes++; under |= std::hypot(q.x - w.p.x, q.z - w.p.z) < 1.4f; } trips += q.k == EV_TRIP; } }
+        CHECK(!under); if (help) { CHECK(holes > 0); CHECK(trips > 0); } else { CHECK(holes == 0); CHECK(trips == 0); } }
+}
+
 // Off the road, the ground is a union of ribbons: one never leaves it, and passes from one to the next.
 void theRibbonsHold() {
     const Lane L[3] = {{0, 5, 0, -5, 2}, {0, -5, 9, -5, 1.5f}, {9, -5, 9, -5, 3}};
@@ -279,6 +286,7 @@ void theSongIsTheComposers() {
 void test_solstice() {
     theSongIsTheComposers();
     theScreenNamesTheRightButton();
+    desirisHelpsWhoeverInsists();
     theRibbonsHold();
     theStrawManIsWhereSheSaw();
     theRushGoesThrough();
