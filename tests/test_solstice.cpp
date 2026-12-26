@@ -230,6 +230,19 @@ void theWitchAndTheDoctor() {
         CHECK(won[0] <= 4); CHECK(won[1] >= 11); }
 }
 
+// The man with the cat: he is not the wizard, and he has nothing to do with it. Only the cat can be beaten, once he has cast.
+void theCatIsTheWizard() {
+    { World w; w.b.round = 10; w.p.z = 4; w.spawn(K_MAN, 0, -3); w.spawn(K_MOCHI, 0, -3); int away = 0; CHECK(w.foes() == 1);      // whoever runs after the man gets nowhere
+        for (int i = 0; i < 60 * HZ; i++) { const Enemy& m = w.e[0]; Input in; float dx = m.x - w.p.x, dz = m.z - w.p.z, d = std::hypot(dx, dz); in.mx = dx / d; in.mz = dz / d; in.strike = d < 1.8f && i % 9 == 0; std::vector<Ev> ev; w.p.hp = PLAYER_HP; int hp = w.e[1].hp; if (w.e[1].st == E_RECOVER) in.strike = false; w.step(in, &ev); for (const Ev& e : ev) away += e.k == EV_EVADE && e.a == K_MAN; CHECK(w.e[0].st != E_WIND && w.e[0].st != E_STRIKE); if (w.e[1].carried()) CHECK(w.e[1].hp == hp); }
+        CHECK(away >= 3); CHECK(w.e[0].on && w.foes() == 1); }
+    int won[2] = {0, 0}, hurts[2] = {0, 0}; float secs[2] = {0, 0};
+    for (int reads = 0; reads < 2; reads++) for (int seed = 1; seed <= 12; seed++) { World w; w.rng = seed * 7919; w.b.round = 10; w.p.z = 4; w.mercy = 1; w.spawn(K_MAN, 0, -3); w.spawn(K_MOCHI, 0, -3); Vision v; int i = 0;
+        for (; i < 120 * HZ && !w.truce && w.p.st != P_DEAD; i++) { foresee(w, v, false); w.step(reads ? botPlay(w, v) : mashPlay(w), nullptr); }
+        won[reads] += w.truce; if (w.truce) CHECK(w.e[1].hp == 1 && w.e[1].st == E_STUN); hurts[reads] += w.hurtsTaken; secs[reads] += i / (float)HZ / 12; }
+    std::printf("solstice: 12 duels with Mochi: hammering wins %d (%.0f s), reading wins %d (%.0f s, %d blows taken)\n", won[0], secs[0], won[1], secs[1], hurts[1]);
+    CHECK(won[0] <= 4); CHECK(won[1] >= 11);
+}
+
 // The Seamstress is a machine: nothing Clare does changes what she will do.
 void theMachineNeverChangesHerMind() {
     World a; a.b.round = 8; a.p.z = 4; a.spawn(K_SEAM, 0, -5.6f);
@@ -337,7 +350,7 @@ void test_solstice() {
     hammeringCosts();
     theGreatOnesAreRead();
     nobodyTouchesHiri();
-    theWitchAndTheDoctor();
+    theWitchAndTheDoctor(); theCatIsTheWizard();
     theMachineNeverChangesHerMind();
     onlyReadingBeatsTheMachine();
     replay();

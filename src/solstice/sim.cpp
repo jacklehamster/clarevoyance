@@ -42,7 +42,12 @@ const Tune T[K_COUNT] = {
     /* seam    */ {0.0f, 99.f, 10.35f, .80f, 7, 45, 12, 3, 0},
     /* desiris */ {3.5f, 6.6f, 0.0f, .30f, 11, 42, 10, 62, 44},
     /* mad     */ {2.6f, 6.6f, 0.0f, .30f, 14, 34, 10, 66, 50},
+    /* man     */ {1.7f, 0.0f, 0.0f, .50f, 1, 40, 10, 40, 60},
+    /* mochi   */ {6.6f, 0.0f, 0.0f, .30f, 13, 44, 8, 64, 46},
     /* dummy   */ {0.0f, 0.0f, 0.0f, .50f, 1, 40, 10, 40, 60}};
+
+// The cat does everything, the man decides nothing. Mochi jumps down near Clare, casts, washes a paw, and runs back to the arms that carry him.
+const int   CAT_HOP = 16, FIRES = 3, PAWS = 9, PAW_WAIT = 40, PAW_GAP = 6; const float CAT_NEAR = 2.5f, CAT_SIDE = .75f, CAT_HELD = .5f, MAN_FAR = 6.2f, FIRE_R = 1.1f, PAW_R = .8f, PAW_STEP = 1.15f;
 
 // The Seamstress is a machine. She never looks at Clare: she sews her pattern, one
 // stitch after another, and starts it again. L: a running stitch across the hoop,
@@ -86,20 +91,22 @@ void leap(World& w, Enemy& e, float far) {
 void vanish(World& w, Enemy& e, std::vector<Ev>* ev) { emit(ev, EV_EVADE, e.x, e.z, K_HIRI); leap(w, e, HIRI_FAR); e.evade = HIRI_BLUR; emit(ev, EV_EVADE, e.x, e.z, -K_HIRI); }
 
 void blink(World& w, Enemy& e, std::vector<Ev>* ev);
+void whisk(World& w, Enemy& e, std::vector<Ev>* ev) { emit(ev, EV_EVADE, e.x, e.z, K_MAN); leap(w, e, MAN_FAR); emit(ev, EV_EVADE, e.x, e.z, -K_MAN); }   // the cat takes his man out of harm's way
 // Damage from a cut (byFriend false) or from another enemy's blow (true).
 void hurtEnemy(World& w, Enemy& e, int dmg, float fx, float fz, bool byFriend, std::vector<Ev>* ev, bool sharp = false) {
-    if (!e.on || e.st == E_DEAD) return;
+    if (!e.on || e.st == E_DEAD || e.carried()) return;
+    if (e.kind == K_MAN) { if (!byFriend) whisk(w, e, ev); return; }
     if (e.lie) { e.st = E_DEAD; e.t = 0; emit(ev, EV_SHATTER, e.x, e.z); if (!byFriend) for (int k = 0; k < 6; k++) { float a = k * 1.0472f + .3f; shoot(w, e.x + std::sin(a) * .5f, e.z + std::cos(a) * .5f, std::sin(a), std::cos(a), 5.2f, 1, 99); } return; }
     if (e.kind == K_HIRI && w.foes() > 1) { vanish(w, e, ev); return; }
     if (e.kind == K_SEAM && e.st != E_STUN) { if (!byFriend) emit(ev, EV_CLANG, e.x, e.z); return; }      // brass: only the open heart feels anything
     if (e.kind == K_SPIROLO && e.st != E_STUN) { if (!byFriend) emit(ev, EV_EVADE, e.x, e.z); return; }
     bool doll = e.kind == K_DOLLR || e.kind == K_DOLLB; if (doll && !sharp && e.st != E_STUN && e.st != E_RECOVER && e.st != E_HURT) { emit(ev, EV_CLINK, e.x, e.z, e.kind); return; }   // the twins parry, unless they have just struck
-    if (e.kind == K_DESIRIS && !sharp && e.st != E_STUN && e.st != E_RECOVER && e.st != E_HURT) { emit(ev, EV_CLINK, e.x, e.z, e.kind); return; }
+    if ((e.kind == K_DESIRIS || e.kind == K_MOCHI) && !sharp && e.st != E_STUN && e.st != E_RECOVER && e.st != E_HURT) { emit(ev, EV_CLINK, e.x, e.z, e.kind); return; }
     if (e.kind == K_MAD && !sharp && e.st != E_STUN && e.st != E_RECOVER && e.st != E_HURT) { blink(w, e, ev); return; }
     if (e.kind >= K_HIRI && e.kind != K_SEAM && e.kind != K_SPIROLO && e.st == E_HURT && !sharp && !byFriend) { emit(ev, EV_CLINK, e.x, e.z, e.kind); return; }   // one plain cut per opening: the great ones guard at once. A rush or a bomb goes through
     e.hp -= (int16_t)dmg; if (doll) { w.bossHp -= (int16_t)dmg; e.hp = w.bossHp > 0 ? 1 : 0; } e.flash = 10; e.seen = HELPER_SEEN; if (!byFriend) { w.cutsHit++; if (!w.p.sight) w.p.meter = std::fmin(1.f, w.p.meter + .07f); }
     float dx = e.x - fx, dz = e.z - fz, d = hyp(dx, dz); if (d < .05f) { dx = -e.dx; dz = -e.dz; d = 1; } float push = e.kind == K_SEAM ? 0.f : e.kind == K_BRUTE ? .08f : .30f; e.x += dx / d * push; e.z += dz / d * push; keepIn(w.b, e.x, e.z, E_R);
-    if ((e.kind == K_KING || e.kind == K_DESIRIS) && w.mercy && e.hp <= 1) { e.hp = 1; w.truce = 1; e.st = E_STUN; e.t = 0; emit(ev, EV_KILL, e.x, e.z, 250); return; }
+    if ((e.kind == K_KING || e.kind == K_DESIRIS || e.kind == K_MOCHI) && w.mercy && e.hp <= 1) { e.hp = 1; w.truce = 1; e.st = E_STUN; e.t = 0; emit(ev, EV_KILL, e.x, e.z, 250); return; }
     if (e.hp <= 0) { e.st = E_DEAD; e.t = 0; emit(ev, EV_KILL, e.x, e.z, e.kind); if (doll) for (Enemy& o : w.e) if (o.on && (o.kind == K_DOLLR || o.kind == K_DOLLB) && o.st != E_DEAD) { o.st = E_DEAD; o.t = 0; emit(ev, EV_KILL, o.x, o.z, o.kind); } if (e.kind == K_AMBLICO) for (Enemy& o : w.e) if (o.on && o.lie && o.st != E_DEAD) { o.st = E_DEAD; o.t = 0; emit(ev, EV_SHATTER, o.x, o.z); } return; }
     emit(ev, EV_HIT, e.x, e.z, e.kind); bool heavy = e.kind == K_BRUTE || (e.kind == K_KING && e.st == E_STRIKE); bool certain = w.canDash && !byFriend && !sharp && !doll && (e.st == E_WIND || e.st == E_STRIKE); if (e.st == E_STUN) { return; } if (!heavy && !certain) { e.st = E_HURT; e.t = 0; } }
 
@@ -109,7 +116,7 @@ int attackers(const World& w) { int n = 0; for (const Enemy& e : w.e) if (e.on &
 void set(Enemy& e, int st) { e.st = (uint8_t)st; e.t = 0; }
 
 // A wasted cut is an opening: the nearest `n` foes who were waiting their turn stop waiting.
-void provoke(World& w, int n) { while (n-- > 0) { int k = -1; float best = PROVOKED; for (int i = 0; i < MAX_E; i++) { Enemy& e = w.e[i]; if (!e.on || e.lie || e.st != E_MOVE || e.kind == K_HIRI || e.cd <= 0) continue; float d = hyp(e.x - w.p.x, e.z - w.p.z); if (d < best) { best = d; k = i; } } if (k < 0) return; w.e[k].cd = 0; } }
+void provoke(World& w, int n) { while (n-- > 0) { int k = -1; float best = PROVOKED; for (int i = 0; i < MAX_E; i++) { Enemy& e = w.e[i]; if (!e.on || e.lie || e.st != E_MOVE || e.kind == K_HIRI || e.kind == K_MAN || e.cd <= 0) continue; float d = hyp(e.x - w.p.x, e.z - w.p.z); if (d < best) { best = d; k = i; } } if (k < 0) return; w.e[k].cd = 0; } }
 
 // The damaging part of a lunge: anything in front of the attacker.
 void lungeHits(World& w, Enemy& e, int self, float width, std::vector<Ev>* ev) {
@@ -258,11 +265,38 @@ void doctor(World& w, int i, std::vector<Ev>* ev) {
     case E_WIND: if (e.t >= t.wind) { set(e, E_STRIKE); emit(ev, EV_SHOOT, e.x, e.z, e.kind); } return;
     case E_STRIKE: if (e.t >= t.strike) set(e, E_RECOVER); return;
     default: if (w.help && e.t == 2) { set(e, E_STUN); emit(ev, EV_TRIP, e.x, e.z, K_MAD); return; } if (e.t >= t.recover) { set(e, E_MOVE); e.cd = (int16_t)(half ? t.cd / 2 : t.cd); } return; } }
+
+// An ordinary man, out for a walk. He sees nothing of all this.
+void passerby(World& w, Enemy& e) {
+    e.t++; if (e.st == E_IDLE || w.truce || w.p.st == P_DEAD) { face(e, w.p.x, w.p.z); return; } e.st = E_MOVE; if (e.t % 260 == 0) e.cdSide = !e.cdSide;
+    const float x = e.x, z = e.z; stay(w, e, 4.8f, 7.2f, T[K_MAN].speed); if (hyp(e.x - x, e.z - z) > .004f) face(e, e.x * 2 - x, e.z * 2 - z); }
+
+void mochi(World& w, int i, std::vector<Ev>* ev) {
+    Enemy& e = w.e[i]; const Tune& t = T[K_MOCHI]; Player& p = w.p; e.t++; if (e.cd > 0) e.cd--; if (e.flash > 0) e.flash--; const bool half = e.hp * 2 <= e.hpMax; const Enemy* man = nullptr; for (const Enemy& o : w.e) if (o.on && o.kind == K_MAN) man = &o;
+    if (e.var && man) { e.x = man->x; e.z = man->z; }
+    switch (e.st) {
+    case E_IDLE: face(e, p.x, p.z); return;
+    case E_ENTER: e.var = man != nullptr; face(e, p.x, p.z); if (e.t > 30) { set(e, E_MOVE); e.cd = 30; } return;
+    case E_HURT: if (e.t >= 20) set(e, E_MOVE); return;
+    case E_STUN: if (!w.truce && e.t >= 60) set(e, E_MOVE); return;
+    case E_DEAD: if (e.t > 80) e.on = 0; return;
+    case E_MOVE: {
+        if (!e.var && man) { const float dx = man->x - e.x, dz = man->z - e.z, d = hyp(dx, dz); if (d < CAT_HELD) { e.var = 1; e.cd = (int16_t)(half ? t.cd / 2 : t.cd); } else { face(e, man->x, man->z); go(w, e, dx / d, dz / d, t.speed); } return; }
+        face(e, p.x, p.z); if (w.truce || p.st == P_DEAD || e.cd > 0) return;
+        const float side = e.cdSide ? CAT_SIDE : -CAT_SIDE, g = std::atan2(e.x - p.x, e.z - p.z) + side; float x = p.x + std::sin(g) * CAT_NEAR, z = p.z + std::cos(g) * CAT_NEAR; keepIn(w.b, x, z, E_R); e.cdSide = !e.cdSide; e.atk = (uint8_t)(e.combo++ % 3); begin(w, e, ev, x, z); e.var = 0;
+        const float lx = p.x + p.hx * 24, lz = p.z + p.hz * 24;
+        if (e.atk == 0 || (half && e.atk == 1)) for (int q = 0; q < (e.atk ? 2 : half ? FIRES + 2 : FIRES); q++) { const float a = w.rnd() * 6.283f, r = q ? 1.5f + 1.5f * w.rnd() : 0; float fx = lx + std::sin(a) * r, fz = lz + std::cos(a) * r; keepIn(w.b, fx, fz, E_R); hazard(w, fx, fz, FIRE_R, HORIZON + q * 7, H_FIRE, i); }
+        if (e.atk == 1) hazard(w, std::atan2(p.x, p.z) + 1.5708f, e.cdSide ? 1.f : -1.f, w.b.round > 0 ? w.b.round : 12.f, THREAD_WAIT + THREAD_TURN, H_THREAD, i);          // a ball of red wool, unrolled across the whole orchard
+        if (e.atk == 2) for (int r = 0; r < (half ? 2 : 1); r++) { const float a = std::atan2(p.x - x, p.z - z) + r * 1.5708f, sx = lx - std::sin(a) * PAW_STEP * 4, sz = lz - std::cos(a) * PAW_STEP * 4; for (int q = 0; q < PAWS; q++) { const float o = q & 1 ? .38f : -.38f, u = q * PAW_STEP, px = sx + std::sin(a) * u + std::cos(a) * o, pz = sz + std::cos(a) * u - std::sin(a) * o; if (w.b.round > 0 && hyp(px, pz) > w.b.round) continue; hazard(w, px, pz, PAW_R, PAW_WAIT + q * PAW_GAP + r * 12, H_PAW, i); } }   // somebody very big walks by
+        return; }
+    case E_WIND: if (e.t <= CAT_HOP) { const float dx = e.tx - e.x, dz = e.tz - e.z, d = hyp(dx, dz); if (d > .01f) go(w, e, dx / d, dz / d, d / (CAT_HOP + 1 - e.t) * HZ); } else face(e, p.x, p.z); if (e.t >= t.wind) { set(e, E_STRIKE); emit(ev, EV_STRIKE, e.x, e.z, e.kind); } return;
+    case E_STRIKE: if (e.t >= t.strike) set(e, E_RECOVER); return;
+    default: if (e.t >= t.recover) set(e, E_MOVE); return; } }
 }  // namespace
 
 Enemy* World::spawn(int kind, float x, float z, int hp) {
-    for (Enemy& e : e) if (!e.on) { e = Enemy(); e.on = 1; e.kind = (uint8_t)kind; e.x = x; e.z = z; e.hp = e.hpMax = (int16_t)(hp ? hp : T[kind].hp); e.st = E_ENTER; e.cd = (int16_t)(20 + rnd() * 50); e.yaw = std::atan2(p.x - x, p.z - z); if (kind == K_HELPER) e.hidden = 1; return &e; } return nullptr; }
-int World::foes() const { int n = 0; for (const Enemy& x : e) if (x.on && !x.lie && x.st != E_DEAD) n++; return n; }
+    for (Enemy& e : e) if (!e.on) { e = Enemy(); e.on = 1; e.kind = (uint8_t)kind; e.x = x; e.z = z; e.hp = e.hpMax = (int16_t)(hp ? hp : T[kind].hp); e.st = E_ENTER; e.cd = (int16_t)(20 + rnd() * 50); e.yaw = std::atan2(p.x - x, p.z - z); if (kind == K_HELPER) e.hidden = 1; if (kind == K_MOCHI) for (const Enemy& m : this->e) if (m.on && m.kind == K_MAN) e.var = 1; return &e; } return nullptr; }
+int World::foes() const { int n = 0; for (const Enemy& x : e) if (x.on && !x.lie && x.kind != K_MAN && x.st != E_DEAD) n++; return n; }
 
 Enemy* World::dummy(float x, float z, float dx, float dz, float reach, float speed) {
     Enemy* e = spawn(K_DUMMY, x, z, 1); if (!e) return nullptr; e->st = E_IDLE; e->tx = x; e->tz = z; e->dx = dx; e->dz = dz; e->yaw = 0; e->var = (uint8_t)(reach * 10); e->combo = (int16_t)(1000 * speed / std::fmax(.1f, reach) / HZ); e->x0 = (int16_t)(rnd() * 400); return e; }
@@ -273,7 +307,7 @@ float laneDist(const Lane* l, int n, float x, float z, float* nx, float* nz) {
 
 void World::stepWorld(std::vector<Ev>* ev) {
     wtick++; int dr = -1, db = -1;
-    for (int i = 0; i < MAX_E; i++) { Enemy& x = e[i]; if (!x.on) continue; if (x.kind == K_DOLLR) { dr = i; continue; } if (x.kind == K_DOLLB) { db = i; continue; } if (x.kind == K_SPIROLO) spirolo(*this, i, ev); else if (x.kind == K_SEAM) seamstress(*this, i, ev); else if (x.kind == K_DESIRIS) desiris(*this, i, ev); else if (x.kind == K_MAD) doctor(*this, i, ev); else brain(*this, i, ev); if (ev && x.hidden && x.hp < x.hpMax && x.st == E_MOVE && wtick % 15 == (unsigned)(i * 5 % 15)) emit(ev, EV_STEP, x.x, x.z, i); }
+    for (int i = 0; i < MAX_E; i++) { Enemy& x = e[i]; if (!x.on) continue; if (x.kind == K_DOLLR) { dr = i; continue; } if (x.kind == K_DOLLB) { db = i; continue; } if (x.kind == K_SPIROLO) spirolo(*this, i, ev); else if (x.kind == K_SEAM) seamstress(*this, i, ev); else if (x.kind == K_DESIRIS) desiris(*this, i, ev); else if (x.kind == K_MAD) doctor(*this, i, ev); else if (x.kind == K_MOCHI) mochi(*this, i, ev); else if (x.kind == K_MAN) passerby(*this, x); else brain(*this, i, ev); if (ev && x.hidden && x.hp < x.hpMax && x.st == E_MOVE && wtick % 15 == (unsigned)(i * 5 % 15)) emit(ev, EV_STEP, x.x, x.z, i); }
     if (dr >= 0 && db >= 0) twins(*this, dr, db, ev);
     for (Cut& k : c) if (k.on && k.foe) { k.t--; if (k.t == 0) emit(ev, EV_LAND, k.x, k.z, 1); if (k.t <= 0 && k.t > -CUT_ACTIVE && !k.hit && hyp(p.x - k.x, p.z - k.z) < .95f + P_R && hurtPlayer(*this, k.x, k.z, ev)) k.hit = 1; if (k.t < -22) k.on = 0; }
     for (Bomb& q : o) if (q.on) { if (--q.t == 0) { emit(ev, EV_BURST, q.x, q.z);
@@ -287,7 +321,7 @@ void World::stepWorld(std::vector<Ev>* ev) {
         if (q.kind == H_HOLE) { if (q.t <= 0) q.on = 0; else if (ice && p.st != P_DASH && hyp(p.x - q.x, p.z - q.z) < FALL_R) hurtPlayer(*this, q.x, q.z, ev); continue; }
         if (q.from < MAX_E && (q.kind == H_DISC || q.kind == H_FIST) && q.t > 0 && (!e[q.from].on || (e[q.from].st != E_WIND && e[q.from].st != E_STRIKE))) { q.on = 0; continue; }     // the blow was interrupted
         if (q.kind == H_FIST) { if (q.t == 0) emit(ev, EV_SLAM, q.x, q.z, q.kind); if (q.t <= 0 && q.t > -FIST_ACTIVE && hyp(p.x - q.x, p.z - q.z) < q.r + P_R * .5f) hurtPlayer(*this, q.x, q.z, ev, q.r > FIST_R ? HEAVY : 1); if (q.t < -26) q.on = 0; continue; }
-        if (q.t == 0) { emit(ev, EV_SLAM, q.x, q.z, q.kind); if (hyp(p.x - q.x, p.z - q.z) < q.r + P_R * .5f) hurtPlayer(*this, q.x, q.z, ev, q.kind == H_HAND || q.kind == H_NEEDLE || q.kind == H_SPIKE || q.kind == H_FLASK ? 1 : HEAVY); if (q.kind != H_HAND) for (int i = 0; i < MAX_E; i++) if (i != q.from && e[i].on && !e[i].lie && e[i].kind != K_HIRI && e[i].kind != K_HELPER && e[i].st != E_DEAD && hyp(e[i].x - q.x, e[i].z - q.z) < q.r + .2f) hurtEnemy(*this, e[i], 2, q.x, q.z, true, ev); }
+        if (q.t == 0) { emit(ev, EV_SLAM, q.x, q.z, q.kind); if (hyp(p.x - q.x, p.z - q.z) < q.r + P_R * .5f) hurtPlayer(*this, q.x, q.z, ev, q.kind == H_HAND || q.kind == H_NEEDLE || q.kind == H_SPIKE || q.kind == H_FLASK || q.kind == H_FIRE || q.kind == H_PAW ? 1 : HEAVY); if (q.kind != H_HAND) for (int i = 0; i < MAX_E; i++) if (i != q.from && e[i].on && !e[i].lie && e[i].kind != K_HIRI && e[i].kind != K_HELPER && e[i].st != E_DEAD && hyp(e[i].x - q.x, e[i].z - q.z) < q.r + .2f) hurtEnemy(*this, e[i], 2, q.x, q.z, true, ev); }
         if (q.t < -26) q.on = 0; }
     // The Bridge: two giants play with whoever crosses.
     if (chase && !truce && p.st != P_DEAD) { chaseT--; chaseZ -= 1.75f / HZ; if (chaseZ < p.z + 1.5f - 15) {} if (chaseT <= 0) { static const float side[6] = {0, -1.1f, 1.1f, 0, 1.3f, -1.3f}; int k = (int)(rnd() * 6) % 6; float lead = p.hz * 62; hazard(*this, k % 3 == 0 ? p.x : side[k], p.z + lead, 1.45f, 72, H_HAND, 99); if (rnd() < .38f) hazard(*this, -side[k] * 1.1f, p.z + lead - 3.2f, 1.45f, 92, H_HAND, 99); chaseT = (int16_t)(54 + rnd() * 28); } if (p.z > chaseZ + .2f) { p.inv = 0; if (p.st == P_DASH) p.st = P_FREE; hurtPlayer(*this, p.x, p.z + 1, ev); p.inv = 40; p.vz = -9.f / HZ; } }
@@ -302,7 +336,7 @@ void throwBomb(World& w, std::vector<Ev>* ev) {
 // Clare's own blade keeps her time, not the world's: in the Sight it is quick among slow things.
 void swings(World& w, std::vector<Ev>* ev) {
     for (Cut& k : w.c) if (k.on && !k.foe) { k.t--; if (k.t == 0) emit(ev, EV_LAND, k.x, k.z, 0); if (k.t <= 0 && k.t > -CUT_ACTIVE) { float cx = k.x + std::sin(k.yaw) * CUT_FWD, cz = k.z + std::cos(k.yaw) * CUT_FWD;
-            for (int i = 0; i < MAX_E; i++) { Enemy& e = w.e[i]; if (e.on && e.st != E_DEAD && !(k.hit & (1 << i)) && hyp(e.x - cx, e.z - cz) < CUT_R + E_R) { if (e.kind == K_HIRI && w.foes() > 1) { vanish(w, e, ev); continue; } /* a cut wasted on her is a miss */ k.hit |= (uint16_t)(1 << i); hurtEnemy(w, e, k.sharp ? 2 : 1, k.x, k.z, false, ev, k.sharp); } }
+            for (int i = 0; i < MAX_E; i++) { Enemy& e = w.e[i]; if (e.on && e.st != E_DEAD && !e.carried() && !(k.hit & (1 << i)) && hyp(e.x - cx, e.z - cz) < CUT_R + E_R) { if (e.kind == K_MAN) { whisk(w, e, ev); continue; } if (e.kind == K_HIRI && w.foes() > 1) { vanish(w, e, ev); continue; } /* a cut wasted on her is a miss */ k.hit |= (uint16_t)(1 << i); hurtEnemy(w, e, k.sharp ? 2 : 1, k.x, k.z, false, ev, k.sharp); } }
         }
         if (k.t == -CUT_ACTIVE && !k.hit && !w.ice && w.canDash && !w.p.sight) provoke(w, 1);   // a miss is an opening
         if (k.t < -14) k.on = 0; } }
@@ -314,7 +348,7 @@ void World::step(const Input& in, std::vector<Ev>* ev) {
     auto dash = [&] { if (!in.dash || !canDash || p.dashCd > 0) return false; p.st = P_DASH; p.t = 0; p.dashCd = DASH_T + DASH_CD; if (m > .1f) { p.dx = mx / std::fmax(m, .001f) * (m > 1 ? m : 1); p.dz = mz / std::fmax(m, .001f) * (m > 1 ? m : 1); float q = hyp(p.dx, p.dz); p.dx /= q; p.dz /= q; } p.yaw = std::atan2(p.dx, p.dz); takeOff(b, p); emit(ev, EV_DASH, p.x, p.z); return true; };
     switch (p.st) {
     case P_FREE: { float sp = P_SPEED * (p.sight ? .72f : !chase && foes() == 0 ? TRAVEL : 1); float hole = 1; for (Haz& q : h) if (q.on && q.kind == H_HOLE && hyp(p.x - q.x, p.z - q.z) < q.r) hole = .45f; p.vx += (mx * sp * hole - p.vx) * .28f; p.vz += (mz * sp * hole - p.vz) * .28f; p.x += p.vx; p.z += p.vz; if (m > .1f) { p.dx = mx / hyp(mx, mz); p.dz = mz / hyp(mx, mz); p.yaw = std::atan2(p.dx, p.dz); } if (dash()) break;
-        if (p.buffer > 0) { p.buffer = 0; p.st = P_STRIKE; p.t = 0; p.swing ^= 1; p.combo = (int16_t)(p.combo >= COMBO ? 1 : p.combo + 1); p.comboT = COMBO_T; if (p.sight) { p.meter -= SIGHT_CUT; p.combo = 1; } float yaw = std::atan2(p.dx, p.dz); /* turn to whoever is near, best in front */ float best = 9; for (const Enemy& x : e) if (x.on && x.st != E_DEAD && !(x.unseen() && x.st != E_RECOVER)) { float ax = x.x - p.x, az = x.z - p.z, a = hyp(ax, az); if (a > LEAN) continue; float dt = a > .05f ? (ax * p.dx + az * p.dz) / a : 1; float score = a - dt * 1.2f; if (dt < -.3f && a > 1.8f) continue; if (score < best) { best = score; if (a > .05f) yaw = std::atan2(ax, az); } } p.yaw = yaw; p.dx = std::sin(yaw); p.dz = std::cos(yaw); if (Cut* k = cutAt(*this, p.x, p.z, yaw, 0)) { k->side = p.swing; k->sharp = p.edge > 0; p.edge = 0; } emit(ev, EV_SWING, p.x, p.z, p.swing); } break; }
+        if (p.buffer > 0) { p.buffer = 0; p.st = P_STRIKE; p.t = 0; p.swing ^= 1; p.combo = (int16_t)(p.combo >= COMBO ? 1 : p.combo + 1); p.comboT = COMBO_T; if (p.sight) { p.meter -= SIGHT_CUT; p.combo = 1; } float yaw = std::atan2(p.dx, p.dz); /* turn to whoever is near, best in front */ float best = 9; for (const Enemy& x : e) if (x.on && x.st != E_DEAD && !x.nobody() && !(x.unseen() && x.st != E_RECOVER)) { float ax = x.x - p.x, az = x.z - p.z, a = hyp(ax, az); if (a > LEAN) continue; float dt = a > .05f ? (ax * p.dx + az * p.dz) / a : 1; float score = a - dt * 1.2f; if (dt < -.3f && a > 1.8f) continue; if (score < best) { best = score; if (a > .05f) yaw = std::atan2(ax, az); } } p.yaw = yaw; p.dx = std::sin(yaw); p.dz = std::cos(yaw); if (Cut* k = cutAt(*this, p.x, p.z, yaw, 0)) { k->side = p.swing; k->sharp = p.edge > 0; p.edge = 0; } emit(ev, EV_SWING, p.x, p.z, p.swing); } break; }
     case P_STRIKE: p.vx = mx * P_SPEED * .35f + p.dx * (p.t < 5 ? .035f : 0); p.vz = mz * P_SPEED * .35f + p.dz * (p.t < 5 ? .035f : 0); p.x += p.vx; p.z += p.vz; if (dash()) break; if (p.t >= (p.combo >= COMBO ? FINISH_T : SWING_T)) p.st = P_FREE; break;
     case P_DASH: { float k = DASH_SPEED * p.leap * (p.t <= DASH_FULL ? 1.f : .55f); p.vx = p.dx * k; p.vz = p.dz * k; p.x += p.vx; p.z += p.vz; if (p.t >= DASH_T) { p.st = P_FREE; p.vx *= .4f; p.vz *= .4f; } break; }
     case P_HURT: p.x += p.vx; p.z += p.vz; p.vx *= .86f; p.vz *= .86f; if (p.t >= HURT_T) p.st = P_FREE; break;
@@ -325,7 +359,7 @@ void World::step(const Input& in, std::vector<Ev>* ev) {
 
 bool aimBomb(const World& w, const World& f, float& tx, float& tz) {
     const Player& p = w.p; tx = p.x + p.dx * 2.4f; tz = p.z + p.dz * 2.4f; float best = 99;
-    for (int i = 0; i < MAX_E; i++) { const Enemy& x = f.e[i]; if (!x.on || !w.e[i].on || x.st == E_DEAD || w.e[i].unseen() || (x.kind == K_SPIROLO && x.st != E_STUN)) continue; float ax = x.x - p.x, az = x.z - p.z, a = hyp(ax, az); if (a > BOMB_FAR) continue; float dt = a > .05f ? (ax * p.dx + az * p.dz) / a : 1, score = a - dt * 3.f; if (score < best) { best = score; tx = x.x; tz = x.z; } }
+    for (int i = 0; i < MAX_E; i++) { const Enemy& x = f.e[i]; if (!x.on || !w.e[i].on || x.st == E_DEAD || x.nobody() || w.e[i].unseen() || (x.kind == K_SPIROLO && x.st != E_STUN)) continue; float ax = x.x - p.x, az = x.z - p.z, a = hyp(ax, az); if (a > BOMB_FAR) continue; float dt = a > .05f ? (ax * p.dx + az * p.dz) / a : 1, score = a - dt * 3.f; if (score < best) { best = score; tx = x.x; tz = x.z; } }
     for (const Haz& q : w.h) if (q.on && q.kind == H_FIST && q.t > 0) { float ax = q.x - p.x, az = q.z - p.z, a = hyp(ax, az), dt = a > .05f ? (ax * p.dx + az * p.dz) / a : 1, score = a - dt * 3.f - 2; if (a < BOMB_FAR && score < best) { best = score; tx = q.x; tz = q.z; } }   // whoever strikes there will still be there when it bursts
     keepIn(w.b, tx, tz, E_R, false); return best < 99; }
 float Player::height() const { if (st != P_DASH) return 0; const float u = t / (float)DASH_T; return u < 1 ? LEAP_H * 4 * u * (1 - u) : 0; }
@@ -340,11 +374,11 @@ Input botPlay(World& w, const Vision& v) {
  for(auto&h:w.h) if(h.on&&h.t>0&&h.kind!=H_THREAD){ float dx=p.x-h.x,dz=p.z-h.z,d=hyp(dx,dz); if(h.kind==H_HOLE){ if(d<1.05f&&d>.01f){ ax+=dx/d*1.5f;az+=dz/d*1.5f;danger=true; } continue; } if(d<h.r+.7f){ if(d<.05f){dx=1;d=1;} ax+=dx/d*2;az+=dz/d*2;danger=true; if(h.t<soon)soon=h.t; } }
  for(auto&s:w.s) if(s.on){ float dx=p.x-s.x,dz=p.z-s.z,sp=hyp(s.vx,s.vz); float al=(dx*s.vx+dz*s.vz)/sp, si=(dx*s.vz-dz*s.vx)/sp; if(al>0&&al<5&&std::fabs(si)<.9f){ float k=si>=0?1:-1; ax+=s.vz/sp*k*2; az+=-s.vx/sp*k*2; danger=true; if(al/sp<soon)soon=(int)(al/sp); } }
  for(auto&c:w.c) if(c.on&&c.foe&&c.t>0){ float dx=p.x-c.x,dz=p.z-c.z,d=hyp(dx,dz); if(d<1.7f){ if(d<.05f){dx=1;d=1;} ax+=dx/d*2;az+=dz/d*2;danger=true; if(c.t<soon)soon=c.t; } }
- float bd=99,bx=0,bz=0; bool open=false; (void)f; for(const auto&e:w.e) if(e.on&&!e.lie&&e.st!=E_DEAD&&!(e.unseen()&&e.st!=E_RECOVER)&&!(e.kind==K_HIRI&&w.foes()>1)){ float d=hyp(e.x-p.x,e.z-p.z); if(e.kind==K_SPIROLO&&e.st!=E_STUN) d+=20; if(d<bd){bd=d;bx=e.x-p.x;bz=e.z-p.z;open=!((e.kind==K_DOLLR||e.kind==K_DOLLB)&&!p.edge&&e.st!=E_STUN&&e.st!=E_RECOVER&&e.st!=E_HURT);} }
+ float bd=99,bx=0,bz=0; bool open=false; (void)f; for(const auto&e:w.e) if(e.on&&!e.lie&&!e.nobody()&&e.st!=E_DEAD&&!(e.unseen()&&e.st!=E_RECOVER)&&!(e.kind==K_HIRI&&w.foes()>1)){ float d=hyp(e.x-p.x,e.z-p.z); if(e.kind==K_SPIROLO&&e.st!=E_STUN) d+=20; if(d<bd){bd=d;bx=e.x-p.x;bz=e.z-p.z;open=!((e.kind==K_DOLLR||e.kind==K_DOLLB||e.kind==K_MOCHI)&&!p.edge&&e.st!=E_STUN&&e.st!=E_RECOVER&&e.st!=E_HURT);} }
  for(int i=0;i<MAX_E;i++) if(w.e[i].on&&w.e[i].kind==K_SEAM&&w.e[i].st!=E_DEAD){ World g=w; g.p.st=P_FREE; g.p.inv=9999; g.p.hp=PLAYER_HP; int at=-1; float lx=w.e[i].dx,lz=w.e[i].dz; for(int k=0;k<=320&&at<0;k++){ if(k) g.stepWorld(nullptr); if(g.e[i].st==E_STRIKE){lx=g.e[i].dx;lz=g.e[i].dz;} if(g.e[i].st==E_STUN){at=k;bx=g.e[i].x;bz=g.e[i].z;} }   // where her heart will next open
   if(at<0) break; float side=lz*bx-lx*bz>0?-1.f:1.f; float gx=bx-lx*.2f+lz*side*1.75f,gz=bz-lz*.2f-lx*side*1.75f;   /* beside her last seam, towards the middle */ bx-=p.x;bz-=p.z; float d=hyp(bx,bz); if(danger&&soon<14) break; if(at==HORIZON&&w.canBomb&&p.bombCd<=0&&d<BOMB_FAR-.3f){ in.bomb=true; return in; } if(at==0&&d<2.1f){ in.mx=bx/d*.3f;in.mz=bz/d*.3f;in.strike=true; return in; } if(danger) break; float qx=gx-p.x,qz=gz-p.z,qd=hyp(qx,qz); if(qd>.25f){in.mx=qx/qd;in.mz=qz/qd;} return in; }
  for(int i=0;i<MAX_E;i++) if(w.e[i].on&&w.e[i].kind==K_SEAM) bd=99;
- if(!danger&&w.canBomb&&p.bombCd<=0&&p.st==P_FREE&&!p.sight) for(int i=0;i<MAX_E;i++){ const Enemy&g=f.e[i]; if(g.on&&!g.lie&&g.st!=E_DEAD&&!w.e[i].unseen()&&!(g.kind==K_HIRI&&f.foes()>1)&&(g.kind==K_SPIROLO?w.wtick%50==0:hyp(g.x-p.x,g.z-p.z)<BOMB_FAR-.4f)){ in.bomb=true; break; } }
+ if(!danger&&w.canBomb&&p.bombCd<=0&&p.st==P_FREE&&!p.sight) for(int i=0;i<MAX_E;i++){ const Enemy&g=f.e[i]; if(g.on&&!g.lie&&!g.nobody()&&g.st!=E_DEAD&&!w.e[i].unseen()&&!(g.kind==K_HIRI&&f.foes()>1)&&(g.kind==K_SPIROLO?w.wtick%50==0:hyp(g.x-p.x,g.z-p.z)<BOMB_FAR-.4f)){ in.bomb=true; break; } }
  if(w.canBomb&&p.bombCd<=0&&p.st==P_FREE&&!p.sight) for(const Haz&h:w.h) if(h.on&&h.kind==H_FIST&&h.t>0&&hyp(h.x-p.x,h.z-p.z)<BOMB_FAR) in.bomb=true;
  if(danger){ in.mx=ax;in.mz=az; if(soon<9) in.dash=true; }
  else if(bd<90){ if(bd>20){ in.mx=-p.x;in.mz=-p.z; } else if(bd>1.7f){in.mx=bx/bd;in.mz=bz/bd;} else if(open&&p.st==P_FREE&&(p.combo<COMBO-1||p.edge)){ in.mx=bx/std::fmax(bd,.01f)*.3f;in.mz=bz/std::fmax(bd,.01f)*.3f; in.strike=true; } }
@@ -357,7 +391,7 @@ Input mashPlay(World& w) {
 void foresee(const World& now, Vision& o, bool deep) {
     o.n = 0; o.blows.clear(); World f = now; f.p.sight = 0; static const int marks[2][4] = {{HORIZON, 0, 0, 0}, {HORIZON / 3, HORIZON * 2 / 3, HORIZON, HORIZON * 3 / 2}}; int want = deep ? 4 : 1, last = deep ? HORIZON * 3 / 2 : HORIZON; int hp0 = f.p.hp; (void)hp0;
     for (int k = 1; k <= last; k++) { uint8_t was[MAX_E]; for (int i = 0; i < MAX_E; i++) was[i] = f.e[i].st; f.p.hp = PLAYER_HP; f.p.st = P_FREE; f.p.inv = 9999; f.stepWorld(nullptr);
-        if (k <= HORIZON) for (int i = 0; i < MAX_E; i++) { const Enemy& e = f.e[i]; if (e.on && was[i] == E_WIND && e.st == E_STRIKE && e.kind != K_BRUTE && e.kind != K_HIRI && e.kind != K_HELPER && e.kind != K_MAD) { if (e.kind == K_DESIRIS) { int n = e.atk ? -1 : e.hp * 2 <= e.hpMax ? 3 : 2; for (int q = -n; q <= n; q++) o.blows.push_back({e.x, e.z, .20f, e.yaw + q * FAN, k, 1, 9.f, i}); continue; } const Tune& t = T[e.kind]; float L = e.kind == K_ARCHER ? 11.f : e.kind == K_SPIROLO ? 13.f : (e.kind == K_DOLLR || e.kind == K_DOLLB) ? 5.9f : t.lunge + .6f; o.blows.push_back({e.x, e.z, e.kind == K_ARCHER ? .22f : t.width, e.yaw, k, (uint8_t)(1 + (e.lie ? 8 : 0) + (e.kind == K_SEAM ? 16 : 0)), L, i}); } }
+        if (k <= HORIZON) for (int i = 0; i < MAX_E; i++) { const Enemy& e = f.e[i]; if (e.on && was[i] == E_WIND && e.st == E_STRIKE && e.kind != K_BRUTE && e.kind != K_HIRI && e.kind != K_HELPER && e.kind != K_MAD && e.kind != K_MOCHI) { if (e.kind == K_DESIRIS) { int n = e.atk ? -1 : e.hp * 2 <= e.hpMax ? 3 : 2; for (int q = -n; q <= n; q++) o.blows.push_back({e.x, e.z, .20f, e.yaw + q * FAN, k, 1, 9.f, i}); continue; } const Tune& t = T[e.kind]; float L = e.kind == K_ARCHER ? 11.f : e.kind == K_SPIROLO ? 13.f : (e.kind == K_DOLLR || e.kind == K_DOLLB) ? 5.9f : t.lunge + .6f; o.blows.push_back({e.x, e.z, e.kind == K_ARCHER ? .22f : t.width, e.yaw, k, (uint8_t)(1 + (e.lie ? 8 : 0) + (e.kind == K_SEAM ? 16 : 0)), L, i}); } }
         if (o.n < want && k == marks[deep][o.n]) { o.when[o.n] = k; o.at[o.n++] = f; } }
 }
 }  // namespace sol

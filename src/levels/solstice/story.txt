@@ -235,8 +235,141 @@ explore -6.4
 sew 0 1.6
 wait 1.6
 
-# ============================================================ 3. THE LAKE
-chapter 3 THE LAKE | LE LAC
+# ============================================================ 3. THE MAN WITH THE CAT
+chapter 3 THE MAN WITH THE CAT | L'HOMME AU CHAT
+set orchard
+music court
+clare 0 7.6 180
+boss man 0 -2.6
+boss mochi 0 -2.6
+hold 1
+camera 15 .34 0 0
+allow
+bars 1
+sew 1 3.5
+card
+line [calm] An orchard in the middle of winter. It still has all its fruit. | Un verger en plein hiver. Il a encore tous ses fruits.
+camera 9 .50 2 1
+line [doubt] And prints in the snow, as wide as a cart. | Et des empreintes dans la neige, larges comme une charrette.
+camera 7.5 .34 0 -1.6
+walk 0 .8
+say man [smile] A MAN WITH A CAT | UN HOMME AVEC UN CHAT : Good evening, miss! Mind the craters. The weather has been odd lately. | Bonsoir, mademoiselle ! Attention aux cratères. Le temps est bizarre, en ce moment.
+say man [calm] A MAN WITH A CAT | UN HOMME AVEC UN CHAT : It rains fire wherever I go. Then gates open, and kings bow. Ever since I adopted this cat: nothing but luck! | Il pleut du feu partout où je passe. Ensuite les portes s'ouvrent, et les rois s'inclinent. Depuis que j'ai adopté ce chat : que de la chance !
+line [determined] They say that the King has hired a sorcerer. One who took four kingdoms without raising his voice. | On dit que le Roi a engagé un sorcier. Il aurait pris quatre royaumes sans élever la voix.
+say man [surprised] A MAN WITH A CAT | UN HOMME AVEC UN CHAT : A sorcerer? Around here? Did you hear that, kitty? | Un sorcier ? Par ici ? Tu entends ça, minou ?
+say mochi [smug] THE CAT | LE CHAT : Meow. | Miaou.
+line [worried] Everybody I look at has a ghost, one second ahead. This man has none. | Tous ceux que je regarde ont un fantôme, une seconde devant eux. Cet homme n'en a pas.
+line [doubt] As if he had never decided anything. | Comme s'il n'avait jamais rien décidé.
+hold 0
+bars 0
+camera 13 .60 follow
+allow move strike bomb dash sight
+meter .6
+mercy 1
+music duel_cat
+bossbar THE SORCERER | LE SORCIER
+hint Fire falls where the gold circles are. Keep moving, and find out who is casting | Le feu tombe dans les cercles dorés. Reste en mouvement, et trouve qui jette les sorts
+hint2 The man always steps aside, and never notices. Lucky, or carried? | L'homme s'écarte toujours, sans s'en apercevoir. De la chance, ou bien quelqu'un le guide ?
+hint2 Look for the GHOST. The man has none. So whose is it? | Cherche le FANTÔME. L'homme n'en a pas. Alors, à qui est-il ?
+hint2 The CAT! He jumps down to cast. Once he has cast, he washes his ears: {strike} | Le CHAT ! Il saute à terre pour jeter ses sorts. Ensuite, il se lave les oreilles : {strike}
+hinthp 12 mochi The CAT is the sorcerer! {dash} over the taut wool, keep out of the paw prints, and strike him while he washes. Or bomb his ghost | Le sorcier, c'est le CHAT ! {dash} par-dessus la laine tendue, évite les pas du géant, et frappe-le pendant sa toilette. Ou bombarde son fantôme
+barkhp 12 mochi THE CAT | LE CHAT : Ow! My EAR! | Aïe ! Mon OREILLE !
+barkhp 9 mochi A MAN WITH A CAT | UN HOMME AVEC UN CHAT : Kitty, do not bother the young lady. | Minou, n'embête pas la demoiselle.
+barkhp 6 mochi THE CAT | LE CHAT : Four kingdoms, child! FOUR! | Quatre royaumes, petite ! QUATRE !
+barkhp 3 mochi A MAN WITH A CAT | UN HOMME AVEC UN CHAT : What a lovely evening. | Quelle belle soirée.
+fight
+music none
+allow
+bars 1
+camera 8 .36 follow
+stand 1.5
+pose mochi hurt
+pose man idle
+wait 1
+say man [doubt] A MAN WITH A CAT | UN HOMME AVEC UN CHAT : Are you all right, miss? You have been fighting the air. Very gracefully. | Tout va bien, mademoiselle ? Vous vous battiez contre l'air. Avec beaucoup de grâce.
+line [surprised] Your cat is a sorcerer. | Votre chat est un sorcier.
+say man [smile] A MAN WITH A CAT | UN HOMME AVEC UN CHAT : And so affectionate! | Et si affectueux !
+pose mochi recover
+music lake
+say mochi [cold] MOCHI | MOCHI : He does not hear me. He believes that he chose this road, this war and this hat. | Il ne m'entend pas. Il croit avoir choisi cette route, cette guerre et ce bonnet.
+line [angry] Four kingdoms. What did the King promise you for the fifth? | Quatre royaumes. Qu'est-ce que le Roi vous a promis pour le cinquième ?
+say mochi [calm>surprised] MOCHI | MOCHI : An address. | Une adresse.
+say mochi [sad>worried] MOCHI | MOCHI : My family lives on the back of something that never lands. One evening I went down, to rule a little. When I looked up, they had passed. | Ma famille vit sur le dos de quelque chose qui ne se pose jamais. Un soir, je suis descendu régner un peu. Quand j'ai levé les yeux, elle était passée.
+say mochi [cold>worried] MOCHI | MOCHI : Your King casts no spells. He finds what each of us is afraid to lose. The champion, her applause. The fast one, first place. Me, the way home. | Ton Roi ne jette aucun sort. Il trouve ce que chacun a peur de perdre. La championne, ses applaudissements. Le rapide, la première place. Moi, le chemin de la maison.
+line [doubt] And does he know the way? | Et il le connaît, ce chemin ?
+say mochi [sad>sad] MOCHI | MOCHI : No. I have known that for two kingdoms. | Non. Je le sais depuis deux royaumes.
+wait .6
+say mochi [calm>surprised] MOCHI | MOCHI : You have your father's hands. He carried me, one winter. | Tu as les mains de ton père. Il m'a porté, un hiver.
+say mochi [smug>worried] MOCHI | MOCHI : The only one who ever noticed. He said: "Very well, cat. But we are going by way of the button market. I have a present to buy." | Le seul qui se soit jamais aperçu de quelque chose. Il a dit : « D'accord, le chat. Mais on passe par le marché aux boutons. J'ai un cadeau à acheter. »
+say mochi [calm>tears] MOCHI | MOCHI : He talked about you all the way. It was unbearable. | Il a parlé de toi tout le long du chemin. C'était insupportable.
+line [shut] ... | ...
+line [smile] Every night, a little before four, something enormous goes over my roof. It smells of warm milk. | Toutes les nuits, un peu avant quatre heures, quelque chose d'énorme passe au-dessus de mon toit. Ça sent le lait chaud.
+say mochi [surprised>smile] MOCHI | MOCHI : ...What time is it? | ...Quelle heure est-il ?
+line [smile] One second to four. Hold on to my coat. | Quatre heures moins une seconde. Accrochez-vous à mon manteau.
+say man [smile] A MAN WITH A CAT | UN HOMME AVEC UN CHAT : Off you go, kitty. Be back for dinner! | Va, minou. Rentre pour le dîner !
+sew 0 1.4
+wait 1.5
+
+# The way home. Every stitch of the ground is somebody's old blanket.
+place nest whale THE BACK OF THE PATCHWORK WHALE | LE DOS DE LA BALEINE EN PATCHWORK
+path 0 9 0 0 2.2
+path 0 0 0 0 4.6
+path -2 -2 -11 -6 2
+path -11 -6 -11 -6 3.6
+prop patch 0 0 0 1.6
+prop patch -11 -6 30 1.4
+prop bed -13 -7.4 60 .7
+prop hut -11.4 -8.4 0 .8
+prop candle -8.6 -7.6 0 .7
+prop candle 3.6 1.8 0 .8
+build
+music dream
+clare 0 7.6 180
+actor w1 whale 0 -30 0
+fly w1 -34 -26 34 -18 3 70
+size w1 1.6
+actor mochi cat .8 5.4 180
+size mochi 1.1
+actor c1 cat -11.8 -5.4 60
+size c1 1.2
+actor c2 cat -9.6 -5 -20
+size c2 .6
+roam c2 1.4 1.8
+actor c3 cat -11 -4 0
+size c3 .55
+roam c3 1.4 2
+allow
+bars 1
+camera 11 .36 0 4
+sew 1 3
+wait 1
+line [surprised] The ground is breathing. | Le sol respire.
+say mochi [sad] MOCHI | MOCHI : I am not nervous. My tail is nervous. | Je ne suis pas nerveux. C'est ma queue qui est nerveuse.
+bars 0
+camera 11 .46 follow
+allow move
+move mochi -8.9 -5.6 3
+hint {walk}: follow Mochi | {walk} : suis Mochi
+near -8 -4.8 2.4
+allow
+bars 1
+camera 7.5 .36 -10 -5.4
+say c1 AN OLD CAT | UNE VIEILLE CHATTE : You are late. | Tu es en retard.
+say mochi [surprised] MOCHI | MOCHI : ...I was conquering. | ...J'étais en conquête.
+say c1 [cold] AN OLD CAT | UNE VIEILLE CHATTE : Four kingdoms, and ears like that. Go and wash. | Quatre royaumes, et des oreilles pareilles. Va te laver.
+line [smile] It runs in every family. | C'est de famille, partout.
+move mochi -10.4 -6.4 1.6
+wait 1
+say mochi [calm>surprised] MOCHI | MOCHI : Seer. Nobody is protecting your King from you. He is waiting for you. He only knows how to do that: watch, and wait. | Voyante. Personne ne protège ton Roi de toi. Il t'attend. Il ne sait faire que ça : regarder, et attendre.
+say mochi [calm>doubt] MOCHI | MOCHI : When you are in front of him, do something you have not decided yet. | Quand tu seras devant lui, fais une chose que tu n'as pas encore décidée.
+say mochi [cold>worried] MOCHI | MOCHI : We pass over a lake. We shall drop you there. Beware of the witch: he could not buy her. She has nothing left to lose. | On passe au-dessus d'un lac. On te déposera. Méfie-toi de la sorcière : il n'a pas pu l'acheter. Elle n'a plus rien à perdre.
+let mochi 2
+say c1 [smug>smile] AN OLD CAT | UNE VIEILLE CHATTE : Drink your milk first, child. | Bois ton lait d'abord, petite.
+sew 0 1.6
+wait 1.7
+
+# ============================================================ 4. THE LAKE
+chapter 4 THE LAKE | LE LAC
 set lake
 music lake
 clare 0 7.5 180
@@ -337,7 +470,7 @@ music none
 fade 1 1 1 1 .5
 wait 1.5
 
-chapter 4 THE WHITE CITY | LA VILLE BLANCHE
+chapter 5 THE WHITE CITY | LA VILLE BLANCHE
 set lab dream
 music none
 wear gown
@@ -617,8 +750,8 @@ explore -9
 sew 0 1.6
 wait 1.6
 
-# ============================================================ 4. THE BRIDGE
-chapter 5 THE BRIDGE | LE PONT
+# ============================================================ 5. THE BRIDGE
+chapter 6 THE BRIDGE | LE PONT
 set bridge
 leap rip -2.6 -12 2.6 -12
 leap rip -2.6 -27 2.6 -27
@@ -692,8 +825,8 @@ explore -58.4
 sew 0 1.6
 wait 1.6
 
-# ============================================================ 5. AMBLICO
-chapter 6 THE ONE WHO LIES | CELUI QUI MENT
+# ============================================================ 6. AMBLICO
+chapter 7 THE ONE WHO LIES | CELUI QUI MENT
 set mirrors
 music mirror
 clare 0 6.4 180
@@ -759,8 +892,8 @@ explore -6.6
 sew 0 1.8
 wait 1.8
 
-# ============================================================ 6. THE SEAMSTRESS
-chapter 7 THE ONE WHO CANNOT LIE | CELLE QUI NE PEUT PAS MENTIR
+# ============================================================ 7. THE SEAMSTRESS
+chapter 8 THE ONE WHO CANNOT LIE | CELLE QUI NE PEUT PAS MENTIR
 set hoop
 music loom
 clare 0 7 180
@@ -813,8 +946,8 @@ explore -6.4
 sew 0 1.8
 wait 1.8
 
-# ============================================================ 7. SOLSTICE
-chapter 8 SOLSTICE | SOLSTICE
+# ============================================================ 8. SOLSTICE
+chapter 9 SOLSTICE | SOLSTICE
 set plaza
 music king
 clare 0 8 180
@@ -894,8 +1027,8 @@ line [tired] I was. I did not recognise myself. | Moi, si. Je ne m'y étais pas 
 sew 0 2.4
 wait 2.6
 
-# ============================================================ 8. NORTH
-chapter 9 NORTH | LE NORD
+# ============================================================ 9. NORTH
+chapter 10 NORTH | LE NORD
 set north
 music home
 clare 0 0 180

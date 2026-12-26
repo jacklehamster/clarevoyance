@@ -312,24 +312,25 @@ Agents working on this repo should drive tasks to completion without waiting to 
 ## Current Status
 
 **The new game — Clarevoyance: Solstice** (`make solstice`, `solstice.html`, first card of the
-landing page): a bilingual (EN/FR) story game in ten chapters (0 to 9) and two endings, in an
+landing page): a bilingual (EN/FR) story game in eleven chapters (0 to 10) and two endings, in an
 **embroidered world**. Rule: *two weapons*. The sword hits now: strike the enemy. The bomb goes off
 one second late: throw it at the ghost of where he will be. It does not use `src/engine` or `src/game`:
 - `src/stage/` — its renderer (silk-stitch shaders, 8-direction billboards, shadows, fog,
   bloom, procedural synth). Un-sewn cloth = future not yet written; blue dashed ghost = a
   possible future; gold couched ghost = a certain one (it does not depend on what you do).
   Each place has its own stitches: a ground's `snow` value is the hand that sewed it (`HAND` in `sets.cpp`, `hand` in `FS_MESH`).
-  The modern world of chapter 4 (`src/solstice/modern.cpp`: `street`, `ward`; `Frame::real`) is NOT sewn, and that is its point: real materials (`M_TAR`… drawn by `FS_REAL`), adults
+  The modern world of chapter 5 (`src/solstice/modern.cpp`: `street`, `ward`; `Frame::real`) is NOT sewn, and that is its point: real materials (`M_TAR`… drawn by `FS_REAL`), adults
   with real proportions, film subtitles in Inter, no music at all, only noises (`synthDin`, `Director::noises`). Reality tears into embroidery as `sewn` goes under 1. Never use any of it elsewhere
   No gold and no dashes in sewn ground: those belong to danger and to ghosts
 - `src/solstice/sim.*` — the fight: copyable, deterministic World; `foresee()` steps a copy.
   The dash is a LEAP (`P_DASH`, `takeOff`): over blows, beams, holes and whatever is `Solid::low`, if there is ground behind (`leap log|rip|wire`, `sheLeaps`).
   Reading beats hammering: a leap over a blow sharpens the next cut, bombs (`BOMB_*`)
-  break guards and ice, and the Seamstress (chapter 7, `PATTERN`) is a pure machine — nothing the
+  break guards and ice, and the Seamstress (chapter 8, `PATTERN`) is a pure machine — nothing the
   player does may ever change her pattern (`theMachineNeverChangesHerMind`).
   After `HELP_AFTER` defeats in one fight the wounds stay and Desiris breaks Spirolo's ice (`World::help`): the game can be finished.
   The great ones (Hiri's helpers, the twins, Amblico, the King) take one plain cut per opening, then guard: `theGreatOnesAreRead`
-  Desiris starts as an enemy (chapter 3: her ice refuses plain cuts except just after a spell) and is an ally against Dr. Mad (chapter 4): `theWitchAndTheDoctor`.
+  Desiris starts as an enemy (chapter 4: her ice refuses plain cuts except just after a spell) and is an ally against Dr. Mad (chapter 5): `theWitchAndTheDoctor`.
+  Mochi (chapter 3) is the wizard and his man (`K_MAN`) has no ghost, since he decides nothing: that is the clue, never give the man one. The cat can be cut only while he washes: `theCatIsTheWizard`
   Hiri's two helpers are never shown, not even as ghosts (`Enemy::unseen`): only their impact is (`H_FIST`); Hiri herself leaps away from everything: `nobodyTouchesHiri`
 - `src/solstice/director.*` — runs `src/levels/solstice/story.txt` (all dialogue, staging and
   fights are data; the commands are listed at the top of `director.cpp`)
@@ -347,6 +348,7 @@ one second late: throw it at the ghost of where he will be. It does not use `src
 - Portraits are alive (`Portrait` in `gfx.h`, `FS_BUST` and `VS_DUST` in `shaders.h`; who has what air: `MOODS` in `director.cpp`). `SOL_FACES=name:expression,name:expression` shows two of them
 - `tools/faces` — draws the dialogue close-ups from curves, in silk thread (`make faces`), in three pictures: the person, the medallion (`_b`), the map of the hair (`_h`); a line of `story.txt` picks its
   expression with `[sad]` or `[angry>tears]` (speaker > Clare). No picture generator is used anywhere
+- A chapter added between two others shifts the saves: raise `EDITION` in `main.cpp`. The itch zip must stay under 10 MB
 - `tools/bake` — paints the character sheets in `art/solstice` from 3D models (`make bake`)
 - Tests: `make -j4 test-solstice` (a bot finishes every chapter, starts again after the credits, and visits every side place, no window) and
   `tests/test_solstice.cpp`. Hooks (`SOL_CHAPTER`, `SOL_BOT`, `SOL_SHOTS`…): top of `main.cpp`.

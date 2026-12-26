@@ -546,7 +546,7 @@ gate 9 -19.6 0 camp : The camp | Le campement
 ?mochi gate -15 -8 70 whale : The cat's short cut | Le raccourci du chat
 actor snail snail -10.6 -7.6 60
 size snail 1.3
-actor man villa .4 -3.2 30
+actor man man .4 -3.2 30
 !mochi actor cat cat -.5 -2.6 30
 actor m1 moth -3 -10.4 120
 actor v2 villc 3 -9.6 -100
@@ -564,15 +564,8 @@ when talk snail
 ?snail say snail MOTHER BUTTON | MÈRE BOUTON : It suits you. You close better now. | Il te va bien. Tu fermes mieux, maintenant.
 end
 !mochi when talk cat
-say cat THE CAT | LE CHAT : Do not look surprised. He will think you are talking to a cat. | N'aie pas l'air surprise. Il va croire que tu parles à un chat.
-line [surprised] I am talking to a cat. | Je parle à un chat.
-say cat MOCHI | MOCHI : Mochi. Sorcerer. The man holding me believes that he adopted me. He is a good chair. | Mochi. Sorcier. L'homme qui me porte croit qu'il m'a adopté. C'est un bon fauteuil.
-say cat MOCHI | MOCHI : I have had four kingdoms, and no news of my family. They live on the back of something that never lands. | J'ai eu quatre royaumes, et aucune nouvelle de ma famille. Elle vit sur le dos de quelque chose qui ne se pose jamais.
-line [smile] Come on, then. I am late already. | Viens, alors. Je suis déjà en retard.
-let mochi
-gone cat
-gate -15 -8 70 whale : The cat's short cut | Le raccourci du chat
-think A slit has opened, west of the market. It smells of high wind. | Une fente s'est ouverte, à l'ouest du marché. Ça sent le grand vent.
+say cat [smug] THE CAT | LE CHAT : Meow. | Miaou.
+line [doubt] He was looking at me before I came. | Il me regardait déjà avant que j'arrive.
 end
 when talk man
 !mochi say man AN ORDINARY MAN | UN HOMME ORDINAIRE : Nice cat, isn't he? He follows me everywhere. I choose all our routes. | Beau chat, hein ? Il me suit partout. C'est moi qui choisis tous nos trajets.
@@ -622,7 +615,6 @@ fly w1 -34 -26 34 -18 3 70
 size w1 1.6
 actor w2 whale 0 10 0
 fly w2 30 -40 -40 -34 7 110
-?mochi actor cat cat .8 -1 200
 ?mochi>=2 actor cat cat -10.4 -6.4 20
 actor c1 cat -11.8 -5.4 60
 size c1 1.2
@@ -640,20 +632,8 @@ think The ground breathes. We are on somebody. | Le sol respire. On est sur quel
 end
 when talk c1
 !mochi>=2 say c1 AN OLD CAT | UNE VIEILLE CHATTE : I had a son. Too clever. He went down to rule something. | J'avais un fils. Trop malin. Il est descendu régner sur quelque chose.
-!mochi>=2 say c1 AN OLD CAT | UNE VIEILLE CHATTE : If you see him on a market, in somebody's arms, tell him the milk is still warm. | Si tu le vois sur un marché, dans les bras de quelqu'un, dis-lui que le lait est encore tiède.
+!mochi>=2 say c1 AN OLD CAT | UNE VIEILLE CHATTE : If you see him, in somebody's arms, tell him the milk is still warm. | Si tu le vois, dans les bras de quelqu'un, dis-lui que le lait est encore tiède.
 ?mochi>=2 say c1 AN OLD CAT | UNE VIEILLE CHATTE : He says he had four kingdoms. He has not caught a single mouse. | Il dit qu'il a eu quatre royaumes. Il n'a pas attrapé une seule souris.
-end
-?mochi !mochi>=2 when talk cat
-say cat MOCHI | MOCHI : I am not nervous. My tail is nervous. | Je ne suis pas nerveux. C'est ma queue qui est nerveuse.
-move cat -10.4 -6.4 3.4
-walk -8.6 -5.4
-wait .8
-say c1 AN OLD CAT | UNE VIEILLE CHATTE : You are late. | Tu es en retard.
-say cat MOCHI | MOCHI : ...I was conquering. | ...J'étais en conquête.
-say c1 AN OLD CAT | UNE VIEILLE CHATTE : Wash your ears. | Va te laver les oreilles.
-line [smile] It runs in every family. | C'est de famille, partout.
-say cat MOCHI | MOCHI : Seer. Your King does no magic. He only watches. Do something you have not decided yet. | Voyante. Ton Roi ne fait pas de magie. Il observe, c'est tout. Fais une chose que tu n'as pas encore décidée.
-let mochi 2
 end
 ?mochi>=2 when talk cat
 say cat MOCHI | MOCHI : I have been told to go to bed. I have commanded armies. | On m'envoie au lit. J'ai commandé des armées.

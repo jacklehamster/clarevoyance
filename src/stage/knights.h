@@ -15,6 +15,8 @@ const Band BANDS[] = {
     {0, 0, 224, 108, {{PL_BELL, .026f}, {PL_STRING, .179f}, {PL_CHOIR, .022f}, {PL_STRING, .357f}, {PL_PAD, .045f}, {PL_STRING, .057f}}, 0, "", "", false},
     // Hiri: a procession in a hurry
     {16, 16, 216, 163, {{PL_VIOLIN, .060f}, {PL_VIOLIN, .086f}, {PL_CHOIR, .030f}, {PL_STRING, .515f}, {PL_PAD, .052f}, {PL_BASS, .077f}}, .17f, "x...o.x...x.", "h...hhh.hhh.", false},
+    // Mochi: on tiptoe, plucked, with a bell round its neck
+    {36, 16, 216, 158, {{PL_STRING, .190f}, {PL_BELL, .052f}, {PL_NONE, 0}, {PL_STRING, .560f}, {PL_PAD, .030f}, {PL_STRING, .120f}}, .13f, "x.....o.....", "h..h..h.hh..", false},
     // Spirolo: bells, on ice
     {84, 16, 216, 170, {{PL_BELL, .050f}, {PL_BELL, .071f}, {PL_VIOLIN, .046f}, {PL_STRING, .547f}, {PL_PAD, .061f}, {PL_BASS, .073f}}, .15f, "x.....x...o.", "h.h.hhh.hhh.", false},
     // the twins: a toy waltz, left, right

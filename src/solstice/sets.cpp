@@ -1,6 +1,7 @@
 // sets.cpp — see sets.h.
 #include "sets.h"
 #include <cstdio>
+#include <functional>
 using namespace st;
 namespace sol {
 namespace {
@@ -80,6 +81,33 @@ void court(Set& s, Builder& b) {
     b.box({0, 3.45f, -9.6f}, {.10f, .4f, .10f}, wd); b.tube({0, 2.15f, -9.4f}, {0, 2.9f, -9.4f}, .52f, .40f, 14, {hex(0x7a6a3c), M_PLAIN, .05f, 0, .2f}); b.ball({0, 2.9f, -9.4f}, {.40f, .28f, .40f}, 12, {hex(0x7a6a3c), M_PLAIN, .05f, 0, .2f});
     for (int j = 0; j < 22; j++) { float t = j / 21.f, x = lerp(-11.2f, 11.2f, t), y = 4.4f - 1.1f * 4 * t * (1 - t) * .7f; static const int c[5] = {0x2a58a8, 0xe8e4dc, 0xb82a2a, 0x2a8a50, 0xe0b030}; Mat m{hex(c[j % 5]), M_CLOTH, 0, .5f, 0}; b.quad({x - .2f, y - .42f, -7.9f}, {x + .2f, y - .42f, -7.9f}, {x + .2f, y, -7.9f}, {x - .2f, y, -7.9f}, m); }
     s.lights.push_back({{0, 3.0f, -9.0f}, LIGHT_WARM * .5f, 8, .05f, false});
+}
+// A persimmon tree in winter: not a leaf left, all its fruit.
+void persimmon(Builder& b, V3 p, float H, int s) {
+    Mat bark{hex(0x32262e), M_WOOD, 0, 0, .5f}, snow{hex(0xe4e8f4), M_CLOTH, 0, 0, 0}, fruit{hex(0xe8642a), M_CLOTH, .34f, .06f, 0}, leaf{hex(0x5a6a3a), M_CLOTH, 0, .06f, 0}; int n = 0;
+    std::function<void(V3, V3, float, float, int, int)> go = [&](V3 a, V3 d, float L, float r, int dep, int sd) { V3 c = a + d * L; b.tube(a, c, r, r * .64f, dep > 1 ? 6 : 4, bark, false); if (dep < 3 && std::fabs(d.y) < .75f) b.tube(a + V3{0, r * .8f, 0}, c + V3{0, r * .5f, 0}, r * .75f, r * .4f, 4, snow, false);
+        if (!dep) { if (hash2(sd, 7) < .72f) { float R = .085f + .05f * hash2(sd, 8), y = .10f + .12f * hash2(sd, 9); V3 q = c - V3{0, y + R, 0}; b.tube(c, q, .007f, .007f, 3, bark, false); b.ball(q, {R, R * .86f, R}, 8, fruit); b.ball(q + V3{0, R * .80f, 0}, {R * .55f, R * .16f, R * .55f}, 6, leaf); n++; } return; }
+        int k2 = 2 + (hash2(sd, 3) > .35f); for (int k = 0; k < k2; k++) { float an = hash2(sd, k + 10) * 1.6f + k * 2 * PI / k2; V3 q = norm(d * .8f + V3{std::cos(an) * .85f, .10f - .05f * dep, std::sin(an) * .85f}); go(c, q, L * (.62f + .18f * hash2(sd, k)), r * .62f, dep - 1, sd * 3 + k + 1); } };
+    go(p, norm(V3{hash2(s, 1) * .36f - .18f, 1, hash2(s, 2) * .36f - .18f}), H * .32f, H * .045f, 4, s * 7 + 1); b.ball(p, {H * .13f, .10f, H * .13f}, 10, {{1, 1, 1}, M_SNOW}); }
+void haystack(Set& s, Builder& b, V3 p, float r) { Mat hay{hex(0xb8924a), M_CLOTH, 0, .02f, 0}, tie{hex(0x7a4a2c), M_CLOTH, 0, 0, 0}; b.tube(p, p + V3{0, r * .9f, 0}, r, r * .92f, 14, hay, false); b.tube(p + V3{0, r * .9f, 0}, p + V3{0, r * 2.1f, 0}, r * .98f, .05f, 14, hay, false); b.tube(p + V3{0, r * .55f, 0}, p + V3{0, r * .62f, 0}, r * .99f, r * .99f, 14, tie, false); b.tube(p + V3{0, r * 1.42f, 0}, p + V3{0, r * 2.2f, 0}, r * .60f, .03f, 12, {{1, 1, 1}, M_SNOW}, false); s.solids.push_back({p.x, p.z, r + .1f}); }
+void pawPrint(Builder& b, float x, float z, float yaw, float k) { Mat c{hex(0x9ab0d8), M_CLOTH, 0, 0, 0}; M4 sv = b.xf; b.xf = b.xf * translate({x, .012f, z}) * rotY(yaw); auto pad = [&](float u, float v, float r) { b.tube({u * k, 0, v * k}, {u * k, .008f, v * k}, r * k, r * k, 12, c); }; pad(0, 0, .30f); pad(-.36f, .34f, .13f); pad(-.13f, .50f, .14f); pad(.13f, .50f, .14f); pad(.36f, .34f, .13f); b.xf = sv; }
+// The orchard of the man with the cat. Too many bowls of milk for one cat, and prints in the snow that no cat could leave.
+void orchard(Set& s, Builder& b) {
+    Frame& f = s.look; night(f); s.round = 10; f.skyTop = hex(0x101a3a, .6f); f.skyHor = hex(0x7a4a6a, .6f); f.moonDir = {.42f, .60f, -.50f}; f.moonCol = V3{.86f, .74f, .66f} * .62f; f.moonDisc = 2.2f; f.ambUp = {.070f, .080f, .160f}; f.ambDown = {.050f, .036f, .060f}; f.fogCol = {.070f, .048f, .090f}; f.fogDen = .012f; f.snowfall = .28f; f.shafts = .7f; f.stars = 1;
+    b.ground(-40, -40, 40, 34, .9f, [](float x, float z) { float d = hyp2(x, z) - 11.4f; return d > 0 ? smooth(d / 10) * (.7f + 1.9f * vnoise(x * .16f, z * .16f, 4)) : .035f * vnoise(x * .9f, z * .9f); }, {{1, 1, 1}, M_SNOW, 0, 0, 5 * HAND});
+    for (int k = 0; k < 54; k++) { float a = k * 2.39996f, r = 12.2f + 1.05f * std::sqrt(k * 9.f), x = std::sin(a) * r, z = std::cos(a) * r; if (z > 7 && std::fabs(x) < 7 + (z - 7) * .9f) continue; if (z < -9 && std::fabs(x) < 2.2f) continue; float d = hyp2(x, z) - 11.4f; persimmon(b, {x, smooth(d / 10) * .8f, z}, 3.9f + 1.9f * hash2(k, 3), k + 3); }
+    Mat st{hex(0x7a7884), M_STONE, 0, 0, .7f}; for (int k = 0; k < 74; k++) { float a = k * 2 * PI / 74, x = std::sin(a) * 10.9f, z = std::cos(a) * 10.9f; if (std::fabs(x) < 2.0f && z < 0) continue; if (z > 9.2f && std::fabs(x) < 5) continue; float h = .30f + .16f * hash2(k, 5); b.box({x, h * .5f, z}, {.44f, h * .5f, .26f + .08f * hash2(k, 6)}, st, a, 0, (hash2(k, 7) - .5f) * .12f); b.ball({x, h + .02f, z}, {.42f, .10f, .28f}, 8, {{1, 1, 1}, M_SNOW}); }      // a wall for keeping nobody out
+    haystack(s, b, {-8.6f, 0, -3.6f}, 1.0f); haystack(s, b, {-7.4f, 0, -5.7f}, .8f); haystack(s, b, {8.8f, 0, 2.6f}, .95f);
+    { const float T[7][3] = {{-4.6f, -7.7f, 3.9f}, {2.9f, -8.6f, 3.6f}, {9.2f, -2.4f, 3.8f}, {-9.4f, -.6f, 3.6f}, {-1.2f, -11.2f, 4.6f}, {6.2f, -10.6f, 4.8f}, {-8.4f, -9.6f, 4.8f}};      // the first ones grow inside the wall, where they can be seen; what they have dropped lies around them
+      Mat fallen{hex(0xe8642a), M_CLOTH, .30f, .05f, 0}; for (int k = 0; k < 7; k++) { persimmon(b, {T[k][0], 0, T[k][1]}, T[k][2], 50 + k * 3); if (k < 4) s.solids.push_back({T[k][0], T[k][1], .34f}); for (int q = 0; q < 6; q++) { float a = hash2(k, q) * 6.283f, r = .6f + 1.2f * hash2(q, k + 9), R = .08f + .03f * hash2(k + q, 4); b.ball({T[k][0] + std::sin(a) * r, R * .8f, T[k][1] + std::cos(a) * r}, {R, R * .86f, R}, 8, fallen); } s.lights.push_back({{T[k][0], 1.7f, T[k][1] + .6f}, V3{2.4f, .85f, .34f} * .42f, 4.5f, .03f, false}); } }
+    // his shrine, and his dinner
+    { M4 sv = b.xf; b.xf = translate({6.6f, 0, -6.6f}) * rotY(-.78f); Mat red{hex(0x9a3228), M_WOOD, 0, 0, .3f}, roof{hex(0x34405a), M_ROOF, 0, 0, .8f}, dark{hex(0x1c1420), M_WOOD, 0, 0, 0}; b.box({0, .22f, 0}, {.95f, .22f, .8f}, st); b.box({0, 1.05f, -.35f}, {.62f, .62f, .40f}, red); b.tube({0, .98f, .06f}, {0, .98f, .08f}, .34f, .34f, 16, dark); b.box({-.42f, 1.86f, -.3f}, {.62f, .06f, .72f}, roof, 0, 0, .52f); b.box({.42f, 1.86f, -.3f}, {.62f, .06f, .72f}, roof, 0, 0, -.52f); for (int q = -1; q <= 1; q += 2) { b.box({q * .30f, 2.24f, -.02f}, {.10f, .15f, .05f}, red, 0, 0, q * .5f); }
+      for (int k = 0; k < 7; k++) { float x = -.9f + k * .30f, z = .95f + .28f * (k % 2); b.tube({x, .02f, z}, {x, .10f, z}, .08f, .13f, 10, {hex(0x4a6ab0), M_CLOTH, 0, 0, 0}, false); b.tube({x, .08f, z}, {x, .085f, z}, .11f, .11f, 10, {hex(0xfaf6ec), M_CLOTH, .10f, 0, 0}); } b.xf = sv; s.solids.push_back({6.6f, -6.6f, 1.25f}); }
+    { Mat w{hex(0x7a5a3c), M_WOOD, 0, 0, .2f}; for (int q = -1; q <= 1; q += 2) b.tube({-9.3f + q * .22f, 0, 1.6f}, {-10.6f + q * .16f, 3.1f, 1.1f}, .035f, .030f, 5, w); for (int k = 1; k < 8; k++) { float t = k / 8.f; b.tube({-9.3f - 1.3f * t - .20f, 3.1f * t, 1.6f - .5f * t}, {-9.3f - 1.3f * t + .20f, 3.1f * t, 1.6f - .5f * t}, .022f, .022f, 4, w); } persimmon(b, {-11.0f, 0, .9f}, 4.8f, 91);          // a ladder, a basket: the man was picking when it began
+      b.tube({-8.5f, 0, 2.5f}, {-8.5f, .42f, 2.5f}, .30f, .40f, 12, {hex(0x9a7444), M_CLOTH, 0, 0, 0}, false); for (int k = 0; k < 9; k++) b.ball({-8.5f + .22f * std::sin(k * 2.4f), .42f + .05f * (k % 3), 2.5f + .22f * std::cos(k * 2.4f)}, {.11f, .10f, .11f}, 8, {hex(0xe8642a), M_CLOTH, .22f, 0, 0}); s.solids.push_back({-8.5f, 2.5f, .5f}); }
+    for (int k = 0; k < 7; k++) { float t = k / 6.f; pawPrint(b, lerp(-6.4f, 4.6f, t) + (k & 1 ? .5f : -.5f), lerp(6.4f, -3.4f, t) + (k & 1 ? .5f : -.5f), 2.29f, 1.15f); }
+    stoneLantern(s, b, {-2.6f, 0, -9.0f}); stoneLantern(s, b, {2.6f, 0, -9.0f}); stoneLantern(s, b, {-7.6f, 0, 5.6f}); stoneLantern(s, b, {7.4f, 0, 5.8f}); s.lights.push_back({{6.0f, 1.9f, -5.8f}, LIGHT_WARM * .5f, 6, .06f, false});
+    for (int k = 0; k < 9; k++) { float a = k * .698f + .2f; V3 q{std::sin(a) * 12.6f, 2.5f, std::cos(a) * 12.6f}; if (q.z > 8) continue; s.lights.push_back({q, V3{2.4f, .85f, .34f} * .62f, 6.5f, .03f, false}); }       // so much fruit that it lights the snow
 }
 void lake(Set& s, Builder& b) {
     Frame& f = s.look; night(f); s.round = 11.5f; s.snow = false; f.mirror = 1; f.aurora = 1.15f; f.snowfall = .45f; f.moonDir = {-.35f, .55f, -.55f}; f.moonCol = V3{.40f, .66f, .95f} * .55f; f.ambUp = {.03f, .095f, .13f}; f.ambDown = {.02f, .04f, .06f}; f.fogCol = {.014f, .045f, .070f}; f.fogDen = .018f; f.skyHor = hex(0x1c5a66, .45f); f.shafts = .5f; f.moonDisc = 1;
@@ -166,7 +194,7 @@ void lab(Set& s, Builder& b) {
 }  // namespace
 
 Set buildSet(int id, bool dream, int mesh) {
-    Set s; Builder b; switch (id) { case SET_PLAZA: plaza(s, b, dream); break; case SET_ROAD: road(s, b); break; case SET_COURT: court(s, b); break; case SET_LAKE: lake(s, b); break; case SET_BRIDGE: bridge(s, b); break; case SET_MIRRORS: mirrors(s, b); break; case SET_HOOP: hoop(s, b); break; case SET_LAB: if (dream) ward(s, b); else lab(s, b); break; case SET_CITY: street(s, b); break; default: north(s, b); }
+    Set s; Builder b; switch (id) { case SET_PLAZA: plaza(s, b, dream); break; case SET_ROAD: road(s, b); break; case SET_COURT: court(s, b); break; case SET_ORCHARD: orchard(s, b); break; case SET_LAKE: lake(s, b); break; case SET_BRIDGE: bridge(s, b); break; case SET_MIRRORS: mirrors(s, b); break; case SET_HOOP: hoop(s, b); break; case SET_LAB: if (dream) ward(s, b); else lab(s, b); break; case SET_CITY: street(s, b); break; default: north(s, b); }
     s.mesh = gfxMesh(b.v, b.i, mesh); return s;
 }
 }  // namespace sol

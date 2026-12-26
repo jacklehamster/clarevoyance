@@ -4,7 +4,7 @@
 #pragma once
 namespace st {
 enum Tune { TUNE_NONE, TUNE_DREAM, TUNE_ROAD, TUNE_COURT, TUNE_LAKE, TUNE_BRIDGE, TUNE_MIRROR, TUNE_KING, TUNE_HOME, TUNE_LOOM,
-    TUNE_KNIGHTS, TUNE_DUEL_HANDS, TUNE_DUEL_ICE, TUNE_DUEL_DOLLS, TUNE_DUEL_GLASS, TUNE_DUEL_KING, TUNE_KNIGHTS_END, TUNE_COUNT };   // from TUNE_KNIGHTS on: one song, a band for each (knights.h, same order)
+    TUNE_KNIGHTS, TUNE_DUEL_HANDS, TUNE_DUEL_CAT, TUNE_DUEL_ICE, TUNE_DUEL_DOLLS, TUNE_DUEL_GLASS, TUNE_DUEL_KING, TUNE_KNIGHTS_END, TUNE_COUNT };   // from TUNE_KNIGHTS on: one song, a band for each (knights.h, same order)
 enum Sfx { SFX_SWING, SFX_LAND, SFX_HIT, SFX_KILL, SFX_HURT, SFX_DASH, SFX_SLIP, SFX_WIND, SFX_STRIKE, SFX_SHOOT, SFX_SLAM, SFX_STEP, SFX_SHATTER, SFX_ICE, SFX_EVADE, SFX_CLANG, SFX_SIGHT, SFX_SIGHT_OFF, SFX_REWIND, SFX_SEW, SFX_VOICE, SFX_UI, SFX_BELL, SFX_HEART,
     SFX_BARE, SFX_SHOE, SFX_JOINT, SFX_TEAR };              // the other world: a bare foot, a heel, a wheel over a joint of the pavement, cloth that rips
 enum Din { DIN_NONE, DIN_ROOM, DIN_STREET };            // what a place sounds like when nobody plays: a hospital ward, a street
