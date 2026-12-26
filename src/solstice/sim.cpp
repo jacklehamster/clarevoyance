@@ -33,7 +33,8 @@ const Tune T[K_COUNT] = {
     /* dollb   */ {4.2f, 4.6f, 4.3f, .75f, 1, 40, 12, 26, 60},
     /* amblico */ {3.0f, 4.2f, 5.0f, .80f, 14, 40, 11, 46, 60},
     /* king    */ {2.8f, 3.4f, 3.4f, .90f, 16, 38, 11, 44, 56},
-    /* seam    */ {0.0f, 99.f, 10.35f, .80f, 7, 45, 12, 3, 0}};
+    /* seam    */ {0.0f, 99.f, 10.35f, .80f, 7, 45, 12, 3, 0},
+    /* dummy   */ {0.0f, 0.0f, 0.0f, .50f, 1, 40, 10, 40, 60}};
 
 // The Seamstress is a machine. She never looks at Clare: she sews her pattern, one
 // stitch after another, and starts it again. L: a running stitch across the hoop,
@@ -46,7 +47,8 @@ const float SEAM_R = 5.6f, SEAM_TURN = 2.35619f, THREAD_R = .12f;   // she goes 
 inline float hyp(float a, float b) { return std::sqrt(a * a + b * b); }
 void emit(std::vector<Ev>* ev, int k, float x, float z, int a = 0) { if (ev) ev->push_back({(uint8_t)k, x, z, a}); }
 void keepIn(const Bounds& b, float& x, float& z, float r, bool props = true) {
-    if (b.round > 0) { float d = hyp(x, z), m = b.round - r; if (d > m) { x *= m / d; z *= m / d; } }
+    if (b.nl) { float nx, nz, d = laneDist(b.lanes, b.nl, x, z, &nx, &nz); if (d > -r) { float ax = x - nx, az = z - nz, a = hyp(ax, az), m = a - (d + r); if (a > 1e-4f) { x = nx + ax / a * m; z = nz + az / a * m; } } }
+    else if (b.round > 0) { float d = hyp(x, z), m = b.round - r; if (d > m) { x *= m / d; z *= m / d; } }
     else { if (x < b.x0 + r) x = b.x0 + r; if (x > b.x1 - r) x = b.x1 - r; if (z < b.z0 + r) z = b.z0 + r; if (z > b.z1 - r) z = b.z1 - r; }
     if (props) for (int i = 0; i < b.n; i++) { const Solid& s = b.solids[i]; float dx = x - s.x, dz = z - s.z, d = hyp(dx, dz), m = s.r + r; if (d < m) { if (d < 1e-4f) { dx = 1; dz = 0; d = 1; } x = s.x + dx / d * m; z = s.z + dz / d * m; } } }
 Shot* shoot(World& w, float x, float z, float dx, float dz, float sp, int kind, int from) { for (Shot& s : w.s) if (!s.on) { s = Shot(); s.on = 1; s.x = x; s.z = z; s.vx = dx * sp / HZ; s.vz = dz * sp / HZ; s.life = 110; s.kind = (uint8_t)kind; s.from = (uint8_t)from; return &s; } return nullptr; }
@@ -95,6 +97,7 @@ void begin(World& w, Enemy& e, std::vector<Ev>* ev, float tx, float tz) { face(e
 // lunge, catch breath.
 void brain(World& w, int i, std::vector<Ev>* ev) {
     Enemy& e = w.e[i]; const Tune& t = T[e.kind]; Player& p = w.p; float dx = p.x - e.x, dz = p.z - e.z, d = hyp(dx, dz); if (d < 1e-3f) d = 1e-3f; dx /= d; dz /= d; e.t++; if (e.cd > 0) e.cd--; if (e.flash > 0) e.flash--; if (e.seen > 0) e.seen--; if (e.evade > 0) e.evade--;
+    if (e.kind == K_DUMMY) { if (e.st == E_DEAD) { if (e.t > 80) e.on = 0; return; } e.st = E_IDLE; float u = std::sin((w.wtick + e.x0) * (e.combo / 1000.f)) * (e.var / 10.f); e.x = e.tx + e.dx * u; e.z = e.tz + e.dz * u; return; }
     bool idleAll = w.truce || p.st == P_DEAD;
     switch (e.st) {
     case E_IDLE: face(e, p.x, p.z); return;
@@ -189,6 +192,13 @@ Enemy* World::spawn(int kind, float x, float z, int hp) {
     for (Enemy& e : e) if (!e.on) { e = Enemy(); e.on = 1; e.kind = (uint8_t)kind; e.x = x; e.z = z; e.hp = e.hpMax = (int16_t)(hp ? hp : T[kind].hp); e.st = E_ENTER; e.cd = (int16_t)(20 + rnd() * 50); e.yaw = std::atan2(p.x - x, p.z - z); if (kind == K_HELPER) e.hidden = 1; return &e; } return nullptr; }
 int World::foes() const { int n = 0; for (const Enemy& x : e) if (x.on && !x.lie && x.st != E_DEAD) n++; return n; }
 
+Enemy* World::dummy(float x, float z, float dx, float dz, float reach, float speed) {
+    Enemy* e = spawn(K_DUMMY, x, z, 1); if (!e) return nullptr; e->st = E_IDLE; e->tx = x; e->tz = z; e->dx = dx; e->dz = dz; e->yaw = 0; e->var = (uint8_t)(reach * 10); e->combo = (int16_t)(1000 * speed / std::fmax(.1f, reach) / HZ); e->x0 = (int16_t)(rnd() * 400); return e; }
+
+float laneDist(const Lane* l, int n, float x, float z, float* nx, float* nz) {
+    float best = 1e9f; for (int i = 0; i < n; i++) { float ax = l[i].x1 - l[i].x0, az = l[i].z1 - l[i].z0, L = ax * ax + az * az, t = L > 1e-6f ? ((x - l[i].x0) * ax + (z - l[i].z0) * az) / L : 0; t = t < 0 ? 0 : t > 1 ? 1 : t; float cx = l[i].x0 + ax * t, cz = l[i].z0 + az * t, d = hyp(x - cx, z - cz) - l[i].r; if (d < best) { best = d; if (nx) { *nx = cx; *nz = cz; } } }
+    return best; }
+
 void World::stepWorld(std::vector<Ev>* ev) {
     wtick++; int dr = -1, db = -1;
     for (int i = 0; i < MAX_E; i++) { Enemy& x = e[i]; if (!x.on) continue; if (x.kind == K_DOLLR) { dr = i; continue; } if (x.kind == K_DOLLB) { db = i; continue; } if (x.kind == K_SPIROLO) spirolo(*this, i, ev); else if (x.kind == K_SEAM) seamstress(*this, i, ev); else brain(*this, i, ev); if (ev && x.hidden && x.st == E_MOVE && wtick % 15 == (unsigned)(i * 5 % 15)) emit(ev, EV_STEP, x.x, x.z, i); }
@@ -200,8 +210,8 @@ void World::stepWorld(std::vector<Ev>* ev) {
         if (q.t < -26) q.on = 0; }
     for (Shot& q : s) if (q.on) { q.x += q.vx; q.z += q.vz; if (--q.life <= 0) { q.on = 0; continue; } float r = q.kind ? .34f : .32f; if (hyp(p.x - q.x, p.z - q.z) < r + P_R) { bool h2 = p.st == P_DASH; if (hurtPlayer(*this, q.x - q.vx * 9, q.z - q.vz * 9, ev) || !h2) { q.on = 0; continue; } }
             if (!q.kind) for (int i = 0; i < MAX_E; i++) if (i != q.from && e[i].on && !e[i].lie && e[i].st != E_DEAD && hyp(e[i].x - q.x, e[i].z - q.z) < E_R + .15f) { hurtEnemy(*this, e[i], 1, q.x - q.vx * 9, q.z - q.vz * 9, true, ev); q.on = 0; break; }
-            for (int i = 0; q.on && i < b.n; i++) if (hyp(q.x - b.solids[i].x, q.z - b.solids[i].z) < b.solids[i].r) q.on = 0; if (b.round > 0 ? hyp(q.x, q.z) > b.round + 2 : (q.x < b.x0 - 2 || q.x > b.x1 + 2 || q.z < b.z0 - 2 || q.z > b.z1 + 2)) q.on = 0; }
-    for (Haz& q : h) if (q.on) { q.t--; if (q.kind == H_THREAD) { if (q.t <= 0 || !e[q.from].on || e[q.from].st == E_DEAD) { q.on = 0; continue; } if (q.t <= THREAD_TURN) { float a = threadAngle(q), off = p.x * std::cos(a) - p.z * std::sin(a); if (std::fabs(off) < THREAD_R + P_R * .8f) hurtPlayer(*this, p.x - std::cos(a) * off, p.z + std::sin(a) * off, ev); } continue; }
+            for (int i = 0; q.on && i < b.n; i++) if (hyp(q.x - b.solids[i].x, q.z - b.solids[i].z) < b.solids[i].r) q.on = 0; if (b.nl ? laneDist(b.lanes, b.nl, q.x, q.z) > 2 : b.round > 0 ? hyp(q.x, q.z) > b.round + 2 : (q.x < b.x0 - 2 || q.x > b.x1 + 2 || q.z < b.z0 - 2 || q.z > b.z1 + 2)) q.on = 0; }
+    for (Haz& q : h) if (q.on) { q.t--; if (q.kind == H_THREAD) { if (q.t <= 0 || (q.from < MAX_E && (!e[q.from].on || e[q.from].st == E_DEAD))) { q.on = 0; continue; } if (q.t <= THREAD_TURN) { float a = threadAngle(q), off = p.x * std::cos(a) - p.z * std::sin(a); if (std::fabs(off) < THREAD_R + P_R * .8f && (q.from < MAX_E || hyp(p.x, p.z) < q.r)) hurtPlayer(*this, p.x - std::cos(a) * off, p.z + std::sin(a) * off, ev); } continue; }
         if (q.kind == H_HOLE) { if (q.t <= 0) q.on = 0; else if (ice && p.st != P_DASH && hyp(p.x - q.x, p.z - q.z) < FALL_R) hurtPlayer(*this, q.x, q.z, ev); continue; }
         if (q.from < MAX_E && q.kind == H_DISC && q.t > 0 && (!e[q.from].on || (e[q.from].st != E_WIND && e[q.from].st != E_STRIKE))) { q.on = 0; continue; }     // the blow was interrupted
         if (q.t == 0) { emit(ev, EV_SLAM, q.x, q.z, q.kind); if (hyp(p.x - q.x, p.z - q.z) < q.r + P_R * .5f) hurtPlayer(*this, q.x, q.z, ev, q.kind == H_HAND || q.kind == H_NEEDLE ? 1 : HEAVY); if (q.kind != H_HAND) for (int i = 0; i < MAX_E; i++) if (i != q.from && e[i].on && !e[i].lie && e[i].kind != K_HIRI && e[i].kind != K_HELPER && e[i].st != E_DEAD && hyp(e[i].x - q.x, e[i].z - q.z) < q.r + .2f) hurtEnemy(*this, e[i], 2, q.x, q.z, true, ev); }

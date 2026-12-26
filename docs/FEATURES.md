@@ -108,7 +108,8 @@ Status of the latest playtest round is kept in the **Verified** column:
 ## Clarevoyance: Solstice (`make solstice`, `solstice.html`)
 
 A separate game with its own renderer; it shares no code with the features above. Automated
-check: `make -j4 test-solstice` (a bot finishes each chapter) and `tests/test_solstice.cpp`.
+check: `make -j4 test-solstice` (a bot finishes each chapter, tries everything in each
+side place, and goes through every gate of the road) and `tests/test_solstice.cpp`.
 
 | # | Feature | How to see it | What should happen |
 |---|---------|---------------|--------------------|
@@ -132,3 +133,9 @@ check: `make -j4 test-solstice` (a bot finishes each chapter) and `tests/test_so
 | S12 | Hammering is not enough | Play with the sword only (`SOL_BOT=2`). | It gets through soldiers, at the price of blood. It does not beat Spirolo (bombs must break the ice), nor the Seamstress. The Twins parry the sword until they have struck; the King sidesteps it, then gloats and can be hit. |
 | S13 | The Seamstress | Chapter VI. | A machine: her pattern never depends on the player, so every ghost is gold. Only her open heart can be hurt, for about a second; strike her then, or bomb the ghost whose heart is open. The turning thread can only be crossed with the rush. `SOL_BOT=2` (hammering) never beats her. |
 | S14 | Close-ups | Any dialogue. | The speakers appear in large on each side, embroidered in silk thread, in three-quarter view and turned towards each other, each in front of their own gold-thread medallion, with an expression per line; eyelids, gaze, brows and mouth change with the expression (eyes are wide open only for fear and surprise); they blink, their mouth moves, and the one who listens reacts. `[sad]` or `[angry>tears]` (speaker > Clare) before a line of `story.txt` picks it; `make faces` redraws them. |
+| S15 | A world off the road | Chapters I to VI: after a fight, blue arches (slits in the cloth) stand beside the road. | Walk through one: another place, with its people. The arch one came by leads back to the very same spot. Straight ahead always leads to the end; nothing off the road is needed. |
+| S16 | Twelve side places | wool woods, candle glade, deserters' camp, moths' library, Hiri's backstage, dolls' attic, under the ice, button market, the patchwork whale, Skivana's well, Clare's house, the reverse of the cloth. | Each has its own ground, props, inhabitants (SPACE talks) and a cord sewn along the edge of its paths. They also lead to one another. |
+| S17 | Hidden ways | Three bells (woods), a badly mended wall (glade), two slabs (library), curtains of threads (under the ice, whale, reverse), four girls and one shadow (well). | Solved with what Clare already does: the Sight plays the tune, a bomb opens the wall or weighs on a slab one second late, only a rush crosses the threads. |
+| S18 | Minigames, no new key | The hare's race (woods), straw men (camp), the skipping rope (backstage), statues (attic). | The rush, the bomb at the gold ghost, the rush again, and stopping when the blue ghost turns round. Losing costs nothing: talk again to retry. |
+| S19 | Loose ends | Blue spools, twenty of them; the counter is at the top right in a side place, and in the credits. | Every sixth one gives a knot of life (twice at most). With eight, somebody waits in the reverse. They are kept from one game to the next. |
+| S20 | The road remembers | Visit under the ice, the well or the reverse before the end. | A few more lines in the last chapter. |

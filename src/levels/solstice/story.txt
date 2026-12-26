@@ -146,7 +146,9 @@ spawn guard -2 -33
 spawn guard 2 -33
 spawn lancer 0 -35
 fight
-reach -33
+gate -5.2 -31 90 woods : The wool woods | Les bois de laine
+hint Straight ahead, the road. But there is a slit in the cloth, on the LEFT | Tout droit, la route. Mais il y a une fente dans l'étoffe, à GAUCHE
+explore -36
 spawn brute 0 -41
 spawn archer -4.5 -42
 spawn archer 4.5 -42
@@ -169,7 +171,8 @@ line [worried] Then someone gives orders in his name. Someone who stands right b
 bars 0
 allow move strike bomb dash sight
 camera 11.5 .45 follow
-reach -47.5
+gate 5.2 -44 -90 camp : A camp, off the road | Un campement, à l'écart
+explore -47.5
 sew 0 1.2
 wait 1.2
 
@@ -214,6 +217,13 @@ line [calm] Go home, Hiri. | Rentre chez toi, Hiri.
 say hiri [sad>surprised] HIRI | HIRI : He warned me about you. "She always watches the one who is talking." | Il m'avait prévenu. « Elle regarde toujours celui qui parle. »
 line [worried] Him again. The man behind the King. | Encore lui. L'homme derrière le Roi.
 gone hiri
+bars 0
+allow move strike bomb dash sight
+camera 12.5 .50 follow
+gate -7.4 0 90 library : The moths' library | La bibliothèque des mites
+gate 7.4 0 -90 fair : Backstage | Les coulisses
+hint North: the road goes on. The slits in the cloth lead elsewhere | Au nord, la route continue. Les fentes dans l'étoffe mènent ailleurs
+explore -6.4
 sew 0 1.6
 wait 1.6
 
@@ -273,6 +283,13 @@ say desiris [cold>surprised] DESIRIS WINTER | DESIRIS WINTER : Have you asked wh
 wait .8
 line [sad] ...I have to go. | ...Je dois y aller.
 say desiris [smile] DESIRIS WINTER | DESIRIS WINTER : I know. It is what people do. If you come back, be on time. | Je sais. C'est ce que font les gens. Si tu reviens, sois à l'heure.
+bars 0
+allow move strike bomb dash sight
+camera 12.5 .50 follow
+gate -8.4 2 100 under : A hole in the ice | Un trou dans la glace
+gate 8.4 2 -100 market : Lights on the shore | Des lumières sur la rive
+hint North: the road goes on. The slits in the cloth lead elsewhere | Au nord, la route continue. Les fentes dans l'étoffe mènent ailleurs
+explore -9
 sew 0 1.6
 wait 1.6
 
@@ -335,6 +352,14 @@ walk 0 -52.4
 line [angry] The doll. Show me. | La poupée. Montrez-la-moi.
 line [surprised] It is me. The coat, the braid. Even the scar I got last winter. | C'est moi. Le manteau, la tresse. Même la cicatrice de l'hiver dernier.
 line [worried] He has been studying me for years. And I have never seen his face. | Il m'étudie depuis des années. Et moi, je n'ai jamais vu son visage.
+let twins
+arena 0 -54 7.4
+bars 0
+allow move strike bomb dash sight
+camera 12.5 .50 follow
+gate 4.6 -54 -90 attic : A very small door | Une toute petite porte
+hint North: the road goes on. The slits in the cloth lead elsewhere | Au nord, la route continue. Les fentes dans l'étoffe mènent ailleurs
+explore -58.4
 sew 0 1.6
 wait 1.6
 
@@ -392,6 +417,14 @@ line [angry] And I was running to save him. | Et moi qui courais le sauver.
 wait 1
 line [determined] Then my dream can be wrong, too. | Alors mon rêve aussi peut se tromper.
 say amb [sad>determined] AMBLICO | AMBLICO : Dreams don't lie. We do, about what we are looking at. Go and look at him. | Les rêves ne mentent pas. C'est nous, sur ce qu'on y regarde. Va le regarder, lui.
+let truth
+bars 0
+allow move strike bomb dash sight
+camera 12.5 .50 follow
+gate -7.6 1 90 home : The house | La maison
+gate 7.6 1 -90 well : The well | Le puits
+hint North: the road goes on. The slits in the cloth lead elsewhere | Au nord, la route continue. Les fentes dans l'étoffe mènent ailleurs
+explore -6.6
 sew 0 1.8
 wait 1.8
 
@@ -440,6 +473,12 @@ line [surprised] Where the hooded figure should be, there is a hole. My size. | 
 line [angry] Dev has already had tonight sewn. | Dev a déjà fait coudre ce qui arrive ce soir.
 wait .6
 line [smile] Good thing I am not a machine. | Heureusement que je ne suis pas une machine.
+bars 0
+allow move strike bomb dash sight
+camera 12.5 .50 follow
+gate -5.6 1 100 reverse : The reverse of the cloth | L'envers de l'étoffe
+hint North: the road goes on. The slits in the cloth lead elsewhere | Au nord, la route continue. Les fentes dans l'étoffe mènent ailleurs
+explore -6.4
 sew 0 1.8
 wait 1.8
 
@@ -471,6 +510,8 @@ line [worried] Why? | Pourquoi ?
 say king [cold>worried] KING DEV | LE ROI DEV : A seer who fears for her King watches his enemies. Never him. | Une voyante inquiète pour son Roi surveille ses ennemis. Jamais lui.
 line [angry] You killed my father. | Vous avez tué mon père.
 say king [smirk>angry] KING DEV | LE ROI DEV : There she is. Strike, then. I know exactly where. | La voilà. Frappe, alors. Je sais exactement où.
+?father line [determined] There is a hole in your pattern, Dev. My father cut it. To my size. | Il y a un trou dans votre patron, Dev. C'est mon père qui l'a découpé. À ma taille.
+?father say king [cold>determined] KING DEV | LE ROI DEV : ...So that is where the scissors went. | ...Voilà donc où étaient passés les ciseaux.
 gone king
 boss king 0 -4.8
 bars 0
@@ -560,9 +601,13 @@ north say desiris [calm] DESIRIS WINTER | DESIRIS WINTER : You are late. | Tu es
 north line [smile] It runs in the family. | C'est de famille.
 north say desiris [calm] DESIRIS WINTER | DESIRIS WINTER : What do you see, when you look at me? | Que vois-tu, quand tu me regardes ?
 north line [smile] I'm not looking ahead. I'm just looking. | Je ne regarde plus devant. Je regarde, c'est tout.
+?aiden north line [calm] I went under the ice. Little hands relight his lantern every night. He is not alone. | Je suis allée sous la glace. De petites mains rallument sa lanterne toutes les nuits. Il n'est pas seul.
+?aiden north say desiris [surprised>smile] DESIRIS WINTER | DESIRIS WINTER : ...It is snowing in my eye. | ...Il neige dans mon œil.
 home say amb [smile>smile] AMBLICO | AMBLICO : I hid behind the well. You were supposed to seek. | J'étais caché derrière le puits. Tu devais chercher.
 home line [smile] I stopped counting. | J'ai arrêté de compter.
 home say amb [smirk>calm] AMBLICO | AMBLICO : You could have just looked where I would be. | Tu aurais pu regarder où je serais.
 home line [smile] I wanted to be surprised. | Je voulais être surprise.
+?skiv home line [smile] Your sister is hiding behind the swing. Pretend that you have not seen her. | Ta sœur se cache derrière la balançoire. Fais semblant de ne pas l'avoir vue.
+?skiv home say amb [smile>smile] AMBLICO | AMBLICO : ...One. Two. Three. | ...Un. Deux. Trois.
 wait 1.5
 credits

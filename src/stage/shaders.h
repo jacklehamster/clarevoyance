@@ -67,14 +67,19 @@ static const char* FS_DEPTH = R"(void main(){} )";
 // Depth first, but only where every stitch is certainly in place: there the costly
 // embroidery shader then runs once per pixel instead of once per layer.
 static const char* FS_SEWN = R"(
-in vec3 vP; uniform vec4 uSew; uniform float uUnpick;
-void main(){ if(uSew.w<1.||length(vP.xz-uSew.xy)>uSew.z-6.5||vP.z>uUnpick-3.) discard; } )";
+in vec3 vP; uniform vec4 uSew; uniform float uUnpick; uniform vec3 uEye;
+uniform vec4 uGauze; // xyz: Clare, w: 1 when what hides her comes undone to a few threads
+bool gauze(vec3 P,vec3 E,float grow){ if(uGauze.w<.5||P.y<.45) return false; vec3 d=uGauze.xyz+vec3(0.,1.05,0.)-E; float L=length(d); d/=L; float u=dot(P-E,d); if(u>L-.75) return false; float r=length(P-E-d*u)-grow; return r<.72||(r<1.0&&fract(P.y*7.+P.x*.6)>.30); }
+void main(){ if(gauze(vP,uEye,.08)||uSew.w<1.||length(vP.xz-uSew.xy)>uSew.z-6.5||vP.z>uUnpick-3.) discard; } )";
 
 static const char* FS_MESH = R"(
 in vec3 vP,vN,vL; in vec4 vC; flat in vec4 vM; layout(location=0) out vec4 o;
 uniform vec4 uTint,uSew; uniform float uUnpick; uniform sampler2D uSnow,uMirror; uniform vec4 uSnowR; uniform vec3 uSnowCol; uniform vec2 uRes; uniform float uMirrorK,uFlip; uniform vec3 uSkyHor;
 float snowH(vec2 p){ return texture(uSnow,p*uSnowR.x).r; }
+uniform vec4 uGauze; // xyz: Clare, w: 1 when what hides her comes undone to a few threads
+bool gauze(vec3 P,vec3 E,float grow){ if(uGauze.w<.5||P.y<.45) return false; vec3 d=uGauze.xyz+vec3(0.,1.05,0.)-E; float L=length(d); d/=L; float u=dot(P-E,d); if(u>L-.75) return false; float r=length(P-E-d*u)-grow; return r<.72||(r<1.0&&fract(P.y*7.+P.x*.6)>.30); }
 void main(){
+  if(uFlip<.5&&gauze(vP,uEye,0.)) discard;
   if(uFlip>0.&&vP.y<-.02) discard;
   vec3 ey=uEye; if(uFlip>0.) ey.y=-ey.y; vec3 g=normalize(cross(dFdx(vP),dFdy(vP))); if(dot(g,ey-vP)<0.) g=-g; vec3 n=normalize(vN); if(dot(n,g)<0.) n=-n; int m=int(vM.x); bool ground=m==5||m==6||m==9||m==10;
   // the plane the thread lies in
@@ -88,6 +93,10 @@ void main(){
       float r1=length(uv-cen),r0=length(uv-vec2(0,-.2)); C0=r1<2.7?cen:vec2(0,-.2); float r=min(r1-2.7,r0-3.3); way=r<0.?1:3; float f=r<0.?(r1<2.7?r1:r0):uv.y+.12*sin(uv.x*.9); furrow=mix(.70,1.08,.5+.5*cos(f*6.2832/.45)); pid=way==1?(r1<2.7?.2:.62):.33; ang=0.; L=w*9.; edge=mix(.5,1.,smoothstep(.0,.05,abs(r))); }
     else if(hand==4){ // broken glass: straight shards, the same on both sides of a fold
       vec3 v=vor(vec2(abs(uv.x),uv.y)*.36+3.); pid=v.z; float sg=uv.x<0.?-1.:1.; ang=(floor(v.z*7.)*PI/7.+.2)*sg; if(max(abs(uv.x),abs(uv.y))>8.4&&fract(v.z*17.)>.45) ang+=(fract(dot(uv,vec2(-sin(ang),cos(ang)))/(w*7.))>.5?.55:-.55); L=w*(8.+7.*fract(v.z*13.)); edge=mix(.45,1.,smoothstep(.0,.03,v.y)); }
+    else if(hand==3){ // a quilt: squares of old clothes, each with its own grain
+      vec2 b=uv*.44+vec2(0.,.5*mod(floor(uv.x*.44),2.)); vec2 c0=floor(b),fr=fract(b); pid=h21(c0+3.); float q=floor(pid*4.); ang=q*PI*.25; L=w*8.; edge=mix(.42,1.,smoothstep(.0,.030,min(min(fr.x,1.-fr.x),min(fr.y,1.-fr.y)))); if(fract(pid*9.)>.78){ way=1; C0=(c0+.5-vec2(0.,.5*mod(c0.x,2.)))/.44; } }
+    else if(hand==6){ // the reverse: long floats, thrown from one motif to the next
+      vec3 v=vor(uv*.34+7.); pid=v.z; ang=v.z*PI*3.; L=w*22.; edge=mix(.70,1.,smoothstep(.0,.05,v.y)); if(fract(v.z*31.)>.86) way=2; }
     else if(hand==5){ // wind: long bands, laid side by side like the lines of a map
       float f=vn(uv*vec2(.10,.17))*9.+vn(uv*.45)*.9; float fl=floor(f); pid=h21(vec2(fl,3.)); ang=.10+(vn(uv*.07+4.)-.5)*1.1; ang=floor(ang*9.)/9.; L=w*(12.+9.*pid); edge=mix(.62,1.,smoothstep(.0,.05,min(fract(f),1.-fract(f)))); if(pid>.80) way=2; }
     else { vec3 v=vor(uv*.30+vec2(vn(uv*.5),vn(uv*.5+9.))*.9); pid=v.z; ang=floor(v.z*7.)*PI/7.+.2; L=w*(7.+5.*fract(v.z*13.)); edge=mix(.55,1.,smoothstep(.0,.022,v.y)); float kd=fract(v.z*29.);
@@ -118,7 +127,7 @@ void main(){
     float near=smoothstep(.9,.0,abs(k.x))*step(k.y,.12)*step(.02,pr)*step(id,pr+.25); cc+=GOLD*near*.0; cc=sighted(cc); o=vec4(fogged(cc,vP),1.); return; }
   float iceSnow=m==6?smoothstep(.50,.62,fbm(cw*.35+11.)):0.;   // drifts lying on the ice
   if(m==1) thread=alb*(.55+.75*pid)*(.8+.4*id); else if(m==2) thread=alb*(.6+.55*pid)*(.65+.6*id); else if(m==3) thread=alb*(.45+.9*fbm(cw*3.1))*(.7+.7*id)*mix(vec3(1),vec3(.75,1.05,1.35),step(.8,id)); else if(m==4||m==11){ thread=alb*(.75+.5*id)*(m==11?furrow:1.); }
-  else if(m==5){ float sh2=fract(pid*5.3); vec3 tone=mix(vec3(.93,.95,1.),mix(vec3(.72,.82,1.),vec3(1.,.88,.84),step(.6,sh2)),.55*step(.35,sh2)); thread=uSnowCol*tone*(.62+.30*id)*vC.rgb; if(step(.985,h21(floor(c*7.)))>0.) thread*=1.2; sheen=.8; thread*=furrow; if(way==2) thread*=1.10; if(hand==1){ float x=abs(cw.x-path); thread*=mix(1.,.90,step(x,2.))*mix(1.,.70,smoothstep(.20,.10,abs(x-.78)+.06*id)); } else if(hand==5) thread*=mix(vec3(.86,.88,1.08),vec3(1.10,.96,.92),step(.5,fract(pid*7.))); }
+  else if(m==5){ float sh2=fract(pid*5.3); vec3 tone=mix(vec3(.93,.95,1.),mix(vec3(.72,.82,1.),vec3(1.,.88,.84),step(.6,sh2)),.55*step(.35,sh2)); thread=uSnowCol*tone*(.62+.30*id)*vC.rgb; if(step(.985,h21(floor(c*7.)))>0.) thread*=1.2; sheen=.8; thread*=furrow; if(way==2) thread*=1.10; if(hand==3) thread*=.62+.62*vec3(fract(pid*7.3),fract(pid*13.7),fract(pid*23.1)); if(hand==6) thread*=mix(vec3(1.),vec3(.50,.62,.95)*(.7+.6*id),step(.90,fract(pid*17.+id*.35))); if(hand==1){ float x=abs(cw.x-path); thread*=mix(1.,.90,step(x,2.))*mix(1.,.70,smoothstep(.20,.10,abs(x-.78)+.06*id)); } else if(hand==5) thread*=mix(vec3(.86,.88,1.08),vec3(1.10,.96,.92),step(.5,fract(pid*7.))); }
   else if(m==8) thread=alb*(.55+.8*pid)*(.75+.5*id); else if(m==9){ thread=alb*(.45+.85*pid)*(.8+.4*id)*mix(vec3(1),vec3(1.18,1.,.84),step(.72,pid)); if(way==4) thread*=furrow; sheen=1.1; }
   else if(m==6){ float sn=iceSnow; thread=mix(vec3(.022,.075,.13)*(.6+.9*pid)*(.7+.6*id),uSnowCol*(.55+.3*id),sn); sheen=1.6*(1.-sn)+.6*sn; }
   else if(m==10){ thread=vec3(.004,.016,.04)*(.6+.8*id); sheen=2.; } else if(m!=7) thread=alb*(.75+.45*id);

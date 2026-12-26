@@ -1,0 +1,19 @@
+// regions.h — sews the places off the main road (src/levels/solstice/world.txt).
+//
+// A place is a list of ribbons of ground (Lane) and a list of props; its theme says
+// the light, the stitch of the ground and what grows beside the path. Whatever grows
+// is lower the nearer it stands to the path, so that Clare is seen from all four
+// quarter turns of the camera.
+#pragma once
+#include <string>
+#include "sets.h"
+#include "sim.h"
+namespace sol {
+struct Prop { std::string kind; float x = 0, z = 0, yaw = 0, s = 1; };   // yaw in radians, s: a size
+bool knownTheme(const std::string& theme);
+bool knownProp(const std::string& kind);
+Set  buildRegion(const std::string& theme, const std::vector<Lane>& lanes, const std::vector<Prop>& props, int seed, int mesh);
+// The small things a place may hold; drawn one by one, since they move or vanish.
+enum ThingMesh { TM_GATE, TM_BELL, TM_SLAB, TM_CRACK, TM_THREAD, TM_FLAG, TM_COUNT };
+int  thingMesh(int which);              // built the first time it is asked for
+}  // namespace sol

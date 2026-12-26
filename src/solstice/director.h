@@ -1,15 +1,26 @@
 // director.h — runs the story file: places the cast, speaks the lines, starts the
 // fights, and turns the World into a picture (st::Frame) and sounds.
 #pragma once
+#include <map>
 #include <string>
 #include <vector>
+#include "regions.h"
 #include "sets.h"
 #include "sim.h"
 #include "../stage/synth.h"
 namespace sol {
-struct Cmd { std::string op; std::vector<std::string> a; std::string en, fr, whoEn, whoFr, face, react; int cond = 0; };   // cond: 1 north ending, 2 home ending
-struct Actor { std::string name; int sheet = 0; float x = 0, z = 0, yaw = 0, tx = 0, tz = 0, speed = 0; std::string clip = "idle"; double clipAt = 0; float alpha = 1, alphaTo = 1, flash = 0; };
+struct Cmd { std::string op; std::vector<std::string> a; std::string en, fr, whoEn, whoFr, face, react; int cond = 0; std::vector<std::string> when; };   // cond: 1 north ending, 2 home ending; when: ?var !var ?var>=n
+struct Actor { std::string name; int sheet = 0; float x = 0, z = 0, yaw = 0, tx = 0, tz = 0, speed = 0; std::string clip = "idle"; double clipAt = 0; float alpha = 1, alphaTo = 1, flash = 0; float scale = 1, lift = 0, shadow = 1, roam = 0, homeX = 0, homeZ = 0, flyT = 40; bool fly = false; double roamAt = 0; };
 struct Part { st::V3 p, v; float life, max, size; st::V4 col; int kind; };
+// --- off the main road (places.cpp)
+enum ThingKind { TH_THREAD, TH_BELL, TH_SLAB, TH_CRACK, TH_CURTAIN };
+struct Thing { int kind = 0; std::string name; float x = 0, z = 0, x1 = 0, z1 = 0, v = 0, lit = 0; int solid = -1, solids = 0; bool done = false; };
+struct Gate { std::vector<std::string> when; float x = 0, z = 0, yaw = 0; std::string to, en, fr; bool armed = true; };
+struct Rule { std::vector<std::string> when; bool talk = false, in = false, fired = false; std::string who; float x = 0, z = 0, r = 2; size_t pc = 0; };
+enum GameKind { G_NONE, G_RACE, G_ROPE, G_STATUES, G_TARGETS };
+struct Game { int kind = G_NONE, goal = 1, score = 0, t = 0, turn = 0, wait = 60, leg = 0, mine = 1, since = 0;   // race: the point the other runs to, and hers
+    std::string who; float speed = 5, time = 60, x = 0, z = 0, r = 6; bool looking = false, turning = false, hurt = false; };
+struct Stash { bool on = false; World w; std::vector<Actor> actors; std::vector<Rule> rules; std::vector<Gate> gates; size_t pc = 0; float reachZ = 0, sewR = 0; int setId = 0, tune = 0; st::V3 cam; std::string left; };   // the main road, while she is away
 struct Keys { Input in; bool ok = false, back = false, turnL = false, turnR = false, up = false, down = false, lang = false; };
 
 class Director {
@@ -27,6 +38,9 @@ public:
     bool paused = false;
     int  refused = 0; bool finished = false;
     std::string status() const;
+    std::string memory() const; void remember(const std::string& s);   // what she has found and done, for good
+    void visit(const std::string& place);        // tests: straight into a place
+    bool botSide = false;                        // the bot looks behind every gate of the road, and comes back
 private:
     enum Mode { M_TITLE, M_PLAY, M_DYING, M_REWIND, M_CREDITS };
     std::vector<Cmd> cmds; size_t pc = 0; int mode = M_TITLE; int chapter = 0, menu = 0; double now = 0; float modeT = 0;
@@ -44,6 +58,12 @@ private:
     std::vector<World> past; World save; size_t savePc = 0; bool canRewind = false; float rewindPos = 0; int deathsHere = 0; int hpMax = PLAYER_HP; std::vector<HpBark> saveBarks;
     // the dream, recorded, and the last cut
     struct Rec { float x, z, yaw; uint8_t st; int16_t t; }; std::vector<Rec> rec; bool recording = false; float recCutX = 0, recCutZ = 0; int finaleT = -1; bool giants = false, fork = false, holdFoes = false, ending = false; int north = 0; float giantZ = 0; st::V3 lastStep; int stepSide = 0; double deathAt = 0;
+
+    // the places (places.cpp)
+    std::map<std::string, int> vars; std::string place, theme, placeEn, placeFr, travelTo, slabVar; std::vector<Lane> lanes; std::vector<Prop> props; std::vector<Gate> gates; std::vector<Rule> rules; std::vector<Thing> things; std::vector<std::string> melody; std::vector<st::V3> course; std::vector<Cmd> straw; Stash stash; Game game;
+    float travelT = 0; double placeAt = -99, sightAt = 0; int tuneStep = -1, heard = 0, tune = 0; bool inRule = false, ruleTalked = false; size_t explorePc = 0; st::V3 ruleCam; Input botHeld; int botLeg = 0; std::vector<std::string> botBeen, botLost;
+    int var(const std::string& n) const; bool holds(const std::vector<std::string>& w1) const; int baseHp() const; bool placeCmd(const Cmd& c, bool& go); void install(uint32_t seed); void leave(const std::string& to); void travel(); void fire(Rule& r); int listener() const; void solved(const std::string& v); void wander(Actor& a);
+    void exploreTick(Keys& k); void thingsTick(); void thingEvent(const Ev& e); void startGame(const Cmd& c); void endGame(bool won); void gameTick(); void drawPlace(st::Frame& f); void placeUi(st::Frame& f); bool route(float gx, float gz, float r, Input& in, bool& dash); void placeBot(Keys& k);
 
     void run(); bool exec(const Cmd& c); void waitStep(const Keys& k, const Input& in); void enterWait(int kind, float t = 0); void useSet(int id, bool dream);
     void checkpoint(); void die(); void restore(); void events(); void finaleTick(); Actor* actor(const std::string& n); bool speaker(const std::string& n, st::V3& p) const; void bark(const Cmd& c); void mistake();

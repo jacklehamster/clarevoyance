@@ -170,7 +170,10 @@ solstice: $(SOL_BIN)
 # The bot plays every chapter, without a window. Each chapter is its own test, so
 # `make -j4 test-solstice` runs them side by side. Fails if one cannot be finished.
 SOL_CHAPTERS := 0 1 2 3 4 5 6 7 8
-test-solstice: $(SOL_CHAPTERS:%=test-solstice-%) test-end-solstice-1 test-end-solstice-2 test-end-solstice-3
+SOL_PLACES := woods glade camp library fair attic under market whale well home reverse woods+ fair+ attic+ whale+ well+ home+ reverse+   # +: later in the story
+SOL_SIDES := 1 2 3 4 5 6
+SOL_LATER := threads=8;twins=1;truth=1;mochi=1;skiv=1;raced=1;bells=1;hiri=1;slabs=1;
+test-solstice: $(SOL_CHAPTERS:%=test-solstice-%) test-end-solstice-1 test-end-solstice-2 test-end-solstice-3 test-places-solstice test-side-solstice
 	@echo "Solstice: every chapter can be finished"
 
 test-solstice-%: $(SOL_BIN)
@@ -180,6 +183,30 @@ test-solstice-%: $(SOL_BIN)
 	@grep -q "finished=1 gl=0" $(TEST_DIR)/solstice/$*.log
 
 # After the end: the credits, the title, and the story from the start, by each of the last roads.
+test-places-solstice: $(SOL_PLACES:%=test-place-solstice-%)
+
+# A visitor who talks to everybody, solves everything, wins every game and looks
+# for every loose end of one side place; fails if something cannot be reached.
+test-place-solstice-%: $(SOL_BIN)
+	@mkdir -p $(TEST_DIR)/solstice/place-$*
+	@SOL_BOT=1 SOL_PLACE=$(subst +,,$*) SOL_VARS="$(if $(findstring +,$*),$(SOL_LATER))" SOL_SHOTS=$(TEST_DIR)/solstice/place-$* SOL_TIME=400 SOL_EVERY=15 SOL_W=640 ./$(SOL_BIN) > $(TEST_DIR)/solstice/place-$*.log 2>&1
+	@grep "^PLACE\|^GAME\|story:\|world:" $(TEST_DIR)/solstice/place-$*.log; tail -1 $(TEST_DIR)/solstice/place-$*.log
+	@grep -q "finished=1 gl=0" $(TEST_DIR)/solstice/place-$*.log && ! grep -q "cannot reach\|GAME lost\|story:\|world:" $(TEST_DIR)/solstice/place-$*.log
+
+# Through every gate of a chapter, back again, and on to the end of it.
+SOL_GATES_1 := 2
+SOL_GATES_2 := 2
+SOL_GATES_3 := 2
+SOL_GATES_4 := 1
+SOL_GATES_5 := 2
+SOL_GATES_6 := 1
+test-side-solstice: $(SOL_SIDES:%=test-side-solstice-%)
+test-side-solstice-%: $(SOL_BIN)
+	@mkdir -p $(TEST_DIR)/solstice/side$*
+	@SOL_BOT=1 SOL_SIDE=1 SOL_ONE=1 SOL_CHAPTER=$* SOL_SHOTS=$(TEST_DIR)/solstice/side$* SOL_TIME=400 SOL_EVERY=20 ./$(SOL_BIN) > $(TEST_DIR)/solstice/side$*.log 2>&1
+	@grep "^SIDE" $(TEST_DIR)/solstice/side$*.log; tail -1 $(TEST_DIR)/solstice/side$*.log
+	@grep -q "finished=1 gl=0" $(TEST_DIR)/solstice/side$*.log && test `grep -c "^SIDE" $(TEST_DIR)/solstice/side$*.log` = $(SOL_GATES_$*)
+
 test-end-solstice-%: $(SOL_BIN)
 	@mkdir -p $(TEST_DIR)/solstice/after$*
 	@SOL_BOT=1 SOL_AFTER=$* SOL_CHAPTER=8 SOL_SHOTS=$(TEST_DIR)/solstice/after$* SOL_TIME=200 SOL_EVERY=5 ./$(SOL_BIN) > $(TEST_DIR)/solstice/after$*.log 2>&1
@@ -208,7 +235,7 @@ build/obj-wasm/%.o: src/%.cpp $(SOL_HDR)
 	@mkdir -p $(dir $@)
 	bash -c '$(EMSDK_ENV) && emcc $(SOL_WCXX) -c $< -o $@'
 
-$(WASM_OUT)/solstice.html: $(SOL_WOBJ) web/solstice.html web/pre.js $(wildcard art/solstice/*) src/levels/solstice/story.txt
+$(WASM_OUT)/solstice.html: $(SOL_WOBJ) web/solstice.html web/pre.js $(wildcard art/solstice/*) $(wildcard src/levels/solstice/*.txt)
 	@mkdir -p $(WASM_OUT)
 	bash -c '$(EMSDK_ENV) && emcc $(SOL_WASM) $(SOL_WOBJ) -o $@'
 

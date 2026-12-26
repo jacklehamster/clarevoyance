@@ -1,0 +1,847 @@
+# world.txt — the places off the road. Nobody has to go there: straight ahead always
+# leads to the end. Commands: top of src/solstice/places.cpp, and director.cpp.
+# Twelve places, twenty loose ends of blue thread (THREADS in places.cpp). North is -z.
+#
+#   road ch.1  -> woods, camp         woods -> glade (bells), library
+#   court ch.2 -> library, fair       library -> whale (slabs)
+#   lake ch.3  -> under, market       camp -> market     market -> whale
+#   bridge ch.4-> attic               fair <-> attic (once the twins are beaten)
+#   mirrors ch.5 -> home, well        glade -> home      under -> well
+#   hoop ch.6  -> reverse             well -> reverse (once Clare knows)
+
+# ============================================================ THE WOOL WOODS
+place woods wool THE WOOL WOODS | LES BOIS DE LAINE
+path 0 8 0 -10 2.6
+path 0 -2 -13 -4 2.3
+path -13 -4 -15 -15 2.3
+path -15 -15 -3 -19 2.3
+path -3 -19 0 -10 2.3
+path -15 -15 -15 -15 4
+path 0 -6 13 -9 2.2
+path 14 -10 14 -10 4.6
+path 14 -10 21 -10 1.8
+path -15 -15 -23 -17 1.8
+prop sign 2.4 3 -30
+prop spool 2.6 -3.2 0 1
+prop spool -2.4 5.5 40 .8
+prop button -9 -11 20 1.3
+prop button 4.5 -13.5 -30 1
+prop lamp -2.8 -9.5 90
+prop lamp 11.5 -6.2 180
+prop hut -18.4 -11.6 130 1
+prop cart 5.4 -4 60 .9
+prop rock 17.6 -13.6
+build
+music road
+clare 0 6 180
+gate 0 7.8 180 back : The road | La route
+gate -24 -17 90 library : The moths' library | La bibliothèque des mites
+?bells gate 22 -10 -90 glade : Behind the bells | Derrière les cloches
+actor hare hare 1.2 -1.6 200
+roam hare 1.4 1.6
+actor spin villb -13.4 -13 40
+actor k1 knot -16 -17 0
+roam k1 1.6 1
+course 0 -3 -12.4 -4 -14.8 -14.6 -4 -18.8 -.4 -10.4 0 -3.4
+bell low 11.4 -12 .75
+bell mid 14 -13.6 1
+bell high 16.8 -11.6 1.5
+melody bells high low mid low
+?raced thread hare 0 -11.5
+thread hut -18.6 -17.6
+
+when near 0 1 3
+think Every autumn, somebody winds the trees again. | Chaque automne, quelqu'un rembobine les arbres.
+end
+!raced when talk hare
+say hare THE WOOL HARE | LE LIÈVRE DE LAINE : You walk ahead of your own feet. I run ahead of mine. | Tu marches plus vite que tes pieds. Moi, je cours plus vite que les miens.
+say hare THE WOOL HARE | LE LIÈVRE DE LAINE : Once round the wood, back to the flag. I have never lost. I have also never raced. | Un tour du bois, retour au drapeau. Je n'ai jamais perdu. Je n'ai jamais couru non plus.
+line [smile] I will try not to look at the end. | J'essaierai de ne pas regarder la fin.
+hint Follow the path round to the west. SHIFT: rush | Suis le chemin par l'ouest. MAJ : ruée
+game race hare 5.5
+!won say hare THE WOOL HARE | LE LIÈVRE DE LAINE : First! And last, since there are two of us. Again? | Premier ! Et avant-dernier, vu qu'on est deux. Encore ?
+?won let raced
+?won say hare THE WOOL HARE | LE LIÈVRE DE LAINE : So that is what losing is like. It is quieter than I thought. | Alors c'est ça, perdre. C'est plus calme que je croyais.
+?won say hare THE WOOL HARE | LE LIÈVRE DE LAINE : Take this. I found it where the path stops being a path. The other end goes down. | Prends ça. Je l'ai trouvé là où le chemin cesse d'être un chemin. L'autre bout descend.
+?won thread hare 0 -11.5
+end
+?raced when talk hare
+say hare THE WOOL HARE | LE LIÈVRE DE LAINE : I now practise losing. Every morning, against the snail. | Maintenant je m'entraîne à perdre. Tous les matins, contre l'escargot.
+end
+when talk spin
+say spin THE WINDER | LA DÉVIDEUSE : The King only had the road sewn. Everything beside it, we do ourselves, with what falls off. | Le Roi n'a fait coudre que la route. Tout ce qu'il y a à côté, on le fait nous-mêmes, avec les chutes.
+line [doubt] And he lets you? | Et il vous laisse faire ?
+say spin THE WINDER | LA DÉVIDEUSE : He has never looked to the side in his life. | Il n'a jamais regardé sur le côté de sa vie.
+!bells say spin THE WINDER | LA DÉVIDEUSE : You see ahead, don't you? Then listen ahead. The bells in the east wood know a tune they have not played yet. | Tu vois en avance, toi ? Alors écoute en avance. Les cloches du bois de l'est connaissent un air qu'elles n'ont pas encore joué.
+end
+!bells when near 14 -10 3.6
+think Three bells. If I hold the next second still, I can hear them before they ring. | Trois cloches. Si je retiens la seconde qui vient, je les entends avant qu'elles sonnent.
+hint Hold E: the Sight plays the tune. Then strike the bells in that order (SPACE) | Maintiens E : la Vision joue l'air. Puis frappe les cloches dans cet ordre (ESPACE)
+end
+?bells when near 19 -10 2
+think A slit in the cloth. It was there all along, waiting to be heard. | Une fente dans l'étoffe. Elle était là depuis le début, elle attendait qu'on l'entende.
+end
+when talk k1
+say k1 A KNOT | UN NŒUD : ! | !
+line [smile] You are a long way from the lake, little one. | Tu es bien loin du lac, petit.
+end
+explore
+
+# ============================================================ THE GLADE
+place glade glade THE CANDLE STAG | LE CERF AUX CHANDELLES
+path -14 0 0 0 2.2
+path 0 0 0 0 5.4
+path 0 0 3 -13 2
+path 3 -13 3 -15 3
+path 3 -13 14 -12 1.9
+path 14 -12 16 -4 2.4
+path 0 0 -7 -10 1.8
+prop candle -4.8 -3.2
+prop candle 4.8 -2.6
+prop candle -4.2 3.8
+prop candle 4.4 3.6
+prop candle 5.6 -11 0 .8
+prop statue -7.8 -11.6 30 .8
+prop rock 17.8 -5.6 0 .9
+build
+music dream
+clare -12 0 90
+gate -15.4 0 90 woods : The wool woods | Les bois de laine
+gate 16.4 -2.6 -170 home : Something that smells of apples | Quelque chose qui sent la pomme
+actor stag stag 0 -2.2 0
+size stag 1.25
+actor m1 moth 3.4 -15.6 20
+roam m1 1.4 .8
+crack glade 9 -12.6
+?glade thread glade 15.2 -5.6
+!glade thread glade 15.2 -5.6
+when talk stag
+say stag THE STAG | LE CERF : ... | ...
+think He carries one candle for each traveller who took this road, and did not come back. | Il porte une chandelle pour chaque voyageur parti sur cette route, et pas revenu.
+line [doubt] Which one is my father's? | Laquelle est celle de mon père ?
+say stag THE STAG | LE CERF : ... | ...
+think He lowers his head. One of them has no flame, and no smoke either. As if it had never been lit. | Il baisse la tête. L'une d'elles n'a ni flamme ni fumée. Comme si on ne l'avait jamais allumée.
+let stag
+end
+when talk m1
+say m1 A MOTH | UNE MITE : Shh. I come here for the light. It is a weakness of the family. | Chut. Je viens ici pour la lumière. C'est une faiblesse de famille.
+!glade say m1 A MOTH | UNE MITE : There was a way east. It was mended with red thread, badly. Bad mending never survives a loud noise. | Il y avait un passage à l'est. On l'a recousu au fil rouge, très mal. Une mauvaise reprise ne survit jamais à un grand bruit.
+end
+!glade when near 6 -13 2
+think Red stitches. That is not my father's hand. | Des points rouges. Ce n'est pas la main de mon père.
+hint X: throw a bomb at the mended wall, then step back | X : lance une bombe sur le mur recousu, puis recule
+end
+when near -7 -10 1.6
+think A stone man with a lantern. Someone has tied a scarf round his neck. | Un homme de pierre avec une lanterne. Quelqu'un lui a noué une écharpe autour du cou.
+end
+explore
+
+# ============================================================ THE CAMP
+place camp camp THE ONES WHO PUT OUT THEIR LANTERN | CEUX QUI ONT ÉTEINT LEUR LANTERNE
+path 8 5 0 0 2.4
+path 0 0 0 0 5.6
+path 0 0 -12 -3 2.2
+path -12 -3 -14 -3 4.6
+path 0 0 3 -14 2.2
+path 3 -14 3 -14 5
+path 3 -14 -8 -20 2
+path -8 -20 -8 -20 3
+prop fire 0 0
+prop bigtent -4.4 -5.6 35 .8
+prop tent 5 -4.6 -40 1
+prop tent -4.6 4.4 130 1
+prop tent 4.6 5.6 -170 .9
+prop banner 2.4 -8.2 0 1
+prop table -2.8 1.6 20 .8
+prop cart -9.4 .8 80 1
+prop rail 3 -16 0 4
+prop lamp 7.4 -11 -90
+prop scarecrow -10.6 -21
+build
+music road
+clare 7 4 -125
+gate 9.2 5.8 -120 back : The road | La route
+gate -10 -22 40 market : Lights, further on | Des lumières, plus loin
+actor cap brute -1.6 -1.9 30
+actor d1 guard 2 .8 -110
+actor d2 lancer 1.4 -2 -30
+actor d3 archer 1.6 -12 180
+actor d4 guard -14 -4 60
+?targets thread camp 5.6 -13
+?spar thread spar -14.4 -.8
+when talk cap
+!camp say cap THE SERGEANT | LE SERGENT : Easy. No lantern on us, see? We blew them out ourselves. | Du calme. Pas de lanterne, tu vois ? On les a soufflées nous-mêmes.
+!camp line [surprised] They told me you were not men any more. | On m'a dit que vous n'étiez plus des hommes.
+!camp say cap THE SERGEANT | LE SERGENT : It is the light. You look at it long enough and you stop wondering where you are walking. | C'est la lumière. À force de la regarder, on ne se demande plus où on marche.
+!camp say cap THE SERGEANT | LE SERGENT : One night mine went out. I heard myself think. Horrible. I recommend it. | Un soir, la mienne s'est éteinte. Je me suis entendu penser. Affreux. Je recommande.
+!camp let camp
+say cap THE SERGEANT | LE SERGENT : The orders never came from behind the King, by the way. We only ever saw one chair in that room. | Au fait, les ordres ne sont jamais venus de derrière le Roi. Dans cette salle, on n'a jamais vu qu'une seule chaise.
+line [worried] One chair. | Une seule chaise.
+end
+when talk d1
+say d1 A DESERTER | UN DÉSERTEUR : I had a name before the lantern. It started with a B. I try a new one every day. | J'avais un nom, avant la lanterne. Il commençait par un B. J'en essaie un nouveau chaque jour.
+say d1 A DESERTER | UN DÉSERTEUR : Today I am Bertille. It does not fit. But it is warm. | Aujourd'hui, c'est Bertille. Ça ne me va pas. Mais ça tient chaud.
+end
+when talk d2
+say d2 A DESERTER | UN DÉSERTEUR : If you killed some of us on the road, we do not blame you. | Si tu en as tué quelques-uns sur la route, on ne t'en veut pas.
+say d2 A DESERTER | UN DÉSERTEUR : If you did not, tell us how. | Si tu ne l'as pas fait, dis-nous comment.
+end
+!targets when talk d3
+say d3 THE ARCHER | L'ARCHÈRE : Straw men, on rails. We throw where they are. We always miss. | Des hommes de paille, sur des rails. On vise où ils sont. On rate toujours.
+line [smile] I know that problem. | Je connais ce problème.
+clare 3 -13 180
+hint X: throw at the GOLD ghost, where the straw man will be. Eight in forty seconds | X : vise le fantôme DORÉ, là où l'homme de paille sera. Huit en quarante secondes
+dummy 3 -17.2 1 0 4.4 2.6
+dummy -.4 -18.4 1 0 2 1.8
+dummy 6.4 -18.4 1 0 2 2.2
+dummy 3 -19.4 1 0 3.6 3.6
+game targets 8 40
+!won say d3 THE ARCHER | L'ARCHÈRE : Welcome to the club. | Bienvenue au club.
+?won let targets
+?won say d3 THE ARCHER | L'ARCHÈRE : You did not even look at them. | Tu ne les as même pas regardés.
+?won line I looked at where they were going. It is politer. | J'ai regardé où ils allaient. C'est plus poli.
+?won say d3 THE ARCHER | L'ARCHÈRE : This was tangled in the rail. Blue. It is not one of ours. | C'était pris dans le rail. Du bleu. Ce n'est pas à nous.
+?won thread camp 5.6 -13
+end
+?targets when talk d3
+say d3 THE ARCHER | L'ARCHÈRE : Now I look at where they are going. I hit nothing, but I am never surprised. | Maintenant je regarde où ils vont. Je ne touche rien, mais je ne suis plus jamais surprise.
+end
+!spar when talk d4
+say d4 THE RECRUIT | LA RECRUE : We have to know how to fight them, if they come for us. Would you hit us? Gently? | Il faut qu'on sache se battre, s'ils viennent nous chercher. Tu veux bien nous taper dessus ? Gentiment ?
+gone d4
+clare -13 -1.4 180
+allow move strike bomb dash
+spawn guard -16 -5
+spawn guard -12 -5.6
+hint A practice bout. They hold back. Mostly | Un entraînement. Ils retiennent leurs coups. En général
+fight
+spawn lancer -16.4 -3
+spawn guard -11.6 -5
+spawn archer -14 -6.4
+fight
+let spar
+line [smile] Better. You stopped looking at my sword. | C'est mieux. Vous avez arrêté de regarder mon épée.
+thread spar -14.4 -.8
+end
+explore
+
+# ============================================================ THE MOTHS' LIBRARY
+place library library THE MOTHS' LIBRARY | LA BIBLIOTHÈQUE DES MITES
+path 0 9 0 -14 2.4
+path 0 -4 0 -4 5
+path 0 -4 12 -4 2
+path 12 -4 13 -12 2
+path 13 -12 13 -12 3.8
+path 0 -4 -12 -4 2
+path -12 -4 -12 -4 4.2
+path 0 -14 0 -16 4.4
+prop shelf -4 1.6 60 1
+prop shelf 4 1.6 -60 1
+prop shelf -5 -8.6 30 1
+prop shelf 5 -8.6 -30 1
+prop shelf 8 -7 0 1.1
+prop shelf -8.4 -7.2 0 1
+prop book 2 -6.6 25 1
+prop book -13.6 -6.4 -20 1.2
+prop book 15 -14 60 1
+prop table -11.8 -2 0 1
+prop candle -2.7 -1.4 0 .9
+prop candle 2.8 -1.4 0 .9
+prop candle 10.8 -14 0 .8
+prop shelf 0 -20 0 1.2
+prop loom 4.2 -18.4 -40 .9
+build
+music mirror
+clare 0 7 180
+gate 0 9.6 180 back : The road | La route
+gate -15.6 -4 90 woods : The wool woods | Les bois de laine
+?slabs gate 0 -18.6 0 whale : Straight up | Tout là-haut
+actor arch moth 0 -7 0
+size arch 1.35
+actor m1 moth 11.8 -11 60
+roam m1 1.6 .9
+actor m2 moth -11 -4.4 -40
+roam m2 1.4 .8
+actor kid moth 2 4 -120
+size kid .7
+roam kid 1.5 1.5
+slab -2.6 -15.4
+slab 2.6 -15.4
+slabs slabs
+thread books 14.8 -11
+when talk arch
+!moths say arch THE ARCHIVIST | L'ARCHIVISTE : Ah. A reader. Wipe your feet, not your eyes. | Ah. Une lectrice. Essuie tes pieds, pas tes yeux.
+!moths line [doubt] Moths keep the books? | Ce sont les mites qui gardent les livres ?
+!moths say arch THE ARCHIVIST | L'ARCHIVISTE : We eat what is false. What is left is a library. It used to be much bigger. | On mange ce qui est faux. Ce qui reste, c'est une bibliothèque. Avant, elle était bien plus grande.
+!moths let moths
+say arch THE ARCHIVIST | L'ARCHIVISTE : The King's chronicle has holes on every page. All but one line. "He was afraid of a child." | La chronique du Roi a des trous à toutes les pages. Sauf une ligne. « Il eut peur d'une enfant. »
+line [worried] What child? | Quelle enfant ?
+say arch THE ARCHIVIST | L'ARCHIVISTE : It does not say. It did taste of snow. | Ce n'est pas écrit. Mais ça avait un goût de neige.
+end
+when talk m1
+say m1 A READER | UNE LECTRICE : "Of the first seers." There were many. They married, argued, got the weather wrong. | « Des premières voyantes. » Il y en avait beaucoup. Elles se mariaient, se disputaient, se trompaient sur la météo.
+line [surprised] They were wrong? | Elles se trompaient ?
+say m1 A READER | UNE LECTRICE : Constantly! That is how they found out it was their own eyes, and not the world's. | Tout le temps ! C'est comme ça qu'elles ont su que c'étaient leurs yeux à elles, et pas ceux du monde.
+end
+when talk m2
+say m2 A READER | UNE LECTRICE : This one is about a witch and a man called Aiden. We have not touched it. Not one bite. | Celui-ci parle d'une sorcière et d'un homme appelé Aiden. On n'y a pas touché. Pas une bouchée.
+say m2 A READER | UNE LECTRICE : The last page says he is still down there, holding the lantern up. | La dernière page dit qu'il est toujours là-dessous, la lanterne levée.
+let aidenbook
+end
+when talk kid
+say kid A SMALL MOTH | UNE PETITE MITE : I ate a whole sun once. It was a drawing. I still feel bright. | Une fois, j'ai mangé un soleil entier. C'était un dessin. Je me sens encore lumineuse.
+end
+!slabs when near 0 -13.6 2.6
+think Two stones that want to be stepped on. At the same time. And there is only one of me. For now. | Deux dalles qui veulent qu'on marche dessus. En même temps. Et je suis seule. Pour l'instant.
+hint A bomb also weighs something when it goes off: one second LATE | Une bombe pèse aussi, quand elle explose : une seconde EN RETARD
+end
+?slabs when near 0 -16.4 2
+think The ceiling is a sky. Something enormous has just gone by behind it. | Le plafond est un ciel. Quelque chose d'énorme vient de passer derrière.
+end
+explore
+
+# ============================================================ BACKSTAGE
+place fair fair BACKSTAGE | LES COULISSES
+path 0 0 0 0 6.8
+path 0 6 0 12 2.4
+path -5 -4 -13 -9 2.2
+path -14 -10 -14 -10 4.2
+path 5 -4 13 -8 2.2
+path 13 -8 13 -8 3.6
+prop bigtent -9 3.4 110 1
+prop bigtent 9 4 -110 .9
+prop bunting 0 -9 0 1.4
+prop bunting -4.6 9.6 70 .9
+prop stall -16.6 -7.4 120 1
+prop stall -11.6 -13.4 10 1
+prop banner 3.4 8.4 0 1
+prop table 14.8 -10 30 .9
+prop mirror 12 -11 10 .9
+prop lamp -6 -7.6 0
+prop lamp 6.4 -7.4 0
+build
+music court
+clare 0 10 180
+gate 0 13 180 back : The court | La cour
+?twins gate -17 -11.6 60 attic : A very small door | Une toute petite porte
+actor hiri hiri 12.6 -8 -40
+pose hiri cower
+actor h1 helper -6.9 0 90
+actor h2 helper 6.9 0 -90
+actor v1 villa -13.6 -8.4 30
+actor v2 villc -12.6 -11 -30
+?rope thread rope 0 -4
+thread stage 15.4 -6.4
+when talk h1
+!rope say h1 THE LEFT HAND | LA MAIN GAUCHE : Three hundred duels. Nobody ever clapped for the two of us. | Trois cents duels. Personne ne nous a jamais applaudis, nous deux.
+!rope say h1 THE LEFT HAND | LA MAIN GAUCHE : So now we turn the rope. People jump. They laugh. They can see us. | Alors maintenant on fait tourner la corde. Les gens sautent. Ils rient. Ils nous voient.
+?rope say h1 THE LEFT HAND | LA MAIN GAUCHE : You are the one who jumps early! Again, for the pleasure? | C'est toi, celle qui saute en avance ! On recommence, pour le plaisir ?
+clare 0 3 180
+hint Stay in the circle. When the thread comes round, RUSH through it (SHIFT). Four in a row | Reste dans le cercle. Quand le fil arrive, FONCE à travers (MAJ). Quatre de suite
+game rope 4
+!won say h1 THE LEFT HAND | LA MAIN GAUCHE : Everybody trips. That is why they laugh. | Tout le monde trébuche. C'est pour ça qu'ils rient.
+?won say h1 THE LEFT HAND | LA MAIN GAUCHE : Bravo! ...Listen to that. They are clapping for the rope. | Bravo ! ...Écoute. C'est la corde qu'ils applaudissent.
+!rope ?won thread rope 0 -4
+?won let rope
+end
+when talk h2
+say h2 THE RIGHT HAND | LA MAIN DROITE : I hit you quite hard, the other day. Sorry. It was a living. | Je t'ai frappée assez fort, l'autre jour. Pardon. C'était un métier.
+say h2 THE RIGHT HAND | LA MAIN DROITE : He pays us now. In apologies, mostly. | Maintenant il nous paie. En excuses, surtout.
+end
+!hiri when talk hiri
+say hiri [fear] HIRI | HIRI : Do not look. I am learning to juggle. By myself. | Ne regarde pas. J'apprends à jongler. Tout seul.
+line [smile] How is it going? | Et ça avance ?
+say hiri [sad] HIRI | HIRI : One ball. I drop it every time. And yesterday, a boy laughed. | Une balle. Je la fais tomber à chaque fois. Et hier, un petit garçon a ri.
+say hiri [grin>smile] HIRI | HIRI : Clare. He laughed at ME. | Clare. Il a ri de MOI.
+let hiri
+end
+?hiri when talk hiri
+say hiri [grin] HIRI | HIRI : Two balls! For almost one second! | Deux balles ! Pendant presque une seconde !
+line [smile] A second is a lot. | Une seconde, c'est beaucoup.
+end
+when talk v1
+say v1 A SPECTATOR | UN SPECTATEUR : Best show in the kingdom, since the god got the sack. | Le meilleur spectacle du royaume, depuis qu'on a renvoyé le dieu.
+end
+when talk v2
+!twins say v2 THE USHER | L'OUVREUSE : That little door? Two very polite girls live up there. Do not go before you have met them. | La petite porte ? Deux fillettes très polies habitent là-haut. N'y va pas avant de les avoir rencontrées.
+?twins say v2 THE USHER | L'OUVREUSE : The two girls upstairs are expecting you. They have set out a very small cup. | Les deux petites, là-haut, t'attendent. Elles ont sorti une toute petite tasse.
+end
+explore
+
+# ============================================================ THE DOLLS' ATTIC
+place attic attic THE DOLLS' ATTIC | LE GRENIER DES POUPÉES
+path 0 8 0 -13 3.2
+path 0 -13 0 -13 4.6
+path 0 2 -10 1 2
+path -10 1 -11 -7 2
+path -11 -7 -11 -7 3.4
+path 0 -4 10 -5 2
+path 10 -5 10 -5 3.6
+prop window 0 -18.4 0 1
+prop dollhouse -4.6 -14.6 40 1
+prop dollhouse 5 -14.4 -40 .9
+prop block 3.8 -.6 20 .8
+prop block -4 -2.4 50 .9
+prop table 10.4 -5.4 0 .7
+prop chair 8.6 -5.4 90
+prop chair 12.4 -5.4 -90
+prop bed -12.4 -8.6 20 1
+prop button 4.2 5 -60 .8
+prop spool -3.8 6.4 0 .9
+prop mirror -13.8 -5 80 .9
+prop block 12.8 -7.8 10 .7
+build
+music bridge
+clare 0 6.6 180
+gate 0 9.4 180 back : The bridge | Le pont
+gate -10.4 2.2 170 fair : The fair, below | La foire, en bas
+actor red dollr 0 -12.6 0
+actor black dollb 10 -3.4 -120
+actor cl clare -11 -6.6 40
+size cl .6
+?statues thread attic 0 -10.4
+thread bed -9.4 -8.6
+when near 0 4 2.4
+think Everything here is the right size, for once. For them. | Ici, pour une fois, tout est à la bonne taille. La leur.
+end
+when talk red
+!statues say red [smile] THE RED TWIN | LA JUMELLE ROUGE : You came! We are playing statues. I count. You must not move when I look. | Tu es venue ! On joue à un, deux, trois, soleil. Je compte. Interdit de bouger quand je regarde.
+!statues say red [grin>doubt] THE RED TWIN | LA JUMELLE ROUGE : You can cheat. We know you see us before we turn round. | Tu peux tricher. On sait que tu nous vois avant qu'on se retourne.
+?statues say red [smile] THE RED TWIN | LA JUMELLE ROUGE : Again! This time I shall be terrible. | Encore ! Cette fois, je serai terrible.
+clare 0 7 180
+hint Reach her. When her BLUE ghost turns to face you, STOP: she turns one second later | Rejoins-la. Quand son fantôme BLEU se tourne vers toi, ARRÊTE-TOI : elle se retourne une seconde après
+game statues red
+!won say red [grin] THE RED TWIN | LA JUMELLE ROUGE : You moved! Everyone moves. | Tu as bougé ! Tout le monde bouge.
+?won say red [smile] THE RED TWIN | LA JUMELLE ROUGE : Touched. You are very good at not doing things. | Touchée. Tu es très forte pour ne pas faire les choses.
+!statues ?won thread attic 0 -10.4
+?won let statues
+end
+when talk black
+say black [smile] THE BLACK TWIN | LA JUMELLE NOIRE : Tea? There is none in the cup. It is a doll's cup. | Du thé ? Il n'y en a pas dans la tasse. C'est une tasse de poupée.
+line [smile] It is delicious. | Il est délicieux.
+say black [smile] THE BLACK TWIN | LA JUMELLE NOIRE : We used to be the tallest girls in the village. Then everyone else kept growing. | On était les plus grandes du village. Et puis les autres ont continué à grandir.
+say black [mad>worried] THE BLACK TWIN | LA JUMELLE NOIRE : The King said: be enormous for me. Nobody had ever asked us for anything. | Le Roi a dit : soyez énormes, pour moi. Personne ne nous avait jamais rien demandé.
+end
+when near -11 -7 2
+!cldoll think The doll of me. They have put her to bed. | Ma poupée. Elles l'ont mise au lit.
+!cldoll let cldoll
+end
+when talk cl
+think She has my scar. She does not have my shadow under her eyes. Lucky girl. | Elle a ma cicatrice. Elle n'a pas mes cernes. La veinarde.
+end
+explore
+
+# ============================================================ UNDER THE ICE
+place under under UNDER THE ICE | SOUS LA GLACE
+path 0 9 0 -3 2.4
+path 0 -4 0 -4 5.4
+path -4 -6 -12 -12 2
+path -12 -12 -12 -12 4
+path 4 -6 12 -10 2
+path 12 -10 13 -18 2
+path 13 -18 13 -18 3.4
+path 0 -4 0 -16 2
+path 0 -16 0 -17 4
+prop statue 0 -18.6 0 1.4
+prop crystal -4.6 -.4 0 1
+prop crystal 4.8 -1 40 .8
+prop crystal -14.6 -9.4 0 1.1
+prop crystal 2.8 -13 0 .7
+prop hut -13.6 -14.2 40 .6
+prop hut -9.6 -14.6 -20 .55
+prop hut -15.2 -11.6 90 .5
+prop ribs 13 -13 0 .8
+prop rock 4.4 -7.6 0 .7
+build
+music lake
+clare 0 7.4 180
+gate 0 10 180 back : The surface | La surface
+gate 13 -20.6 0 well : Colder still | Plus froid encore
+actor old knot -11.6 -11.4 60
+size old 1.4
+actor k1 knot -10.6 -13 0
+roam k1 1.8 1.2
+actor k2 knot 1.6 -4.8 0
+roam k2 2.4 1.4
+actor k3 knot -1.8 -3 0
+roam k3 2.4 1.3
+actor k4 knot 1.4 -16 -10
+curtain -2 -10.5 2 -10.5
+thread aiden 2.4 -18
+thread ribs 13 -14.6
+when near 0 6 2
+think So this is what is under the snow I look at. | Alors voilà ce qu'il y a sous la neige que je regarde.
+end
+when talk old
+!knots say old THE OLD KNOT | LE VIEUX NŒUD : We are the Knots. When a thread ends, someone has to hold it. Otherwise everything comes undone. | Nous sommes les Nœuds. Quand un fil s'arrête, il faut bien que quelqu'un le tienne. Sinon, tout se défait.
+!knots say old THE OLD KNOT | LE VIEUX NŒUD : Nobody thanks a knot. They live on the other side of the cloth, where it is pretty. | Personne ne remercie un nœud. Les gens vivent de l'autre côté de l'étoffe, là où c'est joli.
+!knots line [calm] Thank you. | Merci.
+!knots say old THE OLD KNOT | LE VIEUX NŒUD : ...Oh. Well. Now I am tight. | ...Oh. Ça alors. Me voilà serré.
+!knots let knots
+?knots say old THE OLD KNOT | LE VIEUX NŒUD : The one with the lantern is behind the curtain. Do not push the threads. Go too fast for them. | Celui à la lanterne est derrière le rideau. Ne pousse pas les fils. Va trop vite pour eux.
+end
+when near 0 -8.4 1.6
+think A curtain of threads. It gives way, then pushes back. | Un rideau de fils. Il cède, puis il repousse.
+hint SHIFT: only a RUSH goes through the threads | MAJ : seule une RUÉE traverse les fils
+end
+!aiden when near 0 -16 2.2
+line [surprised] A man. He is made of ice. No... he is inside it. | Un homme. Il est en glace. Non... il est dedans.
+line [sad] He is holding his lantern up. So that someone could see him coming. | Il tient sa lanterne levée. Pour que quelqu'un le voie arriver.
+line Aiden. | Aiden.
+let aiden
+end
+when talk k4
+say k4 A KNOT | UN NŒUD : We relight it every night. She must not know that it goes out. | On la rallume toutes les nuits. Il ne faut pas qu'elle sache qu'elle s'éteint.
+line [sad] She would like to know that somebody is looking after him. | Elle aimerait savoir que quelqu'un veille sur lui.
+say k4 A KNOT | UN NŒUD : Then you tell her. We are too small to be believed. | Alors dis-lui, toi. On est trop petits pour qu'on nous croie.
+let aiden
+end
+when talk k2
+say k2 A KNOT | UN NŒUD : I hold two ends! Two! My brother only holds one. | Moi, je tiens deux bouts ! Deux ! Mon frère n'en tient qu'un.
+end
+explore
+
+# ============================================================ THE BUTTON MARKET
+place market market THE BUTTON MARKET | LE MARCHÉ AUX BOUTONS
+path 9 7 0 0 2.4
+path 0 0 0 -13 3
+path 0 -6 0 -6 5.4
+path 0 -6 -12 -7 2.2
+path -12 -7 -12 -7 3.8
+path 0 -13 9 -17 2
+path 9 -17 9 -17 3.2
+prop stall -4.6 -1.8 60 1
+prop stall 4.8 -2.4 -60 1
+prop stall -4.8 -11 110 1
+prop stall 4.8 -10.6 -110 1
+prop hut -13.6 -9.8 30 .9
+prop hut -14.8 -5.2 90 .8
+prop bunting 0 -14.6 20 1.2
+prop bunting 5.4 1.6 -50 .9
+prop button 1.8 -6.4 20 1.1
+prop cart 3.4 -15.8 100 .8
+prop lamp -8 -4.6 180
+prop lamp 11.8 -15.6 -90
+prop spool -3 -14.6 0 .8
+build
+music court
+clare 8 6 -130
+gate 10.6 8.2 -130 back : The way you came | Le chemin du retour
+gate 9 -19.6 0 camp : The camp | Le campement
+?mochi gate -15 -8 70 whale : The cat's short cut | Le raccourci du chat
+actor snail snail -10.6 -7.6 60
+size snail 1.3
+actor man villa .4 -3.2 30
+!mochi actor cat cat -.5 -2.6 30
+actor m1 moth -3 -10.4 120
+actor v2 villc 3 -9.6 -100
+actor k1 knot 1 -11.6 0
+roam k1 2 1.4
+actor d1 guard 8.6 -15.8 -40
+thread market 11 -18.2
+when talk snail
+!snail say snail MOTHER BUTTON | MÈRE BOUTON : Slowly, slowly. I sell buttons. A button is a promise that two sides will meet. | Doucement, doucement. Je vends des boutons. Un bouton, c'est la promesse que deux bords vont se rejoindre.
+!snail say snail MOTHER BUTTON | MÈRE BOUTON : Your coat is missing one. A man bought it from me, ten winters ago. For his daughter, he said. | Il en manque un à ton manteau. Un homme me l'a acheté, il y a dix hivers. Pour sa fille, il disait.
+!snail line [surprised] He never gave it to me. | Il ne me l'a jamais donné.
+!snail say snail MOTHER BUTTON | MÈRE BOUTON : He asked me to keep it. "She will come by. She will be late. Give her time." | Il m'a demandé de le garder. « Elle passera. Elle sera en retard. Laissez-lui le temps. »
+!snail line [tears] ...It is blue. | ...Il est bleu.
+!snail let snail
+?snail say snail MOTHER BUTTON | MÈRE BOUTON : It suits you. You close better now. | Il te va bien. Tu fermes mieux, maintenant.
+end
+!mochi when talk cat
+say cat THE CAT | LE CHAT : Do not look surprised. He will think you are talking to a cat. | N'aie pas l'air surprise. Il va croire que tu parles à un chat.
+line [surprised] I am talking to a cat. | Je parle à un chat.
+say cat MOCHI | MOCHI : Mochi. Sorcerer. The man holding me believes that he adopted me. He is a good chair. | Mochi. Sorcier. L'homme qui me porte croit qu'il m'a adopté. C'est un bon fauteuil.
+say cat MOCHI | MOCHI : I have had four kingdoms, and no news of my family. They live on the back of something that never lands. | J'ai eu quatre royaumes, et aucune nouvelle de ma famille. Elle vit sur le dos de quelque chose qui ne se pose jamais.
+line [smile] Come on, then. I am late already. | Viens, alors. Je suis déjà en retard.
+let mochi
+gone cat
+gate -15 -8 70 whale : The cat's short cut | Le raccourci du chat
+think A slit has opened, west of the market. It smells of high wind. | Une fente s'est ouverte, à l'ouest du marché. Ça sent le grand vent.
+end
+when talk man
+!mochi say man AN ORDINARY MAN | UN HOMME ORDINAIRE : Nice cat, isn't he? He follows me everywhere. I choose all our routes. | Beau chat, hein ? Il me suit partout. C'est moi qui choisis tous nos trajets.
+?mochi say man AN ORDINARY MAN | UN HOMME ORDINAIRE : Have you seen a cat? ...Funny. I do not remember why I came to this kingdom. | Vous n'auriez pas vu un chat ? ...C'est drôle. Je ne sais plus pourquoi je suis venu dans ce royaume.
+end
+when talk m1
+say m1 A MOTH | UNE MITE : I sell holes. Very old, very fine. You put them where you need a window. | Je vends des trous. Très anciens, très fins. On les met là où il manque une fenêtre.
+end
+when talk v2
+say v2 THE LANTERN SELLER | LA MARCHANDE DE LANTERNES : Not the King's kind. Mine only light what you point them at. | Pas comme celles du Roi. Les miennes n'éclairent que ce que vous leur montrez.
+end
+when talk d1
+say d1 A DESERTER | UN DÉSERTEUR : I am buying a name. The snail has a tray of them. I hesitate between Basile and Brume. | Je m'achète un nom. L'escargot en a tout un plateau. J'hésite entre Basile et Brume.
+line [smile] Brume. | Brume.
+end
+explore
+
+# ============================================================ THE BACK OF THE WHALE
+place whale whale THE BACK OF THE PATCHWORK WHALE | LE DOS DE LA BALEINE EN PATCHWORK
+path 0 9 0 0 2.2
+path 0 0 0 0 4.6
+path -2 -2 -11 -6 2
+path -11 -6 -11 -6 3.6
+path 2 -2 9 -9 1.8
+path 9 -9 3 -16 1.8
+path 3 -16 0 -18 3.8
+prop patch 0 0 0 1.6
+prop patch -11 -6 30 1.4
+prop patch 9 -9 10 1
+prop patch 1 -17 45 1.3
+prop bed -13 -7.4 60 .7
+prop hut -11.4 -8.4 0 .8
+prop candle -8.6 -7.6 0 .7
+prop candle 3.6 1.8 0 .8
+prop candle 4.6 -17.6 0 .8
+prop button -1.6 -21.6 20 1
+build
+music dream
+clare 0 7.6 180
+gate 0 10 180 back : Down to the road | Redescendre sur la route
+gate -2.8 -17 80 library : The library's ceiling | Le plafond de la bibliothèque
+gate -13.8 -4.6 110 market : The market, far below | Le marché, tout en bas
+actor w1 whale 0 -30 0
+fly w1 -34 -26 34 -18 3 70
+size w1 1.6
+actor w2 whale 0 10 0
+fly w2 30 -40 -40 -34 7 110
+?mochi actor cat cat .8 -1 200
+?mochi>=2 actor cat cat -10.4 -6.4 20
+actor c1 cat -11.8 -5.4 60
+size c1 1.2
+actor c2 cat -9.6 -5 -20
+size c2 .6
+roam c2 1.4 1.8
+actor c3 cat -11 -4 0
+size c3 .55
+roam c3 1.4 2
+curtain 5.5 -5.4 7.4 -3.6
+thread whale 10 -10
+thread tail 1 -19
+when near 0 4 2
+think The ground breathes. We are on somebody. | Le sol respire. On est sur quelqu'un.
+end
+when talk c1
+!mochi>=2 say c1 AN OLD CAT | UNE VIEILLE CHATTE : I had a son. Too clever. He went down to rule something. | J'avais un fils. Trop malin. Il est descendu régner sur quelque chose.
+!mochi>=2 say c1 AN OLD CAT | UNE VIEILLE CHATTE : If you see him on a market, in somebody's arms, tell him the milk is still warm. | Si tu le vois sur un marché, dans les bras de quelqu'un, dis-lui que le lait est encore tiède.
+?mochi>=2 say c1 AN OLD CAT | UNE VIEILLE CHATTE : He says he had four kingdoms. He has not caught a single mouse. | Il dit qu'il a eu quatre royaumes. Il n'a pas attrapé une seule souris.
+end
+?mochi !mochi>=2 when talk cat
+say cat MOCHI | MOCHI : I am not nervous. My tail is nervous. | Je ne suis pas nerveux. C'est ma queue qui est nerveuse.
+move cat -10.4 -6.4 3.4
+walk -8.6 -5.4
+wait .8
+say c1 AN OLD CAT | UNE VIEILLE CHATTE : You are late. | Tu es en retard.
+say cat MOCHI | MOCHI : ...I was conquering. | ...J'étais en conquête.
+say c1 AN OLD CAT | UNE VIEILLE CHATTE : Wash your ears. | Va te laver les oreilles.
+line [smile] It runs in every family. | C'est de famille, partout.
+say cat MOCHI | MOCHI : Seer. Your King does no magic. He only watches. Do something you have not decided yet. | Voyante. Ton Roi ne fait pas de magie. Il observe, c'est tout. Fais une chose que tu n'as pas encore décidée.
+let mochi 2
+end
+?mochi>=2 when talk cat
+say cat MOCHI | MOCHI : I have been told to go to bed. I have commanded armies. | On m'envoie au lit. J'ai commandé des armées.
+end
+when near 1 -17 2.4
+think From up here, the road is one straight stitch. Everything else is what the needle did in between. | D'ici, la route est un seul point bien droit. Tout le reste, c'est ce que l'aiguille a fait entre les deux.
+end
+explore
+
+# ============================================================ THE BOTTOM OF THE WELL
+place well well THE BOTTOM OF THE WELL | LE FOND DU PUITS
+path 0 8 0 -2 2.2
+path 0 -4 0 -4 6.6
+path 0 -10 0 -17 2
+path 0 -17 0 -18 3.6
+path -6 -5 -13 -7 1.8
+path -13 -7 -13 -7 3
+prop mirror -6.4 -8.4 40 1.2
+prop mirror 6.4 -8.4 -40 1.2
+prop mirror -6.9 .2 110 1.2
+prop mirror 6.9 .2 -110 1.2
+prop swing 4.6 -14.6 -30 1
+prop crystal -14.8 -8.6 0 .9
+prop bed 3 -19.6 -40 .7
+build
+music mirror
+clare 0 6.6 180
+gate 0 9 180 back : Up, towards the light | Remonter vers la lumière
+gate -15 -5.6 100 under : Under the lake | Sous le lac
+?truth gate -1.6 -20.4 20 reverse : The other side | L'autre côté
+!skiv actor s1 skiv -4 -6 40
+!skiv noshadow s1
+!skiv actor s2 skiv 3.8 -7.4 -30
+!skiv noshadow s2
+!skiv actor s3 skiv 4 -1.6 -100
+!skiv actor s4 skiv -3.6 -1.4 100
+!skiv noshadow s4
+?skiv actor s3 skiv 1.6 -16.6 -20
+thread well -13.6 -8.2
+?skiv thread skiv -1.4 -18.4
+!skiv when near 0 0 3
+line [doubt] Who is there? | Qui est là ?
+say s3 SOMEONE | QUELQU'UN : Me. Me. Me. And me. | Moi. Moi. Moi. Et moi.
+say s3 SOMEONE | QUELQU'UN : Talk to the real one. If you get it wrong, you start again. That is how we played, with my brother. | Parle à la vraie. Si tu te trompes, tu recommences. C'est comme ça qu'on jouait, avec mon frère.
+end
+!skiv when talk s1
+think Cold. Nothing under her feet. | Froid. Rien sous ses pieds.
+sfx rewind
+clare 0 4.6 180
+end
+!skiv when talk s2
+think Only a mirror's idea of a girl. | Ce n'est qu'une idée de fille, dans un miroir.
+sfx rewind
+clare 0 4.6 180
+end
+!skiv when talk s4
+think My hand goes through her. She has no shadow. | Ma main passe au travers. Elle n'a pas d'ombre.
+sfx rewind
+clare 0 4.6 180
+end
+!skiv when talk s3
+line [calm] You. You are the only one who weighs anything. | Toi. Tu es la seule qui pèse quelque chose.
+say s3 SKIVANA | SKIVANA : I hate that. You always win. You never even count to the end. | Je déteste ça. Tu gagnes toujours. Tu ne comptes même pas jusqu'au bout.
+line [surprised] Skivana? You were four years old. | Skivana ? Tu avais quatre ans.
+say s3 SKIVANA | SKIVANA : I was behind the well. Nobody came to find me. You had both gone home. | J'étais derrière le puits. Personne n'est venu me chercher. Vous étiez rentrés, tous les deux.
+say s3 SKIVANA | SKIVANA : So I told Amblico things. About you. One a day. It takes surprisingly little. | Alors j'ai raconté des choses à Amblico. Sur toi. Une par jour. Il en faut étonnamment peu.
+line [sad] Skivana. Found you. | Skivana. Trouvée.
+wait .8
+say s3 SKIVANA | SKIVANA : ...You are eleven years late. | ...Tu as onze ans de retard.
+line [smile] I know. Everyone tells me. | Je sais. Tout le monde me le dit.
+let skiv
+gone s1
+gone s2
+gone s4
+move s3 1.6 -16.6 2.4
+thread skiv -1.4 -18.4
+end
+?skiv when talk s3
+say s3 SKIVANA | SKIVANA : I am counting. Go and hide. Somewhere easy, please. | Je compte. Va te cacher. Un endroit facile, s'il te plaît.
+end
+explore
+
+# ============================================================ HOME
+place home home THE HOUSE THAT IS NOT THERE | LA MAISON QUI N'EST PLUS LÀ
+path 0 9 0 -6 2.4
+path 0 -6 0 -7 4.8
+path 0 0 -11 -3 2
+path -11 -3 -11 -3 3.8
+path 3 -8 12 -12 2
+path 12 -12 12 -12 3.8
+prop door 0 -11.2 0 1
+prop table 0 -8 0 1
+prop chair -1.9 -8 90
+prop chair 1.9 -8 -90
+prop swing -11.8 -5.2 20 1
+prop well -13.4 -1.6 0 .9
+prop tree 14.4 -14.4 0 1
+prop tree 9.8 -14.8 0 .9
+prop rail -5 -2.4 80 1.6
+prop rail 4.4 -1.6 -80 1.6
+prop bed 4.2 -5.6 30 .8
+prop sign 2.2 5 -30
+prop scarecrow 14.6 -10.6
+build
+music home
+clare 0 7.6 180
+gate 0 10 180 back : The way back | Le chemin du retour
+gate 12.6 -15 0 glade : The candles | Les chandelles
+?skiv actor hare hare -10 -2 90
+actor crow villb 11 -11.4 -30
+thread swing -10 -5
+thread home 1.6 -6
+when near 0 5.4 2
+think I know how many steps there are to the door. There is no house around it any more. | Je sais combien il y a de pas jusqu'à la porte. Il n'y a plus de maison autour.
+end
+when near 0 -6 1.4
+!letter line [doubt] The table is set. For two. | La table est mise. Pour deux.
+!letter line There is a letter under my plate. It is his writing. | Il y a une lettre sous mon assiette. C'est son écriture.
+!letter think "Clare. If you see me coming home, eat without me. | « Clare. Si tu me vois rentrer, mange sans moi.
+!letter wait 5
+!letter think You see so far, my little one, that you forget to ask who is looking. | Tu vois si loin, ma petite, que tu oublies de demander qui regarde.
+!letter wait 5
+!letter think I am going to cut something out of a pattern. It will leave a hole. I hope that you grow into it." | Je vais découper quelque chose dans un patron. Ça laissera un trou. J'espère que tu grandiras jusqu'à le remplir. »
+!letter wait 5.5
+!letter line [sad] ...What pattern? | ...Quel patron ?
+!letter let letter
+?letter think The plates are clean. Somebody has washed them. | Les assiettes sont propres. Quelqu'un les a lavées.
+end
+when talk crow
+say crow THE NEIGHBOUR | LA VOISINE : I come and do the dishes. One should not let a table wait in the dust. | Je viens faire la vaisselle. On ne laisse pas une table attendre dans la poussière.
+line [surprised] For eleven years? | Depuis onze ans ?
+say crow THE NEIGHBOUR | LA VOISINE : You would have done it. Have an apple. | Tu l'aurais fait. Prends une pomme.
+end
+when near -11 -4 1.8
+think The swing. The well. One of us counted, and the other hid. There was a third one, wasn't there? | La balançoire. Le puits. L'un comptait, l'autre se cachait. On était trois, non ?
+end
+?skiv when talk hare
+say hare THE WOOL HARE | LE LIÈVRE DE LAINE : A small girl told me to count to a thousand. I am at six. | Une petite fille m'a dit de compter jusqu'à mille. J'en suis à six.
+end
+explore
+
+# ============================================================ THE REVERSE
+place reverse reverse THE REVERSE | L'ENVERS
+path 0 9 0 -4 2.4
+path 0 -5 0 -5 4.8
+path 0 -5 -13 -9 2
+path -13 -9 -13 -9 3.6
+path 0 -5 13 -9 2
+path 13 -9 13 -9 3.6
+path 0 -9 0 -19 2.2
+path 0 -20 0 -20 4.4
+prop loom -4.4 -7.6 40 1
+prop spool 4.4 -7 0 1.1
+prop spool -3.8 -1.6 0 .8
+prop patch 0 -5 20 1.4
+prop button -15.4 -11 40 1.2
+prop patch -13 -9 0 1
+prop hut 15 -11 -40 .9
+prop spool 11 -12 0 1
+prop patch 0 -20 45 1.4
+prop door 0 -24.4 0 1
+prop table 3.2 -21.6 -20 .8
+build
+music dream
+clare 0 7.6 180
+gate 0 10 180 back : The right side | L'endroit
+gate 15.8 -7.4 -90 well : The well, from below | Le puits, par en dessous
+actor old knot -12.4 -8.4 40
+size old 1.4
+actor k1 knot -14 -7.4 0
+roam k1 1.6 1.2
+actor m1 moth 12.4 -8 -50
+actor sm seam 3 -4 -40
+size sm .8
+?threads>=8 actor dad father 0 -21.4 0
+curtain -2.2 -13 2.2 -13
+thread seam 2 -7.4
+when near 0 6 2
+line [surprised] It is the same road. From behind. | C'est la même route. Vue de derrière.
+line [doubt] All the threads that stop, on the other side... here, they go on. | Tous les fils qui s'arrêtent, de l'autre côté... ici, ils continuent.
+end
+when talk sm
+think Another one like her. This one has never been wound up. She has kind hands. | Une autre comme elle. Celle-ci n'a jamais été remontée. Elle a de bonnes mains.
+end
+when talk old
+say old THE OLD KNOT | LE VIEUX NŒUD : A cloth has two sides. The King only ever paid for one. | Une étoffe a deux côtés. Le Roi n'en a jamais payé qu'un.
+say old THE OLD KNOT | LE VIEUX NŒUD : A man came through here, eleven winters ago, with scissors. He was humming. | Un homme est passé par ici, il y a onze hivers, avec des ciseaux. Il chantonnait.
+end
+when talk m1
+!threads>=8 say m1 A MOTH | UNE MITE : Bring back the loose ends. The blue ones. Eight, at least. One cannot pull somebody back with less than that. | Rapporte les bouts de fil. Les bleus. Huit, au moins. On ne ramène personne avec moins que ça.
+?threads>=8 say m1 A MOTH | UNE MITE : Eight ends of the same thread. Go north. Go through. He is waiting, and he is early, as usual. | Huit bouts du même fil. Va au nord. Traverse. Il t'attend, et il est en avance, comme d'habitude.
+end
+?threads>=8 when near 0 -18 2.6
+!father line [surprised] ... | ...
+!father say dad HER FATHER | SON PÈRE : I am what is left when you pull on a thread. Do not come too close, I would unravel. | Je suis ce qui reste quand on tire sur un fil. N'approche pas trop, je me déferais.
+!father line [tears] I set the table. | J'avais mis la table.
+!father say dad HER FATHER | SON PÈRE : I know. You were not wrong, Clare. You saw what you wanted. It is what eyes are for, at nine. | Je sais. Tu ne t'es pas trompée, Clare. Tu as vu ce que tu voulais. À neuf ans, les yeux servent à ça.
+!father say dad HER FATHER | SON PÈRE : He was having your whole life sewn. I could not undo it. So I cut a hole in it. Your size. | Il faisait coudre toute ta vie. Je ne pouvais pas la défaire. Alors j'y ai découpé un trou. À ta taille.
+!father say dad HER FATHER | SON PÈRE : Wherever his pattern says that you must stand, there is nothing. You may do as you like there. | Partout où son patron dit où tu dois être, il n'y a rien. Là, tu fais ce que tu veux.
+!father line [tears] I am late. | Je suis en retard.
+!father say dad HER FATHER | SON PÈRE : So are my bombs. They always get there. | Mes bombes aussi. Elles finissent toujours par arriver.
+!father let father
+end
+?father when talk dad
+say dad HER FATHER | SON PÈRE : Go on. Eat without me. | Va. Mange sans moi.
+line [smile] I will keep you a plate. | Je te garderai une assiette.
+end
+explore

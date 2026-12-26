@@ -1,0 +1,209 @@
+// places.cpp — the Director off the main road: gates, rules, puzzles and games.
+//
+// Commands (src/levels/solstice/world.txt; the last ones also serve in story.txt):
+//   place NAME THEME TITLE       begins a place; its lines run when Clare walks in
+//   path x0 z0 x1 z1 r           a ribbon of ground       prop KIND x z [yaw size]   (kinds: PROPS in regions.cpp)
+//   build                        sews what the lines above describe
+//   gate x z yaw PLACE : TITLE   a slit in the cloth; yaw: which way one comes out. PLACE "back": the main road
+//   thread NAME x z              a loose end to pick up, once
+//   when talk NAME | near x z r  ... end     what happens then. Conditions before "when" are read at that moment
+//   let VAR N    add VAR N       remembered for good, from one game to the next
+//   bell NAME x z pitch          melody VAR BELL BELL...   strike them in this order (the Sight plays it): VAR = 1
+//   slab x z                     slabs VAR    all pressed at once, by Clare or by a bomb: VAR = 1
+//   crack VAR x z                a mended wall; a bomb undoes it: VAR = 1
+//   curtain x0 z0 x1 z1          threads that only a rush goes through
+//   roam NAME r speed            size NAME k      lift NAME y      noshadow NAME      fly NAME x0 z0 x1 z1 y seconds
+//   course x z x z ...           the way of a race
+//   game race NAME speed | rope N | statues NAME | targets N seconds      then VAR won is 1 or 0
+//   dummy x z dx dz reach speed  a straw man on a rail (before game targets); he is stood up again when he falls
+//   explore [Z]                  Clare walks where she likes (until she is north of Z)
+// Any line may begin with conditions: ?var  !var  ?var>=n
+#include <algorithm>
+#include <cmath>
+#include <cstdio>
+#include <cstdlib>
+#include <cstring>
+#include <queue>
+#include "director.h"
+#include "regions.h"
+#include "sprite_index.h"
+#include "waits.h"
+using namespace st;
+namespace sol {
+namespace {
+const float DT = 1.f / HZ;
+const float TALK_R = 2.1f, GATE_R = .85f, GATE_OUT = 1.7f, PICK_R = 1.0f, BELL_R = 2.1f, SLAB_R = 1.15f, CRACK_R = 1.05f, CRACK_BLAST = 2.9f, CURTAIN_STEP = .42f, CURTAIN_R = .26f;
+const float TRAVEL_T = .55f;                  // the cloth is unpicked, then the next place is sewn
+const float SLAB_HOLD = .8f;                  // how long a burst keeps a slab down
+const int   THREADS = 20, KNOT = 6, KNOTS = 2;   // loose ends in the whole world; how many make one more knot of life; at most
+const int   ROPE_GAP = 26, ROPE_TIME = 75;    // ticks between two turns of the thread; seconds before the children tire
+const float STATUE_MOVE = .7f; const int STATUE_GRACE = 11, STATUE_LIVES = 3;   // m/s that count as moving
+const int   GAME_BOMB_CD = 34, STRAW_BACK = 50;   // ticks before a straw man is stood up again
+const float COURSE_R = 3.2f;                  // how near one must pass to each point of a race
+const float GATE_FACE = .80f;                 // an arch on the side of the road is turned a little towards the eye: never a mere post
+const float CARD_T = 4.2f;                    // seconds the name of a place stays up
+const V4 BLUE{.34f, .82f, 1.55f, 1};
+float num(const Cmd& c, size_t i, float d = 0) { return i < c.a.size() ? (float)atof(c.a[i].c_str()) : d; }
+}  // namespace
+
+// ---------------------------------------------------------------- what is remembered
+int Director::var(const std::string& n) const { auto i = vars.find(n); return i == vars.end() ? 0 : i->second; }
+bool Director::holds(const std::vector<std::string>& w1) const {
+    for (const std::string& s : w1) { std::string n = s.substr(1); int want = 1; size_t p = n.find(">="); if (p != std::string::npos) { want = atoi(n.c_str() + p + 2); n = n.substr(0, p); } if ((var(n) >= want) != (s[0] == '?')) return false; }
+    return true; }
+std::string Director::memory() const { std::string s; for (auto& v : vars) if (v.second && v.first != "won") s += v.first + "=" + std::to_string(v.second) + ";"; return s; }
+void Director::remember(const std::string& s) { vars.clear(); size_t i = 0; while (i < s.size()) { size_t e = s.find('=', i), q = s.find(';', i); if (e == std::string::npos || q == std::string::npos || e > q) break; vars[s.substr(i, e - i)] = atoi(s.c_str() + e + 1); i = q + 1; } }
+int Director::baseHp() const { return PLAYER_HP + std::min(KNOTS, var("threads") / KNOT); }
+
+// ---------------------------------------------------------------- the commands
+bool Director::placeCmd(const Cmd& c, bool& go) {   // true: it was one of ours. go = false: the script waits
+    const std::string& o = c.op; auto a = [&](size_t i) { return i < c.a.size() ? c.a[i] : std::string(); }; go = true;
+    if (o == "place") { place = a(0); theme = a(1); placeEn = c.en; placeFr = c.fr; lanes.clear(); props.clear(); if (!knownTheme(theme)) fprintf(stderr, "world: no theme '%s'\n", theme.c_str()); }
+    else if (o == "path") lanes.push_back({num(c, 0), num(c, 1), num(c, 2), num(c, 3), num(c, 4, 2.4f)});
+    else if (o == "prop") { if (!knownProp(a(0))) fprintf(stderr, "world: no prop '%s'\n", a(0).c_str()); props.push_back({a(0), num(c, 1), num(c, 2), num(c, 3) * PI / 180, num(c, 4, 1)}); }
+    else if (o == "build") { uint32_t h = 11; for (char q : place) h = h * 31 + (uint8_t)q; set = buildRegion(theme, lanes, props, (int)(h % 9973), meshA); setId = SET_COUNT; set.look.sewR = 20; install(h); w.canStrike = w.canBomb = w.canDash = w.sightOk = 1; w.p.meter = 1; }
+    else if (o == "gate") gates.push_back({c.when, num(c, 0), num(c, 1), num(c, 2) * PI / 180, a(3), c.en, c.fr, true});
+    else if (o == "thread") { if (!var("t_" + a(0))) things.push_back({TH_THREAD, a(0), num(c, 1), num(c, 2)}); }
+    else if (o == "bell") { Thing t{TH_BELL, a(0), num(c, 1), num(c, 2)}; t.v = num(c, 3, 1); set.solids.push_back({t.x, t.z, .5f}); things.push_back(t); }
+    else if (o == "melody") { melody = c.a; heard = 0; }
+    else if (o == "slab") things.push_back({TH_SLAB, "", num(c, 0), num(c, 1)});
+    else if (o == "slabs") slabVar = a(0);
+    else if (o == "crack") { Thing t{TH_CRACK, a(0), num(c, 1), num(c, 2)}; if (!var(t.name)) { t.solid = (int)set.solids.size(); t.solids = 3; for (int k = -1; k <= 1; k++) set.solids.push_back({t.x + k * .8f, t.z, CRACK_R}); things.push_back(t); } }
+    else if (o == "curtain") { Thing t{TH_CURTAIN, "", num(c, 0), num(c, 1)}; t.x1 = num(c, 2); t.z1 = num(c, 3); float dx = t.x1 - t.x, dz = t.z1 - t.z, L = std::hypot(dx, dz); int n = (int)(L / CURTAIN_STEP) + 1; t.solid = (int)set.solids.size(); t.solids = n + 1; for (int k = 0; k <= n; k++) set.solids.push_back({t.x + dx * k / n, t.z + dz * k / n, CURTAIN_R}); things.push_back(t); }
+    else if (o == "when") { Rule r; r.when = c.when; r.talk = a(0) == "talk"; if (r.talk) r.who = a(1); else { r.x = num(c, 1); r.z = num(c, 2); r.r = num(c, 3, 2); } r.pc = pc; rules.push_back(r); while (pc < cmds.size() && cmds[pc].op != "end") pc++; pc++; }
+    else if (o == "end") { if (inRule) { inRule = false; pc = explorePc; if (ruleTalked) { barsTo = 0; bust[0].on = bust[1].on = false; } camDistTo = ruleCam.x; camPitchTo = ruleCam.y; camMode = (int)ruleCam.z; w.ally = w.canStrike = w.canBomb = w.canDash = w.sightOk = 1; enterWait(W_EXPLORE); go = false; } }
+    else if (o == "let") vars[a(0)] = (int)num(c, 1, 1);
+    else if (o == "add") vars[a(0)] += (int)num(c, 1, 1);
+    else if (o == "roam") { if (Actor* t = actor(a(0))) { t->roam = num(c, 1, 2); t->speed = num(c, 2, 1); t->homeX = t->x; t->homeZ = t->z; } }
+    else if (o == "size") { if (Actor* t = actor(a(0))) t->scale = num(c, 1, 1); }
+    else if (o == "lift") { if (Actor* t = actor(a(0))) t->lift = num(c, 1); }
+    else if (o == "noshadow") { if (Actor* t = actor(a(0))) t->shadow = 0; }
+    else if (o == "fly") { if (Actor* t = actor(a(0))) { t->fly = true; t->homeX = num(c, 1); t->homeZ = num(c, 2); t->tx = num(c, 3); t->tz = num(c, 4); t->lift = num(c, 5, 6); t->flyT = num(c, 6, 40); t->shadow = 0; } }
+    else if (o == "course") { course.clear(); for (size_t i = 0; i + 1 < c.a.size(); i += 2) course.push_back({num(c, i), 0, num(c, i + 1)}); }
+    else if (o == "dummy") { gfxNeedSheet(SH_GUARD, "guard"); straw.push_back(c); }
+    else if (o == "game") { startGame(c); go = false; }
+    else if (o == "explore") { reachZ = c.a.empty() ? -1e9f : num(c, 0); if (setId == SET_ROAD) reachZ = std::min(reachZ, w.p.z - 3.f);   // wherever the fight ended, there is a moment to look around
+        explorePc = pc; w.b.solids = set.solids.data(); w.b.n = (int)set.solids.size(); w.b.lanes = set.lanes.data(); w.b.nl = (int)set.lanes.size(); w.ally = 1; enterWait(W_EXPLORE); go = false; }
+    else return false;
+    return true; }
+
+// ---------------------------------------------------------------- from one place to another
+void Director::leave(const std::string& to) { travelTo = to; travelT = TRAVEL_T; w.ally = 0; sewTo = 0; sewSpeed = 2.3f; synthSfx(SFX_SEW, .9f, 0, 1.3f); }
+void Director::travel() {
+    std::string from = place, to = travelTo; travelTo.clear(); travelT = 0;
+    if (to == "back") { if (!stash.on) return; Stash k = stash; stash.on = false; place.clear(); set = buildSet(k.setId, false, meshA); setId = k.setId; set.look.sewR = 20; install(1); set.look.sewR = k.sewR; w = k.w; w.b.solids = set.solids.data(); w.b.n = (int)set.solids.size(); w.b.lanes = nullptr; w.b.nl = 0; actors = k.actors; for (const Actor& a : actors) gfxNeedSheet(a.sheet, SHEETS[a.sheet].name); rules = k.rules; gates = k.gates; pc = explorePc = k.pc; reachZ = k.reachZ; camDistTo = camDist = k.cam.x; camPitchTo = camPitch = k.cam.y; camMode = (int)k.cam.z; synthMusic(tune = k.tune); waitFor = W_NONE; enterWait(W_EXPLORE); from = k.left; }
+    else {
+        size_t i = 0; while (i < cmds.size() && !(cmds[i].op == "place" && cmds[i].a[0] == to)) i++; if (i == cmds.size()) { fprintf(stderr, "world: no place '%s'\n", to.c_str()); w.ally = 1; sewTo = 1; return; }
+        if (!stash.on && place.empty()) { stash.on = true; stash.w = w; stash.actors = actors; stash.rules = rules; stash.gates = gates; stash.pc = explorePc; stash.reachZ = reachZ; stash.setId = setId; stash.sewR = set.look.sewR; stash.cam = {camDistTo, camPitchTo, (float)camMode}; stash.tune = tune; from = "back"; stash.left = to; }
+        w.p.x = w.p.z = 0; pc = i; waitFor = W_NONE; mode = M_PLAY; camDistTo = 11.5f; camPitchTo = .47f; camMode = 0; run(); vars["seen_" + to] = 1; placeAt = now; }
+    w.ally = 1; w.p.vx = w.p.vz = 0; for (Gate& g : gates) if (g.to == from) { float s = std::sin(g.yaw), c = std::cos(g.yaw); w.p.x = g.x + s * GATE_OUT; w.p.z = g.z + c * GATE_OUT; w.p.yaw = g.yaw; w.p.dx = s; w.p.dz = c; g.armed = false; }
+    w.p.st = P_FREE; w.p.hp = (int16_t)(hpMax = baseHp()); camAt = {w.p.x, 1, w.p.z}; lastStep = {w.p.x, 0, w.p.z}; sewn = 0; sewTo = 1; sewSpeed = .75f; bars = barsTo = 0; canRewind = false; hintEn.clear(); hintFr.clear(); hintT = 0; }
+
+void Director::visit(const std::string& to) { mode = M_PLAY; useSet(SET_ROAD, false); chapter = 1; waitFor = W_NONE; barsTo = 0; fade = fadeTo = {0, 0, 0, 0}; cardT = -1; travelTo = to; travel(); }
+
+// ---------------------------------------------------------------- walking about
+void Director::wander(Actor& a) {   // those who live here do not stand still
+    if (a.fly) { float u = std::fmod((float)now / a.flyT, 1.f), dx = a.tx - a.homeX, dz = a.tz - a.homeZ; a.x = a.homeX + dx * u; a.z = a.homeZ + dz * u; a.yaw = std::atan2(dx, dz); a.alpha = std::max(.02f, std::min(1.f, std::min(u, 1 - u) * 9)); return; }
+    if (a.roam <= 0 || inRule || waitFor == W_GAME || std::hypot(a.tx - a.x, a.tz - a.z) > .05f) return; if (a.roamAt == 0) a.roamAt = now + 1 + std::fmod(std::fabs(a.homeX * 7 + a.homeZ * 3), 4.f); if (now < a.roamAt) return;
+    int s = (int)(a.roamAt * 10); float t = hash2(s, (int)(a.homeX * 5)) * 2 * PI, r = a.roam * std::sqrt(hash2(s, 8)), x = a.homeX + std::sin(t) * r, z = a.homeZ + std::cos(t) * r; if (set.lanes.empty() || laneDist(set.lanes.data(), (int)set.lanes.size(), x, z) < -.4f) { a.tx = x; a.tz = z; } a.roamAt = now + 2 + 5 * hash2(s, 9); }
+void Director::fire(Rule& r) { ruleTalked = false; inRule = true; w.ally = 0; w.p.vx = w.p.vz = 0; ruleCam = {camDistTo, camPitchTo, (float)camMode}; r.fired = true; pc = r.pc; waitFor = W_NONE; if (r.talk) if (Actor* t = actor(r.who)) { t->tx = t->x; t->tz = t->z; t->clip = "idle"; if (!t->fly) t->yaw = std::atan2(w.p.x - t->x, w.p.z - t->z); } }
+int Director::listener() const {   // the rule SPACE would start now, or -1
+    int best = -1; float bd = TALK_R; for (size_t i = 0; i < rules.size(); i++) if (rules[i].talk && holds(rules[i].when)) for (const Actor& a : actors) if (a.name == rules[i].who && a.alphaTo > 0) { float d = std::hypot(a.x - w.p.x, a.z - w.p.z) - .5f * (a.scale - 1); if (d < bd - .01f) { bd = d; best = (int)i; } } return best; }
+void Director::solved(const std::string& v) { vars[v] = 1; synthSfx(SFX_BELL, .9f, 0, 1.5f); synthSfx(SFX_SEW, .8f); aberr = .5f; shake = std::max(shake, .3f); }
+
+void Director::exploreTick(Keys& k) {
+    if (travelT > 0) { k.in = Input(); if ((travelT -= DT) <= 0) travel(); return; }
+    if (!place.empty()) w.p.meter = std::min(1.f, w.p.meter + DT * .14f);
+    if (k.ok) { int i = listener(); if (i >= 0) { k.in.strike = false; synthSfx(SFX_UI, .8f); fire(rules[i]); return; } }
+    for (size_t i = 0; i < rules.size(); i++) if (!rules[i].talk) { Rule& r = rules[i]; bool in = std::hypot(w.p.x - r.x, w.p.z - r.z) < r.r, was = r.in; r.in = in; if (in && !was) { if (holds(r.when)) { fire(r); return; } } }
+    for (Gate& g : gates) { float d = std::hypot(w.p.x - g.x, w.p.z - g.z); if (d > GATE_OUT * .8f) g.armed = true; if (d < GATE_R && g.armed && holds(g.when)) { if (botSide && place.empty()) { botBeen.push_back(g.to); printf("SIDE %s\n", g.to.c_str()); } leave(g.to); return; } } }
+
+void Director::thingsTick() {   // runs whatever Clare is doing
+    if (things.empty()) return; const Player& p = w.p; bool all = !slabVar.empty(), any = false;
+    for (Thing& t : things) switch (t.kind) {
+        case TH_THREAD: if (std::hypot(p.x - t.x, p.z - t.z) < PICK_R && !t.done) { t.done = true; vars["t_" + t.name] = 1; int n = ++vars["threads"]; synthSfx(SFX_BELL, .7f, 0, 2); synthSfx(SFX_SLIP, .8f, 0, 1.2f); burst({t.x, .5f, t.z}, 26, {.5f, 1.3f, 2.4f, 0}, 2.2f, 1, 3); bool up = n % KNOT == 0 && n <= KNOT * KNOTS; if (up) w.p.hp = (int16_t)(hpMax = baseHp()); thinkEn = up ? "Another loose end. Knotted together, they hold: one more knot of life." : n >= THREADS ? "The last one. They all run the same way: to the other side of the cloth." : "A loose end, in my father's blue. " + std::to_string(n) + " of " + std::to_string(THREADS) + "."; thinkFr = up ? "Encore un bout de fil. Noués ensemble, ils tiennent : un nœud de vie en plus." : n >= THREADS ? "Le dernier. Ils partent tous du même côté : vers l'envers de l'étoffe." : "Un bout de fil, du bleu de mon père. " + std::to_string(n) + " sur " + std::to_string(THREADS) + "."; thinkT = 5; } break;
+        case TH_BELL: t.lit = std::max(0.f, t.lit - DT * 1.4f); break;
+        case TH_SLAB: { t.v = std::max(0.f, t.v - DT); bool down = t.v > 0 || std::hypot(p.x - t.x, p.z - t.z) < SLAB_R; if (down && !t.done) synthSfx(SFX_LAND, .7f, 0, .6f); t.done = down; t.lit += ((down || var(slabVar) ? 1.f : 0.f) - t.lit) * .2f; all &= down; any = true; break; }
+        case TH_CURTAIN: { bool rush = p.st == P_DASH; if (rush != t.done) { t.done = rush; for (int i = 0; i < t.solids; i++) set.solids[t.solid + i].r = rush ? 0 : CURTAIN_R; } break; }
+        default: break; }
+    if (all && any && !var(slabVar)) solved(slabVar);
+    things.erase(std::remove_if(things.begin(), things.end(), [](const Thing& t) { return t.done && (t.kind == TH_THREAD || t.kind == TH_CRACK); }), things.end());
+    if (melody.size() > 1 && w.p.sight && !var(melody[0])) { int n = (int)melody.size() - 1, i = (int)((now - sightAt) * 1.7); int q = i % (n + 2); if (i != tuneStep) { tuneStep = i; if (q < n) for (Thing& t : things) if (t.kind == TH_BELL && t.name == melody[q + 1]) { t.lit = 1; synthSfx(SFX_BELL, .55f, 0, t.v); } } } else { sightAt = now; tuneStep = -1; } }
+
+void Director::thingEvent(const Ev& e) {
+    if (e.k == EV_SWING) { Thing* b = nullptr; float bd = BELL_R; for (Thing& t : things) if (t.kind == TH_BELL) { float d = std::hypot(t.x - e.x, t.z - e.z); if (d < bd) { bd = d; b = &t; } } if (b) { b->lit = 1; synthSfx(SFX_BELL, 1, 0, b->v); shake = std::max(shake, .15f); if (melody.size() > 1 && !var(melody[0])) { if (b->name == melody[heard + 1]) heard++; else heard = b->name == melody[1] ? 1 : 0; if (heard + 1 == (int)melody.size()) solved(melody[0]); } } }
+    if (e.k == EV_BURST) for (Thing& t : things) { float d = std::hypot(t.x - e.x, t.z - e.z); if (t.kind == TH_SLAB && d < SLAB_R + BOMB_R * .5f) t.v = SLAB_HOLD; if (t.kind == TH_CRACK && d < CRACK_BLAST && !t.done) { t.done = true; for (int i = 0; i < t.solids; i++) set.solids[t.solid + i].r = 0; burst({t.x, .8f, t.z}, 60, {.7f, .7f, .8f, .8f}, 4.5f, 1, 3); solved(t.name); } }
+    if (e.k == EV_KILL && e.a == K_DUMMY) { game.score++; synthSfx(SFX_BELL, .5f, 0, 1.2f); }
+    if (e.k == EV_HURT) game.hurt = true; }
+
+// ---------------------------------------------------------------- the games: nothing to learn, only the verbs she has
+void Director::startGame(const Cmd& c) {
+    game = Game(); const std::string k = c.a.empty() ? "" : c.a[0]; game.kind = k == "race" ? G_RACE : k == "rope" ? G_ROPE : k == "statues" ? G_STATUES : G_TARGETS; if (c.a.size() > 1) game.who = c.a[1]; game.speed = num(c, 2, 5); game.goal = game.kind == G_ROPE || game.kind == G_TARGETS ? (int)num(c, 1, 3) : 1; game.time = game.kind == G_ROPE ? ROPE_TIME : num(c, 2, 40); vars["won"] = 0; barsTo = 0; bust[0].on = bust[1].on = false; camDistTo = 13; camPitchTo = .56f; camMode = 0; game.x = w.p.x; game.z = w.p.z; w.ally = game.kind != G_RACE;
+    if (game.kind == G_RACE && course.size() > 1) { V3 d = norm(course[1] - course[0]); w.p.x = course[0].x - d.z * .8f; w.p.z = course[0].z + d.x * .8f; w.p.vx = w.p.vz = 0; w.p.dx = d.x; w.p.dz = d.z; w.p.yaw = std::atan2(d.x, d.z); if (Actor* h = actor(game.who)) { h->x = h->tx = course[0].x + d.z * .8f; h->z = h->tz = course[0].z - d.x * .8f; h->roam = 0; h->yaw = w.p.yaw; } camAt = {w.p.x, 1, w.p.z}; }
+    enterWait(W_GAME); }
+void Director::endGame(bool won) {
+    if (bot) printf("GAME %s place=%s %.1f s\n", won ? "won" : "lost", place.c_str(), now - lineAt); vars["won"] = won; for (Enemy& e : w.e) if (e.kind == K_DUMMY) e.on = 0; for (Haz& h : w.h) h.on = 0; for (Bomb& b : w.o) b.on = 0; w.p.hp = (int16_t)hpMax; synthSfx(won ? SFX_BELL : SFX_EVADE, .9f, 0, won ? 1.7f : .7f); if (won) burst({w.p.x, 1.4f, w.p.z}, 50, {1.f, 1.6f, 2.4f, 0}, 4, 0, 4); if (Actor* a = actor(game.who)) { a->tx = a->x; a->tz = a->z; } hintEn.clear(); hintFr.clear(); hintT = 0; game.kind = G_NONE; w.ally = 0; barsTo = ruleTalked ? 1.f : 0.f; waitFor = W_NONE; }
+void Director::gameTick() {
+    game.t++; const Player& p = w.p; Actor* who = actor(game.who); if (w.p.hp < 2) w.p.hp = 2;
+    switch (game.kind) {
+    case G_RACE: { const int START = 126; if (game.t <= START) { if (game.t % 42 == 0) synthSfx(SFX_BELL, .7f, 0, game.t == START ? 2.f : 1.f); if (game.t == START) w.ally = 1; break; } if (!who || course.size() < 2) { endGame(false); break; }
+        if (game.leg < (int)course.size()) { V3 g = course[game.leg ? game.leg : 1]; if (!game.leg) game.leg = 1; float s = std::hypot(p.x - who->x, p.z - who->z) > 9 ? game.speed * .93f : game.speed; who->speed = s; who->tx = g.x; who->tz = g.z; if (std::hypot(g.x - who->x, g.z - who->z) < .3f) game.leg++; } V3 f = course[game.mine]; bool lastOne = game.mine + 1 == (int)course.size(); if (std::hypot(p.x - f.x, p.z - f.z) < (lastOne ? 1.7f : COURSE_R)) { if (lastOne) { endGame(true); break; } game.mine++; synthSfx(SFX_UI, .8f, 0, 1.3f); } if (game.leg >= (int)course.size()) endGame(false); break; }
+    case G_ROPE: { bool on = false; for (const Haz& h : w.h) if (h.on) on = true; if (!on) { if (game.turning) { game.turning = false; bool in = std::hypot(p.x, p.z) < game.r; if (game.hurt) { game.score = 0; synthSfx(SFX_CLANG, .5f, 0, .6f); } else if (in) { game.score++; synthSfx(SFX_BELL, .6f, 0, 1 + .15f * game.score); } game.wait = ROPE_GAP; if (game.score >= game.goal) { endGame(true); break; } } if (--game.wait <= 0) { game.turning = true; game.hurt = false; game.turn++; Haz h; h.on = 1; h.kind = H_THREAD; h.from = 99; h.r = game.r; h.x = PI * hash2(game.turn, 5); h.z = game.turn & 1 ? 1.f : -1.f; h.t = THREAD_WAIT + THREAD_TURN; w.h[0] = h; } } if (game.t > game.time * HZ) endGame(false); break; }
+    case G_STATUES: { if (!who) { endGame(false); break; } float home = std::atan2(p.x - who->x, p.z - who->z); if (game.wait <= 0) { game.looking = !game.looking; game.turn++; game.wait = game.looking ? 62 + (int)(40 * hash2(game.turn, 7)) : 96 + (int)(100 * hash2(game.turn, 9)); if (game.looking) synthSfx(SFX_CLANG, .35f, 0, 2.2f); game.since = 0; } game.wait--; game.since++; who->yaw = game.looking ? home : home + PI;
+        if (game.looking && game.since > STATUE_GRACE && std::hypot(p.vx, p.vz) * HZ > STATUE_MOVE) { game.score++; synthSfx(SFX_REWIND, .7f); aberr = 1; burst({p.x, 1, p.z}, 30, {1.4f, .4f, .5f, 0}, 3, 1); if (game.score >= STATUE_LIVES) { endGame(false); break; } w.p.x = game.x; w.p.z = game.z; w.p.vx = w.p.vz = 0; w.p.st = P_FREE; game.looking = false; game.wait = 90; } if (std::hypot(p.x - who->x, p.z - who->z) < 1.9f) { who->yaw = home; endGame(true); } break; }
+    case G_TARGETS: for (size_t i = 0; i < straw.size(); i++) { const Cmd& c = straw[i]; bool up = false; for (const Enemy& e : w.e) if (e.on && e.kind == K_DUMMY && e.tx == num(c, 0) && e.tz == num(c, 1) && (e.st != E_DEAD || e.t < STRAW_BACK)) up = true; if (!up) w.dummy(num(c, 0), num(c, 1), num(c, 2, 1), num(c, 3), num(c, 4, 2), num(c, 5, 2)); }
+        w.p.bombCd = std::min<int16_t>(w.p.bombCd, GAME_BOMB_CD); if (game.score >= game.goal) endGame(true); else if (game.t > game.time * HZ) endGame(false); break;
+    default: waitFor = W_NONE; } }
+
+// ---------------------------------------------------------------- the picture
+void Director::drawPlace(Frame& f) {
+    float t = (float)now; const Player& p = w.p; V3 right{std::cos(f.camYaw), 0, -std::sin(f.camYaw)}, up = cross(right, norm(f.at - f.eye)); auto face = [&](V3 c, float sx, float sy, int kind, V4 col, V4 par = {}) { Fx e; e.c = c; e.u = right * sx; e.v = up * sy; e.kind = kind; e.col = col; e.par = par; f.fx.push_back(e); }; auto flat = [&](float x, float z, float yaw, float s, int kind, V4 col, V4 par = {}) { Fx e; e.c = {x, .04f, z}; e.u = V3{std::cos(yaw), 0, -std::sin(yaw)} * s; e.v = V3{std::sin(yaw), 0, std::cos(yaw)} * s; e.kind = kind; e.col = col; e.par = par; f.fx.push_back(e); };
+    for (const Gate& g : gates) { if (!holds(g.when)) continue; float yaw = std::remainder(g.yaw, 2 * PI); if (std::fabs(yaw) > GATE_FACE && std::fabs(yaw) < PI - GATE_FACE) yaw = std::copysign(std::fabs(yaw) < PI * .56f ? GATE_FACE : PI - GATE_FACE, yaw); float s = std::sin(yaw), c = std::cos(yaw); f.draws.push_back({thingMesh(TM_GATE), translate({g.x, 0, g.z}) * rotY(yaw), {1, 1, 1, 0}}); for (int k = 0; k < 9; k++) { float u = (k - 4) * .18f, h = 1.05f * std::sqrt(std::max(0.f, 1 - u * u)), sw = .05f * std::sin(t * 1.7f + k * 1.3f); Fx e; e.c = {g.x + c * (u + sw), h, g.z - s * (u + sw)}; e.u = V3{c, 0, -s} * .018f; e.v = V3{0, h, 0}; e.kind = FX_THREAD; e.col = {.50f, .85f, 1.5f, 0}; f.fx.push_back(e); } face({g.x, 1.15f, g.z}, 1.0f, 1.35f, FX_GLOW, {.10f, .22f, .48f, 0}); f.lights.push_back({{g.x + s * .5f, 1.4f, g.z + c * .5f}, {.7f, 1.2f, 2.2f}, 4.6f, .05f, false}); }
+    for (const Thing& q : things) switch (q.kind) {
+        case TH_THREAD: { float y = .35f + .10f * std::sin(t * 2.2f + q.x); f.draws.push_back({thingMesh(TM_THREAD), translate({q.x, y, q.z}) * rotY(t * 1.3f), {1, 1, 1, 0}}); face({q.x, y + .2f, q.z}, .75f, .75f, FX_GLOW, {.18f, .50f, 1.0f, 0}); f.lights.push_back({{q.x, y + .5f, q.z}, {.5f, 1.3f, 2.4f}, 3.6f, 0, false}); break; }
+        case TH_BELL: { bool rest = melody.size() > 1 && var(melody[0]); float a = std::sin(t * 13) * .30f * q.lit; f.draws.push_back({thingMesh(TM_BELL), translate({q.x, 0, q.z}) * translate({0, 1.9f, 0}) * rotX(a * .3f) * translate({0, -1.9f, 0}), {1, 1, 1, 0}}); float l = std::max(q.lit, rest ? .35f : 0.f); if (l > .02f) { face({q.x, 1.25f, q.z}, .9f, .9f, FX_GLOW, V4{.4f, .9f, 1.7f, 0} * l); flat(q.x, q.z, t, .7f + .7f * (1 - q.lit), FX_RING, V4{.45f, .95f, 1.8f, 0} * l, {.09f, 0, 0, 0}); f.lights.push_back({{q.x, 1.5f, q.z}, V3{.6f, 1.4f, 2.6f} * l, 5, 0, false}); } break; }
+        case TH_SLAB: f.draws.push_back({thingMesh(TM_SLAB), translate({q.x, -.03f * q.lit, q.z}), {1, 1, 1, 0}}); if (q.lit > .03f) { flat(q.x, q.z, t * .5f, 1.05f, FX_RING, V4{.45f, .95f, 1.8f, 0} * q.lit, {.10f, 0, 0, 0}); f.lights.push_back({{q.x, .8f, q.z}, V3{.5f, 1.2f, 2.2f} * q.lit, 4, 0, false}); } break;
+        case TH_CRACK: f.draws.push_back({thingMesh(TM_CRACK), translate({q.x, 0, q.z}), {1, 1, 1, 0}}); break;
+        case TH_CURTAIN: { float dx = q.x1 - q.x, dz = q.z1 - q.z, L = std::hypot(dx, dz); int n = (int)(L / .16f); for (int k = 0; k <= n; k++) { float u = k / (float)n, x = q.x + dx * u, z = q.z + dz * u, near = clamp(1.6f - std::hypot(x - p.x, z - p.z), 0, 1), sw = (.05f + .25f * near * (p.st == P_DASH)) * std::sin(t * (2 + 9 * near) + k * .9f); Fx e; e.c = {x + sw, 1.25f, z + sw * .5f}; e.u = right * .026f; e.v = {sw * .4f, 1.25f, 0}; e.kind = FX_THREAD; e.col = k % 3 ? V4{.85f, .30f, .42f, .7f} : V4{.62f, .42f, .85f, .7f}; f.fx.push_back(e); } break; }
+        default: break; }
+    if (game.kind == G_RACE && !course.empty()) { V3 e = course[game.mine]; f.draws.push_back({thingMesh(TM_FLAG), translate(e), {1, 1, 1, 0}}); flat(e.x, e.z, t, 1.7f, FX_RING, {.45f, .95f, 1.8f, 0}, {.06f, 0, 0, 0}); }
+    if (game.kind == G_STATUES) if (const Actor* a = actor(game.who)) { bool soon = !game.looking && game.wait < HORIZON; if (soon) { Sprite g; g.sheet = a->sheet; g.pos = {a->x, 0, a->z}; g.yaw = a->yaw + PI; g.scale = SHEETS[a->sheet].scale * a->scale * 1.03f; g.ghost = .9f; g.shadow = 0; g.tint = BLUE; g.anim = {0, 1, 0, 0}; f.sprites.push_back(g); } if (game.looking) f.lights.push_back({{(a->x + p.x) * .5f, 2.f, (a->z + p.z) * .5f}, {3.f, .6f, .5f}, 9, 0, false}); } }
+
+void Director::placeUi(Frame& f) {
+    const V4 GOLDT{.93f, .72f, .38f, 1}, PALE{.95f, .94f, .90f, 1}, SKY{.55f, .85f, 1, 1}, INK{.012f, .020f, .065f, .86f}; auto rect = [&](float x, float y, float w1, float h, V4 c, float kind = 6, float par = 0) { f.ui.push_back({x, y, w1, h, 0, 0, 1, 1, c, kind, par}); };
+    M4 vp = perspective(f.fovY, 1280.f / 720, .3f, 160.f) * lookAt(f.eye, f.at, V3{0, 1, 0}); auto label = [&](V3 o, const std::string& s, V4 col, float size) { const float* m = vp.m; float cw = m[3] * o.x + m[7] * o.y + m[11] * o.z + m[15]; if (cw < .1f) return; float sx = 640 + 640 * (m[0] * o.x + m[4] * o.y + m[8] * o.z + m[12]) / cw, y = 360 - 360 * (m[1] * o.x + m[5] * o.y + m[9] * o.z + m[13]) / cw + 3 * std::sin((float)now * 4), wd = text(f, 0, size, 0, 0, s, {0, 0, 0, 0}); sx = clamp(sx, wd / 2 + 24, 1256 - wd / 2); y = clamp(y, 40, 620); rect(sx - wd / 2 - 12, y - size * 1.05f, wd + 24, size * 1.5f, INK); rect(sx - wd / 2 - 10, y - size * .95f, wd + 20, size * 1.3f, col, 6, 1.4f); text(f, 0, size, sx, y, s, PALE, 1); };
+    if (waitFor == W_EXPLORE && travelT <= 0) { int i = listener(); if (i >= 0) { for (const Actor& a : actors) if (a.name == rules[i].who) label({a.x, 1.f + 1.25f * a.scale * (a.sheet == SH_KNOT || a.sheet == SH_HARE || a.sheet == SH_CAT || a.sheet == SH_SNAIL ? .35f : 1.f), a.z}, tr("SPACE - talk", "ESPACE - parler"), SKY, 20); } if (bars < .1f && (place.empty() || now - placeAt > CARD_T)) for (const Gate& g : gates) if (holds(g.when) && std::hypot(g.x - w.p.x, g.z - w.p.z) < (g.z > w.p.z + 1.5f ? 3.6f : 5.5f)) label({g.x, 3.35f, g.z}, tr(g.en, g.fr), GOLDT, 20); }
+    if (!place.empty()) { float a = clamp((float)(now - placeAt) * 1.2f - .4f, 0, 1) * clamp(CARD_T - (float)(now - placeAt), 0, 1); if (a > 0) { V4 c = PALE; c.w = a; text(f, 2, 46, 640, 190, tr(placeEn, placeFr), c, 1); rect(480, 208, 320, 3, {.93f, .72f, .38f, a}, 3); } }
+    if (var("threads") > 0 && (!place.empty() || waitFor == W_EXPLORE) && bars < .5f) { std::string s = std::to_string(var("threads")) + " / " + std::to_string(THREADS); float wd = text(f, 0, 22, 0, 0, s, {0, 0, 0, 0}); rect(1280 - wd - 82, 22, wd + 58, 36, {.008f, .014f, .045f, .62f}); rect(1280 - wd - 70, 32, 16, 16, {.40f, .78f, 1, 1}, 4); text(f, 0, 22, 1280 - wd - 44, 47, s, PALE); }
+    if (waitFor == W_GAME) { std::string s; float left = game.time - game.t / (float)HZ; if (game.kind == G_ROPE || game.kind == G_TARGETS) s = std::to_string(game.score) + " / " + std::to_string(game.goal) + "     " + std::to_string((int)std::max(0.f, std::ceil(left))) + " s"; else if (game.kind == G_STATUES) s = tr("Caught: ", "Repérée : ") + std::to_string(game.score) + " / " + std::to_string(STATUE_LIVES); else if (game.t <= 126) s = std::to_string(3 - std::min(2, (game.t - 1) / 42)); if (!s.empty()) { float wd = text(f, 0, 30, 0, 0, s, {0, 0, 0, 0}); rect(640 - wd / 2 - 24, 26, wd + 48, 48, {.008f, .014f, .045f, .66f}); text(f, 0, 30, 640, 60, s, GOLDT, 1); } } }
+
+// ---------------------------------------------------------------- a visitor who tries everything (tests)
+// Walks over a grid of the ground, so that it finds out what cannot be reached.
+bool Director::route(float gx, float gz, float r, Input& in, bool& dash) {
+    const float C = .30f; struct { float x0, x1, z0, z1; } q{set.x0, set.x1, set.z0, set.z1}; if (set.lanes.empty()) q = {w.b.x0, w.b.x1, w.b.z0, w.b.z1}; if (set.round > 0) { q.x0 = q.z0 = -set.round; q.x1 = q.z1 = set.round; } const int W = (int)((q.x1 - q.x0) / C) + 3, H = (int)((q.z1 - q.z0) / C) + 3; auto cell = [&](float x, float z) { return std::pair<int, int>((int)std::floor((x - q.x0) / C) + 1, (int)std::floor((z - q.z0) / C) + 1); };
+    std::vector<uint8_t> ok(W * H, 0); std::vector<uint8_t> soft(set.solids.size(), 0); for (const Thing& t : things) if (t.kind == TH_CURTAIN) for (int i = 0; i < t.solids; i++) soft[t.solid + i] = 1;
+    for (int j = 0; j < H; j++) for (int i = 0; i < W; i++) { float x = q.x0 + (i - .5f) * C, z = q.z0 + (j - .5f) * C; bool g = set.lanes.empty() ? (set.round > 0 ? std::hypot(x, z) < set.round - .35f : x > q.x0 + .3f && x < q.x1 - .3f && z > q.z0 + .3f && z < q.z1 - .3f) : laneDist(set.lanes.data(), (int)set.lanes.size(), x, z) < -.34f; for (size_t s = 0; g && s < set.solids.size(); s++) if (!soft[s] && std::hypot(x - set.solids[s].x, z - set.solids[s].z) < set.solids[s].r + .34f) g = false; ok[j * W + i] = g; }
+    std::vector<int> dist(W * H, -1); std::queue<int> Q; for (int j = 0; j < H; j++) for (int i = 0; i < W; i++) { float x = q.x0 + (i - .5f) * C, z = q.z0 + (j - .5f) * C; if (ok[j * W + i] && std::hypot(x - gx, z - gz) < r) { dist[j * W + i] = 0; Q.push(j * W + i); } }
+    static const int DX[8] = {1, -1, 0, 0, 1, 1, -1, -1}, DZ[8] = {0, 0, 1, -1, 1, -1, 1, -1}; while (!Q.empty()) { int c = Q.front(); Q.pop(); int i = c % W, j = c / W; for (int k = 0; k < 8; k++) { int a = i + DX[k], b = j + DZ[k]; if (a < 0 || b < 0 || a >= W || b >= H || !ok[b * W + a] || dist[b * W + a] >= 0) continue; if (k > 3 && (!ok[j * W + a] || !ok[b * W + i])) continue; dist[b * W + a] = dist[c] + 1; Q.push(b * W + a); } }
+    auto me = cell(w.p.x, w.p.z); int best = -1, bd = 1 << 30; for (int b = -2; b <= 2; b++) for (int a = -2; a <= 2; a++) { int i = me.first + a, j = me.second + b; if (i < 0 || j < 0 || i >= W || j >= H || dist[j * W + i] < 0) continue; int d = dist[j * W + i] * 3 + a * a + b * b; if (d < bd) { bd = d; best = j * W + i; } } if (best < 0) return false;
+    int c = best; for (int s = 0; s < 3 && dist[c] > 0; s++) { int i = c % W, j = c / W, n = c; for (int k = 0; k < 8; k++) { int a = i + DX[k], b = j + DZ[k]; if (a >= 0 && b >= 0 && a < W && b < H && dist[b * W + a] >= 0 && dist[b * W + a] < dist[n]) n = b * W + a; } c = n; }
+    float x = q.x0 + (c % W - .5f) * C, z = q.z0 + (c / W - .5f) * C, dx = x - w.p.x, dz = z - w.p.z, d = std::max(.01f, std::hypot(dx, dz)); in.mx = dx / d; in.mz = dz / d; dash = false; for (size_t s = 0; s < set.solids.size(); s++) if (soft[s] && std::hypot(set.solids[s].x - w.p.x - in.mx * .7f, set.solids[s].z - w.p.z - in.mz * .7f) < .75f) dash = true; return true; }
+
+void Director::placeBot(Keys& k) {
+    k.in = Input(); k.ok = false; if (travelT > 0) return; bool dash = false; if (w.tick % 4) { k.in = botHeld; k.in.strike = k.in.dash = k.in.bomb = false; return; }
+    auto go = [&](float x, float z, float r) { bool y = route(x, z, r, k.in, dash); k.in.dash = dash; botHeld = k.in; return y; }; auto lost = [&](const std::string& what) { if (std::find(botLost.begin(), botLost.end(), what) == botLost.end()) { botLost.push_back(what); printf("PLACE %s: cannot reach %s\n", place.c_str(), what.c_str()); } };
+    if (waitFor == W_GAME) {
+        const Player& p = w.p; if (game.kind == G_RACE) { if (game.leg == 0 && botLeg > 1) botLeg = 1; botLeg = std::max(1, botLeg); V3 g = course[std::min<size_t>(botLeg, course.size() - 1)]; if (std::hypot(p.x - g.x, p.z - g.z) < 1.4f && botLeg + 1 < (int)course.size()) botLeg++; go(g.x, g.z, .8f); k.in.dash = p.dashCd <= 0; }
+        else if (game.kind == G_ROPE) { float d = std::hypot(p.x, p.z); if (d > 3.4f || d < 1.6f) { float s = d > 3.4f ? -1.f : 1.f; k.in.mx = p.x / std::max(d, .1f) * s; k.in.mz = p.z / std::max(d, .1f) * s; } for (const Haz& h : w.h) if (h.on && h.kind == H_THREAD) { Haz q = h; for (int i = 0; i <= 7 && q.t > 1; i++, q.t--) { if (q.t > THREAD_TURN) continue; float a = threadAngle(q), off = p.x * std::cos(a) - p.z * std::sin(a); if (std::fabs(off) < .5f) { a = threadAngle(h); off = p.x * std::cos(a) - p.z * std::sin(a); float g = off > 0 ? -1.f : 1.f; k.in.mx = std::cos(a) * g; k.in.mz = -std::sin(a) * g; k.in.dash = true; break; } } } botHeld = k.in; }
+        else if (game.kind == G_STATUES) { if (Actor* a = actor(game.who)) if (!game.looking && game.wait > 14) go(a->x, a->z, 1.6f); if (game.looking || game.wait <= 14) botHeld = k.in = Input(); }
+        else k.in.bomb = p.bombCd <= 0; return; }
+    if (waitFor != W_EXPLORE) return;
+    if (!place.empty() && botSide) { for (Gate& g : gates) if (g.to == "back") go(g.x, g.z, .5f); return; }
+    if (place.empty()) { if (botSide) for (Gate& g : gates) if (holds(g.when) && std::find(botBeen.begin(), botBeen.end(), g.to) == botBeen.end()) { if (!go(g.x, g.z, .5f)) { lost("gate " + g.to); botBeen.push_back(g.to); } return; } go(0, reachZ - 1.f, .9f); return; }
+    for (Thing& t : things) { std::string id = "thing " + t.name + std::to_string(t.kind); if (std::find(botLost.begin(), botLost.end(), id) != botLost.end()) continue; if (t.kind == TH_THREAD) { if (go(t.x, t.z, .6f)) return; } }
+    if (melody.size() > 1 && !var(melody[0])) for (Thing& t : things) if (t.kind == TH_BELL && t.name == melody[heard + 1]) { if (std::hypot(t.x - w.p.x, t.z - w.p.z) < 1.5f) { k.in.strike = w.p.st == P_FREE; return; } if (go(t.x, t.z, 1.2f)) return; }
+    for (Thing& t : things) if (t.kind == TH_CRACK) { float dx = t.x - w.p.x, dz = t.z - w.p.z, d = std::hypot(dx, dz); if (d < 3.6f) { k.in.mx = dx / d * .3f; k.in.mz = dz / d * .3f; k.in.bomb = w.p.dx * dx + w.p.dz * dz > .9f * d; botHeld = Input(); return; } if (go(t.x, t.z, 3.3f)) return; }
+    if (!slabVar.empty() && !var(slabVar)) { std::vector<Thing*> S; for (Thing& t : things) if (t.kind == TH_SLAB) S.push_back(&t); if (S.size() == 2) { bool out = false; for (const Bomb& b : w.o) if (b.on && b.t > 0) out = true; Thing &A = *S[0], &B = *S[1]; if (out) { go(B.x, B.z, .5f); return; } float dx = B.x - A.x, dz = B.z - A.z, L = std::hypot(dx, dz), sx = A.x + dx / L * 2.4f, sz = A.z + dz / L * 2.4f; if (std::hypot(sx - w.p.x, sz - w.p.z) > .35f) { if (go(sx, sz, .3f)) return; } float ax = A.x - w.p.x, az = A.z - w.p.z, a = std::hypot(ax, az); k.in.mx = ax / a * .2f; k.in.mz = az / a * .2f; k.in.bomb = w.p.dx * ax + w.p.dz * az > .95f * a; botHeld = Input(); return; } }
+    int left = 0; for (Rule& r : rules) { if (r.fired || !holds(r.when)) continue; float x = r.x, z = r.z, d = r.r * .7f; std::string id = r.talk ? "talk " + r.who : "near " + std::to_string((int)r.x) + "," + std::to_string((int)r.z); if (r.talk) { Actor* a = actor(r.who); if (!a) { lost(id); r.fired = true; continue; } x = a->x; z = a->z; d = 1.7f; int l = listener(); if (l >= 0 && &rules[l] == &r) { k.ok = true; botHeld = Input(); return; } } left++; if (go(x, z, d)) return; lost(id); r.fired = true; }
+    if (left) return; for (Gate& g : gates) if (holds(g.when) && !route(g.x, g.z, .5f, k.in, dash)) lost("gate " + g.to); int dead = 0; for (Rule& r : rules) dead += !r.fired; for (Gate& g : gates) dead += !holds(g.when); k.in = Input(); printf("PLACE %s done: %zu rules, %zu gates, %zu things left, %d not open, %zu lost\n", place.c_str(), rules.size(), gates.size(), things.size(), dead, botLost.size()); finished = true; }
+}  // namespace sol

@@ -327,10 +327,14 @@ one second late: throw it at the ghost of where he will be. It does not use `src
   The great ones (Hiri's helpers, the twins, Amblico, the King) take one plain cut per opening, then guard: `theGreatOnesAreRead`
 - `src/solstice/director.*` — runs `src/levels/solstice/story.txt` (all dialogue, staging and
   fights are data; the commands are listed at the top of `director.cpp`)
+- `src/solstice/places.cpp`, `regions.*` + `src/levels/solstice/world.txt` — the world off the road:
+  12 side places (ribbons of ground, people, puzzles, minigames, 20 loose ends), entered by `gate`s
+  while an `explore` waits on the main road. Commands: top of `places.cpp`. Never needed to finish,
+  and never a new control. The bot tries every place (`SOL_PLACE=name`) and every gate (`SOL_SIDE=1`)
 - `tools/faces` — draws the dialogue close-ups from curves, in silk thread (`make faces`); a line of `story.txt` picks its
   expression with `[sad]` or `[angry>tears]` (speaker > Clare). No picture generator is used anywhere
 - `tools/bake` — paints the character sheets in `art/solstice` from 3D models (`make bake`)
-- Tests: `make -j4 test-solstice` (a bot finishes every chapter, then starts again after the credits, no window) and
+- Tests: `make -j4 test-solstice` (a bot finishes every chapter, starts again after the credits, and visits every side place, no window) and
   `tests/test_solstice.cpp`. Hooks (`SOL_CHAPTER`, `SOL_BOT`, `SOL_SHOTS`…): top of `main.cpp`.
   `SOL_BOT=2` only hammers the sword and `3` reacts slowly: check balance with all three
 

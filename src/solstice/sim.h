@@ -25,13 +25,13 @@ const float BOMB_R = 1.75f, BOMB_FAR = 5.5f;    // how wide it bursts; how far s
 const int   THREAD_WAIT = 45, THREAD_TURN = 75; // the Seamstress pulls her thread taut, then it makes half a turn
 const int   EDGE_T = 150;                      // after a rush through a blow, the next cut is sharp for this long
 
-enum Kind : uint8_t { K_GUARD, K_LANCER, K_ARCHER, K_BRUTE, K_HIRI, K_HELPER, K_SPIROLO, K_DOLLR, K_DOLLB, K_AMBLICO, K_KING, K_SEAM, K_COUNT };
+enum Kind : uint8_t { K_GUARD, K_LANCER, K_ARCHER, K_BRUTE, K_HIRI, K_HELPER, K_SPIROLO, K_DOLLR, K_DOLLB, K_AMBLICO, K_KING, K_SEAM, K_DUMMY, K_COUNT };
 enum ESt : uint8_t { E_ENTER, E_MOVE, E_WIND, E_STRIKE, E_RECOVER, E_HURT, E_STUN, E_DEAD, E_IDLE };
 enum PSt : uint8_t { P_FREE, P_STRIKE, P_DASH, P_HURT, P_DEAD };   // P_DASH: the rush, nothing touches her
 
 struct Enemy {
     uint8_t kind = 0, st = E_IDLE, on = 0, hidden = 0, lie = 0, atk = 0, seen = 0, var = 0;
-    int16_t t = 0, hp = 1, hpMax = 1, cd = 0, flash = 0, evade = 0, combo = 0, cdSide = 0;
+    int16_t t = 0, hp = 1, hpMax = 1, cd = 0, flash = 0, evade = 0, combo = 0, cdSide = 0, x0 = 0;   // x0: where a straw man is in his swing
     float x = 0, z = 0, yaw = 0, dx = 0, dz = 1, tx = 0, tz = 0;
     bool committed() const { return st == E_WIND || st == E_STRIKE || st == E_RECOVER || st == E_HURT || st == E_STUN; }
 };
@@ -50,7 +50,9 @@ struct Input { float mx = 0, mz = 0; bool strike = false, dash = false, sight = 
 enum EvKind : uint8_t { EV_SWING, EV_LAND, EV_HIT, EV_KILL, EV_HURT, EV_DEATH, EV_DASH, EV_SLIP, EV_WIND, EV_STRIKE, EV_SHOOT, EV_SLAM, EV_STEP, EV_SHATTER, EV_HOLE, EV_TRIP, EV_EVADE, EV_CLANG, EV_SIGHT_ON, EV_SIGHT_OFF, EV_CLASH, EV_CLINK, EV_TICK, EV_THROW, EV_BURST };
 struct Ev { uint8_t k; float x, z; int a; };
 
-struct Bounds { float x0 = -8, x1 = 8, z0 = -8, z1 = 8, round = 0; const struct Solid* solids = nullptr; int n = 0; };
+struct Lane { float x0 = 0, z0 = 0, x1 = 0, z1 = 0, r = 2; };   // a ribbon of ground one can walk on: everything within r of a segment
+struct Bounds { float x0 = -8, x1 = 8, z0 = -8, z1 = 8, round = 0; const struct Solid* solids = nullptr; int n = 0; const Lane* lanes = nullptr; int nl = 0; };   // with lanes, their union is the ground, and the rectangle only frames it
+float laneDist(const Lane* l, int n, float x, float z, float* nx = nullptr, float* nz = nullptr);   // metres outside the union (negative inside); the middle of the nearest ribbon
 
 struct World {
     uint32_t tick = 0, wtick = 0, rng = 1;
@@ -60,6 +62,7 @@ struct World {
     float chaseZ = 0; int16_t chaseT = 0; int16_t bossHp = 0, bossMax = 0; int16_t hurtsTaken = 0, cutsHit = 0;
 
     Enemy* spawn(int kind, float x, float z, int hp = 0);
+    Enemy* dummy(float x, float z, float dx, float dz, float reach, float speed);   // a straw man on a rail: slides about (x,z), never strikes
     int  foes() const;                          // living enemies that count
     void step(const Input& in, std::vector<Ev>* ev);          // one player tick (and maybe a world tick)
     void stepWorld(std::vector<Ev>* ev);                      // one world tick, Clare inert

@@ -66,6 +66,7 @@ struct Frame {
     float stars = 1, aurora = 0; float moonDisc = 1;
     float mirror = 0;                          // reflective floor at y = 0
     float groundY = 0;
+    bool  gauze = false;                      // what stands between the viewer and focus comes undone
     float sewR = 16, sewn = 1;                 // the cloth is embroidered within sewR of focus; sewn 0..1 = how much of it
     float unpickZ = 1e6f;                      // everything nearer the viewer than this z has come undone
     std::vector<Light> lights;

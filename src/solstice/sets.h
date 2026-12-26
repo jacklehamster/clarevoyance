@@ -2,6 +2,7 @@
 #pragma once
 #include <vector>
 #include "../stage/build.h"
+#include "sim.h"
 namespace sol {
 enum SetId { SET_PLAZA, SET_ROAD, SET_COURT, SET_LAKE, SET_BRIDGE, SET_MIRRORS, SET_NORTH, SET_HOOP, SET_COUNT };
 struct Solid { float x, z, r; };
@@ -10,6 +11,7 @@ struct Set {
     st::Frame look;                       // sky, ambient, moon, fog, snow, grade: copied into every frame
     std::vector<st::Light> lights;
     std::vector<Solid> solids;
+    std::vector<Lane> lanes;              // the ribbons of ground of a place off the road (regions.h); empty: the rectangle or the disc
     float x0 = -8, x1 = 8, z0 = -8, z1 = 8;   // walkable rectangle
     float round = 0;                      // or a disc of this radius around the origin
     bool snow = true;                     // the ground keeps footprints

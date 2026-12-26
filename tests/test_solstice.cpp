@@ -223,9 +223,30 @@ void onlyReadingBeatsTheMachine() {
     CHECK(r.won >= 9);
 }
 
+// Off the road, the ground is a union of ribbons: one never leaves it, and passes from one to the next.
+void theRibbonsHold() {
+    const Lane L[3] = {{0, 5, 0, -5, 2}, {0, -5, 9, -5, 1.5f}, {9, -5, 9, -5, 3}};
+    World w; w.ally = w.canDash = 1; w.b.lanes = L; w.b.nl = 3; w.p.x = 0; w.p.z = 4; uint32_t r = 7; float far = -9; bool crossed = false;
+    for (int i = 0; i < 60 * 240; i++) { Input in; if (i % 40 == 0) r = r * 1664525u + 1013904223u; in.mx = ((r >> 8) % 201) / 100.f - 1; in.mz = ((r >> 16) % 201) / 100.f - 1; in.dash = i % 97 == 0; w.step(in, nullptr); far = std::fmax(far, laneDist(L, 3, w.p.x, w.p.z)); if (w.p.x > 8) crossed = true; }
+    CHECK(far < 0);
+    CHECK(crossed);
+    CHECK(laneDist(L, 3, 0, 0) < -1.9f && laneDist(L, 3, 5, 0) > 2.9f);
+}
+
+// A straw man keeps his rail, and the future Clare sees of him is certain: a bomb thrown at it lands.
+void theStrawManIsWhereSheSaw() {
+    World w; w.ally = w.canBomb = 1; w.p.x = 0; w.p.z = 3; w.p.dz = -1; w.p.dx = 0; CHECK(w.dummy(0, 0, 1, 0, 3, 3) != nullptr);
+    for (int i = 0; i < 50; i++) w.step(Input(), nullptr); World f = w; for (int i = 0; i < HORIZON; i++) f.stepWorld(nullptr);
+    float seen = f.e[0].x; Input in; in.bomb = true; w.step(in, nullptr); for (int i = 1; i < HORIZON - 1; i++) w.step(Input(), nullptr);
+    CHECK(std::fabs(w.e[0].x - seen) < .15f); CHECK(std::fabs(w.e[0].x) <= 3.01f && w.e[0].z == 0);
+    for (int i = 0; i < 6; i++) w.step(Input(), nullptr); CHECK(w.foes() == 0); CHECK(w.p.hp == PLAYER_HP);
+}
+
 }  // namespace
 
 void test_solstice() {
+    theRibbonsHold();
+    theStrawManIsWhereSheSaw();
     theRushGoesThrough();
     theSwordIsNow();
     theBombIsLate();

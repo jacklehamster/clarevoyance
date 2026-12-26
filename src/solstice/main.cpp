@@ -7,6 +7,8 @@
 //                   ending, 3: straight on between the two roads), until the story has begun again (again=1)
 //   SOL_PAUSE=s     with SOL_SHOTS: ESC after s seconds
 //   SOL_ONE=1       with SOL_SHOTS: stop as soon as that chapter is over (finished=1)
+//   SOL_PLACE=name  straight into a side place; with SOL_BOT the bot tries everything there (finished=1)
+//   SOL_SIDE=1      the bot looks behind every gate of the main road       SOL_VARS=a=1;b=2;  what is remembered
 //   SOL_BENCH=1     with SOL_SHOTS: print the mean cost of a picture (GPU included)
 //   SOL_SHOTS=dir   no window: run SOL_TIME seconds as fast as possible, writing a
 //                   PNG every SOL_EVERY seconds (desktop only)
@@ -44,6 +46,20 @@ void saveInt(const char* key, int v) {
     EM_ASM({ try { localStorage.setItem('solstice.' + UTF8ToString($0), $1); } catch (e) {} }, key, v);
 #else
     char* d = SDL_GetPrefPath("Clarevoyance", "Solstice"); if (!d) return; if (FILE* f = fopen((std::string(d) + key).c_str(), "w")) { fprintf(f, "%d", v); fclose(f); } SDL_free(d);
+#endif
+}
+std::string loadStr(const char* key) {
+#ifdef __EMSCRIPTEN__
+    char b[4096]; b[0] = 0; EM_ASM({ try { stringToUTF8(localStorage.getItem('solstice.' + UTF8ToString($0)) || '', $1, 4096); } catch (e) {} }, key, b); return b;
+#else
+    std::string s; char* d = SDL_GetPrefPath("Clarevoyance", "Solstice"); if (!d) return s; if (FILE* f = fopen((std::string(d) + key).c_str(), "r")) { char b[4096]; size_t n = fread(b, 1, sizeof b, f); s.assign(b, n); fclose(f); } SDL_free(d); return s;
+#endif
+}
+void saveStr(const char* key, const std::string& v) {
+#ifdef __EMSCRIPTEN__
+    EM_ASM({ try { localStorage.setItem('solstice.' + UTF8ToString($0), UTF8ToString($1)); } catch (e) {} }, key, v.c_str());
+#else
+    char* d = SDL_GetPrefPath("Clarevoyance", "Solstice"); if (!d) return; if (FILE* f = fopen((std::string(d) + key).c_str(), "w")) { fputs(v.c_str(), f); fclose(f); } SDL_free(d);
 #endif
 }
 void key(SDL_Scancode k) {
@@ -97,7 +113,7 @@ void frame() {
 #ifndef __EMSCRIPTEN__
     SDL_GL_SwapWindow(win);
 #endif
-    if (game.unlocked != savedChapter) saveInt("chapter", savedChapter = game.unlocked); if (game.resume != savedResume) saveInt("resume", (savedResume = game.resume) + 1); if (game.french != savedFr) saveInt("french", savedFr = game.french); }
+    if (game.unlocked != savedChapter) saveInt("chapter", savedChapter = game.unlocked); if (game.resume != savedResume) saveInt("resume", (savedResume = game.resume) + 1); if (game.french != savedFr) saveInt("french", savedFr = game.french); static int beat = 0; static std::string known = game.memory(); if (++beat % 30 == 0) { std::string m = game.memory(); if (m != known) saveStr("memory", known = m); } }
 }  // namespace
 
 int main(int, char**) {
@@ -111,8 +127,8 @@ int main(int, char**) {
 #if !defined(__APPLE__) && !defined(__EMSCRIPTEN__)
     glewExperimental = GL_TRUE; glewInit();
 #endif
-    SDL_GL_SetSwapInterval(1); if (!st::gfxInit("art/solstice") || !game.load(env("SOL_STORY", "src/levels/solstice/story.txt"))) return 1;
-    game.unlocked = headless ? 0 : loadInt("chapter"); savedChapter = game.unlocked; const int saved = headless ? 0 : loadInt("resume"); game.resume = saved ? saved - 1 : game.unlocked >= 8 ? 0 : game.unlocked; game.french = savedFr = headless ? false : loadInt("french") != 0; if (*env("SOL_FR")) game.french = true; game.bot = *env("SOL_BOT") != 0; game.masher = env("SOL_BOT")[0] == '2'; game.slowBot = env("SOL_BOT")[0] == '3'; game.title(); if (*env("SOL_CHAPTER") || (headless && game.bot)) game.startChapter(atoi(env("SOL_CHAPTER")));
+    SDL_GL_SetSwapInterval(1); if (!st::gfxInit("art/solstice") || !game.load(env("SOL_STORY", "src/levels/solstice/story.txt")) || !game.load(env("SOL_WORLD", "src/levels/solstice/world.txt"))) return 1; if (!headless) game.remember(loadStr("memory")); if (*env("SOL_VARS")) game.remember(env("SOL_VARS")); game.botSide = *env("SOL_SIDE") != 0;
+    game.unlocked = headless ? 0 : loadInt("chapter"); savedChapter = game.unlocked; const int saved = headless ? 0 : loadInt("resume"); game.resume = saved ? saved - 1 : game.unlocked >= 8 ? 0 : game.unlocked; game.french = savedFr = headless ? false : loadInt("french") != 0; if (*env("SOL_FR")) game.french = true; game.bot = *env("SOL_BOT") != 0; game.masher = env("SOL_BOT")[0] == '2'; game.slowBot = env("SOL_BOT")[0] == '3'; game.title(); if (*env("SOL_CHAPTER") || (headless && game.bot)) game.startChapter(atoi(env("SOL_CHAPTER"))); if (*env("SOL_PLACE")) game.visit(env("SOL_PLACE"));
 #ifndef __EMSCRIPTEN__
     if (headless) {
         const int W = atoi(env("SOL_W", "1280")), H = W * 9 / 16; st::gfxResize(W, H); GLuint tex, fbo; glGenTextures(1, &tex); glBindTexture(GL_TEXTURE_2D, tex); glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA8, W, H, 0, GL_RGBA, GL_UNSIGNED_BYTE, nullptr); glGenFramebuffers(1, &fbo); glBindFramebuffer(GL_FRAMEBUFFER, fbo); glFramebufferTexture2D(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_2D, tex, 0);
