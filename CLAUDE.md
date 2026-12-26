@@ -333,6 +333,8 @@ one second late: throw it at the ghost of where he will be. It does not use `src
   and never a new control. The bot tries every place (`SOL_PLACE=name`) and every gate (`SOL_SIDE=1`)
 - `src/solstice/prompts.h` — the names of the controls for the keyboard and for Xbox, PlayStation and Switch pads. A text
   never names a key: write `{strike}`, `{bomb}`, `{dash}`, `{sight}`, `{walk}`… The last device touched decides (`theScreenNamesTheRightButton`)
+- `src/stage/knights.h` — the user's song ("Knights from another galaxy") as a score, played by the synth on the title, in the great duels and the credits:
+  one `Band` per tune (tempo, key, instruments, drums). There is no audio file in Solstice
 - `tools/faces` — draws the dialogue close-ups from curves, in silk thread (`make faces`); a line of `story.txt` picks its
   expression with `[sad]` or `[angry>tears]` (speaker > Clare). No picture generator is used anywhere
 - `tools/bake` — paints the character sheets in `art/solstice` from 3D models (`make bake`)

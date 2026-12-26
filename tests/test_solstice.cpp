@@ -5,11 +5,13 @@
 
 #include "../src/solstice/prompts.h"
 #include "../src/solstice/sim.h"
+#include "../src/stage/knights.h"
 
 #include <cmath>
 #include <cstdio>
 #include <cstring>
 #include <fstream>
+#include <string>
 #include <vector>
 
 using namespace sol;
@@ -257,9 +259,19 @@ void theScreenNamesTheRightButton() {
     CHECK(controls >= 15);
 }
 
+// The song is written by hand: every line of a phrase has its bars, every bar its six eighths, and every band can play its form.
+void theSongIsWellWritten() {
+    const size_t bar = st::KNIGHTS_STEPS + 1;
+    for (const st::Phrase& p : st::KNIGHTS)
+        for (const char* part : {p.mel, p.under, p.low, p.low2}) { std::string l = part; CHECK(l.size() == p.bars * bar - 1); for (size_t i = 0; i < l.size(); i++) CHECK(i % bar == bar - 1 ? l[i] == '|' : l[i] == '.' || (l[i] >= '0' && l[i] <= '9') || (l[i] >= 'a' && l[i] <= 'l')); }
+    for (const st::Phrase& p : st::KNIGHTS) for (int b = 0; b < p.bars; b++) { CHECK(p.low[b * bar] != '.'); CHECK(p.low2[b * bar] != '.'); }   // the pads hold them
+    for (const st::Band& b : st::BANDS) { for (const char* f = b.form; *f; f++) { bool known = false; for (const st::Phrase& p : st::KNIGHTS) known |= p.name == *f; CHECK(known); } if (b.drumG > 0) { CHECK(std::strlen(b.skin) == 2 * st::KNIGHTS_STEPS); CHECK(std::strlen(b.tick) == 2 * st::KNIGHTS_STEPS); } }
+}
+
 }  // namespace
 
 void test_solstice() {
+    theSongIsWellWritten();
     theScreenNamesTheRightButton();
     theRibbonsHold();
     theStrawManIsWhereSheSaw();

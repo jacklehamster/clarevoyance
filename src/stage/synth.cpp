@@ -1,5 +1,6 @@
 // synth.cpp — see synth.h.
 #include "synth.h"
+#include "knights.h"
 #include <SDL.h>
 #include <cmath>
 #include <cstdint>
@@ -9,13 +10,13 @@ namespace st {
 namespace {
 const int SR = 44100; const float TAU = 6.2831853f;
 uint32_t rs = 7; float rnd() { rs ^= rs << 13; rs ^= rs >> 17; rs ^= rs << 5; return (rs & 0xffffff) / 8388608.f - 1; }
-enum Inst { I_PLUCK, I_BELL, I_PAD, I_BASS, I_DRUM, I_NOISE, I_CHOIR, I_TONE, I_TICK };
+enum Inst { I_PLUCK, I_BELL, I_PAD, I_BASS, I_DRUM, I_NOISE, I_CHOIR, I_TONE, I_TICK, I_BOW };
 struct Voice { bool on = false; int inst = 0; float f = 220, g = .3f, pan = 0, len = 1, a = 0, b = 0, c = 0; float t = 0, ph[4] = {0, 0, 0, 0}, lp = 0, lp2 = 0; std::vector<float> ks; int kp = 0; float send = .4f; };
 Voice voices[72]; SDL_AudioDeviceID dev = 0; bool muted = false;
 Voice* play(int inst, float f, float g, float pan, float len, float a = 0, float b = 0, float send = .4f) {
     Voice* v = nullptr; float old = -1; for (Voice& x : voices) { if (!x.on) { v = &x; break; } if (x.t / x.len > old) { old = x.t / x.len; v = &x; } }
     std::vector<float> ks = std::move(v->ks); *v = Voice(); v->ks = std::move(ks); v->on = true; v->inst = inst; v->f = f; v->g = g; v->pan = pan; v->len = len; v->a = a; v->b = b; v->send = send;
-    if (inst == I_PLUCK) { int n = std::max(8, (int)(SR / f)); v->ks.assign(n, 0); float p = 0; for (int i = 0; i < n; i++) { float w = rnd(); p += (w - p) * (.35f + .5f * a); v->ks[i] = p * (i < n * .5f ? 1.f : .8f); } } return v; }
+    if (inst == I_PLUCK) { int n = std::max(8, (int)(SR / f)); v->ks.assign(n, 0); float p = 0; for (int i = 0; i < n; i++) { float w = rnd(); p += (w - p) * (.35f + .5f * a); v->ks[i] = p * (i < n * .5f ? 1.f : .8f); } float mean = 0; for (float x : v->ks) mean += x / n; for (float& x : v->ks) x -= mean; } return v; }   // no still air in the string: unheard, it would only eat the volume
 float hz(float semi) { return 220.f * std::pow(2.f, semi / 12.f); }
 
 // ---- reverb: four combs feeding two all-passes, per side
@@ -26,7 +27,7 @@ struct Hall { float c[2][4][2600] = {}, ap[2][2][700] = {}, lp[2][4] = {}; int c
 // on above it (a = 10), '.' rests, '-' an octave down for the next digit.
 struct Score { float bpm; int scale; float root; const char* chords; const char* mel; const char* mel2; int drums; float swing; };
 const int SCALES[4][7] = {{0, 2, 3, 7, 8, 12, 14}, {0, 1, 5, 7, 8, 12, 13}, {0, 2, 3, 5, 7, 8, 10}, {0, 2, 4, 7, 9, 12, 14}}; const int SCALE_N[4] = {5, 5, 7, 5};
-const Score SCORES[TUNE_COUNT] = {
+const Score SCORES[TUNE_KNIGHTS] = {
     {60, 0, 0, "0", "", "", 0, 0},
     {52, 0, -3, "0 3 0 4", "7...5...|4.......|5...3...|2.......", "a.......|........|9...7...|........", 0, 0},
     {84, 0, -5, "0 0 3 4 0 0 2 1", "5..7..4.|5.......|3..5..2.|3...4...|5..7..9.|7...5...|4..3..2.|1.......", "........|a...9.7.|........|7.5.4...|........|a.c.a.9.|........|5...6...", 1, .08f},
@@ -40,7 +41,32 @@ const Score SCORES[TUNE_COUNT] = {
 int tune = 0, nextTune = 0; float tuneGain = 1, mood = 0, moodTo = 0, muffle = 0, muffleTo = 0; double stepAt = 0; int step = 0; double now = 0; float mlp[2] = {0, 0}, mlp2[2] = {0, 0}; float duck = 1;
 float degree(const Score& s, int d) { int n = SCALE_N[s.scale]; int o = d >= 0 ? d / n : -1 - (-d - 1) / n; return s.root + SCALES[s.scale][d - o * n] + 12 * o; }
 int noteAt(const char* m, int st) { int bars = 1; for (const char* p = m; *p; p++) if (*p == '|') bars++; int i = (st / 8 % bars) * 9 + st % 8; char c = m[i]; if (c >= '0' && c <= '9') return c - '0'; if (c >= 'a' && c <= 'g') return 10 + c - 'a'; return -99; }
+// ---- the song: a form of phrases, played by the band of the place
+static_assert(TUNE_COUNT - TUNE_KNIGHTS == BAND_COUNT, "one band for each tune of the song");
+const Phrase& phrase(char n) { for (const Phrase& p : KNIGHTS) if (p.name == n) return p; return KNIGHTS[0]; }
+float whiteKey(char c, int key) { static const int W[7] = {0, 2, 4, 5, 7, 9, 11}; int d = c <= '9' ? c - '0' : 10 + c - 'a'; return -21.f + W[d % 7] + 12 * (d / 7) + key; }   // hz() counts from A3, 21 above C2
+void lead(Player who, float semi, float g, float pan, float len, float hum) {
+    if (who == PL_STRING) play(I_PLUCK, hz(semi), g * hum, pan, len, .6f, 0, .5f);
+    if (who == PL_BELL) play(I_BELL, hz(semi + 12), g * hum, pan, len, 0, 0, .8f);
+    if (who == PL_VIOLIN) play(I_BOW, hz(semi), g * hum, pan, len, 0, 0, .6f);
+    if (who == PL_CHOIR) play(I_CHOIR, hz(semi), g * hum, pan, len, 0, 0, .8f); }
+void seqSong(const Band& b) {
+    int bars = 0; for (const char* f = b.form; *f; f++) bars += phrase(*f).bars;
+    int bar = step / KNIGHTS_STEPS, st = step % KNIGHTS_STEPS, in = bar % bars; const char* f = b.form; while (in >= phrase(*f).bars) in -= phrase(*f++).bars;
+    const Phrase& p = phrase(*f); const int at = in * (KNIGHTS_STEPS + 1) + st; const float beat = 60 / b.bpm / 2, hum = (st ? 1 : 1.12f) * (1 + rnd() * .10f), m = std::max(mood, b.drumG > 0 ? .5f : 0.f); const float side = b.mirror ? (bar % 2 ? .45f : -.45f) : -.12f; const bool second = f != b.form && f[-1] == *f;   // a phrase said again has its twin voice
+    auto held = [&](const char* s) { int n = 1; while (s[at + n] == '.') n++; return n * beat; };
+    if (p.mel[at] != '.') { lead(b.lead, whiteKey(p.mel[at], b.key), b.leadG, side, std::min(2.4f, held(p.mel) + 1.1f), hum); if (second || p.name == 'E' || m > .9f) lead(b.twin, whiteKey(p.mel[at], b.key), b.twinG, -side, b.twin == PL_BELL ? 1.8f : held(p.mel) + .12f, hum); }
+    if (p.under[at] != '.') lead(PL_STRING, whiteKey(p.under[at], b.key), b.leadG * .42f, -side, 1.2f, hum);
+    if (p.low[at] != '.') { if (b.bassG > 0) play(I_BASS, hz(whiteKey(p.low[at], b.key) - 12), b.bassG * m, 0, held(p.low) + .3f, 0, 0, .1f); lead(PL_STRING, whiteKey(p.low[at], b.key), b.leadG * .26f, .1f, 1.6f, hum); }
+    if (p.low2[at] != '.') lead(PL_STRING, whiteKey(p.low2[at], b.key), b.leadG * .24f, .3f, 1.5f, hum);
+    if (st == 0) { play(I_PAD, hz(whiteKey(p.low[at], b.key) + 12), b.padG, -.4f, beat * 7.5f, .3f, 0, .7f); play(I_PAD, hz(whiteKey(p.low2[at], b.key) + 12), b.padG * .8f, .4f, beat * 7.5f, .3f, 0, .7f); }
+    if (b.drumG <= 0) return;
+    int two = (bar % 2) * KNIGHTS_STEPS + st; char c = b.skin[two]; const float g = b.drumG * m * hum;   // drum lines are two bars long
+    if (c == 'x') play(I_DRUM, 58, g, -.1f, .7f, 1, 0, .3f); if (c == 'o') play(I_DRUM, 116, g * .52f, .25f, .35f, .6f, 0, .35f);
+    if (b.tick[two] == 'h') play(I_TICK, 5200, g * .10f, .4f, .06f, 0, 0, .15f);
+    if (in == p.bars - 1 && st >= 3 && m > .6f) play(I_DRUM, 84 + st * 12, g * .5f, (st - 4) * .4f, .3f, .7f, 0, .35f); }
 void seq() {
+    if (tune >= TUNE_KNIGHTS) return seqSong(BANDS[tune - TUNE_KNIGHTS]);
     const Score& s = SCORES[tune]; if (!tune || !*s.mel) return; int st = step % 8, bar = step / 8; int nb = ((int)strlen(s.chords) + 1) / 2; int ch = s.chords[(bar % nb) * 2] - '0'; float beat = 60 / s.bpm / 2; float hum = 1 + rnd() * .12f;
     if (st == 0) { for (int k = 0; k < 3; k++) play(I_PAD, hz(degree(s, ch + k * 2) - (k == 0 ? 12 : 0)), .050f, (k - 1) * .5f, beat * 9.5f, tune == TUNE_LAKE ? .5f : .25f, 0, .7f); if (mood > .25f || tune == TUNE_KING || tune == TUNE_BRIDGE) play(I_BASS, hz(degree(s, ch) - 24), .20f, 0, beat * 5, 0, 0, .1f); }
     bool rest = (bar / 8) % 3 == 2 && mood < .3f;                       // the tune breathes: one round in three without melody
@@ -58,6 +84,7 @@ float voice(Voice& v) {
     case I_BELL: { float mod = std::sin(TAU * v.ph[1]) * 2.2f * std::exp(-t * (v.a > 0 ? 9 : 4)); y = std::sin(TAU * v.ph[0] + mod) * std::exp(-t * (v.a > 0 ? 4 : 1.7f)); v.ph[0] += v.f * dt; v.ph[1] += v.f * 3.51f * dt; break; }
     case I_PAD: { float e = std::min(1.f, t * 1.6f) * std::min(1.f, (v.len - t) * 1.3f); float s = 0; for (int k = 0; k < 3; k++) { v.ph[k] += v.f * (1 + (k - 1) * .0045f) * dt; v.ph[k] -= std::floor(v.ph[k]); s += v.ph[k] * 2 - 1; } float cut = .03f + v.a * .10f * (.6f + .4f * std::sin(t * 1.1f)); v.lp += (s - v.lp) * cut; v.lp2 += (v.lp - v.lp2) * cut; y = v.lp2 * e * 1.5f; break; }
     case I_CHOIR: { float e = std::min(1.f, t * 3) * std::min(1.f, (v.len - t) * 3); float vib = 1 + .006f * std::sin(t * 32); float s = 0; for (int k = 0; k < 3; k++) { v.ph[k] += v.f * vib * (k == 2 ? 2 : 1 + k * .006f) * dt; s += std::sin(TAU * v.ph[k]) * (k == 2 ? .35f : 1); } y = s * e; break; }
+    case I_BOW: { float e = std::min(1.f, t * 16) * std::min(1.f, (v.len - t) * 9), vib = 1 + .0045f * std::min(1.f, t * 4) * std::sin(t * 36), s = 0; for (int k = 0; k < 2; k++) { v.ph[k] += v.f * vib * (1 + k * .003f) * dt; v.ph[k] -= std::floor(v.ph[k]); s += v.ph[k] * 2 - 1; } v.lp += (s - v.lp) * std::min(.6f, v.f * .0006f); v.lp2 += (v.lp - v.lp2) * .35f; y = v.lp2 * e * (1 + .06f * rnd()); break; }   // a violin: two saws, a wooden box, a little breath
     case I_BASS: { v.ph[0] += v.f * dt; v.ph[0] -= std::floor(v.ph[0]); float s = v.ph[0] < .5f ? 1.f : -1.f; v.lp += (s - v.lp) * .05f; y = v.lp * std::exp(-t * 1.5f) + std::sin(TAU * v.ph[0]) * .5f * std::exp(-t * 1.2f); break; }
     case I_DRUM: { v.ph[0] += v.f * (1 + 1.8f * std::exp(-t * 38)) * dt; y = std::sin(TAU * v.ph[0]) * std::exp(-t * (6 + v.f * .03f)); float nz = rnd(); v.lp += (nz - v.lp) * .25f; y += v.lp * std::exp(-t * 60) * v.a; break; }
     case I_TICK: { float nz = rnd(); v.lp += (nz - v.lp) * .5f; y = (nz - v.lp) * std::exp(-t * 70); break; }
@@ -72,7 +99,7 @@ void synthRender(float* out, int frames) {
     for (int i = 0; i < frames; i++) {
         if (nextTune != tune) { tuneGain -= 1.f / (SR * 1.1f); if (tuneGain <= 0) { tune = nextTune; step = 0; stepAt = now + .15; } } else if (tuneGain < 1) tuneGain = std::min(1.f, tuneGain + 1.f / (SR * .4f));
         mood += (moodTo - mood) * .00003f; muffle += (muffleTo - muffle) * .0004f; duck += (1 - duck) * .00008f;
-        if (tune && now >= stepAt) { seq(); const Score& s = SCORES[tune]; float b = 60 / s.bpm / 2; stepAt += b * (step % 2 ? 1 - s.swing : 1 + s.swing); step++; }
+        if (tune && now >= stepAt) { seq(); const bool song = tune >= TUNE_KNIGHTS; const float bpm = song ? BANDS[tune - TUNE_KNIGHTS].bpm : SCORES[tune].bpm, swing = song ? BANDS[tune - TUNE_KNIGHTS].swing : SCORES[tune].swing; stepAt += 60 / bpm / 2 * (step % 2 ? 1 - swing : 1 + swing); step++; }
         float l = 0, r = 0, sl = 0, sr = 0; int k = 0; for (Voice& v : voices) { if (!v.on) { k++; continue; } float y = voice(v); float gl = std::sqrt(.5f * (1 - v.pan)), gr = std::sqrt(.5f * (1 + v.pan)); l += y * gl; r += y * gr; sl += y * gl * v.send; sr += y * gr * v.send; k++; }
         float o[2] = {l + hall.run(0, sl) * .85f, r + hall.run(1, sr) * .85f}; float c = 1 - muffle * .965f; for (int s = 0; s < 2; s++) { mlp[s] += (o[s] - mlp[s]) * c; mlp2[s] += (mlp[s] - mlp2[s]) * std::min(1.f, c * 1.4f); float y = muffle > .01f ? mlp2[s] * (1 + muffle * .5f) : o[s]; out[i * 2 + s] = muted ? 0 : std::tanh(y * 1.15f) * .82f; }
         now += 1.0 / SR; } }

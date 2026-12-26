@@ -203,9 +203,11 @@ helper -3 -3 0
 helper 3 -3 1
 hint Two INVISIBLE men strike for him: throw your bombs at their GHOSTS | Deux hommes INVISIBLES frappent pour lui : tes bombes, sur leurs FANTÔMES
 hint2 One cut, then they guard. RUSH through their blow, or bomb their ghosts. Snow keeps their footprints | Un coup, puis ils se protègent. TRAVERSE leur attaque, ou bombarde leurs fantômes. La neige garde leurs traces
+music duel_hands
 bossbar HIRI, HANDS OF GOD | HIRI, MAINS DE DIEU
 bark hiri HIRI | HIRI : You feel it? Divine breath! | Tu le sens ? Le souffle divin !
 fight 1
+music court
 allow
 hold 1
 bars 1
@@ -262,10 +264,12 @@ camera 13 .60 follow
 allow move strike bomb dash sight
 meter .6
 ice 1
+music duel_ice
 bossbar SPIROLO | SPIROLO
 hint {bomb}: your BOMBS break the ice. Leave a hole on his GOLD line. When he is stuck in it, hit him! | {bomb} : tes BOMBES brisent la glace. Laisse un trou sur sa ligne DORÉE. Quand il est coincé dedans, frappe-le !
 barkhp 5 spirolo SPIROLO | SPIROLO : Icanseeyourthoughts they are SO SLOW! | Jevoistespensées elles sont SI LENTES !
 fight
+music lake
 allow
 bars 1
 ice 0
@@ -341,10 +345,12 @@ arena 0 -54 7.4
 camera 11.5 .56 follow
 allow move strike bomb dash sight
 meter .5
+music duel_dolls
 bossbar THE TWINS | LES JUMELLES
 hint Hit them just AFTER they strike | Frappe-les juste APRÈS leur coup
 hint2 They parry. One cut after each of their blows, no more. A BOMB always gets through | Elles parent. Un seul coup d'épée après chaque attaque. Une BOMBE passe toujours
 fight
+music bridge
 allow
 bars 1
 camera 8 .36 0 -54
@@ -388,6 +394,7 @@ boss amblico 0 -4.4
 lies 3
 hold 1
 wait .4
+music duel_glass
 bossbar AMBLICO | AMBLICO
 say amblico [smirk>determined] AMBLICO | AMBLICO : Then find me. | Alors trouve-moi.
 hold 0
@@ -400,6 +407,7 @@ hint2 One cut, then he guards. RUSH through his blow, or bomb his ghost. And loo
 barkhp 10 amblico AMBLICO | AMBLICO : Ask yourself why you cannot remember ever being wrong. | Demande-toi pourquoi tu ne te souviens d'aucune erreur.
 barkhp 5 amblico AMBLICO | AMBLICO : I did it for you, Clare! | Je l'ai fait pour toi, Clare !
 fight
+music mirror
 allow
 bars 1
 actor amb amblico 1.1 -1.6 -40
@@ -518,6 +526,7 @@ bars 0
 camera 12 .55 follow
 allow move strike bomb dash sight
 meter 1
+music duel_king
 bossbar KING DEV | LE ROI DEV
 hint He sidesteps, then gloats: hit him THEN | Il esquive, puis il fait le malin : frappe-le À CE MOMENT-LÀ
 hint2 One cut, then he guards. He never sees BOMBS coming: throw them at his ghost | Un coup, puis il se protège. Il ne voit jamais venir les BOMBES : vise son fantôme
