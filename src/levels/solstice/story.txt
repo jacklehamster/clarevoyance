@@ -138,7 +138,7 @@ bars 0
 camera 11.5 .45 follow
 allow move strike bomb dash sight
 meter 1
-hint Hold E or right click: THE SIGHT. Time slows down. Lay several bombs, then let go | Maintiens E ou clic droit : LA VISION. Le temps ralentit. Pose plusieurs bombes, puis relâche
+hint Hold E or right click: THE SIGHT. Time slows: lay several bombs, then let go | Maintiens E ou clic droit : LA VISION. Le temps ralentit : pose des bombes, puis lâche
 reach -26
 spawn guard -4 -31
 spawn guard 4 -31
@@ -150,7 +150,7 @@ reach -33
 spawn brute 0 -41
 spawn archer -4.5 -42
 spawn archer 4.5 -42
-hint Their blows hurt each other too. Stand between two of them, then get out of the way | Leurs coups les blessent aussi entre eux. Place-toi au milieu, puis écarte-toi
+hint Their blows hurt each other too. Stand between two of them, then slip away | Leurs coups les blessent aussi. Place-toi entre deux, puis esquive
 fight
 allow
 bars 1

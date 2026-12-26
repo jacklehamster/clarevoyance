@@ -16,7 +16,7 @@
 namespace st {
 
 struct Vtx { V3 p, n; uint8_t c[4]; uint8_t m[4]; };  // m: material, emission, sway, snow
-enum Material : uint8_t { M_PLAIN, M_STONE, M_WOOD, M_LEAF, M_CLOTH, M_SNOW, M_ICE, M_GLOW, M_ROOF, M_COBBLE, M_WATER };
+enum Material : uint8_t { M_PLAIN, M_STONE, M_WOOD, M_LEAF, M_CLOTH, M_SNOW, M_ICE, M_GLOW, M_ROOF, M_COBBLE, M_WATER, M_DAMASK };
 
 struct Light { V3 pos, col; float radius = 6; float flicker = 0; bool casts = false; };
 

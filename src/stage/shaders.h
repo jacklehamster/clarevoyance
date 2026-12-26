@@ -24,6 +24,21 @@ vec3 vor(vec2 p){ p-=.5; vec2 i=floor(p),f=fract(p); float a=8.,b=8.; vec2 id=ve
 static const char* GLSL_STITCH = R"(
 const vec3 CLOTH=vec3(.0085,.0125,.040); const vec3 CHALK=vec3(.62,.70,.86); const vec3 GOLD=vec3(1.,.62,.20);
 vec2 stitch(vec2 uv,float a,float w,float L,out vec2 c,out vec2 T,out float id){ T=vec2(cos(a),sin(a)); vec2 B=vec2(-T.y,T.x); vec2 p=vec2(dot(uv,T),dot(uv,B)); float r=floor(p.y/w); float o=h21(vec2(r,17.+floor(a*8.)))*L; float k=floor((p.x+o)/L); id=h21(vec2(k+3.,r+a*5.)); float x=fract(p.y/w)*2.-1.,y=fract((p.x+o)/L); c=uv+T*((.5-y)*L)-B*(x*.5*w); return vec2(x,y); }
+// Stitches laid in rounds about C.
+vec2 rounds(vec2 uv,vec2 C,float w,float L,out vec2 c,out vec2 T,out float id){ vec2 d=uv-C; float l=length(d),r=floor(l/w),R=(r+.5)*w; float n=max(3.,floor(6.2832*R/L)); float o=h21(vec2(r,23.)); float s=(atan(d.y,d.x)/6.2832+.5)*n+o; float i=floor(s); id=h21(vec2(mod(i,n)+3.,r)); float a=((i+.5-o)/n-.5)*6.2832; T=vec2(-sin(a),cos(a)); c=C+R*vec2(cos(a),sin(a)); return vec2(1.-fract(l/w)*2.,fract(s)); }
+// French knots, packed: x = out from the middle of the knot, y = round it.
+vec2 knots(vec2 uv,float s,out vec2 c,out vec2 T,out float id){ vec2 p=uv/s; float r=floor(p.y); p.x+=.5*mod(r,2.); vec2 i=vec2(floor(p.x),r); id=h21(i+19.); vec2 o=(h22(i)-.5)*.22; vec2 d=fract(p)-.5-o; float l=length(d)/(.40+.10*id); vec2 B=d/max(length(d),.001); T=vec2(B.y,-B.x); c=uv-d*s; return vec2(min(l,1.),fract(atan(d.y,d.x)/6.2832+id)); }
+// Hexagons cut in three lozenges ("tumbling blocks"). xy = place in the hexagon, z = which lozenge, w = its hexagon.
+vec4 blocks(vec2 p){ const vec2 s=vec2(1.,1.7320508); vec4 h=floor(vec4(p,p-vec2(.5,1.))/s.xyxy)+.5; vec2 a=p-h.xy*s,b=p-(h.zw+.5)*s; bool A=dot(a,a)<dot(b,b); vec2 l=A?a:b; return vec4(l,floor(mod(atan(l.y,l.x)/6.2832+.25,1.)*3.),h21(A?h.xy:h.zw+.37)); }
+float blockEdge(vec4 b){ vec2 q=abs(b.xy); float e=.5-max(q.x,q.x*.5+q.y*.8660254); float a=(b.z/3.-.25)*6.2832,a2=a+2.0944; return min(e,min(abs(b.x*sin(a)-b.y*cos(a)),abs(b.x*sin(a2)-b.y*cos(a2)))); }
+// Each place has its own sashiko: 2 linked rings (shippo), 3 waves (seigaiha), 4 lozenges, 5 blocks, else hemp leaf.
+vec2 asanoha(vec2 p);
+vec2 sashiko(vec2 p,int h){
+  if(h==2){ p*=1.4; vec2 q=fract(p)-.5; float m=mod(floor(p.x)+floor(p.y),2.); vec2 e=9.*vec2(1); for(int i=0;i<4;i++){ vec2 g=vec2(i&1,i>>1)-.5; vec2 v=q-g; if(mod(m+float((i&1)+(i>>1)),2.)<.5){ float d=abs(length(v)-1.); if(d<e.x) e=vec2(d,atan(v.y,v.x)+3.2); } } return e; }
+  if(h==3){ p*=1.25; float r0=floor(p.y*2.); for(int j=2;j>=-1;j--){ float r=r0-float(j)+0.; vec2 v=vec2(mod(p.x+mod(r,2.)*1.,2.)-1.,p.y-r*.5+.5); float l=length(v); if(l<1.) { float d=min(abs(l-.97),min(abs(l-.66),abs(l-.35))); return vec2(d,atan(v.y,v.x)*l+3.2); } } return vec2(9.); }
+  if(h==4){ vec2 q=abs(fract(p*vec2(.9,.52))-.5); float d=q.x+q.y; float a=abs(d-.5),b=abs(d-.30),c=abs(d-.12); return vec2(min(a,min(b,c))*.85,(q.x-q.y)*1.2+3.); }
+  if(h==5){ vec4 b=blocks(p*.9); return vec2(blockEdge(b),b.x*.8+b.y*1.1+3.); }
+  return asanoha(p); }
 // Sashiko hemp-leaf pattern: x = distance to the nearest line, y = along it.
 vec2 asanoha(vec2 p){ vec2 g=vec2(p.x-p.y*.57735,p.y*1.15470); vec2 f=fract(g); vec3 b=f.x+f.y<1.?vec3(1.-f.x-f.y,f.x,f.y):vec3(f.x+f.y-1.,1.-f.x,1.-f.y); float mn=min(b.x,min(b.y,b.z)),mx=max(b.x,max(b.y,b.z)); float md=1.-mn-mx; float e=mn*.866,h=(md-mn)*.5; return e<h?vec2(e,mx):vec2(h,mx*.866); }
 vec3 cloth(vec2 uv,float px){ vec2 w=uv/ .022; vec2 f=fract(w)-.5; float over=mod(floor(w.x)+floor(w.y),2.); float t=over>.5?1.-abs(f.x)*1.5:1.-abs(f.y)*1.5; float k=smoothstep(.030,.008,px); return CLOTH*(mix(.75,.40+.75*t,k)+.35*vn(uv*1.3)); }
@@ -65,33 +80,49 @@ void main(){
   // the plane the thread lies in
   vec3 ag=abs(g); vec3 U=vec3(1,0,0),W=vec3(0,1,0); if(ground||ag.y>.72) W=vec3(0,0,1); else if(ag.x>ag.z) U=vec3(0,0,1);
   vec3 q=ground?vP:vL; vec2 uv=vec2(dot(q,U),dot(q,W)); float px=length(fwidth(uv))*.7; float dist=length(vP-uEye);
-  float w=.052*exp2(floor(clamp(log2(dist/13.),0.,3.)+.5)); float L=w*6.5,ang=.35; float edge=1.; float pid=0.; vec3 alb=vC.rgb*vC.rgb; vec3 thread=alb; float em=vM.y*4.,metal=0.,sheen=1.;
+  float w=.052*exp2(floor(clamp(log2(dist/13.),0.,3.)+.5)); float L=w*6.5,ang=.35; float edge=1.; float pid=0.; int hand=int(vM.w*255.+.5),way=0; vec2 C0=vec2(0); float furrow=1.,path=0.; vec3 alb=vC.rgb*vC.rgb; vec3 thread=alb; float em=vM.y*4.,metal=0.,sheen=1.;
   // each material is a way of filling a shape
-  if(m==5){ vec3 v=vor(uv*.30+vec2(vn(uv*.5),vn(uv*.5+9.))*.9); pid=v.z; ang=floor(v.z*7.)*PI/7.+.2; L=w*(7.+5.*fract(v.z*13.)); edge=mix(.62,1.,smoothstep(.0,.022,v.y)); }
-  else if(m==1){ vec2 b=uv*vec2(1.35,2.6); float row=floor(b.y); b.x+=mod(row,2.)*.5; vec2 f=fract(b); pid=h21(floor(b)); ang=pid>.5?.0:PI*.5; L=w*7.; edge=smoothstep(.0,.05,min(min(f.x,1.-f.x)*.75,min(f.y,1.-f.y)*.4)); }
+  if(m==5){ // snow: `way` 0 long-and-short, 1 in rounds, 2 knots, 3 plain rows
+    way=0; vec2 cen=vec2(uv.x<0.?-5.6:5.6,uv.y<0.?-4.2:4.);
+    if(hand==2&&abs(uv.x)<11.1&&uv.y>-9.9&&uv.y<12.){ // a raked court: rounds about the pillars and the ring, straight furrows between
+      float r1=length(uv-cen),r0=length(uv-vec2(0,-.2)); C0=r1<2.7?cen:vec2(0,-.2); float r=min(r1-2.7,r0-3.3); way=r<0.?1:3; float f=r<0.?(r1<2.7?r1:r0):uv.y+.12*sin(uv.x*.9); furrow=mix(.70,1.08,.5+.5*cos(f*6.2832/.45)); pid=way==1?(r1<2.7?.2:.62):.33; ang=0.; L=w*9.; edge=mix(.5,1.,smoothstep(.0,.05,abs(r))); }
+    else if(hand==4){ // broken glass: straight shards, the same on both sides of a fold
+      vec3 v=vor(vec2(abs(uv.x),uv.y)*.36+3.); pid=v.z; float sg=uv.x<0.?-1.:1.; ang=(floor(v.z*7.)*PI/7.+.2)*sg; if(max(abs(uv.x),abs(uv.y))>8.4&&fract(v.z*17.)>.45) ang+=(fract(dot(uv,vec2(-sin(ang),cos(ang)))/(w*7.))>.5?.55:-.55); L=w*(8.+7.*fract(v.z*13.)); edge=mix(.45,1.,smoothstep(.0,.03,v.y)); }
+    else if(hand==5){ // wind: long bands, laid side by side like the lines of a map
+      float f=vn(uv*vec2(.10,.17))*9.+vn(uv*.45)*.9; float fl=floor(f); pid=h21(vec2(fl,3.)); ang=.10+(vn(uv*.07+4.)-.5)*1.1; ang=floor(ang*9.)/9.; L=w*(12.+9.*pid); edge=mix(.62,1.,smoothstep(.0,.05,min(fract(f),1.-fract(f)))); if(pid>.80) way=2; }
+    else { vec3 v=vor(uv*.30+vec2(vn(uv*.5),vn(uv*.5+9.))*.9); pid=v.z; ang=floor(v.z*7.)*PI/7.+.2; L=w*(7.+5.*fract(v.z*13.)); edge=mix(.55,1.,smoothstep(.0,.022,v.y)); float kd=fract(v.z*29.);
+      if(hand==255||kd>.80) way=2; else if(kd>.52) ang+=(fract(dot(uv,vec2(-sin(ang),cos(ang)))/(w*6.))>.5?.55:-.55);
+      if(hand==1){ path=1.1*sin(uv.y*.13); float x=uv.x-path; float t=abs(x)+(kd-.5)*.5; if(t<2.1){ way=0; pid=.31+.1*step(.0,x); ang=PI*.5-.14*cos(floor(uv.y*.5)*.26)+(kd-.5)*.3; L=w*6.; edge=mix(.6,1.,smoothstep(.0,.07,2.1-t)); } } } }
+  else if(m==1){ vec2 b=uv*vec2(1.35,2.6); float row=floor(b.y); b.x+=mod(row,2.)*.5; float two=step(.62,h21(vec2(floor(b.x*.5),row+9.))); if(two>.5) b.x*=.5; vec2 f=fract(b); pid=h21(floor(b)+two*31.); ang=pid>.5?.0:PI*.5; L=w*7.; edge=smoothstep(.0,.05,min(min(f.x,1.-f.x)*(.75+.75*two),min(f.y,1.-f.y)*.4)); }
   else if(m==2){ float a=uv.x*5.5; pid=h21(vec2(floor(a),1.)); bool flatp=W.z>.5; ang=flatp?(pid-.5)*.12:PI*.5+(pid-.5)*.12; L=w*11.; }
-  else if(m==3){ ang=PI*.5+(vn(uv*1.4)>.5?.45:-.45); pid=vn(uv*2.); L=w*4.5; }
+  else if(m==3){ float hd=fract(vC.r*vC.b*9000.); ang=PI*.5+(hd<.34?(vn(uv*1.4)>.5?.45:-.45):hd<.67?(fract(uv.x/(w*9.))>.5?.75:-.75):(fract(uv.y/(w*7.))>.5?1.1:.25)); pid=vn(uv*2.); L=w*4.5; }
   else if(m==4){ ang=(fract(uv.y/(w*4.))>.5?.6:-.6); L=w*3.2; w*=.85; }
+  else if(m==11&&vM.w<.05){ way=1; furrow=mix(.86,1.10,.5+.5*cos(min(length(uv),8.4)*6.2832/1.4)); pid=.5; } // linen in its hoop: one thread, round and round
+  else if(m==11){ // brocade: the figure is only a change in the way the thread runs, and half a tone
+    vec2 p=uv/vec2(.90,1.30); p.x+=.5*mod(floor(p.y),2.); vec2 f=fract(p)-.5; float an=atan(f.y*1.3,f.x),l=length(f*vec2(1.,1.25)); float fig=step(l,.20+.13*abs(cos(an*3.)))*step(.09,l); vec2 e=abs(f); float og=abs(e.x+e.y*.9-.60-.05*sin(e.y*12.)); fig=max(fig,step(og,.035)); fig=max(fig,step(l,.05)); furrow=mix(1.-.30*vM.w,1.+.75*vM.w,fig); ang=fig>.5?.0:(fract(uv.y/(w*4.))>.5?.6:-.6); L=w*(fig>.5?5.:3.2); w*=.85; }
   else if(m==8){ vec2 b=uv*vec2(3.6,4.2); float row=floor(b.y); b.x+=mod(row,2.)*.5; pid=h21(floor(b)); ang=PI*.5+(fract(b.x)-.5)*.0; L=w*4.; edge=smoothstep(.0,.16,fract(b.y)); }
+  else if(m==9&&hand==1&&length(uv)<8.2){ // the square: stones laid in rounds, a twelve-pointed sun in them
+    float l=length(uv),ri=floor(l/.82),R=(ri+.5)*.82; float n=ri<1.?6.:floor(6.2832*R/(12.*.92)+.5)*12.; n=max(n,6.); float o=mod(ri,2.)*.5; float s=(atan(uv.y,uv.x)/6.2832+.5)*n+o,i=floor(s),fs=fract(s); pid=h21(vec2(mod(i,n),ri+40.)); float a=((i+.5-o)/n-.5)*6.2832; ang=pid>.45?a+PI*.5:a; L=w*8.; float fr=fract(l/.82); edge=smoothstep(.02,.06,min(min(fr,1.-fr)*.82,min(fs,1.-fs)*6.2832*R/n)); float ray=abs(fract(a*12./6.2832)-.5)*2.; furrow=R<2.2+3.2*ray?1.22:.86; way=4; }
+  else if(m==9&&hand==5){ vec4 b=blocks(uv*.72); pid=b.w; ang=(b.z/3.-.25+1./6.)*6.2832; L=w*8.; edge=smoothstep(.006,.028,blockEdge(b)); furrow=b.z<.5?.74:b.z<1.5?1.12:.90; way=4; pid=.35+.3*pid; }
   else if(m==9){ vec3 v=vor(uv*1.25); pid=v.z; ang=floor(v.z*9.)*PI/9.; L=w*9.; edge=smoothstep(.02,.07,v.y); }
   else if(m==6){ vec3 v=vor(uv*.30+vec2(vn(uv*.4),vn(uv*.4+5.))*.8); pid=v.z; ang=(v.z-.5)*.5; L=w*14.; edge=smoothstep(.012,.035,v.y); }
   else if(m==7){ ang=0.; L=w*5.; w*=.8; metal=1.; }
   else { pid=h21(floor(vC.rg*37.)); ang=ag.y>.72?.3:(ag.x>ag.z?PI*.5+.35:PI*.5-.35); L=w*6.; }
-  vec2 c,T; float id; vec2 k=stitch(uv,ang,w,L,c,T,id); vec2 B=vec2(-T.y,T.x); vec3 T3=U*T.x+W*T.y,B3=U*B.x+W*B.y; vec3 P=vP+U*(c.x-uv.x)+W*(c.y-uv.y); vec2 cw=c; float det=smoothstep(.9,.32,px/w*2.);
+  vec2 c,T; float id; vec2 k; if(way==1) k=rounds(uv,C0,w,w*8.,c,T,id); else if(way==2){ k=knots(uv,w*2.1,c,T,id); L=w*3.; } else { bool ls=m==5&&way==0; if(ls) L*=.55+.95*h21(vec2(floor(dot(uv,vec2(-sin(ang),cos(ang)))/w),41.)); k=stitch(uv,ang,w,L,c,T,id); if(ls) k.x=clamp(k.x/min(1.,.35+7.*min(k.y,1.-k.y)),-1.,1.); } vec2 B=vec2(-T.y,T.x); vec3 T3=U*T.x+W*T.y,B3=U*B.x+W*B.y; vec3 P=vP+U*(c.x-uv.x)+W*(c.y-uv.y); vec2 cw=c; float det=smoothstep(.9,.32,px/w*2.);
   // is this stitch sewn yet?
   float far=length(P.xz-uSew.xy)+(vn(P.xz*.35)-.5)*5.; float pr=smoothstep(uSew.z+3.5,uSew.z-3.5,far)*1.12; if(m==7) pr=max(pr,.75); pr=min(pr,uSew.w*1.12+(P.y*.0)); pr=min(pr,(uUnpick-P.z)*.55); float grow=clamp((pr-id*.95)*7.,0.,1.); float hs=0.; if(m==5){ hs=snowH(c); if(hs*1.25>id*.55+.42) grow=0.; }
   bool sewn=k.y<grow; vec3 V=normalize(uEye-P);
   if(!sewn){
-    if(!ground){ if(id>.13||k.y>.72||abs(k.x)>.7||vM.w<0.) discard; float sh=moonShadow(P+g*.1); vec3 cc=CHALK*(.10+.35*uSew.w)*(uAmbUp*2.+uMoonCol*sh*.5+pointLights(P,g,.5)*.6); o=vec4(sighted(mix(cc,uFogCol,.35)),1.); return; }
-    vec3 cl=cloth(uv,px); vec2 as=asanoha(uv*.62); float lw=.017+px*.35; float dash=step(fract(as.y*7.),.64); float ln=smoothstep(lw,lw*.45,as.x)*dash; float sh=moonShadow(vP+vec3(0,.05,0)); vec3 Lt=uAmbUp*1.5+uMoonCol*sh*.8+pointLights(vP,vec3(0,1,0),.35); vec3 cc=cl*(1.+Lt*3.)+CHALK*ln*(Lt*.55+.02)*(m==5&&hs>.3?.25:1.); 
+    if(!ground){ if(id>.13||(P.y>2.&&P.z>uUnpick)||k.y>.72||abs(k.x)>.7||vM.w<0.) discard; float sh=moonShadow(P+g*.1); vec3 cc=CHALK*(.10+.35*uSew.w)*(uAmbUp*2.+uMoonCol*sh*.5+pointLights(P,g,.5)*.6); o=vec4(sighted(mix(cc,uFogCol,.35)),1.); return; }
+    vec3 cl=cloth(uv,px); vec2 as=sashiko(uv*.62,m==10||m==6?3:m==9&&hand==1?4:m==5&&hand==4?4:m==5&&hand==5?0:hand); float lw=.017+px*.35; float dash=step(fract(as.y*7.),.64); float ln=smoothstep(lw,lw*.45,as.x)*dash; float sh=moonShadow(vP+vec3(0,.05,0)); vec3 Lt=uAmbUp*1.5+uMoonCol*sh*.8+pointLights(vP,vec3(0,1,0),.35); vec3 cc=cl*(1.+Lt*3.)+CHALK*ln*(Lt*.55+.02)*(m==5&&hs>.3?.25:1.); 
     float near=smoothstep(.9,.0,abs(k.x))*step(k.y,.12)*step(.02,pr)*step(id,pr+.25); cc+=GOLD*near*.0; cc=sighted(cc); o=vec4(fogged(cc,vP),1.); return; }
   float iceSnow=m==6?smoothstep(.50,.62,fbm(cw*.35+11.)):0.;   // drifts lying on the ice
-  if(m==1) thread=alb*(.55+.75*pid)*(.8+.4*id); else if(m==2) thread=alb*(.6+.55*pid)*(.65+.6*id); else if(m==3) thread=alb*(.45+.9*fbm(cw*3.1))*(.7+.7*id)*mix(vec3(1),vec3(.75,1.05,1.35),step(.8,id)); else if(m==4){ thread=alb*(.75+.5*id); }
-  else if(m==5){ float sh2=fract(pid*5.3); vec3 tone=mix(vec3(.93,.95,1.),mix(vec3(.72,.82,1.),vec3(1.,.88,.84),step(.6,sh2)),.55*step(.35,sh2)); thread=uSnowCol*tone*(.62+.30*id)*vC.rgb; if(step(.985,h21(floor(c*7.)))>0.) thread*=1.2; sheen=.8; }
-  else if(m==8) thread=alb*(.55+.8*pid)*(.75+.5*id); else if(m==9){ thread=alb*(.45+.85*pid)*(.8+.4*id)*mix(vec3(1),vec3(1.18,1.,.84),step(.72,pid)); sheen=1.1; }
+  if(m==1) thread=alb*(.55+.75*pid)*(.8+.4*id); else if(m==2) thread=alb*(.6+.55*pid)*(.65+.6*id); else if(m==3) thread=alb*(.45+.9*fbm(cw*3.1))*(.7+.7*id)*mix(vec3(1),vec3(.75,1.05,1.35),step(.8,id)); else if(m==4||m==11){ thread=alb*(.75+.5*id)*(m==11?furrow:1.); }
+  else if(m==5){ float sh2=fract(pid*5.3); vec3 tone=mix(vec3(.93,.95,1.),mix(vec3(.72,.82,1.),vec3(1.,.88,.84),step(.6,sh2)),.55*step(.35,sh2)); thread=uSnowCol*tone*(.62+.30*id)*vC.rgb; if(step(.985,h21(floor(c*7.)))>0.) thread*=1.2; sheen=.8; thread*=furrow; if(way==2) thread*=1.10; if(hand==1){ float x=abs(cw.x-path); thread*=mix(1.,.90,step(x,2.))*mix(1.,.70,smoothstep(.20,.10,abs(x-.78)+.06*id)); } else if(hand==5) thread*=mix(vec3(.86,.88,1.08),vec3(1.10,.96,.92),step(.5,fract(pid*7.))); }
+  else if(m==8) thread=alb*(.55+.8*pid)*(.75+.5*id); else if(m==9){ thread=alb*(.45+.85*pid)*(.8+.4*id)*mix(vec3(1),vec3(1.18,1.,.84),step(.72,pid)); if(way==4) thread*=furrow; sheen=1.1; }
   else if(m==6){ float sn=iceSnow; thread=mix(vec3(.022,.075,.13)*(.6+.9*pid)*(.7+.6*id),uSnowCol*(.55+.3*id),sn); sheen=1.6*(1.-sn)+.6*sn; }
   else if(m==10){ thread=vec3(.004,.016,.04)*(.6+.8*id); sheen=2.; } else if(m!=7) thread=alb*(.75+.45*id);
-  if(!ground&&m!=7&&vM.w>0.){ float s=step(.5+.25*(id-.5),smoothstep(.45,.72,n.y+(vn(cw*2.5)-.5)*.5)*vM.w); thread=mix(thread,uSnowCol*(.62+.3*id),s); em*=1.-s; }
+  if(!ground&&m!=7&&m!=11&&vM.w>0.){ float s=step(.5+.25*(id-.5),smoothstep(.45,.72,n.y+(vn(cw*2.5)-.5)*.5)*vM.w); thread=mix(thread,uSnowCol*(.62+.3*id),s); em*=1.-s; }
   thread*=uTint.rgb;
   // round thread, twisted ply, silk highlight
   float cx=k.x,rnd=sqrt(max(0.,1.-cx*cx)); vec3 tn=normalize(g*.55+n*.45+B3*cx*.85*det+T3*(k.y-.5)*.35*det); float ends=smoothstep(0.,.07,k.y)*smoothstep(1.,.93,k.y); float ply=.86+.14*sin((k.y*L/w*2.2+cx*.9)*6.283); float body=mix(.80,(.32+.68*rnd)*mix(1.,ply,smoothstep(.35,.14,px/w))*(.55+.45*ends),det);

@@ -317,7 +317,9 @@ landing page): a bilingual (EN/FR) story game in nine chapters (0 to 8) and two 
 one second late: throw it at the ghost of where he will be. It does not use `src/engine` or `src/game`:
 - `src/stage/` — its renderer (silk-stitch shaders, 8-direction billboards, shadows, fog,
   bloom, procedural synth). Un-sewn cloth = future not yet written; blue dashed ghost = a
-  possible future; gold couched ghost = a certain one (it does not depend on what you do)
+  possible future; gold couched ghost = a certain one (it does not depend on what you do).
+  Each place has its own stitches: a ground's `snow` value is the hand that sewed it (`HAND` in `sets.cpp`, `hand` in `FS_MESH`).
+  No gold and no dashes in sewn ground: those belong to danger and to ghosts
 - `src/solstice/sim.*` — the fight: copyable, deterministic World; `foresee()` steps a copy.
   Reading beats hammering: the rush goes through blows and sharpens the next cut, bombs (`BOMB_*`)
   break guards and ice, and the Seamstress (chapter 6, `PATTERN`) is a pure machine — nothing the

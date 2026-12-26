@@ -124,6 +124,8 @@ check: `make -j4 test-solstice` (a bot finishes each chapter) and `tests/test_so
 | S10 | Pause | ESC (Start on a pad) in play; SPACE goes on, ESC again leaves. | Everything stops and every key is listed. |
 | S11 | Hints that come back | Do nothing in the dream, stop on the road, or die in a duel. | The hint returns; after a refused cut or a death a second, fuller one replaces it (`hint2`). |
 | S12 | The chase has two halts | Chapter IV, the bridge: die in the second half. | She starts again from the last halt, not from the gate. |
+| S13 | Every place is sewn by another hand | Walk through the chapters and look down. | Road: a trodden way between banks of herringbone and knots. Court: a raked garden. Plaza: stones in rings, a sun, the four seasons. Mirrors: shards, folded in two. Bridge: patchwork. Workshop: cloth sewn round and round. North: bands of wind. The un-sewn cloth has its own pattern in each. |
+| S14 | A forest, not a tree | Chapters I, III, V, VIII. | Three greens, slim and wide firs, birches; berries, milestones, reeds, charms, toys, pins and scissors, each in one place only. |
 | S9 | Two languages | L. | English / French, everywhere. |
 | S10 | Close places | Any chapter. | A few seconds of walking at most between two encounters; Clare walks faster out of combat. |
 | S11 | The rush | SHIFT / K / middle click / pad B, taught in chapter I. | A 3.4 m burst during which nothing touches Clare. Rushing *through* a blow makes the sword glow: the next cut deals double damage and interrupts. |

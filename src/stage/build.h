@@ -18,6 +18,8 @@ struct Builder {
     // props
     void pine(V3 p, float h, int seed);
     void deadTree(V3 p, float h, int seed);
+    void birch(V3 p, float h, int seed);
+    void berries(V3 p, float h, int seed);
     void rock(V3 p, float r, int seed);
     void lanternPost(V3 p, float yaw);                      // light belongs at p + (0,2.35,0) + yaw*.45
     void brazier(V3 p);                                     // flame at p + (0,1.35,0)
