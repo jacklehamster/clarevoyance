@@ -5,7 +5,7 @@
 #include "sim.h"
 namespace sol {
 enum SetId { SET_PLAZA, SET_ROAD, SET_COURT, SET_LAKE, SET_BRIDGE, SET_MIRRORS, SET_NORTH, SET_HOOP, SET_LAB, SET_CITY, SET_COUNT };
-struct Solid { float x, z, r; };
+struct Solid { float x, z, r; bool low = false; };   // low: a leap goes over it, and so do blows, arrows and everybody else
 struct Set {
     int mesh = -1;
     st::Frame look;                       // sky, ambient, moon, fog, snow, grade: copied into every frame
@@ -16,6 +16,7 @@ struct Set {
     float round = 0;                      // or a disc of this radius around the origin
     bool snow = true;                     // the ground keeps footprints
 };
-// `dream` paints the plaza as Clare dreams it. Reuses mesh slot `mesh`.
+void street(Set& s, st::Builder& b); void ward(Set& s, st::Builder& b);   // modern.cpp: the other world
+// `dream`: the plaza as Clare dreams it, the lab as the Doctor shows it. Reuses mesh slot `mesh`.
 Set buildSet(int id, bool dream, int mesh);
 }  // namespace sol

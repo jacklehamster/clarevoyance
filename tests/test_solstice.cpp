@@ -5,6 +5,7 @@
 
 #include "../src/solstice/prompts.h"
 #include "../src/solstice/sim.h"
+#include "../src/solstice/sets.h"
 #include "../src/stage/knights.h"
 #include "../src/stage/midi.h"
 
@@ -265,7 +266,7 @@ void desirisHelpsWhoeverInsists() {
 void theRibbonsHold() {
     const Lane L[3] = {{0, 5, 0, -5, 2}, {0, -5, 9, -5, 1.5f}, {9, -5, 9, -5, 3}};
     World w; w.ally = w.canDash = 1; w.b.lanes = L; w.b.nl = 3; w.p.x = 0; w.p.z = 4; uint32_t r = 7; float far = -9; bool crossed = false;
-    for (int i = 0; i < 60 * 240; i++) { Input in; if (i % 40 == 0) r = r * 1664525u + 1013904223u; in.mx = ((r >> 8) % 201) / 100.f - 1; in.mz = ((r >> 16) % 201) / 100.f - 1; in.dash = i % 97 == 0; w.step(in, nullptr); far = std::fmax(far, laneDist(L, 3, w.p.x, w.p.z)); if (w.p.x > 8) crossed = true; }
+    for (int i = 0; i < 60 * 240; i++) { Input in; if (i % 40 == 0) r = r * 1664525u + 1013904223u; in.mx = ((r >> 8) % 201) / 100.f - 1; in.mz = ((r >> 16) % 201) / 100.f - 1; in.dash = i % 97 == 0; w.step(in, nullptr); if (w.p.st != P_DASH) far = std::fmax(far, laneDist(L, 3, w.p.x, w.p.z)); if (w.p.x > 8) crossed = true; }
     CHECK(far < 0);
     CHECK(crossed);
     CHECK(laneDist(L, 3, 0, 0) < -1.9f && laneDist(L, 3, 5, 0) > 2.9f);
@@ -307,7 +308,23 @@ void theSongIsTheComposers() {
 
 }  // namespace
 
+// The rush is a leap: over what is low and over holes when there is ground behind, never through a wall.
+static void sheLeaps() {
+    auto after = [](std::vector<Solid> S, bool leap, float x1) {
+        World w; w.b.x0 = -9; w.b.x1 = x1; w.b.solids = S.data(); w.b.n = (int)S.size(); w.canDash = 1; w.p.x = w.p.z = 0; float top = 0;
+        for (int i = 0; i < 40; i++) { Input in; in.mx = i < 20 ? 1.f : 0.f; in.dash = leap && i == 2; w.step(in, nullptr); top = std::fmax(top, w.p.height()); }
+        CHECK(leap ? top > .9f : top == 0); return w.p.x; };
+    std::vector<Solid> low, wall; for (int k = -8; k <= 8; k++) { low.push_back({1.4f, k * .4f, .34f, true}); wall.push_back({1.4f, k * .4f, .34f}); }
+    CHECK(after(low, false, 9) < 1.4f); CHECK(after(low, true, 9) > 1.8f);   // she walks into it; she leaps over it
+    CHECK(after(wall, true, 9) < 1.4f);                                       // not over a wall
+    CHECK(after(low, true, 1.9f) < 1.4f);                                     // nor where there is nowhere to land
+    const Lane L[2] = {{-3, 0, 1, 0, 1}, {4.2f, 0, 8, 0, 1}}; World w; w.b.lanes = L; w.b.nl = 2; w.canDash = 1; w.p.x = 1.2f; w.p.z = 0; w.p.dx = 1; w.p.dz = 0;
+    for (int i = 0; i < 30; i++) { Input in; in.mx = i < 16 ? 1.f : 0.f; in.dash = i == 1; w.step(in, nullptr); }
+    CHECK(w.p.x > 3.2f);                                                      // from one ribbon to the next
+}
+
 void test_solstice() {
+    sheLeaps();
     theSongIsTheComposers();
     theScreenNamesTheRightButton();
     desirisHelpsWhoeverInsists();

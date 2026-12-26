@@ -16,7 +16,7 @@ enum Inst { I_PLUCK, I_BELL, I_PAD, I_BASS, I_DRUM, I_NOISE, I_CHOIR, I_TONE, I_
 struct Voice { bool on = false; int inst = 0; float f = 220, g = .3f, pan = 0, len = 1, a = 0, b = 0, c = 0; float t = 0, ph[4] = {0, 0, 0, 0}, lp = 0, lp2 = 0; std::vector<float> ks; int kp = 0; float send = .4f; };
 Voice voices[72]; SDL_AudioDeviceID dev = 0; bool muted = false;
 Voice* play(int inst, float f, float g, float pan, float len, float a = 0, float b = 0, float send = .4f) {
-    Voice* v = nullptr; float old = -1; for (Voice& x : voices) { if (!x.on) { v = &x; break; } if (x.t / x.len > old) { old = x.t / x.len; v = &x; } }
+    Voice* v = nullptr; float old = -1e9f; for (Voice& x : voices) { if (!x.on) { v = &x; break; } if (x.t / x.len > old) { old = x.t / x.len; v = &x; } }
     std::vector<float> ks = std::move(v->ks); *v = Voice(); v->ks = std::move(ks); v->on = true; v->inst = inst; v->f = f; v->g = g; v->pan = pan; v->len = len; v->a = a; v->b = b; v->send = send;
     if (inst == I_PLUCK) { const float period = SR / f + .5f; int n = std::max(8, (int)(period - .3f)); const float d = std::max(.1f, period - n); v->c = (1 - d) / (1 + d);   // the loop: n samples, less half a one for the average (it looks ahead), and a fraction in the all-pass
          v->ks.assign(n, 0); float p = 0; for (int i = 0; i < n; i++) { float w = rnd(); p += (w - p) * (.35f + .5f * a); v->ks[i] = p * (i < n * .5f ? 1.f : .8f); } float mean = 0; for (float x : v->ks) mean += x / n; for (float& x : v->ks) x -= mean; } return v; }   // no still air in the string: unheard, it would only eat the volume
@@ -78,7 +78,7 @@ void seq() {
     if (tune == TUNE_KING && m > .6f && st % 4 == 0) play(I_CHOIR, hz(degree(s, ch + 2)), .035f, 0, beat * 4.4f, 0, 0, .8f);
 }
 float voice(Voice& v) {
-    float dt = 1.f / SR, t = v.t; v.t += dt; if (v.t >= v.len) { v.on = false; return 0; } float rel = std::min(1.f, (v.len - t) * 18), y = 0;
+    float dt = 1.f / SR, t = v.t; v.t += dt; if (v.t >= v.len) { v.on = false; return 0; } if (t < 0) return 0; float rel = std::min(1.f, (v.len - t) * 18), y = 0;
     switch (v.inst) {
     case I_PLUCK: { int n = (int)v.ks.size(); float x = v.ks[v.kp]; int nx = v.kp + 1 < n ? v.kp + 1 : 0; const float in = (x * .5f + v.ks[nx] * .5f) * (.9965f - std::min(.006f, v.f * .0000045f)); v.ph[1] = v.c * in + v.ph[0] - v.c * v.ph[1]; v.ph[0] = in; v.ks[v.kp] = v.ph[1]; v.kp = nx; y = x * 1.5f; break; }
     case I_BELL: { float mod = std::sin(TAU * v.ph[1]) * 2.2f * std::exp(-t * (v.a > 0 ? 9 : 4)); y = std::sin(TAU * v.ph[0] + mod) * std::exp(-t * (v.a > 0 ? 4 : 1.7f)); v.ph[0] += v.f * dt; v.ph[1] += v.f * (v.b > 0 ? 4 : 3.51f) * dt; break; }   // b: a music box, whose overtones agree with the tune
@@ -91,6 +91,33 @@ float voice(Voice& v) {
     case I_NOISE: { float k = t / v.len; float fc = v.f * std::pow(std::max(.01f, v.a), k); float c = std::min(.95f, TAU * fc / SR); float nz = rnd(); v.lp += (nz - v.lp) * c; v.lp2 += (v.lp - v.lp2) * c; float env = v.b > 0 ? std::pow(k, v.b) * (k > .97f ? (1 - k) * 33 : 1) : std::pow(1 - k, 2.2f); y = (v.lp - v.lp2) * 2.6f * env; break; }
     default: { float k = t / v.len; v.ph[0] += v.f * std::pow(std::max(.01f, v.a), k) * dt; y = (std::sin(TAU * v.ph[0]) + .3f * std::sin(TAU * v.ph[0] * 2.01f)) * (v.b > 0 ? std::pow(k, v.b) : std::pow(1 - k, 1.8f)); } }
     return y * v.g * rel; }
+// ---- the din of the other world: nothing in it is a note, nothing keeps time with her
+struct Band2 { float a = 0, b = 0; float run(float x, float lo, float hi) { a += (x - a) * std::min(.95f, TAU * hi / SR); b += (a - b) * std::min(.95f, TAU * lo / SR); return a - b; } };   // the noise between two pitches
+struct Pass { bool on = false; float t = 0, len = 4, way = 1, g = 0, f = 1; };   // a car, in the next street
+int din = 0, dinTo = 0; float dinGain = 0, dinLevel = 1, rollTo = 0, roll = 0, rollPh = 0; double dinT = 0; Pass pass[3]; float passIn = 1.5f, chirpIn = 2, hornIn = 14; Band2 air2[2], low[2], hiss[3], wheel, rub; float hum[4] = {0, 0, 0, 0}, wob = 0, lub = 0;
+const float DIN_FADE = .7f, ROLL_FALL = .10f, BEEP_EVERY = 1.13f, TOCK_EVERY = .92f;   // seconds
+void ambience(float* o) {
+    if (din != dinTo) { dinGain -= 1.f / (SR * DIN_FADE); if (dinGain <= 0) { dinGain = 0; din = dinTo; dinT = 0; passIn = .6f; chirpIn = 1.5f; hornIn = 11; for (Pass& p : pass) p.on = false; } } else if (din && dinGain < 1) dinGain = std::min(1.f, dinGain + 1.f / (SR * DIN_FADE));
+    roll += (rollTo - roll) * .0009f; rollTo -= rollTo / (SR * ROLL_FALL);
+    const float dt = 1.f / SR; float g = dinGain * dinLevel, n0 = rnd(), n1 = rnd(), l = 0, r = 0; const double was = dinT; dinT += dt; auto due = [&](double every, double at) { return std::floor((dinT - at) / every) > std::floor((was - at) / every) && dinT > at; };
+    if (din == DIN_ROOM) {
+        for (int k = 0; k < 3; k++) { hum[k] += 50.f * (k + 1) * dt; hum[k] -= std::floor(hum[k]); } float tube = std::sin(TAU * hum[1]) * .010f + std::sin(TAU * hum[0]) * .006f + std::pow(std::fabs(std::sin(TAU * hum[1])), 24.f) * .008f;   // the neon tubes
+        float slow = .8f + .2f * std::sin((float)dinT * .37f); l += low[0].run(n0, 60, 340) * .20f * slow + tube; r += low[1].run(n1, 60, 340) * .20f * slow + tube; l += air2[0].run(n1, 900, 2400) * .010f; r += air2[1].run(n0, 900, 2400) * .010f;   // the air that is pumped in
+        if (due(BEEP_EVERY, .5)) { play(I_CHOIR, 988, .016f * g, .55f, .13f, 0, 0, .5f); }                                      // a heart, somewhere, on a screen
+        if (due(2.7, 1.1)) play(I_TONE, 1250, .020f * g, -.5f, .05f, 1.7f, 0, .7f);                                              // a tap that drips
+        if (due(17, 6)) { play(I_NOISE, 260, .16f * g, .75f, .5f, .5f, 0, .9f); play(I_DRUM, 74, .10f * g, .75f, .4f, .8f, 0, .9f); } // a door, two corridors away
+    } else if (din == DIN_STREET) {
+        float slow = .75f + .25f * std::sin((float)dinT * .23f); l += low[0].run(n0, 30, 170) * .62f * slow; r += low[1].run(n1, 30, 170) * .62f * slow; l += air2[0].run(n1, 300, 1500) * .022f; r += air2[1].run(n0, 300, 1500) * .022f;   // the town
+        lub += (24.f + .7f * wob) * dt; if (lub > 1) { lub -= 1; wob = rnd(); } float idle = std::exp(-lub * 5) * std::sin(TAU * 62 * lub * .04f * 24) * .032f; l += idle * .45f; r += idle;   // the engines that wait at the red lamp
+        if ((passIn -= dt) <= 0) { passIn = 3.6f + 2.6f * (rnd() + 1); for (Pass& p : pass) if (!p.on) { p.on = true; p.t = 0; p.len = 3.6f + rnd() * .9f; p.way = rnd() > 0 ? 1 : -1; p.g = .16f + .06f * rnd(); p.f = 1 + .2f * rnd(); break; } }
+        for (int k = 0; k < 3; k++) { Pass& p = pass[k]; if (!p.on) continue; p.t += dt; float u = p.t / p.len * 2 - 1; if (u >= 1) { p.on = false; continue; } float e = std::pow(1 - u * u, 2.f) / (1 + 5 * u * u), y = hiss[k].run(k ? n0 : n1, 140 * p.f, (u < 0 ? 1050 : 820) * p.f) * e * p.g * 2.2f, pan = .85f * p.way * u / (.35f + std::fabs(u)); l += y * std::sqrt(.5f * (1 - pan)); r += y * std::sqrt(.5f * (1 + pan)); }
+        if ((chirpIn -= dt) <= 0) { chirpIn = 1.6f + 2.4f * (rnd() + 1); float f = 3300 + 700 * rnd(), pan = .8f * rnd(); int n = 2 + (int)(1.5f * (rnd() + 1)); for (int k = 0; k < n; k++) if (Voice* v = play(I_TONE, f * (1 + .07f * k), .013f * g, pan, .07f, k % 2 ? .72f : 1.3f, 0, .25f)) v->t = -.11f * k; }   // sparrows
+        if ((hornIn -= dt) <= 0) { hornIn = 26 + 9 * rnd(); play(I_BOW, 370, .030f * g, -.7f, .34f, 0, 0, .8f); play(I_BOW, 440, .026f * g, -.7f, .34f, 0, 0, .8f); }
+        if (due(TOCK_EVERY, .3)) play(I_TICK, 900, .05f * g, .6f, .05f, 0, 0, .15f);                                              // the lamp ticks, for those who cannot see it
+    }
+    o[0] = l * g; o[1] = r * g;
+    if (roll > .02f) { float v = std::min(1.f, roll / 4), y = wheel.run(n0, 90, 260 + 500 * v) * .30f * v + rub.run(n1, 1800, 4200) * .012f * v; rollPh += roll * .52f * dt; if (rollPh > 1) { rollPh -= 1; play(I_TONE, 1480 + 60 * rnd(), .012f, .05f, .16f, 1.25f, 0, .2f); } o[0] += y; o[1] += y; }   // rubber, and one hub that wants oil
+}
 void callback(void*, Uint8* s, int n) { synthRender((float*)s, n / 8); }
 struct Lock { Lock() { if (dev) SDL_LockAudioDevice(dev); } ~Lock() { if (dev) SDL_UnlockAudioDevice(dev); } };
 }  // namespace
@@ -101,6 +128,7 @@ void synthRender(float* out, int frames) {
         mood += (moodTo - mood) * .00003f; muffle += (muffleTo - muffle) * .0004f; duck += (1 - duck) * .00008f;
         if (tune && now >= stepAt) { seq(); if (tune >= TUNE_KNIGHTS) stepAt += 60 / BANDS[tune - TUNE_KNIGHTS].bpm * SONG_BEATS / SONG_STEPS; else { const Score& s = SCORES[tune]; stepAt += 60 / s.bpm / 2 * (step % 2 ? 1 - s.swing : 1 + s.swing); } step++; }
         float l = 0, r = 0, sl = 0, sr = 0; int k = 0; for (Voice& v : voices) { if (!v.on) { k++; continue; } float y = voice(v); float gl = std::sqrt(.5f * (1 - v.pan)), gr = std::sqrt(.5f * (1 + v.pan)); l += y * gl; r += y * gr; sl += y * gl * v.send; sr += y * gr * v.send; k++; }
+        { float d[2]; ambience(d); l += d[0]; r += d[1]; }
         float o[2] = {l + hall.run(0, sl) * .85f, r + hall.run(1, sr) * .85f}; float c = 1 - muffle * .965f; for (int s = 0; s < 2; s++) { mlp[s] += (o[s] - mlp[s]) * c; mlp2[s] += (mlp[s] - mlp2[s]) * std::min(1.f, c * 1.4f); float y = muffle > .01f ? mlp2[s] * (1 + muffle * .5f) : o[s]; out[i * 2 + s] = muted ? 0 : std::tanh(y * 1.15f) * .82f; }
         now += 1.0 / SR; } }
 bool synthSong(const char* path) {
@@ -112,6 +140,8 @@ bool synthSong(const char* path) {
 bool synthOpen() { SDL_AudioSpec w{}, h{}; w.freq = SR; w.format = AUDIO_F32SYS; w.channels = 2; w.samples = 1024; w.callback = callback; if (SDL_InitSubSystem(SDL_INIT_AUDIO) != 0) return false; dev = SDL_OpenAudioDevice(nullptr, 0, &w, &h, 0); if (!dev) return false; SDL_PauseAudioDevice(dev, 0); return true; }
 void synthMusic(int t) { Lock l; nextTune = t; }
 void synthMood(float i, float m) { moodTo = i; muffleTo = m; }
+void synthDin(int d, float level) { Lock l; dinTo = d; dinLevel = level; }
+void synthRoll(float speed) { Lock l; rollTo = std::max(rollTo, std::min(5.f, speed)); }
 void synthMute(bool m) { muted = m; }
 bool synthMuted() { return muted; }
 void synthSfx(int s, float g, float pan, float p) {
@@ -140,6 +170,10 @@ void synthSfx(int s, float g, float pan, float p) {
     case SFX_VOICE: play(I_PLUCK, 330 * p, .10f * g, pan, .14f, .3f, 0, .35f); break;
     case SFX_UI: play(I_PLUCK, 660 * p, .16f * g, 0, .5f, .6f, 0, .6f); break;
     case SFX_BELL: play(I_BELL, 110 * p, .5f * g, pan, 6, 0, 0, 1); play(I_BELL, 220.7f * p, .22f * g, pan, 5, 0, 0, 1); break;
-    case SFX_HEART: play(I_DRUM, 46, .8f * g, 0, .35f, .1f, 0, .1f); break; }
+    case SFX_HEART: play(I_DRUM, 46, .8f * g, 0, .35f, .1f, 0, .1f); break;
+    case SFX_BARE: { float e = dinTo == DIN_ROOM ? .45f : .06f; p *= 1 + .10f * rnd(); play(I_DRUM, 104 * p, .13f * g, pan, .11f, .5f, 0, e); play(I_NOISE, 1500 * p, .15f * g, pan, .055f, .3f, 0, e); play(I_NOISE, 3300 * p, .035f * g, pan, .10f, .5f, 0, e); break; }   // the flat of the foot, then the skin that comes off the floor
+    case SFX_SHOE: { float e = dinTo == DIN_ROOM ? .5f : .10f; p *= 1 + .06f * rnd(); play(I_TICK, 1200, .26f * g, pan, .05f, 0, 0, e); play(I_DRUM, 190 * p, .12f * g, pan, .07f, .6f, 0, e); if (Voice* v = play(I_NOISE, 2100 * p, .07f * g, pan, .06f, .5f, 0, e)) v->t = -.075f; break; }   // the heel, then the sole
+    case SFX_JOINT: play(I_DRUM, 128 * p, .10f * g, pan, .07f, .9f, 0, .06f); if (Voice* v = play(I_DRUM, 150 * p, .07f * g, pan, .06f, .9f, 0, .06f)) v->t = -.07f; break;   // the small wheels, then the big ones
+    case SFX_TEAR: for (int k = 0; k < 26; k++) if (Voice* v = play(I_TICK, 1000, (.10f + .10f * std::fabs(rnd())) * g, pan + .15f * rnd(), .05f, 0, 0, .3f)) v->t = -(.018f * k + .007f * rnd()) * p; play(I_NOISE, 2600, .30f * g, pan, .55f * p, 1.7f, .7f, .3f); break; }   // thread after thread, and nothing musical
 }
 }  // namespace st

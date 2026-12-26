@@ -133,7 +133,7 @@ Set buildRegion(const std::string& name, const std::vector<Lane>& lanes, const s
     s.mesh = gfxMesh(b.v, b.i, mesh); return s; }
 
 int thingMesh(int which) {
-    static int M[TM_COUNT] = {-1, -1, -1, -1, -1, -1}; if (M[which] >= 0) return M[which]; Builder b; Mat st = plain(0xb8c4d8, .06f), stone{hex(0x8a8c98), M_STONE, 0, 0, 0};
+    static int M[TM_COUNT] = {-1, -1, -1, -1, -1, -1, -1, -1, -1}; if (M[which] >= 0) return M[which]; Builder b; Mat st = plain(0xb8c4d8, .06f), stone{hex(0x8a8c98), M_STONE, 0, 0, 0};
     switch (which) {
     case TM_GATE: {   // a slit in the cloth, held open by two needles
         for (int q = -1; q <= 1; q += 2) { b.tube({q * .95f, 0, 0}, {q * .62f, 2.7f, 0}, .035f, .065f, 8, st); b.tube({q * .62f, 2.7f, 0}, {q * .57f, 3.05f, 0}, .10f, .04f, 8, st); } V3 o{-1.02f, .02f, 0}; for (int j = 1; j <= 14; j++) { float t = j / 14.f, a = PI * t; V3 e{-1.02f * std::cos(a), 2.42f * std::sin(a) + .02f, .02f}; b.tube(o, e, .085f, .085f, 7, cloth(j & 1 ? 0x35508c : 0x2a3c70)); o = e; } for (int j = 0; j < 6; j++) b.ball({(j & 1 ? 1 : -1) * (1.06f + .1f * hash2(j, 1)), .10f + .05f * hash2(j, 2), (j - 2.5f) * .13f}, {.13f, .10f, .13f}, 7, cloth(0x9a2c3c), .1f, j); break; }
@@ -141,6 +141,10 @@ int thingMesh(int which) {
     case TM_SLAB: b.tube({0, 0, 0}, {0, .05f, 0}, 1.0f, .96f, 26, stone); for (int j = 0; j < 8; j++) { float a = j * PI / 4; b.box({std::sin(a) * .66f, .055f, std::cos(a) * .66f}, {.035f, .012f, .16f}, cloth(0x6ab0d8, .06f), a); } break;
     case TM_CRACK: for (int j = 0; j < 7; j++) b.ball({(hash2(j, 1) - .5f) * 1.5f, .35f + .55f * (j % 3), (hash2(j, 2) - .5f) * .7f}, {.62f, .52f, .55f}, 7, stone, .22f, j); for (int j = 0; j < 4; j++) for (int q = -1; q <= 1; q += 2) b.box({-.36f + j * .24f, 1.0f + .12f * (j & 1), .92f}, {.022f, .15f, .02f}, cloth(0xc83040, .10f), 0, 0, q * .6f); break;   // somebody has mended it, badly
     case TM_THREAD: { b.tube({0, 0, 0}, {0, .05f, 0}, .17f, .17f, 14, wood(0xc09a68)); b.tube({0, .33f, 0}, {0, .38f, 0}, .17f, .17f, 14, wood(0xc09a68)); for (int j = 0; j < 6; j++) b.tube({0, .05f + j * .047f, 0}, {0, .097f + j * .047f, 0}, j & 1 ? .13f : .12f, j & 1 ? .13f : .12f, 12, plain(j & 1 ? 0x70d0ff : 0x48a0e8, .5f), false); break; }
+    case TM_LOG: { Mat bark{hex(0x5a3c2c), M_WOOD, 0, .05f, .3f}; b.tube({-.56f, .30f, .02f}, {.56f, .33f, -.02f}, .33f, .31f, 11, bark); b.tube({.1f, .5f, .05f}, {.26f, .86f, .16f}, .06f, .025f, 6, bark); for (int j = 0; j < 5; j++) b.ball({-.4f + j * .2f, .58f + .03f * (j % 2), .10f * ((j % 3) - 1)}, {.16f, .06f, .14f}, 7, cloth(0x5c7a3c, .1f), .2f, j); for (int q = -1; q <= 1; q += 2) b.tube({-.2f * q, .02f, .34f * q}, {.1f * q, .22f, .26f * q}, .05f, .02f, 5, bark); break; }
+    case TM_RIP: {   // a hole in the cloth: nothing under it, and its edges come undone
+        Mat dark{hex(0x010206), M_GLOW, 0, 0, 0}, deep{hex(0x0a1c40), M_GLOW, .25f, 0, 0}; for (int j = 0; j < 8; j++) { float x = (j - 3.5f) * .125f, w = .46f + .10f * hash2(j, 3); b.box({x, .012f, .03f * (hash2(j, 4) - .5f)}, {.066f, .010f, w}, dark); if (j % 3 == 1) b.box({x, .024f, 0}, {.005f, .002f, w * .5f}, deep); for (int q = -1; q <= 1; q += 2) { float l = .10f + .16f * hash2(j + 9 * q, 5); b.tube({x, .035f, q * (w + .04f)}, {x + .07f * (hash2(j, 6 + q) - .5f), .022f, q * (w - l)}, .012f, .005f, 5, cloth(j % 2 ? 0xc8d4ee : 0x7c90c8, .12f)); } } break; }
+    case TM_WIRE: b.tube({0, 0, 0}, {0, .62f, 0}, .06f, .045f, 8, wood(0x4a3a3c)); b.ball({0, .64f, 0}, {.075f, .075f, .075f}, 8, st); break;
     default: b.tube({0, 0, 0}, {0, 1.9f, 0}, .035f, .03f, 6, wood()); b.tri({.03f, 1.88f, 0}, {.03f, 1.42f, 0}, {.72f, 1.65f, 0}, cloth(0xd04050)); b.tri({.03f, 1.42f, 0}, {.03f, 1.88f, 0}, {.72f, 1.65f, 0}, cloth(0xd04050)); }
     return M[which] = gfxMesh(b.v, b.i); }
 }  // namespace sol

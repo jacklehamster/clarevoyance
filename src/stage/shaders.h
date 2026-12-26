@@ -73,15 +73,17 @@ bool gauze(vec3 P,vec3 E,float grow){ if(uGauze.w<.5||P.y<.45) return false; vec
 void main(){ if(gauze(vP,uEye,.08)||uSew.w<1.||length(vP.xz-uSew.xy)>uSew.z-6.5||vP.z>uUnpick-3.) discard; } )";
 
 static const char* FS_MESH = R"(
+uniform float uReal;
 in vec3 vP,vN,vL; in vec4 vC; flat in vec4 vM; layout(location=0) out vec4 o;
 uniform vec4 uTint,uSew; uniform float uUnpick; uniform sampler2D uSnow,uMirror; uniform vec4 uSnowR; uniform vec3 uSnowCol; uniform vec2 uRes; uniform float uMirrorK,uFlip; uniform vec3 uSkyHor;
 float snowH(vec2 p){ return texture(uSnow,p*uSnowR.x).r; }
 uniform vec4 uGauze; // xyz: Clare, w: 1 when what hides her comes undone to a few threads
 bool gauze(vec3 P,vec3 E,float grow){ if(uGauze.w<.5||P.y<.45) return false; vec3 d=uGauze.xyz+vec3(0.,1.05,0.)-E; float L=length(d); d/=L; float u=dot(P-E,d); if(u>L-.75) return false; float r=length(P-E-d*u)-grow; return r<.72||(r<1.0&&fract(P.y*7.+P.x*.6)>.30); }
 void main(){
-  if(uFlip<.5&&gauze(vP,uEye,0.)) discard;
+  if(uReal>.5&&(int(vM.x)==24||!torn(vP,uSew))) discard; float SEWN=uReal>.5?clamp(uSew.w*2.6-.1,0.,1.):uSew.w;
+  if(uReal<.5&&uFlip<.5&&gauze(vP,uEye,0.)) discard;
   if(uFlip>0.&&vP.y<-.02) discard;
-  vec3 ey=uEye; if(uFlip>0.) ey.y=-ey.y; vec3 g=normalize(cross(dFdx(vP),dFdy(vP))); if(dot(g,ey-vP)<0.) g=-g; vec3 n=normalize(vN); if(dot(n,g)<0.) n=-n; int m=int(vM.x); bool ground=m==5||m==6||m==9||m==10||(m==12&&vM.w>.5);
+  vec3 ey=uEye; if(uFlip>0.) ey.y=-ey.y; vec3 g=normalize(cross(dFdx(vP),dFdy(vP))); if(dot(g,ey-vP)<0.) g=-g; vec3 n=normalize(vN); if(dot(n,g)<0.) n=-n; int m=int(vM.x); bool ground=m==5||m==6||m==9||m==10||m==12||m==13||m==21;
   // the plane the thread lies in
   vec3 ag=abs(g); vec3 U=vec3(1,0,0),W=vec3(0,1,0); if(ground||ag.y>.72) W=vec3(0,0,1); else if(ag.x>ag.z) U=vec3(0,0,1);
   vec3 q=ground?vP:vL; vec2 uv=vec2(dot(q,U),dot(q,W)); float px=length(fwidth(uv))*.7; float dist=length(vP-uEye);
@@ -116,14 +118,13 @@ void main(){
   else if(m==9){ vec3 v=vor(uv*1.25); pid=v.z; ang=floor(v.z*9.)*PI/9.; L=w*9.; edge=smoothstep(.02,.07,v.y); }
   else if(m==6){ vec3 v=vor(uv*.30+vec2(vn(uv*.4),vn(uv*.4+5.))*.8); pid=v.z; ang=(v.z-.5)*.5; L=w*14.; edge=smoothstep(.012,.035,v.y); }
   else if(m==7){ ang=0.; L=w*5.; w*=.8; metal=1.; }
-  else if(m==12) way=5; // a grid, and a cross in each square: no hand is this regular
   else { pid=h21(floor(vC.rg*37.)); ang=ag.y>.72?.3:(ag.x>ag.z?PI*.5+.35:PI*.5-.35); L=w*6.; }
-  vec2 c,T; float id; vec2 k; if(way==5){ float s=w*1.7; vec2 i=floor(uv/s),f=fract(uv/s)-.5; bool up=abs(f.x-f.y)<.30; id=h21(i+7.); c=(i+.5)*s; T=vec2(.7071,up?.7071:-.7071); float a=up?f.x-f.y:f.x+f.y,l=up?f.x+f.y:f.x-f.y; k=vec2(clamp(a/.34,-1.,1.),clamp(l*.5+.5,.0,.999)); L=s*1.41; } else if(way==1) k=rounds(uv,C0,w,w*8.,c,T,id); else if(way==2){ k=knots(uv,w*2.1,c,T,id); L=w*3.; } else { bool ls=m==5&&way==0; if(ls) L*=.55+.95*h21(vec2(floor(dot(uv,vec2(-sin(ang),cos(ang)))/w),41.)); k=stitch(uv,ang,w,L,c,T,id); if(ls) k.x=clamp(k.x/min(1.,.35+7.*min(k.y,1.-k.y)),-1.,1.); } vec2 B=vec2(-T.y,T.x); vec3 T3=U*T.x+W*T.y,B3=U*B.x+W*B.y; vec3 P=vP+U*(c.x-uv.x)+W*(c.y-uv.y); vec2 cw=c; float det=smoothstep(.9,.32,px/w*2.);
+  vec2 c,T; float id; vec2 k; if(way==1) k=rounds(uv,C0,w,w*8.,c,T,id); else if(way==2){ k=knots(uv,w*2.1,c,T,id); L=w*3.; } else { bool ls=m==5&&way==0; if(ls) L*=.55+.95*h21(vec2(floor(dot(uv,vec2(-sin(ang),cos(ang)))/w),41.)); k=stitch(uv,ang,w,L,c,T,id); if(ls) k.x=clamp(k.x/min(1.,.35+7.*min(k.y,1.-k.y)),-1.,1.); } vec2 B=vec2(-T.y,T.x); vec3 T3=U*T.x+W*T.y,B3=U*B.x+W*B.y; vec3 P=vP+U*(c.x-uv.x)+W*(c.y-uv.y); vec2 cw=c; float det=smoothstep(.9,.32,px/w*2.);
   // is this stitch sewn yet?
-  float far=length(P.xz-uSew.xy)+(vn(P.xz*.35)-.5)*5.; float pr=smoothstep(uSew.z+3.5,uSew.z-3.5,far)*1.12; if(m==7) pr=max(pr,.75); pr=min(pr,uSew.w*1.12+(P.y*.0)); pr=min(pr,(uUnpick-P.z)*.55); float grow=clamp((pr-id*.95)*7.,0.,1.); float hs=0.; if(m==5){ hs=snowH(c); if(hs*1.25>id*.55+.42) grow=0.; }
+  float far=length(P.xz-uSew.xy)+(vn(P.xz*.35)-.5)*5.; float pr=smoothstep(uSew.z+3.5,uSew.z-3.5,far)*1.12; if(m==7) pr=max(pr,.75); pr=min(pr,SEWN*1.12); pr=min(pr,(uUnpick-P.z)*.55); float grow=clamp((pr-id*.95)*7.,0.,1.); float hs=0.; if(m==5){ hs=snowH(c); if(hs*1.25>id*.55+.42) grow=0.; }
   bool sewn=k.y<grow; vec3 V=normalize(uEye-P);
   if(!sewn){
-    if(!ground){ if(id>.13||(P.y>2.&&P.z>uUnpick)||k.y>.72||abs(k.x)>.7||vM.w<0.) discard; float sh=moonShadow(P+g*.1); vec3 cc=CHALK*(.10+.35*uSew.w)*(uAmbUp*2.+uMoonCol*sh*.5+pointLights(P,g,.5)*.6); o=vec4(sighted(mix(cc,uFogCol,.35)),1.); return; }
+    if(!ground){ if(id>.13||(P.y>2.&&P.z>uUnpick)||k.y>.72||abs(k.x)>.7||vM.w<0.) discard; float sh=moonShadow(P+g*.1); vec3 cc=CHALK*(.10+.35*SEWN)*(uAmbUp*2.+uMoonCol*sh*.5+pointLights(P,g,.5)*.6); o=vec4(sighted(mix(cc,uFogCol,.35)),1.); return; }
     vec3 cl=cloth(uv,px); vec2 as=sashiko(uv*.62,m==10||m==6?3:m==9&&hand==1?4:m==5&&hand==4?4:m==5&&hand==5?0:hand); float lw=.017+px*.35; float dash=step(fract(as.y*7.),.64); float ln=smoothstep(lw,lw*.45,as.x)*dash; float sh=moonShadow(vP+vec3(0,.05,0)); vec3 Lt=uAmbUp*1.5+uMoonCol*sh*.8+pointLights(vP,vec3(0,1,0),.35); vec3 cc=cl*(1.+Lt*3.)+CHALK*ln*(Lt*.55+.02)*(m==5&&hs>.3?.25:1.); 
     float near=smoothstep(.9,.0,abs(k.x))*step(k.y,.12)*step(.02,pr)*step(id,pr+.25); cc+=GOLD*near*.0; cc=sighted(cc); o=vec4(fogged(cc,vP),1.); return; }
   float iceSnow=m==6?smoothstep(.50,.62,fbm(cw*.35+11.)):0.;   // drifts lying on the ice
@@ -131,8 +132,8 @@ void main(){
   else if(m==5){ float sh2=fract(pid*5.3); vec3 tone=mix(vec3(.93,.95,1.),mix(vec3(.72,.82,1.),vec3(1.,.88,.84),step(.6,sh2)),.55*step(.35,sh2)); thread=uSnowCol*tone*(.62+.30*id)*vC.rgb; if(step(.985,h21(floor(c*7.)))>0.) thread*=1.2; sheen=.8; thread*=furrow; if(way==2) thread*=1.10; if(hand==3) thread*=.62+.62*vec3(fract(pid*7.3),fract(pid*13.7),fract(pid*23.1)); if(hand==6) thread*=mix(vec3(1.),vec3(.50,.62,.95)*(.7+.6*id),step(.90,fract(pid*17.+id*.35))); if(hand==1){ float x=abs(cw.x-path); thread*=mix(1.,.90,step(x,2.))*mix(1.,.70,smoothstep(.20,.10,abs(x-.78)+.06*id)); } else if(hand==5) thread*=mix(vec3(.86,.88,1.08),vec3(1.10,.96,.92),step(.5,fract(pid*7.))); }
   else if(m==8) thread=alb*(.55+.8*pid)*(.75+.5*id); else if(m==9){ thread=alb*(.45+.85*pid)*(.8+.4*id)*mix(vec3(1),vec3(1.18,1.,.84),step(.72,pid)); if(way==4) thread*=furrow; sheen=1.1; }
   else if(m==6){ float sn=iceSnow; thread=mix(vec3(.022,.075,.13)*(.6+.9*pid)*(.7+.6*id),uSnowCol*(.55+.3*id),sn); sheen=1.6*(1.-sn)+.6*sn; }
-  else if(m==10){ thread=vec3(.004,.016,.04)*(.6+.8*id); sheen=2.; } else if(m==12) thread=alb; else if(m!=7) thread=alb*(.75+.45*id);
-  if(!ground&&m!=7&&m!=11&&m!=12&&vM.w>0.){ float s=step(.5+.25*(id-.5),smoothstep(.45,.72,n.y+(vn(cw*2.5)-.5)*.5)*vM.w); thread=mix(thread,uSnowCol*(.62+.3*id),s); em*=1.-s; }
+  else if(m==10){ thread=vec3(.004,.016,.04)*(.6+.8*id); sheen=2.; } else if(m!=7) thread=alb*(.75+.45*id);
+  if(!ground&&m!=7&&m!=11&&vM.w>0.){ float s=step(.5+.25*(id-.5),smoothstep(.45,.72,n.y+(vn(cw*2.5)-.5)*.5)*vM.w); thread=mix(thread,uSnowCol*(.62+.3*id),s); em*=1.-s; }
   thread*=uTint.rgb;
   // round thread, twisted ply, silk highlight
   float cx=k.x,rnd=sqrt(max(0.,1.-cx*cx)); vec3 tn=normalize(g*.55+n*.45+B3*cx*.85*det+T3*(k.y-.5)*.35*det); float ends=smoothstep(0.,.07,k.y)*smoothstep(1.,.93,k.y); float ply=.86+.14*sin((k.y*L/w*2.2+cx*.9)*6.283); float body=mix(.80,(.32+.68*rnd)*mix(1.,ply,smoothstep(.35,.14,px/w))*(.55+.45*ends),det);
@@ -145,16 +146,60 @@ void main(){
 }
 )";
 
+// ---- the other world (chapter 4). Nothing here is sewn: sun, sky, brick, glass, wet tar. Where it is torn, FS_MESH shows the cloth beneath.
+static const char* GLSL_TORN = R"(
+bool torn(vec3 p,vec4 sew){ float k=1.-sew.w; if(k<.004) return false; float f=fbm(p.xz*.30+vec2(p.y*.37,p.y*.21))*1.07; f-=.10*exp(-length(p.xz-sew.xy)*.35)*step(.05,k); f+=(vn((p.xz+p.y)*7.)-.5)*.03; return f<.15+k*.8+k*k*1.3; }
+)";
+static const char* GLSL_REAL = R"(
+vec3 heaven(vec3 d){ float u=max(d.y,0.); vec3 c=mix(vec3(.62,.72,.84),vec3(.13,.30,.66),pow(u,.55)); vec2 q=d.xz/(u+.22); float w=fbm(q*1.1+vec2(uTime*.004,3.)); float cl=smoothstep(.44,.72,w)*smoothstep(.02,.25,u); c=mix(c,vec3(.95,.95,.96)*(.72+.45*smoothstep(.45,.85,fbm(q*1.1+vec2(.16,3.1)))),cl*.85); float s=max(0.,dot(d,uMoonDir)); return c+vec3(1.,.86,.66)*(pow(s,900.)*14.+pow(s,12.)*.16); }
+// what a window or a car door shows of the street around it
+vec3 around(vec3 d,float rough){ vec3 c=heaven(vec3(d.x,abs(d.y),d.z)); if(rough>.3) c=mix(vec3(.62,.70,.80),vec3(.30,.44,.68),clamp(d.y,0.,1.)); float a=atan(d.x,d.z)*5.; float roof=.24+.20*h21(vec2(floor(a),4.)); float wall=smoothstep(roof+.02+rough*.2,roof-.02-rough*.2,d.y); vec3 b=mix(vec3(.23,.19,.16),vec3(.34,.33,.31),h21(vec2(floor(a),9.))); vec2 g=fract(vec2(a*4.,d.y*22.)); b*=mix(1.,.45,step(.3,g.x)*step(.35,g.y)*step(.02,d.y)*(1.-rough)); c=mix(c,b,wall); return mix(c,vec3(.12,.12,.125),smoothstep(.02,-.10-rough*.3,d.y)); }
+)";
+static const char* FS_REAL = R"(
+in vec3 vP,vN,vL; in vec4 vC; flat in vec4 vM; layout(location=0) out vec4 o;
+uniform vec4 uSew,uGauze; uniform sampler2D uMirror; uniform vec2 uRes; uniform float uMirrorK,uFlip,uIndoor;
+vec3 bump(vec3 n,float h){ vec3 a=dFdx(vP),b=dFdy(vP),r=cross(b,n),q=cross(n,a); float D=dot(a,r); return normalize(abs(D)*n-sign(D)*(dFdx(h)*r+dFdy(h)*q)); }
+void main(){ int m=int(vM.x); if(m==24||torn(vP,uSew)||(uFlip>0.&&vP.y<-.02)) discard; vec3 E=uEye; if(uFlip>0.) E.y=-E.y;
+ if(uFlip<.5&&uGauze.w>.5&&vP.y>.45){ vec3 d=uGauze.xyz+vec3(0.,1.05,0.)-E; float L=length(d); d/=L; float u=dot(vP-E,d); if(u<L-.75&&length(vP-E-d*u)<.45+.5*h21(gl_FragCoord.xy)) discard; }   // what hides her is thinned out like a double exposure
+ vec3 g=normalize(cross(dFdx(vP),dFdy(vP))); if(dot(g,E-vP)<0.) g=-g; vec3 n=normalize(vN); if(dot(n,g)<0.) n=-n; vec3 V=normalize(E-vP),ag=abs(g); vec3 U=vec3(1,0,0),W=vec3(0,1,0); if(ag.y>.72) W=vec3(0,0,1); else if(ag.x>ag.z) U=vec3(0,0,1);
+ vec2 uv=vec2(dot(vP,U),dot(vP,W)); float px=length(fwidth(uv)); vec3 alb=vC.rgb*vC.rgb; float ro=.9,f0=.03,wet=0.,h=0.,em=vM.y*4.,thin=0.,flat_=0.; float grain=vn(uv*170.)*smoothstep(.010,.002,px)+.5*smoothstep(.002,.010,px); float dirt=fbm(uv*.55+3.);
+ if(m==12){ // tar: stones in it, patches, cracks, the two lighter tracks of the wheels
+  float st=mix(.5,h21(floor(uv*95.)),smoothstep(.016,.004,px)); vec3 v=vor(uv*vec2(.22,.16)+vec2(vn(uv*.9),vn(uv*.9+4.))*.5); alb*=.62+.55*st+.5*(dirt-.4); alb*=mix(.55,1.,smoothstep(.0,.006+px*.4,v.y+.012*step(.4,h21(floor(uv*1.3))))); alb*=1.+.16*cos(uv.x*3.6)*step(-1.6,uv.x)*step(uv.x,4.8); h=st*.004; wet=smoothstep(.50,.60,fbm(uv*vec2(.42,.20)+17.)); ro=.85; }
+ else if(m==13){ // paving stones
+  vec2 b=uv*vec2(1.55,1.10); b.x+=.5*mod(floor(b.y),2.); vec2 f=fract(b); float e=min(min(f.x,1.-f.x)/1.55,min(f.y,1.-f.y)/1.10),id=h21(floor(b)); float j=smoothstep(.004,.012+px*.5,e); float gum=smoothstep(.022,.016,length(fract(uv*.9+h21(floor(uv*.9))*.5)-.5)/.9)*step(.6,h21(floor(uv*.9)+3.)); alb*=(.78+.34*id)*(.86+.28*grain)*(.72+.62*dirt); alb*=mix(.36,1.,j); alb*=1.-.45*gum; h=j*.006+grain*.0012; wet=smoothstep(.56,.62,fbm(uv*vec2(.55,.32)+41.))*.9; wet=max(wet,(1.-j)*.25); ro=.8; }
+ else if(m==14){ // brick
+  vec2 b=uv*vec2(4.0,11.5); float r=floor(b.y); b.x+=.5*mod(r,2.); vec2 f=fract(b); float e=min(min(f.x,1.-f.x)/4.0,min(f.y,1.-f.y)/11.5),id=h21(floor(b)); float fade=smoothstep(.05,.014,px); float j=mix(.86,smoothstep(.003,.008+px*.4,e),fade); alb=mix(vec3(.40,.37,.33),alb*(.62+.75*mix(.5,id,fade))*(.85+.3*grain),j); alb*=.72+.62*dirt; h=j*.008*fade; }
+ else if(m==15){ alb*=(.90+.2*grain)*(.76+.5*dirt); alb*=1.-.25*smoothstep(.5,.75,vn(uv*vec2(3.1,.22)))*smoothstep(.3,.7,dirt); h=grain*.0012; }   // render, and what the rain drew on it
+ else if(m==16){ // a window: the sky on it, a room behind
+  vec3 r=reflect(-V,n); vec2 c=floor(uv*vec2(.55,.43)); float id=h21(c+2.); vec3 q=refract(-V,n,.8); vec2 in_=uv+vec2(dot(q,U),dot(q,W))/max(.2,-dot(q,n))*.9; vec3 room=mix(vec3(.045,.042,.040),vec3(.16,.13,.095),step(.6,id))*(.5+.9*vn(in_*1.7+id*9.)); float cur=step(.55,fract(id*7.))*smoothstep(.52,.50,abs(fract(uv.x*.55)-.5)*2.+.35); room=mix(room,vec3(.52,.50,.46)*(.55+.4*vn(vec2(uv.x*22.,1.)))*.6,cur*.8); alb=vec3(0.); em=0.; float fr=.10+.90*pow(1.-max(0.,dot(n,V)),4.); vec3 c1=mix(room,around(normalize(r+.012*vec3(vn(uv*1.3),vn(uv*1.3+7.),0.)),0.),clamp(fr+.16,0.,1.)); float sh=moonShadow(vP+g*.06); vec3 H=normalize(uMoonDir+V); c1+=uMoonCol*pow(max(0.,dot(n,H)),900.)*sh*6.; o=vec4(fogged(c1,vP),1.); return; }
+ else if(m==17){ ro=.12; f0=.05; alb*=.96+.08*h21(floor(uv*240.)); }      // the lacquer of a car
+ else if(m==18){ ro=.38; f0=.45; alb*=.8+.35*vn(uv*vec2(7.,2.)); }          // metal
+ else if(m==19){ // leaves
+  vec3 lq=vP*8.5; float a=vn(lq.xy+lq.z*.7),b=vn(lq.zy*1.1+lq.x*.6+9.); float leaf=vn(vP.xy*26.+vP.z*17.); float rim=1.-abs(dot(n,V)); if(a*.5+b*.5+leaf*.25<.34+.30*rim*rim) discard; n=normalize(n+(vec3(a,leaf,b)-.5)*1.5); alb*=.45+1.1*leaf+.35*b; thin=.55; }
+ else if(m==21){ // waxed floor of a hospital, tile by tile
+  vec2 b=uv*1.05,f=fract(b); float e=min(min(f.x,1.-f.x),min(f.y,1.-f.y)); float id=h21(floor(b)); alb*=(.93+.10*id)*(.95+.10*vn(uv*60.))*(.90+.2*dirt); alb*=mix(.80,1.,smoothstep(.002,.008+px,e)); flat_=.55; ro=.25; f0=.045; }
+ else if(m==22){ alb*=.92+.12*vn(vec2(dot(vL,U),dot(vL,W))*60.); alb*=.80+.35*vn(vec2(dot(vL,U)*9.,dot(vL,W)*2.)); }     // cloth, seen from as far as cloth is seen
+ else if(m==23){ alb*=.55+.8*vn(uv*vec2(26.,5.)); h=vn(uv*vec2(26.,5.))*.01; }                                                  // bark
+ else alb*=.93+.10*grain;
+ if(h>0.) n=bump(n,h*smoothstep(.03,.006,px)); wet*=(1.-uIndoor)*smoothstep(.8,.95,g.y); alb*=1.-.55*wet; ro=mix(ro,.04,wet);
+ float sh=moonShadow(vP+g*.07),dl=max(0.,dot(n,uMoonDir)); vec3 sun=uMoonCol*sh; float open=mix(.55,1.,smoothstep(0.,.55,vP.y))*step(.001,1.-g.y*g.y*.0)+0.; if(g.y>.7) open=1.; vec3 amb=mix(uAmbDown,uAmbUp,n.y*.5+.5)*open; vec3 Lp=pointLights(vP,n,.25);
+ vec3 c=alb*(sun*(dl+thin*max(0.,.6-dl)*.8)+amb+Lp); if(thin>0.) c+=alb*vec3(.9,1.1,.3)*sun*pow(max(0.,dot(-V,uMoonDir)),3.)*.9;
+ vec3 H=normalize(uMoonDir+V),R=reflect(-V,n); float fr=f0+(1.-f0)*pow(1.-max(0.,dot(n,V)),5.)*(1.-ro*.8); float gl=mix(900.,14.,sqrt(ro)); c+=sun*step(.001,dl)*pow(max(0.,dot(n,H)),gl)*(gl*.02+.1)*(fr*2.+.02)*(1.-ro);
+ vec3 en=uIndoor>.5?mix(uAmbDown,uAmbUp*1.3,smoothstep(-.2,.7,R.y)):around(R,ro); if(ro<.6) c+=en*fr*(m==18?alb*1.4+.1:vec3(1.))*(1.-ro*.6)*mix(1.,open,.6);
+ float mir=max(wet,flat_); if(mir>0.&&uFlip<=0.&&uMirrorK>0.){ vec2 q=gl_FragCoord.xy/uRes+(vec2(vn(uv*5.),vn(uv*5.+8.))-.5)*.006; vec3 r=vec3(0.); float b=flat_>0.?.010:.0015; for(int i=0;i<4;i++) r+=texture(uMirror,clamp(q+vec2(float(i&1)-.5,float(i>>1)-.5)*b*vec2(.5,1.6),.001,.999)).rgb*.25; float k=flat_>0.?.06+.55*pow(1.-max(0.,V.y),3.):.08+.92*pow(1.-max(0.,V.y),3.); c=mix(c,r,clamp(k*mir,0.,.85)); }
+ c+=vC.rgb*vC.rgb*em; o=vec4(fogged(c,vP),1.); }
+)";
+
 static const char* VS_SPRITE = R"(
 layout(location=0) in vec2 aQ;
 layout(location=4) in vec4 iPos; layout(location=5) in vec4 iAnim; layout(location=6) in vec4 iTint; layout(location=7) in vec4 iA; layout(location=8) in vec4 iB;
 uniform mat4 uVP; uniform vec3 uEyeV; uniform float uCamYaw,uT,uFlip,uShadowPass; uniform vec4 uCell; uniform vec4 uGrid; uniform vec3 uLightDir;
-out vec2 vUV; out vec3 vP; flat out vec3 vBase; flat out vec3 vR,vT; flat out vec4 vTint,vA,vB; out vec2 vQ; layout(location=10) in vec4 iD; flat out float vLive;
-void main(){ vLive=iD.y; float face=uShadowPass>0.?atan(uLightDir.x,uLightDir.z):uCamYaw; vec3 T=vec3(sin(face),0.,cos(face)),R=vec3(cos(face),0.,-sin(face)); 
+out vec2 vUV; out vec3 vP; flat out vec3 vBase; flat out vec3 vR,vT; flat out vec4 vTint,vA,vB; out vec2 vQ; layout(location=9) in vec4 iC; layout(location=10) in vec4 iD; flat out vec4 vGo,vHow;
+void main(){ float face=uShadowPass>0.?atan(uLightDir.x,uLightDir.z):uCamYaw; vec3 T=vec3(sin(face),0.,cos(face)),R=vec3(cos(face),0.,-sin(face)); 
  float rel=iPos.w-uCamYaw; float o=floor(rel/(PI/4.)+.5); o=mod(o,8.); float flip=1.; if(o>4.5){o=8.-o;flip=-1.;}
  float dt=max(0.,uT-iAnim.w); float fr=floor(dt*iAnim.z); fr=iB.y>0.?mod(fr,iAnim.y):min(fr,iAnim.y-1.); float cell=(iAnim.x+fr)*5.+o;
  float col=mod(cell,uGrid.x),row=floor(cell/uGrid.x); vec2 q=aQ; vec2 cq=vec2(flip>0.?q.x:1.-q.x,1.-q.y); vUV=(vec2(col,row)+mix(vec2(.002),vec2(.998),cq))*uGrid.yz;
- float s=iB.x; vec3 w=iPos.xyz+vec3(0.,iB.w,0.)+R*((q.x-.5)*uCell.x*s)+vec3(0.,(q.y*uCell.y-uCell.z)*s,0.); vP=w; vBase=iPos.xyz; vR=R*flip; vT=T; vTint=iTint; vA=iA; vB=iB; vQ=q;
+ float s=iB.x; vec3 w=iPos.xyz+vec3(0.,iB.w,0.)+R*((q.x-.5)*uCell.x*s)+vec3(0.,(q.y*uCell.y-uCell.z)*s,0.); vP=w; vBase=iPos.xyz; vR=R*flip; vT=T; vGo=vec4(dot(iC.xyz,R),-dot(iC.xyz,T),iC.w,flip); vHow=vec4(iD.y,iD.z,iA.x*2.3+iD.x,0.); vTint=iTint; vA=iA; vB=iB; vQ=q;
  if(uFlip>0.) w.y=-w.y; gl_Position=uVP*vec4(w,1.);
  if(uShadowPass<=0.&&uFlip<=0.){ vec4 n=uVP*vec4(w+normalize(uEyeV-w)*.55*s,1.); gl_Position.z=n.z/n.w*gl_Position.w; } }
 )";
@@ -171,21 +216,29 @@ float pick(vec2 t,float l,out float far){ ivec2 c=cellOf(t); far=9.; if(sheet(iv
 )"
 static const char* FS_SPRITE = SHEET_PICK R"(
 in vec2 vUV; in vec3 vP; flat in vec3 vBase; flat in vec3 vR,vT; flat in vec4 vTint,vA,vB; in vec2 vQ; layout(location=0) out vec4 o;
-uniform highp sampler2DArray uNrm; uniform sampler2D uPal; uniform vec2 uTexel; uniform float uPitch,uFlip; uniform vec4 uCell; uniform vec4 uSew;
-vec4 dye(float k){ if(k<.5||k>127.5) return vec4(0); float m=floor((k-1.)/3.),ink=k-1.-m*3.; return vec4(texelFetch(uPal,ivec2(int(m+.5),int(vA.x+.5)),0).rgb*(ink>1.5?.70:ink>.5?.90:1.),1.); }
+uniform highp sampler2DArray uNrm; uniform sampler2D uPal; uniform vec2 uTexel; uniform float uPitch,uFlip; uniform vec4 uCell; uniform vec4 uSew; uniform float uReal;
+vec4 dye(float k){ if(k<.5||k>127.5) return vec4(0); float m=floor((k-1.)/3.),ink=k-1.-m*3.; return vec4(texelFetch(uPal,ivec2(int(m+.5),int(vA.x+.5)),0).rgb*(uReal>.5?1.:ink>1.5?.70:ink>.5?.90:1.),1.); }
 vec4 near(vec2 t){ return dye(sheet(ivec2(floor(t)),cellOf(vUV/uTexel*uFine),vA.x)); }
-flat in float vLive; uniform float uUnder,uCord;
-void main(){ vec3 uv=vec3(vUV,vA.x); vec2 tx=vUV/uTexel*uFine; float far; vec4 c=dye(pick(tx,vA.x,far)); vec4 nn=texture(uNrm,uv); vec2 sp=vQ*vec2(128.,112.); vec2 px=floor(sp); float fw=fwidth(sp.x);
+flat in vec4 vGo,vHow; uniform vec4 uGrid;   // vGo: how fast it goes to the right and away (m/s), struck, mirrored; vHow: alive, how loose hair and cloth are, its own time
+// No picture is ever quite still: the figure breathes and turns its head, what hangs at its edges swings and stays behind when it runs, a blow
+// presses it together. Returns where the sheet is read for what is seen at q; feet and face keep their shape.
+vec2 moved(vec2 q){ float t=uTime+vHow.z,X=(q.x-.5)*uCell.x,Y=q.y*uCell.y-uCell.z; float up=smoothstep(.25,1.35,Y),edge=smoothstep(.07,.40,abs(X))*smoothstep(-.02,.25,Y); vec2 d=vec2(0.);
+ float br=sin(t*2.1); d.y+=.016*br*up; d.x+=X*.030*br*exp(-pow((Y-.95)/.28,2.)); d.x+=.013*sin(t*.83)*smoothstep(.8,1.6,Y);
+ float sp=clamp(length(vGo.xy)/6.,0.,1.); d.x+=edge*vHow.y*(.020+.030*sp)*(sin(t*(2.7+5.*sp)-Y*4.5+(X>0.?.9:0.))+.5*sin(t*1.3+Y*2.)); d.y+=edge*vHow.y*.016*(sin(t*(3.1+5.*sp)+X*6.)+sp*1.6);
+ d.x+=clamp(vGo.x,-9.,9.)*(.0075*max(Y,0.)-.020*edge*min(vHow.y,1.6)); d.y-=max(Y,0.)*.10*vGo.z; d.x+=X*.14*vGo.z; return clamp(q-d*vHow.x/uCell.xy,vec2(.004),vec2(.996)); }
+void main(){ vec2 mq=vB.z>0.?vQ:moved(vQ),dq=(mq-vQ)*vec2(vGo.w,-1.)*uGrid.yz; vec3 uv=vec3(vUV+dq,vA.x); vec2 tx=uv.xy/uTexel*uFine; float far; vec4 c=dye(pick(tx,vA.x,far)); vec4 nn=texture(uNrm,uv); vec2 sp=mq*vec2(128.,112.); vec2 px=floor(sp); float fw=fwidth(sp.x);
  if(uFlip>0.&&vP.y<-.02) discard;
  // the couched cord around every figure: 1.2 cells outside the silhouette
- const float R=1.25; if(c.a<.5&&(far>R*uFine||vQ.x<.01||vQ.x>.99||vQ.y<.01||vQ.y>.99)) discard;
+ if(uReal>.5&&vB.z<=0.){ if(c.a<.5||h21(floor(gl_FragCoord.xy)+3.)>vTint.a*1.02) discard; vec3 v=nn.xyz*2.-1.,U=vec3(0.,cos(uPitch),0.)-vT*sin(uPitch),K=vec3(0.,sin(uPitch),0.)+vT*cos(uPitch); vec3 n=normalize(vR*v.x+U*v.y+K*v.z),N=n; vec3 a=c.rgb*c.rgb*vTint.rgb*(.90+.16*vn(sp*2.3)); float sh=vA.w<-.5?1.:moonShadow(vP+n*.12+uMoonDir*.55); float dl=max(0.,dot(N,uMoonDir)*.88+.12),up=n.y*.5+.5; float low=mix(.55,1.,smoothstep(0.,.5,vP.y-vBase.y)); vec3 V=normalize(uEye-vP);
+  vec3 col=a*(uMoonCol*dl*sh+mix(uAmbDown,uAmbUp,up)*low+pointLights(vP,n,.35)); col+=(uAmbUp*.5+uMoonCol*sh*.35)*pow(1.-max(0.,dot(n,V)),3.)*.16*(.3+a); col+=c.rgb*c.rgb*nn.a*min(vA.z,1.5)*.9; col=mix(col,vec3(2.2,2.3,2.6),vA.y); o=vec4(fogged(col,vP),1.); return; }
+ const float R=1.25,CORD=.95; if(c.a<.5&&(far>R*uFine||vQ.x<.01||vQ.x>.99||vQ.y<.01||vQ.y>.99)) discard;
  vec3 U=vec3(0.,cos(uPitch),0.)-vT*sin(uPitch),K=vec3(0.,sin(uPitch),0.)+vT*cos(uPitch); vec3 V=normalize(uEye-vP);
  if(vB.z<=0.){ float sh=moonShadow(vBase+vec3(0.,.7,0.)+uMoonDir*.75);
   float id2; vec2 cc2,T; vec3 v=nn.xyz*2.-1.; float ang=(v.x>0.?.62:-.62)+(v.y<-.2?.5:0.); vec2 k=stitch(sp,ang,1.,6.5,cc2,T,id2); if(id2*.9>vTint.a||k.y>vTint.a*4.-id2*3.) discard;
-  if(c.a<.5){ if(vLive>0.&&far>uCord*uFine) discard; float tw=.55+.45*sin((sp.x+sp.y*1.0)*2.6); vec3 cd=mix(vec3(.030,.022,.050),GOLD*.55,vA.z>1.5?1.:.0); vec3 L=uAmbUp*2.+uMoonCol*sh*.6+pointLights(vP,K,.5); vec3 col=cd*tw*L*1.6+vec3(1.,.85,.6)*pow(tw,6.)*L*(vA.z>1.5?.35:.03); col=mix(col,vec3(2.2,2.3,2.6),vA.y); o=vec4(fogged(sighted(col),vP),1.); return; }
+  if(c.a<.5){ if(far>CORD*uFine) discard; float tw=.55+.45*sin((sp.x+sp.y*1.0)*2.6); vec3 cd=mix(vec3(.030,.022,.050),GOLD*.55,vA.z>1.5?1.:.0); vec3 L=uAmbUp*2.+uMoonCol*sh*.6+pointLights(vP,K,.5); vec3 col=cd*tw*L*1.6+vec3(1.,.85,.6)*pow(tw,6.)*L*(vA.z>1.5?.35:.03); col=mix(col,vec3(2.2,2.3,2.6),vA.y); o=vec4(fogged(sighted(col),vP),1.); return; }
   vec3 n=normalize(vR*v.x+U*v.y+K*v.z); vec3 T3=normalize(vR*T.x+U*T.y),B3=normalize(vR*-T.y+U*T.x); float det=smoothstep(.75,.35,fw); float rnd=sqrt(max(0.,1.-k.x*k.x)); vec3 tn=normalize(n+B3*k.x*.55*det); float body=mix(.92,(.50+.50*rnd)*(.72+.28*smoothstep(0.,.12,k.y)*smoothstep(1.,.88,k.y)),det);
   vec3 alb=c.rgb*c.rgb*vTint.rgb*(.86+.28*id2); vec3 p=vP+n*.10; float dl=max(0.,dot(tn,uMoonDir)*.75+.25); vec3 D,S; silkLights(p,tn,T3,V,.35,D,S); vec3 L=mix(uAmbDown,uAmbUp,n.y*.5+.5)*1.35+uMoonCol*dl*sh+D; float th=dot(T3,normalize(uMoonDir+V)); S+=uMoonCol*pow(max(0.,1.-th*th),20.)*sh*.8;
-  vec3 col=alb*L*body*1.15+(alb*.7+vec3(.035))*S*rnd*1.1; float rl=pow(1.-max(0.,dot(n,V)),2.5)*max(0.,dot(n,uMoonDir)+.25); col+=uMoonCol*rl*(.35+.65*sh)*.45*body; col+=c.rgb*c.rgb*nn.a*min(vA.z,1.5)*2.4*(.55+.6*rnd); if(vLive>0.){ float kk=pick(tx,vA.x,far); float big=texelFetch(uPal,ivec2(int((kk-1.)/3.),int(vA.x+.5)),0).a; col*=mix(1.,uUnder,big*(1.-min(1.,nn.a*1.5))); } col=mix(col,vec3(2.2,2.3,2.6),vA.y); col=sighted(col); o=vec4(fogged(col,vP),1.); return; }
+  vec3 col=alb*L*body*1.15+(alb*.7+vec3(.035))*S*rnd*1.1; float rl=pow(1.-max(0.,dot(n,V)),2.5)*max(0.,dot(n,uMoonDir)+.25); col+=uMoonCol*rl*(.35+.65*sh)*.45*body; col+=c.rgb*c.rgb*nn.a*min(vA.z,1.5)*2.4*(.55+.6*rnd); col=mix(col,vec3(2.2,2.3,2.6),vA.y); col=sighted(col); o=vec4(fogged(col,vP),1.); return; }
  // A vision: the pattern before the silk. Loose basting while it may still change, gold laid down once it will not.
  float cert=vA.w; float dash=step(fract((sp.x-sp.y)*.115+(cert>.5?0.:uTime*.55)),mix(.60,1.,cert)); if(c.a<.5){ float tw=.7+.3*sin((sp.x+sp.y)*2.6); vec3 col=vTint.rgb*(1.55+1.1*cert)*tw*dash; o=vec4(col*vB.z*vTint.a,(.20+.6*dash)*vB.z*vTint.a); return; }
  float lum=dot(c.rgb,vec3(.3,.6,.1)); float row=mod(px.y+floor(cert>.5?0.:(px.x*.0)),cert>.5?2.:4.); float run=step(fract(px.x*.09+px.y*.37+(cert>.5?0.:uTime*.25)),mix(.45,.92,cert)); float fil=step(row,.5)*run; float inner=0.; { vec4 a1=near(tx+vec2(uFine,0)),a2=near(tx+vec2(0,uFine)); inner=step(.16,max(abs(dot(a1.rgb,vec3(.3,.6,.1))-lum),abs(dot(a2.rgb,vec3(.3,.6,.1))-lum)))*a1.a; }
@@ -194,57 +247,6 @@ void main(){ vec3 uv=vec3(vUV,vA.x); vec2 tx=vUV/uTexel*uFine; float far; vec4 c
 static const char* FS_SPRITE_DEPTH = SHEET_PICK R"(
 in vec2 vUV; in vec3 vP; flat in vec3 vBase; flat in vec3 vR,vT; flat in vec4 vTint,vA,vB; in vec2 vQ; uniform vec4 uGrid;
 void main(){ float far; vec2 t=vUV/uGrid.yz*vec2(128.,112.)*uFine; if(vTint.a<.4||pick(t,vA.x,far)<.5) discard; }
-)";
-
-// The living: a body is a swarm of silk. Each thread belongs to one material of the figure (hair, cloth, skin) for good,
-// and uHome says where that material is in every picture: a thread therefore runs down the hair it is part of, and
-// goes from pose to pose instead of being cut. No thread is stored anywhere: all of it is worked out here from the time.
-static const char* VS_MOTE = R"(
-layout(location=0) in vec2 aQ;
-layout(location=4) in vec4 iPos; layout(location=5) in vec4 iAnim; layout(location=6) in vec4 iTint; layout(location=7) in vec4 iA; layout(location=8) in vec4 iB; layout(location=9) in vec4 iC; layout(location=10) in vec4 iD;
-uniform mat4 uVP; uniform vec3 uEyeV; uniform float uCamYaw,uT,uPitch,uFine; uniform vec4 uCell,uGrid; uniform int uMotes; uniform vec4 uLook;
-uniform highp sampler2D uHome,uRows; uniform highp sampler2DArray uNrm,uCol_; uniform sampler2D uPal;
-out vec2 vQ; out vec2 vCellP; flat out vec3 vCol,vSpec; flat out vec4 vK; out vec3 vW;
-const float ROWS=64.,COLS=16.;
-vec2 tex(float cell,float row,float col){ vec2 c=vec2(mod(cell,uGrid.x),floor(cell/uGrid.x)); return texelFetch(uHome,ivec2(int(c.x*COLS+col+.5),int(iA.x*768.+c.y*ROWS+row+.5)),0).rg; }
-// where the thread (k down the material, b across it) is in that picture; x < 0 where the material is out of sight
-vec2 home(float cell,float r0,float n,float k,float b){ float r=clamp(k*n-.5,0.,n-1.),c=clamp(b*COLS-.5,0.,COLS-1.); float ri=min(floor(r),max(0.,n-2.)),ci=min(floor(c),COLS-2.); vec2 f=vec2(c-ci,min(1.,r-ri)); vec2 p=tex(cell,r0+ri,ci); if(p.x<0.) return vec2(-1.); float o=n>1.5?1.:0.; return mix(mix(p,tex(cell,r0+ri,ci+1.),f.x),mix(tex(cell,r0+ri+o,ci),tex(cell,r0+ri+o,ci+1.),f.x),f.y); }
-void none(){ gl_Position=vec4(2.,2.,2.,1.); vQ=vec2(0); vCellP=vec2(0); vCol=vSpec=vec3(0); vK=vec4(0); vW=vec3(0); }
-void main(){ float id=float(gl_InstanceID%uMotes)+iD.x*7919.; vec4 h=vec4(h21(vec2(id,1.3)),h21(vec2(id,7.7)),h21(vec2(id,13.1)),h21(vec2(id,29.9)));
- vec3 T=vec3(sin(uCamYaw),0.,cos(uCamYaw)),R=vec3(cos(uCamYaw),0.,-sin(uCamYaw)); float rel=iPos.w-uCamYaw; float o=mod(floor(rel/(PI/4.)+.5),8.),flip=1.; if(o>4.5){o=8.-o;flip=-1.;}
- float dt=max(0.,uT-iAnim.w)*iAnim.z, f0=floor(dt), fr=iB.y>0.?mod(f0,iAnim.y):min(f0,iAnim.y-1.), pr=iB.y>0.?mod(f0+iAnim.y-1.,iAnim.y):clamp(f0-1.,0.,iAnim.y-1.); float cell=(iAnim.x+fr)*5.+o,was=(iAnim.x+pr)*5.+o;
- vec4 m=floor(texelFetch(uRows,ivec2(int(fract(id*.7548776662+.5)*ROWS),int(iA.x+.5)),0)*255.+.5); if(m.y<.5){ none(); return; }
- float share=m.w/255.; float run=iD.y*(.05+.10*h.x)*smoothstep(.02,.10,share)*4./max(4.,m.y*.5); float k=fract(fract(id*.7548776662+.5)*ROWS/m.y-m.x/m.y+uT*run),b=fract(id*.5698402910+.013*sin(uT*.7+h.y*40.)*iD.y);
- vec2 A=home(was,m.x,m.y,k,b),B=home(cell,m.x,m.y,k,b); if(B.x<0.){ none(); return; } float u=A.x<0.?1.:smoothstep(0.,.75,dt-f0); if(iB.y<=0.&&f0>=iAnim.y) u=1.; vec2 p=mix(A,B,u); float dk=.9/max(2.,m.y); vec2 B2=home(cell,m.x,m.y,k<.5?k+dk:k-dk,b); vec2 dir=(k<.5?B2-B:B-B2)*vec2(uCell.x,-uCell.y); dir.x*=flip;
- vec2 at=vec2(mod(cell,uGrid.x),floor(cell/uGrid.x))+B; float in_=0.; { ivec2 e=ivec2(at*uGrid.yz*vec2(textureSize(uCol_,0).xy)); for(int i=0;i<5;i++){ float t=floor(texelFetch(uCol_,ivec3(e+ivec2(i==1?2:i==2?-2:0,i==3?2:i==4?-2:0),int(iA.x+.5)),0).r*255.+.5); if(t>.5&&t<127.5&&abs(floor((t-1.)/3.)-m.z)<.5) in_=1.; } }   // between two sleeves there is no sleeve
- vec4 nn=textureLod(uNrm,vec3(at*uGrid.yz,iA.x),0.); vec3 v=nn.xyz*2.-1.; if(flip<0.) p.x=1.-p.x; vec3 U=vec3(0.,cos(uPitch),0.)-T*sin(uPitch),K=vec3(0.,sin(uPitch),0.)+T*cos(uPitch); vec3 n=normalize(R*flip*v.x+U*v.y+K*max(.2,v.z));
- float s=iB.x; vec3 up=vec3(0.,1.,0.); vec3 w=iPos.xyz+vec3(0.,iB.w,0.)+R*((p.x-.5)*uCell.x*s)+up*(((1.-p.y)*uCell.y-uCell.z)*s);
- float ends=smoothstep(0.,.10,k)*smoothstep(1.,.90,k); float size=mix(1.,ends,step(.0001,run))*in_;
- float hgt=clamp(w.y-iPos.y,0.,2.5); vec3 off=vec3(0); float free=0.;
- // it breathes
- vec2 wv=vec2(vn(vec2(w.y*3.+uT*.8,h.z*9.)),vn(vec2(w.x*3.-uT*.7,h.w*9.+5.)))-.5; off+=(R*wv.x+up*wv.y)*.085*s*iD.y*(.4+h.y);
- // some threads come loose, drift away and are sewn again
- float lo=step(1.-uLook.x*iD.z,h.w); if(lo>0.){ float l=fract(uT*(.22+.2*h.y)+h.z); free=l; float a=h.x*6.28+uT*(1.2+h.y); off+=(R*(sin(a)*.20+.28*l)+up*(.55*l+.05*cos(a))+T*cos(a)*.18)*l*1.35*s; size*=smoothstep(0.,.1,l)*(1.-l); }
- // it trails behind when it runs, the loosest threads most
- float sp=length(iC.xyz); vec3 lag=iC.xyz*(.006+.060*h.z*h.z*h.z+.13*lo*h.x)*(.45+.4*hgt); float ll=length(lag); lag*=min(1.,1.1*s/max(ll,.001)); off-=lag; off+=(R*sin(uT*9.+hgt*4.+h.x*6.)+up*cos(uT*8.+h.y*6.))*min(sp,8.)*.004*h.y*s;
- // struck, it flies apart; dead, it comes undone from one side to the other
- vec3 rd=normalize(vec3(h.x-.5,h.y*.8-.15,h.z-.5)+n*.35); off+=rd*iC.w*(.10+.75*h.w*h.w)*s; float gone=clamp((h.x*.55+.45*(1.-clamp(hgt/1.8,0.,1.))-iTint.w)*3.2+step(iTint.w,.999)*.12,0.,1.)*step(iTint.w,.999); off+=(rd*.5+up*.9+R*.4*sin(uT*2.+h.y*6.))*gone*s; size*=1.-gone; free=max(free,gone);
- if(size<.02){ none(); return; } w+=off; vec3 V=normalize(uEyeV-w);
- vec3 D3=R*dir.x+up*dir.y; float dl0=length(D3); D3=dl0>.0005?D3/dl0:up; float a0=(h.y-.5)*mix(1.2,.42,smoothstep(.03,.12,share)); D3=normalize(D3*cos(a0)+cross(K,D3)*sin(a0)); D3=normalize(mix(D3,normalize(R*sin(h.x*6.3+uT)+up*cos(h.x*6.3+uT)),free*.8)); if(sp>1.) D3=normalize(mix(D3,(dot(D3,iC.xyz)<0.?-1.:1.)*iC.xyz/sp,min(.65,sp*.05)*h.z));
- vec3 S3=normalize(cross(V,D3)); float cp=uCell.x/128.*s; float L=cp*mix(1.7,4.6,smoothstep(.02,.14,share))*(.65+.7*h.z)*uLook.z*(1.+min(.8,ll*1.5)),W=max(cp*uLook.y*(.75+.5*h.x),.55*uLook.w*length(uEyeV-w)); size=sqrt(size);
- vec3 P=w+D3*((aQ.y-.5)*L*size)+S3*((aQ.x-.5)*W*mix(.5,1.,size)*2.); vW=P; vQ=vec2(aQ.x*2.-1.,aQ.y*2.-1.); vec3 ce=P-off-iPos.xyz-vec3(0.,iB.w,0.); vCellP=vec2(dot(P-iPos.xyz-vec3(0.,iB.w,0.),R)/(uCell.x*s),((P.y-iPos.y-iB.w)/s+uCell.z)/uCell.y); if(flip<0.) vCellP.x=-vCellP.x; vCellP.x+=.5; vCellP.y=1.-vCellP.y;
- // one light for the whole thread
- vec3 c=texelFetch(uPal,ivec2(int(m.z+.5),int(iA.x+.5)),0).rgb; vec3 alb=c*c*iTint.rgb*(.62+.75*h.y*h.y+.25*h.x); float sh=moonShadow(iPos.xyz+vec3(0.,.7,0.)+uMoonDir*.75); vec3 tn=normalize(n+S3*(h.x-.5)*.7); float dl=max(0.,dot(tn,uMoonDir)*.75+.25); vec3 D,S; silkLights(w+n*.1,tn,D3,V,.35,D,S); vec3 Li=mix(uAmbDown,uAmbUp,n.y*.5+.5)*1.35+uMoonCol*dl*sh+D; float th=dot(D3,normalize(uMoonDir+V)); S+=uMoonCol*pow(max(0.,1.-th*th),20.)*sh*.8;
- float glint=pow(.5+.5*sin(k*m.y*.55-uT*2.6+h.x*1.2),8.)*smoothstep(.03,.10,share)*iD.y; float rl=pow(1.-max(0.,dot(n,V)),2.5)*max(0.,dot(n,uMoonDir)+.25);
- vCol=alb*Li*1.12+uMoonCol*rl*(.35+.65*sh)*.40+c*c*nn.a*min(iA.z,1.5)*2.4; vCol+=alb*(uAmbUp+uMoonCol*.35)*(free*1.6+glint*.9); vSpec=(alb*.8+vec3(.03))*S*(1.+glint*1.6); vCol=mix(vCol,vec3(2.2,2.3,2.6),iA.y);
- vK=vec4(iA.x,cell,m.z,free); gl_Position=uVP*vec4(P,1.); vec4 q=uVP*vec4(P+V*(.58+.10*h.w-.34*min(1.,free*2.5)*step(.001,free))*s,1.); gl_Position.z=q.z/q.w*gl_Position.w; }
-)";
-static const char* FS_MOTE = R"(
-in vec2 vQ; in vec2 vCellP; flat in vec3 vCol,vSpec; flat in vec4 vK; in vec3 vW; layout(location=0) out vec4 o; uniform highp sampler2DArray uCol_; uniform sampler2D uPal; uniform vec4 uGrid; uniform float uFlip;
-void main(){ float e=1.-vQ.y*vQ.y; if(abs(vQ.x)>sqrt(max(0.,e))) discard; if(uFlip>0.&&vW.y<-.02) discard;
- // eyes, mouths, buckles: the small things of a figure stay in sight, no thread lies over them
- if(vCellP.x>0.&&vCellP.x<1.&&vCellP.y>0.&&vCellP.y<1.){ vec2 at=vec2(mod(vK.y,uGrid.x),floor(vK.y/uGrid.x))+vCellP; float t=floor(texelFetch(uCol_,ivec3(at*uGrid.yz*vec2(textureSize(uCol_,0).xy),int(vK.x+.5)),0).r*255.+.5); if(t>.5&&t<127.5&&texelFetch(uPal,ivec2(int((t-1.)/3.),int(vK.x+.5)),0).a<.5) discard; }
- float rnd=sqrt(max(0.,1.-vQ.x*vQ.x)); vec3 c=vCol*(.42+.62*rnd)*(.80+.20*e)+vSpec*rnd*e; o=vec4(fogged(sighted(c),vW),1.); }
 )";
 
 // The shadow a lamp throws: the actor's own outline laid on the ground.
@@ -298,9 +300,9 @@ in vec2 q; in float vA; layout(location=0) out vec4 o; uniform vec3 uCol; void m
 static const char* VS_FULL = R"(out vec2 uv; void main(){ vec2 p=vec2(float((gl_VertexID<<1)&2),float(gl_VertexID&2)); uv=p; gl_Position=vec4(p*2.-1.,1.,1.); })";
 
 static const char* FS_SKY = R"(
-in vec2 uv; layout(location=0) out vec4 o; uniform mat4 uInv; uniform vec3 uEye,uTop,uHor,uMoonDir,uMoonCol; uniform float uTime,uStars,uAurora,uDisc,uFlip; uniform float uSight;
+in vec2 uv; layout(location=0) out vec4 o; uniform mat4 uInv; uniform vec3 uEye,uTop,uHor,uMoonCol; uniform float uStars,uAurora,uDisc,uFlip; uniform float uSight,uReal;
 // The sky is the bare cloth, with the few things that were sewn on it first.
-void main(){ vec4 a=uInv*vec4(uv*2.-1.,1.,1.); vec3 d=normalize(a.xyz/a.w-uEye); if(uFlip>0.) d.y=-d.y; vec2 s=vec2(atan(d.x,d.z)*9.,d.y*10.); float px=length(fwidth(s))*.7; float t=clamp(d.y*1.6+.05,0.,1.); vec3 base=mix(uHor,uTop,pow(t,.55));
+void main(){ vec4 a=uInv*vec4(uv*2.-1.,1.,1.); vec3 d=normalize(a.xyz/a.w-uEye); if(uFlip>0.) d.y=-d.y; if(uReal>.5){ o=vec4(heaven(d),1.); return; } vec2 s=vec2(atan(d.x,d.z)*9.,d.y*10.); float px=length(fwidth(s))*.7; float t=clamp(d.y*1.6+.05,0.,1.); vec3 base=mix(uHor,uTop,pow(t,.55));
  vec2 cc,T; float id; float w=.075; vec3 v=vor(s*.16+vec2(vn(s*.3),0.)*.6); vec2 k=stitch(s,floor(v.z*5.)*.16-.3,w,w*16.,cc,T,id); float band=pow(clamp(cc.y/16.+.05,0.,1.),.55); vec3 c=mix(uHor,uTop,floor(band*9.+id*1.1)/9.)*(.62+.6*id)*(.45+.55*sqrt(max(0.,1.-k.x*k.x)));
  vec2 g=floor(s*1.7); vec2 f=fract(s*1.7)-.5-(h22(g)-.5)*.5; float hs=h21(g+7.); if(hs>.72&&uStars>0.){ float z=(.08+.16*fract(hs*37.)); vec2 r=vec2(f.x+f.y,f.x-f.y)*.7071; float st=max(max(step(abs(f.x),.018)*step(abs(f.y),z),step(abs(f.y),.018)*step(abs(f.x),z)),max(step(abs(r.x),.013)*step(abs(r.y),z*.6),step(abs(r.y),.013)*step(abs(r.x),z*.6))); c+=vec3(.95,.90,.75)*st*uStars*(.55+.45*sin(uTime*1.3+hs*90.)); }
  vec3 mr=normalize(cross(vec3(0,1,0),uMoonDir)),mu=cross(uMoonDir,mr); vec2 mp=vec2(dot(d,mr),dot(d,mu))*step(0.,dot(d,uMoonDir))+step(dot(d,uMoonDir),0.)*9.; float r=length(mp); float R=.085; if(uDisc>0.&&r<R*1.75){ float an=atan(mp.x,mp.y); float ring=fract(r/R*11.); float seam=step(.12,fract(an*4.+floor(r/R*11.)*.5)); if(r<R) c=vec3(2.3,1.75,.85)*(.35+.65*sqrt(max(0.,1.-pow(ring*2.-1.,2.))))*(.55+.45*seam)*uDisc; else if(fract(an*24./6.2832)<.32&&r>R*1.12&&r<R*(mod(floor(an*24./6.2832),2.)>.5?1.7:1.4)) c+=vec3(1.5,1.1,.5)*uDisc; }
@@ -328,13 +330,16 @@ static const char* FS_POST = R"(
 in vec2 uv; layout(location=0) out vec4 o; uniform sampler2D uHdr,uBloom,uSoft,uSoft2,uAir; uniform highp sampler2D uDepth; uniform mat4 uInv; uniform vec3 uEye; uniform float uTime;
 uniform vec4 uP0,uP1,uP2; uniform vec4 uFade; uniform vec3 uLift,uGain; uniform vec2 uRes;
 vec3 aces(vec3 x){ return clamp((x*(2.51*x+.03))/(x*(2.43*x+.59)+.14),0.,1.); }
+vec3 at(vec2 q){ vec4 a=uInv*vec4(q*2.-1.,texture(uDepth,q).r*2.-1.,1.); return a.xyz/a.w; }
+float corners(vec2 q){ vec3 P=at(q); vec2 e=1./vec2(textureSize(uDepth,0)); vec3 a=at(q+vec2(e.x,0.))-P,a2=P-at(q-vec2(e.x,0.)),b=at(q+vec2(0.,e.y))-P,b2=P-at(q-vec2(0.,e.y)); if(dot(a2,a2)<dot(a,a)) a=a2; if(dot(b2,b2)<dot(b,b)) b=b2; vec3 n=normalize(cross(a,b)); float L=length(P-uEye); if(L>60.) return 1.; float r=clamp(.62/L,.004,.16),t=6.2832*fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715)))),s=0.; for(int i=0;i<12;i++){ float k=(float(i)+.5)/12.; vec2 d=vec2(cos(t+k*15.),sin(t+k*15.))*r*sqrt(k)*vec2(uRes.y/uRes.x,1.)*1.6; vec3 v=at(clamp(q+d,.001,.999))-P; float l=dot(v,v); s+=max(0.,dot(v,n)-.02*L*.1)/(sqrt(l)+.02)*smoothstep(1.4,.2,sqrt(l)); } return clamp(1.-s/12.*1.7,0.,1.); }
 void main(){ vec2 p=uv; float rw=uP1.w; if(rw>0.){ float b=floor(p.y*90.); p.x+=(h21(vec2(b,floor(uTime*30.)))-.5)*.05*rw*step(.6,h21(vec2(b,floor(uTime*17.)))); p.y+=sin(p.y*7.+uTime*40.)*.002*rw; }
  float ab=uP0.w; vec2 c=p-.5; vec3 col; vec2 off=c*ab*.02; if(ab>.001) col=vec3(texture(uHdr,p+off).r,texture(uHdr,p).g,texture(uHdr,p-off).b); else col=texture(uHdr,p).rgb;
+ if(uP2.z>.5) col*=corners(p);
  float z=texture(uDepth,p).r; vec4 a=uInv*vec4(p*2.-1.,z*2.-1.,1.); float L=length(a.xyz/a.w-uEye); float coc=clamp((abs(L-uP1.x)-uP1.x*.28)/(uP1.x*.75),0.,1.)*uP1.y; vec3 s1=texture(uSoft,p).rgb,s2=texture(uSoft2,p).rgb; col=mix(col,mix(s1,s2,smoothstep(.4,1.,coc)),smoothstep(0.,.55,coc));
  vec3 bl=texture(uBloom,p).rgb; col+=texture(uAir,p).rgb; col+=max(vec3(0.),bl-.22)*.26*uP0.y; col=mix(col,bl,.025*uP0.y);
  col*=uP0.x; col=col*uGain+uLift*.02; col=aces(col); col=pow(col,vec3(1./2.2)); float g=dot(col,vec3(.3,.6,.1)); col=mix(vec3(g),col,1.12-.25*rw);
  float vg=dot(c*vec2(1.1,1.),c*vec2(1.1,1.)); col*=1.-uP0.z*smoothstep(.10,.62,vg)*.85; float si=uP1.z; col=mix(col,col+vec3(.10,.08,.28)*smoothstep(.08,.5,vg),si); 
- col+=(h21(gl_FragCoord.xy+fract(uTime)*61.)-.5)*.022*uP2.x; if(rw>0.) col*=1.-.18*rw*step(.5,fract(gl_FragCoord.y*.25)); col=mix(col,uFade.rgb,uFade.a); float lb=uP2.y*.105; float ed=min(uv.y,1.-uv.y); if(ed<lb){ vec2 sc=uv*vec2(uRes.x/uRes.y,1.); vec2 w=sc*150.; float we=mod(floor(w.x)+floor(w.y),2.)>.5?1.-abs(fract(w.x)-.5):1.-abs(fract(w.y)-.5); col=vec3(.030,.038,.085)*we; float de=abs(ed-lb+.010); if(de<.0022&&fract(sc.x*26.)<.62) col=vec3(.80,.58,.26)*(1.-de/.0036); } o=vec4(col,1.); }
+ col+=(h21(gl_FragCoord.xy+fract(uTime)*61.)-.5)*.022*uP2.x; if(rw>0.) col*=1.-.18*rw*step(.5,fract(gl_FragCoord.y*.25)); col=mix(col,uFade.rgb,uFade.a); float lb=uP2.y*.105; float ed=min(uv.y,1.-uv.y); if(ed<lb&&uP2.z>.5) col=vec3(0.); else if(ed<lb){ vec2 sc=uv*vec2(uRes.x/uRes.y,1.); vec2 w=sc*150.; float we=mod(floor(w.x)+floor(w.y),2.)>.5?1.-abs(fract(w.x)-.5):1.-abs(fract(w.y)-.5); col=vec3(.030,.038,.085)*we; float de=abs(ed-lb+.010); if(de<.0022&&fract(sc.x*26.)<.62) col=vec3(.80,.58,.26)*(1.-de/.0036); } o=vec4(col,1.); }
 )";
 
 static const char* VS_UI = R"(
@@ -358,7 +363,7 @@ float inFace(vec2 p){ vec2 e=(p-vec2(300.,uAt.w))/vec2(122.,158.); return sqrt(m
 // where the picture is read for what is seen at p
 vec2 bend(vec2 p){ float t=uTime+uLife.x; vec2 s=p; float br=sin(t*1.35)*uAt.x,ch=smoothstep(430.,610.,p.y),hd=1.-smoothstep(400.,540.,p.y); s.y+=br*3.6*ch; s.x-=(p.x-300.)*.008*br*ch; s.y+=hd*br*1.8;
  float a=(.013*sin(t*.47)+.007*sin(t*1.13+1.)+uLife.z*.010*sin(t*5.3))*hd; vec2 q=s-vec2(300.,480.); s+=vec2(-q.y,q.x)*a; float d=inFace(p); vec2 turn=vec2(sin(t*.61)+.5*sin(t*.23+2.),.7*sin(t*.41+1.)+uLife.z*.9*sin(t*6.1)); s-=turn*d*vec2(6.,3.6);
- vec4 m=lock(s); float f=m.r; vec2 dir=(m.gb-.498)*2.; vec2 side=vec2(-dir.y,dir.x); float g=sin(t*1.7-m.r*5.+p.y*.006)+.55*sin(t*3.1-m.r*9.+p.x*.02)+.8*sin(t*.37)*sin(t*.83); s-=side*g*f*(4.+9.*f)*uLife.y; return s; }
+ vec4 m=lock(s); float f=m.r; vec2 dir=(m.gb-.498)*2.; vec2 side=vec2(-dir.y,dir.x); float g=sin(t*1.7-m.r*5.+p.y*.006)+.55*sin(t*3.1-m.r*9.+p.x*.02)+.8*sin(t*.37)*sin(t*.83); s-=side*g*f*(5.+12.*f)*uLife.y; return s; }
 )"
 static const char* VS_BUST = R"(layout(location=0) in vec2 aQ; uniform vec4 uRect; uniform vec2 uScreen; out vec2 vP; void main(){ vP=mix(vec2(-30.,-30.),vec2(630.,680.),aQ); vec2 s=uRect.xy+vP*uRect.z; gl_Position=vec4(s.x/uScreen.x*2.-1.,1.-s.y/uScreen.y*2.,0.,1.); })";
 static const char* FS_BUST = BUST_WARP R"(
@@ -366,41 +371,28 @@ in vec2 vP; layout(location=0) out vec4 o; uniform sampler2D uSheet,uBack; unifo
 vec4 on(vec4 a,vec4 b){ return b+a*(1.-b.a); }
 vec4 part(vec4 c,vec2 s,vec2 at){ vec2 q=s-uPatch.xy; if(q.x<.5||q.y<.5||q.x>uPatch.z-.5||q.y>uPatch.w-.5) return c; return on(c,texture(uSheet,(at+q)/uSize)); }
 void main(){ float t=uTime+uLife.x; vec4 c=vec4(0);
- if(uPass<.5){ vec2 q=vP-vec2(300.,uAt.z)-vec2(3.*sin(t*.61),2.*sin(t*.41+1.)); float r=length(q); if(r>262.) discard; vec2 u=mat2(cos(uSpin),sin(uSpin),-sin(uSpin),cos(uSpin))*q+vec2(300.,uAt.z); c=texture(uBack,u/vec2(600.,680.)); float an=atan(q.y,q.x); float gold=smoothstep(.35,.8,max(c.r,max(c.g,c.b))); c.rgb*=.86+gold*(1.3*pow(max(0.,cos((an-t*.55)*.5)),40.)+.8*pow(max(0.,cos((an+t*.38+2.)*.5)),60.)); c.rgb+=c.a*uKey*.05*smoothstep(250.,60.,r); float id=h21(floor(vec2(r/7.,an*r/22.+h21(vec2(floor(r/7.),2.)))));  if(id>uK.y*1.15) discard; }
+ if(uPass<.5){ vec2 q=vP-vec2(300.,uAt.z)-vec2(3.*sin(t*.61),2.*sin(t*.41+1.)); float r=length(q); if(r>262.) discard; vec2 u=mat2(cos(uSpin),sin(uSpin),-sin(uSpin),cos(uSpin))*q+vec2(300.,uAt.z); c=texture(uBack,u/vec2(600.,680.)); float an=atan(q.y,q.x); float gold=smoothstep(.35,.8,max(c.r,max(c.g,c.b))); c.rgb*=.86+gold*(1.3*pow(max(0.,cos((an-t*.55)*.5)),40.)+.8*pow(max(0.,cos((an+t*.38+2.)*.5)),60.)); c.rgb+=c.a*uKey*.05*smoothstep(250.,60.,r); c*=smoothstep(0.,.7,uK.y); }
  else { vec2 s=bend(vP); if(s.x<.5||s.y<.5||s.x>599.4||s.y>679.4) discard; vec4 b=texture(uSheet,s/uSize); c=part(b,s,uCut.xy); if(uK.x<1.) c=mix(part(b,s,uCut.zw),c,uK.x); if(c.a<.004) discard;
-  float R=(s.x*.9+s.y*.42)/4.,rw=floor(R),y=fract(R)*2.-1.,X=(s.y*.9-s.x*.42)/26.+h21(vec2(rw,3.)),x=fract(X); float id=h21(vec2(rw,floor(X)+7.)); if(id>uK.y*1.3-.3*(s.y/680.)*step(uK.y,.999)) discard;
+  float R=(s.x*.9+s.y*.42)/4.,rw=floor(R),y=fract(R)*2.-1.,X=(s.y*.9-s.x*.42)/26.+h21(vec2(rw,3.)),x=fract(X);
   c.rgb*=.90+.16*sqrt(max(0.,1.-y*y))-.10*smoothstep(.06,0.,min(x,1.-x));
   vec2 hr=hairAt(s); float hair=hr.x*smoothstep(.6,1.,c.a); if(hair>.05){ vec2 d=(lock(s).gb-.498)*2.; d/=max(length(d),.2); float th=0.; for(int i=-5;i<=5;i++) th+=vn((s+d*float(i)*2.6)/1.5); th=smoothstep(.38,.66,th/11.);   // single threads, lying the way the hair falls
    float n=vn(s*vec2(.020,.010)+3.); float run=pow(.5+.5*sin(hr.y*9.-t*1.25+n*5.),6.); c.rgb+=(c.rgb*.85+.05)*hair*run*th; c.rgb*=1.-.10*hair*(1.-th); }
   float band=(s.x*.8+s.y*.6-mod(t*190.,2600.)+300.)/46.; c.rgb+=c.rgb*exp(-band*band)*.15*(1.-.8*inFace(s)); c.rgb*=mix(vec3(1.),uKey,.42); c.rgb*=1.+uLife.w*inFace(s)*(.22*sin(t*9.)+.14*sin(t*23.)+.10*sin(t*3.7)); }
- float L=.62+.38*uK.z; o=vec4(c.rgb*vec3(L,L,L+.05*(1.-uK.z)),c.a); }
+ float L=.62+.38*uK.z; o=vec4(c.rgb*vec3(L,L,L+.05*(1.-uK.z)),c.a)*smoothstep(0.,.45,uK.y*1.45-.45*vP.y/680.); }
 )";
-// One quad per thread or mote. uKind: 0 threads of the hair, else what floats round them: 1 dust, 2 snow, 3 embers, 4 petals, 5 wind, 6 sparks, 7 crosses.
-static const char* VS_STRAND = BUST_WARP R"(
-uniform vec4 uRect,uK; uniform vec2 uScreen,uSize; uniform sampler2D uSheet; uniform float uKind,uFront,uSeg; uniform vec3 uMote; out vec2 q; flat out vec4 vC; flat out float vKind;
-vec2 fall(vec2 p){ vec2 d=(lock(p).gb-.498)*2.; float l=length(d); return l<.15?vec2(0.,1.):d/l; }
-// a loose thread, from the place on the edge where it still holds (s=0) to its free end
-vec2 loose(float s,vec2 p,vec2 dir,vec2 d0,float len,float h,float t){ vec2 wind=vec2(dir.x*.9+(.75*sin(t*.21)+.35*sin(t*.57))*min(uLife.y,1.5),dir.y*(dir.y<0.?.22:.6)+.10); vec2 w=mix(d0,normalize(wind+vec2(1e-3)),smoothstep(0.,.85,s)*.86)*len*s; vec2 n=vec2(-dir.y,dir.x); w+=n*(sin(s*4.2-t*1.3+h*40.)*.20+sin(s*8.5-t*2.1+h*90.)*.07)*len*s; return p+w; }
-void main(){ vec2 aQ=vec2(float(gl_VertexID&1),float(gl_VertexID/2)/uSeg); float id=float(gl_InstanceID)+uFront*500.; float t=uTime+uLife.x; vec2 p,d=vec2(0.,1.); vec2 z; float a; vec3 c; q=aQ*2.-1.; vKind=uKind; gl_Position=vec4(2.,2.,2.,1.); vC=vec4(0);
- if(uKind<.5){ float l,cy,u=t*(.09+.10*h21(vec2(id,3.)))+h21(vec2(id,5.)),sq=aQ.y; l=fract(u); cy=floor(u); float h=h21(vec2(id,cy+4.)); vec2 e=vec2(h21(vec2(id,cy+1.)),h21(vec2(id,cy+71.)));
-  if(mod(id,8.)<4.){ // a thread that runs along the figure: down the hair, or along the stitches of the cloth
-   bool in_=false; for(int i=0;i<6&&!in_;i++){ p=vec2(h21(vec2(id*7.+float(i),cy+1.)),h21(vec2(id*7.+float(i),cy+71.)))*vec2(600.,680.); in_=(hairAt(p).x>.8||p.y>uAt.w+165.)&&textureLod(uSheet,p/uSize,0.).a>.95; } if(!in_) return;
-   bool cloth=hairAt(p).x<.8; c=textureLod(uSheet,p/uSize,0.).rgb; c=cloth?c*1.2+.02:c*1.5+.06; float go=((l*1.5-.75)+(sq-.5)*.55)*(cloth?60.:130.); d=vec2(-.42,.90); if(cloth) p+=d*go; else for(int i=0;i<8;i++){ d=fall(p); p+=d*go/8.; }
-   float on=cloth?step(p.y,676.)*(1.-smoothstep(.1,.4,hairAt(p).x)):smoothstep(.4,.8,hairAt(p).x); a=sin(l*PI)*on*step(.9,textureLod(uSheet,clamp(p,vec2(1.),vec2(599.,679.))/uSize,0.).a)*(cloth?.40:.80); z=vec2(1.1+.5*h,0.); p+=p-bend(p); }
-  else { // the edge is never finished: threads come undone, wave, and are sewn in again
-   float an=-PI*.5+(e.x*2.-1.)*2.2; vec2 dir=vec2(cos(an),sin(an)),C=vec2(300.,uAt.w+40.); float R=0.; for(int i=0;i<30;i++){ float k=430.-float(i)*13.; vec2 g=C+dir*k; if(g.x>4.&&g.y>4.&&g.x<596.&&g.y<650.&&textureLod(uSheet,g/uSize,0.).a>.95){ R=k-8.; break; } } if(R<=0.) return;
-   p=C+dir*R; float hr=hairAt(p).x; if(hr<.5&&(h<.5||p.y<uAt.w+150.)) return; if(dir.y<-.8&&h<.55) return; c=textureLod(uSheet,p/uSize,0.).rgb; vec2 tn=vec2(-dir.y,dir.x); vec2 d0=hr>.4?fall(p):tn*(h>.8?1.:-1.); p+=p-bend(p); float open=smoothstep(0.,.42,l)*smoothstep(1.,.62,l),len=(45.+150.*e.y*e.y)*(.35+.5*min(uLife.y,1.6))*(hr>.4?1.:.6),s0=sq*open;
-   vec2 p1=loose(s0+.03,p,dir,d0,len,h,t); p=loose(s0,p,dir,d0,len,h,t); d=normalize(p1-p+vec2(1e-4)); c=c*(1.1+.7*s0)+.02; a=.92*open; z=vec2(1.5*(1.-.7*sq)+.25,0.); }
-  a*=smoothstep(.55,1.,uK.y); }
- else { vec4 h=vec4(h21(vec2(id,11.)),h21(vec2(id,17.)),h21(vec2(id,23.)),h21(vec2(id,31.))); vec2 v=vec2(4.,-11.); z=vec2(2.6); a=.75; c=uMote; int k=int(uKind+.5); if(k==2){ v=vec2(-16.,44.); z=vec2(5.5); } else if(k==3){ v=vec2(9.,-58.); z=vec2(1.7,5.); } else if(k==4){ v=vec2(-34.,42.); z=vec2(5.,8.5); } else if(k==5){ v=vec2(520.,18.); z=vec2(1.2,46.); } else if(k==6){ v=vec2(0.); z=vec2(9.,26.); } else if(k==7){ v=vec2(0.); z=vec2(5.); }
+// What floats round a portrait, one quad each. uKind: 1 dust, 2 snow, 3 embers, 4 petals, 5 wind, 6 sparks, 7 crosses.
+static const char* VS_DUST = BUST_WARP R"(
+uniform vec4 uRect,uK; uniform vec2 uScreen,uSize; uniform sampler2D uSheet; uniform float uKind,uFront; uniform vec3 uMote; out vec2 q; flat out vec4 vC; flat out float vKind;
+void main(){ vec2 aQ=vec2(float(gl_VertexID&1),float(gl_VertexID/2)); float id=float(gl_InstanceID)+uFront*500.; float t=uTime+uLife.x; vec2 p,d=vec2(0.,1.); vec2 z; float a; vec3 c; q=aQ*2.-1.; vKind=uKind; gl_Position=vec4(2.,2.,2.,1.); vC=vec4(0);
+ { vec4 h=vec4(h21(vec2(id,11.)),h21(vec2(id,17.)),h21(vec2(id,23.)),h21(vec2(id,31.))); vec2 v=vec2(4.,-11.); z=vec2(2.6); a=.75; c=uMote; int k=int(uKind+.5); if(k==2){ v=vec2(-16.,44.); z=vec2(5.5); } else if(k==3){ v=vec2(9.,-58.); z=vec2(1.7,5.); } else if(k==4){ v=vec2(-34.,42.); z=vec2(5.,8.5); } else if(k==5){ v=vec2(520.,18.); z=vec2(1.2,46.); } else if(k==6){ v=vec2(0.); z=vec2(9.,26.); } else if(k==7){ v=vec2(0.); z=vec2(5.); }
   float big=uFront>.5?1.45:.8; z*=big*(.7+.7*h.w); vec2 B=vec2(700.,760.); p=mod(h.xy*B+v*t*(.6+.8*h.z)*big,B)-vec2(50.,40.); p+=vec2(sin(t*(.5+h.z)+h.w*6.),.4*cos(t*(.6+h.x)+h.z*6.))*(k==5?3.:14.); d=vec2(sin(t*(.8+h.x)*.8+h.y*6.),cos(t*(.8+h.x)*.8+h.y*6.)); if(k==3||k==5) d=normalize(v+vec2(sin(t*2.+h.x*6.)*18.,0.)); 
   a*=.55+.45*sin(t*(1.+2.*h.z)+h.w*6.); if(k==6){ float s=t*1.7+h.x*7.,cy=floor(s); p=vec2(300.+300.*sin(cy*2.4+h.y*6.),uAt.z+250.*cos(cy*3.1+h.z*6.)); a=step(fract(s),.16)*(h.w>.5?1.3:.0+.9); d=vec2(sin(cy+h.x*9.),cos(cy+h.x*9.)); } if(k==7){ p=(floor(h.xy*vec2(17.,19.))+.5)*vec2(36.); d=vec2(0.,1.); a=max(0.,sin(t*.9+h.z*6.28))*.55; }
   a*=smoothstep(-46.,40.,p.x)*smoothstep(646.,560.,p.x)*smoothstep(-36.,40.,p.y)*smoothstep(680.,600.,p.y)*uK.y; if(uFront>.5) a*=.8*smoothstep(90.,190.,length((p-vec2(300.,uAt.w))*vec2(1.,.8))); }
  float L=.62+.38*uK.z; vC=vec4(c*L,a); vec2 w=p+d*q.y*z.y+vec2(-d.y,d.x)*q.x*z.x; if(w.y>679.) w.y=679.; vec2 s=uRect.xy+w*uRect.z; gl_Position=vec4(s.x/uScreen.x*2.-1.,1.-s.y/uScreen.y*2.,0.,1.); }
 )";
-static const char* FS_STRAND = R"(
+static const char* FS_DUST = R"(
 in vec2 q; flat in vec4 vC; flat in float vKind; layout(location=0) out vec4 o;
-void main(){ int k=int(vKind+.5); float r=length(q),a=1.,add=0.; if(k==0) a=(1.-q.x*q.x)*smoothstep(1.,.6,abs(q.y)); else if(k==1){ a=smoothstep(1.,.2,r); add=.8; } else if(k==2){ vec2 d=vec2(q.x+q.y,q.x-q.y)*.7071; a=max(max(step(abs(q.x),.13)*step(abs(q.y),1.),step(abs(q.y),.13)),max(step(abs(d.x),.11)*step(abs(d.y),.72),step(abs(d.y),.11)*step(abs(d.x),.72)))*step(r,1.); } else if(k==3){ a=smoothstep(1.,0.,r); a*=a*2.; add=1.; } else if(k==4){ float w=.95*sqrt(max(0.,1.-q.y*q.y))*(.65+.35*q.y); a=smoothstep(w,w-.18,abs(q.x))*(.75+.25*step(.12,abs(q.x))); } else if(k==5){ a=(1.-q.x*q.x)*smoothstep(1.,-.6,abs(q.y)); add=.5; } else if(k==6){ float y=q.y*3.; float z=abs(fract(y)-.5)*1.4-.35; a=smoothstep(.22,.04,abs(q.x-z*(1.-abs(q.y)))); add=1.; } else { a=max(step(abs(q.x-q.y),.30),step(abs(q.x+q.y),.30))*step(max(abs(q.x),abs(q.y)),.95); }
+void main(){ int k=int(vKind+.5); float r=length(q),a=1.,add=0.; if(k==1){ a=smoothstep(1.,.2,r); add=.8; } else if(k==2){ vec2 d=vec2(q.x+q.y,q.x-q.y)*.7071; a=max(max(step(abs(q.x),.13)*step(abs(q.y),1.),step(abs(q.y),.13)),max(step(abs(d.x),.11)*step(abs(d.y),.72),step(abs(d.y),.11)*step(abs(d.x),.72)))*step(r,1.); } else if(k==3){ a=smoothstep(1.,0.,r); a*=a*2.; add=1.; } else if(k==4){ float w=.95*sqrt(max(0.,1.-q.y*q.y))*(.65+.35*q.y); a=smoothstep(w,w-.18,abs(q.x))*(.75+.25*step(.12,abs(q.x))); } else if(k==5){ a=(1.-q.x*q.x)*smoothstep(1.,-.6,abs(q.y)); add=.5; } else if(k==6){ float y=q.y*3.; float z=abs(fract(y)-.5)*1.4-.35; a=smoothstep(.22,.04,abs(q.x-z*(1.-abs(q.y)))); add=1.; } else { a=max(step(abs(q.x-q.y),.30),step(abs(q.x+q.y),.30))*step(max(abs(q.x),abs(q.y)),.95); }
  a=clamp(a*vC.a,0.,1.); o=vec4(vC.rgb*a,a*(1.-add)); }
 )";
 static const char* VS_STAMP = R"(layout(location=0) in vec2 aQ; uniform vec4 uS; uniform vec2 uRot; out vec2 q; void main(){ q=aQ*2.-1.; vec2 r=vec2(q.x*uS.z,q.y*uS.w); r=vec2(r.x*uRot.x+r.y*uRot.y,-r.x*uRot.y+r.y*uRot.x); gl_Position=vec4((uS.xy+r)*2.-1.,0.,1.); })";

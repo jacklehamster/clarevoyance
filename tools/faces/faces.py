@@ -75,6 +75,14 @@ def grad(attrs, stops):
     body = f'{attrs}>' + ''.join(f'<stop offset="{a:.2f}" stop-color="{c}"/>' for a, c in stops); k = GRADS.setdefault(body, f'g{len(GRADS)}'); return f'url(#{k})'
 
 # ------------------------------------------------------------------ silk
+REAL = [0]                                # 1: somebody of the other world (chapter 4). Skin, hair and cotton: no thread, no ink line, no medallion
+def strands_(p, w, pal, rnd, kind):
+    """a lock of real hair: many fine lines that part and cross a little, over a soft body"""
+    q = bez(p); N = across(q, lambda t: w / 2 * SHAPE[kind](t)); dk, md, lt, hi = pal; o = fill(outline(across(q, lambda t: w * .56 * SHAPE[kind](t))), dk, 'opacity=".55" ' + soft(3)) + fill(outline(N), mix(dk, md, .55), 'opacity=".95"'); n = int(w * 1.9)
+    (x0, y0), (x1, y1) = q[0], q[-1]; u = [grad(f'gradientUnits="userSpaceOnUse" x1="{x0:.0f}" y1="{y0:.0f}" x2="{x1:.0f}" y2="{y1:.0f}"', [(0, mix(dk, md, .2 + j)), (.14, mix(md, lt, .1 + j)), (.27, mix(lt, hi, .30 + j)), (.40, mix(md, lt, .15 + j)), (.68, mix(dk, md, .6 + j)), (1, mix(dk, md, .35 + j))]) for j in (-.2, 0, .15, .3)]
+    for i in range(n):
+        t = rnd.uniform(-1.12, 1.12); d = rnd.uniform(-.22, .22); a = rnd.choice((0, 0, 1, 3)); b = len(N) - rnd.choice((0, 0, 1, 3, 5)); o += line(P([(x + dx * (t + d * k / len(N)), y + dy * (t + d * k / len(N))) for k, (x, y, dx, dy) in enumerate(N[a:b])], False), rnd.choice(u), rnd.uniform(.45, 1.15), f'opacity="{rnd.uniform(.45, .95):.2f}"')
+    return o
 SHAPE = dict(taper=lambda t: min(1, .55 + t * 4) * (1 - t ** 2.6) ** .8, leaf=lambda t: math.sin(math.pi * min(1, max(0, t))) ** .75, band=lambda t: 1)
 def hang(N):
     """the same ribbon in the map of the hair: how free it is, and which way it runs"""
@@ -87,6 +95,7 @@ def rib(p, w, pal, rnd, kind='taper'):
     """a ribbon of threads along p; pal goes from the dark of the hair to its light"""
     q = bez(p); N = across(q, lambda t: w / 2 * SHAPE[kind](t))
     if LAYER[0] == 'map': return hang(N)
+    if REAL[0]: return strands_(p, w, pal, rnd, kind)
     dk, md, lt, hi = pal; (x0, y0), (x1, y1) = q[0], q[-1]; u = []
     for v in range(5):
         h, j = .30 + .05 * v, (v - 2) * .10; stops = [(0, mix(dk, md, .35 + j)), (h - .17, mix(md, lt, .15 + j)), (h, mix(lt, hi, .55 + j * 2)), (h + .15, mix(md, lt, .35 + j)), (.72, mix(dk, md, .75 + j)), (1, mix(dk, md, .25 + j))]
@@ -99,13 +108,16 @@ def rib(p, w, pal, rnd, kind='taper'):
 def fan(A, C, n, w, pal, rnd, kind='taper'): return ''.join(rib(lerp(A, C, i / max(1, n - 1)), w * rnd.uniform(.88, 1.12), pal, rnd, kind) for i in range(n))
 def cloth(d, c, c2=None, shade='', lw=2.4):
     """a piece of satin, lit from the left"""
-    c2 = c2 or mix(c, INK, .4); g = grad('x1="0" y1="0" x2="1" y2=".7"', [(0, mix(c, '#ffffff', .12)), (.5, c), (1, c2)])
+    c2 = c2 or mix(c, INK, .4)
+    if REAL[0]: return fill(d, grad('x1="0" y1="0" x2="1" y2=".7"', [(0, mix(c, '#ffffff', .06)), (.45, c), (1, mix(c, c2, .75))])) + (fill(shade, c2, 'opacity=".38" ' + soft(14)) if shade else '')
+    g = grad('x1="0" y1="0" x2="1" y2=".7"', [(0, mix(c, '#ffffff', .12)), (.5, c), (1, c2)])
     return fill(d, g) + (fill(shade, c2, 'opacity=".55"') if shade else '') + fill(d, 'url(#satin)', 'opacity=".5"') + line(d, mix(c2, INK, .6), lw)
 def braid(d, w=7, c='#e8b04a'): return line(d, mix(c, INK, .6), w + 3) + line(d, c, w) + line(d, mix(c, '#ffffff', .7), w * .3, 'stroke-dasharray="3 6"')
 def gem(x, y, a, b, c): return ell(x, y, a + 5, b + 5, '#5e3a12') + ell(x, y, a + 3, b + 3, '#f0c060') + ell(x, y, a, b, c) + ell(x - a * .35, y - b * .4, a * .35, b * .32, '#ffffff', 'opacity=".85"')
 def behind(o): return f'<g class="med">{o}</g>'
 def medallion(mark, n, ground=NIGHT, thread=GOLD, rings=(204, 193, 150)):
     """the disc behind the head: gold couched on night cloth, and n times the sign of who it is"""
+    if REAL[0]: return behind('')
     o = ell(300, 296, 204, 204, ground) + fill('M300,92 a204,204 0 1,0 .1,0Z', 'url(#satin)', 'opacity=".35"')
     for r in rings:
         w = 5 if r > 200 else 1.6; c = f'<circle cx="300" cy="296" r="{r}" fill="none" '; o += c + f'stroke="{mix(thread, INK, .6)}" stroke-width="{w+2}"/>' + c + f'stroke="{thread}" stroke-width="{w}"/>' + c + f'stroke="{mix(thread, "#ffffff", .7)}" stroke-width="{w*.4:.1f}" stroke-dasharray="4 5"/>'
@@ -149,7 +161,24 @@ MAN = dict(WOMAN, face=skull(7, 8, 7), ew=28, eh=17, ir=14, lw=5, wing=0, bu=14,
 UNDER = 'M196,150 H404 V276 C380,296 360,286 342,296 C322,280 304,306 284,296 C262,316 240,304 224,330 L196,350Z'   # what the fringe throws on the brow
 NEAR = [(210, 250), (200, 320), (222, 374), (300, 438)]                                                             # the cheek that turns away from the light
 
+def eye_(m, far, e):
+    """an eye of the other world: smaller, wetter, and it has a lid"""
+    s = 1 if far else -1; cx = m['fx'] if far else m['nx']; y = m['ey'] - 2 * far; w = m['ew'] * (.84 if far else 1); h = m['eh']; X = lambda u: cx + s * u * w; dark = m['lash']; s3 = m['sk3']; sl = m['slant'] + e['tilt'] * 3
+    up = h * (.16 + .84 * min(1.12, e['open'])) * (1 - far * e['asym'] * .7) if e['open'] > .06 else 0; ui, uo = up * (1 + e['lid'] * .6), up * (1 - e['lid'] * .6); lo = h * (.46 - .22 * e['low']); yi, yo = y + 2.5 + sl * .4, y - .5 - sl * .5
+    o = fill(P(bez([(X(-1.15), yi - 1), (X(-.7), yi - h * 1.75), (X(.5), yo - h * 1.85), (X(1.3), yo - 1)]) + bez([(X(1.3), yo + 2), (X(.5), yo + h * 1.05), (X(-.6), yi + h * 1.0), (X(-1.15), yi + 2)])), s3, 'opacity=".30" ' + soft(5))
+    if e['open'] < .06:
+        c = [(X(-1), yi + 1), (X(-.5), yi + h * .50), (X(.45), yo + h * .54), (X(1.04), yo + 1)]; return o + brush(c, 3.0, dark, .6, .3) + brush([(X(-.8), yi - h * .5), (X(-.3), yi - h * .72), (X(.4), yo - h * .72), (X(1.0), yo - h * .3)], 1.4, s3, .5, .1, 'opacity=".7"') + ''.join(line(f'M{X(k):.1f},{yo+h*(.44-.30*k*k):.1f} l{s*1.6:.1f},{3.4+k:.1f}', dark, .8) for k in (-.2, .05, .3, .5, .7, .86, .97))
+    U = [(X(-1), yi), (X(-.62), yi - ui * 1.15), (X(.30), yo - uo * 1.38), (X(1), yo)]; D = [(X(1), yo), (X(.60), yo + lo * 1.18), (X(-.45), yi + lo * .95), (X(-1), yi)]; T = bez(U); q = P(T + bez(D)); u = new(); I = m['iris']
+    rad = m['ir'] * (.92 if far else 1) * (.94 + .06 * e['iris']); ix = cx + .5 + e['gx'] * 5 - far; iy = y - h * .18 + e['gy'] * 3.5
+    o += f'<clipPath id="{u}"><path d="{q}"/></clipPath>' + fill(q, '#ece4de') + f'<g clip-path="url(#{u})">' + ell(X(-.9), yi, 5, 5, '#d8968a', 'opacity=".7" ' + soft(3)) + ell(X(1), yo, 7, 9, '#a8988e', 'opacity=".6" ' + soft(3)) + ell(ix, iy, rad + .9, rad + .9, I[0]) + ell(ix, iy, rad, rad, grad('x1="0" y1="0" x2="0" y2="1"', [(0, I[0]), (.5, I[1]), (1, I[2])]))
+    o += ''.join(line(f'M{ix+rad*.42*math.cos(t):.1f},{iy+rad*.42*math.sin(t):.1f} L{ix+rad*.93*math.cos(t):.1f},{iy+rad*.93*math.sin(t):.1f}', I[2] if i % 3 else I[0], .5, 'opacity=".55"') for i, t in enumerate([k * math.pi / 17 for k in range(34)])) + ell(ix, iy, rad * .40, rad * .40, '#0c0a0c') + fill(P(T + [(x, v + h * .30) for x, v in T][::-1]), '#3a2824', 'opacity=".45" ' + soft(3)) + (ell(ix, yi + lo * .7, w, h * .16, '#ffffff', 'opacity=".8"') if e['tear'] else '') + '</g>'
+    o += ell(ix - rad * .34, iy - rad * .38, rad * .20, rad * .17, '#fff', 'opacity=".95"') + ell(ix + rad * .40, iy + rad * .42, rad * .12, rad * .10, '#fff', 'opacity=".5"')
+    o += brush([(x, v) for x, v in U], 3.4, dark, .68, .22) + brush([(X(-.85), yi - ui * .8 - 3), (X(-.4), yi - ui * 1.12 - 4.5), (X(.4), yo - uo * 1.18 - 5), (X(1.1), yo - uo * .3 - 4)], 1.5, mix(s3, dark, .35), .5, .1, 'opacity=".75"') + brush([(X(1), yo), (X(.60), yo + lo * .92), (X(-.40), yi + lo * .76), (X(-.95), yi)], 1.1, mix(dark, s3, .6), .3, .1, 'opacity=".7"')
+    n = len(T) - 1; o += ''.join(line(f'M{T[i][0]:.1f},{T[i][1]:.1f} q{s*(k-.35)*2.4:.1f},{-2.6-k*1.6:.1f} {s*(k-.15)*5.2:.1f},{-4.2-k*2.6:.1f}', dark, .8, 'opacity=".85"') for i in range(4, n, 1) for k in [i / n])
+    if e['tear']: tx, ty = X(.15), y + lo; o += line(f'M{tx},{ty} C{tx-3},{ty+16} {tx-5},{ty+34} {tx-3},{ty+52}', '#ffffff', 2.2, 'opacity=".55"')
+    return o
 def eye(m, far, e):
+    if REAL[0]: return eye_(m, far, e)
     s = 1 if far else -1; cx = m['fx'] if far else m['nx']; y = m['ey'] - 2 * far; w = m['ew'] * (.80 if far else 1); h = m['eh']; X = lambda u: cx + s * u * w; sl = m['slant'] + e['tilt'] * 7; dark = m['lash']
     up = h * e['open'] * (1 - far * e['asym']); ui, uo = up * (1 + e['lid']), up * (1 - e['lid']); lo = h * (.70 - .62 * e['low']); yi, yo = y + 5 + sl * .5, y - 1 - sl * .5
     if e['open'] < .06:                                 # shut: a curve that rests, with its lashes
@@ -173,6 +202,8 @@ def eye(m, far, e):
     return o
 def brow(m, far, e):
     s = 1 if far else -1; cx = m['fx'] if far else m['nx']; w = m['ew'] * (.80 if far else 1) * 1.05; y = m['ey'] - m['eh'] - m['bu'] + e['drop']; X = lambda u: cx + s * u * w; a, b = y - e['inner'] + 3, y - e['outer'] - m['slant'] * .5 - far * 6 * e['skew']; r = 6 * e['arch']
+    if REAL[0]:                             # hair by hair
+        q = bez([(X(-.95), a + 1), (X(-.4), a * .7 + b * .3 - r * .6), (X(.4), a * .3 + b * .7 - r), (X(1.22), b + 4)], 30); g = random.Random(5 + far); return line(P(q[2:-3], False), m['brow'], 3.6, 'opacity=".50" ' + soft(3)) + ''.join(line(f'M{x+g.uniform(-1,1):.1f},{v+2.4-k*1.6:.1f} l{s*(1.2+4.2*k):.1f},{-5.4+5.2*k:.1f}', m['brow'], .95, f'opacity="{g.uniform(.5,.9)*min(1,.25+k*4):.2f}"') for i, (x, v) in enumerate(q) for k in [i / len(q)] for _ in (0, 1))
     return brush([(X(-.85), a), (X(-.3), a * .7 + b * .3 - r), (X(.35), a * .3 + b * .7 - r * 1.3), (X(1.08), b + 3)], m['bw'], m['brow'], .32, .15)
 def mouth(m, e, talk):
     x, y, w, k, kind, mo = m['mx'], m['my'], m['mw'] * e['mw'], e['curl'], e['mouth'], e['mo']; ink, lp = m['lipi'], m['lip']; L, R = (x - w * 1.1, y - k * 4.2 + e['skew'] * 2), (x + w * .86, y - k * 4.6 - e['skew'] * 3); mid = y + k * 2
@@ -191,7 +222,8 @@ def mouth(m, e, talk):
         z = [(x - w * 1.2 + i * w * .19, mid - 9 if i % 2 else mid + mo * .42 + 3) for i in range(13)]; o += fill(P(z + [(x + w * 1.3, mid - 20), (x - w * 1.3, mid - 20)]), '#fffdf0') + fill(P([(a, 2 * mid + mo * 1.0 - b + 5) for a, b in z] + [(x + w * 1.3, mid + 40), (x - w * 1.3, mid + 40)]), '#efeedd')
     elif kind in ('teeth', 'grit') and not (talk and kind == 'grit'): o += fill(f'M{x-w*1.4},{mid-30} H{x+w*1.4} V{mid+mo*(.62 if kind=="teeth" else 3)} Q{x},{mid+mo*(1.0 if kind=="teeth" else 3)} {x-w*1.4},{mid+mo*(.62 if kind=="teeth" else 3)}Z', '#fffaf4') + (line(f'M{L[0]},{mid+1} Q{x},{mid+mo*.45} {R[0]},{mid+1}', '#c9a9b0', 1.3) if kind == 'grit' else '')
     else: o += fill(f'M{x-w*1.4},{y-40} H{x+w*1.4} V{mid+mo*.12} Q{x},{mid+mo*.40} {x-w*1.4},{mid+mo*.12}Z' if kind != 'o' else f'M{x-w},{y-40} H{x+w} V{y-mo*.40} H{x-w}Z', '#fffaf4') + ell(x, low + 1, w * .55, mo * .42, '#dd6474')
-    return o + '</g>' + line(d, mix(lp, ink, .35), 2.6 + m['lipo']) + (brush([(x - w * .4, low + 5), (x - w * .1, low + 7), (x + w * .1, low + 7), (x + w * .3, low + 5)], 2, m['sk3'], .5, .1, 'opacity=".5"'))
+    return o + '</g>' + line(d, mix(lp, ink, .35 if not REAL[0] else .12), 2.6 + m['lipo'], 'opacity=".85"' if REAL[0] else '') + (brush([(x - w * .4, low + 5), (x - w * .1, low + 7), (x + w * .1, low + 7), (x + w * .3, low + 5)], 2, m['sk3'], .5, .1, 'opacity=".5"'))
+FRECKLES = [(random.Random(i).gauss(300, 44), random.Random(i + 99).gauss(352, 11)) for i in range(70)]
 def head(m, e, talk):
     """skin with its light, then what moves"""
     d = B(m['face'], True); s3, bl = m['sk3'], m['blush']; o = '<clipPath id="fc"><path d="' + d + '"/></clipPath>' + fill(d, m['skin']) + '<g clip-path="url(#fc)">'
@@ -199,16 +231,26 @@ def head(m, e, talk):
     o += ell(264, 364, 28, 15, bl, f'opacity="{.24+.20*e["blush"]:.2f}" {soft(9)}') + ell(365, 360, 17, 13, bl, f'opacity="{.24+.20*e["blush"]:.2f}" {soft(9)}') + ell(322, 363, 9, 6, bl, f'opacity=".26" {soft(5)}')
     o += ell(318, m['face'][7][1] - 7, 26, 9, m['sk2'], f'opacity=".7" {soft(5)}') + ell(330, 340, 5, 18, '#fff', f'opacity=".45" {soft(3)}')
     if e['dark']: o += ''.join(ell(x, m['ey'] + m['eh'] * .78, m['ew'] * .8, 6, s3, f'opacity="{e["dark"]}" {soft(5)}') for x in (m['nx'], m['fx']))
-    o += '</g>' + line(d, mix(s3, '#3a1c3a', .55), 2)
-    o += brush([(326, 340), (331, 352), (339, 366), (321, 371)], 3.2, s3, .7) + brush([(306, 366), (303, 370), (306, 374), (311, 372)], 2, s3, .5) if m.get('man') else brush([(324, 352), (331, 360), (331, 367), (319, 368)], 2.8, s3, .6)
-    if e['crease']: o += ''.join(brush([(312 + q * 6, m['ey'] - m['eh'] - 9), (312 + q * 8, m['ey'] - m['eh'] - 4), (312 + q * 7, m['ey'] - m['eh'] + 2), (312 + q * 5, m['ey'] - m['eh'] + 6)], 1.5 + 1.5 * e['crease'], s3, .5) for q in (-1, 1))
+    if REAL[0]:                             # no line round her: only where the light goes
+        o += ell(329, 326, 5, 30, '#fff', f'opacity=".17" {soft(5)}') + fill('M318,300 C312,330 310,352 306,366 L322,370 C326,350 322,326 326,300Z', s3, f'opacity=".34" {soft(5)}') + ell(322, 369, 13, 4, s3, f'opacity=".65" {soft(3)}') + ell(316, 368, 3.4, 1.8, '#6a3a34', 'opacity=".75" ' + soft(3)) + ell(331, 367, 2.6, 1.5, '#6a3a34', 'opacity=".6" ' + soft(3)) + ell(330, 358, 5, 4, '#fff', f'opacity=".42" {soft(3)}') + ell(320, m['my'] + 13, 17, 3.5, s3, f'opacity=".55" {soft(3)}') + ell(320, m['my'] - 12, 4, 7, s3, f'opacity=".28" {soft(3)}')
+        o += ell(262, 352, 26, 12, '#fff', f'opacity=".20" {soft(9)}') + line('M214,360 C232,392 262,418 300,432', s3, 16, f'opacity=".40" {soft(9)}') + ell(300, 262, 60, 22, '#fff', f'opacity=".12" {soft(14)}') + ''.join(ell(g_[0], g_[1], .8, .7, mix(s3, m['skin'], .35), 'opacity=".5"') for g_ in FRECKLES[:m.get('freckles', 0)]) + '</g>'
+    else: o += '</g>' + line(d, mix(s3, '#3a1c3a', .55), 2)
+    if REAL[0]: pass
+    else: o += brush([(326, 340), (331, 352), (339, 366), (321, 371)], 3.2, s3, .7) + brush([(306, 366), (303, 370), (306, 374), (311, 372)], 2, s3, .5) if m.get('man') else brush([(324, 352), (331, 360), (331, 367), (319, 368)], 2.8, s3, .6)
+    if e['crease'] and REAL[0]: o += ''.join(line(f'M{312+q*6},{m["ey"]-m["eh"]-6} q{q*2},7 {q},12', s3, 2.2, f'opacity="{.55*e["crease"]:.2f}" ' + soft(3)) for q in (-1, 1))
+    elif e['crease']: o += ''.join(brush([(312 + q * 6, m['ey'] - m['eh'] - 9), (312 + q * 8, m['ey'] - m['eh'] - 4), (312 + q * 7, m['ey'] - m['eh'] + 2), (312 + q * 5, m['ey'] - m['eh'] + 6)], 1.5 + 1.5 * e['crease'], s3, .5) for q in (-1, 1))
     o += m.get('marks', '') + eye(m, 0, e) + eye(m, 1, e) + m.get('beard', '') + mouth(m, e, talk) + m.get('lip_over', '') + brow(m, 0, e) + brow(m, 1, e)
-    if e['sweat']: x, y = 376, 286; q = f'M{x},{y-13} C{x+4},{y-3} {x+8},{y+2} {x+6},{y+9} C{x+4},{y+15} {x-4},{y+15} {x-6},{y+9} C{x-8},{y+2} {x-4},{y-3} {x},{y-13}Z'; o += fill(q, '#d6efff') + line(q, '#4a78b0', 1.6) + ell(x - 2, y + 7, 1.6, 2.6, '#fff')
+    if e['sweat'] and not REAL[0]: x, y = 376, 286; q = f'M{x},{y-13} C{x+4},{y-3} {x+8},{y+2} {x+6},{y+9} C{x+4},{y+15} {x-4},{y+15} {x-6},{y+9} C{x-8},{y+2} {x-4},{y-3} {x},{y-13}Z'; o += fill(q, '#d6efff') + line(q, '#4a78b0', 1.6) + ell(x - 2, y + 7, 1.6, 2.6, '#fff')
     return o
-def neck(m, w=0): d = f'M{262-w},388 C{262-w},430 {258-w},456 {236-w},478 L300,560 L{366+w},482 C{346+w},462 {342+w},440 {342+w},404Z'; return cloth(d, m['skin'], m['sk2'], f'M{262-w},396 C290,430 320,450 {342+w},440 L{342+w},404 L300,380Z')
+PLAIN = dict(ew=22, eh=12.5, ir=10.2, ey=311, slant=1, wing=0, bu=11, my=402, mw=16.5, white='#ece4de', lipo=.95, blush='#d8806c')   # the measures of a real face
+def neck(m, w=0): d = f'M{262-w},388 C{262-w},430 {258-w},456 {236-w},478 L300,560 L{366+w},482 C{346+w},462 {342+w},440 {342+w},404Z'; return (cloth(d, m['skin'], m['sk2']) + f'<clipPath id="nk"><path d="{d}"/></clipPath><g clip-path="url(#nk)">' + fill(f'M{250-w},380 C{280-w},440 320,462 {352+w},440 V380Z', m['sk3'], 'opacity=".62" ' + soft(9)) + line('M292,452 L284,500 M330,456 L322,500', m['sk3'], 5, 'opacity=".25" ' + soft(5)) + '</g>') if REAL[0] else cloth(d, m['skin'], m['sk2'], f'M{262-w},396 C290,430 320,450 {342+w},440 L{342+w},404 L300,380Z')
 def hospital(c='#bcd6cf', d='#86aaa6', w=0):
     """the plain gown of the white city, tied at the neck"""
     o = cloth(f'M{236-w},474 C180,506 118,520 88,566 C68,600 62,650 58,700 H542 C538,648 532,600 510,564 C480,518 420,506 {364+w},476 C346,520 256,520 {236-w},474Z', c, d, 'M430,512 C480,530 528,574 542,700 H440Z')
+    if REAL[0]:                             # cotton washed a hundred times: a hem, some folds, small faded dots
+        col = f'M{236-w},474 C256,520 346,520 {364+w},476'; o += ''.join(ell(x + (y // 26 % 2) * 14, y, 1.5, 1.5, d, 'opacity=".55"') for y in range(530, 700, 26) for x in range(92 + max(0, 575 - y) // 1, 520 - max(0, 575 - y) // 2, 28))
+        for q, k in (('M150,560 C190,590 200,640 190,700', 14), ('M246,540 C240,590 252,640 244,700', 11), ('M352,540 C366,590 350,640 360,700', 11), ('M452,556 C420,590 408,640 418,700', 14), ('M286,560 C300,600 292,650 300,700', 8)): o += line(q, d, k, 'opacity=".42" ' + soft(9)) + line(q, '#ffffff', k * .5, f'opacity=".28" transform="translate({-k*.9:.0f},0)" ' + soft(5))
+        return o + line(col, d, 13, 'opacity=".5" ' + soft(3)) + line(col, mix(c, '#ffffff', .25), 7) + line(col, mix(c, d, .35), 1, 'transform="translate(0,3)"')
     return o + line(f'M{236-w},474 C256,520 346,520 {364+w},476', '#eef8f4', 9) + line(f'M{236-w},474 C256,520 346,520 {364+w},476', d, 1.6) + ''.join(line(f'M{x},{y} l7,7 M{x+7},{y} l-7,7', d, 1.8) for y in range(548, 700, 34) for x in range(100 + (y // 34 % 2) * 22, 510, 44))
 def look_left(o): return f'<g transform="translate(600,0) scale(-1,1)">{o}</g>'
 
@@ -223,6 +265,7 @@ def clare(e, talk, plain=False):
     r = random.Random(7); m = dict(WOMAN, skin='#ffe3cc', sk2='#f6c4a6', sk3='#c9705f', blush='#ff7d6b', lash='#3a1526', iris=('#1f2a78', '#3f74d8', '#9fe0ff'), brow='#a5341a', lip='#e2686a', lipi='#8e2c38',
         marks=brush([(228, 360), (236, 367), (244, 372), (253, 375)], 2.6, '#d98a78', .5) + brush([(237, 375), (240, 370), (243, 366), (245, 361)], 1.9, '#d98a78', .5))
     hair, back = ('#7a1710', '#d23c1a', '#f4702f', '#ffc27a'), ('#4d0f14', '#93220f', '#c23e1c', '#e8763a')
+    if plain: m.update(PLAIN, face=skull(1, 7, 1), skin='#efcbb2', sk2='#dcab8e', sk3='#a8664e', lash='#3a2018', iris=('#20303c', '#4a6e80', '#94b4bc'), brow='#7c4226', lip='#bd6e64', lipi='#6e2e2c', marks='', freckles=46); hair, back = ('#4a1c10', '#8c3c1e', '#b85c30', '#e09a64'), ('#34140c', '#662a16', '#8c4322', '#b0683e')
     o = medallion(lambda i: line('M300,146 V112' if i % 2 else 'M300,146 C292,134 292,122 300,107 C308,122 308,134 300,146', GOLD, 2) + ell(300, 101, 2.4, 2.4, '#ffe9a8'), 24)   # the sun that comes back
     o += fan([(250, 150), (140, 190), (176, 400), (96, 600)], [(330, 170), (250, 260), (262, 450), (214, 640)], 7, 54, back, r) + fan([(380, 180), (446, 260), (404, 400), (462, 590)], [(350, 200), (400, 300), (372, 420), (404, 620)], 4, 44, back, r) + neck(m)
     if plain: o += hospital()
@@ -235,7 +278,7 @@ def clare(e, talk, plain=False):
     for p, w in (([(338, 140), (346, 186), (366, 226), (392, 268)], 26), ([(334, 140), (290, 172), (256, 222), (236, 296)], 30), ([(338, 140), (340, 190), (348, 234), (336, 282)], 20), ([(334, 138), (306, 182), (292, 232), (264, 288)], 28), ([(336, 138), (322, 186), (318, 236), (300, 282)], 24),
                  ([(326, 130), (226, 120), (184, 200), (192, 300), (198, 372), (218, 400), (180, 500)], 30), ([(328, 134), (250, 136), (214, 210), (210, 300), (208, 360), (230, 396), (212, 452)], 18), ([(344, 132), (396, 136), (414, 210), (410, 300), (408, 360), (398, 396), (424, 470)], 20)): h += rib(p, w, hair, r)
     o += turn(-3, 300, 430, h)
-    if plain: return o + rib([(212, 380), (196, 440), (214, 500), (186, 590)], 34, hair, r) + rib([(222, 390), (214, 450), (236, 510), (214, 570)], 24, hair, r)
+    if plain: return o + (rib([(206, 330), (194, 420), (210, 490), (184, 600)], 36, hair, r) + rib([(214, 350), (208, 430), (230, 500), (212, 584)], 22, hair, r))
     for i in range(9): x, y, w = 228 - i * 2.2 + 6 * math.sin(i * .6), 452 + i * 21, 20 - i * .9; o += rib([(x + w, y - 16), (x + w * .8, y + 4), (x + 2, y + 12), (x - w * .35, y + 22)], w, hair, r, 'leaf') + rib([(x - w, y - 6), (x - w * .8, y + 14), (x - 2, y + 22), (x + w * .35, y + 32)], w, hair, r, 'leaf')
     return o
 
@@ -243,6 +286,7 @@ def clare(e, talk, plain=False):
 def desiris(e, talk, plain=False):
     r = random.Random(3); m = dict(WOMAN, face=skull(0, 6, 0), skin='#fbeaf0', sk2='#dcc3e2', sk3='#9474b4', blush='#f08fae', white='#fbfcff', ew=33, eh=22, ir=17, nx=263, fx=356, slant=8, lash='#2a1d52', lw=8, wing=.55, iris=('#23418e', '#35a5cf', '#c8fbff'), bu=17, bw=5, brow='#8d86bb', mx=320, my=401, mw=16, lip='#b83a68', lipi='#6d1c46', lipo=.80, undero=.26, under='M196,150 H404 V214 C330,200 270,240 232,320 L196,350Z', marks=ell(286, 384, 1.8, 1.8, '#6d4a86'))
     hair, back, ice = ('#6c77bd', '#bccdf0', '#e9f3ff', '#ffffff'), ('#3f4a92', '#7f93d2', '#aebfeb', '#dcebff'), '#2a3f86'
+    if plain: m.update(PLAIN, face=skull(0, 9, 0), ey=310, skin='#eed6ca', sk2='#d9b9ac', sk3='#9c7068', lash='#4a3a34', iris=('#2c4452', '#6490a8', '#b4d4de'), brow='#9a8870', lip='#b4706c', lipi='#6a3434', marks=ell(286, 386, 1.4, 1.4, '#6a4438', 'opacity=".8"'), under='M196,150 H404 V214 C330,200 270,240 232,320 L196,350Z', undero=.30); hair, back = ('#8a7c68', '#c0b298', '#ded4be', '#f6f0e2'), ('#6a5e4e', '#968870', '#b8aa90', '#d4c8b0')
     o = medallion(lambda i: line('M300,146 V104 M300,124 l-12,-11 M300,124 l12,-11 M300,135 l-9,-8 M300,135 l9,-8', '#a9dcff', 2) + ell(300, 101, 2.6, 2.6, '#fff'), 12, '#1b1c4e', '#c9d8ee')   # a flake
     o += fan([(260, 150), (120, 200), (200, 400), (92, 560)], [(320, 180), (230, 270), (270, 430), (180, 650)], 7, 56, back, r) + fan([(380, 180), (450, 270), (392, 400), (470, 600)], [(350, 200), (404, 300), (366, 430), (420, 640)], 4, 40, back, r)
     o += cloth('M268,390 C268,440 264,472 222,500 L300,640 L388,500 C348,476 338,446 338,408Z', m['skin'], m['sk2'], 'M268,398 C292,436 320,456 338,444 L338,408 L300,380Z')
@@ -372,10 +416,14 @@ def mad(e, talk):
     for x, s_ in ((210, -1), (396, 1)): h += rib([(x, 262), (x + s_ * 14, 290), (x + s_ * 6, 330), (x + s_ * 30, 366)], 26, hair, r)
     return look_left(o + turn(3, 300, 430, h))
 
+def real(f, e, talk):
+    REAL[0] = 1
+    try: return f(e, talk, True)
+    finally: REAL[0] = 0
 @cast('gown', ['calm', 'worried', 'sad', 'surprised', 'determined', 'doubt', 'smile', 'shut'])
-def gown(e, talk): return clare(e, talk, True)
+def gown(e, talk): return real(clare, e, talk)
 @cast('wheel', ['calm', 'sad', 'smile', 'surprised', 'tired', 'cold', 'pain'])
-def wheel(e, talk): return desiris(e, talk, True)
+def wheel(e, talk): return real(desiris, e, talk)
 
 @cast('guard', ['calm', 'pain'])
 def guard(e, talk):
@@ -401,9 +449,9 @@ def paint(name, layer='bust'):
         for st in range(3 if layer == 'bust' else 1): e = dict(E[x]); e.update(open=0) if st == 2 else 0; IDS[0] = 0; cells.append(f(e, st == 1))
     cols, d = 6, tempfile.mkdtemp(); rows = -(-len(cells) // cols)
     html = '<meta charset="utf-8"><style>' + CSS[layer] + '</style><body style="margin:0;background:transparent"><svg width="0" height="0" style="position:absolute">' + DEFS + '<defs>' + ''.join(f'<linearGradient id="{k}" {b}</linearGradient>' for b, k in list(GRADS.items())) + '</defs></svg>'
-    rim = 'filter="url(#rim)"' if layer != 'map' else ''
+    rim = 'filter="url(#rim)"' if layer != 'map' and name not in ('gown', 'wheel') else ''
     for i, s in enumerate(cells):
-        s = re.sub(r'(id="|url\(#)(u\d+x|fc)\b', rf'\1c{i}_\2', s)
+        s = re.sub(r'(id="|url\(#)(u\d+x|fc|nk)\b', rf'\1c{i}_\2', s)
         html += f'<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H}" viewBox="{VX} {VY+HEAD.get(name,0)} {W/ZOOM} {H/ZOOM}" style="position:absolute;left:{i%cols*W}px;top:{i//cols*H}px;overflow:hidden"><g {rim}>{s}</g></svg>'
     open(d + '/p.html', 'w').write(html)
     chrome = subprocess.Popen([CHROME, '--headless=new', '--disable-gpu', '--hide-scrollbars', '--force-device-scale-factor=1', '--default-background-color=00000000', f'--user-data-dir={d}/u', f'--window-size={cols*W},{rows*H}', f'--screenshot={d}/p.png', f'file://{d}/p.html'], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)

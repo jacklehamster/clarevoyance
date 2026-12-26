@@ -319,10 +319,12 @@ one second late: throw it at the ghost of where he will be. It does not use `src
   bloom, procedural synth). Un-sewn cloth = future not yet written; blue dashed ghost = a
   possible future; gold couched ghost = a certain one (it does not depend on what you do).
   Each place has its own stitches: a ground's `snow` value is the hand that sewed it (`HAND` in `sets.cpp`, `hand` in `FS_MESH`).
-  The modern world of chapter 4 (`SET_CITY`, and `set lab dream`) is all `M_CROSS`: counted, regular, made by a machine; one red stitch in it is not. Never use it elsewhere
+  The modern world of chapter 4 (`src/solstice/modern.cpp`: `street`, `ward`; `Frame::real`) is NOT sewn, and that is its point: real materials (`M_TAR`… drawn by `FS_REAL`), adults
+  with real proportions, film subtitles in Inter, no music at all, only noises (`synthDin`, `Director::noises`). Reality tears into embroidery as `sewn` goes under 1. Never use any of it elsewhere
   No gold and no dashes in sewn ground: those belong to danger and to ghosts
 - `src/solstice/sim.*` — the fight: copyable, deterministic World; `foresee()` steps a copy.
-  Reading beats hammering: the rush goes through blows and sharpens the next cut, bombs (`BOMB_*`)
+  The dash is a LEAP (`P_DASH`, `takeOff`): over blows, beams, holes and whatever is `Solid::low`, if there is ground behind (`leap log|rip|wire`, `sheLeaps`).
+  Reading beats hammering: a leap over a blow sharpens the next cut, bombs (`BOMB_*`)
   break guards and ice, and the Seamstress (chapter 7, `PATTERN`) is a pure machine — nothing the
   player does may ever change her pattern (`theMachineNeverChangesHerMind`).
   After `HELP_AFTER` defeats in one fight the wounds stay and Desiris breaks Spirolo's ice (`World::help`): the game can be finished.
@@ -340,9 +342,9 @@ one second late: throw it at the ghost of where he will be. It does not use `src
 - `src/levels/solstice/knights.mid` — the user's song ("Knights from another galaxy"), their own MIDI file, read as it is (`src/stage/midi.h`)
   and played by the synth on the title, in the great duels and the credits. Never retouch its notes; `src/stage/knights.h` only says
   who plays them: one `Band` per tune (tempo, an instrument per voice, drums). There is no recording in Solstice
-- Bodies are swarms of threads (`VS_MOTE` in `shaders.h`): all of it is computed in the vertex shader from the time, and from `Sprite::vel`, `burst`, `loose`
-  (set in `Director::trail`); `live = 0` sews a figure flat (only the passers-by of chapter 4). Eyes, mouths and buckles are never covered. `SOL_MOTES=n` sets how many threads
-- Portraits are alive (`Portrait` in `gfx.h`, `FS_BUST` and `VS_STRAND` in `shaders.h`; who has what air: `MOODS` in `director.cpp`). `SOL_FACES=name:expression,name:expression` shows two of them
+- Bodies are crisp and move (`moved` in `FS_SPRITE`): breath, sway, hair and cloak that trail (`Sprite::vel`, `burst`, `loose`, set in `Director::trail`). Swarms of threads
+  were tried: the user found them weird. Do not bring them back
+- Portraits are alive (`Portrait` in `gfx.h`, `FS_BUST` and `VS_DUST` in `shaders.h`; who has what air: `MOODS` in `director.cpp`). `SOL_FACES=name:expression,name:expression` shows two of them
 - `tools/faces` — draws the dialogue close-ups from curves, in silk thread (`make faces`), in three pictures: the person, the medallion (`_b`), the map of the hair (`_h`); a line of `story.txt` picks its
   expression with `[sad]` or `[angry>tears]` (speaker > Clare). No picture generator is used anywhere
 - `tools/bake` — paints the character sheets in `art/solstice` from 3D models (`make bake`)

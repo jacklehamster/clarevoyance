@@ -27,7 +27,7 @@ const int   EDGE_T = 150;                      // after a rush through a blow, t
 
 enum Kind : uint8_t { K_GUARD, K_LANCER, K_ARCHER, K_BRUTE, K_HIRI, K_HELPER, K_SPIROLO, K_DOLLR, K_DOLLB, K_AMBLICO, K_KING, K_SEAM, K_DESIRIS, K_MAD, K_DUMMY, K_COUNT };
 enum ESt : uint8_t { E_ENTER, E_MOVE, E_WIND, E_STRIKE, E_RECOVER, E_HURT, E_STUN, E_DEAD, E_IDLE };
-enum PSt : uint8_t { P_FREE, P_STRIKE, P_DASH, P_HURT, P_DEAD };   // P_DASH: the rush, nothing touches her
+enum PSt : uint8_t { P_FREE, P_STRIKE, P_DASH, P_HURT, P_DEAD };   // P_DASH: the leap, nothing touches her
 
 struct Enemy {
     uint8_t kind = 0, st = E_IDLE, on = 0, hidden = 0, lie = 0, atk = 0, seen = 0, var = 0;
@@ -43,8 +43,10 @@ enum HazKind : uint8_t { H_DISC, H_HOLE, H_HAND, H_FIST, H_NEEDLE, H_THREAD, H_S
 struct Haz { float x = 0, z = 0, r = 1; int16_t t = 0; uint8_t on = 0, kind = 0, from = 0; };
 struct Player {
     float x = 0, z = 0, yaw = 3.14159f, vx = 0, vz = 0, dx = 0, dz = -1, hx = 0, hz = 0;  // hx,hz: habit (smoothed velocity)
-    uint8_t st = P_FREE, swing = 0, sight = 0; int16_t t = 0, hp = PLAYER_HP, inv = 0, dashCd = 0, buffer = 0, slipT = 0, edge = 0, combo = 0, comboT = 0, bombCd = 0;
+    uint8_t st = P_FREE, swing = 0, sight = 0; uint8_t air = 0; int16_t t = 0, hp = PLAYER_HP, inv = 0, dashCd = 0, buffer = 0, slipT = 0, edge = 0, combo = 0, comboT = 0, bombCd = 0;
     float meter = 0;                            // the Sight, 0..1
+    float leap = 1;                             // how long this leap is, against the usual one. air: something is under her, she lands on the other side
+    float height() const;                       // of her feet, in metres
 };
 struct Input { float mx = 0, mz = 0; bool strike = false, dash = false, sight = false, bomb = false; };   // strike/dash/bomb are presses
 

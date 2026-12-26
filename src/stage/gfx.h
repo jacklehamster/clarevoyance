@@ -16,7 +16,8 @@
 namespace st {
 
 struct Vtx { V3 p, n; uint8_t c[4]; uint8_t m[4]; };  // m: material, emission, sway, snow
-enum Material : uint8_t { M_PLAIN, M_STONE, M_WOOD, M_LEAF, M_CLOTH, M_SNOW, M_ICE, M_GLOW, M_ROOF, M_COBBLE, M_WATER, M_DAMASK, M_CROSS };   // M_CROSS: counted by a machine, all alike
+enum Material : uint8_t { M_PLAIN, M_STONE, M_WOOD, M_LEAF, M_CLOTH, M_SNOW, M_ICE, M_GLOW, M_ROOF, M_COBBLE, M_WATER, M_DAMASK,
+    M_TAR, M_PAVING, M_BRICK, M_RENDER, M_GLASS, M_LACQUER, M_METAL, M_FOLIAGE, M_MATT, M_LINO, M_FABRIC, M_BARK, M_UNSEEN };   // from M_TAR on: the other world (FS_REAL). M_UNSEEN only throws a shadow
 
 struct Light { V3 pos, col; float radius = 6; float flicker = 0; bool casts = false; };
 
@@ -33,10 +34,10 @@ struct Sprite {
     float certain = 0;              // vision only: 0 shimmering, 1 locked
     float shadow = 1;               // 0 = casts none (a lie)
     float lift = 0;                 // height above its shadow
-    V3 vel;                         // metres per second: a living body trails behind itself
-    float burst = 0;                // 0..1, its threads fly apart
-    float live = 1;                 // how much the threads move; 0 = a still figure, sewn flat
-    float loose = 1;                // how many of them come undone
+    V3 vel;                         // metres per second: hair and cloak stay behind
+    float burst = 0;                // 0..1, a blow presses it together
+    float live = 1;                 // how much it moves between its pictures (`moved` in FS_SPRITE)
+    float loose = 1;                // how much its hair and cloth swing
 };
 
 enum FxKind { FX_GLOW, FX_ARC, FX_RING, FX_DISC, FX_BEAM, FX_BLOB, FX_SHARD, FX_LINE, FX_SMOKE, FX_CRACK, FX_THREAD, FX_BALL, FX_STONE };   // FX_BALL: a solid ball of wound thread; FX_STONE: a cut stone in satin facets. par.x = the spin
@@ -55,7 +56,7 @@ struct Portrait {
     float patch[4] = {}, now[2] = {}, was[2] = {}, mix = 1;      // the moving part of the face, its picture for this expression and for the last one
     float medal = 260, face = 300;               // the height of the two middles
     float sewn = 1, lit = 1, talk = 0;
-    float phase = 0, wind = 1, breath = 1, glow = 0, spin = 0; int kind = 1, motes = 40; V3 mote{1, .8f, .4f}, key{1, 1, 1};   // kind: see VS_STRAND
+    float phase = 0, wind = 1, breath = 1, glow = 0, spin = 0; int kind = 1, motes = 40; V3 mote{1, .8f, .4f}, key{1, 1, 1};   // kind: see VS_DUST
 };
 
 struct Post {
@@ -80,6 +81,7 @@ struct Frame {
     float stars = 1, aurora = 0; float moonDisc = 1;
     float mirror = 0;                          // reflective floor at y = 0
     float groundY = 0;
+    bool  real = false, indoor = false;       // the other world: nothing is sewn (FS_REAL); a room, where there is no sky to reflect
     bool  gauze = false;                      // what stands between the viewer and focus comes undone
     float sewR = 16, sewn = 1;                 // the cloth is embroidered within sewR of focus; sewn 0..1 = how much of it
     float unpickZ = 1e6f;                      // everything nearer the viewer than this z has come undone
