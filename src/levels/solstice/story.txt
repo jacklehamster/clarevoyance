@@ -192,7 +192,7 @@ camera 8 .34 0 -4.4
 say hiri [grin] HIRI | HIRI : Welcome! The road to the King goes through me. Three hundred duels, not one scratch. | Bienvenue ! Pour aller chez le Roi, on passe par moi. Trois cents duels, pas une égratignure.
 say hiri [smug] HIRI | HIRI : I never lift a finger. God strikes for me. | Je ne lève jamais le petit doigt. Dieu frappe pour moi.
 camera 9 .42 0 5
-line [worried] I see three futures around this man. | Je vois trois futurs autour de cet homme.
+line [worried] I see three futures around this woman. | Je vois trois futurs autour de cette femme.
 line [doubt] Three. | Trois.
 bars 0
 hold 0
@@ -201,8 +201,12 @@ allow move strike bomb dash sight
 meter .5
 helper -3 -3 0
 helper 3 -3 1
-hint Two INVISIBLE men strike for him: throw your bombs at their GHOSTS | Deux hommes INVISIBLES frappent pour lui : tes bombes, sur leurs FANTÔMES
-hint2 One cut, then they guard. RUSH through their blow, or bomb their ghosts. Snow keeps their footprints | Un coup, puis ils se protègent. TRAVERSE leur attaque, ou bombarde leurs fantômes. La neige garde leurs traces
+hint Her blows fall inside the golden circles: get out of them in time | Ses coups tombent dans les cercles dorés : sors-en à temps
+hint2 Nobody has ever touched her. And her hands never touch you, either... So who strikes? | Personne ne l'a jamais touchée. Et ses mains ne te touchent jamais non plus... Alors, qui frappe ?
+hint2 When a blow falls, look at the PLACE, not at her | Quand un coup tombe, regarde l'ENDROIT, pas elle
+hint2 Somebody is standing where the blow has just fallen: strike THERE ({strike}) | Quelqu'un se tient là où le coup vient de tomber : frappe LÀ ({strike})
+hinthp 6 helper Two INVISIBLE servants! Dodge, then strike where the blow fell. Or throw a bomb into the circle | Deux serviteurs INVISIBLES ! Esquive, puis frappe là où le coup est tombé. Ou lance une bombe dans le cercle
+barkhp 6 helper HIRI | HIRI : Hey! There is nobody there! Nobody at all! | Hé ! Il n'y a personne, là ! Personne du tout !
 music duel_hands
 bossbar HIRI, HANDS OF GOD | HIRI, MAINS DE DIEU
 bark hiri HIRI | HIRI : You feel it? Divine breath! | Tu le sens ? Le souffle divin !
@@ -214,9 +218,9 @@ bars 1
 camera 8 .36 boss
 pose hiri cower
 line [doubt] Two servants in cloth the colour of nothing. | Deux serviteurs vêtus d'une étoffe couleur de rien.
-say hiri [fear>sad] HIRI | HIRI : ...Please. They applaud me. Do you know what that is, to be applauded? | ...Pitié. On m'applaudit. Tu sais ce que c'est, d'être applaudi ?
+say hiri [fear>sad] HIRI | HIRI : ...Please. They applaud me. Do you know what that is, to be applauded? | ...Pitié. On m'applaudit. Tu sais ce que c'est, d'être applaudie ?
 line [calm] Go home, Hiri. | Rentre chez toi, Hiri.
-say hiri [sad>surprised] HIRI | HIRI : He warned me about you. "She always watches the one who is talking." | Il m'avait prévenu. « Elle regarde toujours celui qui parle. »
+say hiri [sad>surprised] HIRI | HIRI : He warned me about you. "She always watches the one who is talking." | Il m'avait prévenue. « Elle regarde toujours celui qui parle. »
 line [worried] Him again. The man behind the King. | Encore lui. L'homme derrière le Roi.
 gone hiri
 bars 0

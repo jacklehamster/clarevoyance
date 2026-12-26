@@ -205,6 +205,20 @@ void theGreatOnesAreRead() {
     CHECK(ha.won <= 5 && ra.won >= 11);
 }
 
+// Hiri cannot be touched; the two who strike for her can, once one looks where the blows fall.
+void nobodyTouchesHiri() {
+    auto hands = [](World& w) { w.b.round = 9; w.p.z = 0; w.spawn(K_HIRI, 0, -3); w.spawn(K_HELPER, -3, -3)->var = 0; w.spawn(K_HELPER, 3, -3)->var = 1; };
+    int won[2] = {0, 0}, hurts[2] = {0, 0}, leaps = 0; float nearest = 99;
+    for (int reads = 0; reads < 2; reads++) for (int seed = 1; seed <= 12; seed++) { World w; w.rng = seed * 7919; hands(w); Vision v;
+        for (int i = 0; i < 90 * HZ && w.foes() > 1 && w.p.st != P_DEAD; i++) { std::vector<Ev> ev; foresee(w, v, false); w.step(reads ? botPlay(w, v) : mashPlay(w), &ev);
+            for (const Blow& b : v.blows) CHECK(w.e[b.who].kind != K_HELPER);                    // the ghosts never tell where they come from
+            for (const Ev& q : ev) if (q.k == EV_EVADE && q.a == -K_HIRI) { leaps++; nearest = std::fmin(nearest, std::hypot(q.x - w.p.x, q.z - w.p.z)); }
+            if (w.foes() > 1) CHECK(w.e[0].hp == w.e[0].hpMax); }
+        won[reads] += w.foes() <= 1; hurts[reads] += w.hurtsTaken; }
+    std::printf("solstice: 12 duels with Hiri: chasing her wins %d, watching the blows wins %d (%d blows taken); she leapt %d times, never nearer than %.1f m\n", won[0], won[1], hurts[1], leaps, nearest);
+    CHECK(won[0] <= 2); CHECK(won[1] >= 11); CHECK(leaps > 12); CHECK(nearest > 2.5f);
+}
+
 // The Seamstress is a machine: nothing Clare does changes what she will do.
 void theMachineNeverChangesHerMind() {
     World a; a.b.round = 8; a.p.z = 4; a.spawn(K_SEAM, 0, -5.6f);
@@ -295,6 +309,7 @@ void test_solstice() {
     theBombFindsTheGhost();
     hammeringCosts();
     theGreatOnesAreRead();
+    nobodyTouchesHiri();
     theMachineNeverChangesHerMind();
     onlyReadingBeatsTheMachine();
     replay();

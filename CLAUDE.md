@@ -326,6 +326,7 @@ one second late: throw it at the ghost of where he will be. It does not use `src
   player does may ever change her pattern (`theMachineNeverChangesHerMind`).
   After `HELP_AFTER` defeats in one fight the wounds stay and Desiris breaks Spirolo's ice (`World::help`): the game can be finished.
   The great ones (Hiri's helpers, the twins, Amblico, the King) take one plain cut per opening, then guard: `theGreatOnesAreRead`
+  Hiri's two helpers are never shown, not even as ghosts (`Enemy::unseen`): only their impact is (`H_FIST`); Hiri herself leaps away from everything: `nobodyTouchesHiri`
 - `src/solstice/director.*` — runs `src/levels/solstice/story.txt` (all dialogue, staging and
   fights are data; the commands are listed at the top of `director.cpp`)
 - `src/solstice/places.cpp`, `regions.*` + `src/levels/solstice/world.txt` — the world off the road:

@@ -33,12 +33,13 @@ struct Enemy {
     uint8_t kind = 0, st = E_IDLE, on = 0, hidden = 0, lie = 0, atk = 0, seen = 0, var = 0;
     int16_t t = 0, hp = 1, hpMax = 1, cd = 0, flash = 0, evade = 0, combo = 0, cdSide = 0, x0 = 0;   // x0: where a straw man is in his swing
     float x = 0, z = 0, yaw = 0, dx = 0, dz = 1, tx = 0, tz = 0;
+    bool unseen() const { return hidden && seen <= 0 && st != E_DEAD; }   // nobody can tell he is there
     bool committed() const { return st == E_WIND || st == E_STRIKE || st == E_RECOVER || st == E_HURT || st == E_STUN; }
 };
 struct Cut { float x = 0, z = 0, yaw = 0; int16_t t = 0; uint8_t on = 0, foe = 0, side = 0, sharp = 0; uint16_t hit = 0; };   // t counts down; ≤0 = landing; hit: whom it has touched
 struct Bomb { float x0 = 0, z0 = 0, x = 0, z = 0; int16_t t = 0; uint8_t on = 0; };   // from her hand (x0,z0) to (x,z); bursts at t = 0
 struct Shot { float x = 0, z = 0, vx = 0, vz = 0; int16_t life = 0; uint8_t on = 0, kind = 0, from = 0; };   // kind 0 arrow, 1 shard/needle
-enum HazKind : uint8_t { H_DISC, H_HOLE, H_HAND, H_ROCK, H_NEEDLE, H_THREAD };   // H_THREAD: a taut thread turning about the origin; x = first angle, z = which way, r = reach
+enum HazKind : uint8_t { H_DISC, H_HOLE, H_HAND, H_FIST, H_NEEDLE, H_THREAD };   // H_FIST: where an unseen helper will strike; H_THREAD: a taut thread turning about the origin; x = first angle, z = which way, r = reach
 struct Haz { float x = 0, z = 0, r = 1; int16_t t = 0; uint8_t on = 0, kind = 0, from = 0; };
 struct Player {
     float x = 0, z = 0, yaw = 3.14159f, vx = 0, vz = 0, dx = 0, dz = -1, hx = 0, hz = 0;  // hx,hz: habit (smoothed velocity)

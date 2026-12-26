@@ -351,10 +351,10 @@ game rope 4
 end
 when talk h2
 say h2 THE RIGHT HAND | LA MAIN DROITE : I hit you quite hard, the other day. Sorry. It was a living. | Je t'ai frappée assez fort, l'autre jour. Pardon. C'était un métier.
-say h2 THE RIGHT HAND | LA MAIN DROITE : He pays us now. In apologies, mostly. | Maintenant il nous paie. En excuses, surtout.
+say h2 THE RIGHT HAND | LA MAIN DROITE : She pays us now. In apologies, mostly. | Maintenant, elle nous paie. En excuses, surtout.
 end
 !hiri when talk hiri
-say hiri [fear] HIRI | HIRI : Do not look. I am learning to juggle. By myself. | Ne regarde pas. J'apprends à jongler. Tout seul.
+say hiri [fear] HIRI | HIRI : Do not look. I am learning to juggle. By myself. | Ne regarde pas. J'apprends à jongler. Toute seule.
 line [smile] How is it going? | Et ça avance ?
 say hiri [sad] HIRI | HIRI : One ball. I drop it every time. And yesterday, a boy laughed. | Une balle. Je la fais tomber à chaque fois. Et hier, un petit garçon a ri.
 say hiri [grin>smile] HIRI | HIRI : Clare. He laughed at ME. | Clare. Il a ri de MOI.
@@ -365,7 +365,7 @@ say hiri [grin] HIRI | HIRI : Two balls! For almost one second! | Deux balles ! 
 line [smile] A second is a lot. | Une seconde, c'est beaucoup.
 end
 when talk v1
-say v1 A SPECTATOR | UN SPECTATEUR : Best show in the kingdom, since the god got the sack. | Le meilleur spectacle du royaume, depuis qu'on a renvoyé le dieu.
+say v1 A SPECTATOR | UN SPECTATEUR : Best show in the kingdom, since the goddess got the sack. | Le meilleur spectacle du royaume, depuis qu'on a renvoyé la déesse.
 end
 when talk v2
 !twins say v2 THE USHER | L'OUVREUSE : That little door? Two very polite girls live up there. Do not go before you have met them. | La petite porte ? Deux fillettes très polies habitent là-haut. N'y va pas avant de les avoir rencontrées.
