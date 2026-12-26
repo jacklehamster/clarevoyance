@@ -6,6 +6,7 @@
 //   SOL_AFTER=1     with SOL_SHOTS: go on after the credits, pressing SPACE every second (2: by the other
 //                   ending, 3: straight on between the two roads), until the story has begun again (again=1)
 //   SOL_PAUSE=s     with SOL_SHOTS: ESC after s seconds
+//   SOL_PAD=name    the screen names the buttons of that pad (xbox, ps5, switch) until something else is touched
 //   SOL_ONE=1       with SOL_SHOTS: stop as soon as that chapter is over (finished=1)
 //   SOL_PLACE=name  straight into a side place; with SOL_BOT the bot tries everything there (finished=1)
 //   SOL_SIDE=1      the bot looks behind every gate of the main road       SOL_VARS=a=1;b=2;  what is remembered
@@ -31,7 +32,7 @@
 using namespace sol;
 namespace {
 SDL_Window* win = nullptr; SDL_GameController* pad = nullptr; Director game; Keys pressed; double acc = 0; float quality = 1, slow = 0; int timed = 0; Uint64 last = 0; int fbW = 0, fbH = 0, savedChapter = -1, savedResume = -1; bool savedFr = false; bool running = true;
-const float MAX_LINES = 900, MIN_LINES = 480;
+const float MAX_LINES = 900, MIN_LINES = 480; const int PAD_MOVED = 16000;   // of 32767
 const char* env(const char* n, const char* d = "") { const char* v = getenv(n); return v ? v : d; }
 
 int  loadInt(const char* key) {
@@ -76,16 +77,30 @@ void key(SDL_Scancode k) {
     case SDL_SCANCODE_F: SDL_SetWindowFullscreen(win, SDL_GetWindowFlags(win) & SDL_WINDOW_FULLSCREEN_DESKTOP ? 0 : SDL_WINDOW_FULLSCREEN_DESKTOP); break;
     case SDL_SCANCODE_ESCAPE: game.escape(); break;
     default: break; } }
+// Browsers hold the sound back until the page is touched. Some take a pad's button for a touch; for the others the title asks for a click.
+void letSoundOut() {
+#ifdef __EMSCRIPTEN__
+    EM_ASM({ var s = Module.SDL2; var c = s && s.audioContext; if (c && !document.hidden && c.state !== 'running') c.resume(); });
+#endif
+}
+// The last thing touched is what the screen talks about. A stick that only drifts does not count.
+void use(SDL_GameController* c) {
+    if (!c) return; if (c == pad && game.device != D_KEYS) return; pad = c;
+    switch (SDL_GameControllerGetType(c)) {
+    case SDL_CONTROLLER_TYPE_PS3: case SDL_CONTROLLER_TYPE_PS4: case SDL_CONTROLLER_TYPE_PS5: game.device = D_PS; break;
+    case SDL_CONTROLLER_TYPE_NINTENDO_SWITCH_PRO: case SDL_CONTROLLER_TYPE_NINTENDO_SWITCH_JOYCON_LEFT: case SDL_CONTROLLER_TYPE_NINTENDO_SWITCH_JOYCON_RIGHT: case SDL_CONTROLLER_TYPE_NINTENDO_SWITCH_JOYCON_PAIR: game.device = D_SWITCH; break;
+    default: game.device = padNamed(SDL_JoystickName(SDL_GameControllerGetJoystick(c))); } }
 void poll() {
     SDL_Event e; while (SDL_PollEvent(&e)) switch (e.type) {
         case SDL_QUIT: running = false; break;
-        case SDL_KEYDOWN: if (!e.key.repeat) key(e.key.keysym.scancode); break;
-        case SDL_MOUSEBUTTONDOWN: if (e.button.button == SDL_BUTTON_LEFT) pressed.in.strike = pressed.ok = true; if (e.button.button == SDL_BUTTON_MIDDLE) pressed.in.dash = true; break;
-        case SDL_CONTROLLERDEVICEADDED: if (!pad) pad = SDL_GameControllerOpen(e.cdevice.which); break;
-        case SDL_CONTROLLERDEVICEREMOVED: if (pad) { SDL_GameControllerClose(pad); pad = nullptr; } break;
-        case SDL_CONTROLLERBUTTONDOWN: switch (e.cbutton.button) { case SDL_CONTROLLER_BUTTON_A: case SDL_CONTROLLER_BUTTON_X: pressed.in.strike = pressed.ok = true; break; case SDL_CONTROLLER_BUTTON_Y: pressed.in.bomb = true; break; case SDL_CONTROLLER_BUTTON_B: pressed.in.dash = true; break; case SDL_CONTROLLER_BUTTON_START: if (game.onTitle()) pressed.ok = true; else if (game.paused) game.resumePlay(); else game.escape(); break; case SDL_CONTROLLER_BUTTON_BACK: if (game.onTitle()) pressed.lang = true; else game.escape(); break; case SDL_CONTROLLER_BUTTON_DPAD_LEFT: case SDL_CONTROLLER_BUTTON_LEFTSHOULDER: pressed.turnL = true; break; case SDL_CONTROLLER_BUTTON_DPAD_RIGHT: case SDL_CONTROLLER_BUTTON_RIGHTSHOULDER: pressed.turnR = true; break; } break; }
+        case SDL_KEYDOWN: game.device = D_KEYS; if (!e.key.repeat) key(e.key.keysym.scancode); break;
+        case SDL_MOUSEBUTTONDOWN: game.device = D_KEYS; if (e.button.button == SDL_BUTTON_LEFT) pressed.in.strike = pressed.ok = true; if (e.button.button == SDL_BUTTON_MIDDLE) pressed.in.dash = true; break;
+        case SDL_CONTROLLERDEVICEADDED: if (SDL_GameController* c = SDL_GameControllerOpen(e.cdevice.which)) use(c); break;
+        case SDL_CONTROLLERDEVICEREMOVED: if (SDL_GameController* c = SDL_GameControllerFromInstanceID(e.cdevice.which)) { SDL_GameControllerClose(c); if (c == pad) { pad = nullptr; if (game.device != D_KEYS) game.unplugged(); } } break;
+        case SDL_CONTROLLERAXISMOTION: if (std::abs((int)e.caxis.value) > PAD_MOVED) use(SDL_GameControllerFromInstanceID(e.caxis.which)); break;
+        case SDL_CONTROLLERBUTTONDOWN: letSoundOut(); use(SDL_GameControllerFromInstanceID(e.cbutton.which)); switch (e.cbutton.button) { case SDL_CONTROLLER_BUTTON_A: case SDL_CONTROLLER_BUTTON_X: pressed.in.strike = pressed.ok = true; break; case SDL_CONTROLLER_BUTTON_Y: pressed.in.bomb = true; break; case SDL_CONTROLLER_BUTTON_B: pressed.in.dash = true; break; case SDL_CONTROLLER_BUTTON_START: if (game.onTitle()) pressed.ok = true; else if (game.paused) game.resumePlay(); else game.escape(); break; case SDL_CONTROLLER_BUTTON_BACK: if (game.onTitle()) pressed.lang = true; else game.escape(); break; case SDL_CONTROLLER_BUTTON_DPAD_LEFT: case SDL_CONTROLLER_BUTTON_LEFTSHOULDER: pressed.turnL = true; break; case SDL_CONTROLLER_BUTTON_DPAD_RIGHT: case SDL_CONTROLLER_BUTTON_RIGHTSHOULDER: pressed.turnR = true; break; } break; }
     const Uint8* s = SDL_GetKeyboardState(nullptr); Input& in = pressed.in; in.mx = (float)((s[SDL_SCANCODE_D] || s[SDL_SCANCODE_RIGHT]) - (s[SDL_SCANCODE_A] || s[SDL_SCANCODE_LEFT])); in.mz = (float)((s[SDL_SCANCODE_S] || s[SDL_SCANCODE_DOWN]) - (s[SDL_SCANCODE_W] || s[SDL_SCANCODE_UP])); in.sight = s[SDL_SCANCODE_E] || (SDL_GetMouseState(nullptr, nullptr) & SDL_BUTTON_RMASK);
-    if (pad) { float x = SDL_GameControllerGetAxis(pad, SDL_CONTROLLER_AXIS_LEFTX) / 32767.f, y = SDL_GameControllerGetAxis(pad, SDL_CONTROLLER_AXIS_LEFTY) / 32767.f; if (x * x + y * y > .06f) { in.mx = x; in.mz = y; } in.sight |= SDL_GameControllerGetAxis(pad, SDL_CONTROLLER_AXIS_TRIGGERRIGHT) > 9000 || SDL_GameControllerGetAxis(pad, SDL_CONTROLLER_AXIS_TRIGGERLEFT) > 9000; } }
+    if (pad) { float x = SDL_GameControllerGetAxis(pad, SDL_CONTROLLER_AXIS_LEFTX) / 32767.f, y = SDL_GameControllerGetAxis(pad, SDL_CONTROLLER_AXIS_LEFTY) / 32767.f; if (x * x + y * y > .06f) { in.mx = x; in.mz = y; } static bool pushed = false; const bool push = std::fabs(x) > .6f; if (push && !pushed && game.onTitle()) (x < 0 ? pressed.turnL : pressed.turnR) = true; pushed = push; in.sight |= SDL_GameControllerGetAxis(pad, SDL_CONTROLLER_AXIS_TRIGGERRIGHT) > 9000 || SDL_GameControllerGetAxis(pad, SDL_CONTROLLER_AXIS_TRIGGERLEFT) > 9000; } }
 void step() { game.tick(pressed); Input held = pressed.in; pressed = Keys(); pressed.in.mx = held.mx; pressed.in.mz = held.mz; pressed.in.sight = held.sight; }
 void resize() {
     int w, h;
@@ -107,7 +122,11 @@ void adapt(double dt) {
     if (mean > 1 / 55.f && quality * fbH > MIN_LINES) { before = mean; quality = std::max(MIN_LINES / fbH, quality * std::max(.72f, std::sqrt(1 / 62.f / mean))); st::gfxResize(fbW, fbH, quality); }
 }
 void frame() {
-    poll(); resize(); Uint64 n = SDL_GetPerformanceCounter(); double dt = (n - last) / (double)SDL_GetPerformanceFrequency(); last = n; adapt(dt); acc += std::min(dt, .1); const double T = 1.0 / HZ; if (std::fabs(dt - T) < .002) acc = std::max(acc, T);   // lock to a 60 Hz screen
+    poll(); resize();
+#ifdef __EMSCRIPTEN__
+    if (game.device != D_KEYS) game.silent = EM_ASM_INT({ var s = Module.SDL2; var c = s && s.audioContext; return c && !document.hidden && c.state !== 'running' ? 1 : 0; });
+#endif
+    Uint64 n = SDL_GetPerformanceCounter(); double dt = (n - last) / (double)SDL_GetPerformanceFrequency(); last = n; adapt(dt); acc += std::min(dt, .1); const double T = 1.0 / HZ; if (std::fabs(dt - T) < .002) acc = std::max(acc, T);   // lock to a 60 Hz screen
     for (int i = 0; acc >= T * .999 && i < 5; i++) { step(); acc = std::max(0.0, acc - T); }
     static st::Frame f; game.compose(f, fbW, fbH); st::gfxRender(f, 0);
 #ifndef __EMSCRIPTEN__
@@ -117,7 +136,7 @@ void frame() {
 }  // namespace
 
 int main(int, char**) {
-    const std::string shots = env("SOL_SHOTS"); const bool headless = !shots.empty(); if (SDL_Init(SDL_INIT_VIDEO | SDL_INIT_GAMECONTROLLER) != 0) { fprintf(stderr, "SDL: %s\n", SDL_GetError()); return 1; }
+    const std::string shots = env("SOL_SHOTS"); const bool headless = !shots.empty(); SDL_SetHint(SDL_HINT_GAMECONTROLLER_USE_BUTTON_LABELS, "0"); if (SDL_Init(SDL_INIT_VIDEO | SDL_INIT_GAMECONTROLLER) != 0) { fprintf(stderr, "SDL: %s\n", SDL_GetError()); return 1; }
 #ifdef __EMSCRIPTEN__
     SDL_GL_SetAttribute(SDL_GL_CONTEXT_PROFILE_MASK, SDL_GL_CONTEXT_PROFILE_ES); SDL_GL_SetAttribute(SDL_GL_CONTEXT_MAJOR_VERSION, 3); SDL_GL_SetAttribute(SDL_GL_CONTEXT_MINOR_VERSION, 0);
 #else
@@ -128,7 +147,7 @@ int main(int, char**) {
     glewExperimental = GL_TRUE; glewInit();
 #endif
     SDL_GL_SetSwapInterval(1); if (!st::gfxInit("art/solstice") || !game.load(env("SOL_STORY", "src/levels/solstice/story.txt")) || !game.load(env("SOL_WORLD", "src/levels/solstice/world.txt"))) return 1; if (!headless) game.remember(loadStr("memory")); if (*env("SOL_VARS")) game.remember(env("SOL_VARS")); game.botSide = *env("SOL_SIDE") != 0;
-    game.unlocked = headless ? 0 : loadInt("chapter"); savedChapter = game.unlocked; const int saved = headless ? 0 : loadInt("resume"); game.resume = saved ? saved - 1 : game.unlocked >= 8 ? 0 : game.unlocked; game.french = savedFr = headless ? false : loadInt("french") != 0; if (*env("SOL_FR")) game.french = true; game.bot = *env("SOL_BOT") != 0; game.masher = env("SOL_BOT")[0] == '2'; game.slowBot = env("SOL_BOT")[0] == '3'; game.title(); if (*env("SOL_CHAPTER") || (headless && game.bot)) game.startChapter(atoi(env("SOL_CHAPTER"))); if (*env("SOL_PLACE")) game.visit(env("SOL_PLACE"));
+    game.unlocked = headless ? 0 : loadInt("chapter"); savedChapter = game.unlocked; const int saved = headless ? 0 : loadInt("resume"); game.resume = saved ? saved - 1 : game.unlocked >= 8 ? 0 : game.unlocked; game.french = savedFr = headless ? false : loadInt("french") != 0; if (*env("SOL_FR")) game.french = true; if (*env("SOL_PAD")) game.device = padNamed(env("SOL_PAD")); game.bot = *env("SOL_BOT") != 0; game.masher = env("SOL_BOT")[0] == '2'; game.slowBot = env("SOL_BOT")[0] == '3'; game.title(); if (*env("SOL_CHAPTER") || (headless && game.bot)) game.startChapter(atoi(env("SOL_CHAPTER"))); if (*env("SOL_PLACE")) game.visit(env("SOL_PLACE"));
 #ifndef __EMSCRIPTEN__
     if (headless) {
         const int W = atoi(env("SOL_W", "1280")), H = W * 9 / 16; st::gfxResize(W, H); GLuint tex, fbo; glGenTextures(1, &tex); glBindTexture(GL_TEXTURE_2D, tex); glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA8, W, H, 0, GL_RGBA, GL_UNSIGNED_BYTE, nullptr); glGenFramebuffers(1, &fbo); glBindFramebuffer(GL_FRAMEBUFFER, fbo); glFramebufferTexture2D(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_2D, tex, 0);

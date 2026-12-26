@@ -57,7 +57,7 @@ end
 say hare THE WOOL HARE | LE LIÈVRE DE LAINE : You walk ahead of your own feet. I run ahead of mine. | Tu marches plus vite que tes pieds. Moi, je cours plus vite que les miens.
 say hare THE WOOL HARE | LE LIÈVRE DE LAINE : Once round the wood, back to the flag. I have never lost. I have also never raced. | Un tour du bois, retour au drapeau. Je n'ai jamais perdu. Je n'ai jamais couru non plus.
 line [smile] I will try not to look at the end. | J'essaierai de ne pas regarder la fin.
-hint Follow the path round to the west. SHIFT: rush | Suis le chemin par l'ouest. MAJ : ruée
+hint Follow the path round to the west. {dash}: rush | Suis le chemin par l'ouest. {dash} : ruée
 game race hare 5.5
 !won say hare THE WOOL HARE | LE LIÈVRE DE LAINE : First! And last, since there are two of us. Again? | Premier ! Et avant-dernier, vu qu'on est deux. Encore ?
 ?won let raced
@@ -76,7 +76,7 @@ say spin THE WINDER | LA DÉVIDEUSE : He has never looked to the side in his lif
 end
 !bells when near 14 -10 3.6
 think Three bells. If I hold the next second still, I can hear them before they ring. | Trois cloches. Si je retiens la seconde qui vient, je les entends avant qu'elles sonnent.
-hint Hold E: the Sight plays the tune. Then strike the bells in that order (SPACE) | Maintiens E : la Vision joue l'air. Puis frappe les cloches dans cet ordre (ESPACE)
+hint Hold {sight}: the Sight plays the tune. Then strike the bells in that order ({strike}) | Maintiens {sight} : la Vision joue l'air. Puis frappe les cloches dans cet ordre ({strike})
 end
 ?bells when near 19 -10 2
 think A slit in the cloth. It was there all along, waiting to be heard. | Une fente dans l'étoffe. Elle était là depuis le début, elle attendait qu'on l'entende.
@@ -129,7 +129,7 @@ say m1 A MOTH | UNE MITE : Shh. I come here for the light. It is a weakness of t
 end
 !glade when near 6 -13 2
 think Red stitches. That is not my father's hand. | Des points rouges. Ce n'est pas la main de mon père.
-hint X: throw a bomb at the mended wall, then step back | X : lance une bombe sur le mur recousu, puis recule
+hint {bomb}: throw a bomb at the mended wall, then step back | {bomb} : lance une bombe sur le mur recousu, puis recule
 end
 when near -7 -10 1.6
 think A stone man with a lantern. Someone has tied a scarf round his neck. | Un homme de pierre avec une lanterne. Quelqu'un lui a noué une écharpe autour du cou.
@@ -190,7 +190,7 @@ end
 say d3 THE ARCHER | L'ARCHÈRE : Straw men, on rails. We throw where they are. We always miss. | Des hommes de paille, sur des rails. On vise où ils sont. On rate toujours.
 line [smile] I know that problem. | Je connais ce problème.
 clare 3 -13 180
-hint X: throw at the GOLD ghost, where the straw man will be. Eight in forty seconds | X : vise le fantôme DORÉ, là où l'homme de paille sera. Huit en quarante secondes
+hint {bomb}: throw at the GOLD ghost, where the straw man will be. Eight in forty seconds | {bomb} : vise le fantôme DORÉ, là où l'homme de paille sera. Huit en quarante secondes
 dummy 3 -17.2 1 0 4.4 2.6
 dummy -.4 -18.4 1 0 2 1.8
 dummy 6.4 -18.4 1 0 2 2.2
@@ -337,7 +337,7 @@ when talk h1
 !rope say h1 THE LEFT HAND | LA MAIN GAUCHE : So now we turn the rope. People jump. They laugh. They can see us. | Alors maintenant on fait tourner la corde. Les gens sautent. Ils rient. Ils nous voient.
 ?rope say h1 THE LEFT HAND | LA MAIN GAUCHE : You are the one who jumps early! Again, for the pleasure? | C'est toi, celle qui saute en avance ! On recommence, pour le plaisir ?
 clare 0 3 180
-hint Stay in the circle. When the thread comes round, RUSH through it (SHIFT). Four in a row | Reste dans le cercle. Quand le fil arrive, FONCE à travers (MAJ). Quatre de suite
+hint Stay in the circle. When the thread comes round, RUSH through it ({dash}). Four in a row | Reste dans le cercle. Quand le fil arrive, FONCE à travers ({dash}). Quatre de suite
 game rope 4
 !won say h1 THE LEFT HAND | LA MAIN GAUCHE : Everybody trips. That is why they laugh. | Tout le monde trébuche. C'est pour ça qu'ils rient.
 ?won say h1 THE LEFT HAND | LA MAIN GAUCHE : Bravo! ...Listen to that. They are clapping for the rope. | Bravo ! ...Écoute. C'est la corde qu'ils applaudissent.
@@ -482,7 +482,7 @@ when talk old
 end
 when near 0 -8.4 1.6
 think A curtain of threads. It gives way, then pushes back. | Un rideau de fils. Il cède, puis il repousse.
-hint SHIFT: only a RUSH goes through the threads | MAJ : seule une RUÉE traverse les fils
+hint {dash}: only a RUSH goes through the threads | {dash} : seule une RUÉE traverse les fils
 end
 !aiden when near 0 -16 2.2
 line [surprised] A man. He is made of ice. No... he is inside it. | Un homme. Il est en glace. Non... il est dedans.

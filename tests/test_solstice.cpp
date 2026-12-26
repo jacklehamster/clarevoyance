@@ -3,11 +3,13 @@
 // fight, and what the Sight shows is what happens if Clare does nothing.
 #include "test_harness.h"
 
+#include "../src/solstice/prompts.h"
 #include "../src/solstice/sim.h"
 
 #include <cmath>
 #include <cstdio>
 #include <cstring>
+#include <fstream>
 #include <vector>
 
 using namespace sol;
@@ -242,9 +244,23 @@ void theStrawManIsWhereSheSaw() {
     for (int i = 0; i < 6; i++) w.step(Input(), nullptr); CHECK(w.foes() == 0); CHECK(w.p.hp == PLAYER_HP);
 }
 
+// The screen speaks of what the player holds: no text names a key by itself, and every control has its word on every device.
+void theScreenNamesTheRightButton() {
+    CHECK(spell("{strike} - talk", D_KEYS, true) == "ESPACE - talk"); CHECK(spell("Hold {sight}, then {bomb}", D_XBOX, false) == "Hold RT, then Y"); CHECK(spell("{dash}", D_PS, true) == "ROND"); CHECK(spell("{strike}", D_SWITCH, false) == "B");
+    CHECK(spell("no key", D_PS, false) == "no key"); CHECK(spell("{nothing} {", D_PS, false) == "{nothing} {");
+    CHECK(padNamed("Xbox 360 Controller (XInput STANDARD GAMEPAD)") == D_XBOX); CHECK(padNamed("Xbox Wireless Controller") == D_XBOX); CHECK(padNamed("Wireless Controller (STANDARD GAMEPAD Vendor: 054c Product: 0ce6)") == D_PS); CHECK(padNamed("057e-2009-Pro Controller") == D_SWITCH); CHECK(padNamed(nullptr) == D_XBOX);
+    int controls = 0;
+    for (const char* file : {"src/levels/solstice/story.txt", "src/levels/solstice/world.txt"}) { std::ifstream f(file); CHECK(f.good()); std::string l;
+        while (std::getline(f, l)) { if (l.empty() || l[0] == '#') continue; controls += l.find('{') != std::string::npos;
+            for (int d = 0; d < D_COUNT; d++) for (bool fr : {false, true}) CHECK(spell(l, d, fr).find('{') == std::string::npos);
+            for (const char* key : {"SPACE", "ESPACE", "SHIFT", "MAJ ", "MAJ)", "WASD", "ZQSD", " X:", " X :", "Hold E", "Maintiens E", "right click", "clic droit"}) CHECK(l.find(key) == std::string::npos); } }
+    CHECK(controls >= 15);
+}
+
 }  // namespace
 
 void test_solstice() {
+    theScreenNamesTheRightButton();
     theRibbonsHold();
     theStrawManIsWhereSheSaw();
     theRushGoesThrough();

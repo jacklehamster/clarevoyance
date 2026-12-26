@@ -27,10 +27,10 @@ camera 10.5 .50 follow
 bars 0
 allow move
 record 1
-hint WASD / arrows: walk to the King | ZQSD / flèches : marche vers le Roi
+hint {walk}: walk to the King | {walk} : marche vers le Roi
 near 1.5 -4.4 3.1
 allow move bomb
-hint X: throw the bomb at the figure | X : lance la bombe sur la silhouette
+hint {bomb}: throw the bomb at the figure | {bomb} : lance la bombe sur la silhouette
 struck
 record 0
 allow
@@ -73,7 +73,7 @@ line [smile] I see where the needle goes next. | Moi, je vois où l'aiguille va 
 bars 0
 camera 11.5 .45 follow
 allow move
-hint WASD / arrows: walk | ZQSD / flèches : marcher
+hint {walk}: walk | {walk} : marcher
 reach 2.5
 allow
 bars 1
@@ -84,8 +84,8 @@ line [determined] My father never came home. His sword did. It is for whoever st
 bars 0
 hold 0
 allow move strike
-tag foe SPACE: hit him | ESPACE : frappe-le
-hint SPACE: the SWORD. Get close, and hit the Lanternman | ESPACE : l'ÉPÉE. Approche, et frappe le Lanternier
+tag foe {strike}: hit him | {strike} : frappe-le
+hint {strike}: the SWORD. Get close, and hit the Lanternman | {strike} : l'ÉPÉE. Approche, et frappe le Lanternier
 fight
 wait .5
 reach -6
@@ -99,7 +99,7 @@ line [determined] So I do not back away. I go through. | Alors je ne recule pas.
 bars 0
 hold 0
 allow move dash
-hint SHIFT + a direction: RUSH. When he strikes, go THROUGH him: nothing can touch you | MAJ + une direction : la RUÉE. Quand il frappe, passe À TRAVERS lui : rien ne peut te toucher
+hint {dash} + a direction: RUSH. When he strikes, go THROUGH him: nothing can touch you | {dash} + une direction : la RUÉE. Quand il frappe, passe À TRAVERS lui : rien ne peut te toucher
 slip
 allow move strike dash
 hint Through! Your sword glows: the next cut hits TWICE as hard. Hit him! | À travers ! Ton épée brille : le prochain coup fait DEUX FOIS plus mal. Frappe-le !
@@ -120,9 +120,9 @@ line [smile] So I never throw one at a man. I throw it where he will be. | Alors
 bars 0
 hold 0
 allow move strike bomb dash
-tag foe SPACE: sword, now | ESPACE : épée, maintenant
-tag ghost X: bomb, in 1 second | X : bombe, dans 1 seconde
-hint X: a BOMB. It flies to his GHOST, and goes off when he gets there | X : une BOMBE. Elle part vers son FANTÔME, et explose quand il y arrive
+tag foe {strike}: sword, now | {strike} : épée, maintenant
+tag ghost {bomb}: bomb, in 1 second | {bomb} : bombe, dans 1 seconde
+hint {bomb}: a BOMB. It flies to his GHOST, and goes off when he gets there | {bomb} : une BOMBE. Elle part vers son FANTÔME, et explose quand il y arrive
 fight
 think Father used to say: do not be fast. Be early. | Père disait : ne sois pas rapide. Sois en avance.
 spawn lancer -3 -25.5
@@ -138,7 +138,7 @@ bars 0
 camera 11.5 .45 follow
 allow move strike bomb dash sight
 meter 1
-hint Hold E or right click: THE SIGHT. Time slows: lay several bombs, then let go | Maintiens E ou clic droit : LA VISION. Le temps ralentit : pose des bombes, puis lâche
+hint Hold {sights}: THE SIGHT. Time slows: lay several bombs, then let go | Maintiens {sights} : LA VISION. Le temps ralentit : pose des bombes, puis lâche
 reach -26
 spawn guard -4 -31
 spawn guard 4 -31
@@ -263,7 +263,7 @@ allow move strike bomb dash sight
 meter .6
 ice 1
 bossbar SPIROLO | SPIROLO
-hint X: your BOMBS break the ice. Leave a hole on his GOLD line. When he is stuck in it, hit him! | X : tes BOMBES brisent la glace. Laisse un trou sur sa ligne DORÉE. Quand il est coincé dedans, frappe-le !
+hint {bomb}: your BOMBS break the ice. Leave a hole on his GOLD line. When he is stuck in it, hit him! | {bomb} : tes BOMBES brisent la glace. Laisse un trou sur sa ligne DORÉE. Quand il est coincé dedans, frappe-le !
 barkhp 5 spirolo SPIROLO | SPIROLO : Icanseeyourthoughts they are SO SLOW! | Jevoistespensées elles sont SI LENTES !
 fight
 allow

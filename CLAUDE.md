@@ -331,6 +331,8 @@ one second late: throw it at the ghost of where he will be. It does not use `src
   12 side places (ribbons of ground, people, puzzles, minigames, 20 loose ends), entered by `gate`s
   while an `explore` waits on the main road. Commands: top of `places.cpp`. Never needed to finish,
   and never a new control. The bot tries every place (`SOL_PLACE=name`) and every gate (`SOL_SIDE=1`)
+- `src/solstice/prompts.h` — the names of the controls for the keyboard and for Xbox, PlayStation and Switch pads. A text
+  never names a key: write `{strike}`, `{bomb}`, `{dash}`, `{sight}`, `{walk}`… The last device touched decides (`theScreenNamesTheRightButton`)
 - `tools/faces` — draws the dialogue close-ups from curves, in silk thread (`make faces`); a line of `story.txt` picks its
   expression with `[sad]` or `[angry>tears]` (speaker > Clare). No picture generator is used anywhere
 - `tools/bake` — paints the character sheets in `art/solstice` from 3D models (`make bake`)

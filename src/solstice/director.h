@@ -4,6 +4,7 @@
 #include <map>
 #include <string>
 #include <vector>
+#include "prompts.h"
 #include "regions.h"
 #include "sets.h"
 #include "sim.h"
@@ -30,6 +31,8 @@ public:
     void startChapter(int n);
     void escape();                               // once: pause; again: leave for the title
     void resumePlay() { paused = false; }
+    void unplugged();                            // the pad in use is gone: wait for her
+    int  device = D_KEYS; bool silent = false;   // what the player holds (prompts.h); the browser still holds the sound back
     void tick(const Keys& k);                    // 1/60 s
     void compose(st::Frame& f, int w, int h);
     bool french = false; bool bot = false, masher = false, slowBot = false, botHome = false, botStraight = false; Input slowIn; int unlocked = 0, resume = 0;   // resume: the chapter the title offers first
@@ -67,7 +70,7 @@ private:
 
     void run(); bool exec(const Cmd& c); void waitStep(const Keys& k, const Input& in); void enterWait(int kind, float t = 0); void useSet(int id, bool dream);
     void checkpoint(); void die(); void restore(); void events(); void finaleTick(); Actor* actor(const std::string& n); bool speaker(const std::string& n, st::V3& p) const; void bark(const Cmd& c); void mistake();
-    void burst(st::V3 p, int n, st::V4 col, float sp, int kind, float up = 2); void drawWorld(st::Frame& f, const World& w, bool visions); void ui(st::Frame& f); const std::string& tr(const std::string& en, const std::string& fr) const { return french ? fr : en; }
+    void burst(st::V3 p, int n, st::V4 col, float sp, int kind, float up = 2); void drawWorld(st::Frame& f, const World& w, bool visions); void ui(st::Frame& f); std::string tr(const std::string& en, const std::string& fr) const { return spell(french ? fr : en, device, french); }
     float text(st::Frame& f, int face, float size, float x, float y, const std::string& s, st::V4 col, int align = 0, int maxChars = -1); std::vector<std::string> wrap(int face, float size, const std::string& s, float width);
 };
 }  // namespace sol
