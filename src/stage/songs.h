@@ -41,8 +41,8 @@ const Band BANDS[] = {    // the order of the tunes, from TUNE_KNIGHTS on (synth
     {SONG_GARDEN, 0, 0, 56, 118, {{PL_STRING, .340f}, {PL_BELL, .052f}, {PL_STRING, .430f}, {PL_CHOIR, .046f}, {PL_PAD, .046f}, {PL_NONE, 0}}, .07f, "", "", false},
     // the castle: viols and a choir in empty rooms
     {SONG_CASTLE, 0, 8, 56, 112, {{PL_VIOLIN, .060f}, {PL_STRING, .210f}, {PL_BASS, .070f}, {PL_CHOIR, .040f}, {PL_NONE, 0}, {PL_NONE, 0}}, .10f, "", "", false},
-    // a creature: "Drama Q", much faster than it was written
-    {SONG_DRAMA, 0, 8, 80, 196, {{PL_NONE, 0}, {PL_VIOLIN, .170f}, {PL_BASS, .185f}, {PL_NONE, 0}, {PL_NONE, 0}, {PL_NONE, 0}}, .30f, "", "", false},
+    // a creature: "Drama Q", a little faster than it was written (150), not too much: the user asked for it
+    {SONG_DRAMA, 0, 8, 80, 170, {{PL_NONE, 0}, {PL_VIOLIN, .170f}, {PL_BASS, .185f}, {PL_NONE, 0}, {PL_NONE, 0}, {PL_NONE, 0}}, .30f, "", "", false},
     // the same creature, asleep: the same tune, as a music box
     {SONG_DRAMA, 0, 0, 80, 74, {{PL_NONE, 0}, {PL_BELL, .062f}, {PL_STRING, .280f}, {PL_NONE, 0}, {PL_NONE, 0}, {PL_NONE, 0}}, 0, "", "", false}};
 const int BAND_COUNT = sizeof BANDS / sizeof *BANDS;
