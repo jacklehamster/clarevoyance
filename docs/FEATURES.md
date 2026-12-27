@@ -113,6 +113,7 @@ side place, and goes through every gate of the road) and `tests/test_solstice.cp
 
 | # | Feature | How to see it | What should happen |
 |---|---------|---------------|--------------------|
+| S0 | Empty hands | Start a new game. | Clare can only walk and leap. Left, past the holes: the bombs. Right: a mended wall that a bomb opens, and behind it her father's sword. The sword cuts the red thread that shuts the way out, where somebody was standing. Nothing ever stops you while you play; the dream comes after. |
 | S1 | Two weapons | Chapter I. | The sword (SPACE, pad A) hits the enemy in front of you at once. The bomb (Z or P, pad Y) flies to his ghost and goes off one second later: it takes two knots, breaks a guard, interrupts, and never hurts Clare. Labels above the enemy and the ghost say which key is for which. |
 | S2 | Two kinds of future | Any fight. | Blue dashes = he may still change his mind; gold = certain, whatever you do. |
 | S3 | The Sight | Walk over the blue ball of thread (from the middle of chapter I). | There is no button for it. Once her meter is full (leaps over blows, cuts that land) the Sight lies a few steps from Clare, under a thread of blue light; walking over it slows the world to a crawl for as long as the meter lasts, and several bombs can be laid. Left behind, it falls again beside her. |

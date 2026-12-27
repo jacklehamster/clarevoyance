@@ -2,8 +2,92 @@
 # Text is "English | Français". Commands are explained in src/solstice/director.cpp.
 # Coordinates in metres: x right, z towards the camera at yaw 0.
 
-# ============================================================ 0. THE DREAM
-chapter 0 THE DREAM | LE RÊVE
+# ============================================================ 0. THE EVE
+# The first thing one plays: she can walk and leap, and that is all. What she finds is a key:
+# the leap goes to the bombs, a bomb opens the wall, behind it the sword, and the sword undoes the seam across the way out.
+# Nothing here ever takes the controls away.
+chapter 0 THE EVE | LA VEILLE
+let found_bomb 0
+let found_sword 0
+let wall 0
+let gateseam 0
+place eve field THE NEIGHBOUR'S FIELD | LE CHAMP DE LA VOISINE
+path 0 11 0 3 1.9
+path 0 -1 0 -1 5
+path -3 -1 -11 -3 1.8
+path -14 -3.6 -14 -3.6 3.2
+path 3 -1 10 -1.4 1.8
+path 10 -1.4 10 -9 1.7
+path 10 -11.5 10 -11.5 3
+path 0 -5 0 -17 1.9
+prop lamp 2.6 12.4
+prop hut -4.4 12.6 40 1
+prop well -3.4 -3.6 0 .9
+prop scarecrow 3.4 -4
+prop tree -17.6 -7.4 0 1
+prop tree 13.6 -14.8 0 .9
+prop tree -5.2 -9 0 1
+prop rail 5.2 2.8 -20 1.4
+prop rail -5.4 2.6 20 1.4
+prop lamp 3.3 -8.6
+prop cart 13.4 1.4 -50 .9
+prop rock -16.8 -1 0 .8
+build
+leap rip -2.4 6.6 2.4 6.2
+leap log -7.4 -4.6 -6.6 .6
+leap rip -10.3 -5.4 -9.7 -.6
+crack wall 10 -5.6
+item bomb -14.4 -4
+item sword 10 -12.2
+seam gateseam -2.3 -9 2.3 -9
+wear bare
+music dream
+clare 0 11 180
+allow move dash
+camera 11.5 .45 follow
+sew 1 2.5
+think Three nights before the solstice. This evening, I go. | Trois nuits avant le solstice. Ce soir, je pars.
+hint {walk}: walk | {walk} : marcher
+when near 0 8.6 1.6
+hint {dash} + a direction: LEAP over the hole | {dash} + une direction : BONDIS par-dessus le trou
+end
+!found_sword when near 0 -5 2.6
+think The way out is sewn shut. The neighbour does not want me to leave. | La sortie est cousue. La voisine ne veut pas que je parte.
+hint Thick thread. It would take a BLADE | Du gros fil. Il faudrait une LAME
+end
+!found_bomb when near 0 1.4 1.9
+think On the left, past the holes, my father left me something. | À gauche, après les trous, mon père m'a laissé quelque chose.
+end
+!found_bomb when near 10 -3 1.6
+think This wall has been mended. Badly. What is behind it? | Ce mur a été recousu. Mal. Qu'est-ce qu'il y a derrière ?
+hint It would take a good BANG | Il faudrait un grand BOUM
+end
+when near -14.4 -4 .9
+think His bombs. Always the same flaw: one second late. | Ses bombes. Toujours le même défaut : une seconde de retard.
+hint {bomb}: throw a BOMB. On the RIGHT of the field, there was a mended wall | {bomb} : lance une BOMBE. À DROITE du champ, il y avait un mur recousu
+end
+?found_bomb !wall when near 10 -2.4 1.6
+hint Face the wall. {bomb}: the BOMB, then step back | Face au mur. {bomb} : la BOMBE, puis recule
+end
+when near 10 -12.2 .9
+think He never came home. His sword did. She had hidden it. | Il n'est jamais rentré. Son épée, si. On me l'avait cachée.
+hint {strike}: the SWORD. The way out is only sewn shut | {strike} : l'ÉPÉE. La sortie n'est que cousue
+actor hood shadow 0 -12.4 180
+end
+?found_sword !gateseam when near 0 -5.8 2.4
+think Someone is standing behind the thread. | Quelqu'un se tient derrière le fil.
+hint {strike}: cut the thread | {strike} : coupe le fil
+end
+?gateseam when near 0 -9.8 1.7
+gone hood
+think There was somebody here. There are no footprints. | Il y avait quelqu'un, ici. Il n'y a pas d'empreintes.
+end
+explore -15
+sew 0 1.4
+fade 0 0 0 1 1.4
+wait 1.5
+
+# ------------------------------------------------------------ the same night: the dream
 set plaza dream
 music dream
 sew 0
@@ -74,54 +158,28 @@ line The world is a cloth. Most people only feel the stitch under their thumb. |
 line [smile] I see where the needle goes next. | Moi, je vois où l'aiguille va passer.
 bars 0
 camera 11.5 .45 follow
-allow move
-hint {walk}: walk | {walk} : marcher
-reach 2.5
-allow
-bars 1
+# A lesson is a voice over the walk: it never stops her, least of all when she does the right thing.
+allow move strike bomb dash
+think The King's Lanternmen. They have stopped being men. | Les Lanterniers du Roi. Ils ont cessé d'être des hommes.
 spawn guard 0 -3.5 1
-hold 1
-line [worried] The King's Lanternmen. They stopped being men some winters ago. | Les Lanterniers du Roi. Ils ont cessé d'être des hommes il y a quelques hivers.
-line [determined] My father never came home. His sword did. It is for whoever stands in front of me. | Mon père n'est jamais rentré. Son épée, si. Elle est pour celui qui se tient devant moi.
-bars 0
-hold 0
-allow move strike
 tag foe {strike}: hit him | {strike} : frappe-le
 hint {strike}: the SWORD. Get close, and hit the Lanternman | {strike} : l'ÉPÉE. Approche, et frappe le Lanternier
 fight
-wait .5
-reach -6
-allow
-bars 1
-spawn guard 0 -10.5 1
-hold 1
-line The pale shape beside him is not him. It is where he will be in one second. | La forme pâle à côté de lui, ce n'est pas lui. C'est l'endroit où il sera dans une seconde.
-line When it turns gold, his blow is certain. | Quand elle devient dorée, son coup est certain.
-line [determined] So I do not back away. I go over it. | Alors je ne recule pas. Je passe par-dessus.
-bars 0
-hold 0
-allow move dash
-hint {dash} + a direction: LEAP. When he strikes, leap OVER his blow: nothing can touch you | {dash} + une direction : BONDIS. Quand il frappe, saute PAR-DESSUS son coup : rien ne peut te toucher
-slip
-allow move strike dash
-hint Over it! Your sword glows: the next cut hits TWICE as hard. Hit him! | Par-dessus ! Ton épée brille : le prochain coup fait DEUX FOIS plus mal. Frappe-le !
+reach -5
+spawn guard 0 -11.5
+think The pale shape: him, in one second. Gold: it is certain. | La forme pâle : lui, dans une seconde. Dorée : c'est certain.
+hint {dash} + a direction: LEAP. When he strikes, leap OVER his blow | {dash} + une direction : BONDIS. Quand il frappe, saute PAR-DESSUS son coup
+hintslip Over it! Your sword glows: the next cut hits TWICE as hard | Par-dessus ! Ton épée brille : le prochain coup fait DEUX FOIS plus mal
 fight
 spawn guard -2.5 -15.5
 spawn guard 2.5 -16.5
-hint Hit them. When a gold line points at you, leap over it, then hit again | Frappe-les. Quand une ligne dorée pointe vers toi, saute par-dessus, puis frappe encore
+hint When a gold line points at you, leap over it, then hit | Quand une ligne dorée pointe vers toi, saute par-dessus, puis frappe
+hintslip Over it! Your sword glows: the next cut hits TWICE as hard | Par-dessus ! Ton épée brille : le prochain coup fait DEUX FOIS plus mal
 fight
-reach -15
-allow
-bars 1
+reach -14
 spawn guard -1.6 -21.5
 spawn guard 1.6 -21.5
-hold 1
-line My father also left me his bombs. They all have the same flaw: | Mon père m'a aussi laissé ses bombes. Elles ont toutes le même défaut :
-line [worried] they go off one second late. | elles explosent avec une seconde de retard.
-line [smile] So I never throw one at a man. I throw it where he will be. | Alors je n'en lance jamais sur un homme. Je vise l'endroit où il sera.
-bars 0
-hold 0
-allow move strike bomb dash
+think One second late: so I throw where he WILL be. | Une seconde de retard : je vise l'endroit où il SERA.
 tag foe {strike}: sword, now | {strike} : épée, maintenant
 tag ghost {bomb}: bomb, in 1 second | {bomb} : bombe, dans 1 seconde
 hint {bomb}: a BOMB. It flies to his GHOST, and goes off when he gets there | {bomb} : une BOMBE. Elle part vers son FANTÔME, et explose quand il y arrive
@@ -131,15 +189,9 @@ spawn lancer -3 -25.5
 spawn archer 3.5 -27.5
 spawn guard 0 -24.5
 fight
-wait .4
-allow
-bars 1
-camera 8 .42 follow
-line [determined] I can hold the next second still. Not for long. | Je peux retenir la seconde qui vient. Pas longtemps.
-bars 0
-camera 11.5 .45 follow
 allow move strike bomb dash sight
 meter 1
+think I can hold the next second still. Not for long. | Je peux retenir la seconde qui vient. Pas longtemps.
 hint The blue ball of thread is THE SIGHT. Walk over it: the world slows. Strike, lay several bombs | La pelote bleue, c'est LA VISION. Marche dessus : le monde ralentit. Frappe, pose plusieurs bombes
 reach -26
 spawn guard -4 -31

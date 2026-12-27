@@ -19,6 +19,7 @@ struct Theme {
     uint32_t ground, bank; int hand; bool drops;   // drops: past the path there is nothing (an island)
 };
 const Theme THEMES[] = {
+    {"field",   0x1a1a40, 0xe07858, .62f, 0x4a4274, .40f, 0xffa088, .80f, {-.66f, .40f, .30f}, 0x4a3050, .36f, .013f, .35f, .9f, 1.12f, .5f, 0xc4b6d8, 0x8a7ab0, 2, false},
     //  name      sky top   horizon        ambient          sun or moon                              fog                     snow  shaft expo star ground    bank      hand drops
     {"wool",    0x1c3a4c, 0xd88a50, .60f, 0x6a5a62, .36f, 0xffb070, 1.05f, {-.62f, .52f, .40f}, 0x7a4a3c, .34f, .014f, .10f, .9f, 1.02f, .2f, 0xd08a50, 0xa8482c, 0, false},
     {"camp",    0x080c20, 0x2e3a66, .55f, 0x2a3a70, .42f, 0x88a8ff, .48f, {-.55f, .72f, .30f}, 0x101a38, .45f, .014f, .80f, .8f, 1.18f, 1.f, 0xa8b4d8, 0xdce6ff, 5, false},
@@ -133,7 +134,7 @@ Set buildRegion(const std::string& name, const std::vector<Lane>& lanes, const s
     s.mesh = gfxMesh(b.v, b.i, mesh); return s; }
 
 int thingMesh(int which) {
-    static int M[TM_COUNT] = {-1, -1, -1, -1, -1, -1, -1, -1, -1}; if (M[which] >= 0) return M[which]; Builder b; Mat st = plain(0xb8c4d8, .06f), stone{hex(0x8a8c98), M_STONE, 0, 0, 0};
+    static int M[TM_COUNT] = {-1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1}; if (M[which] >= 0) return M[which]; Builder b; Mat st = plain(0xb8c4d8, .06f), stone{hex(0x8a8c98), M_STONE, 0, 0, 0};
     switch (which) {
     case TM_GATE: {   // a slit in the cloth, held open by two needles
         for (int q = -1; q <= 1; q += 2) { b.tube({q * .95f, 0, 0}, {q * .62f, 2.7f, 0}, .035f, .065f, 8, st); b.tube({q * .62f, 2.7f, 0}, {q * .57f, 3.05f, 0}, .10f, .04f, 8, st); } V3 o{-1.02f, .02f, 0}; for (int j = 1; j <= 14; j++) { float t = j / 14.f, a = PI * t; V3 e{-1.02f * std::cos(a), 2.42f * std::sin(a) + .02f, .02f}; b.tube(o, e, .085f, .085f, 7, cloth(j & 1 ? 0x35508c : 0x2a3c70)); o = e; } for (int j = 0; j < 6; j++) b.ball({(j & 1 ? 1 : -1) * (1.06f + .1f * hash2(j, 1)), .10f + .05f * hash2(j, 2), (j - 2.5f) * .13f}, {.13f, .10f, .13f}, 7, cloth(0x9a2c3c), .1f, j); break; }
@@ -141,6 +142,10 @@ int thingMesh(int which) {
     case TM_SLAB: b.tube({0, 0, 0}, {0, .05f, 0}, 1.0f, .96f, 26, stone); for (int j = 0; j < 8; j++) { float a = j * PI / 4; b.box({std::sin(a) * .66f, .055f, std::cos(a) * .66f}, {.035f, .012f, .16f}, cloth(0x6ab0d8, .06f), a); } break;
     case TM_CRACK: for (int j = 0; j < 7; j++) b.ball({(hash2(j, 1) - .5f) * 1.5f, .35f + .55f * (j % 3), (hash2(j, 2) - .5f) * .7f}, {.62f, .52f, .55f}, 7, stone, .22f, j); for (int j = 0; j < 4; j++) for (int q = -1; q <= 1; q += 2) b.box({-.36f + j * .24f, 1.0f + .12f * (j & 1), .92f}, {.022f, .15f, .02f}, cloth(0xc83040, .10f), 0, 0, q * .6f); break;   // somebody has mended it, badly
     case TM_THREAD: { b.tube({0, 0, 0}, {0, .05f, 0}, .17f, .17f, 14, wood(0xc09a68)); b.tube({0, .33f, 0}, {0, .38f, 0}, .17f, .17f, 14, wood(0xc09a68)); for (int j = 0; j < 6; j++) b.tube({0, .05f + j * .047f, 0}, {0, .097f + j * .047f, 0}, j & 1 ? .13f : .12f, j & 1 ? .13f : .12f, 12, plain(j & 1 ? 0x70d0ff : 0x48a0e8, .5f), false); break; }
+    case TM_SWORD: {   // her father's: standing in the ground, as somebody left it
+        Mat steel = plain(0xdff4ff, .55f), brass = plain(0xb8863a, .10f); b.box({0, .62f, 0}, {.048f, .58f, .014f}, steel); b.box({0, .62f, 0}, {.012f, .58f, .022f}, plain(0x9cc4e0, .30f)); b.box({0, 1.22f, 0}, {.19f, .028f, .034f}, brass); b.tube({0, 1.24f, 0}, {0, 1.50f, 0}, .030f, .026f, 8, cloth(0x24407e, .10f)); b.ball({0, 1.54f, 0}, {.05f, .05f, .05f}, 8, brass); for (int j = 0; j < 7; j++) b.ball({(hash2(j, 1) - .5f) * .7f, .03f, (hash2(j, 2) - .5f) * .6f}, {.17f, .11f, .15f}, 7, stone, .2f, j); break; }
+    case TM_BOMBS: for (int j = 0; j < 4; j++) { const V3 c = j < 3 ? V3{.27f * std::sin(j * 2.094f), .24f, .27f * std::cos(j * 2.094f)} : V3{0, .60f, 0}; b.ball(c, {.24f, .24f, .24f}, 12, plain(0x2c4a9a, .14f)); b.tube(c + V3{0, .20f, 0}, c + V3{.02f, .30f, 0}, .06f, .05f, 8, plain(0x9a6a3a, .05f)); b.tube(c + V3{.02f, .30f, 0}, c + V3{.09f, .42f, .03f}, .018f, .014f, 5, plain(0xe8dcc0, .4f)); } break;
+    case TM_CORD: b.tube({-.5f, 0, 0}, {.5f, 0, 0}, .050f, .050f, 8, cloth(0xc83040, .16f)); break;   // a metre of the thread that mends walls and shuts doors
     case TM_LOG: { Mat bark{hex(0x5a3c2c), M_WOOD, 0, .05f, .3f}; b.tube({-.56f, .30f, .02f}, {.56f, .33f, -.02f}, .33f, .31f, 11, bark); b.tube({.1f, .5f, .05f}, {.26f, .86f, .16f}, .06f, .025f, 6, bark); for (int j = 0; j < 5; j++) b.ball({-.4f + j * .2f, .58f + .03f * (j % 2), .10f * ((j % 3) - 1)}, {.16f, .06f, .14f}, 7, cloth(0x5c7a3c, .1f), .2f, j); for (int q = -1; q <= 1; q += 2) b.tube({-.2f * q, .02f, .34f * q}, {.1f * q, .22f, .26f * q}, .05f, .02f, 5, bark); break; }
     case TM_RIP: {   // a hole in the cloth: nothing under it, and its edges come undone
         Mat dark{hex(0x010206), M_GLOW, 0, 0, 0}, deep{hex(0x0a1c40), M_GLOW, .25f, 0, 0}; for (int j = 0; j < 8; j++) { float x = (j - 3.5f) * .125f, w = .46f + .10f * hash2(j, 3); b.box({x, .012f, .03f * (hash2(j, 4) - .5f)}, {.066f, .010f, w}, dark); if (j % 3 == 1) b.box({x, .024f, 0}, {.005f, .002f, w * .5f}, deep); for (int q = -1; q <= 1; q += 2) { float l = .10f + .16f * hash2(j + 9 * q, 5); b.tube({x, .035f, q * (w + .04f)}, {x + .07f * (hash2(j, 6 + q) - .5f), .022f, q * (w - l)}, .012f, .005f, 5, cloth(j % 2 ? 0xc8d4ee : 0x7c90c8, .12f)); } } break; }

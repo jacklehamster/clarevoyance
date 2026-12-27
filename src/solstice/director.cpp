@@ -29,6 +29,7 @@
 //   waits: wait s, reach z, near x z r, struck, fight [survivors], finale, ending, credits
 //   A TEXT never names a key: {strike} {bomb} {dash} {walk} {turn} {start} {back} (prompts.h)
 //   hint2 TEXT : replaces the hint after a mistake (a refused cut, a death); several in a row: one more each time
+//   hintslip TEXT : shown the first time she leaps over a blow in this fight (a lesson never takes the controls away: she is doing it right)
 //   hinthp HP KIND TEXT : replaces them all, once a foe of that kind has HP knots left
 //   A line starting with "north" or "home" only runs in that ending.
 //   ?var !var ?var>=n before a line: only if so. Gates, side places, puzzles and games: see places.cpp
@@ -64,6 +65,7 @@ const char* TUNES[TUNE_COUNT] = {"none", "dream", "road", "court", "lake", "brid
 const float FORK_Z = -11.5f, FORK_SIDE = .6f, FORK_END = -13;   // the last fork: past the signpost, the side she is on is her choice
 const float CREDITS_TIME = 3;              // before SPACE may leave them
 const float LINE_GUARD = .3f, FIGHT_GUARD = 1.2f;   // whoever is still hammering the sword must not skip what is said
+const int SLIP_STOP = 5;                   // ticks the world holds its breath when she goes over a blow: felt, never a stop
 const int MISSED_HINT = 3;                 // cuts wasted on Hiri before the next hint
 const float CAT_ARMS = .49f, CAT_OUT = .26f, CAT_BIG = 1.3f, HOP_H = 1.1f;    // Mochi in the arms of his man: how high, how far in front; the top of his jump
 const int   ARM_OUT = 36, ARM_UP = 25, ARM_DOWN = 5, ARM_HELD = 9, ARM_BACK = 20, ARM_BEAT = 16;   // the arms of Hiri: ticks before a fist lands (held out, raised, thrown down), then after it; the beat on which they change in a great pattern
@@ -90,7 +92,7 @@ V4 clipAnim(int sheet, const char* name, double now, float age, float fps, float
 bool Director::load(const char* path) {
     std::ifstream f(path); if (!f) { fprintf(stderr, "story missing: %s\n", path); return false; } std::string l;
     while (std::getline(f, l)) { l = trim(l); if (l.empty() || l[0] == '#') continue; Cmd c; auto word = [&] { size_t p = l.find(' '); std::string w0 = l.substr(0, p); l = p == std::string::npos ? "" : trim(l.substr(p)); return w0; }; while (l[0] == '?' || l[0] == '!') c.when.push_back(word()); c.op = word(); if (c.op == "north" || c.op == "home") { c.cond = c.op == "north" ? 1 : 2; c.op = word(); }
-        static const char* TEXT[] = {"line", "think", "hint", "hint2", "hinthp", "bossbar", "chapter", "say", "bark", "barkhp", "barkfall", "tag", "gate", "place", "arcana", "arcanahp"}; bool txt = false; for (const char* t : TEXT) txt |= c.op == t;
+        static const char* TEXT[] = {"line", "think", "hint", "hint2", "hintslip", "hinthp", "bossbar", "chapter", "say", "bark", "barkhp", "barkfall", "tag", "gate", "place", "arcana", "arcanahp"}; bool txt = false; for (const char* t : TEXT) txt |= c.op == t;
         if (c.op == "gate") { for (int i = 0; i < 4; i++) c.a.push_back(word()); if (l[0] == ':') word(); } if (c.op == "place") { c.a.push_back(word()); c.a.push_back(word()); }
         if (txt) { if (c.op == "chapter" || c.op == "tag" || c.op == "say" || c.op == "bark" || c.op == "barkhp" || c.op == "barkfall" || c.op == "hinthp" || c.op == "arcana" || c.op == "arcanahp") c.a.push_back(word()); if (c.op == "barkhp" || c.op == "hinthp" || c.op == "arcanahp") c.a.push_back(word()); if (c.op == "arcanahp") c.a.push_back(word()); if (!l.empty() && l[0] == '[') { size_t p = l.find(']'), q = l.find('>'); if (q < p) c.react = l.substr(q + 1, p - q - 1); c.face = l.substr(1, std::min(p, q) - 1); l = trim(l.substr(p + 1)); } bool who = c.op == "say" || c.op == "bark" || c.op == "barkhp" || c.op == "barkfall"; auto cut = [](const std::string& s, std::string& a, std::string& b) { size_t p = s.find(" | "); a = trim(p == std::string::npos ? s : s.substr(0, p)); b = trim(p == std::string::npos ? s : s.substr(p + 3)); }; if (who) { size_t p = l.find(" : "); cut(l.substr(0, p), c.whoEn, c.whoFr); cut(l.substr(p + 3), c.en, c.fr); } else cut(l, c.en, c.fr); }
         else { std::istringstream is(l); std::string t; while (is >> t) c.a.push_back(t); }
@@ -154,6 +156,7 @@ bool Director::exec(const Cmd& c) {
     else if (o == "line" || o == "say") { if (o == "say" && !actor(a(0)) && kindOf(a(0)) < 0) { fprintf(stderr, "story: %s: nobody here is called %s\n", place.c_str(), a(0).c_str()); return true; } if (inRule && !ruleTalked) { ruleTalked = true; barsTo = 1; if (camMode == 0) { camDistTo = std::min(camDistTo, 8.5f); camPitchTo = .38f; } } curLine = (int)pc - 1; enterWait(W_LINE); if (o == "line") { showBust(0, SHEETS[dress].name, c.face); bust[0].lit = 1; } else { Actor* t = actor(a(0)); showBust(1, SHEETS[t ? t->sheet : KIND_SHEET[kindOf(a(0))]].name, c.face); if (!c.react.empty()) showBust(0, SHEETS[dress].name, c.react); } V3 p; if (o == "say" && speaker(a(0), p)) { float d = std::hypot(p.x - w.p.x, p.z - w.p.z); if (d > .4f && d < 9) { w.p.yaw = std::atan2(p.x - w.p.x, p.z - w.p.z); w.p.dx = std::sin(w.p.yaw); w.p.dz = std::cos(w.p.yaw); } } return false; }
     else if (o == "think") { thinkEn = c.en; thinkFr = c.fr; thinkT = 3.2f + .04f * c.en.size(); }
     else if (o == "hint") { hintEn = c.en; hintFr = c.fr; hintT = 11; nextHints.clear(); missed = 0; }
+    else if (o == "hintslip") { slipEn = c.en; slipFr = c.fr; }
     else if (o == "hint2") nextHints.push_back({c.en, c.fr});
     else if (o == "bark") bark(c);
     else if (o == "barkfall") fallNext.push_back((int)pc - 1);
@@ -222,7 +225,7 @@ void Director::events() {
         case EV_HURT: synthSfx(SFX_HURT, 1, pan); hitstop = 7; shake = 1; aberr = 1; burst(p + V3{0, 1.1f, 0}, 20, {2, .3f, .3f, 0}, 3.4f, 1); break;
         case EV_DEATH: if (canRewind) die(); else { w.p.hp = (int16_t)hpMax; w.p.st = P_FREE; } break;
         case EV_DASH: rushes++; synthSfx(SFX_DASH, 1.1f, pan); burst(p + V3{0, .2f, 0}, 8, {.8f, .9f, 1.2f, 0}, 1.4f, 0, .8f); break;
-        case EV_SLIP: slips++; synthSfx(SFX_SLIP, 1, pan); hitstop = 11; aberr = std::max(aberr, .5f); burst(p + V3{0, 1, 0}, 16, {2.4f, 1.5f, .5f, 0}, 3.2f, 0, 2.4f); burst(p + V3{0, 1, 0}, 18, {.7f, 1.5f, 2.6f, 0}, 2.6f, 1); break;
+        case EV_SLIP: slips++; if (!slipEn.empty()) { hintEn = slipEn; hintFr = slipFr; hintT = 9; nextHints.clear(); slipEn.clear(); slipFr.clear(); } synthSfx(SFX_SLIP, 1, pan); hitstop = SLIP_STOP; aberr = std::max(aberr, .5f); burst(p + V3{0, 1, 0}, 16, {2.4f, 1.5f, .5f, 0}, 3.2f, 0, 2.4f); burst(p + V3{0, 1, 0}, 18, {.7f, 1.5f, 2.6f, 0}, 2.6f, 1); break;
         case EV_TICK: synthSfx(SFX_UI, .9f, pan, e.a == 'O' ? .5f : e.a == 'L' ? 1.6f : 1.1f); synthSfx(SFX_CLANG, .16f, pan, 2.8f); break;
         case EV_WIND: synthSfx(SFX_WIND, .8f, pan, e.a == K_SEAM ? 1.7f : e.a == K_BOAR ? .32f : e.a == K_BRUTE ? .6f : e.a == K_SCRAP ? 1.9f : e.a >= K_DOLLR && e.a <= K_DOLLB ? 2 : 1); break;
         case EV_STRIKE: if (e.a == K_BOAR) { synthSfx(SFX_SLAM, .8f, pan, .55f); shake = std::max(shake, .4f); } synthSfx(SFX_STRIKE, .7f, pan); break; case EV_SHOOT: synthSfx(SFX_SHOOT, .8f, pan); break;
@@ -270,10 +273,10 @@ void Director::waitStep(const Keys& k, const Input& in) {
     case W_NEAR: if (std::hypot(w.p.x - nearX, w.p.z - nearZ) < nearR) waitFor = W_NONE; break;
     case W_STRUCK: if (struck) waitFor = W_NONE; break;
     case W_WALK: waitT -= DT; if (std::hypot(w.p.x - walkX, w.p.z - walkZ) < .15f || waitT <= 0) waitFor = W_NONE; break;
-    case W_FIGHT: if (w.foes() <= fightLeft || w.truce) { if (bot) printf("FIGHT ch=%d pc=%zu %.1f s, %d deaths\n", chapter, pc, now - fightSince, deathsHere); waitFor = W_NONE; foughtAt = now; canRewind = false; hintT = std::min(hintT, .5f); hintEn.clear(); hintFr.clear(); nextHints.clear(); for (int q = 0; q < 2; q++) { tagEn[q].clear(); tagFr[q].clear(); } bossEn.clear(); hpBarks.clear(); fallNow.clear(); w.lies = 0; for (Enemy& e : w.e) if (e.on && e.lie) e.st = E_DEAD; for (Shot& s : w.s) s.on = 0; for (Haz& h : w.h) if (h.kind != H_HOLE) h.on = 0; for (Bomb& q : w.o) q.on = 0; for (Cut& q : w.c) if (q.foe) q.on = 0; if (w.p.sight) w.p.sight = 0; w.p.hp = (int16_t)(hpMax = baseHp()); if (setId == SET_ROAD) { w.b.z0 = boundsBack[0]; w.b.z1 = boundsBack[1]; } deathsHere = 0; marks.clear(); } break;
+    case W_FIGHT: if (w.foes() <= fightLeft || w.truce) { if (bot) printf("FIGHT ch=%d pc=%zu %.1f s, %d deaths\n", chapter, pc, now - fightSince, deathsHere); waitFor = W_NONE; foughtAt = now; canRewind = false; hintT = std::min(hintT, .5f); hintEn.clear(); hintFr.clear(); slipEn.clear(); slipFr.clear(); nextHints.clear(); for (int q = 0; q < 2; q++) { tagEn[q].clear(); tagFr[q].clear(); } bossEn.clear(); hpBarks.clear(); fallNow.clear(); w.lies = 0; for (Enemy& e : w.e) if (e.on && e.lie) e.st = E_DEAD; for (Shot& s : w.s) s.on = 0; for (Haz& h : w.h) if (h.kind != H_HOLE) h.on = 0; for (Bomb& q : w.o) q.on = 0; for (Cut& q : w.c) if (q.foe) q.on = 0; if (w.p.sight) w.p.sight = 0; w.p.hp = (int16_t)(hpMax = baseHp()); if (setId == SET_ROAD) { w.b.z0 = boundsBack[0]; w.b.z1 = boundsBack[1]; } deathsHere = 0; marks.clear(); } break;
     case W_SLIP: if (slips > 0 || rushes >= 6) { waitFor = W_NONE; canRewind = false; hintEn.clear(); hintFr.clear(); hintT = 0; } break;      // through a blow; or she has clearly found the key
     case W_ENDING: if ((w.p.z < FORK_Z && std::fabs(w.p.x) > FORK_SIDE) || w.p.z < FORK_END) { north = w.p.x < 0 ? 1 : 2; fork = false; waitFor = W_NONE; } break;
-    case W_EXPLORE: if (place.empty() && travelT <= 0 && w.p.z < reachZ) { waitFor = W_NONE; hintEn.clear(); hintFr.clear(); hintT = 0; gates.clear(); rules.clear(); } break;
+    case W_EXPLORE: if (travelT <= 0 && w.p.z < reachZ) { waitFor = W_NONE; hintEn.clear(); hintFr.clear(); hintT = 0; gates.clear(); rules.clear(); } break;
     case W_GAME: gameTick(); break;
     default: break; } (void)in; }
 

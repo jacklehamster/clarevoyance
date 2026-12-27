@@ -129,7 +129,7 @@ static void sword(Model&m,V h,V d,float L,int blade,int guard,float w=.026f){
 // ---------------------------------------------------------------- characters
 typedef std::function<void(Model&,const Pose&)> Dress;
 
-static void clare(Model&m,const Pose&p){ Build bd; Body b=solve(p,bd);
+static void clareWith(Model&m,const Pose&p,bool armed){ Build bd; Body b=solve(p,bd);
   int skin=m.mat(0xf6cfae,0,true),dress=m.mat(0xf2ead8),gold=m.mat(0xe8b04a),boot=m.mat(0x4a2f2a),cloak=m.mat(0x24407e),trim=m.mat(0xe8b04a),hair=m.mat(0xc8361f),hair2=m.mat(0xe4572a),eye=m.mat(0x2a2a66,0,true),glove=m.mat(0x2b3f74),legm=m.mat(0xcfc6d6),blade=m.mat(0xdff4ff,p.glow*.85f);
   legs(m,b,legm,boot,.058f);
   m.group(.05f); m.cap(b.pelvis+V{0,.10f,0},b.chest,.095f,.125f,dress); m.skirt(b.pelvis+V{0,.06f,0},mix((b.hipR+b.hipL)*.5f,(b.knR+b.knL)*.5f,.72f)-b.cz*.02f,.10f,.205f,dress);
@@ -145,8 +145,10 @@ static void clare(Model&m,const Pose&p){ Build bd; Body b=solve(p,bd);
   for(int s=-1;s<=1;s+=2) m.cap(b.head+b.hx*(s*.15f)+b.hy*.03f+b.hz*.05f,b.head+b.hx*(s*.155f)-b.hy*.17f+b.hz*.03f,.04f,.02f,hair2);
   { Pose q=p; Body c=b; c.cx=b.hx;c.cz=b.hz; m.group(.05f); strands(m,c,q,b.head-b.hz*.15f+b.hy*.06f,.07f,3,.80f,.08f,.028f,p.hair,.16f,hair,hair2,.12f,.02f);} 
   m.group(0); m.ell(b.head+b.hy*.075f-b.hz*.17f,{.06f,.04f,.05f},gold,b.hx,b.hy,b.hz);
-  sword(m,b.haR,b.wd,.82f,blade,gold);
+  if(armed) sword(m,b.haR,b.wd,.82f,blade,gold);
 }
+static void clare(Model&m,const Pose&p){ clareWith(m,p,true); }
+static void bare(Model&m,const Pose&p){ clareWith(m,p,false); }   // the first evening: she has not found the sword
 // The King's Lanternmen: a black coat with a paper lantern for a head.
 static void lanternBase(Model&m,const Pose&p,const Body&b,int coat,int coat2,int metal,float bulk){
   int glow=m.mat(0xff9a38,.10f+p.glow*.80f),rib=m.mat(0xa8481c,p.glow*.35f),cap=m.mat(0x1c1a22),slit=m.mat(0x2a0e08,0);
@@ -483,7 +485,7 @@ static Clip keys(const char*n,vector<Pose> k,vector<int> cnt){ Clip c{n,{}}; for
 struct Actor { string name; Dress dress; vector<Clip> clips; float scale=1; };
 
 static vector<Actor> cast(){
-  vector<Actor> out;
+  vector<Actor> out; Actor empty;
   { Style s; s.wd={-.35f,-.62f,-.35f}; s.restR={-.25f,.64f,.02f}; s.cape=.22f; s.hair=.16f; Pose r=rest(s);
     Pose a1=r; a1.twist=-.75f;a1.lean=.06f;a1.hR={-.30f,.98f,-.16f};a1.hL={.10f,.86f,.26f};a1.wd={-.8f,.35f,-.6f};a1.fR={-.12f,0,-.18f};a1.fL={.10f,0,.22f};a1.cape=.35f;
     Pose a2=a1; a2.twist=.25f;a2.lean=.22f;a2.hR={-.10f,.86f,.46f};a2.hL={.28f,.72f,-.08f};a2.wd={-.35f,.05f,1};a2.fL={.10f,0,.32f};a2.cape=.8f;a2.hair=.7f;a2.root.z=.06f;
@@ -498,6 +500,7 @@ static vector<Actor> cast(){
     Pose k=r; k.root={0,-.36f,0};k.lean=.35f;k.headP=.45f;k.fR={-.12f,.0f,-.36f};k.fL={.12f,0,.18f};k.hR={-.22f,.46f,.34f};k.hL={.14f,.40f,.28f};k.wd={.12f,-.95f,.15f};k.cape=.3f; Pose k2=k; k2.root.y=-.42f;k2.lean=.5f;k2.headP=.6f;
     Pose st=r; st.hR={-.16f,.86f,.24f};st.wd={.05f,1,.10f};st.hL={.10f,.80f,.24f}; // blade held upright before the face
     out.push_back({"clare",clare,{idle(s,6),run(s,8,.24f,.85f,true),keys("slash",{a1,a2,a3,a4},{1,2,1,1}),keys("slash2",{b1,b2,b3,b4},{1,2,1,1}),keys("dash",{d,d2},{1,1}),keys("hurt",{h,h2},{1,1}),keys("kneel",{lerp(r,k,.5f),k,k2},{1,1,1}),keys("vow",{lerp(r,st,.6f),st},{1,1})}});
+    { Pose dn=d,dm=d2; dn.hR={-.30f,.66f,-.30f}; dm.hR={-.32f,.70f,-.10f}; empty={"bare",bare,{idle(s,6),run(s,8,.24f,.85f,true),keys("dash",{dn,dm},{1,1})}}; }
     out.push_back({"shadow",shadow,{idle(s,6),run(s,8,.2f,.6f,true),keys("slash",{a1,a2,a3,a4},{1,2,1,1}),keys("vow",{lerp(r,st,.6f),st},{1,1})}}); }
   auto soldier=[&](const char*n,Dress dr,Style s,vector<Pose> wu,vector<Pose> hit,float sc,float stride){ s.stride=stride; Pose r=rest(s); Pose h=r;h.lean=-.4f;h.headP=-.3f;h.hR=h.hR+V{-.12f,.12f,0};h.hL=h.hL+V{.14f,.16f,0};h.glow=.45f;h.root.z=-.05f;
     Pose f1=r;f1.root={0,-.38f,-.02f};f1.lean=.3f;f1.headP=.5f;f1.fR={-.12f,0,-.36f};f1.fL={.12f,0,.14f};f1.glow=.7f;f1.hR={-.24f,.36f,.18f};f1.hL={.24f,.36f,.18f}; Pose f2=f1;f2.root.y=-.60f;f2.lean=1.15f;f2.glow=.25f;f2.hR={-.26f,.10f,.42f};f2.hL={.26f,.08f,.40f};f2.fL={.12f,0,-.30f}; Pose f3=f2;f3.root.y=-.66f;f3.lean=1.42f;f3.glow=0;
@@ -566,6 +569,7 @@ static vector<Actor> cast(){
     Pose y=q; y.roll=3.0f;y.root={0,.03f,0};y.wd={0,1,.5f};y.hR={-.03f,.02f,.04f};y.hL={.05f,-.02f,.02f};y.fR={-.05f,-.01f,-.04f};y.fL={.03f,.03f,-.02f};y.glow=.3f;y.cape=-1;
     Pose z0=q; z0.root={0,.02f,0};z0.hair=.35f;z0.glow=2.2f;z0.wd={0,0,1}; Pose z1=z0; z1.hair=1;z1.wd={.25f,0,1};z1.glow=1;z1.hR={-.06f,0,.04f};z1.hL={.06f,0,.04f};z1.fR={-.06f,0,-.04f};z1.fL={.06f,0,-.04f}; Pose z2=z1; z2.wd={.7f,0,.3f};z2.hair=.8f;z2.glow=.2f;z2.cape=-1;z2.hR={-.11f,0,.07f};z2.hL={.11f,0,.07f};z2.fR={-.11f,0,-.07f};z2.fL={.11f,0,-.07f}; Pose z3=z2; z3.wd={1,0,0};z3.hair=.55f;z3.glow=0;
     out.push_back({"scrap",scrap,{turn("idle",4,q),turn("run",4,qr),keys("windup",{u0,u1,u2,u3},{1,1,1,1}),keys("strike",{v0,v1},{1,1}),keys("recover",{x0,x1,x2,x3},{1,1,1,1}),keys("hurt",{y},{1}),keys("die",{z0,z1,z2,z3},{1,1,1,1})},SCRAP_S}); }
+  out.push_back(empty);   // Clare without her sword
   return out;
 }
 
