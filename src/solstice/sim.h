@@ -66,7 +66,7 @@ struct World {
     Player p; Enemy e[MAX_E]; Cut c[MAX_CUT]; Bomb o[MAX_BOMB]; Shot s[MAX_SHOT]; Haz h[MAX_HAZ];
     Bounds b;
     uint8_t ice = 0, sightOk = 0, canStrike = 1, canDash = 1, canBomb = 1, mercy = 0, ally = 0, lies = 0, chase = 0, truce = 0, help = 0;   // help: Desiris breaks the ice for her, or freezes the Doctor, after too many defeats; truce: nobody attacks; ally: Clare is the player's to move; mercy: the King, Desiris, Mochi or the Seamstress stops there, at that many knots; lies: false Amblicos to keep up
-    uint8_t gem = 0, gemN = 0; float gemX = 0, gemZ = 0;   // the Sight is a thing on the ground (a blue ball of thread): it lies there once her meter is full, and walking over it slows the world. No button
+    uint8_t gem = 0, gemN = 0; float gemX = 0, gemZ = 0;   // the Sight is a thing on the ground (a blue ball of thread): it lies there once her meter is full and there is somebody to fight, and walking over it slows the world. No button
     uint8_t grand = 0, grandVar = 0; int16_t grandT = 0; float grandX = 0, grandZ = 0;   // a great technique is under way: the kind of whoever casts it, since when, from where
     float chaseZ = 0; int16_t chaseT = 0; int16_t bossHp = 0, bossMax = 0; int16_t hurtsTaken = 0, cutsHit = 0;
 

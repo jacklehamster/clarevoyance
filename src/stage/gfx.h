@@ -99,6 +99,7 @@ struct Frame {
     float mirror = 0;                          // reflective floor at y = 0
     float groundY = 0;
     bool  real = false, indoor = false;       // the other world: nothing is sewn (FS_REAL); a room, where there is no sky to reflect
+    float dread = 0, pool = 6;                 // how black it is farther than `pool` from focus; whatever a lamp lights stays
     bool  gauze = false;                      // what stands between the viewer and focus comes undone
     float sewR = 16, sewn = 1;                 // the cloth is embroidered within sewR of focus; sewn 0..1 = how much of it
     float unpickZ = 1e6f;                      // everything nearer the viewer than this z has come undone

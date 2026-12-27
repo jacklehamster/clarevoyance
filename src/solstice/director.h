@@ -82,6 +82,11 @@ private:
     std::vector<int> showSeen; float lowK = 0, waveT = -1; st::V3 waveAt, waveCol;   // already shown in this chapter: brief from then on; how low the camera is; the ring that runs over the ground afterwards
     void startArcana(const std::string& names, int cmd, bool grand); void arcanaTick(const Keys& k); void arcanaLook(st::Frame& f); void arcanaBodies(st::Frame& f); void arcanaUi(st::Frame& f); bool caster(int who, st::V3& p) const;
 
+    // what the night hides (dread.cpp): only the picture and the sound
+    float dreadK = 0, pool = 8, boughK = 0, watchK = 0, hudK = 0, walkedT = 0; double hudAt = -9, echoAt = 0; bool could[3] = {false, false, false}; int hadHp = -1;   // how black, how far her light goes, the branches, the eyes, the knots of life on the screen
+    struct Twin { bool on = false; int lamp = -1; st::V3 p; double out = -99, next = 0; } twin;   // the one who stands under a lamp
+    void dreadTick(); void dreadLook(st::Frame& f); bool woods() const; bool hidden(float x, float z) const; float ground(float x, float z) const;
+
     // the fights from near the ground (duel.cpp): only the picture
     struct Thrown { float dx = 0, dz = 0; double at = -9; bool last = false; }; Thrown duelThrown[MAX_E]; int duelHp[MAX_E] = {0}, duelHurts = 0; float duelK = 0, duelWide = 0, duelHit = 0, duelTop = 0, duelZoom = 0, duelEase = 0, duelMid = 0, duelFront = 0, duelSpan = 0;   // how low, how far back for a spell, for a blow; where the fighters are
     st::V3 duelCast, duelFell;   // who is casting; where the one she struck falls

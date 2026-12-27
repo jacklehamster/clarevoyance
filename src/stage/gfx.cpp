@@ -131,7 +131,7 @@ void gfxStampSnow(V3 p, float r, float depth, float yaw, float aspect) {
 
 namespace {
 void lightUniforms(Prog& p, const Frame& f, const std::vector<Light>& L, const M4& sm) {
-    p.m("uShadowM", sm); p.v("uMoonDir", norm(f.moonDir)); p.v("uMoonCol", f.moonCol); p.v("uAmbUp", f.ambUp); p.v("uAmbDown", f.ambDown); p.v("uEye", f.eye); p.f("uTime", f.time); p.f("uSight", f.post.sight); p.v("uFogCol", f.fogCol); p.v("uFog", V3{f.fogDen, f.fogH, 0}); p.f("uUnpick", f.unpickZ); p.v("uSew", V4{f.focus.x, f.focus.z, f.sewR, f.sewn});
+    p.m("uShadowM", sm); p.v("uMoonDir", norm(f.moonDir)); p.v("uMoonCol", f.moonCol); p.v("uAmbUp", f.ambUp); p.v("uAmbDown", f.ambDown); p.v("uEye", f.eye); p.f("uTime", f.time); p.f("uSight", f.post.sight); p.v("uFogCol", f.fogCol); p.v("uFog", V3{f.fogDen, f.fogH, 0}); p.v("uHer", V4{f.focus.x, f.focus.z, f.pool, f.real ? 0.f : f.dread}); p.f("uUnpick", f.unpickZ); p.v("uSew", V4{f.focus.x, f.focus.z, f.sewR, f.sewn});
     int n = std::min<int>(24, (int)L.size()); float a[96], c[96]; for (int i = 0; i < n; i++) { float k = 1 + L[i].flicker * (.5f * std::sin(f.time * 11 + i * 3.7f) + .3f * std::sin(f.time * 23 + i * 1.3f) + .2f * std::sin(f.time * 5.1f + i)); a[i * 4] = L[i].pos.x; a[i * 4 + 1] = L[i].pos.y; a[i * 4 + 2] = L[i].pos.z; a[i * 4 + 3] = L[i].radius; c[i * 4] = L[i].col.x * k; c[i * 4 + 1] = L[i].col.y * k; c[i * 4 + 2] = L[i].col.z * k; c[i * 4 + 3] = 0; }
     p.i("uLN", n); if (n) { glUniform4fv(p.loc("uLP"), n, a); glUniform4fv(p.loc("uLC"), n, c); } p.i("uShadow", 1);
 }

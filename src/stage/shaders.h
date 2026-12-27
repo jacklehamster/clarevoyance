@@ -47,12 +47,14 @@ vec3 cloth(vec2 uv,float px){ vec2 w=uv/ .022; vec2 f=fract(w)-.5; float over=mo
 // Shared lighting: moon with a soft shadow, hemisphere ambient, point lights.
 static const char* GLSL_LIGHT = R"(
 uniform highp sampler2DShadow uShadow; uniform mat4 uShadowM; uniform vec3 uMoonDir,uMoonCol,uAmbUp,uAmbDown,uEye;
-uniform vec4 uLP[24]; uniform vec4 uLC[24]; uniform int uLN; uniform float uTime,uSight; uniform vec3 uFogCol; uniform vec3 uFog;
+uniform vec4 uLP[24]; uniform vec4 uLC[24]; uniform int uLN; uniform float uTime,uSight; uniform vec3 uFogCol; uniform vec3 uFog; uniform vec4 uHer;
 float moonShadow(vec3 p){ vec4 s=uShadowM*vec4(p,1); vec3 c=s.xyz*.5+.5; if(c.x<0.||c.y<0.||c.x>1.||c.y>1.||c.z>1.) return 1.; float r=0.; float t=1./2048.; for(int y=-1;y<=1;y++)for(int x=-1;x<=1;x++) r+=texture(uShadow,vec3(c.xy+vec2(x,y)*t*1.2,c.z-.0012)); return r/9.; }
 vec3 pointLights(vec3 p,vec3 n,float wrap){ vec3 s=vec3(0); for(int i=0;i<uLN;i++){ vec3 d=uLP[i].xyz-p; float r=uLP[i].w; float l2=dot(d,d); if(l2>r*r) continue; float l=sqrt(l2); float a=1.-l/r; a=a*a/(1.+l2*.35); float k=max(0.,(dot(n,d/max(l,.001))+wrap)/(1.+wrap)); s+=uLC[i].rgb*(a*k); } return s; }
 // The same lamps on a silk thread lying along T: xyz light, and a highlight.
 void silkLights(vec3 p,vec3 n,vec3 T,vec3 V,float wrap,out vec3 D,out vec3 S){ D=vec3(0);S=vec3(0); for(int i=0;i<uLN;i++){ vec3 d=uLP[i].xyz-p; float r=uLP[i].w; float l2=dot(d,d); if(l2>r*r) continue; float l=sqrt(l2); d/=max(l,.001); float a=1.-l/r; a=a*a/(1.+l2*.35); float k=max(0.,(dot(n,d)+wrap)/(1.+wrap)); D+=uLC[i].rgb*(a*k); float th=dot(T,normalize(d+V)); S+=uLC[i].rgb*(a*pow(max(0.,1.-th*th),26.)*smoothstep(-.1,.4,dot(n,d))); } }
-vec3 fogged(vec3 c,vec3 p){ float L=length(p-uEye); float h=exp(-max(0.,p.y)*uFog.y); float f=1.-exp(-uFog.x*L*(.35+.65*h)); return mix(c,uFogCol,clamp(f,0.,1.)); }
+// uHer: where Clare stands (x, z), how far her light goes, how black it is beyond. What a lamp lights is still seen.
+vec3 fogged(vec3 c,vec3 p){ float L=length(p-uEye); float h=exp(-max(0.,p.y)*uFog.y); float f=1.-exp(-uFog.x*L*(.35+.65*h)); c=mix(c,uFogCol,clamp(f,0.,1.)); if(uHer.w<=0.) return c;
+ float d=length(p.xz-uHer.xy)+max(0.,p.y-2.2)*.8,k=uHer.w*smoothstep(uHer.z*.75,uHer.z*2.1,d),m=max(c.r,max(c.g,c.b)); return c*(1.-k*(1.-.75*smoothstep(.10,.55,m))); }
 vec3 sighted(vec3 c){ float g=dot(c,vec3(.25,.6,.15)); return mix(c,vec3(.30,.34,.72)*g*.55,uSight); }
 )";
 
