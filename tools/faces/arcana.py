@@ -323,6 +323,7 @@ if __name__ == '__main__':
         names = a[2:] or list(CAST); ims = paint([(n, p) for n in names for p in 'ab']); w, h = ims[0].size; o = Image.new('RGB', (2 * w, len(names) * h), (52, 40, 96))
         for i, im in enumerate(ims): o.paste(im, (i % 2 * w, i // 2 * h), im)
         o.save(a[1])
-    else:
-        names = a or list(CAST); ims = paint([(n, p) for n in names for p in 'ab'])
+    elif a and a[0] == '--old':      # the first drawings, kept for their helpers: the game's pages are made by `make arcana` (tools/faces/lit)
+        names = a[1:] or list(CAST); ims = paint([(n, p) for n in names for p in 'ab'])
         for (n, p), im in zip([(n, p) for n in names for p in 'ab'], ims): f = f'{ROOT}/art/solstice/arc_{n}_{p}.png'; save(im, f); print(n, p, im.size, os.path.getsize(f) // 1024, 'KB')
+    else: print('the pages of the game are drawn by `make arcana` (tools/faces/lit); --old NAME draws the first version again')
