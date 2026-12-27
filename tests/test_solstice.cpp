@@ -242,6 +242,18 @@ void theCatIsTheWizard() {
     CHECK(won[0] <= 4); CHECK(won[1] >= 11);
 }
 
+// The Unsewn One cannot stop: it runs until the edge of the world stops it, and only then does a plain cut go in. What falls out of it dies with it.
+void theBoarBreaksItself() {
+    auto make = [](int seed) { World w; w.rng = seed * 7919; w.b.x0 = -6.2f; w.b.x1 = 6.2f; w.b.z0 = -8; w.b.z1 = 7; w.p.z = 5; w.canBomb = true; w.spawn(K_BOAR, 0, -5, 26); return w; };
+    { World w = make(1); bool dazed = false, scraps = false; int hp = w.e[0].hp; for (int i = 0; i < 20 * HZ && !dazed; i++) { w.p.hp = PLAYER_HP; Input in; in.mx = w.e[0].st == E_STRIKE ? 1.f : 0.f; w.step(in, nullptr); dazed = w.e[0].st == E_STUN; } for (const Enemy& e : w.e) scraps |= e.on && e.kind == K_SCRAP; CHECK(dazed); CHECK(scraps); CHECK(w.e[0].hp == hp);
+        const Enemy& b = w.e[0]; CHECK(b.x < w.b.x0 + 1.6f || b.x > w.b.x1 - 1.6f || b.z < w.b.z0 + 1.6f || b.z > w.b.z1 - 1.6f);   // it is the edge that did it
+        w.e[0].hp = 1; std::vector<Ev> ev; for (int i = 0; i < 6 * HZ && w.e[0].on && w.e[0].st != E_DEAD; i++) { w.p.hp = PLAYER_HP; Input in; const float dx = w.e[0].x - w.p.x, dz = w.e[0].z - w.p.z, d = std::hypot(dx, dz); in.mx = dx / d; in.mz = dz / d; in.strike = d < 2.4f && i % 9 == 0; if (w.e[0].st == E_MOVE) { w.e[0].st = E_STUN; w.e[0].t = 0; } w.step(in, &ev); } CHECK(w.e[0].st == E_DEAD || !w.e[0].on); CHECK(w.foes() == 0); }
+    int won[2] = {0, 0}, hurts[2] = {0, 0}; float secs[2] = {0, 0};
+    for (int reads = 0; reads < 2; reads++) for (int seed = 1; seed <= 12; seed++) { World w = make(seed); Vision v; int i = 0; for (; i < 120 * HZ && w.foes() && w.p.st != P_DEAD; i++) { foresee(w, v, false); w.step(reads ? botPlay(w, v) : mashPlay(w), nullptr); } won[reads] += !w.foes(); hurts[reads] += w.hurtsTaken; secs[reads] += i / (float)HZ / 12; }
+    std::printf("solstice: 12 fights with the Unsewn One: hammering wins %d (%.0f s), reading wins %d (%.0f s, %d blows taken)\n", won[0], secs[0], won[1], secs[1], hurts[1]);
+    CHECK(won[0] <= 5); CHECK(won[1] >= 10);
+}
+
 // The great techniques fall where they were going to fall, whatever she does; they can be walked through, and whoever cast one is out of breath afterwards.
 void theGreatPatternsAreCertain() {
     for (int pick : {(int)K_HIRI, (int)K_HIRI + 100, (int)K_HIRI + 200, (int)K_DESIRIS, (int)K_DOLLR, (int)K_AMBLICO, (int)K_MOCHI}) { const int kind = pick % 100, var = pick / 100;   // Hiri has three
@@ -370,7 +382,7 @@ void test_solstice() {
     hammeringCosts();
     theGreatOnesAreRead();
     nobodyTouchesHiri();
-    theWitchAndTheDoctor(); theCatIsTheWizard();
+    theWitchAndTheDoctor(); theCatIsTheWizard(); theBoarBreaksItself();
     theMachineNeverChangesHerMind(); theGreatPatternsAreCertain(); theTwoOfThemAgainstTheKing();
     onlyReadingBeatsTheMachine();
     replay();

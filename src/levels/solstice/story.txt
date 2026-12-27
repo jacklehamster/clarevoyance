@@ -167,9 +167,43 @@ line [worried] You there. Breathe. Who sent you? | Toi. Respire. Qui vous a envo
 say dying [pain] THE LANTERNMAN | LE LANTERNIER : He said you would come by this road. | Il a dit que tu viendrais par cette route.
 line [surprised] The King? He cannot know. I told no one. | Le Roi ? Il ne peut pas savoir. Je ne l'ai dit à personne.
 say dying [pain] THE LANTERNMAN | LE LANTERNIER : He said you would say that, too. | Il a dit que tu dirais ça aussi.
-gone dying
-wait 1.2
 line [worried] Then someone gives orders in his name. Someone who stands right behind him. | Alors quelqu'un donne des ordres à sa place. Quelqu'un qui se tient juste derrière lui.
+say dying [pain] THE LANTERNMAN | LE LANTERNIER : Put out... the lamps. It comes to the light. | Éteins... les lampes. Elle vient à la lumière.
+line [surprised] Who comes? | Qui ça, « elle » ?
+gone dying
+lamps 0
+wait 2.2
+line [worried] That is not one of his. | Ça, ce n'est pas l'un des siens.
+music none
+clare -.9 -38.2 180
+boss boar 0 -48.6 26
+hold 1
+camera 9.5 .30 0 -45
+wait 1.6
+line [surprised] It is not finished. Somebody stopped sewing it. | Elle n'est pas finie. Quelqu'un a cessé de la coudre.
+line [determined] I see where it will run. It does not care that I see. | Je vois où elle va courir. Ça lui est bien égal.
+bars 0
+hold 0
+camera 13 .52 follow
+allow move strike bomb dash sight
+meter .6
+music duel_hands
+bossbar THE UNSEWN ONE | LA DÉCOUSUE
+hint It runs straight ahead, and cannot stop. Stay on the golden path until the last moment, then {dash} aside | Elle court tout droit, et ne sait pas s'arrêter. Reste sur le chemin doré jusqu'au dernier moment, puis {dash} sur le côté
+hint2 Its hide turns the blade. Let it break itself on the edge of the road: THEN strike ({strike}) | Sa peau détourne la lame. Laisse-la se briser au bord de la route : ALORS frappe ({strike})
+hint2 A leap OVER it sharpens the sword: that cut always goes through. A bomb too ({bomb}) | Un bond PAR-DESSUS elle aiguise l'épée : ce coup-là passe toujours. Une bombe aussi ({bomb})
+hint2 What falls out of it dies in one cut. Do not let them surround you | Ce qui tombe d'elle meurt d'un seul coup. Ne te laisse pas entourer
+hinthp 13 boar It runs TWICE now. Do not strike after the first | Elle court DEUX fois, maintenant. Ne frappe pas après la première
+fight
+allow
+music road
+bars 1
+camera 8 .36 follow
+wait 1
+lamps 1
+wait 1.4
+line [doubt] Nothing inside. Only thread, and a child's mitten. | Rien dedans. Du fil, et une moufle d'enfant.
+line [worried] It was still warm. | Elle était encore tiède.
 bars 0
 allow move strike bomb dash sight
 camera 11.5 .45 follow

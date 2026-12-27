@@ -77,7 +77,7 @@ void main(){ if(gauze(vP,uEye,.08)||uSew.w<1.||length(vP.xz-uSew.xy)>uSew.z-6.5|
 static const char* FS_MESH = R"(
 uniform float uReal;
 in vec3 vP,vN,vL; in vec4 vC; flat in vec4 vM; layout(location=0) out vec4 o;
-uniform vec4 uTint,uSew; uniform float uUnpick; uniform sampler2D uSnow,uMirror; uniform vec4 uSnowR; uniform vec3 uSnowCol; uniform vec2 uRes; uniform float uMirrorK,uFlip; uniform vec3 uSkyHor;
+uniform vec4 uTint,uSew; uniform float uUnpick,uLit; uniform sampler2D uSnow,uMirror; uniform vec4 uSnowR; uniform vec3 uSnowCol; uniform vec2 uRes; uniform float uMirrorK,uFlip; uniform vec3 uSkyHor;
 float snowH(vec2 p){ return texture(uSnow,p*uSnowR.x).r; }
 uniform vec4 uGauze; // xyz: Clare, w: 1 when what hides her comes undone to a few threads
 bool gauze(vec3 P,vec3 E,float grow){ if(uGauze.w<.5||P.y<.45) return false; vec3 d=uGauze.xyz+vec3(0.,1.05,0.)-E; float L=length(d); d/=L; float u=dot(P-E,d); if(u>L-.75) return false; float r=length(P-E-d*u)-grow; return r<.72||(r<1.0&&fract(P.y*7.+P.x*.6)>.30); }
@@ -141,7 +141,7 @@ void main(){
   float cx=k.x,rnd=sqrt(max(0.,1.-cx*cx)); vec3 tn=normalize(g*.55+n*.45+B3*cx*.85*det+T3*(k.y-.5)*.35*det); float ends=smoothstep(0.,.07,k.y)*smoothstep(1.,.93,k.y); float ply=.86+.14*sin((k.y*L/w*2.2+cx*.9)*6.283); float body=mix(.80,(.32+.68*rnd)*mix(1.,ply,smoothstep(.35,.14,px/w))*(.55+.45*ends),det);
   float sh=moonShadow(P+g*.09); float dl=max(0.,dot(tn,uMoonDir)); vec3 D,S; silkLights(P,tn,T3,V,m==5?.35:.18,D,S); vec3 Lt=mix(uAmbDown,uAmbUp,n.y*.5+.5)+uMoonCol*dl*sh+D; float th=dot(T3,normalize(uMoonDir+V)); S+=uMoonCol*pow(max(0.,1.-th*th),22.)*sh*max(0.,dot(g,uMoonDir)+.1)*.9;
   vec3 cc=thread*Lt*body*1.12+(thread*.75+vec3(.05))*S*sheen*(.25+.75*rnd)*body*.95;
-  if(em>0.){ float fl=m==7?(.8+.25*vn(vec2(uTime*5.+c.x*3.,c.y*4.))):1.; cc+=alb*em*fl*(m==7?(.35+.95*pow(rnd,2.)*(.6+.8*id)):body); }
+  if(em*uLit>0.){ em*=uLit; float fl=m==7?(.8+.25*vn(vec2(uTime*5.+c.x*3.,c.y*4.))):1.; cc+=alb*em*fl*(m==7?(.35+.95*pow(rnd,2.)*(.6+.8*id)):body); }
   cc*=mix(.22,1.,mix(1.,edge,.85));
   if((m==6||m==10)&&uFlip<=0.&&uMirrorK>0.){ float fr=.12+.88*pow(1.-max(0.,V.y),3.); vec2 suv=gl_FragCoord.xy/uRes+vec2(cx*.0025+(id-.5)*.010,(k.y-.5)*.002); vec3 r=texture(uMirror,clamp(suv,.001,.999)).rgb; float sn=iceSnow; cc=mix(cc,r*(.45+.55*rnd),clamp(fr*1.25*(m==6?1.-sn:1.),0.,.8)); }
   cc=mix(cc,uTint.rgb,uTint.a); cc=sighted(cc); o=vec4(fogged(cc,vP),1.);
@@ -201,7 +201,7 @@ void main(){ float face=uShadowPass>0.?atan(uLightDir.x,uLightDir.z):uCamYaw; ve
  float rel=iPos.w-uCamYaw; float o=floor(rel/(PI/4.)+.5); o=mod(o,8.); float flip=1.; if(o>4.5){o=8.-o;flip=-1.;}
  float dt=max(0.,uT-iAnim.w); float fr=floor(dt*iAnim.z); fr=iB.y>0.?mod(fr,iAnim.y):min(fr,iAnim.y-1.); float cell=(iAnim.x+fr)*5.+o;
  float col=mod(cell,uGrid.x),row=floor(cell/uGrid.x); vec2 q=aQ; vec2 cq=vec2(flip>0.?q.x:1.-q.x,1.-q.y); vUV=(vec2(col,row)+mix(vec2(.002),vec2(.998),cq))*uGrid.yz;
- float s=iB.x; vec3 w=iPos.xyz+vec3(0.,iB.w,0.)+R*((q.x-.5)*uCell.x*s)+vec3(0.,(q.y*uCell.y-uCell.z)*s,0.); vP=w; vBase=iPos.xyz; vR=R*flip; vT=T; vGo=vec4(dot(iC.xyz,R),-dot(iC.xyz,T),iC.w,flip); vHow=vec4(iD.y,iD.z,iA.x*2.3+iD.x,0.); vTint=iTint; vA=iA; vB=iB; vQ=q;
+ float s=iB.x; vec3 w=iPos.xyz+vec3(0.,iB.w,0.)+R*((q.x-.5)*uCell.x*s)+vec3(0.,(q.y*uCell.y-uCell.z)*s,0.); vP=w; vBase=iPos.xyz; vR=R*flip; vT=T; vGo=vec4(dot(iC.xyz,R),-dot(iC.xyz,T),iC.w,flip); vHow=vec4(iD.y,iD.z,iA.x*2.3+iD.x,iD.w); vTint=iTint; vA=iA; vB=iB; vQ=q;
  if(uFlip>0.) w.y=-w.y; gl_Position=uVP*vec4(w,1.);
  if(uShadowPass<=0.&&uFlip<=0.){ vec4 n=uVP*vec4(w+normalize(uEyeV-w)*.55*s,1.); gl_Position.z=n.z/n.w*gl_Position.w; } }
 )";
@@ -218,7 +218,7 @@ float pick(vec2 t,float l,out float far){ ivec2 c=cellOf(t); far=9.; if(sheet(iv
 )"
 static const char* FS_SPRITE = SHEET_PICK R"(
 in vec2 vUV; in vec3 vP; flat in vec3 vBase; flat in vec3 vR,vT; flat in vec4 vTint,vA,vB; in vec2 vQ; layout(location=0) out vec4 o;
-uniform highp sampler2DArray uNrm; uniform sampler2D uPal; uniform vec2 uTexel; uniform float uPitch,uFlip; uniform vec4 uCell; uniform vec4 uSew; uniform float uReal;
+uniform highp sampler2DArray uNrm; uniform sampler2D uPal; uniform vec2 uTexel; uniform float uPitch,uFlip; uniform vec4 uCell; uniform vec4 uSew,uGauze; uniform float uReal;
 vec4 dye(float k){ if(k<.5||k>127.5) return vec4(0); float m=floor((k-1.)/3.),ink=k-1.-m*3.; return vec4(texelFetch(uPal,ivec2(int(m+.5),int(vA.x+.5)),0).rgb*(uReal>.5?1.:ink>1.5?.70:ink>.5?.90:1.),1.); }
 vec4 near(vec2 t){ return dye(sheet(ivec2(floor(t)),cellOf(vUV/uTexel*uFine),vA.x)); }
 flat in vec4 vGo,vHow; uniform vec4 uGrid;   // vGo: how fast it goes to the right and away (m/s), struck, mirrored; vHow: alive, how loose hair and cloth are, its own time
@@ -228,8 +228,10 @@ vec2 moved(vec2 q){ float t=uTime+vHow.z,X=(q.x-.5)*uCell.x,Y=q.y*uCell.y-uCell.
  float br=sin(t*2.1); d.y+=.016*br*up; d.x+=X*.030*br*exp(-pow((Y-.95)/.28,2.)); d.x+=.013*sin(t*.83)*smoothstep(.8,1.6,Y);
  float sp=clamp(length(vGo.xy)/6.,0.,1.); d.x+=edge*vHow.y*(.020+.030*sp)*(sin(t*(2.7+5.*sp)-Y*4.5+(X>0.?.9:0.))+.5*sin(t*1.3+Y*2.)); d.y+=edge*vHow.y*.016*(sin(t*(3.1+5.*sp)+X*6.)+sp*1.6);
  d.x+=clamp(vGo.x,-9.,9.)*(.0075*max(Y,0.)-.020*edge*min(vHow.y,1.6)); d.y-=max(Y,0.)*.10*vGo.z; d.x+=X*.14*vGo.z; return clamp(q-d*vHow.x/uCell.xy,vec2(.004),vec2(.996)); }
+const float HOLE=.72;
 void main(){ vec2 mq=vB.z>0.?vQ:moved(vQ),dq=(mq-vQ)*vec2(vGo.w,-1.)*uGrid.yz; vec3 uv=vec3(vUV+dq,vA.x); vec2 tx=uv.xy/uTexel*uFine; float far; vec4 c=dye(pick(tx,vA.x,far)); vec4 nn=texture(uNrm,uv); vec2 sp=mq*vec2(128.,112.); vec2 px=floor(sp); float fw=fwidth(sp.x);
  if(uFlip>0.&&vP.y<-.02) discard;
+ if(vHow.w>.5&&uGauze.w>.5&&uFlip<.5&&vB.z<=0.){ vec3 d=uGauze.xyz+vec3(0.,1.,0.)-uEye; float L=length(d); d/=L; if(dot(vBase-uGauze.xyz,d)<-.1&&length(vP-uEye-d*dot(vP-uEye,d))<HOLE+.22*h21(floor(sp*.5))) discard; }   // she is always visible, even behind something this big
  // the couched cord around every figure: 1.2 cells outside the silhouette
  if(uReal>.5&&vB.z<=0.){ if(c.a<.5||h21(floor(gl_FragCoord.xy)+3.)>vTint.a*1.02) discard; vec3 v=nn.xyz*2.-1.,U=vec3(0.,cos(uPitch),0.)-vT*sin(uPitch),K=vec3(0.,sin(uPitch),0.)+vT*cos(uPitch); vec3 n=normalize(vR*v.x+U*v.y+K*v.z),N=n; vec3 a=c.rgb*c.rgb*vTint.rgb*(.90+.16*vn(sp*2.3)); float sh=vA.w<-.5?1.:moonShadow(vP+n*.12+uMoonDir*.55); float dl=max(0.,dot(N,uMoonDir)*.88+.12),up=n.y*.5+.5; float low=mix(.55,1.,smoothstep(0.,.5,vP.y-vBase.y)); vec3 V=normalize(uEye-vP);
   vec3 col=a*(uMoonCol*dl*sh+mix(uAmbDown,uAmbUp,up)*low+pointLights(vP,n,.35)); col+=(uAmbUp*.5+uMoonCol*sh*.35)*pow(1.-max(0.,dot(n,V)),3.)*.16*(.3+a); col+=c.rgb*c.rgb*nn.a*min(vA.z,1.5)*.9; col=mix(col,vec3(2.2,2.3,2.6),vA.y); o=vec4(fogged(col,vP),1.); return; }

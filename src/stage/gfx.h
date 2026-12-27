@@ -35,6 +35,7 @@ struct Sprite {
     float shadow = 1;               // 0 = casts none (a lie)
     float lift = 0;                 // height above its shadow
     V3 vel;                         // metres per second: hair and cloak stay behind
+    float hole = 0;                 // 1: too big to thin out; it only comes undone where it hides whoever is at Frame::focus
     float burst = 0;                // 0..1, a blow presses it together
     float live = 1;                 // how much it moves between its pictures (`moved` in FS_SPRITE)
     float loose = 1;                // how much its hair and cloth swing
@@ -99,6 +100,7 @@ struct Frame {
     float mirror = 0;                          // reflective floor at y = 0
     float groundY = 0;
     bool  real = false, indoor = false;       // the other world: nothing is sewn (FS_REAL); a room, where there is no sky to reflect
+    float lit = 1;                             // how much whatever glows by itself does (lamps that somebody puts out)
     float dread = 0, pool = 6;                 // how black it is farther than `pool` from focus; whatever a lamp lights stays
     bool  gauze = false;                      // what stands between the viewer and focus comes undone
     float sewR = 16, sewn = 1;                 // the cloth is embroidered within sewR of focus; sewn 0..1 = how much of it

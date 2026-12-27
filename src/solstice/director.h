@@ -83,7 +83,7 @@ private:
     void startArcana(const std::string& names, int cmd, bool grand); void arcanaTick(const Keys& k); void arcanaLook(st::Frame& f); void arcanaBodies(st::Frame& f); void arcanaUi(st::Frame& f); bool caster(int who, st::V3& p) const;
 
     // what the night hides (dread.cpp): only the picture and the sound
-    float dreadK = 0, pool = 8, boughK = 0, watchK = 0, hudK = 0, walkedT = 0; double hudAt = -9, echoAt = 0; bool could[3] = {false, false, false}; int hadHp = -1;   // how black, how far her light goes, the branches, the eyes, the knots of life on the screen
+    float dreadK = 0, pool = 8, boughK = 0, watchK = 0, hudK = 0, walkedT = 0, lampsK = 1, lampsTo = 1; double hudAt = -9, echoAt = 0; bool could[3] = {false, false, false}; int hadHp = -1;   // how black, how far her light goes, the branches, the eyes, the knots of life on the screen
     struct Twin { bool on = false; int lamp = -1; st::V3 p; double out = -99, next = 0; } twin;   // the one who stands under a lamp
     void dreadTick(); void dreadLook(st::Frame& f); bool woods() const; bool hidden(float x, float z) const; float ground(float x, float z) const;
 

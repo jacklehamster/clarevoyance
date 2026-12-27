@@ -18,6 +18,7 @@ const float MOON_LEFT = .34f, SKY_LEFT = .42f, LAMP_LEFT = .62f, HER_LIGHT = .95
 const float EASE = .025f, BRIGHT_LO = .16f, BRIGHT_HI = .30f;                                            // a place under a bright sky keeps its light
 const float BOUGH_CELL = 4.6f, BOUGH_SHARE = .46f, BOUGH_LOW = 3.9f, BOUGH_TALL = 1.7f, BOUGH_LIFT = 5.5f, BOUGH_REACH = 13; const int BOUGHS = 4;   // the branches overhead
 const float EYES_CELL = 4.2f, EYES_SHARE = .34f, EYES_NEAR = 6.6f, EYES_FAR = 17, EYES_GAP = .115f, STARE_AFTER = 4;   // whoever watches; when she stands still, more of them do
+const float LAMPS_OUT = 1.4f, LAMPS_ON = .6f;                                                             // how fast every lamp goes out, and is lit again (`lamps` in the story)
 const float SIGHT_LEFT = .45f;                                                                           // the Sight sees through the dark too
 const float DOUBLE_NEAR = 6.8f, DOUBLE_LO = 10, DOUBLE_HI = 17, DOUBLE_REST = 42, DOUBLE_FIRST = 9, DOUSE = 1.5f, RELIGHT = 1.8f, DOUBLE_LAMP = 1.9f;                    // the one who looks like her, under a lamp, and the lamp that goes out
 const float STEP_LATE = .42f, STEP_WALKED = 3.2f, STEP_REST = 11;                                        // her steps, and one too many
@@ -34,7 +35,7 @@ bool Director::woods() const { return !set.look.real && (place.empty() ? setId =
 void Director::dreadTick() {
     const Frame& L = set.look; const bool fight = w.chase || waitFor == W_FIGHT || waitFor == W_SLIP || waitFor == W_STRUCK || waitFor == W_FINALE, talk = bars > .4f; const float open = real() || L.real ? 0 : 1 - sm((std::max(L.ambUp.x, L.ambUp.y) - BRIGHT_LO) / (BRIGHT_HI - BRIGHT_LO));
     auto to = [&](float& v, float t) { v += (t - v) * EASE; };
-    to(dreadK, (1 - (1 - SIGHT_LEFT) * sightK) * (mode == M_CREDITS ? 0 : open * (mode == M_TITLE ? .5f : fight ? FIGHT_DARK : talk ? TALK_DARK : WALK_DARK))); to(pool, fight || mode == M_TITLE ? FIGHT_POOL : WALK_POOL); to(boughK, fight || talk || mode != M_PLAY ? 0.f : 1.f);
+    to(dreadK, (1 - (1 - SIGHT_LEFT) * sightK) * (mode == M_CREDITS ? 0 : open * (mode == M_TITLE ? .5f : fight ? FIGHT_DARK : talk ? TALK_DARK : WALK_DARK))); to(pool, fight || mode == M_TITLE ? FIGHT_POOL : WALK_POOL); lampsK += clamp(lampsTo - lampsK, -DT * LAMPS_OUT, DT * LAMPS_ON); to(boughK, fight || talk || mode != M_PLAY ? 0.f : 1.f);
     const bool alone = mode == M_PLAY && !fight && !talk && w.ally && dreadK > .5f; to(watchK, alone ? 1.f : 0.f); synthDread(mode == M_PLAY && !show.on ? dreadK * (fight ? .35f : 1) : 0);
     const bool fresh = w.canStrike != could[0] || w.canBomb != could[1] || w.canDash != could[2] || w.p.hp != hadHp; could[0] = w.canStrike; could[1] = w.canBomb; could[2] = w.canDash; hadHp = w.p.hp; if (fight || fresh || game.kind != G_NONE) hudAt = now; hudK += clamp((now - hudAt < 5 ? 1.f : 0.f) - hudK, -DT * 1.2f, DT * 4);   // what is of no use is not shown
     // a step too many
@@ -48,8 +49,8 @@ void Director::dreadTick() {
 
 void Director::dreadLook(Frame& f) {
     if (f.real || dreadK < .004f) return; const float t = (float)now; const V3 her{f.focus.x, 0, f.focus.z};
-    f.dread = dreadK; f.pool = pool * (1 + .05f * std::sin(t * .7f) + .03f * std::sin(t * 1.9f)); auto left = [&](V3& c, float k) { c = c * (1 - (1 - k) * dreadK); }; left(f.moonCol, MOON_LEFT); left(f.ambUp, SKY_LEFT); left(f.ambDown, SKY_LEFT); left(f.fogCol, .30f); left(f.skyHor, .30f); left(f.skyTop, .40f);
-    for (size_t i = 0; i < f.lights.size(); i++) { Light& l = f.lights[i]; if (i < set.lights.size()) { const float bad = h2((int)i, 71) < .4f ? .35f + .65f * sm(std::sin(t * 1.3f + i * 5) * 2 + std::sin(t * 7.1f + i) + 1.4f) : 1; left(l.col, twin.on && (int)i == twin.lamp ? DOUBLE_LAMP : LAMP_LEFT * bad); } }   // some of the lamps are not well
+    f.lit = lampsK; f.dread = dreadK; f.pool = pool * (1 + .05f * std::sin(t * .7f) + .03f * std::sin(t * 1.9f)); auto left = [&](V3& c, float k) { c = c * (1 - (1 - k) * dreadK); }; left(f.moonCol, MOON_LEFT); left(f.ambUp, SKY_LEFT); left(f.ambDown, SKY_LEFT); left(f.fogCol, .30f); left(f.skyHor, .30f); left(f.skyTop, .40f);
+    for (size_t i = 0; i < f.lights.size(); i++) { Light& l = f.lights[i]; if (i < set.lights.size()) { const float bad = h2((int)i, 71) < .4f ? .35f + .65f * sm(std::sin(t * 1.3f + i * 5) * 2 + std::sin(t * 7.1f + i) + 1.4f) : 1; l.col = l.col * lampsK; left(l.col, twin.on && (int)i == twin.lamp ? DOUBLE_LAMP : LAMP_LEFT * bad); } }   // some of the lamps are not well
     f.lights.push_back({{her.x, 1.7f, her.z}, V3{.86f, .84f, .80f} * (HER_LIGHT * dreadK), HER_REACH, .02f, false}); f.post.vignette = 1 + .15f * dreadK + .06f * std::sin(t * .9f) * dreadK; f.post.grain *= 1 + .5f * dreadK;
     const float lit = (float)(now - twin.out); if (twin.lamp >= 0 && twin.lamp < (int)set.lights.size() && lit < DOUSE + RELIGHT) for (Light& l : f.lights) if (std::hypot(l.pos.x - set.lights[twin.lamp].pos.x, l.pos.z - set.lights[twin.lamp].pos.z) < 1.2f) l.col = l.col * sm((lit - DOUSE) / RELIGHT);
     if (twin.on) { Sprite s; s.sheet = dress; s.pos = twin.p; s.yaw = std::atan2(her.x - twin.p.x, her.z - twin.p.z); s.glow = 0; s.tint = {.012f, .012f, .02f, 1}; s.live = 0; const SheetDef& d = SHEETS[dress]; for (int i = 0; i < d.nclips; i++) if (!strcmp(d.clips[i].name, "idle")) s.anim = {(float)d.clips[i].first, 1, 1, 0}; f.sprites.push_back(s); }
