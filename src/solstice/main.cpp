@@ -11,6 +11,7 @@
 //   SOL_PLACE=name  straight into a side place; with SOL_BOT the bot tries everything there (finished=1)
 //   SOL_SIDE=1      the bot looks behind every gate of the main road       SOL_VARS=a=1;b=2;  what is remembered
 //   SOL_LOW=1       the fights are seen from near the ground (duel.cpp)
+//   SOL_KEYS=0|1    which set of keys the screen names (prompts.h)
 //   SOL_FACES=a:x,b:y  two portraits, all the time (name:expression)
 //   SOL_BENCH=1     with SOL_SHOTS: print the mean cost of a picture (GPU included)
 //   SOL_SHOTS=dir   no window: run SOL_TIME seconds as fast as possible, writing a
@@ -34,7 +35,7 @@
 #endif
 using namespace sol;
 namespace {
-SDL_Window* win = nullptr; SDL_GameController* pad = nullptr; Director game; Keys pressed; double acc = 0; float quality = 1, slow = 0; int timed = 0; Uint64 last = 0; int fbW = 0, fbH = 0, savedChapter = -1, savedResume = -1; bool savedFr = false; bool running = true;
+SDL_Window* win = nullptr; SDL_GameController* pad = nullptr; Director game; Keys pressed; double acc = 0; float quality = 1, slow = 0; int timed = 0; Uint64 last = 0; int fbW = 0, fbH = 0, savedChapter = -1, savedResume = -1; bool savedFr = false; int savedKeys = 0; bool running = true;
 const float MAX_LINES = 900, MIN_LINES = 480; const int PAD_MOVED = 16000;   // of 32767
 const char* env(const char* n, const char* d = "") { const char* v = getenv(n); return v ? v : d; }
 
@@ -66,12 +67,17 @@ void saveStr(const char* key, const std::string& v) {
     char* d = SDL_GetPrefPath("Clarevoyance", "Solstice"); if (!d) return; if (FILE* f = fopen((std::string(d) + key).c_str(), "w")) { fputs(v.c_str(), f); fclose(f); } SDL_free(d);
 #endif
 }
+// What is printed on that key.
+void learn(SDL_Scancode k, SDL_Keycode c) { if (k >= SDL_SCANCODE_A && k <= SDL_SCANCODE_Z && c >= 'a' && c <= 'z') PRINTED[k - SDL_SCANCODE_A] = (char)(c - 'a' + 'A'); }
 void key(SDL_Scancode k) {
     switch (k) {
-    case SDL_SCANCODE_X: case SDL_SCANCODE_J: case SDL_SCANCODE_RETURN: pressed.in.strike = pressed.ok = true; break;   // three keys side by side: X the sword, Z the bomb, SPACE the leap
+    case SDL_SCANCODE_X: case SDL_SCANCODE_O: KEYSET = k == SDL_SCANCODE_O; pressed.in.strike = pressed.ok = true; break;   // the sword
+    case SDL_SCANCODE_Z: case SDL_SCANCODE_P: KEYSET = k == SDL_SCANCODE_P; pressed.in.bomb = true; break;                    // the bomb: two sets of keys, the last one used is the one the screen names
+    case SDL_SCANCODE_J: case SDL_SCANCODE_RETURN: pressed.in.strike = pressed.ok = true; break;
     case SDL_SCANCODE_SPACE: pressed.ok = true; pressed.in.dash = true; break;
     case SDL_SCANCODE_LSHIFT: case SDL_SCANCODE_RSHIFT: case SDL_SCANCODE_K: pressed.in.dash = true; break;
-    case SDL_SCANCODE_Z: case SDL_SCANCODE_B: pressed.in.bomb = true; break;
+    case SDL_SCANCODE_B: pressed.in.bomb = true; break;
+    case SDL_SCANCODE_T: KEYSET = !KEYSET; break;
     case SDL_SCANCODE_Q: pressed.turnL = true; break;
     case SDL_SCANCODE_C: pressed.turnR = true; break;
     case SDL_SCANCODE_LEFT: case SDL_SCANCODE_A: if (game.onTitle()) pressed.turnL = true; break;
@@ -97,7 +103,7 @@ void use(SDL_GameController* c) {
 void poll() {
     SDL_Event e; while (SDL_PollEvent(&e)) switch (e.type) {
         case SDL_QUIT: running = false; break;
-        case SDL_KEYDOWN: game.device = D_KEYS; if (!e.key.repeat) key(e.key.keysym.scancode); break;
+        case SDL_KEYDOWN: game.device = D_KEYS; if (!e.key.repeat) { learn(e.key.keysym.scancode, e.key.keysym.sym); key(e.key.keysym.scancode); } break;
         case SDL_MOUSEBUTTONDOWN: game.device = D_KEYS; if (e.button.button == SDL_BUTTON_LEFT) pressed.in.strike = pressed.ok = true; if (e.button.button == SDL_BUTTON_MIDDLE) pressed.in.dash = true; break;
         case SDL_CONTROLLERDEVICEADDED: if (SDL_GameController* c = SDL_GameControllerOpen(e.cdevice.which)) use(c); break;
         case SDL_CONTROLLERDEVICEREMOVED: if (SDL_GameController* c = SDL_GameControllerFromInstanceID(e.cdevice.which)) { SDL_GameControllerClose(c); if (c == pad) { pad = nullptr; if (game.device != D_KEYS) game.unplugged(); } } break;
@@ -137,12 +143,13 @@ void frame() {
 #ifndef __EMSCRIPTEN__
     SDL_GL_SwapWindow(win);
 #endif
-    if (game.unlocked != savedChapter) saveInt("chapter", savedChapter = game.unlocked); if (game.resume != savedResume) saveInt("resume", (savedResume = game.resume) + 1); if (game.french != savedFr) saveInt("french", savedFr = game.french); static int beat = 0; static std::string known = game.memory(); if (++beat % 30 == 0) { std::string m = game.memory(); if (m != known) saveStr("memory", known = m); } }
+    if (game.unlocked != savedChapter) saveInt("chapter", savedChapter = game.unlocked); if (game.resume != savedResume) saveInt("resume", (savedResume = game.resume) + 1); if (KEYSET != savedKeys) saveInt("keys", savedKeys = KEYSET); if (game.french != savedFr) saveInt("french", savedFr = game.french); static int beat = 0; static std::string known = game.memory(); if (++beat % 30 == 0) { std::string m = game.memory(); if (m != known) saveStr("memory", known = m); } }
 }  // namespace
 
 int main(int, char**) {
     const std::string shots = env("SOL_SHOTS"); const bool headless = !shots.empty(); SDL_SetHint(SDL_HINT_GAMECONTROLLER_USE_BUTTON_LABELS, "0"); if (SDL_Init(SDL_INIT_VIDEO | SDL_INIT_GAMECONTROLLER) != 0) { fprintf(stderr, "SDL: %s\n", SDL_GetError()); return 1; }
-    { const char* n = SDL_GetKeyName(SDL_GetKeyFromScancode(SDL_SCANCODE_Z)); if (n && n[0] && !n[1]) sol::BOMB_KEY = std::string(1, (char)std::toupper((unsigned char)n[0])); }   // the key left of X is called W on a French keyboard
+    for (int k = SDL_SCANCODE_A; k <= SDL_SCANCODE_Z; k++) learn((SDL_Scancode)k, SDL_GetKeyFromScancode((SDL_Scancode)k));   // on a French keyboard, W is where Z is elsewhere
+    KEYSET = savedKeys = loadInt("keys") == 1;
 #ifdef __EMSCRIPTEN__
     SDL_GL_SetAttribute(SDL_GL_CONTEXT_PROFILE_MASK, SDL_GL_CONTEXT_PROFILE_ES); SDL_GL_SetAttribute(SDL_GL_CONTEXT_MAJOR_VERSION, 3); SDL_GL_SetAttribute(SDL_GL_CONTEXT_MINOR_VERSION, 0);
 #else
@@ -154,7 +161,7 @@ int main(int, char**) {
 #endif
     SDL_GL_SetSwapInterval(1); if (!st::gfxInit("art/solstice") || !game.load(env("SOL_STORY", "src/levels/solstice/story.txt")) || !game.load(env("SOL_WORLD", "src/levels/solstice/world.txt"))) return 1; if (!headless) game.remember(loadStr("memory")); if (*env("SOL_VARS")) game.remember(env("SOL_VARS")); game.botSide = *env("SOL_SIDE") != 0;
     if (!headless && loadInt("edition") < EDITION) { int c = loadInt("chapter"), r = loadInt("resume"); for (int e = std::max(1, loadInt("edition")); e < EDITION; e++) { const int in = CAME_IN[e - 1]; if (c >= in) c++; if (r - 1 >= in) r++; } saveInt("chapter", c); saveInt("resume", r); saveInt("edition", EDITION); }   // chapters came between others that people had already played
-    game.gallery = env("SOL_FACES"); game.lowDuels = *env("SOL_LOW");
+    if (*env("SOL_KEYS")) KEYSET = atoi(env("SOL_KEYS")); game.gallery = env("SOL_FACES"); game.lowDuels = *env("SOL_LOW");
     game.unlocked = headless ? 0 : loadInt("chapter"); savedChapter = game.unlocked; const int saved = headless ? 0 : loadInt("resume"); game.resume = saved ? saved - 1 : game.unlocked >= 10 ? 0 : game.unlocked; game.french = savedFr = headless ? false : loadInt("french") != 0; if (*env("SOL_FR")) game.french = true; if (*env("SOL_PAD")) game.device = padNamed(env("SOL_PAD")); game.bot = *env("SOL_BOT") != 0; game.masher = env("SOL_BOT")[0] == '2'; game.slowBot = env("SOL_BOT")[0] == '3'; game.title(); if (*env("SOL_CHAPTER") || (headless && game.bot)) game.startChapter(atoi(env("SOL_CHAPTER"))); if (*env("SOL_PLACE")) game.visit(env("SOL_PLACE"));
 #ifndef __EMSCRIPTEN__
     if (headless) {

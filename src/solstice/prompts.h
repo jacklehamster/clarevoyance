@@ -1,7 +1,7 @@
 // prompts.h — what the screen calls each control, for whatever is in the player's hands.
 //
 // Texts never name a key: they say {strike}, {bomb}, {dash}, {walk}, {turn}, {start}, {back}, and spell()
-// writes the word for the device in use. Three keys only, side by side: X the sword, Z the bomb, SPACE the leap
+// writes the word for the device in use. Three keys only: X the sword, Z the bomb, SPACE the leap, or O, P, SPACE for whoever walks with WASD
 // (the user asked for that). The Sight has no button: it is a thing to pick up (World::gem).
 // Buttons are matched by their place on the pad, so the same move is under the same finger everywhere.
 #pragma once
@@ -20,7 +20,18 @@ inline const Prompt PROMPTS[] = {
     {"start", {"ESC", "START / MENU", "OPTIONS", "PLUS"}, {"ÉCHAP", "START / MENU", "OPTIONS", "PLUS"}},
     {"back", {"ESC", "BACK / VIEW", "SHARE / CREATE", "MINUS"}, {"ÉCHAP", "BACK / VIEW", "SHARE / CREATE", "MOINS"}},
 };
-inline std::string BOMB_KEY = "Z";   // what is printed on the key left of X: W on a French keyboard (main.cpp asks the system)
+// Two sets of keys, both always alive; KEYSET says which one the screen names. T changes it, and so does using the other one.
+//   0: arrows, X sword, Z bomb, SPACE leap     1: WASD, O sword, P bomb, SPACE leap
+inline int KEYSET = 0;
+// What is printed on each key, by its place on an American keyboard: Z is W in France (main.cpp asks the system, and learns from every key pressed).
+inline char PRINTED[27] = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+inline std::string letters(const char* places) { std::string o; for (; *places; places++) o += *places >= 'A' && *places <= 'Z' ? PRINTED[*places - 'A'] : *places; return o; }
+inline std::string keyWord(const std::string& id, const char* word, bool french) {
+    if (id == "strike") return letters(KEYSET ? "O" : "X");
+    if (id == "bomb") return letters(KEYSET ? "P" : "Z");
+    if (id == "walk") return KEYSET ? letters("WASD") : french ? "FLÈCHES" : "ARROWS";
+    if (id == "turn") return letters("Q / C");
+    return word; }
 inline std::string spell(const std::string& s, int device, bool french) {
     size_t p = s.find('{'); if (p == std::string::npos) return s;
     std::string o; size_t from = 0;
@@ -28,8 +39,7 @@ inline std::string spell(const std::string& s, int device, bool french) {
         size_t q = s.find('}', p); if (q == std::string::npos) break;
         const std::string id = s.substr(p + 1, q - p - 1); const char* word = nullptr;
         for (const Prompt& k : PROMPTS) if (id == k.id) word = (french ? k.fr : k.en)[device];
-        if (word && device == D_KEYS && id == "bomb") word = BOMB_KEY.c_str();
-        o += s.substr(from, p - from); o += word ? std::string(word) : s.substr(p, q + 1 - p); from = q + 1; }   // an unknown one stays as it is: load() reports it
+        o += s.substr(from, p - from); o += word ? device == D_KEYS ? keyWord(id, word, french) : std::string(word) : s.substr(p, q + 1 - p); from = q + 1; }   // an unknown one stays as it is: load() reports it
     return o + s.substr(from); }
 // Which words are printed on a pad, from its name. Browsers only give the maker's number (054c Sony, 057e Nintendo).
 inline Device padNamed(const char* name) {

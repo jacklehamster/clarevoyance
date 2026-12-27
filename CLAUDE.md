@@ -347,6 +347,7 @@ one second late: throw it at the ghost of where he will be. It does not use `src
 - `src/solstice/prompts.h` — the names of the controls for the keyboard and for Xbox, PlayStation and Switch pads. A text
   never names a key: write `{strike}`, `{bomb}`, `{dash}`, `{walk}`… The last device touched decides (`theScreenNamesTheRightButton`).
   Three keys, side by side, and no more: X the sword, Z the bomb, SPACE the leap (the user asked for it, and finds one more button a nuisance).
+  A second set, asked for too: WASD, O the sword, P the bomb, SPACE. Both are always alive; `KEYSET` is the one the screen names (T changes it, and so does using the other; remembered). `PRINTED` is what is really written on each key (AZERTY)
   The Sight (slow world) therefore has NO button: it is a thing on the ground, a blue ball of thread (`World::gem`, `dropGem`), that falls beside Clare once her meter is full; walking over it slows the world. Never give it a button back
 - `src/levels/solstice/knights.mid` — the user's song ("Knights from another galaxy"), their own MIDI file, read as it is (`src/stage/midi.h`)
   and played by the synth on the title, in the great duels and the credits. Never retouch its notes; `src/stage/knights.h` only says

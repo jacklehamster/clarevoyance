@@ -113,7 +113,7 @@ side place, and goes through every gate of the road) and `tests/test_solstice.cp
 
 | # | Feature | How to see it | What should happen |
 |---|---------|---------------|--------------------|
-| S1 | Two weapons | Chapter I. | The sword (X, pad A) hits the enemy in front of you at once. The bomb (Z, pad Y) flies to his ghost and goes off one second later: it takes two knots, breaks a guard, interrupts, and never hurts Clare. Labels above the enemy and the ghost say which key is for which. |
+| S1 | Two weapons | Chapter I. | The sword (X or O, pad A) hits the enemy in front of you at once. The bomb (Z or P, pad Y) flies to his ghost and goes off one second later: it takes two knots, breaks a guard, interrupts, and never hurts Clare. Labels above the enemy and the ghost say which key is for which. |
 | S2 | Two kinds of future | Any fight. | Blue dashes = he may still change his mind; gold = certain, whatever you do. |
 | S3 | The Sight | Walk over the blue ball of thread (from the middle of chapter I). | There is no button for it. Once her meter is full (leaps over blows, cuts that land) the Sight lies a few steps from Clare, under a thread of blue light; walking over it slows the world to a crawl for as long as the meter lasts, and several bombs can be laid. Left behind, it falls again beside her. |
 | S4 | Refused deaths | Let yourself be hit. | The world un-sews, the fight rewinds and starts again; the hint comes back. |
@@ -122,7 +122,7 @@ side place, and goes through every gate of the road) and `tests/test_solstice.cp
 | S7 | The bomb from the dream | Chapter IX, the end. | The bomb thrown in the prologue finally goes off. |
 | S8 | Two endings | Chapter X, the fork. | Left: the North. Right: home. Straight on works too: the side she passes the signpost on decides. After THE END, SPACE goes back to the title, which offers to play again from the start; LEFT / RIGHT choose a chapter. |
 | S9 | One plain cut per opening | Any great duel (II, III, VI, VII, IX): cut twice in a row. | The second plain cut clinks: they guard at once. A rush through a blow, or a bomb, still goes through. Hammering alone no longer wins. |
-| S10 | Pause | ESC (Start on a pad) in play; SPACE goes on, ESC again leaves. | Everything stops and every key is listed. |
+| S10 | Pause | ESC (Start on a pad) in play; the sword key goes on, ESC again leaves. | Everything stops and every key is listed. T swaps the keys the screen names: arrows + X, Z or WASD + O, P (the leap is SPACE in both). |
 | S11 | Hints that come back | Do nothing in the dream, stop on the road, or die in a duel. | The hint returns; after a refused cut or a death a second, fuller one replaces it (`hint2`). |
 | S12 | The chase has two halts | Chapter VI, the bridge: die in the second half. | She starts again from the last halt, not from the gate. |
 | S13 | Every place is sewn by another hand | Walk through the chapters and look down. | Road: a trodden way between banks of herringbone and knots. Court: a raked garden. Plaza: stones in rings, a sun, the four seasons. Mirrors: shards, folded in two. Bridge: patchwork. Workshop: cloth sewn round and round. North: bands of wind. The un-sewn cloth has its own pattern in each. |
