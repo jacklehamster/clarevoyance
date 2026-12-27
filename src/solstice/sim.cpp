@@ -305,10 +305,14 @@ void doctor(World& w, int i, std::vector<Ev>* ev) {
     case E_STRIKE: if (e.t >= t.strike) set(e, E_RECOVER); return;
     default: if (w.help && e.t == 2) { set(e, E_STUN); emit(ev, EV_TRIP, e.x, e.z, K_MAD); return; } if (e.t >= t.recover) { set(e, E_MOVE); e.cd = (int16_t)(half ? t.cd / 2 : t.cd); } return; } }
 
-// An ordinary man, out for a walk. He sees nothing of all this.
+// The sorcerer who is none. He strides round Clare, stops, stares, crosses in front of her, and lifts his arms whenever fire falls: it is him she looks at, and it is not him.
+const float MAN_SPEED = 4.1f, MAN_NEAR = 3.3f, MAN_BAND = 2.4f, MAN_TURN = .9f, MAN_THERE = .15f; const int MAN_GO = 58, MAN_STAND = 22;   // how fast; how near he passes; how far round her; one stride at most; how long he stops
 void passerby(World& w, Enemy& e) {
-    e.t++; if (e.st == E_IDLE || w.truce || w.p.st == P_DEAD) { face(e, w.p.x, w.p.z); return; } e.st = E_MOVE; if (e.t % 260 == 0) e.cdSide = !e.cdSide;
-    const float x = e.x, z = e.z; stay(w, e, 4.8f, 7.2f, T[K_MAN].speed); if (hyp(e.x - x, e.z - z) > .004f) face(e, e.x * 2 - x, e.z * 2 - z); }
+    e.t++; e.atk = e.atk > 1 ? 0 : e.atk; const Player& p = w.p; if (e.st == E_IDLE || w.truce || p.st == P_DEAD) { e.atk = 0; face(e, p.x, p.z); return; } e.st = E_MOVE;
+    for (const Enemy& o : w.e) if (o.on && o.kind == K_MOCHI && !o.var && (o.st == E_WIND || o.st == E_STRIKE)) { e.atk = 2; e.cd = MAN_STAND; face(e, p.x, p.z); return; }   // the cat casts: the man believes that it is him
+    if (e.cd-- <= 0) { e.atk ^= 1; e.cd = e.atk ? MAN_GO : MAN_STAND; if (e.atk) { if (w.rnd() < .4f) e.cdSide = !e.cdSide; const float a = std::atan2(e.x - p.x, e.z - p.z) + (e.cdSide ? 1 : -1) * MAN_TURN * (1 + w.rnd()), r = MAN_NEAR + MAN_BAND * w.rnd(); e.dx = p.x + std::sin(a) * r; e.dz = p.z + std::cos(a) * r; keepIn(w.b, e.dx, e.dz, E_R); } }
+    if (!e.atk) { face(e, p.x, p.z); return; }
+    const float dx = e.dx - e.x, dz = e.dz - e.z, d = hyp(dx, dz); if (d < MAN_THERE) { e.cd = 0; return; } face(e, e.dx, e.dz); go(w, e, dx / d, dz / d, MAN_SPEED); }
 
 void mochi(World& w, int i, std::vector<Ev>* ev) {
     Enemy& e = w.e[i]; const Tune& t = T[K_MOCHI]; Player& p = w.p; e.t++; if (e.cd > 0) e.cd--; if (e.flash > 0) e.flash--; const bool half = e.hp * 2 <= e.hpMax; const Enemy* man = nullptr; for (const Enemy& o : w.e) if (o.on && o.kind == K_MAN) man = &o;

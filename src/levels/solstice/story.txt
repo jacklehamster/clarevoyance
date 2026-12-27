@@ -341,8 +341,8 @@ line [determined] The King's sorcerer. They say that you never raise your voice.
 say man [surprised] THE SORCERER | LE SORCIER : She has heard of me! Did you hear that, kitty? | Elle a entendu parler de moi ! Tu entends ça, minou ?
 say mochi [smug] THE CAT | LE CHAT : Meow. | Miaou.
 say man [smirk] THE SORCERER | LE SORCIER : Do not mind the cat. He insists on coming to all my battles. | Ne fais pas attention au chat. Il tient à venir à toutes mes batailles.
-line [worried] Everybody I look at has a ghost, one second ahead. This man has none. | Tous ceux que je regarde ont un fantôme, une seconde devant eux. Cet homme n'en a pas.
-line [doubt] As if he had never decided anything. | Comme s'il n'avait jamais rien décidé.
+line [worried] Everybody I look at has a ghost, one second ahead. He has one. His cat has none. | Tous ceux que je regarde ont un fantôme, une seconde devant eux. Lui aussi. Pas son chat.
+line [doubt] As if the cat knew that I was looking. | Comme si le chat savait que je regarde.
 hold 0
 bars 0
 camera 13 .60 follow
@@ -353,9 +353,9 @@ music duel_cat
 bossbar THE SORCERER | LE SORCIER
 hint Fire falls where the gold circles are. Keep moving, and find out who is casting | Le feu tombe dans les cercles dorés. Reste en mouvement, et trouve qui jette les sorts
 hint2 The sorcerer always steps aside, without even looking. Is he that strong, or is somebody carrying him? | Le sorcier s'écarte toujours, sans même regarder. Si fort que ça, ou bien quelqu'un le guide ?
-hint2 Look for the GHOST. The man in red has none. So whose is it? | Cherche le FANTÔME. L'homme en rouge n'en a pas. Alors, à qui est-il ?
+hint2 The man in red shows his GHOST to everybody. So who is hiding his? | L'homme en rouge montre son FANTÔME à tout le monde. Alors, qui cache le sien ?
 hint2 The CAT! He jumps down to cast. Once he has cast, he washes his ears: {strike} | Le CHAT ! Il saute à terre pour jeter ses sorts. Ensuite, il se lave les oreilles : {strike}
-hinthp 12 mochi The CAT is the sorcerer! {dash} over the taut wool, keep out of the paw prints, and strike him while he washes. Or bomb his ghost | Le sorcier, c'est le CHAT ! {dash} par-dessus la laine tendue, évite les pas du géant, et frappe-le pendant sa toilette. Ou bombarde son fantôme
+hinthp 12 mochi The CAT is the sorcerer! {dash} over the taut wool, keep out of the paw prints, and strike him while he washes. Or throw a bomb where he lands | Le sorcier, c'est le CHAT ! {dash} par-dessus la laine tendue, évite les pas du géant, et frappe-le pendant sa toilette. Ou lance une bombe là où il atterrit
 barkhp 12 mochi THE CAT | LE CHAT : Ow! My EAR! | Aïe ! Mon OREILLE !
 barkhp 9 mochi THE SORCERER | LE SORCIER : Kitty, do not stand under my spells. | Minou, ne reste pas sous mes sorts.
 arcanahp 7 mochi man RAIN OF FIRE | PLUIE DE FEU
