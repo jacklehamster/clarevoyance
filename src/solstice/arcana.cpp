@@ -54,8 +54,8 @@ bool Director::caster(int who, V3& p) const {
     for (const Enemy& e : w.e) if (e.on && !e.lie && e.kind == c.kind) { p = {e.x, 0, e.z}; return true; }
     return false; }
 
-void Director::startArcana(const std::string& names, int cmd, bool grand) {
-    show = Show(); size_t j = names.find_first_of("+>"); show.who[0] = craftOf(names.substr(0, j)); if (j != std::string::npos) { show.join = names[j]; show.who[1] = craftOf(names.substr(j + 1)); }
+void Director::startArcana(const std::string& called, int cmd, bool grand) {
+    show = Show(); std::string names = called; if (size_t c = names.find(':'); c != std::string::npos) { show.var = atoi(names.c_str() + c + 1); names = names.substr(0, c); } size_t j = names.find_first_of("+>"); show.who[0] = craftOf(names.substr(0, j)); if (j != std::string::npos) { show.join = names[j]; show.who[1] = craftOf(names.substr(j + 1)); }
     if (show.who[0] < 0 || (show.join && show.who[1] < 0)) { fprintf(stderr, "story: nobody casts '%s'\n", names.c_str()); return; }
     show.on = true; show.cmd = cmd; show.grand = grand ? CRAFTS[show.who[0]].kind : -1; show.brief = std::find(showSeen.begin(), showSeen.end(), cmd) != showSeen.end(); if (!show.brief) showSeen.push_back(cmd);
     if (!caster(show.who[0], show.at)) show.at = {w.p.x, 0, w.p.z};
@@ -80,7 +80,7 @@ void Director::arcanaTick(const Keys& k) {
     if (!done) return;
     const Craft& last = CRAFTS[show.join == '>' ? show.who[1] : show.who[0]]; show.on = false; if (!caster((int)(&last - CRAFTS), waveAt)) waveAt = show.at; waveT = 0; waveCol = last.col; shake = 1; fade = {1, 1, 1, .95f}; fadeTo = {0, 0, 0, 0}; fadeSpeed = 1.9f;
     burst(waveAt + V3{0, 1, 0}, 60, V4{last.col.x * 2, last.col.y * 2, last.col.z * 2, 0}, 6, 0, 3); burst(waveAt + V3{0, 1, 0}, 40, V4{last.col.x, last.col.y, last.col.z, .4f}, 4.5f, 1, 2.5f); synthSfx(SFX_SLAM, 1, 0, .8f);
-    if (show.grand >= 0) w.startGrand(show.grand); }
+    if (show.grand >= 0) w.startGrand(show.grand, show.var); }
 
 // The camera of the first moment: nearly on the ground, looking up. It keeps the quarter turn it had, and Clare stays in the picture.
 void Director::arcanaLook(Frame& f) {

@@ -245,12 +245,12 @@ void theCatIsTheWizard() {
 
 // The great techniques fall where they were going to fall, whatever she does; they can be walked through, and whoever cast one is out of breath afterwards.
 void theGreatPatternsAreCertain() {
-    for (int kind : {(int)K_HIRI, (int)K_DESIRIS, (int)K_DOLLR, (int)K_AMBLICO, (int)K_MOCHI}) {
-        auto make = [&](int seed) { World w; w.rng = seed; if (kind == K_DOLLR) { w.b.x0 = -5.6f; w.b.x1 = 5.6f; w.b.z0 = -5.6f; w.b.z1 = 5.6f; } else w.b.round = 10; w.p.z = 4; w.spawn(kind, 0, -4); if (kind == K_DOLLR) w.spawn(K_DOLLB, 1, -4); if (kind == K_HIRI) { w.spawn(K_HELPER, -3, -3); w.spawn(K_HELPER, 3, -3); } w.startGrand(kind); return w; };
+    for (int pick : {(int)K_HIRI, (int)K_HIRI + 100, (int)K_HIRI + 200, (int)K_DESIRIS, (int)K_DOLLR, (int)K_AMBLICO, (int)K_MOCHI}) { const int kind = pick % 100, var = pick / 100;   // Hiri has three
+        auto make = [&](int seed) { World w; w.rng = seed; if (kind == K_DOLLR) { w.b.x0 = -5.6f; w.b.x1 = 5.6f; w.b.z0 = -5.6f; w.b.z1 = 5.6f; } else w.b.round = 10; w.p.z = 4; w.spawn(kind, 0, -4); if (kind == K_DOLLR) w.spawn(K_DOLLB, 1, -4); if (kind == K_HIRI) { w.spawn(K_HELPER, -3, -3); w.spawn(K_HELPER, 3, -3); } w.startGrand(kind, var); return w; };
         { World a = make(1), b = make(2); for (int i = 0; i < 20 * HZ && a.grand; i++) { a.p.hp = b.p.hp = PLAYER_HP; Input ia, ib; ib.mx = std::sin(i * .05f); ib.mz = std::cos(i * .05f); ib.strike = i % 20 == 0; a.step(ia, nullptr); b.step(ib, nullptr); bool same = a.grand == b.grand && a.grandT == b.grandT; for (int k = 0; k < MAX_HAZ; k++) same = same && a.h[k].on == b.h[k].on && a.h[k].x == b.h[k].x && a.h[k].z == b.h[k].z && a.h[k].t == b.h[k].t; if (!same) { CHECK(same); break; } }
           CHECK(!a.grand); if (kind != K_HIRI) CHECK(a.e[0].st == E_STUN); }
         int hurts = 0, dead = 0, most = 0; for (int seed = 1; seed <= 12; seed++) { World w = make(seed); w.p.x = std::sin(seed * 1.f) * 4; w.p.z = std::cos(seed * 1.f) * 4; Vision v; for (int i = 0; i < 20 * HZ && w.grand && w.p.st != P_DEAD; i++) { foresee(w, v, false); w.step(botPlay(w, v), nullptr); int n = 0; for (const Haz& q : w.h) n += q.on; most = std::max(most, n); } dead += w.p.st == P_DEAD; hurts += w.hurtsTaken; }
-        std::printf("solstice: great pattern %d: read 12 times, %d blows taken, %d deaths, %d circles at most\n", kind, hurts, dead, most); CHECK(dead == 0); CHECK(hurts <= 14); CHECK(most < MAX_HAZ); }
+        std::printf("solstice: great pattern %d.%d: read 12 times, %d blows taken, %d deaths, %d circles at most\n", kind, var, hurts, dead, most); CHECK(dead == 0); CHECK(hurts <= 14); CHECK(most < MAX_HAZ); }
 }
 
 // The last night: Desiris lays frost on the King's way, and he, who foresees Clare, walks into it. Nobody can hurt her, and she never hurts Clare.

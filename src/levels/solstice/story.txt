@@ -206,10 +206,14 @@ helper 3 -3 1
 hint Her blows fall inside the golden circles: get out of them in time | Ses coups tombent dans les cercles dorés : sors-en à temps
 hint2 Nobody has ever touched her. And her hands never touch you, either... So who strikes? | Personne ne l'a jamais touchée. Et ses mains ne te touchent jamais non plus... Alors, qui frappe ?
 hint2 When a blow falls, look at the PLACE, not at her | Quand un coup tombe, regarde l'ENDROIT, pas elle
-hint2 Somebody is standing where the blow has just fallen: strike THERE ({strike}) | Quelqu'un se tient là où le coup vient de tomber : frappe LÀ ({strike})
-hinthp 6 helper Two INVISIBLE servants! Dodge, then strike where the blow fell. Or throw a bomb into the circle | Deux serviteurs INVISIBLES ! Esquive, puis frappe là où le coup est tombé. Ou lance une bombe dans le cercle
-arcanahp 4 helper hiri THE HANDS OF GOD | LES MAINS DE DIEU
-barkhp 6 helper HIRI | HIRI : Hey! There is nobody there! Nobody at all! | Hé ! Il n'y a personne, là ! Personne du tout !
+hint2 Look at the snow: somebody leaves steps in it. Strike THERE, where the blow has just fallen ({strike}) | Regarde la neige : quelqu'un y laisse des pas. Frappe LÀ, où le coup vient de tomber ({strike})
+hinthp 19 helper Two INVISIBLE servants! Dodge, then strike where the blow fell. Or throw a bomb into the circle | Deux serviteurs INVISIBLES ! Esquive, puis frappe là où le coup est tombé. Ou lance une bombe dans le cercle
+arcanahp 14 helper hiri THE HANDS OF GOD | LES MAINS DE DIEU
+barkhp 11 helper HIRI | HIRI : You are striking the air. The AIR! Stop that! | Tu frappes dans le vide. Le VIDE ! Arrête ça !
+arcanahp 8 helper hiri:1 THE OVATION | L'OVATION
+barkhp 6 helper HIRI | HIRI : Three hundred duels. Three hundred! And nobody ever looked down. | Trois cents duels. Trois cents ! Et personne n'a jamais regardé par terre.
+arcanahp 4 helper hiri:2 THREE HUNDRED DUELS | TROIS CENTS DUELS
+barkhp 19 helper HIRI | HIRI : Hey! There is nobody there! Nobody at all! | Hé ! Il n'y a personne, là ! Personne du tout !
 music duel_hands
 bossbar HIRI, HANDS OF GOD | HIRI, MAINS DE DIEU
 bark hiri HIRI | HIRI : You feel it? Divine breath! | Tu le sens ? Le souffle divin !

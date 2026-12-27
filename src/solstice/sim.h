@@ -66,13 +66,13 @@ struct World {
     Player p; Enemy e[MAX_E]; Cut c[MAX_CUT]; Bomb o[MAX_BOMB]; Shot s[MAX_SHOT]; Haz h[MAX_HAZ];
     Bounds b;
     uint8_t ice = 0, sightOk = 0, canStrike = 1, canDash = 1, canBomb = 1, mercy = 0, ally = 0, lies = 0, chase = 0, truce = 0, help = 0;   // help: Desiris breaks the ice for her, or freezes the Doctor, after too many defeats; truce: nobody attacks; ally: Clare is the player's to move; mercy: the King, Desiris, Mochi or the Seamstress stops there, at that many knots; lies: false Amblicos to keep up
-    uint8_t grand = 0; int16_t grandT = 0; float grandX = 0, grandZ = 0;   // a great technique is under way: the kind of whoever casts it, since when, from where
+    uint8_t grand = 0, grandVar = 0; int16_t grandT = 0; float grandX = 0, grandZ = 0;   // a great technique is under way: the kind of whoever casts it, since when, from where
     float chaseZ = 0; int16_t chaseT = 0; int16_t bossHp = 0, bossMax = 0; int16_t hurtsTaken = 0, cutsHit = 0;
 
     Enemy* spawn(int kind, float x, float z, int hp = 0);
     Enemy* dummy(float x, float z, float dx, float dz, float reach, float speed);   // a straw man on a rail: slides about (x,z), never strikes
     Enemy* join(float x, float z);              // Desiris comes to fight beside Clare
-    void startGrand(int kind);                  // everybody holds still while the great pattern of `kind` falls; then he is out of breath
+    void startGrand(int kind, int var = 0);      // `var`: which of his great patterns (Hiri has three)                  // everybody holds still while the great pattern of `kind` falls; then he is out of breath
     int  foes() const;                          // living enemies that count
     void step(const Input& in, std::vector<Ev>* ev);          // one player tick (and maybe a world tick)
     void stepWorld(std::vector<Ev>* ev);                      // one world tick, Clare inert

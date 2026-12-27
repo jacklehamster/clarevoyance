@@ -19,7 +19,7 @@
 //   slip : wait until Clare has rushed through a blow (or has clearly found the key)
 //   spawn KIND x z [1=idle]                   boss KIND x z [knots]       helper x z variant
 //   arcana NAME TEXT (a great technique: seen from below, then the drawing, then its name; NAME+NAME together, NAME>NAME the second one breaks the first: TEXT is then "first / second")
-//   arcanahp HP KIND NAME TEXT (the same, once KIND has HP knots left; its great pattern follows: World::startGrand)
+//   arcanahp HP KIND NAME TEXT (the same, once KIND has HP knots left; its great pattern follows: World::startGrand. NAME:2 is his third pattern. `helper` counts both servants together, here and in barkhp, hinthp)
 //   friend x z (Desiris fights beside Clare)   friendgone (she leaves in a flurry of snow)            truce 0 (the boss gets up again)
 //   lies N   ice 0|1   mercy N (the boss stops at N knots)   arena x z halfsize   giants 0|1  chase 0|1    fork 1
 //   bossbar NAME         barkhp HP NAME WHO : TEXT
@@ -44,6 +44,7 @@ using namespace st;
 namespace sol {
 namespace {
 const int SLOW_REACT = 20;                 // the average test player decides three times a second
+const int UNSEEN_STEP = 30; const float UNSEEN_DEPTH = .7f;   // one step in so many ticks that an unseen one leaves in the snow, and how deep
 const int HELP_AFTER = 4;                 // defeats in one fight before the wounds stay, and Desiris helps
 const float DT = 1.f / HZ, TYPE_CPS = 46, REWIND_TIME = 1.7f, DYING_TIME = 1.15f; const size_t PAST_MAX = 2600; const int PAST_EVERY = 2;
 const V4 BLUE{.34f, .82f, 1.55f, 1}, GOLD{1.75f, .98f, .30f, 1};
@@ -297,10 +298,12 @@ void Director::tick(const Keys& k0) {
     for (int q = 0; q < 2; q++) { Bust& b = bust[q]; bool talk = waitFor == W_LINE && curLine >= 0, mine = talk && (cmds[curLine].op == "line") == (q == 0); b.in = ease(b.in, talk && b.on ? 1.f : 0.f, .13f); b.lit = ease(b.lit, mine ? 1.f : 0.f, .16f); }
     // footsteps
     if (aloft && w.p.st != P_DASH) { synthSfx(SFX_STEP, 1.5f, 0, .7f); burst({w.p.x, .06f, w.p.z}, 9, {.8f, .9f, 1.1f, 0}, 1.3f, 0, .9f); } aloft = w.p.st == P_DASH;   // she comes down
-    { V3 pp{w.p.x, 0, w.p.z}; if (aloft) lastStep = pp; else if (len(pp - lastStep) > .62f) { V3 d = norm(pp - lastStep); lastStep = pp; stepSide ^= 1; if (set.snow) gfxStampSnow(pp + V3{d.z, 0, -d.x} * (stepSide ? .10f : -.10f), .085f, .85f, std::atan2(d.x, d.z), 1.9f); if (real()) synthSfx(SFX_BARE, .9f, stepSide ? .06f : -.06f); else synthSfx(SFX_STEP, set.snow ? .55f : .35f); } noises(); if (set.snow) for (int i = 0; i < MAX_E; i++) if (w.e[i].on && !w.e[i].hidden && !w.e[i].lie && w.e[i].st == E_MOVE && w.wtick % 18 == (unsigned)i && w.worldTicks()) gfxStampSnow({w.e[i].x + ((w.wtick / 18) & 1 ? .11f : -.11f), 0, w.e[i].z}, .10f, .8f, w.e[i].yaw, 1.8f); }
+    { V3 pp{w.p.x, 0, w.p.z}; if (aloft) lastStep = pp; else if (len(pp - lastStep) > .62f) { V3 d = norm(pp - lastStep); lastStep = pp; stepSide ^= 1; if (set.snow) gfxStampSnow(pp + V3{d.z, 0, -d.x} * (stepSide ? .10f : -.10f), .085f, .85f, std::atan2(d.x, d.z), 1.9f); if (real()) synthSfx(SFX_BARE, .9f, stepSide ? .06f : -.06f); else synthSfx(SFX_STEP, set.snow ? .55f : .35f); } noises(); if (set.snow) for (int i = 0; i < MAX_E; i++) { const Enemy& e = w.e[i]; if (!e.on || e.lie || !w.worldTicks() || w.grand) continue; const int every = e.hidden ? UNSEEN_STEP : 18;   // nobody sees Hiri's servants, but the snow keeps a few of their steps
+        if (e.st == E_MOVE && w.wtick % every == (unsigned)i) gfxStampSnow({e.x + ((w.wtick / every) & 1 ? .11f : -.11f), 0, e.z}, .10f, e.hidden ? UNSEEN_DEPTH : .8f, e.yaw, 1.8f);
+        if (e.hidden && e.st == E_WIND && e.t == 1) for (int s = -1; s <= 1; s += 2) gfxStampSnow({e.x + std::cos(e.yaw) * .16f * s, 0, e.z - std::sin(e.yaw) * .16f * s}, .12f, 1, e.yaw, 1.8f); } }
     if (mode == M_PLAY) events(); else evs.clear();
     if (mode != M_PLAY) return;
-    for (HpBark& b : hpBarks) if (!b.done) { int kd = kindOf(cmds[b.cmd].a[1]); for (Enemy& e : w.e) if (e.on && !e.lie && e.kind == kd && (kd == K_DOLLR ? w.bossHp : e.hp) <= b.hp) { if (cmds[b.cmd].op == "arcanahp" && (w.truce || w.grand || w.p.st == P_DEAD)) break; b.done = true; const Cmd& c = cmds[b.cmd]; if (c.op == "barkhp") bark(c); else if (c.op == "arcanahp") startArcana(c.a[2], b.cmd, true); else { hintEn = c.en; hintFr = c.fr; hintT = 11; nextHints.clear(); } break; } }
+    for (HpBark& b : hpBarks) if (!b.done) { int kd = kindOf(cmds[b.cmd].a[1]); int both = 0; for (const Enemy& e : w.e) if (e.on && e.kind == K_HELPER && e.st != E_DEAD) both += e.hp;   /* Hiri's two servants are counted together */ for (Enemy& e : w.e) if (e.on && !e.lie && e.kind == kd && (kd == K_DOLLR ? w.bossHp : kd == K_HELPER ? both : e.hp) <= b.hp) { if (cmds[b.cmd].op == "arcanahp" && (w.truce || w.grand || w.p.st == P_DEAD || waitFor != W_FIGHT || (kd == K_HELPER ? both <= 0 : e.st == E_DEAD))) break;   /* nobody casts once beaten */ b.done = true; const Cmd& c = cmds[b.cmd]; if (c.op == "barkhp") bark(c); else if (c.op == "arcanahp") startArcana(c.a[2], b.cmd, true); else { hintEn = c.en; hintFr = c.fr; hintT = 11; nextHints.clear(); } break; } }
     // what she sees — twice, once as if she had stepped aside: where both agree, it is certain
     if (waitFor == W_FIGHT || waitFor == W_SLIP || w.chase || waitFor == W_REACH || waitFor == W_GAME) { foresee(w, vis, w.p.sight); World o = w; o.p.x += w.p.x > (w.b.x0 + w.b.x1) * .5f ? -2.6f : 2.6f; o.p.z += 1.4f; foresee(o, alt, w.p.sight); } else { vis.n = 0; vis.blows.clear(); }
     waitStep(k, k.in); run();

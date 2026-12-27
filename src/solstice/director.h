@@ -77,7 +77,7 @@ private:
     void exploreTick(Keys& k); void thingsTick(); void hurdle(int kind, float x0, float z0, float x1, float z1); float over(float x, float z) const; bool aloft = false; void thingEvent(const Ev& e); void startGame(const Cmd& c); void endGame(bool won); void gameTick(); void drawPlace(st::Frame& f); void placeUi(st::Frame& f); bool route(float gx, float gz, float r, Input& in, bool& dash); void placeBot(Keys& k);
 
     // the great techniques (arcana.cpp)
-    struct Show { bool on = false, brief = false; int cmd = -1, who[2] = {-1, -1}, grand = -1; char join = 0; int stage = 0; float t = 0; st::V3 at; } show;   // join: '+' two together, '>' the second one breaks the first
+    struct Show { bool on = false, brief = false; int cmd = -1, who[2] = {-1, -1}, grand = -1, var = 0; char join = 0; int stage = 0; float t = 0; st::V3 at; } show;   // join: '+' two together, '>' the second one breaks the first
     std::vector<int> showSeen; float lowK = 0, waveT = -1; st::V3 waveAt, waveCol;   // already shown in this chapter: brief from then on; how low the camera is; the ring that runs over the ground afterwards
     void startArcana(const std::string& names, int cmd, bool grand); void arcanaTick(const Keys& k); void arcanaLook(st::Frame& f); void arcanaBodies(st::Frame& f); void arcanaUi(st::Frame& f); bool caster(int who, st::V3& p) const;
 
