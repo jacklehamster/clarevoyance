@@ -416,6 +416,11 @@ thread bed -9.4 -8.6
 when near 0 4 2.4
 think Everything here is the right size, for once. For them. | Ici, pour une fois, tout est à la bonne taille. La leur.
 end
+?flake ?voice when near 0 -1.2 1.6
+say desiris [cold>smile] DESIRIS | DESIRIS : A whole attic of dolls, and not one of me. I am almost offended. | Tout un grenier de poupées, et pas une seule de moi. Je suis presque vexée.
+line [smile] I can ask them to make one. | Je peux leur en commander une.
+say desiris [cold] DESIRIS | DESIRIS : Do, and I freeze the stairs. | Fais ça, et je gèle l'escalier.
+end
 when talk red
 !statues say red [smile] THE RED TWIN | LA JUMELLE ROUGE : You came! We are playing statues. I count. You must not move when I look. | Tu es venue ! On joue à un, deux, trois, soleil. Je compte. Interdit de bouger quand je regarde.
 !statues say red [grin>doubt] THE RED TWIN | LA JUMELLE ROUGE : You can cheat. We know you see us before we turn round. | Tu peux tricher. On sait que tu nous vois avant qu'on se retourne.
@@ -485,6 +490,9 @@ thread aiden 2.4 -18
 thread ribs 13 -14.6
 when near 0 6 2
 think So this is what is under the snow I look at. | Alors voilà ce qu'il y a sous la neige que je regarde.
+end
+?flake when near 0 3.2 1.8
+think The snowflake has gone quiet. Down here, everything is her cold: she cannot tell me from the rest. | Le flocon s'est tu. Ici, tout est son froid : elle ne me distingue plus du reste.
 end
 when talk old
 !knots say old THE OLD KNOT | LE VIEUX NŒUD : We are the Knots. When a thread ends, someone has to hold it. Otherwise everything comes undone. | Nous sommes les Nœuds. Quand un fil s'arrête, il faut bien que quelqu'un le tienne. Sinon, tout se défait.
@@ -675,6 +683,9 @@ gate -15 -5.6 100 under : Under the lake | Sous le lac
 ?skiv actor s3 skiv 1.6 -16.6 -20
 thread well -13.6 -8.2
 ?skiv thread skiv -1.4 -18.4
+?flake ?voice when near 0 4.9 1.2
+say desiris [cold>doubt] DESIRIS | DESIRIS : It is cold down there. Not my cold. Somebody else's. | Il fait froid, là-dessous. Pas mon froid. Celui de quelqu'un d'autre.
+end
 !skiv when near 0 0 3
 line [doubt] Who is there? | Qui est là ?
 say s3 SOMEONE | QUELQU'UN : Me. Me. Me. And me. | Moi. Moi. Moi. Et moi.
@@ -751,6 +762,11 @@ thread home 1.6 -6
 when near 0 5.4 2
 think I know how many steps there are to the door. There is no house around it any more. | Je sais combien il y a de pas jusqu'à la porte. Il n'y a plus de maison autour.
 end
+?flake ?voice when near 0 1 1.6
+say desiris [sad>sad] DESIRIS | DESIRIS : There is no house. And you still wiped your feet. | Il n'y a plus de maison. Et tu t'es quand même essuyé les pieds.
+line [sad] Habit. | L'habitude.
+say desiris [calm>calm] DESIRIS | DESIRIS : I know. I still keep a lake frozen for a man who will not cross it again. | Je sais. Moi, je garde encore un lac gelé pour un homme qui ne le traversera plus.
+end
 when near 0 -6 1.4
 !letter line [doubt] The table is set. For two. | La table est mise. Pour deux.
 !letter line There is a letter under my plate. It is his writing. | Il y a une lettre sous mon assiette. C'est son écriture.
@@ -818,6 +834,11 @@ thread seam 2 -7.4
 when near 0 6 2
 line [surprised] It is the same road. From behind. | C'est la même route. Vue de derrière.
 line [doubt] All the threads that stop, on the other side... here, they go on. | Tous les fils qui s'arrêtent, de l'autre côté... ici, ils continuent.
+end
+?flake ?voice when near 0 1.4 1.6
+say desiris [surprised>smile] DESIRIS | DESIRIS : I can see my lake from here. From underneath. It is full of knots. | Je vois mon lac, d'ici. Par en dessous. Il est plein de nœuds.
+line [smile] They hold it together. Be nice to them. | Ce sont eux qui le font tenir. Sois gentille avec eux.
+say desiris [cold>smile] DESIRIS | DESIRIS : I am never nice. I will be... less cold. | Je ne suis jamais gentille. Je serai... moins froide.
 end
 when talk sm
 think Another one like her. This one has never been wound up. She has kind hands. | Une autre comme elle. Celle-ci n'a jamais été remontée. Elle a de bonnes mains.

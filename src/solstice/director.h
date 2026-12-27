@@ -59,6 +59,8 @@ private:
     struct Bust { int id = -1, expr = 0, tex = -1, back = -1, map = -1, cell = 0, was = 0; float in = 0, lit = 0, talk = 0; double turned = -9; float turn = .1f; bool on = false; }; Bust bust[2]; void showBust(int side, const std::string& who, const std::string& expr);   // 0 Clare, 1 whoever she talks to
     std::vector<std::pair<std::string, std::string>> nextHints; int missed = 0;   // each mistake shows the next one; cuts wasted on Hiri
     struct HpBark { int hp; int cmd; bool done; }; std::vector<HpBark> hpBarks;
+    std::vector<int> fallNow, fallNext; size_t fallUsed = 0;   // what is said after a defeat, in this fight and in the next one (barkfall)
+    bool flake = false; float flakeIn = 0, flakeTalk = 0; st::V3 flakeP;   // the snowflake of Desiris, near Clare's shoulder
     struct Land { st::V3 p; float yaw; double at; bool foe; uint8_t side; }; std::vector<Land> lands;
     struct Mark { float x, z, yaw; }; std::vector<Mark> marks;
     struct Wake { int sheet; st::V3 p, v; float burst; double at; }; std::vector<Wake> wakes; void trail(st::Frame& f); void busts(st::Frame& f);   // how each body was moving: its hair and cloak follow
@@ -69,7 +71,7 @@ private:
 
     // the places (places.cpp)
     std::map<std::string, int> vars; std::string place, theme, placeEn, placeFr, travelTo, slabVar; std::vector<Lane> lanes; std::vector<Prop> props; std::vector<Gate> gates; std::vector<Rule> rules; std::vector<Thing> things; std::vector<std::string> melody; std::vector<st::V3> course; std::vector<Cmd> straw; Stash stash; Game game;
-    float travelT = 0; double placeAt = -99, sightAt = 0; int tuneStep = -1, heard = 0, tune = 0; std::string pushed, stance; double stanceAt = 0; int dress = 0; float rolled = 0, rollX = 0, rollZ = 0, jolt = 0;   // what she pushes, what she wears
+    float travelT = 0; double placeAt = -99, sightAt = 0; int tuneStep = -1, heard = 0, tune = 0; std::string pushed, beside, stance; double stanceAt = 0; int dress = 0; float rolled = 0, rollX = 0, rollZ = 0, jolt = 0;   // what she pushes, what she wears
     bool inRule = false, ruleTalked = false; size_t explorePc = 0; st::V3 ruleCam; Input botHeld; int botLeg = 0; std::vector<std::string> botBeen, botLost;
     int var(const std::string& n) const; bool holds(const std::vector<std::string>& w1) const; int baseHp() const; bool placeCmd(const Cmd& c, bool& go); void install(uint32_t seed); void leave(const std::string& to); void travel(); void fire(Rule& r); int listener() const; void solved(const std::string& v); void wander(Actor& a);
     void exploreTick(Keys& k); void thingsTick(); void hurdle(int kind, float x0, float z0, float x1, float z1); float over(float x, float z) const; bool aloft = false; void thingEvent(const Ev& e); void startGame(const Cmd& c); void endGame(bool won); void gameTick(); void drawPlace(st::Frame& f); void placeUi(st::Frame& f); bool route(float gx, float gz, float r, Input& in, bool& dash); void placeBot(Keys& k);

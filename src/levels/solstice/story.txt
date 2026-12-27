@@ -615,18 +615,18 @@ reach -12
 allow
 bars 1
 line [worried] That man. Yesterday he looked at his little mirror here too. On the same step. | Cet homme. Hier aussi, il regardait son petit miroir ici. Au même pas.
-say desiris [calm] DESIRIS WINTER | DESIRIS WINTER : People have habits. | Les gens ont des habitudes.
+say desiris [calm] DESIRIS | DESIRIS : People have habits. | Les gens ont des habitudes.
 line [determined] He has no shadow. | Il n'a pas d'ombre.
 sfx sew
 sew .92 .8
-say desiris [sad] DESIRIS WINTER | DESIRIS WINTER : ...Don't look at it. Please. | ...Ne regarde pas. S'il te plaît.
+say desiris [sad] DESIRIS | DESIRIS : ...Don't look at it. Please. | ...Ne regarde pas. S'il te plaît.
 bars 0
 allow move
 reach -20.4
 allow
 bars 1
-say desiris [calm] DESIRIS WINTER | DESIRIS WINTER : I had a throne and an army. I never had anyone to push a chair. | J'avais un trône et une armée. Je n'ai jamais eu personne pour pousser une chaise.
-say desiris [smile] DESIRIS WINTER | DESIRIS WINTER : I laughed, yesterday. Did you hear? | J'ai ri, hier. Tu as entendu ?
+say desiris [calm] DESIRIS | DESIRIS : I had a throne and an army. I never had anyone to push a chair. | J'avais un trône et une armée. Je n'ai jamais eu personne pour pousser une chaise.
+say desiris [smile] DESIRIS | DESIRIS : I laughed, yesterday. Did you hear? | J'ai ri, hier. Tu as entendu ?
 line [sad] I heard. | J'ai entendu.
 bars 0
 allow move
@@ -646,7 +646,7 @@ bars 1
 wait .5
 line [surprised] ...This is where we set out from. | ...C'est de là qu'on est parties.
 line [determined] The street isn't long. It is SHORT. It repeats itself, like a pattern. | La rue n'est pas longue. Elle est COURTE. Elle se répète, comme un motif.
-say desiris [sad] DESIRIS WINTER | DESIRIS WINTER : What if it does? It is warm here. | Et alors ? Il fait chaud, ici.
+say desiris [sad] DESIRIS | DESIRIS : What if it does? It is warm here. | Et alors ? Il fait chaud, ici.
 line [determined] The same four houses. The same crack in the same stone. Nobody built this. Somebody COPIED it. | Les quatre mêmes maisons. La même fissure sur la même pierre. Personne n'a construit ça. On l'a RECOPIÉ.
 sfx sew
 sew .78 .8
@@ -658,13 +658,13 @@ allow
 bars 1
 camera 5.4 .34 -4.3 -25.2
 line [surprised] Here. A red thread, in the stone. This is OURS. | Là. Un fil rouge, dans la pierre. Ça, c'est de CHEZ NOUS.
-say desiris [sad] DESIRIS WINTER | DESIRIS WINTER : If you pull it, I will be cold again. | Si tu tires dessus, j'aurai de nouveau froid.
+say desiris [sad] DESIRIS | DESIRIS : If you pull it, I will be cold again. | Si tu tires dessus, j'aurai de nouveau froid.
 line [sad] I know. | Je sais.
 wait .6
 line [sad] I can't live in a place that isn't there. | Je ne peux pas vivre dans un endroit qui n'existe pas.
-say desiris [calm] DESIRIS WINTER | DESIRIS WINTER : No. You can't. And I could. That is all the difference between us. | Non. Toi, tu ne peux pas. Moi, je pourrais. C'est toute la différence entre nous.
+say desiris [calm] DESIRIS | DESIRIS : No. You can't. And I could. That is all the difference between us. | Non. Toi, tu ne peux pas. Moi, je pourrais. C'est toute la différence entre nous.
 wait .6
-say desiris [smile>sad] DESIRIS WINTER | DESIRIS WINTER : Pull, then. Quickly. Before I ask you not to. | Tire, alors. Vite. Avant que je te demande de ne pas le faire.
+say desiris [smile>sad] DESIRIS | DESIRIS : Pull, then. Quickly. Before I ask you not to. | Tire, alors. Vite. Avant que je te demande de ne pas le faire.
 sfx sew
 gone man
 gone lady
@@ -687,8 +687,8 @@ say mad [surprised] DR. MAD | DR. MAD : Awake? Nobody wakes! It was PERFECT! | R
 line [determined] Yes. That was the mistake. | Oui. C'était ça, l'erreur.
 say mad [calm] DR. MAD | DR. MAD : But she was happy in there! I have the figures! | Mais elle était heureuse, là-dedans ! J'ai les chiffres !
 wait .5
-say desiris [sad] DESIRIS WINTER | DESIRIS WINTER : Yes. I was. | Oui. Je l'étais.
-say desiris [angry>determined] DESIRIS WINTER | DESIRIS WINTER : Clare. You throw. I freeze. | Clare. Tu lances. Je gèle.
+say desiris [sad] DESIRIS | DESIRIS : Yes. I was. | Oui. Je l'étais.
+say desiris [angry>determined] DESIRIS | DESIRIS : Clare. You throw. I freeze. | Clare. Tu lances. Je gèle.
 move desiris -6.6 -2.6 4
 gone mad
 boss mad 0 -1.4
@@ -712,11 +712,11 @@ move desiris -1.6 -1.8 2.4
 walk .6 -1
 wait 1.4
 face -100
-say desiris [calm] DESIRIS WINTER | DESIRIS WINTER : That was quick. | C'était rapide.
+say desiris [calm] DESIRIS | DESIRIS : That was quick. | C'était rapide.
 line [smile] We know each other's step. | On connaît le pas de l'autre.
 wait .5
 line [calm] You're standing. | Tu es debout.
-say desiris [sad] DESIRIS WINTER | DESIRIS WINTER : Yes. | Oui.
+say desiris [sad] DESIRIS | DESIRIS : Yes. | Oui.
 sew 0 1.6
 wait 1.7
 # the lake again
@@ -730,18 +730,24 @@ bars 1
 sew 1 2.5
 wait 1.8
 line [calm] The same night. The snow hasn't even covered our footsteps. | La même nuit. La neige n'a même pas recouvert nos pas.
-say desiris [sad>sad] DESIRIS WINTER | DESIRIS WINTER : Someone walked across this lake for me once. His name was Aiden. | Un jour, quelqu'un a traversé ce lac pour moi. Il s'appelait Aiden.
-say desiris [sad] DESIRIS WINTER | DESIRIS WINTER : I froze the water so that he would not fall in. Then I could not stop. | J'ai gelé l'eau pour qu'il ne tombe pas. Ensuite, je n'ai plus su m'arrêter.
+say desiris [sad>sad] DESIRIS | DESIRIS : Someone walked across this lake for me once. His name was Aiden. | Un jour, quelqu'un a traversé ce lac pour moi. Il s'appelait Aiden.
+say desiris [sad] DESIRIS | DESIRIS : I froze the water so that he would not fall in. Then I could not stop. | J'ai gelé l'eau pour qu'il ne tombe pas. Ensuite, je n'ai plus su m'arrêter.
 line [determined] I dream that someone kills the King at the solstice. I run to stop it. | Je rêve que quelqu'un tue le Roi au solstice. Je cours pour l'empêcher.
-say desiris [calm] DESIRIS WINTER | DESIRIS WINTER : You have run all this way to stop a hand. | Tu as couru jusqu'ici pour arrêter une main.
-say desiris [cold>surprised] DESIRIS WINTER | DESIRIS WINTER : Have you asked whose it is? | T'es-tu demandé à qui elle est ?
+say desiris [calm] DESIRIS | DESIRIS : You have run all this way to stop a hand. | Tu as couru jusqu'ici pour arrêter une main.
+say desiris [cold>surprised] DESIRIS | DESIRIS : Have you asked whose it is? | T'es-tu demandé à qui elle est ?
 wait .8
 line [sad] ...I have to go. | ...Je dois y aller.
-say desiris [calm] DESIRIS WINTER | DESIRIS WINTER : I know. I will not thank you, and I will not fight you. | Je sais. Je ne te dirai pas merci, et je ne me battrai pas.
+say desiris [calm] DESIRIS | DESIRIS : I know. I will not thank you, and I will not fight you. | Je sais. Je ne te dirai pas merci, et je ne me battrai pas.
 wait .6
-say desiris [sad>sad] DESIRIS WINTER | DESIRIS WINTER : My hands are cold. | J'ai les mains froides.
+say desiris [sad>sad] DESIRIS | DESIRIS : My hands are cold. | J'ai les mains froides.
 wait .8
-say desiris [smile] DESIRIS WINTER | DESIRIS WINTER : If you ever come back, be on time. | Si tu reviens un jour, sois à l'heure.
+say desiris [smile] DESIRIS | DESIRIS : If you ever come back, be on time. | Si tu reviens un jour, sois à l'heure.
+wait .6
+flake 2
+line [surprised] A snowflake, on my sleeve. It isn't melting. | Un flocon, sur ma manche. Il ne fond pas.
+say desiris [cold>smile] DESIRIS | DESIRIS : It is not a gift. It is an ear. I want to know how your story ends. | Ce n'est pas un cadeau. C'est une oreille. Je veux savoir comment finit ton histoire.
+line [smile] Then I will speak up. | Alors je parlerai fort.
+say desiris [cold] DESIRIS | DESIRIS : You already do. | Tu le fais déjà.
 bars 0
 allow move strike bomb dash sight
 camera 12.5 .50 follow
@@ -760,12 +766,17 @@ leap rip -2.6 -27 2.6 -27
 leap rip -2.6 -40.5 2.6 -40.5
 music bridge
 clare 0 3.6 180
+flake 1
 camera 13 .30 follow
 allow
 bars 1
 sew 1 2.5
 card
 line [worried] This bridge was not here last year. | Ce pont n'était pas là l'an dernier.
+say desiris [calm>surprised] DESIRIS | DESIRIS : No. I would have seen it. I look south more often than I admit. | Non. Je l'aurais vu. Je regarde vers le sud plus souvent que je ne l'avoue.
+line [surprised] ...The snowflake. It talks? | ...Le flocon. Il parle ?
+say desiris [cold>smile] DESIRIS | DESIRIS : I said it was an ear. I never said it was only an ear. | J'ai dit que c'était une oreille. Je n'ai jamais dit que ce n'était qu'une oreille.
+let voice
 giants 1
 sfx slam
 wait .8
@@ -775,6 +786,8 @@ bars 0
 allow move dash
 camera 13.5 .40 follow
 hint RUN. Read where the hands will fall. {dash}: leap over the holes | COURS. Regarde où les mains vont tomber. {dash} : saute par-dessus les trous
+barkfall desiris DESIRIS | DESIRIS : Those are not giants. I have made giants. Giants do not giggle. | Ce ne sont pas des géantes. J'en ai fabriqué, des géants. Un géant, ça ne glousse pas.
+barkfall desiris DESIRIS | DESIRIS : Look where they WILL fall. You are the one who sees, are you not? | Regarde où elles VONT tomber. C'est toi qui vois, non ?
 chase 1
 reach -20
 chase 1
@@ -807,6 +820,9 @@ music duel_dolls
 bossbar THE TWINS | LES JUMELLES
 hint Hit them just AFTER they strike | Frappe-les juste APRÈS leur coup
 hint2 They parry. One cut after each of their blows, no more. A BOMB always gets through | Elles parent. Un seul coup d'épée après chaque attaque. Une BOMBE passe toujours
+barkfall desiris DESIRIS | DESIRIS : Get up. They are children. Loud ones. | Relève-toi. Ce sont des enfants. Bruyantes, en plus.
+barkfall desiris DESIRIS | DESIRIS : They mirror each other. When you dodge one, look at the OTHER. | Elles se reflètent. Quand tu en esquives une, regarde l'AUTRE.
+barkfall desiris DESIRIS | DESIRIS : Again. I held a lake still. You can stay on your feet. | Encore. J'ai tenu un lac immobile. Tu peux bien tenir debout.
 fight
 music bridge
 allow
@@ -816,6 +832,9 @@ walk 0 -52.4
 line [angry] The doll. Show me. | La poupée. Montrez-la-moi.
 line [surprised] It is me. The coat, the braid. Even the scar I got last winter. | C'est moi. Le manteau, la tresse. Même la cicatrice de l'hiver dernier.
 line [worried] He has been studying me for years. And I have never seen his face. | Il m'étudie depuis des années. Et moi, je n'ai jamais vu son visage.
+say desiris [angry>worried] DESIRIS | DESIRIS : Years. He had you sewn stitch by stitch, and you felt nothing? | Des années. Il t'a fait coudre point par point, et tu n'as rien senti ?
+line [sad] I only ever look ahead. | Je ne regarde jamais que devant.
+say desiris [calm>calm] DESIRIS | DESIRIS : Then I will look behind you. I have looked behind me for longer than you have been alive. I am good at it. | Alors je regarderai derrière toi. Je regarde derrière moi depuis plus longtemps que tu n'es née. Je suis douée.
 let twins
 arena 0 -54 7.4
 bars 0
@@ -832,6 +851,7 @@ chapter 7 THE ONE WHO LIES | CELUI QUI MENT
 set mirrors
 music mirror
 clare 0 6.4 180
+flake 1
 camera 14 .34 0 0
 allow
 bars 1
@@ -864,6 +884,9 @@ hint A lie casts no SHADOW: hit the one who has one | Un mensonge n'a pas d'OMBR
 hint2 One cut, then he guards. LEAP over his blow, or bomb his ghost. And look for the SHADOW | Un coup, puis il se protège. SAUTE par-dessus son attaque, ou bombarde son fantôme. Et cherche l'OMBRE
 barkhp 10 amblico AMBLICO | AMBLICO : Ask yourself why you cannot remember ever being wrong. | Demande-toi pourquoi tu ne te souviens d'aucune erreur.
 barkhp 5 amblico AMBLICO | AMBLICO : I did it for you, Clare! | Je l'ai fait pour toi, Clare !
+barkfall desiris DESIRIS | DESIRIS : I see four of him, too. Snow does not lie: look at the ground under them. | J'en vois quatre, moi aussi. La neige ne ment pas : regarde le sol, sous eux.
+barkfall desiris DESIRIS | DESIRIS : He is not trying to kill you. He is trying to be right. That is worse. Get up. | Il ne cherche pas à te tuer. Il cherche à avoir raison. C'est pire. Relève-toi.
+barkfall desiris DESIRIS | DESIRIS : Only one of them has a shadow, little seer. | Un seul d'entre eux a une ombre, petite voyante.
 fight
 music mirror
 allow
@@ -884,6 +907,11 @@ wait 1
 line [determined] Then my dream can be wrong, too. | Alors mon rêve aussi peut se tromper.
 say amb [sad>determined] AMBLICO | AMBLICO : Dreams don't lie. We do, about what we are looking at. Go and look at him. | Les rêves ne mentent pas. C'est nous, sur ce qu'on y regarde. Va le regarder, lui.
 let truth
+wait .8
+say desiris [sad>tears] DESIRIS | DESIRIS : ...I heard. | ...J'ai entendu.
+line [tears] I set the table. For three days. | J'ai mis la table. Pendant trois jours.
+say desiris [sad>sad] DESIRIS | DESIRIS : I know about tables. Mine is a lake. | Je sais ce que c'est, une table. La mienne, c'est un lac.
+say desiris [calm>determined] DESIRIS | DESIRIS : Cry on the way. You have somewhere to be, and for once you are early. | Pleure en marchant. On t'attend quelque part, et pour une fois, tu es en avance.
 bars 0
 allow move strike bomb dash sight
 camera 12.5 .50 follow
@@ -899,6 +927,7 @@ chapter 8 THE ONE WHO CANNOT LIE | CELLE QUI NE PEUT PAS MENTIR
 set hoop
 music loom
 clare 0 7 180
+flake 1
 actor sm seam 0 -5.6 0
 camera 14 .36 0 -2
 allow
@@ -915,6 +944,9 @@ say sm [still>worried] THE SEAMSTRESS | LA COUSEUSE : Tick. Tick. | Tic. Tic.
 line [doubt] She isn't listening. She isn't even looking at me. | Elle n'écoute pas. Elle ne me regarde même pas.
 line And her futures are all gold. Everything she will do is already sewn. | Et ses futurs sont tous dorés. Tout ce qu'elle fera est déjà cousu.
 line [sad] Everyone has been lying to me. She can't. | Tout le monde me ment. Elle, elle ne peut pas.
+say desiris [cold>doubt] DESIRIS | DESIRIS : I have not lied to you. I said that I hated you. It was true at the time. | Moi, je ne t'ai pas menti. J'ai dit que je te détestais. C'était vrai, à ce moment-là.
+line [smile] And now? | Et maintenant ?
+say desiris [cold>smile] DESIRIS | DESIRIS : Now mind the thread. | Maintenant, regarde le fil.
 walk 0 2.6
 gone sm
 boss seam 0 -5.6
@@ -927,6 +959,10 @@ hint LEAP over the turning thread. Hit her only when her HEART is open | SAUTE p
 hint2 Her brass feels nothing. As soon as her GHOST's heart opens, throw your bomb: it gets there in time | Le laiton ne sent rien. Dès que le cœur de son FANTÔME s'ouvre, lance ta bombe : elle arrivera à temps
 barkhp 4 seam THE SEAMSTRESS | LA COUSEUSE : Tick-tick. Tick-tick. | Tic-tic. Tic-tic.
 barkhp 2 seam THE SEAMSTRESS | LA COUSEUSE : Tickticktickticktick. | Tictictictictictic.
+barkfall desiris DESIRIS | DESIRIS : I cannot slow her. Brass has no blood to chill. This one is yours. | Je ne peux pas la ralentir. Le laiton n'a pas de sang à glacer. Celle-là est pour toi.
+barkfall desiris DESIRIS | DESIRIS : She does the same thing every time. Count with her. Tick. Tick. | Elle refait toujours la même chose. Compte avec elle. Tic. Tic.
+barkfall desiris DESIRIS | DESIRIS : Do not hurry. She never does. Wait for the heart. | Ne te presse pas. Elle ne se presse jamais. Attends le cœur.
+barkfall desiris DESIRIS | DESIRIS : You crossed my lake. This is a clock with a needle. Again. | Tu as traversé mon lac. Ça, c'est une horloge avec une aiguille. Encore.
 fight
 allow
 bars 1
@@ -939,6 +975,9 @@ line [surprised] Where the hooded figure should be, there is a hole. My size. | 
 line [angry] Dev has already had tonight sewn. | Dev a déjà fait coudre ce qui arrive ce soir.
 wait .6
 line [smile] Good thing I am not a machine. | Heureusement que je ne suis pas une machine.
+say desiris [calm>calm] DESIRIS | DESIRIS : She never changed her mind. I was like that, for a long time. It is very restful, and nobody comes to see you. | Elle n'a jamais changé d'avis. J'ai été comme ça, longtemps. C'est très reposant, et personne ne vient te voir.
+line [smile] I came. | Moi, je suis venue.
+say desiris [smile] DESIRIS | DESIRIS : You were on your way somewhere else. | Tu allais ailleurs.
 bars 0
 allow move strike bomb dash sight
 camera 12.5 .50 follow
@@ -953,6 +992,7 @@ chapter 9 SOLSTICE | SOLSTICE
 set plaza
 music king
 clare 0 8 180
+flake 1
 actor king king 0 -5.2 0
 actor v1 villa -8.6 0 80
 actor v2 villb 8.6 -1 -80
@@ -966,6 +1006,7 @@ sew 1 3.5
 card
 line [calm] The snow falls the right way. | La neige tombe dans le bon sens.
 line [worried] Nobody is standing behind the King. | Personne ne se tient derrière le Roi.
+say desiris [calm>worried] DESIRIS | DESIRIS : I am here. Do not answer: he must not know it. | Je suis là. Ne réponds pas : il ne doit pas le savoir.
 walk -1.7 -2.4
 camera 7.5 .33 -.4 -3.6
 say king [calm>determined] KING DEV | LE ROI DEV : You are late, Clare. I had the carpet cleaned at noon. | Tu es en retard, Clare. J'ai fait nettoyer le tapis à midi.
@@ -978,6 +1019,8 @@ line [angry] You killed my father. | Vous avez tué mon père.
 say king [smirk>angry] KING DEV | LE ROI DEV : There she is. Strike, then. I know exactly where. | La voilà. Frappe, alors. Je sais exactement où.
 ?father line [determined] There is a hole in your pattern, Dev. My father cut it. To my size. | Il y a un trou dans votre patron, Dev. C'est mon père qui l'a découpé. À ma taille.
 ?father say king [cold>determined] KING DEV | LE ROI DEV : ...So that is where the scissors went. | ...Voilà donc où étaient passés les ciseaux.
+say king [calm>worried] KING DEV | LE ROI DEV : And you came alone. I saw to that, too. The friend lies. The witch hates everyone. | Et tu es venue seule. À cela aussi, j'ai veillé. L'ami ment. La sorcière déteste tout le monde.
+say desiris [cold>smile] DESIRIS | DESIRIS : Equally. I said EQUALLY. He does not listen. | Autant. J'ai dit AUTANT. Il n'écoute pas.
 gone king
 boss king 0 -4.8
 bars 0
@@ -991,6 +1034,10 @@ hint2 One cut, then he guards. He never sees BOMBS coming: throw them at his gho
 barkhp 12 king KING DEV | LE ROI DEV : Left. You always go left when you are angry. | À gauche. Tu vas toujours à gauche quand tu es en colère.
 barkhp 8 king KING DEV | LE ROI DEV : Your father stepped back, too. Just like that. | Ton père a reculé, lui aussi. Exactement comme ça.
 barkhp 4 king KING DEV | LE ROI DEV : ...I did not foresee that. | ...Ça, je ne l'avais pas prévu.
+barkfall desiris DESIRIS | DESIRIS : He knows where you will step. He does not know that I am counting his steps. | Il sait où tu vas poser le pied. Il ne sait pas que je compte ses pas, à lui.
+barkfall desiris DESIRIS | DESIRIS : He steps aside, then he talks. A man who talks stands still. Hit him then. | Il s'écarte, puis il parle. Un homme qui parle ne bouge pas. Frappe à ce moment-là.
+barkfall desiris DESIRIS | DESIRIS : He has studied you for years. He has had no time to study the two of us. | Il t'étudie depuis des années. Nous deux, il n'a pas eu le temps.
+barkfall desiris DESIRIS | DESIRIS : Get up, Clare. I did not give that snowflake to someone who stays down. | Relève-toi, Clare. Je n'ai pas donné ce flocon à quelqu'un qui reste par terre.
 mercy 1
 fight
 allow
@@ -1002,6 +1049,7 @@ say king [pain>angry] KING DEV | LE ROI DEV : Well? You have seen it a thousand 
 line [worried] He is right. I have seen it. The hood. The raised hand. The King falls. | Il a raison. Je l'ai vu. La capuche. La main levée. Le Roi tombe.
 line [worried] Under the hood, nobody. On the pattern, a hole my size. | Sous la capuche, personne. Sur le patron, un trou à ma taille.
 line [sad] I never asked whose hand it was. | Je n'ai jamais demandé à qui était la main.
+say desiris [sad>surprised] DESIRIS | DESIRIS : I asked you. On the lake. | Moi, je te l'ai demandé. Sur le lac.
 line [surprised] It was mine. | C'était la mienne.
 line [determined] No. I will not be your dream. | Non. Je ne serai pas votre rêve.
 say king [smirk>determined] KING DEV | LE ROI DEV : And you lower your sword. That, too, I expected. | Et tu baisses ton épée. Ça aussi, je m'y attendais.
@@ -1010,6 +1058,7 @@ allow move dash
 camera 12 .55 follow
 hint Get out of the circle! | Sors du cercle !
 hint2 The bomb you threw in the dream goes off LATE: now. Get out of the circle, and stay out | La bombe lancée dans le rêve explose EN RETARD : maintenant. Sors du cercle, et restes-en loin
+barkfall desiris DESIRIS | DESIRIS : The circle, Clare! OUT of it! | Le cercle, Clare ! SORS-en !
 finale
 allow
 bars 1
@@ -1026,6 +1075,9 @@ sfx bell
 wait 2.2
 line [calm] The dream was never wrong. | Le rêve ne s'est jamais trompé.
 line [tired] I was. I did not recognise myself. | Moi, si. Je ne m'y étais pas reconnue.
+say desiris [calm>tired] DESIRIS | DESIRIS : You lowered your sword. I would not have. | Tu as baissé ton épée. Moi, je ne l'aurais pas fait.
+line [smile] I know. | Je sais.
+say desiris [smile>smile] DESIRIS | DESIRIS : ...Come and tell me how it felt. The lake is where you left it. | ...Viens me raconter ce que ça fait. Le lac est là où tu l'as laissé.
 sew 0 2.4
 wait 2.6
 
@@ -1034,6 +1086,7 @@ chapter 10 NORTH | LE NORD
 set north
 music home
 clare 0 0 180
+flake 1
 camera 13 .30 follow
 allow
 bars 1
@@ -1064,17 +1117,41 @@ home camera 8 .30 -4 -5.2
 bars 1
 sew 1 3
 wait 1
-north say desiris [calm] DESIRIS WINTER | DESIRIS WINTER : You are late. | Tu es en retard.
+north say desiris [calm] DESIRIS | DESIRIS : You are late. | Tu es en retard.
 north line [smile] It runs in the family. | C'est de famille.
-north say desiris [calm] DESIRIS WINTER | DESIRIS WINTER : What do you see, when you look at me? | Que vois-tu, quand tu me regardes ?
+north say desiris [calm] DESIRIS | DESIRIS : What do you see, when you look at me? | Que vois-tu, quand tu me regardes ?
 north line [smile] I'm not looking ahead. I'm just looking. | Je ne regarde plus devant. Je regarde, c'est tout.
 ?aiden north line [calm] I went under the ice. Little hands relight his lantern every night. He is not alone. | Je suis allée sous la glace. De petites mains rallument sa lanterne toutes les nuits. Il n'est pas seul.
-?aiden north say desiris [surprised>smile] DESIRIS WINTER | DESIRIS WINTER : ...It is snowing in my eye. | ...Il neige dans mon œil.
+?aiden north say desiris [surprised>smile] DESIRIS | DESIRIS : ...It is snowing in my eye. | ...Il neige dans mon œil.
+north line [smile] I brought your snowflake back. It never melted. | Je te rapporte ton flocon. Il n'a jamais fondu.
+north say desiris [cold>smile] DESIRIS | DESIRIS : Of course not. I was holding it. | Évidemment. Je le tenais.
+north flake 0
+north say desiris [calm>surprised] DESIRIS | DESIRIS : Walk with me. I have not crossed my own lake since Aiden. | Marche avec moi. Je n'ai pas traversé mon propre lac depuis Aiden.
+north bars 0
+north camera 11 .42 follow
+north allow move
+north beside desiris
+north hint {walk}: cross the lake, the two of you | {walk} : traversez le lac, toutes les deux
+north near 3.4 -5.4 1.8
+north allow
+north bars 1
+north camera 7.5 .30 follow
+north line [surprised] The ice is singing under our feet. | La glace chante sous nos pieds.
+north say desiris [calm>worried] DESIRIS | DESIRIS : It is thinning. I have stopped holding it. | Elle s'amincit. J'ai arrêté de la tenir.
+north line [worried] And the ones underneath? | Et ceux qui sont dessous ?
+north say desiris [sad>smile] DESIRIS | DESIRIS : Those I kept will walk home in spring. Even the loud one. | Ceux que j'ai gardés rentreront chez eux au printemps. Même le bruyant.
+north wait .6
+north say desiris [smile>smile] DESIRIS | DESIRIS : My hands are warm. | J'ai les mains chaudes.
+north line [smile] I know. I am holding one. | Je sais. J'en tiens une.
 home say amb [smile>smile] AMBLICO | AMBLICO : I hid behind the well. You were supposed to seek. | J'étais caché derrière le puits. Tu devais chercher.
 home line [smile] I stopped counting. | J'ai arrêté de compter.
 home say amb [smirk>calm] AMBLICO | AMBLICO : You could have just looked where I would be. | Tu aurais pu regarder où je serais.
 home line [smile] I wanted to be surprised. | Je voulais être surprise.
 ?skiv home line [smile] Your sister is hiding behind the swing. Pretend that you have not seen her. | Ta sœur se cache derrière la balançoire. Fais semblant de ne pas l'avoir vue.
 ?skiv home say amb [smile>smile] AMBLICO | AMBLICO : ...One. Two. Three. | ...Un. Deux. Trois.
+home wait .6
+home line [calm] There is still a snowflake on my sleeve. | Il y a toujours un flocon sur ma manche.
+home say desiris [cold>smile] DESIRIS | DESIRIS : Hide and seek. At your age. | Cache-cache. À ton âge.
+home say desiris [calm>smile] DESIRIS | DESIRIS : Finish your game. Then come north. I know how to wait, and you are learning to be on time. | Finis ta partie. Ensuite, viens au nord. Moi, je sais attendre, et toi, tu apprends à être à l'heure.
 wait 1.5
 credits

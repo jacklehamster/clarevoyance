@@ -172,7 +172,7 @@ solstice: $(SOL_BIN)
 SOL_CHAPTERS := 0 1 2 3 4 5 6 7 8 9 10
 SOL_PLACES := woods glade camp library fair attic under market whale well home reverse woods+ fair+ attic+ whale+ well+ home+ reverse+   # +: later in the story
 SOL_SIDES := 1 2 5 6 7 8
-SOL_LATER := threads=8;twins=1;truth=1;mochi=2;skiv=1;raced=1;bells=1;hiri=1;slabs=1;
+SOL_LATER := threads=8;twins=1;truth=1;mochi=2;skiv=1;raced=1;bells=1;hiri=1;slabs=1;flake=1;voice=1;
 test-solstice: $(SOL_CHAPTERS:%=test-solstice-%) test-end-solstice-1 test-end-solstice-2 test-end-solstice-3 test-places-solstice test-side-solstice
 	@echo "Solstice: every chapter can be finished"
 
