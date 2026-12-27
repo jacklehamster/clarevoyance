@@ -352,7 +352,10 @@ one second late: throw it at the ghost of where he will be. It does not use `src
   were tried: the user found them weird. Do not bring them back
 - Portraits are alive (`Portrait` in `gfx.h`, `FS_BUST` and `VS_DUST` in `shaders.h`; who has what air: `MOODS` in `director.cpp`). `SOL_FACES=name:expression,name:expression` shows two of them
 - `tools/faces` — draws the dialogue close-ups from curves, in silk thread (`make faces`), in three pictures: the person, the medallion (`_b`), the map of the hair (`_h`); a line of `story.txt` picks its
-  expression with `[sad]` or `[angry>tears]` (speaker > Clare). No picture generator is used anywhere
+  expression with `[sad]` or `[angry>tears]` (speaker > Clare). No picture generator is used anywhere.
+  `faces.py` draws them flat; `relief.py` (what `make faces` runs) turns the drawing into a relief and COMPUTES the shadow on it from one light (`LAMP`), soft: never paint a shadow by hand, the user sees at once
+  that it is wrong. It also gives each one their look (`GAZE`): heavy lids, almond eyes; the user finds big round amazed eyes innocent and wrong, for everybody. Dr. Mad has a moustache and magnifying goggles; the twins have
+  the wide round face of a child, and thin vicious eyes. The faces of the modern world (`gown`, `wheel`) are not touched by it. Portraits "from fate cards" were tried: deformed, rejected
 - A chapter added between two others shifts the saves: raise `EDITION` in `main.cpp`. The itch zip must stay under 10 MB
 - `tools/bake` — paints the character sheets in `art/solstice` from 3D models (`make bake`)
 - Tests: `make -j4 test-solstice` (a bot finishes every chapter, starts again after the credits, and visits every side place, no window) and

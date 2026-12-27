@@ -605,7 +605,7 @@ sprites, world effects, UI quads) and calls `gfxRender`. The renderer keeps no g
   around `focus`), `sewn` (0..1) and `unpickZ` decide which stitches exist yet.
 - **Portraits.** `gfxFace(name)` loads `art/solstice/face_<name>.png`; `Frame.face[0..1]` are the two on
   screen, drawn by UI quads of kind 7 and 8 (a base, then the patch of the current expression). Sheets and
-  `src/solstice/face_index.h` are written by `tools/faces/faces.py`, which draws them from curves.
+  `src/solstice/face_index.h` are written by `tools/faces/relief.py`: `faces.py` draws them from curves, `relief.py` lights them.
   A patch is empty wherever it does not change the bust, so the bust must always be drawn first, whole.
 - **Cost.** Lamps whose reach misses the view are dropped; a depth-only pass runs first where
   every stitch is in place. `gfxResize(w, h, quality)` lowers the 3D resolution only (words stay
