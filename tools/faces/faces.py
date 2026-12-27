@@ -75,7 +75,7 @@ def grad(attrs, stops):
     body = f'{attrs}>' + ''.join(f'<stop offset="{a:.2f}" stop-color="{c}"/>' for a, c in stops); k = GRADS.setdefault(body, f'g{len(GRADS)}'); return f'url(#{k})'
 
 # ------------------------------------------------------------------ silk
-REAL = [0]                                # 1: somebody of the other world (chapter 5). Skin, hair and cotton: no thread, no ink line, no medallion
+REAL = [0]                                # 1: somebody of the other world (chapter 6). Skin, hair and cotton: no thread, no ink line, no medallion
 def strands_(p, w, pal, rnd, kind):
     """a lock of real hair: many fine lines that part and cross a little, over a soft body"""
     q = bez(p); N = across(q, lambda t: w / 2 * SHAPE[kind](t)); dk, md, lt, hi = pal; o = fill(outline(across(q, lambda t: w * .56 * SHAPE[kind](t))), dk, 'opacity=".55" ' + soft(3)) + fill(outline(N), mix(dk, md, .55), 'opacity=".95"'); n = int(w * 1.9)

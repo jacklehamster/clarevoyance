@@ -77,11 +77,12 @@ struct Pose {
   V root{0,0,0}; float lean=0,twist=0,roll=0; float headP=0,headY=0;
   V hR{-.26f,.62f,.05f},hL{.26f,.62f,.05f}; V fR{-.09f,0,0},fL{.09f,0,0};
   V wd{-.1f,-.6f,.6f}; float cape=0,hair=0,ph=0; float glow=1; float open=0;
+  V nR,nL,mR,mL,tR,tL;   // only the bear has two heads: their necks, their mouths, the way they turn
 };
 static Pose lerp(const Pose&a,const Pose&b,float t){ Pose o; 
   #define L(f) o.f=mix(a.f,b.f,t)
   #define F(f) o.f=mixf(a.f,b.f,t)
-  L(root);F(lean);F(twist);F(roll);F(headP);F(headY);L(hR);L(hL);L(fR);L(fL);L(wd);F(cape);F(hair);F(ph);F(glow);F(open); return o; }
+  L(root);F(lean);F(twist);F(roll);F(headP);F(headY);L(hR);L(hL);L(fR);L(fL);L(wd);F(cape);F(hair);F(ph);F(glow);F(open);L(nR);L(nL);L(mR);L(mL);L(tR);L(tL); return o; }
 
 struct Body { float hs; V pelvis,chest,neck,head; V cx,cy,cz; V hx,hy,hz; V shR,shL,elR,elL,haR,haL,hipR,hipL,knR,knL,anR,anL,wd; float s; };
 static V ik(V a,V&c,float l1,float l2,V hint){ V d=c-a; float L=len(d); if(L>l1+l2-.001f){c=a+d*((l1+l2-.001f)/L);d=c-a;L=len(d);} V n=norm(d);
@@ -472,6 +473,77 @@ static void scrap(Model&m,const Pose&p){
     for(int k=0;k<4;k++){ float ph=a+(k==0||k==3?0:PI); V h=HIP[k]; h.x*=fw; h.y*=fy; h.z*=fw; hoofLeg(m,f,h,*off[k]+V{0,g*std::max(0.f,cosf(ph))*.08f,g*sinf(ph)*.12f},limp,.075f,.075f,.034f,k<2,th[k],sock,horn,-1); } }
   if(flat>.3f){ m.group(0); for(int i=0;i<5;i++){ float an=i*1.26f+.4f,r=.055f*flat; m.ell(p.root+V{cosf(an)*(.30f+.05f*(i&1)),r*.6f,sinf(an)*(.30f+.05f*(i&1))},{r,r*.7f,r},stuff); } }      // what it was full of
   shrink(m,1/(SCRAP_S*SCRAP_S)); }
+// The Half-Sleeper: a child's bear, sewn again and again until it was as big as a barn door, and a second head was sewn on, from another bear. One head sleeps while the other fights.
+// Her pose is a hoofed() one (hR hL fR fL are paws; what follows is hers): headP: how far she has sunk into the mud she stands in; hair: the seams; wd.x: how flat she lies; wd.y: how limp;
+// nR nL: each neck (x: how high it is held, y: how long it stretches, z: how far it is turned aside); mR mL: each head (x: 0 asleep .. 1 awake, y: the jaw, z: what glows and swells in the throat); tR tL: each head's own pitch, turn and tilt
+static const float BEAR_S=1.45f;
+struct BearCloth { int umber,moss1,night,wine,sock,bone,stuff,hole,eye,steel,red,teal,fang,pad,belly,nose,maw,leaf,leaf2,petal,petal2,mud,dye; };
+static void bearLeg(Model&m,const Fr&f,V hl,V o,float limp,float l1,float l2,float r,bool front,int s,int thigh,int shin,int paw,int pad,const BearCloth&c,bool label,float sway,float claw){
+  V hip=f.at(hl),fw=norm(V{f.z.x,0,f.z.z}),sd=norm(V{f.x.x,0,f.x.z}); V fW=V{hip.x,r*1.05f,hip.z}+sd*o.x+fw*o.z+V{0,o.y,0},fB=f.at(hl+V{o.x,-(l1+l2)*.9f+o.y,o.z}); V an=mix(fW,fB,limp); if(o.y>=0) an.y=std::max(an.y,r*1.05f);
+  float up=front?clampf((o.y-.25f)/.8f,0,1)*(1-limp):0; V kn=ik(hip,an,l1,l2,front?f.dir({s*(.25f+.9f*up),.1f,-1}):f.dir({s*.35f,.1f,1})); m.group(r*.6f); m.cap(hip,kn,r*2.0f,r*1.30f,thigh); m.cap(kn,an,r*1.28f,r*1.05f,shin);
+  V u=norm(an-kn),e1=norm(cross(u,fabsf(u.z)<.8f?V{0,0,1}:V{1,0,0})),e2=cross(u,e1); m.group(0); for(int j=0;j<7;j++){ V d=e1*cosf(j*2*PI/7+.5f)+e2*sinf(j*2*PI/7+.5f),q=kn+u*(r*.30f)+d*(r*1.30f); m.cap(q-u*(r*.42f),q+u*(r*.42f),r*.12f,r*.12f,c.bone); }
+  // the paw: flat on the ground, or carried on with the forearm, its palm to the enemy
+  V Z=norm(mix(fw,u,up)),y0=norm(mix(V{0,1,0},fw*-1+V{0,.35f,0},up)),Y=norm(y0-Z*dot(y0,Z)),X=cross(Y,Z); V C=an+Z*(r*.45f)-Y*(r*.12f);
+  m.group(r*.25f); m.ell(C,{r*1.22f,r*.86f,r*1.35f},paw,X,Y,Z); for(int q=0;q<4;q++){ float t=(q-1.5f)/1.5f; m.ell(C+X*(t*r*.88f)+Z*(r*(1.12f-.18f*t*t))-Y*(r*.22f),{r*.40f,r*.46f,r*.50f},paw,X,Y,Z); }
+  m.group(0); for(int q=0;q<4;q++){ float t=(q-1.5f)/1.5f; V A=C+X*(t*r*.92f)+Z*(r*(1.42f-.18f*t*t))-Y*(r*.12f),B=A+(Z*.62f+Y*.22f+X*(t*.14f))*r*claw,E=A+(Z*1.12f-Y*.42f+X*(t*.22f))*r*claw; curve(m,A,B,E,r*.15f,r*.045f,c.fang,4); }
+  m.ell(C-Y*(r*.50f)-Z*(r*.10f),{r*.80f,r*.46f,r*.80f},pad,X,Y,Z); for(int q=0;q<4;q++){ float t=(q-1.5f)/1.5f; m.ell(C+X*(t*r*.86f)+Z*(r*(1.10f-.18f*t*t))-Y*(r*.52f),{r*.24f,r*.24f,r*.28f},pad,X,Y,Z); }
+  if(pad==c.pad){ m.ell(C-Y*(r*.70f)-Z*(r*.05f)+X*(r*.10f),{r*.42f,r*.32f,r*.34f},c.stuff,X,Y,Z); for(int j=0;j<9;j++){ float t=j*2*PI/9; V d=X*cosf(t)+Z*sinf(t),q=C-Y*(r*.74f)-Z*(r*.10f)+d*(r*.66f); m.cap(q-d*(r*.14f),q+d*(r*.16f)+Y*(r*.06f),r*.065f,r*.065f,c.bone); } }     // the worn one: a child held her by it
+  if(label){ V A=mix(kn,an,.42f)+X*(s*r*1.12f); V D=norm(V{0,-1,0}+X*(s*.10f)+Z*(.18f*sway)),Lx=norm(Z-D*dot(Z,D)),Ln=cross(Lx,D); V B=A+D*.07f; m.cap(A-D*.05f,B,.014f,.014f,c.bone); m.box(B+D*.07f,{.085f,.065f,.006f},.006f,c.bone,Lx,D,Ln); for(int k=-1;k<=1;k+=2) m.box(B+D*(.045f+.025f*(k+1)),{k<0?.055f:.035f,.010f,.016f},.003f,k<0?c.red:c.night,Lx,D,Ln); } }
+// One of her heads, built looking along +z. s: -1 the one on her right, 1 the one on her left.
+static void bearHead(Model&h,int s,V k,float glow,int fur,int fur2,int mask,const BearCloth&c,int throat){
+  float up=clampf(k.x,0,1),j=k.y,sw=k.z,bite=clampf(std::max(up,j*2),.02f,1); h.group(.07f); h.ell({0,.03f,-.04f},{.37f,.33f,.33f},fur); h.ell({0,.13f,.13f},{.29f,.14f,.20f},fur); for(int q=-1;q<=1;q+=2) h.ell({q*(.24f+.05f*sw),-.10f,.05f},{.17f+.06f*sw,.21f+.05f*sw,.24f},fur2);
+  h.ell({0,-.05f,.34f},{.185f,.135f,.27f},mask);
+  h.group(0); h.ell({0,.035f,.585f},{.105f,.075f,.060f},c.nose); for(int q=-1;q<=1;q+=2) h.ell({q*.055f,.022f,.630f},{.026f,.024f,.02f},c.hole);
+  // round ears, laid back; one of them has been bitten and darned
+  for(int q=-1;q<=1;q+=2){ bool torn=q==s; V e{q*.30f,.30f,-.10f},n=norm(V{q*.35f,.10f,1}),X=norm(cross(V{0,1,0},n)),Y=cross(n,X); float r=torn?.145f:.165f; h.group(.03f); h.ell(e,{r,r,.070f},torn?fur2:fur,X,Y,n); h.group(0); h.ell(e+n*.040f-Y*.015f,{r*.62f,r*.62f,.045f},c.sock,X,Y,n); if(torn) for(int i=0;i<2;i++){ V A=e+X*(q*r*(.70f-.30f*i))+Y*(r*(.45f+.28f*i)); h.cap(A-X*(q*.040f)-Y*.02f+n*.055f,A+X*(q*.040f)+Y*.02f+n*.055f,.012f,.012f,c.bone); } }
+  // the jaw
+  V hg{0,-.12f,.10f},ey=rotX({0,1,0},j),ez=rotX({0,0,1},j),jc=hg+ey*-.055f+ez*.22f; h.group(0); if(j>.04f){ h.ell(hg+rotX({0,-.01f,.17f},j*.5f),{.125f,.04f+.13f*j,.20f},c.maw,{1,0,0},rotX({0,1,0},j*.5f),rotX({0,0,1},j*.5f)); if(sw>.02f) h.ell(hg+rotX({0,-.005f,.15f},j*.5f),{.122f,.03f+.150f*j,.262f},throat,{1,0,0},rotX({0,1,0},j*.5f),rotX({0,0,1},j*.5f)); }
+  h.group(.05f); h.ell(jc,{.150f,.065f,.27f},fur2,{1,0,0},ey,ez); h.ell(hg+ey*-.07f,{.19f,.11f,.18f},fur2,{1,0,0},ey,ez); h.group(0); h.ell(jc+ey*.030f+ez*.03f,{.115f,.050f,.225f},c.maw,{1,0,0},ey,ez);
+  for(int q=-1;q<=1;q+=2){ V A{q*.120f,-.115f,.47f}; curve(h,A,A+V{q*.030f,-.08f,.050f}*bite,A+V{q*.012f,-.20f,.030f}*bite,.036f,.008f,c.fang,4); for(int i=0;i<3;i++){ V T{q*.040f,-.150f,.565f}; if(i) T={q*.142f,-.115f,.47f-.095f*i}; h.cap(T,T+V{0,-.075f*bite,0},.024f,.006f,c.fang); }
+    if(bite>.4f){ V L=jc+ey*.03f+ez*.215f+V{q*.080f,0,0}; curve(h,L,L+V{q*.030f,0,0}+ey*(.06f*bite)+ez*.03f,L+V{q*.018f,0,0}+ey*(.145f*bite)+ez*.02f,.030f,.007f,c.fang,4); for(int i=0;i<2;i++){ V T=jc+ey*.03f+ez*(.12f-.09f*i)+V{q*.115f,0,0}; h.cap(T,T+ey*(.075f*bite),.020f,.006f,c.fang); } } }
+  // somebody lengthened her smile, and somebody else closed it again
+  for(int q=-1;q<=1;q+=2){ V pr,Q; for(int i=0;i<=6;i++){ float t=i/6.f; V d=norm(V{q*mixf(.42f,1.0f,t),mixf(-.34f,.02f,t*t),mixf(.80f,.34f,t)}); if(!onto(h,V{0,0,.10f}+d,d*-1,Q)){ pr=V{}; continue; } Q=Q+d*.004f; if(i&&len(pr)>.01f){ h.group(0); h.cap(pr,Q,.024f,.022f,c.hole); if((i&1)&&up>.3f){ V u=norm(Q-pr),o=norm(cross(u,d)),M=mix(pr,Q,.5f)+d*.020f; h.cap(M-o*.055f,M+o*.055f,.0135f,.0135f,c.bone); } } pr=Q; } }
+  // the eyes: a slit under a heavy brow, or a lid sewn down
+  for(int q=-1;q<=1;q+=2){ V d=up>.3f?norm(V{q*.52f,.30f,.80f}):norm(V{q*.56f,.60f,.66f}),P; if(!onto(h,V{0,.02f,.06f}+d,d*-1,P)) continue; V e=norm(V{-q*.80f,-.40f,.42f}),ex=norm(e-d*dot(e,d)),ey2=cross(d,ex); if(ey2.y<0) ey2=ey2*-1;
+    if(up>.3f){ float o=clampf((up-.2f)/.5f,.35f,1)*clampf(glow,.40f,1.25f); h.group(0); h.ell(P-d*.015f,{.150f,.078f,.045f},c.hole,ex,ey2,d); h.ell(P+d*.018f,{.112f,.036f*o,.028f},c.eye,ex,ey2,d); V b0=P+ey2*.075f-ex*.15f+d*.005f,b1=P+ey2*.050f+ex*.15f+d*.030f; h.group(.02f); h.cap(b0,b1,.052f,.044f,fur); }
+    else { V fx=norm(V{-q*.80f,0,.42f}),gx=norm(fx-d*dot(fx,d)),gy=cross(d,gx); if(gy.y<0) gy=gy*-1; h.group(0); h.ell(P-d*.03f,{.150f,.120f,.080f},s<0?c.umber:c.moss1,gx,gy,d); V A=P-gx*.15f+gy*.015f+d*.022f,B=P+gx*.15f+gy*.015f+d*.022f; curve(h,A,P-gy*.12f+d*.078f,B,.027f,.027f,c.hole,6); for(int i=-1;i<=1;i++){ V Q=P+gx*(i*.082f)-gy*(.050f-.030f*i*i)+d*(.082f-.020f*i*i); h.cap(Q+gy*.044f-d*.006f,Q-gy*.044f-d*.006f,.0100f,.0100f,c.bone); } } }
+  h.group(0); for(int i=0;i<4;i++){ V P; if(onto(h,{0,1.5f,-.18f+.14f*i},{0,-1,0},P)) h.cap(P+V{-.055f,.008f,0},P+V{.055f,.008f,0},.016f,.016f,c.bone); } }
+static void bear(Model&m,const Pose&p){
+  BearCloth c; c.umber=m.mat(0x54302e); c.moss1=m.mat(0x1f4440); c.night=m.mat(0x1e2238); c.wine=m.mat(0x5c1c30); c.sock=m.mat(0x17131f); c.bone=m.mat(0xe6dcc2); c.stuff=m.mat(0xe4d8c0); c.hole=m.mat(0x0c0810); c.eye=m.mat(0xff7a1e,clampf(.30f+.42f*p.glow,0,1),true); c.steel=m.mat(0xc4ccd8,.12f); c.red=m.mat(0xc8202e); c.teal=m.mat(0x2f8f8a);
+  c.fang=m.mat(0xf4ecd6,.06f); c.pad=m.mat(0xb07a78); c.belly=m.mat(0xa07a64); c.nose=m.mat(0x1c1218); c.maw=m.mat(0x7a1420); int thR=m.mat(0xff6a2a,clampf(p.mR.z*1.1f,0,1)),thL=m.mat(0xff6a2a,clampf(p.mL.z*1.1f,0,1)); c.leaf=m.mat(0x3a4f2c); c.leaf2=m.mat(0x22382a); c.petal=m.mat(0x74183c); c.petal2=m.mat(0x3c2660); c.mud=m.mat(0x3e3028); c.dye=m.mat(0x1b3e4c); int dusk=m.mat(0x46304e),soot=m.mat(0x38201f),worn=m.mat(0x7c5a48),worn2=m.mat(0x5e5048),pine=m.mat(0x142c2c);
+  float a=p.ph*2*PI,g=p.open,br=sinf(a)*(1-g),flat=p.wd.x,limp=p.wd.y,burst=p.hair,sink=p.headP,sw=std::max(p.mR.z,p.mL.z),fx=1+.12f*flat,fy=1-.28f*flat,bob=.035f*g*sinf(a*2),sway=.05f*g*sinf(a);
+  Fr f=frame(p.root+V{sway,.99f+.012f*br+bob,-.18f},p.lean+.02f*g*cosf(a*2),p.roll+.05f*g*sinf(a),p.twist+.05f*g*cosf(a),1+.018f*br);
+  Model t; t.group(.12f); t.ell({0,-.03f*fy,-.12f},{.62f*fx,.54f*fy,.74f},c.umber); t.ell({0,.03f*fy,.38f},{(.63f+.05f*sw)*fx,(.56f+.07f*sw)*fy,.46f+.05f*sw},c.night); t.ell({0,.34f*fy,.24f},{.38f*fx,.30f*fy,.44f},c.moss1); t.ell({0,.0f,-.62f},{.60f*fx,.57f*fy,.50f},c.moss1);
+  auto at=[&](float an,float z,V&P,V&n){ n=V{cosf(an),sinf(an),0}; return onto(t,V{0,0,z}+n*1.8f,n*-1,P); };
+  { static const float PA[9][5]={{PI-.75f,-.30f,.27f,.21f,3},{PI+.30f,.36f,.21f,.20f,1},{PI-.35f,-.80f,.20f,.20f,0},{PI-.45f,.46f,.19f,.17f,4},{.55f,-.25f,.28f,.22f,4},{-.10f,.40f,.23f,.20f,3},{.45f,-.78f,.20f,.20f,2},{1.05f,-.62f,.17f,.17f,3},{PI/2+.35f,-.88f,.17f,.15f,0}}; int hide[5]={c.umber,c.moss1,c.night,c.wine,dusk};
+    for(int i=0;i<9;i++){ V P,n; if(!at(PA[i][0],PA[i][1],P,n)) continue; float d0=PA[i][3]*PA[i][3]*.75f; t.group(0); t.ell(P-n*d0,{PA[i][2],PA[i][3],d0+.035f},hide[(int)PA[i][4]],{0,0,1},cross(n,{0,0,1}),n); } }
+  baste(t,-.98f,.80f,0,7,8,.052f,.0155f,c.bone);
+  { V P; if(onto(t,{0,-2,-.10f},{0,1,0},P)){ t.group(0); t.ell(P+V{0,.17f,0},{.42f,.21f,.50f},c.belly); for(int i=0;i<20;i++){ float an=i*2*PI/20,cx=cosf(an),cz=sinf(an); V A,B; if(onto(t,{cx*.33f,-2,-.10f+cz*.41f},{0,1,0},A)&&onto(t,{cx*.45f,-2,-.10f+cz*.54f},{0,1,0},B)) t.cap(A-V{0,.012f,0},B-V{0,.012f,0},.018f,.018f,c.red); }      // the belly of the toy
+      static const float SX[4]={-.10f,.02f,.13f,.05f}; for(int i=0;i<4;i++){ V A; if(onto(t,{SX[i],-2,-.28f+.11f*i},{0,1,0},A)) t.cap(A+V{-.05f,-.008f,.02f},A+V{.05f,-.008f,-.02f},.015f,.015f,c.sock); } } }
+  { float an=PI+.02f; static const float GZ[3]={-.60f,-.42f,-.24f},GH[3]={.12f,.19f,.12f}; t.group(0); for(int i=0;i<3;i++){ V P,n; if(at(an+.10f*i,GZ[i],P,n)) t.ell(P-n*.03f,{.14f,GH[i],.08f},c.hole,{0,0,1},cross(n,{0,0,1}),n); }      // where the garden has taken root
+    static const float SZ[6]={-.56f,-.40f,-.50f,-.27f,-.36f,-.44f},SR[6]={.085f,.115f,.10f,.075f,.085f,.07f},SA[6]={.14f,.26f,.46f,.34f,.52f,.72f}; t.group(.012f); for(int i=0;i<6;i++){ V Q,q; if(at(an+SA[i],SZ[i],Q,q)){ float r=SR[i]*(1+.4f*burst); t.ell(Q+q*(r*.55f),{r,r*.9f,r},c.stuff); } }
+    t.group(0); for(int i=0;i<7;i++){ V Q,q; if(at(an-.22f+.04f*(i&1),-.70f+.09f*i,Q,q)) curve(t,Q,Q+q*.10f+V{0,.03f,0},Q+q*.13f+V{0,-.12f-.05f*(i&1),0},.030f,.010f,i&1?c.leaf:c.leaf2,3); } }
+  for(int i=0;i<2;i++){ static const float RP[2][5]={{-.24f,.14f,.22f,.18f,0},{.20f,-.14f,.23f,.20f,1}}; V P; V d=norm(V{RP[i][0]*1.4f,RP[i][1]*1.4f,-1}); if(!onto(t,V{0,0,-.62f}+d*1.6f,d*-1,P)) continue; V X=norm(cross({0,1,0},d)),Y=cross(d,X); float R=RP[i][2]; t.group(0); t.ell(P-d*(R*R*.8f),{R,RP[i][3],R*R*.8f+.035f},i?c.night:c.wine,X,Y,d);      // what she sat on for years
+    for(int j=0;j<7;j++){ float an=j*2*PI/7; V o=X*(cosf(an)*R)+Y*(sinf(an)*RP[i][3]),A,B; if(onto(t,P+o*.80f+d,d*-1,A)&&onto(t,P+o*1.22f+d,d*-1,B)) t.cap(A+d*.008f,B+d*.008f,.016f,.016f,c.bone); } }
+  if(burst>.02f){ static const float BA[7][2]={{PI/2+.6f,.05f},{PI-.7f,-.45f},{PI+.6f,.10f},{PI-.2f,.55f},{.5f,-.2f},{PI/2-.4f,-.45f},{.2f,.4f}}; t.group(.06f); for(int i=0;i<7;i++){ float r=.15f*clampf(burst*1.6f-i*.1f,0,1); V Q,q; if(r>.02f&&at(BA[i][0],BA[i][1],Q,q)) t.ell(Q+q*(r*.3f),{r,r,r},c.stuff); } }
+  { static const float MO[11][3]={{-.02f,.46f,.13f},{.14f,.32f,.11f},{-.16f,.26f,.14f},{.04f,.10f,.15f},{.26f,.02f,.10f},{-.04f,-.24f,.13f},{-.26f,-.36f,.12f},{.18f,-.44f,.14f},{-.02f,-.60f,.13f},{-.42f,.02f,.09f},{.44f,-.20f,.10f}}; Model bare=t;      // moss, blade of thread by blade of thread
+    t.group(.05f); for(int i=0;i<11;i++){ V P; if(onto(bare,{MO[i][0],2.6f,MO[i][1]},{0,-1,0},P)) t.ell(P,{MO[i][2]*1.15f,MO[i][2]*.50f,MO[i][2]*1.1f},i%3?c.leaf:c.leaf2); }
+    t.group(0); for(int i=0;i<34;i++){ float x=.42f*sinf(i*2.4f)*(.4f+.6f*fabsf(sinf(i*1.3f))),z=mixf(.62f,-.86f,i/33.f); V P; if(!onto(bare,{x,2.6f,z},{0,-1,0},P)) continue; V d=norm(V{x*1.1f+.25f*sinf(i*5.1f),1,-.35f+.3f*sinf(i*3.7f)}); float L=.15f+.07f*sinf(i*7.7f); t.cap(P,P+d*L,.022f,.008f,i&1?c.leaf:c.leaf2); }
+    for(int i=0;i<8;i++){ float sd=i&1?1:-1,z=.30f-.17f*i; V P,n; if(!at(PI/2-sd*1.05f,z,P,n)) continue; V T=P+n*.02f; curve(t,T,T+V{sd*.12f,-.10f,0},T+V{sd*(.10f+.02f*sinf(a+i)),-.30f-.05f*sinf(i*3.f),.02f},.030f,.012f,i%3?c.leaf2:c.leaf,4); }
+    static const float FL[5][4]={{.04f,.34f,.38f,0},{-.26f,.10f,.30f,1},{.24f,-.14f,.34f,0},{-.12f,-.40f,.36f,0},{.10f,-.66f,.28f,1}}; for(int i=0;i<5;i++){ V P; if(!onto(bare,{FL[i][0],2.6f,FL[i][1]},{0,-1,0},P)) continue; V n=norm(V{FL[i][0]*1.2f+.05f*sinf(a+i),.75f,.55f*(i&1?-1:1)}),T=P+V{FL[i][0]*.35f+.02f*sinf(a+i),FL[i][2]*(1-.3f*flat),0},X=norm(cross(V{0,0,1},n)),Y=cross(n,X); curve(t,P,mix(P,T,.6f)+V{-.03f,0,0},T,.014f,.012f,c.leaf2,3);
+      for(int q=0;q<5;q++){ float an=q*2*PI/5+i; V d=X*cosf(an)+Y*sinf(an); t.ell(T+d*.070f+n*.012f,{.060f,.042f,.018f},FL[i][3]>.5f?c.petal2:c.petal,norm(d+n*.25f),cross(n,d),n); } t.ell(T+n*.025f,{.032f,.032f,.026f},c.sock,X,Y,n); }
+    int pin[3]={c.red,c.stuff,c.teal}; static const float PN[4][2]={{.30f,.30f},{-.32f,-.10f},{.30f,-.34f},{-.06f,-.80f}}; for(int i=0;i<4;i++){ V P; if(!onto(bare,{PN[i][0],2.6f,PN[i][1]},{0,-1,0},P)) continue; V d=norm(V{PN[i][0]*1.4f,1,-.5f}); float L=.34f+.05f*sinf(i*4.f); t.cap(P-d*.05f,P+d*L,.015f,.007f,c.steel); t.ell(P+d*(L+.02f),{.040f,.040f,.040f},pin[i%3]); } }
+  { V T{0,.10f*fy,-1.10f}; t.group(.03f); t.ell(T,{.17f,.17f,.15f},c.umber); }
+  put(m,t,f);
+  { static const V HIP[4]={{-.44f,-.20f,.36f},{.44f,-.20f,.36f},{-.38f,-.18f,-.58f},{.38f,-.18f,-.58f}}; const V*off[4]={&p.hR,&p.hL,&p.fR,&p.fL}; int th[4]={c.wine,c.umber,c.umber,c.night},sh[4]={c.umber,c.moss1,c.night,c.wine};
+    for(int k=0;k<4;k++){ bool front=k<2; float ph=a+(k==0?0:k==1?PI:k==2?PI*1.5f:PI*.5f); V h=HIP[k]; h.x*=fx; h.y*=fy; bearLeg(m,f,h,*off[k]+V{0,g*std::max(0.f,cosf(ph))*.20f,g*sinf(ph)*.30f},limp,front?.46f:.42f,front?.44f:.40f,front?.160f:.150f,front,k&1?1:-1,th[k],sh[k],c.dye,k==1?c.pad:c.sock,c,k==0,sinf(a),(front?1.f:.6f)*(1-.65f*flat));
+      if(front&&sink>.02f){ V hp=f.at(h),fw=norm(V{f.z.x,0,f.z.z}),sd=norm(V{f.x.x,0,f.x.z}),q=V{hp.x,0,hp.z}+sd*off[k]->x+fw*(off[k]->z+.15f); m.group(.06f); m.ell(q,{.36f*sink,.13f*sink,.42f*sink},c.mud); for(int i=0;i<7;i++){ float an=i*.9f+k; m.ell(q+V{cosf(an)*.29f*sink,.03f,sinf(an)*.36f*sink},{.10f,.07f+.03f*(i&1),.10f},c.mud); } } } }
+  for(int s=-1;s<=1;s+=2){ const V&n=s<0?p.nR:p.nL,&k=s<0?p.mR:p.mL,&q=s<0?p.tR:p.tL; int fur=s<0?c.umber:c.moss1,fur2=s<0?soot:pine,mask=s<0?worn:worn2; float az=p.twist+s*.42f+n.z,el=n.x; V d{sinf(az)*cosf(el),sinf(el),cosf(az)*cosf(el)},A=f.at({s*.29f*fx,.12f*fy,.50f}),H=A+d*(.60f+n.y);
+    float hp=q.x; Fr hf; for(int it=0;;it++){ hf=frame(H,hp,q.z,p.twist+s*.14f+q.y,.96f); float lo=1; static const V LOW[5]={{0,-.26f,.45f},{-.26f,-.28f,.05f},{.26f,-.28f,.05f},{0,-.02f,.62f},{0,-.30f,-.1f}}; for(const V&l:LOW) lo=std::min(lo,hf.at(l).y); if(lo>=.02f||it>40) break; H.y+=.03f; }
+    V N=hf.at({0,-.02f,-.10f}); m.group(.10f); float r0=.37f,r1=.29f+.09f*k.z; m.cap(A,mix(A,N,.55f),r0,(r0+r1)*.5f+.06f*k.z,fur); m.cap(mix(A,N,.55f),N,(r0+r1)*.5f+.06f*k.z,r1,fur);
+    V u=norm(N-A),e1=norm(cross(u,{0,1,0})),e2=cross(e1,u); m.group(0); for(int j=0;j<14;j++){ float an=j*2*PI/14; V o=e1*cosf(an)+e2*sinf(an),C=A+u*.20f+o*(r0*.965f+.02f); m.cap(C-u*.060f+(j&1?e1:e2)*.02f,C+u*.060f,.019f,.019f,c.bone); }      // both heads were sewn on
+    Model h; bearHead(h,s,k,p.glow,fur,fur2,mask,c,s<0?thR:thL); put(m,h,hf); }
+  shrink(m,1/(BEAR_S*BEAR_S)); }
 struct Style { V restR{-.24f,.66f,.10f},restL{.24f,.68f,.06f}; V wd{-.15f,-.55f,.55f}; float hipDrop=0,stride=.30f,cape=.25f,hair=.2f,scale=1; float hs=1; };
 static Pose rest(const Style&s){ Pose p; p.hR=s.restR;p.hL=s.restL;p.wd=s.wd;p.cape=s.cape;p.hair=s.hair; p.fR={-.10f,0,-.04f};p.fL={.10f,0,.05f}; return p; }
 static Clip idle(const Style&s,int n){ Clip c{"idle",{}}; for(int i=0;i<n;i++){ float t=i/(float)n; Pose p=rest(s); float w=sinf(t*2*PI); p.root.y=-.012f+.010f*w; p.hR.y+=.012f*w; p.hL.y+=.012f*w; p.ph=t; p.cape+=.06f*sinf(t*2*PI+1); c.f.push_back(p);} return c; }
@@ -570,6 +642,24 @@ static vector<Actor> cast(){
     Pose z0=q; z0.root={0,.02f,0};z0.hair=.35f;z0.glow=2.2f;z0.wd={0,0,1}; Pose z1=z0; z1.hair=1;z1.wd={.25f,0,1};z1.glow=1;z1.hR={-.06f,0,.04f};z1.hL={.06f,0,.04f};z1.fR={-.06f,0,-.04f};z1.fL={.06f,0,-.04f}; Pose z2=z1; z2.wd={.7f,0,.3f};z2.hair=.8f;z2.glow=.2f;z2.cape=-1;z2.hR={-.11f,0,.07f};z2.hL={.11f,0,.07f};z2.fR={-.11f,0,-.07f};z2.fL={.11f,0,-.07f}; Pose z3=z2; z3.wd={1,0,0};z3.hair=.55f;z3.glow=0;
     out.push_back({"scrap",scrap,{turn("idle",4,q),turn("run",4,qr),keys("windup",{u0,u1,u2,u3},{1,1,1,1}),keys("strike",{v0,v1},{1,1}),keys("recover",{x0,x1,x2,x3},{1,1,1,1}),keys("hurt",{y},{1}),keys("die",{z0,z1,z2,z3},{1,1,1,1})},SCRAP_S}); }
   out.push_back(empty);   // Clare without her sword
+  // the bear with two heads (last of all: the order of the sheets is the order of SheetId)
+  { auto turn=[](const char*n,int k,Pose b){ Clip c{n,{}}; for(int i=0;i<k;i++){ b.ph=i/(float)k; c.f.push_back(b); } return c; };
+    const V AWAKE{1.0f,.02f,0},NOD{-.38f,.14f,.02f},SLEEP{0,.26f,0},DOZE{.34f,.04f,.20f};      // a neck held up or let go; a head that sleeps, and how it hangs
+    Pose r=hoofed(); r.nR=AWAKE;r.mR={1,.32f,0};r.tR={.12f,0,0}; r.nL=NOD;r.mL=SLEEP;r.tL=DOZE;
+    Pose g=r; g.open=1;g.nR.x=.75f;g.tR.x=.18f;
+    Pose w0=r; w0.lean=-.40f;w0.root={0,.18f,-.12f};w0.hR={-.04f,.30f,.18f};w0.hL={.04f,.20f,.16f};w0.nR.x=.85f;w0.nL={-.30f,-.06f,.05f};w0.glow=1.3f;w0.mR.y=.35f;
+    Pose w1=w0; w1.lean=-.90f;w1.root={0,.40f,-.18f};w1.hR={-.14f,1.35f,.44f};w1.hL={.14f,1.20f,.44f};w1.nR.x=1.1f;w1.nL={-.10f,-.10f,.10f};w1.glow=1.6f;w1.mR.y=.5f;
+    Pose w2=w1; w2.lean=-1.16f;w2.root={0,.50f,-.20f};w2.hR={-.50f,2.18f,.26f};w2.hL={.44f,2.10f,.34f};w2.nR.x=1.05f;w2.glow=1.9f;w2.mR.y=.7f;w2.tR.x=.05f; Pose w3=w2; w3.lean=-1.24f;w3.root={0,.53f,-.22f};w3.hR={-.56f,2.58f,.06f};w3.hL={.52f,2.36f,.14f};w3.glow=2.2f;w3.mR.y=.85f;w3.tR.x=.0f;
+    Pose s0=w3; s0.lean=-.50f;s0.root={0,.22f,.05f};s0.hR={-.10f,1.15f,.80f};s0.hL={.10f,1.10f,.80f};s0.nR={.45f,.05f,0};s0.tR.x=.20f;s0.nL={-.30f,0,.05f}; Pose s1=r; s1.lean=.28f;s1.root={0,-.17f,.12f};s1.hR={-.08f,0,.56f};s1.hL={.08f,0,.56f};s1.nR={.10f,.10f,0};s1.tR.x=.25f;s1.mR.y=.80f;s1.nL={-.50f,0,.10f};s1.glow=2.2f;
+    Pose c0=r; c0.headP=1;c0.lean=.26f;c0.root={0,-.18f,.04f};c0.hR={-.04f,-.12f,.46f};c0.hL={.04f,-.12f,.46f};c0.nR={-.42f,0,.05f};c0.tR={.45f,0,-.10f};c0.mR={.62f,.35f,0};c0.nL={-.62f,0,.10f};c0.glow=.35f;
+    Pose c1=c0; c1.root={-.08f,-.12f,-.14f};c1.lean=.20f;c1.roll=-.06f;c1.hR.z=.62f;c1.hL.z=.62f;c1.nR={-.30f,0,-.10f};c1.tR={.38f,-.20f,-.16f}; Pose c2=c0; c2.root={.08f,-.14f,-.16f};c2.lean=.21f;c2.roll=.06f;c2.hR.z=.64f;c2.hL.z=.64f;c2.tR={.40f,.22f,.10f};c2.glow=.5f; Pose c3=r; c3.headP=.5f;c3.lean=.06f;c3.root={0,-.05f,-.06f};c3.hR={0,.10f,.24f};c3.hL={0,0,.20f};c3.nR={.15f,0,0};c3.tR.x=.25f;c3.glow=.7f;
+    Pose i0=r; i0.mR={.40f,.18f,0};i0.nR={-.10f,0,-.04f};i0.tR={.45f,-.05f,-.10f};i0.nL={.30f,0,0};i0.mL={.9f,.15f,.15f};i0.tL={.10f,0,0};i0.glow=1.3f; Pose i1=i0; i1.mR=SLEEP;i1.nR={-.42f,.10f,-.02f};i1.tR={.36f,-.04f,-.20f};i1.nL={.95f,.02f,0};i1.mL={1,.40f,.6f};i1.tL={-.20f,0,0};i1.lean=-.05f;i1.root={0,0,-.08f};i1.glow=1.7f; Pose i2=i1; i2.nR.x=-.48f;i2.nL={1.20f,.05f,0};i2.mL={1,.62f,1};i2.tL={-.42f,0,0};i2.lean=-.10f;i2.root={0,.02f,-.14f};i2.glow=2.2f;
+    Pose x0=i2; x0.lean=.10f;x0.root={0,-.05f,.08f};x0.nL={.20f,.18f,-.18f};x0.mL={1,1.0f,.9f};x0.tL={-.28f,-.10f,0}; Pose x1=x0; x1.nL={.12f,.22f,-.18f};x1.mL={1,1.1f,.7f};x1.tL={-.24f,-.10f,0};x1.lean=.13f;
+    Pose h=r; h.lean=-.22f;h.root={0,.02f,-.16f};h.nR={.90f,0,-.30f};h.tR={-.45f,-.35f,-.30f};h.mR={.6f,.55f,0};h.nL={-.10f,.05f,.30f};h.tL={.10f,.20f,.38f};h.glow=.45f;h.hR={-.08f,.18f,.16f};
+    Pose d0=h; d0.lean=.05f;d0.root={0,-.12f,-.12f};d0.hR={-.14f,0,.12f};d0.hL={.12f,0,.10f};d0.hair=.2f;d0.nR={.20f,0,-.10f};d0.tR={.25f,-.15f,-.20f};d0.mR={.5f,.35f,0};d0.nL=NOD;d0.tL=DOZE;d0.glow=.25f;
+    Pose d1=d0; d1.lean=.22f;d1.root={0,-.36f,-.20f};d1.hR={-.20f,0,.42f};d1.hL={.20f,0,.42f};d1.fR={-.10f,0,.10f};d1.fL={.10f,0,.10f};d1.hair=.35f;d1.nR={-.25f,0,-.05f};d1.tR={.40f,-.10f,-.15f};d1.mR={.42f,.25f,0};d1.nL={-.50f,0,0};d1.wd.x=.3f;d1.glow=.1f;
+    Pose d2=d1; d2.lean=.06f;d2.root={0,-.52f,-.28f};d2.hR={-.16f,0,.60f};d2.hL={.16f,0,.60f};d2.fR={-.28f,0,.34f};d2.fL={.28f,0,.34f};d2.hair=.4f;d2.wd.x=.7f;d2.nR={-.30f,.04f,.12f};d2.tR={.14f,.10f,.10f};d2.mR={0,.16f,0};d2.nL={-.30f,.04f,-.12f};d2.tL={.14f,-.10f,-.10f};d2.mL={0,.16f,0};d2.glow=0; Pose d3=d2; d3.root={0,-.60f,-.30f};d3.lean=.02f;d3.wd.x=1;d3.nR={-.22f,.04f,.18f};d3.nL={-.22f,.04f,-.18f};d3.tR={.02f,.12f,.18f};d3.tL={.02f,-.12f,-.18f};d3.mR={0,.0f,0};d3.mL={0,.0f,0};d3.hR.x=-.26f;d3.hL.x=.26f;
+    out.push_back({"bear",bear,{turn("idle",4,r),turn("run",8,g),keys("windup",{w0,w1,w2,w3},{1,1,1,1}),keys("strike",{s0,s1},{1,1}),keys("recover",{c0,c1,c2,c3},{1,1,1,1}),keys("inhale",{i0,i1,i2},{1,1,1}),keys("exhale",{x0,x1},{1,1}),keys("hurt",{h},{1}),keys("die",{d0,d1,d2,d3},{1,1,1,1})},BEAR_S}); }
   return out;
 }
 
@@ -603,7 +693,8 @@ static void renderCell(const Model&m,float yaw,float scale,unsigned char*idx,Nrm
 }
 
 int main(int argc,char**argv){
-  string outDir=argc>1?argv[1]:"art/solstice"; string only=argc>2?argv[2]:""; int threads=std::max(1u,std::thread::hardware_concurrency());
+  string outDir=argc>1?argv[1]:"art/solstice"; string only=argc>2?argv[2]:"",some=argc>3?","+string(argv[3])+",":"";   // bake <folder> [sheets] [frames, "0,13,27"]: only these, while one is being modelled
+  int threads=std::max(1u,std::thread::hardware_concurrency());
   vector<Actor> all=cast(); string idx="// sprite_index.h — GENERATED by tools/bake/bake.cpp. Do not edit.\n#pragma once\nnamespace sol {\nstruct ClipDef { const char* name; int first, count; };\nstruct SheetDef { const char* name; int frames; float scale; int nclips; ClipDef clips[12]; };\n";
   char buf[512]; snprintf(buf,sizeof buf,"static const int CELL_W=%d, CELL_H=%d, SHEET_COLS=%d, SHEET_DIRS=5;\nstatic const float CELL_PX=%.5ff, CELL_FOOT=%.1ff;\nstatic const SheetDef SHEETS[] = {\n",CW,CH,COLS,PX,FOOT); idx+=buf; string pal="};\n// the colours of each sheet, by material (0xRRGGBB)\nstatic const unsigned int SHEET_PAL[][42] = {\n"; snprintf(buf,sizeof buf,"static const int CELL_FINE=%d; static const float CELL_DIST=%.1ff;\n",FINE,DIST); idx.insert(idx.find("static const SheetDef"),buf);
   string en="enum SheetId {";
@@ -613,7 +704,7 @@ int main(int argc,char**argv){
     if(!only.empty()&&only.find(a.name)==string::npos) continue;
     int cells=frames*5,rows=(cells+COLS-1)/COLS; int W=CW*COLS,H=rows*CH,FW=W*FINE; vector<unsigned char> C(FW*H*FINE),N(W*H*2,0x88);
     vector<const Pose*> ps; for(Clip&c:a.clips) for(Pose&p:c.f) ps.push_back(&p);
-    std::atomic<int> next{0}; vector<std::thread> th; for(int t=0;t<threads;t++) th.emplace_back([&]{ vector<unsigned char> ci(CW*CH*FINE*FINE); vector<Nrm> cn(CW*CH); int i; while((i=next++)<cells){ int f=i/5,d=i%5; Model m; a.dress(m,*ps[f]); renderCell(m,d*PI/4,a.scale,ci.data(),cn.data()); int cx=(i%COLS)*CW,cy=(i/COLS)*CH;
+    std::atomic<int> next{0}; vector<std::thread> th; for(int t=0;t<threads;t++) th.emplace_back([&]{ vector<unsigned char> ci(CW*CH*FINE*FINE); vector<Nrm> cn(CW*CH); int i; while((i=next++)<cells){ int f=i/5,d=i%5; if(!some.empty()&&some.find(","+std::to_string(f)+",")==string::npos) continue; Model m; a.dress(m,*ps[f]); renderCell(m,d*PI/4,a.scale,ci.data(),cn.data()); int cx=(i%COLS)*CW,cy=(i/COLS)*CH;
       for(int y=0;y<CH;y++) for(int x=0;x<CW;x++) memcpy(&N[((cy+y)*W+cx+x)*2],cn[y*CW+x].n,2); for(int y=0;y<CH*FINE;y++) memcpy(&C[(cy*FINE+y)*FW+cx*FINE],&ci[y*CW*FINE],CW*FINE); } }); for(auto&t:th)t.join();
     stbi_write_png((outDir+"/"+a.name+"_c.png").c_str(),FW,H*FINE,1,C.data(),FW); stbi_write_png((outDir+"/"+a.name+"_n.png").c_str(),W,H,2,N.data(),W*2); printf("%s: %d frames, %dx%d\n",a.name.c_str(),frames,FW,H*FINE); fflush(stdout); }
   idx+=pal+"};\n"+en+" SH_COUNT };\n}\n"; FILE*f=fopen("src/solstice/sprite_index.h","w"); fputs(idx.c_str(),f); fclose(f); return 0; }

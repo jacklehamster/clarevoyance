@@ -1,7 +1,11 @@
 // synth.cpp — see synth.h.
 #include "synth.h"
-#include "knights.h"
+#include "songs.h"
 #include "midi.h"
+#define MINIMP3_IMPLEMENTATION
+#define MINIMP3_ONLY_MP3
+#define MINIMP3_NO_STDIO
+#include "../engine/third_party/minimp3/minimp3.h"
 #include <SDL.h>
 #include <cmath>
 #include <cstdint>
@@ -45,9 +49,9 @@ const Score SCORES[TUNE_KNIGHTS] = {
 int tune = 0, nextTune = 0; float tuneGain = 1, mood = 0, moodTo = 0, muffle = 0, muffleTo = 0; double stepAt = 0; int step = 0; double now = 0; float mlp[2] = {0, 0}, mlp2[2] = {0, 0}; float duck = 1;
 float degree(const Score& s, int d) { int n = SCALE_N[s.scale]; int o = d >= 0 ? d / n : -1 - (-d - 1) / n; return s.root + SCALES[s.scale][d - o * n] + 12 * o; }
 int noteAt(const char* m, int st) { int bars = 1; for (const char* p = m; *p; p++) if (*p == '|') bars++; int i = (st / 8 % bars) * 9 + st % 8; char c = m[i]; if (c >= '0' && c <= '9') return c - '0'; if (c >= 'a' && c <= 'g') return 10 + c - 'a'; return -99; }
-// ---- the song: the notes of its file, played by the band of the place
-static_assert(TUNE_COUNT - TUNE_KNIGHTS == BAND_COUNT, "one band for each tune of the song");
-std::vector<std::vector<MidiNote>> song; std::vector<char> beaten; int songTicks = 96;   // the notes that begin at each sixteenth; the bars where the bass, hence the drums, play
+// ---- the songs: the notes of their files, played by the band of the place
+static_assert(TUNE_TAKES - TUNE_KNIGHTS == BAND_COUNT, "one band for each tune of the songs"); static_assert(TUNE_COUNT - TUNE_TAKES == TAKE_COUNT, "one tune for each recording");
+struct Score2 { std::vector<std::vector<MidiNote>> at; std::vector<char> beaten; int ticks = 96; } songs[SONG_COUNT];   // the notes that begin at each sixteenth; the bars where the bass, hence the drums, play
 void part(const Part& p, float semi, float pan, float len, float hum) {
     const float f = hz(semi), g = p.gain * hum;
     switch (p.who) {
@@ -58,16 +62,30 @@ void part(const Part& p, float semi, float pan, float len, float hum) {
     case PL_PAD: play(I_PAD, f, g, pan, len + .5f, .5f, 0, .7f); break;
     case PL_BASS: play(I_BASS, f, g * .5f, 0, len + .2f, 0, 0, .1f); play(I_PLUCK, f, g, pan, std::min(1.8f, len + .5f), .4f, 0, .3f); break;
     default: break; } }
-int songStep(const Band& b, int n) { const int first = (b.to - b.start) * SONG_STEPS, round = (b.to - b.from) * SONG_STEPS; return n < first ? b.start * SONG_STEPS + n : b.from * SONG_STEPS + (n - first) % round; }
+int songStep(const Band& b, int n) { const int bar = SONGS[b.song].beats * BEAT_STEPS, first = (b.to - b.start) * bar, round = (b.to - b.from) * bar; return n < first ? b.start * bar + n : b.from * bar + (n - first) % round; }
+void drum(char what, float g) {
+    if (what == 'x') play(I_DRUM, 58, g, -.1f, .7f, 1, 0, .3f); if (what == 'o') play(I_DRUM, 116, g * .52f, .25f, .35f, .6f, 0, .35f);
+    if (what == 'h') play(I_TICK, 5200, g * .12f, .4f, .06f, 0, 0, .15f); }
 void seqSong(const Band& b) {
-    static const float PAN[V_COUNT] = {-.15f, .10f, .40f, -.35f, .30f, .05f}; const int at = songStep(b, step), bar = at / SONG_STEPS, st = at % SONG_STEPS; const float tick = 60 / b.bpm / songTicks;
-    if (at < (int)song.size()) for (const MidiNote& n : song[at]) if (n.track >= 1 && n.track <= V_COUNT) { const int v = n.track - 1; part(b.part[v], n.key - 57.f, b.mirror && v != V_BASS ? (bar % 2 ? .5f : -.5f) : PAN[v], n.len * tick, (st ? 1 : 1.08f) * (1 + rnd() * .05f)); }   // hz() counts from A3, key 57
-    if (b.drum <= 0 || st % 2 || bar >= (int)beaten.size() || !beaten[bar]) return;
-    const int two = (bar % 2) * SONG_STEPS / 2 + st / 2; const float m = std::max(mood, .5f), g = b.drum * m * (1 + rnd() * .10f);   // drum lines are two bars of eighths
-    if (b.skin[two] == 'x') play(I_DRUM, 58, g, -.1f, .7f, 1, 0, .3f); if (b.skin[two] == 'o') play(I_DRUM, 116, g * .52f, .25f, .35f, .6f, 0, .35f);
-    if (b.tick[two] == 'h') play(I_TICK, 5200, g * .12f, .4f, .06f, 0, 0, .15f); }
+    static const float PAN[V_COUNT] = {-.15f, .10f, .40f, -.35f, .30f, .05f}; const Song& song = SONGS[b.song]; const Score2& s = songs[b.song]; const int steps = song.beats * BEAT_STEPS, at = songStep(b, step), bar = at / steps, st = at % steps; const float tick = 60 / b.bpm / s.ticks;
+    const float m = std::max(mood, .5f), g = b.drum * m * (1 + rnd() * .10f);
+    if (at < (int)s.at.size()) for (const MidiNote& n : s.at[at]) {
+        if (n.track == song.drums) { if (b.drum > 0) for (const Hit& h : song.kit) if (h.what && h.key == n.key) drum(h.what, g); continue; }
+        if (n.track >= 1 && n.track <= V_COUNT) { const int v = n.track - 1; part(b.part[v], n.key - 57.f, b.mirror && v != V_BASS ? (bar % 2 ? .5f : -.5f) : PAN[v], n.len * tick, (st ? 1 : 1.08f) * (1 + rnd() * .05f)); } }   // hz() counts from A3, key 57
+    if (song.drums || b.drum <= 0 || st % 2 || bar >= (int)s.beaten.size() || !s.beaten[bar]) return;
+    const int two = (bar % 2) * steps / 2 + st / 2; drum(b.skin[two], g); drum(b.tick[two], g); }   // drum lines are two bars of eighths
+// ---- the recordings, decoded as they play
+struct Reel { std::vector<unsigned char> d; } reels[TAKE_COUNT]; mp3dec_t dec; int reelOn = -1; size_t reelAt = 0; mp3d_sample_t pcm[MINIMP3_MAX_SAMPLES_PER_FRAME]; int pcmN = 0, pcmCh = 1, pcmHz = SR; double pcmAt = 0; float reelLast[2] = {0, 0};
+void reel(int k, float* o) {     // the next moment of recording k; from its beginning again once it is over
+    o[0] = o[1] = 0; Reel& r = reels[k]; if (r.d.empty()) return; if (k != reelOn) { mp3dec_init(&dec); reelOn = k; reelAt = 0; pcmN = 0; pcmAt = 0; reelLast[0] = reelLast[1] = 0; }
+    for (int tries = 0; pcmAt >= pcmN && tries < 64; tries++) {
+        if (pcmN > 0) { for (int c = 0; c < 2; c++) reelLast[c] = pcm[(pcmN - 1) * pcmCh + (pcmCh > 1 ? c : 0)] / 32768.f; pcmAt -= pcmN; pcmN = 0; }
+        mp3dec_frame_info_t f{}; const int n = mp3dec_decode_frame(&dec, r.d.data() + reelAt, (int)(r.d.size() - reelAt), pcm, &f); if (!f.frame_bytes) { mp3dec_init(&dec); reelAt = 0; continue; } reelAt += f.frame_bytes; if (n > 0) { pcmN = n; pcmCh = f.channels; pcmHz = f.hz; } }
+    if (pcmAt >= pcmN) return; const int i = (int)pcmAt; const float u = (float)(pcmAt - i);
+    for (int c = 0; c < 2; c++) { const int q = pcmCh > 1 ? c : 0; const float a = i ? pcm[(i - 1) * pcmCh + q] / 32768.f : reelLast[c], b = pcm[i * pcmCh + q] / 32768.f; o[c] = (a + (b - a) * u) * TAKES[k].gain; }
+    pcmAt += TAKES[k].speed * pcmHz / (double)SR; }
 void seq() {
-    if (tune >= TUNE_KNIGHTS) return seqSong(BANDS[tune - TUNE_KNIGHTS]);
+    if (tune >= TUNE_TAKES) return; if (tune >= TUNE_KNIGHTS) return seqSong(BANDS[tune - TUNE_KNIGHTS]);
     const Score& s = SCORES[tune]; if (!tune || !*s.mel) return; int st = step % 8, bar = step / 8; int nb = ((int)strlen(s.chords) + 1) / 2; int ch = s.chords[(bar % nb) * 2] - '0'; float beat = 60 / s.bpm / 2; float hum = 1 + rnd() * .12f;
     if (st == 0) { for (int k = 0; k < 3; k++) play(I_PAD, hz(degree(s, ch + k * 2) - (k == 0 ? 12 : 0)), .050f, (k - 1) * .5f, beat * 9.5f, tune == TUNE_LAKE ? .5f : .25f, 0, .7f); if (mood > .25f || tune == TUNE_KING || tune == TUNE_BRIDGE) play(I_BASS, hz(degree(s, ch) - 24), .20f, 0, beat * 5, 0, 0, .1f); }
     bool rest = (bar / 8) % 3 == 2 && mood < .3f;                       // the tune breathes: one round in three without melody
@@ -135,19 +153,21 @@ struct Lock { Lock() { if (dev) SDL_LockAudioDevice(dev); } ~Lock() { if (dev) S
 
 void synthRender(float* out, int frames) {
     for (int i = 0; i < frames; i++) {
-        if (nextTune != tune) { tuneGain -= 1.f / (SR * 1.1f); if (tuneGain <= 0) { tune = nextTune; step = 0; stepAt = now + .15; } } else if (tuneGain < 1) tuneGain = std::min(1.f, tuneGain + 1.f / (SR * .4f));
+        if (nextTune != tune) { tuneGain -= 1.f / (SR * 1.1f); if (tuneGain <= 0) { tune = nextTune; step = 0; stepAt = now + .15; reelOn = -1; } } else if (tuneGain < 1) tuneGain = std::min(1.f, tuneGain + 1.f / (SR * .4f));
         mood += (moodTo - mood) * .00003f; muffle += (muffleTo - muffle) * .0004f; duck += (1 - duck) * .00008f;
-        if (tune && now >= stepAt) { farther = 1 - DREAD_AWAY * dread; seq(); farther = 1; if (tune >= TUNE_KNIGHTS) stepAt += 60 / BANDS[tune - TUNE_KNIGHTS].bpm * SONG_BEATS / SONG_STEPS; else { const Score& s = SCORES[tune]; stepAt += 60 / s.bpm / 2 * (step % 2 ? 1 - s.swing : 1 + s.swing); } step++; }
+        if (tune && now >= stepAt) { farther = 1 - DREAD_AWAY * dread; seq(); farther = 1; if (tune >= TUNE_TAKES) stepAt += 1; else if (tune >= TUNE_KNIGHTS) stepAt += 60 / BANDS[tune - TUNE_KNIGHTS].bpm / BEAT_STEPS; else { const Score& s = SCORES[tune]; stepAt += 60 / s.bpm / 2 * (step % 2 ? 1 - s.swing : 1 + s.swing); } step++; }
         float l = 0, r = 0, sl = 0, sr = 0; int k = 0; for (Voice& v : voices) { if (!v.on) { k++; continue; } float y = voice(v); float gl = std::sqrt(.5f * (1 - v.pan)), gr = std::sqrt(.5f * (1 + v.pan)); l += y * gl; r += y * gr; sl += y * gl * v.send; sr += y * gr * v.send; k++; } { float d[2]; night(d); l += d[0]; r += d[1]; }
         { float d[2]; ambience(d); l += d[0]; r += d[1]; }
+        if (tune >= TUNE_TAKES) { float d[2]; reel(tune - TUNE_TAKES, d); const float g = std::max(0.f, tuneGain) * (1 - DREAD_AWAY * dread); l += d[0] * g; r += d[1] * g; }
         float o[2] = {l + hall.run(0, sl) * .85f, r + hall.run(1, sr) * .85f}; float c = 1 - muffle * .965f; for (int s = 0; s < 2; s++) { mlp[s] += (o[s] - mlp[s]) * c; mlp2[s] += (mlp[s] - mlp2[s]) * std::min(1.f, c * 1.4f); float y = muffle > .01f ? mlp2[s] * (1 + muffle * .5f) : o[s]; out[i * 2 + s] = muted ? 0 : std::tanh(y * 1.15f) * .82f; }
         now += 1.0 / SR; } }
-bool synthSong(const char* path) {
-    FILE* f = std::fopen(path, "rb"); if (!f) return false; std::vector<unsigned char> d; unsigned char b[4096]; size_t n; while ((n = std::fread(b, 1, sizeof b, f)) > 0) d.insert(d.end(), b, b + n); std::fclose(f);
-    std::vector<MidiNote> notes; int ticks = 0; if (!readMidi(d.data(), d.size(), notes, ticks) || ticks <= 0) return false;
-    Lock l; songTicks = ticks; song.clear(); beaten.clear();
-    for (const MidiNote& m : notes) { const size_t at = (size_t)((m.at * SONG_STEPS + ticks * SONG_BEATS / 2) / (ticks * SONG_BEATS)); if (at >= song.size()) song.resize(at + 1); song[at].push_back(m); if (m.track == V_BASS + 1) { const size_t bar = at / SONG_STEPS; if (bar >= beaten.size()) beaten.resize(bar + 1); beaten[bar] = 1; } }
-    return true; }
+bool slurp(const char* path, std::vector<unsigned char>& d) { FILE* f = std::fopen(path, "rb"); if (!f) return false; unsigned char b[4096]; size_t n; while ((n = std::fread(b, 1, sizeof b, f)) > 0) d.insert(d.end(), b, b + n); std::fclose(f); return !d.empty(); }
+bool synthSongs() {
+    bool all = true; Lock l;
+    for (int k = 0; k < SONG_COUNT; k++) { std::vector<unsigned char> d; std::vector<MidiNote> notes; Score2& s = songs[k]; s = Score2(); if (!slurp(SONGS[k].file, d) || !readMidi(d.data(), d.size(), notes, s.ticks) || s.ticks <= 0) { std::fprintf(stderr, "no song in %s\n", SONGS[k].file); all = false; continue; }
+        for (const MidiNote& m : notes) { const size_t at = (size_t)((m.at * BEAT_STEPS + s.ticks / 2) / s.ticks); if (at >= s.at.size()) s.at.resize(at + 1); s.at[at].push_back(m); if (m.track == V_BASS + 1) { const size_t bar = at / (SONGS[k].beats * BEAT_STEPS); if (bar >= s.beaten.size()) s.beaten.resize(bar + 1); s.beaten[bar] = 1; } } }
+    for (int k = 0; k < TAKE_COUNT; k++) { reels[k].d.clear(); if (!slurp(TAKES[k].file, reels[k].d)) { std::fprintf(stderr, "no recording in %s\n", TAKES[k].file); all = false; } }
+    return all; }
 bool synthOpen() { SDL_AudioSpec w{}, h{}; w.freq = SR; w.format = AUDIO_F32SYS; w.channels = 2; w.samples = 1024; w.callback = callback; if (SDL_InitSubSystem(SDL_INIT_AUDIO) != 0) return false; dev = SDL_OpenAudioDevice(nullptr, 0, &w, &h, 0); if (!dev) return false; SDL_PauseAudioDevice(dev, 0); return true; }
 void synthMusic(int t) { Lock l; nextTune = t; }
 void synthMood(float i, float m) { moodTo = i; muffleTo = m; }

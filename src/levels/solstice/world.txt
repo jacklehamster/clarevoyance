@@ -4,10 +4,10 @@
 #
 #   road ch.1  -> woods, camp         woods -> glade (bells), library
 #   court ch.2 -> library, fair       library -> whale (slabs)
-#   lake ch.3  -> under, market       camp -> market     market -> whale
-#   bridge ch.4-> attic               fair <-> attic (once the twins are beaten)
-#   mirrors ch.5 -> home, well        glade -> home      under -> well
-#   hoop ch.6  -> reverse             well -> reverse (once Clare knows)
+#   lake ch.5  -> under, market       camp -> market     market -> whale
+#   bridge ch.7-> attic               fair <-> attic (once the twins are beaten)
+#   mirrors ch.8 -> home, well        glade -> home      under -> well
+#   hoop ch.9  -> reverse             well -> reverse (once Clare knows)
 
 # ============================================================ THE WOOL WOODS
 place woods wool THE WOOL WOODS | LES BOIS DE LAINE

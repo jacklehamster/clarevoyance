@@ -26,7 +26,8 @@ const int   THREAD_WAIT = 45, THREAD_TURN = 75; // the Seamstress pulls her thre
 const int   FROST_T = 170;                     // how long a circle of frost waits for the King
 const int   EDGE_T = 150;                      // after a rush through a blow, the next cut is sharp for this long
 
-enum Kind : uint8_t { K_GUARD, K_LANCER, K_ARCHER, K_BRUTE, K_HIRI, K_HELPER, K_SPIROLO, K_DOLLR, K_DOLLB, K_AMBLICO, K_KING, K_SEAM, K_DESIRIS, K_MAD, K_MAN, K_MOCHI, K_BOAR, K_SCRAP, K_DUMMY, K_COUNT };   // K_BOAR: the first of the creatures, a thing that fell off the loom; K_SCRAP: what falls out of it
+enum Kind : uint8_t { K_GUARD, K_LANCER, K_ARCHER, K_BRUTE, K_HIRI, K_HELPER, K_SPIROLO, K_DOLLR, K_DOLLB, K_AMBLICO, K_KING, K_SEAM, K_DESIRIS, K_MAD, K_MAN, K_MOCHI, K_BOAR, K_SCRAP, K_BEAR, K_DUMMY, K_COUNT };   // K_BOAR: the first of the creatures, a thing that fell off the loom; K_SCRAP: what falls out of it; K_BEAR: the second, one head sleeps while the other fights
+inline bool giant(int kind) { return kind == K_BOAR || kind == K_BEAR; }       // the size of a cart: she cannot walk through it, and its hide turns a plain cut unless it is out of breath
 enum ESt : uint8_t { E_ENTER, E_MOVE, E_WIND, E_STRIKE, E_RECOVER, E_HURT, E_STUN, E_DEAD, E_IDLE };
 enum PSt : uint8_t { P_FREE, P_STRIKE, P_DASH, P_HURT, P_DEAD };   // P_DASH: the leap, nothing touches her
 

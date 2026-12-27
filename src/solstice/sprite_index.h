@@ -43,6 +43,7 @@ static const SheetDef SHEETS[] = {
   {"boar",27,1.45f,7,{{"idle",0,4},{"run",4,8},{"windup",12,4},{"strike",16,2},{"recover",18,4},{"hurt",22,1},{"die",23,4},}},
   {"scrap",23,0.62f,7,{{"idle",0,4},{"run",4,4},{"windup",8,4},{"strike",12,2},{"recover",14,4},{"hurt",18,1},{"die",19,4},}},
   {"bare",16,1.00f,3,{{"idle",0,6},{"run",6,8},{"dash",14,2},}},
+  {"bear",32,1.45f,9,{{"idle",0,4},{"run",4,8},{"windup",12,4},{"strike",16,2},{"recover",18,4},{"inhale",22,3},{"exhale",25,2},{"hurt",27,1},{"die",28,4},}},
 };
 // the colours of each sheet, by material (0xRRGGBB)
 static const unsigned int SHEET_PAL[][42] = {
@@ -82,6 +83,7 @@ static const unsigned int SHEET_PAL[][42] = {
   {0x4c2452,0x1e2238,0x6e1e26,0x5e3a66,0x15131f,0xe6dcc2,0xe4d8c0,0x0c0810,0xff7a1e,0xc4ccd8,0xc8202e,0x2f8f8a,0xf4ecd6,0x8c7b74,0x7a3a44,0xffa030,},
   {0x4c2452,0x1e2238,0x6e1e26,0x5e3a66,0x15131f,0xe6dcc2,0xe4d8c0,0x0c0810,0xff7a1e,0xc4ccd8,0xc8202e,0x2f8f8a,0xf4ecd6,0x8c7b74,0x8a1622,},
   {0xf6cfae,0xf2ead8,0xe8b04a,0x4a2f2a,0x24407e,0xe8b04a,0xc8361f,0xe4572a,0x2a2a66,0x2b3f74,0xcfc6d6,0xdff4ff,0xffffff,0xb8483e,0xf0a48c,},
+  {0x54302e,0x1f4440,0x1e2238,0x5c1c30,0x17131f,0xe6dcc2,0xe4d8c0,0x0c0810,0xff7a1e,0xc4ccd8,0xc8202e,0x2f8f8a,0xf4ecd6,0xb07a78,0xa07a64,0x1c1218,0x7a1420,0xff6a2a,0xff6a2a,0x3a4f2c,0x22382a,0x74183c,0x3c2660,0x3e3028,0x1b3e4c,0x46304e,0x38201f,0x7c5a48,0x5e5048,0x142c2c,},
 };
-enum SheetId { SH_CLARE, SH_SHADOW, SH_GUARD, SH_LANCER, SH_ARCHER, SH_BRUTE, SH_HIRI, SH_HELPER, SH_SPIROLO, SH_DESIRIS, SH_DOLLR, SH_DOLLB, SH_AMBLICO, SH_KING, SH_VILLA, SH_VILLB, SH_VILLC, SH_SEAM, SH_MOTH, SH_KNOT, SH_HARE, SH_STAG, SH_WHALE, SH_CAT, SH_MAN, SH_SNAIL, SH_SKIV, SH_FATHER, SH_GOWN, SH_WHEEL, SH_MAD, SH_CITYA, SH_CITYB, SH_BOAR, SH_SCRAP, SH_BARE, SH_COUNT };
+enum SheetId { SH_CLARE, SH_SHADOW, SH_GUARD, SH_LANCER, SH_ARCHER, SH_BRUTE, SH_HIRI, SH_HELPER, SH_SPIROLO, SH_DESIRIS, SH_DOLLR, SH_DOLLB, SH_AMBLICO, SH_KING, SH_VILLA, SH_VILLB, SH_VILLC, SH_SEAM, SH_MOTH, SH_KNOT, SH_HARE, SH_STAG, SH_WHALE, SH_CAT, SH_MAN, SH_SNAIL, SH_SKIV, SH_FATHER, SH_GOWN, SH_WHEEL, SH_MAD, SH_CITYA, SH_CITYB, SH_BOAR, SH_SCRAP, SH_BARE, SH_BEAR, SH_COUNT };
 }

@@ -239,7 +239,7 @@ hold 0
 camera 13 .52 follow
 allow move strike bomb dash sight
 meter .6
-music duel_hands
+music beast
 bossbar THE UNSEWN ONE | LA DÉCOUSUE
 hint It runs straight ahead, and cannot stop. Stay on the golden path until the last moment, then {dash} aside | Elle court tout droit, et ne sait pas s'arrêter. Reste sur le chemin doré jusqu'au dernier moment, puis {dash} sur le côté
 hint2 Its hide turns the blade. Let it break itself on the edge of the road: THEN strike ({strike}) | Sa peau détourne la lame. Laisse-la se briser au bord de la route : ALORS frappe ({strike})
@@ -267,7 +267,7 @@ wait 1.2
 # ============================================================ 2. HANDS OF GOD
 chapter 2 THE HANDS OF GOD | LES MAINS DE DIEU
 set court
-music court
+music city
 clare 0 6.6 180
 boss hiri 0 -5.2
 hold 1
@@ -348,7 +348,7 @@ wait 1
 low 0 -4.3 4.3 .85
 pose hiri cower
 wait 1
-music court
+music city
 say hiri [surprised] HIRI | HIRI : ...Get up. Get up, both of you. People are watching. | ...Levez-vous. Levez-vous, tous les deux. On nous regarde.
 low off
 line [doubt] Two servants in cloth the colour of nothing. | Deux serviteurs vêtus d'une étoffe couleur de rien.
@@ -369,8 +369,173 @@ explore -6.4
 sew 0 1.6
 wait 1.6
 
-# ============================================================ 3. THE MAN WITH THE CAT
-chapter 3 THE MAN WITH THE CAT | L'HOMME AU CHAT
+# ============================================================ 3. THE GARDEN UNDER THE CITY
+chapter 3 THE GARDEN UNDER THE CITY | LE JARDIN SOUS LA VILLE
+let sluice 0
+let washer 0
+place garden dye
+path 0 44 0 36 2.2
+path 0 31 0 31 5.2
+path -3 31 -13 29 1.9
+path -15.6 28.6 -15.6 28.6 3.2
+path 3 31 11 31.4 1.8
+path 13.4 31.2 13.4 31.2 2.8
+path 0 27 0 6 2
+path 0 0 0 0 7.8
+path 0 -6 0 -15 1.9
+prop lamp 2.9 43
+prop pipe -5 40.4 70 .9
+prop line -4.3 27.2 16 .8
+prop line 4.4 27 -16 .8
+prop vat -4.7 32.8 0 .9
+prop vat 4.6 33.4 0 .9
+prop pipe -19.4 29.6 80 1
+prop vat 15.8 29.6 0 .8
+prop lamp 11 33.6 -120
+prop lamp -13.2 31.8 150
+prop pipe 4.2 23.4 -70 .9
+prop lamp -2.7 18.6 90
+prop pipe -8.6 -2.8 70 1.2
+prop pipe 8.4 -3.8 -65 1.2
+prop lamp 2.6 -10.4 -90
+build
+leap dye -2.7 39.2 2.7 38.8
+leap dye -8.6 27.4 -7.6 32.8
+river sluice -2.7 22.6 2.7 22.6
+crack sluice -16 26.8
+bloom -2.7 36.2 1
+bloom 2.8 35.4 .8
+bloom -6 33.4 1.1
+bloom 5.7 28.4 1
+bloom -12.6 26.2 .9
+bloom 15.9 32.6 1
+bloom -2.5 16.4 1
+bloom 2.6 15.2 1.1
+bloom -2.6 13 .8
+bloom 2.5 11.6 1
+bloom -2.7 10 1.1
+bloom 2.7 8.8 .9
+bloom -5.6 6.2 1.2
+bloom 5.8 6 1.1
+bloom -8.2 1.2 1
+bloom 8.4 1.8 1.2
+bloom -5.2 -7 1.1
+bloom 5.4 -7 1
+music garden
+actor washer villa 13.8 30.4 -70
+clare 0 43 180
+allow
+bars 1
+camera 9 .34 0 41
+sew 1 2.5
+card
+line [calm] Under the city, there is another river. | Sous la ville, il y a une autre rivière.
+line [worried] It is red. It smells of cloth, not of blood. | Elle est rouge. Elle sent l'étoffe, pas le sang.
+bars 0
+allow move strike bomb dash sight
+camera 11.5 .45 follow
+hint This is where they dye the King's cloth. {dash} over the gutters | C'est ici qu'on teint l'étoffe du Roi. {dash} par-dessus les rigoles
+when near 0 36.4 1.6
+think These flowers were not facing this way when I came in. | Ces fleurs n'étaient pas tournées par ici quand je suis entrée.
+end
+when near 0 31.4 2.2
+think Something is moving in the washing. | Quelque chose bouge dans le linge.
+allow move strike bomb dash sight
+spawn scrap -2.6 28.6
+spawn scrap 3 29
+spawn scrap 1.6 34.4
+spawn scrap -3.4 32.8
+fight
+end
+!sluice when near 0 24.8 1.5
+think Too wide to leap. It comes from the left, behind a wall. | Trop large pour un bond. Ça vient de la gauche, de derrière un mur.
+hint On the LEFT of the washing: find the wall that holds the river | À GAUCHE du linge : trouve le mur qui retient la rivière
+end
+!sluice when near -14.6 29 1.7
+think A wall that somebody has mended, again and again. | Un mur que quelqu'un a recousu, encore et encore.
+allow move strike bomb dash sight
+spawn guard -17 28.6
+spawn lancer -13.4 27.6
+fight
+hint {bomb}: a BOMB on the mended wall | {bomb} : une BOMBE sur le mur recousu
+end
+?sluice when near -11 29 1.9
+think The river has gone somewhere else. The way north is dry. | La rivière est partie ailleurs. Au nord, c'est à sec.
+end
+!washer when talk washer
+say washer THE WASHERWOMAN | LA LAVANDIÈRE : Do not step on the flowers. They remember faces. | Ne marche pas sur les fleurs. Elles retiennent les visages.
+line [doubt] Do you live down here? | Vous vivez ici ?
+say washer THE WASHERWOMAN | LA LAVANDIÈRE : I rinse his red cloth. Forty years. It never comes out clear. | Je rince son étoffe rouge. Quarante ans. L'eau n'est jamais claire.
+say washer THE WASHERWOMAN | LA LAVANDIÈRE : A little boy used to come here at night. He could not sleep. | Un petit garçon venait ici, la nuit. Il n'arrivait pas à dormir.
+say washer THE WASHERWOMAN | LA LAVANDIÈRE : So somebody sewed him a bear. One head to sleep with him. The other to keep watch. | Alors on lui a cousu une ourse. Une tête pour dormir avec lui. L'autre pour veiller.
+line [worried] And then? | Et après ?
+say washer THE WASHERWOMAN | LA LAVANDIÈRE : Then he grew up. Nobody told the bear. | Après, il a grandi. Personne ne l'a dit à l'ourse.
+let washer
+end
+?washer when talk washer
+say washer THE WASHERWOMAN | LA LAVANDIÈRE : Walk softly, going north. She is a light sleeper. Half of her. | Marche doucement, vers le nord. Elle a le sommeil léger. Une moitié d'elle.
+end
+when near 0 14.4 1.7
+think They have all turned their backs. | Elles nous tournent toutes le dos.
+end
+explore 9
+allow
+music beast_asleep
+bars 1
+camera 11 .34 0 3
+boss bear 0 -2.4 26
+hold 1
+walk 0 5.4
+wait 1.2
+line [surprised] ...It is breathing. | ...Ça respire.
+camera 9.5 .30 0 2.4
+wait 1
+?washer line [sad] Two heads. She has been keeping watch for thirty years. | Deux têtes. Ça fait trente ans qu'elle veille.
+!washer line [worried] Two heads. They are both asleep. | Deux têtes. Elles dorment toutes les deux.
+wait .8
+music none
+sfx land
+line [surprised] No. Only one of them. | Non. Une seule.
+hold 0
+sfx slam
+wait .7
+ring 7.4
+bars 0
+camera 15 .50 follow
+allow move strike bomb dash sight
+meter .6
+music beast
+bossbar THE HALF-SLEEPER | LA DEMI-DORMEUSE
+hint She rears up: {dash} away from the golden circle. Her paws get stuck in the mud: THEN strike ({strike}) | Elle se dresse : {dash} hors du cercle doré. Ses pattes restent prises dans la boue : ALORS frappe ({strike})
+hint2 Her hide turns the blade while she can move. Strike when she is stuck, or out of breath | Sa peau détourne la lame tant qu'elle peut bouger. Frappe quand elle est prise, ou à bout de souffle
+hint2 The other head breathes in, and pulls you towards her. A BOMB in front of her now, and she swallows it ({bomb}) | L'autre tête aspire, et t'attire vers elle. Une BOMBE devant elle à ce moment-là, et elle l'avale ({bomb})
+hint2 Stand between two jets of dye, or {dash} through them | Tiens-toi entre deux jets de teinture, ou {dash} au travers
+hinthp 13 bear Nobody sleeps any more: she strikes TWICE. Wait for the second | Plus personne ne dort : elle frappe DEUX fois. Attends la deuxième
+mercy 1
+fight
+allow
+music beast_asleep
+bars 1
+camera 8.5 .30 boss
+wait 2.6
+line [sad] There. Both of them, this time. | Voilà. Toutes les deux, cette fois.
+stand 2.4
+camera 6.5 .26 boss
+wait .6
+line [doubt] There is a label, sewn under her paw. | Il y a une étiquette, cousue sous sa patte.
+line [sad] "For D. So that he sleeps." | « Pour D. Pour qu'il dorme. »
+wait .8
+line [worried] First a mitten. Now this. Whose toys am I fighting? | D'abord une moufle. Maintenant ça. Je me bats contre les jouets de qui ?
+bars 0
+allow move dash
+camera 11.5 .45 follow
+hint North, quietly | Au nord, sans bruit
+explore -12
+sew 0 1.8
+wait 1.8
+
+# ============================================================ 4. THE MAN WITH THE CAT
+chapter 4 THE MAN WITH THE CAT | L'HOMME AU CHAT
 set orchard
 music court
 clare 0 7.6 180
@@ -505,8 +670,8 @@ say c1 [smug>smile] AN OLD CAT | UNE VIEILLE CHATTE : Drink your milk first, chi
 sew 0 1.6
 wait 1.7
 
-# ============================================================ 4. THE LAKE
-chapter 4 THE LAKE | LE LAC
+# ============================================================ 5. THE LAKE
+chapter 5 THE LAKE | LE LAC
 set lake
 music lake
 clare 0 7.5 180
@@ -608,7 +773,7 @@ music none
 fade 1 1 1 1 .5
 wait 1.5
 
-chapter 5 THE WHITE CITY | LA VILLE BLANCHE
+chapter 6 THE WHITE CITY | LA VILLE BLANCHE
 set lab dream
 music none
 wear gown
@@ -894,13 +1059,13 @@ explore -9
 sew 0 1.6
 wait 1.6
 
-# ============================================================ 5. THE BRIDGE
-chapter 6 THE BRIDGE | LE PONT
+# ============================================================ 6. THE BRIDGE
+chapter 7 THE BRIDGE | LE PONT
 set bridge
 leap rip -2.6 -12 2.6 -12
 leap rip -2.6 -27 2.6 -27
 leap rip -2.6 -40.5 2.6 -40.5
-music bridge
+music fall
 clare 0 3.6 180
 flake 1
 camera 13 .30 follow
@@ -961,7 +1126,7 @@ barkfall desiris DESIRIS | DESIRIS : Get up. They are children. Loud ones. | Rel
 barkfall desiris DESIRIS | DESIRIS : They mirror each other. When you dodge one, look at the OTHER. | Elles se reflètent. Quand tu en esquives une, regarde l'AUTRE.
 barkfall desiris DESIRIS | DESIRIS : Again. I held a lake still. You can stay on your feet. | Encore. J'ai tenu un lac immobile. Tu peux bien tenir debout.
 fight
-music bridge
+music fall
 allow
 bars 1
 camera 8 .36 0 -54
@@ -983,8 +1148,8 @@ explore -58.4
 sew 0 1.6
 wait 1.6
 
-# ============================================================ 6. AMBLICO
-chapter 7 THE ONE WHO LIES | CELUI QUI MENT
+# ============================================================ 7. AMBLICO
+chapter 8 THE ONE WHO LIES | CELUI QUI MENT
 set mirrors
 music mirror
 clare 0 6.4 180
@@ -1060,10 +1225,10 @@ explore -6.6
 sew 0 1.8
 wait 1.8
 
-# ============================================================ 7. THE SEAMSTRESS
-chapter 8 THE ONE WHO CANNOT LIE | CELLE QUI NE PEUT PAS MENTIR
+# ============================================================ 8. THE SEAMSTRESS
+chapter 9 THE ONE WHO CANNOT LIE | CELLE QUI NE PEUT PAS MENTIR
 set hoop
-music loom
+music army
 clare 0 7 180
 flake 1
 actor sm seam 0 -5.6 0
@@ -1125,10 +1290,10 @@ explore -6.4
 sew 0 1.8
 wait 1.8
 
-# ============================================================ 8. SOLSTICE
-chapter 9 SOLSTICE | SOLSTICE
+# ============================================================ 9. SOLSTICE
+chapter 10 SOLSTICE | SOLSTICE
 set plaza
-music king
+music castle
 clare 0 8 180
 flake 1
 actor king king 0 -5.2 0
@@ -1278,8 +1443,8 @@ wait .8
 sew 0 2.4
 wait 2.6
 
-# ============================================================ 9. NORTH
-chapter 10 NORTH | LE NORD
+# ============================================================ 10. NORTH
+chapter 11 NORTH | LE NORD
 set north
 music home
 clare 0 0 180

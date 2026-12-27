@@ -1,4 +1,4 @@
-// modern.cpp — the other world of chapter 5: a hospital ward and a street, as they are here. Nothing in it is sewn (FS_REAL
+// modern.cpp — the other world of chapter 6: a hospital ward and a street, as they are here. Nothing in it is sewn (FS_REAL
 // in shaders.h draws it): real measures, real matter, the sun of an afternoon. Where it tears, the cloth shows (`torn`).
 #include <cstring>
 #include "sets.h"

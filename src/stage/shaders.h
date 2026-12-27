@@ -148,7 +148,7 @@ void main(){
 }
 )";
 
-// ---- the other world (chapter 5). Nothing here is sewn: sun, sky, brick, glass, wet tar. Where it is torn, FS_MESH shows the cloth beneath.
+// ---- the other world (chapter 6). Nothing here is sewn: sun, sky, brick, glass, wet tar. Where it is torn, FS_MESH shows the cloth beneath.
 static const char* GLSL_TORN = R"(
 bool torn(vec3 p,vec4 sew){ float k=1.-sew.w; if(k<.004) return false; float f=fbm(p.xz*.30+vec2(p.y*.37,p.y*.21))*1.07; f-=.10*exp(-length(p.xz-sew.xy)*.35)*step(.05,k); f+=(vn((p.xz+p.y)*7.)-.5)*.03; return f<.15+k*.8+k*k*1.3; }
 )";

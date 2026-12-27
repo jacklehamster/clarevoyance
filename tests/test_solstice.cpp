@@ -6,7 +6,7 @@
 #include "../src/solstice/prompts.h"
 #include "../src/solstice/sim.h"
 #include "../src/solstice/sets.h"
-#include "../src/stage/knights.h"
+#include "../src/stage/songs.h"
 #include "../src/stage/midi.h"
 
 #include <cmath>
@@ -254,6 +254,18 @@ void theBoarBreaksItself() {
     CHECK(won[0] <= 5); CHECK(won[1] >= 10);
 }
 
+// The Half-Sleeper: one head after the other. Her hide turns the blade except when her paws are stuck or her breath is spent; a bomb swallowed while she breathes in chokes her;
+// she is put to sleep, never killed.
+void theBearSleepsByHalves() {
+    auto make = [](int seed) { World w; w.rng = seed * 7919; w.b.round = 7.4f; w.p.z = 5; w.canBomb = true; w.mercy = 1; w.spawn(K_BEAR, 0, -2.4f, 26); return w; };
+    { World w = make(1); int blows[8], n = 0; bool in = false; for (int i = 0; i < 60 * HZ && n < 8; i++) { w.p.hp = PLAYER_HP; w.step(Input(), nullptr); const Enemy& b = w.e[0]; if (b.st == E_WIND && !in) blows[n++] = b.atk; in = b.st == E_WIND; } CHECK(n == 8); for (int i = 1; i < n; i++) CHECK(blows[i] != blows[i - 1]); }   // one head, then the other, for ever
+    { World w = make(2); bool choked = false; for (int i = 0; i < 60 * HZ && !choked; i++) { w.p.hp = PLAYER_HP; Enemy& b = w.e[0]; if (b.st == E_WIND && b.atk && b.t == 2) for (Bomb& q : w.o) if (!q.on) { q = Bomb(); q.on = 1; q.x = b.x; q.z = b.z; q.t = 20; break; } w.step(Input(), nullptr); choked = w.e[0].st == E_STUN; } CHECK(choked); }
+    int won[2] = {0, 0}, hurts[2] = {0, 0}; float secs[2] = {0, 0};
+    for (int reads = 0; reads < 2; reads++) for (int seed = 1; seed <= 12; seed++) { World w = make(seed); Vision v; int i = 0; for (; i < 120 * HZ && !w.truce && w.p.st != P_DEAD; i++) { foresee(w, v, false); w.step(reads ? botPlay(w, v) : mashPlay(w), nullptr); CHECK(w.e[0].on && w.e[0].st != E_DEAD); } won[reads] += w.truce; hurts[reads] += w.hurtsTaken; secs[reads] += i / (float)HZ / 12; }
+    std::printf("solstice: 12 fights with the Half-Sleeper: hammering wins %d (%.0f s, %d blows), reading wins %d (%.0f s, %d blows taken)\n", won[0], secs[0], hurts[0], won[1], secs[1], hurts[1]);
+    CHECK(won[0] <= 5); CHECK(won[1] >= 10);
+}
+
 // The great techniques fall where they were going to fall, whatever she does; they can be walked through, and whoever cast one is out of breath afterwards.
 void theGreatPatternsAreCertain() {
     for (int pick : {(int)K_HIRI, (int)K_HIRI + 100, (int)K_HIRI + 200, (int)K_DESIRIS, (int)K_DOLLR, (int)K_AMBLICO, (int)K_MOCHI}) { const int kind = pick % 100, var = pick / 100;   // Hiri has three
@@ -339,16 +351,20 @@ void theScreenNamesTheRightButton() {
     CHECK(controls >= 15);
 }
 
-// The song is the composer's own file: six voices, every note on the sixteenth, and every band has something to play.
-void theSongIsTheComposers() {
-    std::ifstream f(st::SONG_FILE, std::ios::binary); CHECK(f.good()); std::vector<unsigned char> d((std::istreambuf_iterator<char>(f)), std::istreambuf_iterator<char>());
-    std::vector<st::MidiNote> n; int ticks = 0; CHECK(st::readMidi(d.data(), d.size(), n, ticks)); CHECK(ticks == 96); CHECK(n.size() == 2162);
-    int voice[st::V_COUNT] = {0}, last = 0; const int bar = ticks * st::SONG_BEATS;
-    for (const st::MidiNote& m : n) { CHECK(m.track >= 1 && m.track <= st::V_COUNT); CHECK(m.len > 0); CHECK(m.at * st::SONG_STEPS % bar == 0); voice[m.track - 1]++; last = std::max(last, m.at / bar); }
-    for (int v : voice) CHECK(v > 50);
-    const int opening[] = {60, 64, 67, 55, 59, 62, 57, 60, 64}; int k = 0; for (const st::MidiNote& m : n) if (m.track == st::V_ARP + 1 && k < 9) CHECK(m.key == opening[k++]);   // C E G, G B D, A C E
-    for (const st::Band& b : st::BANDS) { CHECK(b.start >= 0 && b.from < b.to && b.start < b.to && b.to <= last + 2); if (b.drum > 0) { CHECK(std::strlen(b.skin) == st::SONG_STEPS); CHECK(std::strlen(b.tick) == st::SONG_STEPS); } }
-    CHECK(!st::readMidi(d.data(), 40, n, ticks)); CHECK(!st::readMidi(d.data(), 0, n, ticks));   // a broken file is refused, not played
+// The songs are the composer's own files: every note on the sixteenth, every band has something to play, and every drum is known.
+void theSongsAreTheComposers() {
+    const size_t NOTES[st::SONG_COUNT] = {2162, 1307, 1588, 782, 768};
+    for (int q = 0; q < st::SONG_COUNT; q++) { const st::Song& song = st::SONGS[q];
+        std::ifstream f(song.file, std::ios::binary); CHECK(f.good()); std::vector<unsigned char> d((std::istreambuf_iterator<char>(f)), std::istreambuf_iterator<char>());
+        std::vector<st::MidiNote> n; int ticks = 0; CHECK(st::readMidi(d.data(), d.size(), n, ticks)); CHECK(ticks == 96); CHECK(n.size() == NOTES[q]);
+        int voice[st::V_COUNT + 1] = {0}, last = 0; const int bar = ticks * song.beats;
+        for (const st::MidiNote& m : n) { CHECK(m.track >= 1 && m.track <= st::V_COUNT); CHECK(m.len > 0); CHECK(m.at * st::BEAT_STEPS % ticks == 0); voice[m.track]++; last = std::max(last, m.at / bar);
+            if (m.track == song.drums) { bool known = false; for (const st::Hit& h : song.kit) known |= h.what && h.key == m.key; CHECK(known); } }
+        if (q == st::SONG_KNIGHTS) { for (int v = 1; v <= st::V_COUNT; v++) CHECK(voice[v] > 50); const int opening[] = {60, 64, 67, 55, 59, 62, 57, 60, 64}; int k = 0; for (const st::MidiNote& m : n) if (m.track == st::V_ARP + 1 && k < 9) CHECK(m.key == opening[k++]); }   // C E G, G B D, A C E
+        for (const st::Band& b : st::BANDS) if (b.song == q) { CHECK(b.start >= 0 && b.from < b.to && b.start < b.to && b.to <= last + 2); for (int v = 0; v < st::V_COUNT; v++) if (v + 1 != song.drums) CHECK((b.part[v].who == st::PL_NONE) == (voice[v + 1] == 0) || q == st::SONG_KNIGHTS);
+            if (!song.drums && b.drum > 0) { CHECK(std::strlen(b.skin) == (size_t)song.beats * st::BEAT_STEPS); CHECK(std::strlen(b.tick) == (size_t)song.beats * st::BEAT_STEPS); } }
+        CHECK(!st::readMidi(d.data(), 40, n, ticks)); CHECK(!st::readMidi(d.data(), 0, n, ticks)); }   // a broken file is refused, not played
+    for (const st::Take& t : st::TAKES) { std::ifstream f(t.file, std::ios::binary); CHECK(f.good()); CHECK(t.speed > .5f && t.speed < 2 && t.gain > 0); }
 }
 
 }  // namespace
@@ -370,7 +386,7 @@ static void sheLeaps() {
 
 void test_solstice() {
     sheLeaps();
-    theSongIsTheComposers();
+    theSongsAreTheComposers();
     theScreenNamesTheRightButton();
     desirisHelpsWhoeverInsists();
     theRibbonsHold();
@@ -382,7 +398,7 @@ void test_solstice() {
     hammeringCosts();
     theGreatOnesAreRead();
     nobodyTouchesHiri();
-    theWitchAndTheDoctor(); theCatIsTheWizard(); theBoarBreaksItself();
+    theWitchAndTheDoctor(); theCatIsTheWizard(); theBoarBreaksItself(); theBearSleepsByHalves();
     theMachineNeverChangesHerMind(); theGreatPatternsAreCertain(); theTwoOfThemAgainstTheKing();
     onlyReadingBeatsTheMachine();
     replay();

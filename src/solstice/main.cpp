@@ -23,7 +23,6 @@
 #include <vector>
 #include "../engine/gl.h"
 #include "director.h"
-#include "../stage/knights.h"
 #define STB_IMAGE_IMPLEMENTATION
 #include "../engine/third_party/stb_image.h"
 #ifdef __EMSCRIPTEN__
@@ -130,7 +129,7 @@ void adapt(double dt) {
     before = 0;
     if (mean > 1 / 55.f && quality * fbH > MIN_LINES) { before = mean; quality = std::max(MIN_LINES / fbH, quality * std::max(.72f, std::sqrt(1 / 62.f / mean))); st::gfxResize(fbW, fbH, quality); }
 }
-const int EDITION = 3, CAME_IN[EDITION - 1] = {4, 3};   // which chapter each edition brought: the white city, then the man with the cat
+const int EDITION = 4, CAME_IN[EDITION - 1] = {4, 3, 3};   // which chapter each edition brought: the white city, then the man with the cat, then the garden under the city
 void frame() {
     poll(); resize();
 #ifdef __EMSCRIPTEN__
@@ -172,7 +171,7 @@ int main(int, char**) {
         if (timed) printf("BENCH %.2f ms over %d pictures\n", slow / timed, timed);
         printf("END %s again=%d finished=%d gl=%d\n", game.status().c_str(), again, game.finished, st::gfxError()); return 0; }
 #endif
-    if (!st::synthSong(st::SONG_FILE)) fprintf(stderr, "no song in %s\n", st::SONG_FILE); if (!*env("SOL_MUTE")) st::synthOpen(); last = SDL_GetPerformanceCounter();
+    st::synthSongs(); if (!*env("SOL_MUTE")) st::synthOpen(); last = SDL_GetPerformanceCounter();
 #ifdef __EMSCRIPTEN__
     emscripten_set_main_loop(frame, 0, 1);
 #else
