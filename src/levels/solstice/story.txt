@@ -230,7 +230,7 @@ music none
 clare -.9 -38.2 180
 boss boar 0 -48.6 26
 hold 1
-camera 9.5 .30 0 -45
+camera 11.5 .30 0 -42
 wait 1.6
 line [surprised] It is not finished. Somebody stopped sewing it. | Elle n'est pas finie. Quelqu'un a cessé de la coudre.
 line [determined] I see where it will run. It does not care that I see. | Je vois où elle va courir. Ça lui est bien égal.
@@ -373,6 +373,8 @@ wait 1.6
 chapter 3 THE GARDEN UNDER THE CITY | LE JARDIN SOUS LA VILLE
 let sluice 0
 let washer 0
+let linen 0
+let dread 0
 place garden dye
 path 0 44 0 36 2.2
 path 0 31 0 31 5.2
@@ -430,28 +432,32 @@ camera 9 .34 0 41
 sew 1 2.5
 card
 line [calm] Under the city, there is another river. | Sous la ville, il y a une autre rivière.
-line [worried] It is red. It smells of cloth, not of blood. | Elle est rouge. Elle sent l'étoffe, pas le sang.
+line [worried] It is red. I dipped a finger in it. Only dye. | Elle est rouge. J'y ai trempé un doigt. Ce n'est que de la teinture.
 bars 0
 allow move strike bomb dash sight
 camera 11.5 .45 follow
-hint This is where they dye the King's cloth. {dash} over the gutters | C'est ici qu'on teint l'étoffe du Roi. {dash} par-dessus les rigoles
-when near 0 36.4 1.6
+hint This is where they dye the King's cloth. leap ({dash}) over the gutters | C'est ici qu'on teint l'étoffe du Roi. Bondis ({dash}) par-dessus les rigoles
+when near 0 34.6 1.2
 think These flowers were not facing this way when I came in. | Ces fleurs n'étaient pas tournées par ici quand je suis entrée.
 end
-when near 0 31.4 2.2
+!linen when near 0 31.4 2.2
+let linen
 think Something is moving in the washing. | Quelque chose bouge dans le linge.
 allow move strike bomb dash sight
-spawn scrap -2.6 28.6
-spawn scrap 3 29
+spawn scrap -3.4 27.9
+spawn scrap 3.5 27.9
 spawn scrap 1.6 34.4
 spawn scrap -3.4 32.8
 fight
 end
-!sluice when near 0 24.8 1.5
-think Too wide to leap. It comes from the left, behind a wall. | Trop large pour un bond. Ça vient de la gauche, de derrière un mur.
-hint On the LEFT of the washing: find the wall that holds the river | À GAUCHE du linge : trouve le mur qui retient la rivière
+!washer when near 0 29 1.8
+think Someone is wringing cloth, over there. On the right. | Quelqu'un essore du linge, là-bas. À droite.
 end
-!sluice when near -14.6 29 1.7
+!sluice when near 0 24.8 1.5
+think Too wide to leap. | Trop large pour un bond.
+hint The river comes from the LEFT: find the wall that holds it | La rivière vient de la GAUCHE : trouve le mur qui la retient
+end
+!sluice when near -14.6 29 4
 think A wall that somebody has mended, again and again. | Un mur que quelqu'un a recousu, encore et encore.
 allow move strike bomb dash sight
 spawn guard -17 28.6
@@ -459,38 +465,45 @@ spawn lancer -13.4 27.6
 fight
 hint {bomb}: a BOMB on the mended wall | {bomb} : une BOMBE sur le mur recousu
 end
-?sluice when near -11 29 1.9
-think The river has gone somewhere else. The way north is dry. | La rivière est partie ailleurs. Au nord, c'est à sec.
+?sluice when near -13 29 4
+think The river has found another way. So have I. | La rivière a trouvé un autre chemin. Moi aussi.
+hint NORTH: the river bed is dry | Au NORD : le lit de la rivière est à sec
 end
 !washer when talk washer
 say washer THE WASHERWOMAN | LA LAVANDIÈRE : Do not step on the flowers. They remember faces. | Ne marche pas sur les fleurs. Elles retiennent les visages.
-line [doubt] Do you live down here? | Vous vivez ici ?
-say washer THE WASHERWOMAN | LA LAVANDIÈRE : I rinse his red cloth. Forty years. It never comes out clear. | Je rince son étoffe rouge. Quarante ans. L'eau n'est jamais claire.
+line [doubt] What are you washing? | Qu'est-ce que vous lavez ?
+say washer THE WASHERWOMAN | LA LAVANDIÈRE : His red cloth. Forty years. The water never runs clear. | Son étoffe rouge. Quarante ans. L'eau n'est jamais claire.
 say washer THE WASHERWOMAN | LA LAVANDIÈRE : A little boy used to come here at night. He could not sleep. | Un petit garçon venait ici, la nuit. Il n'arrivait pas à dormir.
 say washer THE WASHERWOMAN | LA LAVANDIÈRE : So somebody sewed him a bear. One head to sleep with him. The other to keep watch. | Alors on lui a cousu une ourse. Une tête pour dormir avec lui. L'autre pour veiller.
-line [worried] And then? | Et après ?
-say washer THE WASHERWOMAN | LA LAVANDIÈRE : Then he grew up. Nobody told the bear. | Après, il a grandi. Personne ne l'a dit à l'ourse.
+line [worried] And who watches over her? | Et elle, qui la veille ?
+say washer THE WASHERWOMAN | LA LAVANDIÈRE : He grew up. Nobody told the bear. | Il a grandi. Personne ne l'a dit à l'ourse.
 let washer
 end
 ?washer when talk washer
 say washer THE WASHERWOMAN | LA LAVANDIÈRE : Walk softly, going north. She is a light sleeper. Half of her. | Marche doucement, vers le nord. Elle a le sommeil léger. Une moitié d'elle.
 end
-when near 0 14.4 1.7
-think They have all turned their backs. | Elles nous tournent toutes le dos.
+when near 0 20 2
+let dread
 end
-explore 9
+when near 0 13.2 1.6
+think They have all turned their backs. | Elles me tournent toutes le dos.
+end
+explore 9 secret
+let dread
 allow
 music beast_asleep
 bars 1
 camera 11 .34 0 3
-boss bear 0 -2.4 26
+clare 9 -2.4 180
+boss bear 0 -2.4 30
+clare 0 8.6 180
 hold 1
 walk 0 5.4
 wait 1.2
 line [surprised] ...It is breathing. | ...Ça respire.
 camera 9.5 .30 0 2.4
 wait 1
-?washer line [sad] Two heads. She has been keeping watch for thirty years. | Deux têtes. Ça fait trente ans qu'elle veille.
+?washer line [sad] Two heads. Nobody came to relieve them. They have fallen asleep. | Deux têtes. Personne n'est venu les relever. Elles se sont endormies.
 !washer line [worried] Two heads. They are both asleep. | Deux têtes. Elles dorment toutes les deux.
 wait .8
 music none
@@ -501,35 +514,40 @@ sfx slam
 wait .7
 ring 7.4
 bars 0
-camera 15 .50 follow
+camera 17 .46 follow
 allow move strike bomb dash sight
 meter .6
 music beast
 bossbar THE HALF-SLEEPER | LA DEMI-DORMEUSE
-hint She rears up: {dash} away from the golden circle. Her paws get stuck in the mud: THEN strike ({strike}) | Elle se dresse : {dash} hors du cercle doré. Ses pattes restent prises dans la boue : ALORS frappe ({strike})
+hint She rears up: leap ({dash}) out of the golden circle. Her paws get stuck in the mud: THEN strike ({strike}) | Elle se dresse : bondis ({dash}) hors du cercle doré. Ses pattes restent prises dans la boue : ALORS frappe ({strike})
+hint2 The other head breathes in: feed her a BOMB ({bomb}) | L'autre tête aspire : donne-lui une BOMBE à avaler ({bomb})
 hint2 Her hide turns the blade while she can move. Strike when she is stuck, or out of breath | Sa peau détourne la lame tant qu'elle peut bouger. Frappe quand elle est prise, ou à bout de souffle
-hint2 The other head breathes in, and pulls you towards her. A BOMB in front of her now, and she swallows it ({bomb}) | L'autre tête aspire, et t'attire vers elle. Une BOMBE devant elle à ce moment-là, et elle l'avale ({bomb})
-hint2 Stand between two jets of dye, or {dash} through them | Tiens-toi entre deux jets de teinture, ou {dash} au travers
-hinthp 13 bear Nobody sleeps any more: she strikes TWICE. Wait for the second | Plus personne ne dort : elle frappe DEUX fois. Attends la deuxième
+hint2 Stand between two jets of dye, or leap ({dash}) through them | Tiens-toi entre deux jets de teinture, ou bondis ({dash}) au travers
+hinthp 15 bear Both heads are awake, and she drops: leap ({dash}) OVER the wave | Les deux têtes sont réveillées. Bondis ({dash}) PAR-DESSUS l'onde
 mercy 1
 fight
 allow
 music beast_asleep
 bars 1
 camera 8.5 .30 boss
-wait 2.6
-line [sad] There. Both of them, this time. | Voilà. Toutes les deux, cette fois.
+wait 1.2
 stand 2.4
+wait .8
+line [sad] There. Both of them, this time. | Voilà. Toutes les deux, cette fois.
 camera 6.5 .26 boss
 wait .6
 line [doubt] There is a label, sewn under her paw. | Il y a une étiquette, cousue sous sa patte.
-line [sad] "For D. So that he sleeps." | « Pour D. Pour qu'il dorme. »
+line [sad] "If you find her: give her back to D." | « Si vous la trouvez : rendez-la à D. »
 wait .8
 line [worried] First a mitten. Now this. Whose toys am I fighting? | D'abord une moufle. Maintenant ça. Je me bats contre les jouets de qui ?
 bars 0
 allow move dash
 camera 11.5 .45 follow
 hint North, quietly | Au nord, sans bruit
+when talk washer
+say washer THE WASHERWOMAN | LA LAVANDIÈRE : I heard nothing. She is asleep, then. | Je n'ai rien entendu. Alors, elle dort.
+say washer THE WASHERWOMAN | LA LAVANDIÈRE : Somebody had her sewn for a little boy. Do not wake her to ask. | On l'avait fait coudre pour un petit garçon. Ne la réveille pas pour lui demander.
+end
 explore -12
 sew 0 1.8
 wait 1.8
@@ -540,7 +558,7 @@ set orchard
 music court
 clare 0 7.6 180
 boss man 0 -2.6
-boss mochi 0 -2.6
+boss mochi 0 -2.6 20
 hold 1
 camera 15 .34 0 0
 allow
@@ -572,9 +590,10 @@ hint Fire falls where the gold circles are. Keep moving, and find out who is cas
 hint2 The sorcerer always steps aside, without even looking. Is he that strong, or is somebody carrying him? | Le sorcier s'écarte toujours, sans même regarder. Si fort que ça, ou bien quelqu'un le guide ?
 hint2 The man in red shows his GHOST to everybody. So who is hiding his? | L'homme en rouge montre son FANTÔME à tout le monde. Alors, qui cache le sien ?
 hint2 The CAT! He jumps down to cast. Once he has cast, he washes his ears: {strike} | Le CHAT ! Il saute à terre pour jeter ses sorts. Ensuite, il se lave les oreilles : {strike}
-hinthp 12 mochi The CAT is the sorcerer! {dash} over the taut wool, keep out of the paw prints, and strike him while he washes. Or throw a bomb where he lands | Le sorcier, c'est le CHAT ! {dash} par-dessus la laine tendue, évite les pas du géant, et frappe-le pendant sa toilette. Ou lance une bombe là où il atterrit
-barkhp 12 mochi THE CAT | LE CHAT : Ow! My EAR! | Aïe ! Mon OREILLE !
-barkhp 9 mochi THE SORCERER | LE SORCIER : Kitty, do not stand under my spells. | Minou, ne reste pas sous mes sorts.
+hinthp 17 mochi He washes after each spell: {strike}. Or a bomb where he lands ({bomb}) | Il se lave après chaque sort : {strike}. Ou une bombe là où il atterrit ({bomb})
+barkhp 17 mochi THE CAT | LE CHAT : Ow! My EAR! | Aïe ! Mon OREILLE !
+arcanahp 14 mochi man RAIN OF FIRE | PLUIE DE FEU
+barkhp 11 mochi THE SORCERER | LE SORCIER : Kitty, do not stand under my spells. | Minou, ne reste pas sous mes sorts.
 arcanahp 7 mochi man RAIN OF FIRE | PLUIE DE FEU
 barkhp 6 mochi THE CAT | LE CHAT : Four kingdoms, child! FOUR! | Quatre royaumes, petite ! QUATRE !
 barkhp 3 mochi THE SORCERER | LE SORCIER : Tremble! ...Are you all right, kitty? | Tremble ! ...Ça va, minou ?
@@ -655,7 +674,8 @@ hint {walk}: follow Mochi | {walk} : suis Mochi
 near -8 -4.8 2.4
 allow
 bars 1
-camera 7.5 .36 -10 -5.4
+walk -8.3 -4.2
+camera 8.5 .36 -9.4 -5
 say c1 AN OLD CAT | UNE VIEILLE CHATTE : You are late. | Tu es en retard.
 say mochi [surprised] MOCHI | MOCHI : ...I was conquering. | ...J'étais en conquête.
 say c1 [cold] AN OLD CAT | UNE VIEILLE CHATTE : Four kingdoms, and ears like that. Go and wash. | Quatre royaumes, et des oreilles pareilles. Va te laver.

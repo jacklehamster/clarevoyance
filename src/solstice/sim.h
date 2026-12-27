@@ -44,7 +44,7 @@ struct Enemy {
 struct Cut { float x = 0, z = 0, yaw = 0; int16_t t = 0; uint8_t on = 0, foe = 0, side = 0, sharp = 0; uint16_t hit = 0; };   // t counts down; ≤0 = landing; hit: whom it has touched
 struct Bomb { float x0 = 0, z0 = 0, x = 0, z = 0; int16_t t = 0; uint8_t on = 0; };   // from her hand (x0,z0) to (x,z); bursts at t = 0
 struct Shot { float x = 0, z = 0, vx = 0, vz = 0; int16_t life = 0; uint8_t on = 0, kind = 0, from = 0; };   // kind 0 arrow, 1 shard/needle
-enum HazKind : uint8_t { H_DISC, H_HOLE, H_HAND, H_FIST, H_NEEDLE, H_THREAD, H_SPIKE, H_FLASK, H_FIRE, H_PAW, H_FROST };   // H_FIST: where an unseen helper will strike; H_THREAD: a taut thread turning about the origin; x = first angle, z = which way, r = reach; H_SPIKE: ice that comes up; H_FLASK: thrown by the Doctor; H_FIRE: falls from the sky; H_PAW: a step of a cat too big to be seen; H_FROST: Desiris's, for the King alone
+enum HazKind : uint8_t { H_DISC, H_HOLE, H_HAND, H_FIST, H_NEEDLE, H_THREAD, H_SPIKE, H_FLASK, H_FIRE, H_PAW, H_FROST, H_RING };   // H_FIST: where an unseen helper will strike; H_THREAD: a taut thread turning about the origin; x = first angle, z = which way, r = reach; H_SPIKE: ice that comes up; H_FLASK: thrown by the Doctor; H_FIRE: falls from the sky; H_PAW: a step of a cat too big to be seen; H_FROST: Desiris's, for the King alone; H_RING: the ground gives under a great weight, and the wave goes out from there: one leaps over it (ringAt)
 struct Haz { float x = 0, z = 0, r = 1; int16_t t = 0; uint8_t on = 0, kind = 0, from = 0; };
 struct Player {
     float x = 0, z = 0, yaw = 3.14159f, vx = 0, vz = 0, dx = 0, dz = -1, hx = 0, hz = 0;  // hx,hz: habit (smoothed velocity)
@@ -89,6 +89,7 @@ int phaseLen(const Enemy& e);                    // ticks the current wind-up / 
 Input botPlay(World& w, const Vision& v);         // a decent player, for tests and the attract mode
 Input mashPlay(World& w);                         // runs at the nearest foe and hammers the sword: the player the fights must refuse
 bool aimBomb(const World& now, const World& later, float& x, float& z);   // where a bomb thrown now would go; true if on a ghost
+float ringAt(const Haz& h);                      // how far the wave has gone (H_RING); under 0: she has not fallen yet
 float threadAngle(const Haz& h);                  // where the turning thread points now (H_THREAD)
 void foresee(const World& now, Vision& out, bool deep);
 }  // namespace sol

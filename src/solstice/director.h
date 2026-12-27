@@ -16,7 +16,7 @@ struct Part { st::V3 p, v; float life, max, size; st::V4 col; int kind; };
 // --- off the main road (places.cpp)
 enum ThingKind { TH_THREAD, TH_BELL, TH_SLAB, TH_CRACK, TH_CURTAIN, TH_ITEM, TH_SEAM, TH_BLOOM, TH_RIVER, TH_LOG, TH_RIP, TH_WIRE, TH_DYE };
 struct Thing { int kind = 0; std::string name; float x = 0, z = 0, x1 = 0, z1 = 0, v = 0, lit = 0; int solid = -1, solids = 0; bool done = false; };
-struct Gate { std::vector<std::string> when; float x = 0, z = 0, yaw = 0; std::string to, en, fr; bool armed = true; };
+struct Gate { std::vector<std::string> when; float x = 0, z = 0, yaw = 0; std::string to, en, fr; bool armed = true, secret = false; };
 struct Rule { std::vector<std::string> when; bool talk = false, in = false, fired = false; std::string who; float x = 0, z = 0, r = 2; size_t pc = 0; };
 enum GameKind { G_NONE, G_RACE, G_ROPE, G_STATUES, G_TARGETS };
 struct Game { int kind = G_NONE, goal = 1, score = 0, t = 0, turn = 0, wait = 60, leg = 0, mine = 1, since = 0;   // race: the point the other runs to, and hers
@@ -65,7 +65,7 @@ private:
     struct Mark { float x, z, yaw; }; std::vector<Mark> marks;
     struct Wake { int sheet; st::V3 p, v; float burst; double at; }; std::vector<Wake> wakes; void trail(st::Frame& f); void busts(st::Frame& f);   // how each body was moving: its hair and cloak follow
     // time
-    std::vector<World> past; World save; size_t savePc = 0; bool canRewind = false; float rewindPos = 0; int deathsHere = 0; int wounds[MAX_E] = {0}, twinsLeft = 0; int hpMax = PLAYER_HP; std::vector<HpBark> saveBarks;
+    std::vector<World> past; World save; size_t savePc = 0; bool canRewind = false; float rewindPos = 0; int deathsHere = 0; int wounds[MAX_E] = {0}, twinsLeft = 0; int hpMax = PLAYER_HP; std::vector<HpBark> saveBarks; std::string saveHint[2]; std::vector<std::pair<std::string, std::string>> saveNext;   /* the lesson of a fight starts again with the fight */
     // the dream, recorded, and the last cut
     struct Rec { float x, z, yaw; uint8_t st; int16_t t; }; std::vector<Rec> rec; bool recording = false; float recCutX = 0, recCutZ = 0; int finaleT = -1; bool giants = false, fork = false, holdFoes = false, ending = false; int north = 0; float giantZ = 0; st::V3 lastStep; int stepSide = 0; double deathAt = 0;
 
@@ -96,7 +96,7 @@ private:
     void duelTick(); void duelLook(st::Frame& f); void duelSky(st::Frame& f) const; st::V3 thrown(int i) const; float sheFlies(const Player& p) const;
 
     void run(); bool exec(const Cmd& c); void waitStep(const Keys& k, const Input& in); void enterWait(int kind, float t = 0); void useSet(int id, bool dream);
-    void checkpoint(); void die(); void restore(); void events(); void finaleTick(); Actor* actor(const std::string& n); bool speaker(const std::string& n, st::V3& p) const; void bark(const Cmd& c); void mistake();
+    void checkpoint(); void die(); void restore(); void events(); void finaleTick(); Actor* actor(const std::string& n); bool speaker(const std::string& n, st::V3& p) const; void bark(const Cmd& c); void mistake(); void relearn();
     void burst(st::V3 p, int n, st::V4 col, float sp, int kind, float up = 2); void drawWorld(st::Frame& f, const World& w, bool visions); void ui(st::Frame& f); std::string tr(const std::string& en, const std::string& fr) const { return spell(french ? fr : en, device, french); }
     float text(st::Frame& f, int face, float size, float x, float y, const std::string& s, st::V4 col, int align = 0, int maxChars = -1); std::vector<std::string> wrap(int face, float size, const std::string& s, float width);
 };
