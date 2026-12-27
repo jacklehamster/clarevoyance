@@ -217,6 +217,10 @@ test-end-solstice-%: $(SOL_BIN)
 faces:
 	python3 tools/faces/faces.py
 
+# Draw the great techniques again (arc_<name>_a.png, _b.png).
+arcana:
+	python3 tools/faces/arcana.py
+
 # Repaint every character sheet from its 3D model (tools/bake).
 bake: tools/bake/bake.cpp
 	@mkdir -p build

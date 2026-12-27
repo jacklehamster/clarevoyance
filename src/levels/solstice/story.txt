@@ -208,6 +208,7 @@ hint2 Nobody has ever touched her. And her hands never touch you, either... So w
 hint2 When a blow falls, look at the PLACE, not at her | Quand un coup tombe, regarde l'ENDROIT, pas elle
 hint2 Somebody is standing where the blow has just fallen: strike THERE ({strike}) | Quelqu'un se tient là où le coup vient de tomber : frappe LÀ ({strike})
 hinthp 6 helper Two INVISIBLE servants! Dodge, then strike where the blow fell. Or throw a bomb into the circle | Deux serviteurs INVISIBLES ! Esquive, puis frappe là où le coup est tombé. Ou lance une bombe dans le cercle
+arcanahp 4 helper hiri THE HANDS OF GOD | LES MAINS DE DIEU
 barkhp 6 helper HIRI | HIRI : Hey! There is nobody there! Nobody at all! | Hé ! Il n'y a personne, là ! Personne du tout !
 music duel_hands
 bossbar HIRI, HANDS OF GOD | HIRI, MAINS DE DIEU
@@ -276,6 +277,7 @@ hint2 The CAT! He jumps down to cast. Once he has cast, he washes his ears: {str
 hinthp 12 mochi The CAT is the sorcerer! {dash} over the taut wool, keep out of the paw prints, and strike him while he washes. Or bomb his ghost | Le sorcier, c'est le CHAT ! {dash} par-dessus la laine tendue, évite les pas du géant, et frappe-le pendant sa toilette. Ou bombarde son fantôme
 barkhp 12 mochi THE CAT | LE CHAT : Ow! My EAR! | Aïe ! Mon OREILLE !
 barkhp 9 mochi THE SORCERER | LE SORCIER : Kitty, do not stand under my spells. | Minou, ne reste pas sous mes sorts.
+arcanahp 7 mochi man RAIN OF FIRE | PLUIE DE FEU
 barkhp 6 mochi THE CAT | LE CHAT : Four kingdoms, child! FOUR! | Quatre royaumes, petite ! QUATRE !
 barkhp 3 mochi THE SORCERER | LE SORCIER : Tremble! ...Are you all right, kitty? | Tremble ! ...Ça va, minou ?
 fight
@@ -442,6 +444,7 @@ hint2 Your blade slides on the ice. Wait until her hands come down, then {strike
 hint2 A bomb goes through the ice at any time: {bomb} at her ghost | Une bombe traverse la glace à tout moment : {bomb} sur son fantôme
 hint2 {dash} over a spell, then strike: a cut after a leap goes through the ice too | {dash} par-dessus un sort, puis frappe : un coup après l'élan traverse aussi la glace
 barkhp 7 desiris DESIRIS WINTER | DESIRIS WINTER : You do not scream. The others all screamed. | Tu ne cries pas. Les autres criaient tous.
+arcanahp 6 desiris desiris THE FIRST WINTER | LE PREMIER HIVER
 barkhp 3 desiris DESIRIS WINTER | DESIRIS WINTER : Why... won't you... FALL? | Pourquoi... tu ne... TOMBES pas ?
 fight
 music none
@@ -818,6 +821,7 @@ allow move strike bomb dash sight
 meter .5
 music duel_dolls
 bossbar THE TWINS | LES JUMELLES
+arcanahp 8 dollr twins THE BRIDGE CLOSES | LE PONT SE REFERME
 hint Hit them just AFTER they strike | Frappe-les juste APRÈS leur coup
 hint2 They parry. One cut after each of their blows, no more. A BOMB always gets through | Elles parent. Un seul coup d'épée après chaque attaque. Une BOMBE passe toujours
 barkfall desiris DESIRIS | DESIRIS : Get up. They are children. Loud ones. | Relève-toi. Ce sont des enfants. Bruyantes, en plus.
@@ -883,6 +887,7 @@ meter .6
 hint A lie casts no SHADOW: hit the one who has one | Un mensonge n'a pas d'OMBRE : frappe celui qui en a une
 hint2 One cut, then he guards. LEAP over his blow, or bomb his ghost. And look for the SHADOW | Un coup, puis il se protège. SAUTE par-dessus son attaque, ou bombarde son fantôme. Et cherche l'OMBRE
 barkhp 10 amblico AMBLICO | AMBLICO : Ask yourself why you cannot remember ever being wrong. | Demande-toi pourquoi tu ne te souviens d'aucune erreur.
+arcanahp 8 amblico amblico THE GARDEN OF LIES | LE JARDIN DES MENSONGES
 barkhp 5 amblico AMBLICO | AMBLICO : I did it for you, Clare! | Je l'ai fait pour toi, Clare !
 barkfall desiris DESIRIS | DESIRIS : I see four of him, too. Snow does not lie: look at the ground under them. | J'en vois quatre, moi aussi. La neige ne ment pas : regarde le sol, sous eux.
 barkfall desiris DESIRIS | DESIRIS : He is not trying to kill you. He is trying to be right. That is worse. Get up. | Il ne cherche pas à te tuer. Il cherche à avoir raison. C'est pire. Relève-toi.
@@ -1020,9 +1025,9 @@ say king [smirk>angry] KING DEV | LE ROI DEV : There she is. Strike, then. I kno
 ?father line [determined] There is a hole in your pattern, Dev. My father cut it. To my size. | Il y a un trou dans votre patron, Dev. C'est mon père qui l'a découpé. À ma taille.
 ?father say king [cold>determined] KING DEV | LE ROI DEV : ...So that is where the scissors went. | ...Voilà donc où étaient passés les ciseaux.
 say king [calm>worried] KING DEV | LE ROI DEV : And you came alone. I saw to that, too. The friend lies. The witch hates everyone. | Et tu es venue seule. À cela aussi, j'ai veillé. L'ami ment. La sorcière déteste tout le monde.
-say desiris [cold>smile] DESIRIS | DESIRIS : Equally. I said EQUALLY. He does not listen. | Autant. J'ai dit AUTANT. Il n'écoute pas.
+line [calm] The snowflake on my sleeve says nothing. Good. | Le flocon, sur ma manche, ne dit rien. Tant mieux.
 gone king
-boss king 0 -4.8
+boss king 0 -4.8 22
 bars 0
 camera 12 .55 follow
 allow move strike bomb dash sight
@@ -1031,19 +1036,73 @@ music duel_king
 bossbar KING DEV | LE ROI DEV
 hint He sidesteps, then gloats: hit him THEN | Il esquive, puis il fait le malin : frappe-le À CE MOMENT-LÀ
 hint2 One cut, then he guards. He never sees BOMBS coming: throw them at his ghost | Un coup, puis il se protège. Il ne voit jamais venir les BOMBES : vise son fantôme
-barkhp 12 king KING DEV | LE ROI DEV : Left. You always go left when you are angry. | À gauche. Tu vas toujours à gauche quand tu es en colère.
-barkhp 8 king KING DEV | LE ROI DEV : Your father stepped back, too. Just like that. | Ton père a reculé, lui aussi. Exactement comme ça.
-barkhp 4 king KING DEV | LE ROI DEV : ...I did not foresee that. | ...Ça, je ne l'avais pas prévu.
+barkhp 18 king KING DEV | LE ROI DEV : Left. You always go left when you are angry. | À gauche. Tu vas toujours à gauche quand tu es en colère.
+barkhp 15 king KING DEV | LE ROI DEV : Your father stepped back, too. Just like that. | Ton père a reculé, lui aussi. Exactement comme ça.
 barkfall desiris DESIRIS | DESIRIS : He knows where you will step. He does not know that I am counting his steps. | Il sait où tu vas poser le pied. Il ne sait pas que je compte ses pas, à lui.
 barkfall desiris DESIRIS | DESIRIS : He steps aside, then he talks. A man who talks stands still. Hit him then. | Il s'écarte, puis il parle. Un homme qui parle ne bouge pas. Frappe à ce moment-là.
 barkfall desiris DESIRIS | DESIRIS : He has studied you for years. He has had no time to study the two of us. | Il t'étudie depuis des années. Nous deux, il n'a pas eu le temps.
 barkfall desiris DESIRIS | DESIRIS : Get up, Clare. I did not give that snowflake to someone who stays down. | Relève-toi, Clare. Je n'ai pas donné ce flocon à quelqu'un qui reste par terre.
-mercy 1
+mercy 12
 fight
+music none
 allow
 bars 1
-camera 8 .36 boss
+camera 8 .34 boss
+stand 2.6
+wait .3
+say king [smirk>determined] KING DEV | LE ROI DEV : Enough. Show me the one you keep for last. | Assez. Montre-moi celle que tu gardes pour la fin.
+line [determined] Then look one second ahead, Dev. | Alors regarde une seconde plus loin, Dev.
+arcana clare>king THE SECOND AHEAD / ALREADY READ | LA SECONDE D'AVANCE / DÉJÀ LU
+stance hurt
+wait .5
+line [pain] Between two fingers. He caught it between two fingers. | Entre deux doigts. Il l'a arrêtée entre deux doigts.
+say king [calm>pain] KING DEV | LE ROI DEV : You look one second ahead. I read you for ten years. | Toi, tu regardes une seconde plus loin. Moi, je t'ai lue pendant dix ans.
+say king [cold>sad] KING DEV | LE ROI DEV : Nobody is coming, Clare. That is the best-sewn part. | Personne ne viendra, Clare. C'est la partie la mieux cousue.
+wait .5
+sfx ice
+flake 2
+wait .9
+say king [surprised>surprised] KING DEV | LE ROI DEV : ...It is snowing. Indoors. | ...Il neige. À l'intérieur.
+sfx ice
+flake 0
+actor desiris desiris 3.2 -1.2 -120
+wait .8
+say desiris [cold>surprised] DESIRIS WINTER | DESIRIS WINTER : Equally. I hate everyone EQUALLY. You never listen. | Autant. Je déteste tout le monde AUTANT. Vous n'écoutez jamais.
+line [surprised] You left your lake! | Vous avez quitté votre lac !
+say desiris [calm>smile] DESIRIS | DESIRIS : You carried a door on your sleeve all this way. Did you think that it was jewellery? | Tu portes une porte sur ta manche depuis des jours. Tu croyais que c'était un bijou ?
+say king [doubt>determined] KING DEV | LE ROI DEV : You are not in the pattern. | Vous n'êtes pas dans le patron.
+say desiris [cold>determined] DESIRIS | DESIRIS : No. Nobody asked me. It is rather the story of my life. | Non. Personne ne m'a demandé mon avis. C'est un peu l'histoire de ma vie.
+arcana desiris THE FIRST WINTER | LE PREMIER HIVER
+friend 3.2 -1.2
+stance
+bars 0
+camera 12.5 .55 follow
+allow move strike bomb dash sight
+meter 1
+music duel_king
+bossbar KING DEV | LE ROI DEV
+hint Desiris lays FROST between you and him. Stand behind it: when he crosses it, he freezes. Then {strike}! | Desiris pose du GIVRE entre lui et toi. Reste derrière : s'il le traverse, il gèle. Alors {strike} !
+hint2 Do not run around the frost. Let him come THROUGH it, then strike as much as you can | Ne contourne pas le givre. Laisse-le venir AU TRAVERS, puis frappe autant que tu peux
+hint2 He never sees BOMBS coming either: {bomb} at his ghost | Il ne voit pas venir les BOMBES non plus : {bomb} sur son fantôme
+bark desiris DESIRIS | DESIRIS : Stand behind my frost. Try to look afraid. | Reste derrière mon givre. Essaie d'avoir l'air effrayée.
+barkhp 9 king KING DEV | LE ROI DEV : Which of you... am I supposed to read? | Laquelle de vous deux... suis-je censé lire ?
+barkhp 6 king DESIRIS | DESIRIS : He is looking at me. Now, Clare. | C'est moi qu'il regarde. Maintenant, Clare.
+barkhp 3 king KING DEV | LE ROI DEV : ...I did not foresee that. | ...Ça, je ne l'avais pas prévu.
+barkfall desiris DESIRIS | DESIRIS : I did not cross a kingdom to watch you lie down. | Je n'ai pas traversé un royaume pour te regarder t'allonger.
+barkfall desiris DESIRIS | DESIRIS : Behind the frost, Clare. BEHIND. It is a simple word. | Derrière le givre, Clare. DERRIÈRE. C'est un mot simple.
+barkfall desiris DESIRIS | DESIRIS : He has studied you for years. He has had one minute to study the two of us. | Il t'étudie depuis des années. Nous deux, il n'a eu qu'une minute.
+mercy 1
+truce 0
+fight
+music none
+allow
+bars 1
+camera 8.5 .34 boss
 stand 2
+say desiris [determined>determined] DESIRIS | DESIRIS : Together. On your second. | Ensemble. À ta seconde.
+arcana clare+desiris SOLSTICE | SOLSTICE
+wait .6
+line [determined] My blade stops on his collar. There is frost on it. | Ma lame s'arrête sur son col. Elle est couverte de givre.
 wait .3
 say king [pain>angry] KING DEV | LE ROI DEV : Well? You have seen it a thousand times. Finish it. | Eh bien ? Tu l'as vu mille fois. Finis-en.
 line [worried] He is right. I have seen it. The hood. The raised hand. The King falls. | Il a raison. Je l'ai vu. La capuche. La main levée. Le Roi tombe.
@@ -1076,8 +1135,13 @@ wait 2.2
 line [calm] The dream was never wrong. | Le rêve ne s'est jamais trompé.
 line [tired] I was. I did not recognise myself. | Moi, si. Je ne m'y étais pas reconnue.
 say desiris [calm>tired] DESIRIS | DESIRIS : You lowered your sword. I would not have. | Tu as baissé ton épée. Moi, je ne l'aurais pas fait.
-line [smile] I know. | Je sais.
-say desiris [smile>smile] DESIRIS | DESIRIS : ...Come and tell me how it felt. The lake is where you left it. | ...Viens me raconter ce que ça fait. Le lac est là où tu l'as laissé.
+line [smile] I know. You would have aimed well, too. | Je sais. Et vous auriez bien visé.
+say desiris [sad>sad] DESIRIS | DESIRIS : When Aiden died I froze everything, so that nothing would ever happen again. Tonight something happened. I was standing in the middle of it. | Quand Aiden est mort, j'ai tout gelé, pour que plus rien n'arrive. Ce soir, il est arrivé quelque chose. Et j'étais au milieu.
+line [smile] And? | Et alors ?
+say desiris [cold>smile] DESIRIS | DESIRIS : Loud. Badly lit. ...Keep the snowflake. Doors are useful. | Bruyant. Mal éclairé. ...Garde le flocon. Une porte, ça sert.
+friendgone
+flake 2
+wait .8
 sew 0 2.4
 wait 2.6
 
@@ -1126,7 +1190,7 @@ north line [smile] I'm not looking ahead. I'm just looking. | Je ne regarde plus
 north line [smile] I brought your snowflake back. It never melted. | Je te rapporte ton flocon. Il n'a jamais fondu.
 north say desiris [cold>smile] DESIRIS | DESIRIS : Of course not. I was holding it. | Évidemment. Je le tenais.
 north flake 0
-north say desiris [calm>surprised] DESIRIS | DESIRIS : Walk with me. I have not crossed my own lake since Aiden. | Marche avec moi. Je n'ai pas traversé mon propre lac depuis Aiden.
+north say desiris [calm>surprised] DESIRIS | DESIRIS : Walk with me. The last time I crossed this lake I was running. To you. Do not repeat that. | Marche avec moi. La dernière fois que j'ai traversé ce lac, je courais. Vers toi. Ne le répète à personne.
 north bars 0
 north camera 11 .42 follow
 north allow move

@@ -39,7 +39,7 @@ public:
     bool french = false; bool bot = false, masher = false, slowBot = false, botHome = false, botStraight = false; Input slowIn; int unlocked = 0, resume = 0;   // resume: the chapter the title offers first
     int  chapterNow() const { return chapter; }
     bool onTitle() const { return mode == M_TITLE; }
-    bool paused = false;
+    bool paused = false; bool lowDuels = false;   // the fights seen from near the ground: a trial
     int  refused = 0; bool finished = false;
     std::string status() const;
     std::string memory() const; void remember(const std::string& s);   // what she has found and done, for good
@@ -75,6 +75,16 @@ private:
     bool inRule = false, ruleTalked = false; size_t explorePc = 0; st::V3 ruleCam; Input botHeld; int botLeg = 0; std::vector<std::string> botBeen, botLost;
     int var(const std::string& n) const; bool holds(const std::vector<std::string>& w1) const; int baseHp() const; bool placeCmd(const Cmd& c, bool& go); void install(uint32_t seed); void leave(const std::string& to); void travel(); void fire(Rule& r); int listener() const; void solved(const std::string& v); void wander(Actor& a);
     void exploreTick(Keys& k); void thingsTick(); void hurdle(int kind, float x0, float z0, float x1, float z1); float over(float x, float z) const; bool aloft = false; void thingEvent(const Ev& e); void startGame(const Cmd& c); void endGame(bool won); void gameTick(); void drawPlace(st::Frame& f); void placeUi(st::Frame& f); bool route(float gx, float gz, float r, Input& in, bool& dash); void placeBot(Keys& k);
+
+    // the great techniques (arcana.cpp)
+    struct Show { bool on = false, brief = false; int cmd = -1, who[2] = {-1, -1}, grand = -1; char join = 0; int stage = 0; float t = 0; st::V3 at; } show;   // join: '+' two together, '>' the second one breaks the first
+    std::vector<int> showSeen; float lowK = 0, waveT = -1; st::V3 waveAt, waveCol;   // already shown in this chapter: brief from then on; how low the camera is; the ring that runs over the ground afterwards
+    void startArcana(const std::string& names, int cmd, bool grand); void arcanaTick(const Keys& k); void arcanaLook(st::Frame& f); void arcanaBodies(st::Frame& f); void arcanaUi(st::Frame& f); bool caster(int who, st::V3& p) const;
+
+    // the fights from near the ground (duel.cpp): only the picture
+    struct Thrown { float dx = 0, dz = 0; double at = -9; bool last = false; }; Thrown duelThrown[MAX_E]; int duelHp[MAX_E] = {0}, duelHurts = 0; float duelK = 0, duelWide = 0, duelHit = 0, duelTop = 0, duelZoom = 0, duelEase = 0, duelMid = 0, duelFront = 0, duelSpan = 0;   // how low, how far back for a spell, for a blow; where the fighters are
+    st::V3 duelCast, duelFell;   // who is casting; where the one she struck falls
+    void duelTick(); void duelLook(st::Frame& f); void duelSky(st::Frame& f) const; st::V3 thrown(int i) const; float sheFlies(const Player& p) const;
 
     void run(); bool exec(const Cmd& c); void waitStep(const Keys& k, const Input& in); void enterWait(int kind, float t = 0); void useSet(int id, bool dream);
     void checkpoint(); void die(); void restore(); void events(); void finaleTick(); Actor* actor(const std::string& n); bool speaker(const std::string& n, st::V3& p) const; void bark(const Cmd& c); void mistake();

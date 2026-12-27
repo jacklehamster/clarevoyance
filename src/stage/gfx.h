@@ -59,6 +59,23 @@ struct Portrait {
     float phase = 0, wind = 1, breath = 1, glow = 0, spin = 0; int kind = 1, motes = 40; V3 mote{1, .8f, .4f}, key{1, 1, 1};   // kind: see VS_DUST
 };
 
+// A great technique, drawn flat over the whole screen, like a page of a manga (FS_ARCANA). One panel for each person in it.
+const int ARC_LINES = 20;                          // the emblem behind somebody: at most that many threads
+struct Panel {
+    int art = -1;                                  // the drawing (gfxArcana)
+    V3 col{1, 1, 1}, deep{0, 0, .1f};              // the colour of the power, of the night behind
+    float x = 0, y = 0, w = 1280, h = 720;         // where the drawing goes
+    float hx = 640, hy = 360;                      // where the power gathers, and where it leaves from
+    float go = 0;                                  // 0 the gesture is held, 1 it is let go
+    int n = 0; V4 line[ARC_LINES];                 // the emblem, on the screen
+};
+struct Arcana {
+    float in = 0;                                  // 0..1, how much of the screen it has taken; 0: nothing is drawn
+    float k = 0;                                   // how far into the gesture, 0..1
+    float split = 0, rip = 0;                      // two panels: side by side; or the second one tears the first open, 0..1
+    float flash = 0; Panel p[2];
+};
+
 struct Post {
     float exposure = 1, bloom = 1, vignette = 1, aberration = 0, grain = 1;
     float focus = 12, dof = .55f;                // tilt-shift: distance in focus, strength
@@ -89,7 +106,7 @@ struct Frame {
     std::vector<Draw> draws;
     std::vector<Sprite> sprites;
     std::vector<Fx> fx;
-    std::vector<UiQuad> ui; std::vector<Portrait> portraits;
+    std::vector<UiQuad> ui; std::vector<Portrait> portraits; Arcana arcana;
     Post post;
 };
 
@@ -101,6 +118,7 @@ void gfxResize(int w, int h, float quality = 1);   // output size in pixels; the
 void gfxFinish();                              // wait for the GPU (benchmarks only)
 int  gfxMesh(const std::vector<Vtx>& v, const std::vector<uint32_t>& idx, int reuse = -1);
 int  gfxFace(const char* name);                 // loads art/solstice/face_<name>.png once; -1 if missing (<name>_b: the medallion, <name>_h: the map of the hair)
+int  gfxArcana(const char* name);               // loads art/solstice/arc_<name>.png once (tools/faces/arcana.py)
 void gfxNeedSheet(int id, const char* name);   // loads art/solstice/<name>_{c,n}.png once
 void gfxDropSheets();                          // forget all (chapter change)
 bool gfxSheetReady(int id);

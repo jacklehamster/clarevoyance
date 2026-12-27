@@ -15,7 +15,7 @@
 namespace sol {
 const int   HZ = 60, HORIZON = 60;             // one second ahead
 const int   SIGHT_SLOW = 7;                    // in the Sight the world moves 1 tick in 7
-const int   MAX_E = 12, MAX_CUT = 28, MAX_SHOT = 28, MAX_HAZ = 28;
+const int   MAX_E = 12, MAX_CUT = 28, MAX_SHOT = 28, MAX_HAZ = 64;
 const int   PLAYER_HP = 5;
 const int   BOMB_DMG = 2;                       // knots a bomb takes
 const int   CUT_T = 6;                         // from the press to the blade: a tenth of a second
@@ -23,6 +23,7 @@ const int   COMBO = 3;                         // cuts in a row; the last one is
 const int   MAX_BOMB = 8, BOMB_CD = 105, BOMB_FLY = 22;   // ticks before the next bomb; ticks in the air
 const float BOMB_R = 1.75f, BOMB_FAR = 5.5f;    // how wide it bursts; how far she throws
 const int   THREAD_WAIT = 45, THREAD_TURN = 75; // the Seamstress pulls her thread taut, then it makes half a turn
+const int   FROST_T = 170;                     // how long a circle of frost waits for the King
 const int   EDGE_T = 150;                      // after a rush through a blow, the next cut is sharp for this long
 
 enum Kind : uint8_t { K_GUARD, K_LANCER, K_ARCHER, K_BRUTE, K_HIRI, K_HELPER, K_SPIROLO, K_DOLLR, K_DOLLB, K_AMBLICO, K_KING, K_SEAM, K_DESIRIS, K_MAD, K_MAN, K_MOCHI, K_DUMMY, K_COUNT };
@@ -34,14 +35,15 @@ struct Enemy {
     int16_t t = 0, hp = 1, hpMax = 1, cd = 0, flash = 0, evade = 0, combo = 0, cdSide = 0, x0 = 0;   // x0: where a straw man is in his swing
     float x = 0, z = 0, yaw = 0, dx = 0, dz = 1, tx = 0, tz = 0;
     bool carried() const { return kind == K_MOCHI && var; }                    // in the arms of the man: nothing reaches him there
-    bool nobody() const { return kind == K_MAN || carried(); }                 // not somebody one can fight
+    bool friendly() const { return kind == K_DESIRIS && var; }                 // Desiris, on the last night: she fights beside Clare
+    bool nobody() const { return kind == K_MAN || carried() || friendly(); }   // not somebody one can fight
     bool unseen() const { return hidden && seen <= 0 && st != E_DEAD; }   // nobody can tell he is there
     bool committed() const { return st == E_WIND || st == E_STRIKE || st == E_RECOVER || st == E_HURT || st == E_STUN; }
 };
 struct Cut { float x = 0, z = 0, yaw = 0; int16_t t = 0; uint8_t on = 0, foe = 0, side = 0, sharp = 0; uint16_t hit = 0; };   // t counts down; ≤0 = landing; hit: whom it has touched
 struct Bomb { float x0 = 0, z0 = 0, x = 0, z = 0; int16_t t = 0; uint8_t on = 0; };   // from her hand (x0,z0) to (x,z); bursts at t = 0
 struct Shot { float x = 0, z = 0, vx = 0, vz = 0; int16_t life = 0; uint8_t on = 0, kind = 0, from = 0; };   // kind 0 arrow, 1 shard/needle
-enum HazKind : uint8_t { H_DISC, H_HOLE, H_HAND, H_FIST, H_NEEDLE, H_THREAD, H_SPIKE, H_FLASK, H_FIRE, H_PAW };   // H_FIST: where an unseen helper will strike; H_THREAD: a taut thread turning about the origin; x = first angle, z = which way, r = reach; H_SPIKE: ice that comes up; H_FLASK: thrown by the Doctor; H_FIRE: falls from the sky; H_PAW: a step of a cat too big to be seen
+enum HazKind : uint8_t { H_DISC, H_HOLE, H_HAND, H_FIST, H_NEEDLE, H_THREAD, H_SPIKE, H_FLASK, H_FIRE, H_PAW, H_FROST };   // H_FIST: where an unseen helper will strike; H_THREAD: a taut thread turning about the origin; x = first angle, z = which way, r = reach; H_SPIKE: ice that comes up; H_FLASK: thrown by the Doctor; H_FIRE: falls from the sky; H_PAW: a step of a cat too big to be seen; H_FROST: Desiris's, for the King alone
 struct Haz { float x = 0, z = 0, r = 1; int16_t t = 0; uint8_t on = 0, kind = 0, from = 0; };
 struct Player {
     float x = 0, z = 0, yaw = 3.14159f, vx = 0, vz = 0, dx = 0, dz = -1, hx = 0, hz = 0;  // hx,hz: habit (smoothed velocity)
@@ -63,11 +65,14 @@ struct World {
     uint32_t tick = 0, wtick = 0, rng = 1;
     Player p; Enemy e[MAX_E]; Cut c[MAX_CUT]; Bomb o[MAX_BOMB]; Shot s[MAX_SHOT]; Haz h[MAX_HAZ];
     Bounds b;
-    uint8_t ice = 0, sightOk = 0, canStrike = 1, canDash = 1, canBomb = 1, mercy = 0, ally = 0, lies = 0, chase = 0, truce = 0, help = 0;   // help: Desiris breaks the ice for her, or freezes the Doctor, after too many defeats; truce: nobody attacks; ally: Clare is the player's to move; mercy: the King, Desiris or Mochi stops at one breath; lies: false Amblicos to keep up
+    uint8_t ice = 0, sightOk = 0, canStrike = 1, canDash = 1, canBomb = 1, mercy = 0, ally = 0, lies = 0, chase = 0, truce = 0, help = 0;   // help: Desiris breaks the ice for her, or freezes the Doctor, after too many defeats; truce: nobody attacks; ally: Clare is the player's to move; mercy: the King, Desiris, Mochi or the Seamstress stops there, at that many knots; lies: false Amblicos to keep up
+    uint8_t grand = 0; int16_t grandT = 0; float grandX = 0, grandZ = 0;   // a great technique is under way: the kind of whoever casts it, since when, from where
     float chaseZ = 0; int16_t chaseT = 0; int16_t bossHp = 0, bossMax = 0; int16_t hurtsTaken = 0, cutsHit = 0;
 
     Enemy* spawn(int kind, float x, float z, int hp = 0);
     Enemy* dummy(float x, float z, float dx, float dz, float reach, float speed);   // a straw man on a rail: slides about (x,z), never strikes
+    Enemy* join(float x, float z);              // Desiris comes to fight beside Clare
+    void startGrand(int kind);                  // everybody holds still while the great pattern of `kind` falls; then he is out of breath
     int  foes() const;                          // living enemies that count
     void step(const Input& in, std::vector<Ev>* ev);          // one player tick (and maybe a world tick)
     void stepWorld(std::vector<Ev>* ev);                      // one world tick, Clare inert

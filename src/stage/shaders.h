@@ -342,6 +342,30 @@ void main(){ vec2 p=uv; float rw=uP1.w; if(rw>0.){ float b=floor(p.y*90.); p.x+=
  col+=(h21(gl_FragCoord.xy+fract(uTime)*61.)-.5)*.022*uP2.x; if(rw>0.) col*=1.-.18*rw*step(.5,fract(gl_FragCoord.y*.25)); col=mix(col,uFade.rgb,uFade.a); float lb=uP2.y*.105; float ed=min(uv.y,1.-uv.y); if(ed<lb&&uP2.z>.5) col=vec3(0.); else if(ed<lb){ vec2 sc=uv*vec2(uRes.x/uRes.y,1.); vec2 w=sc*150.; float we=mod(floor(w.x)+floor(w.y),2.)>.5?1.-abs(fract(w.x)-.5):1.-abs(fract(w.y)-.5); col=vec3(.030,.038,.085)*we; float de=abs(ed-lb+.010); if(de<.0022&&fract(sc.x*26.)<.62) col=vec3(.80,.58,.26)*(1.-de/.0036); } o=vec4(col,1.); }
 )";
 
+// A great technique, over the whole screen (Frame::arcana). Everything here is drawn in screen units, 1280 by 720.
+static const char* FS_ARCANA = R"(
+in vec2 uv; layout(location=0) out vec4 o; uniform sampler2D uArt0,uArt1; uniform float uTime; uniform vec4 uA,uB; uniform vec4 uRect[2],uHand[2],uCol[2],uDeep[2],uLine[40];
+float ns(vec2 p){ vec2 i=floor(p),f=fract(p); f=f*f*(3.-2.*f); return mix(mix(h21(i),h21(i+vec2(1,0)),f.x),mix(h21(i+vec2(0,1)),h21(i+vec2(1,1)),f.x),f.y); }
+float cloud(vec2 p){ return ns(p)*.55+ns(p*2.1+7.)*.3+ns(p*4.3+3.)*.15; }
+vec4 art(int q,vec2 s){ vec2 t=(s-uRect[q].xy)/uRect[q].zw; if(t.x<0.||t.y<0.||t.x>1.||t.y>1.) return vec4(0.); return q==0?textureLod(uArt0,t,0.):textureLod(uArt1,t,0.); }
+vec3 panel(int q,vec2 s){ vec3 C=uCol[q].rgb,D=uDeep[q].rgb; vec2 H=uHand[q].xy,d=s-H; float r=length(d),an=atan(d.y,d.x),go=uHand[q].w,k=uA.z; vec2 mid=vec2(uRect[q].x+uRect[q].z*.5,300.);
+ float m=length((s-mid)*vec2(.8,1.)); vec3 col=D*(1.25-.8*smoothstep(80.,760.,m));
+ float cl=cloud(vec2(s.x*.004+uTime*.05,s.y*.0024+uTime*.35)+float(q)*9.); col+=C*pow(cl,3.)*mix(.55,.9,go);
+ vec2 g=s/26.; float st=h21(floor(g)+float(q)*31.); col+=vec3(.8,.9,1.)*step(.93,st)*smoothstep(.16,.0,length(fract(g)-.5))*(.5+.5*sin(uTime*3.+st*90.))*(1.-go);
+ if(go<.5){ int n=int(uHand[q].z); float sew=k*1.7*float(n); for(int i=0;i<n;i++){ vec4 l=uLine[q*20+i]; vec2 a=l.xy,b=l.zw,e=b-a; float L=length(e),t=clamp(dot(s-a,e)/(L*L),0.,1.),dd=length(s-a-e*t),on=clamp(sew-float(i),0.,1.); if(t<=on&&on>0.){ float dash=smoothstep(.10,.20,abs(fract(t*L/26.)-.5)); col+=(C*.6+.4)*(smoothstep(3.4,1.6,dd)*dash+.22*smoothstep(26.,0.,dd))*.95; } float kn=min(length(s-a),length(s-b)*(on>=1.?1.:99.)); if(on>0.) col+=(C*.4+.6)*(smoothstep(7.,4.,kn)+.4*smoothstep(26.,0.,kn)); }
+  float c=floor(an*28.),sp=h21(vec2(c,3.)),ph=fract(uTime*(1.1+sp)+sp*7.),R=mix(620.,40.,ph*ph); float ray=smoothstep(.34,.0,abs(fract(an*28.)-.5))*smoothstep(70.,0.,abs(r-R))*step(.45,sp); col+=C*ray*1.3*smoothstep(.05,.3,k); }
+ else { float c=floor(an*46.),sp=h21(vec2(c,floor(uTime*18.))),w=smoothstep(.5,.12,abs(fract(an*46.)-.5)); float ray=w*step(.42,sp)*smoothstep(120.+300.*sp,520.+200.*sp,r); col=mix(col,C*.75+.25,ray*.85); float R=60.+k*1500.; col+=C*smoothstep(90.,0.,abs(r-R))*(1.-k)*1.6; col+=C*.9*exp(-r/170.)*(1.4-k); }
+ float aura=0.; for(int i=0;i<10;i++){ float a=float(i)*.6283+uTime; vec2 of=vec2(cos(a),sin(a))*(14.+8.*ns(s*.02+vec2(0.,uTime*3.))); aura+=art(q,s+of+vec2(0.,12.)).a; } aura/=10.;
+ col+=C*aura*mix(.75,1.1,go); vec4 A=art(q,s); vec3 P=A.rgb*(1.-.12*go); float lit=exp(-r/(go>.5?330.:210.))*(go>.5?.55*(1.3-k):.15+.6*k*k); P+=A.a*C*lit*.7; col=col*(1.-A.a)+P;
+ if(go<.5){ float R=8.+40.*k*k; float pu=.85+.15*sin(uTime*40.); col+=(C*.7+.3)*(exp(-r/(R*pu))*1.5*k+smoothstep(.12,.0,abs(fract(an*.955+uTime*.35)-.5))*exp(-r/90.)*k*.5); }
+ return col; }
+void main(){ vec2 s=vec2(uv.x,1.-uv.y)*vec2(1280.,720.); float shake=(uA.y>.5?(1.-uA.z)*9.:uA.z*2.); s+=vec2(sin(uTime*83.),cos(uTime*97.))*shake;
+ int q=0; float seam=1e5; if(uB.x>0.){ seam=s.x-640.+(s.y-360.)*.30; if(seam>0.) q=1; }
+ if(uB.y>0.){ float t=s.x*.82-(720.-s.y)*.57-240.,jag=(ns(vec2((s.x*.57+s.y*.82)*.03,2.))-.5)*70.,e=uB.y*uB.y*1000.; seam=e-abs(t-60.+jag); if(seam>0.) q=1; }
+ vec3 col=panel(q,s); if(uB.x>0.||(uB.y>0.&&uB.y<1.)){ float a=abs(seam); col=mix(col,vec3(1.),smoothstep(6.,3.,a)); col+=(uCol[0].rgb+uCol[1].rgb)*.35*smoothstep(40.,0.,a); }
+ float vg=length((uv-.5)*vec2(1.1,1.)); col*=1.-.55*smoothstep(.38,.75,vg); col=mix(col,vec3(1.),uA.w);
+ float w=(uv.x*.62+uv.y*.38)*1.25+.12*(ns(uv*vec2(9.,26.))-.5),e=uA.x*1.5-w; float a=smoothstep(0.,.012,e); col=mix(uCol[0].rgb*.6+.5,col,smoothstep(.0,.07,e)); if(uA.x>=1.) { a=1.; } o=vec4(clamp(col,0.,1.)*a,a); }
+)";
 static const char* VS_UI = R"(
 layout(location=0) in vec2 aQ; layout(location=4) in vec4 iR; layout(location=5) in vec4 iUV; layout(location=6) in vec4 iC; layout(location=7) in vec4 iP; uniform vec2 uScreen; out vec2 uv,q; flat out vec4 c,p; flat out vec2 sz;
 void main(){ q=aQ; uv=mix(iUV.xy,iUV.zw,aQ); c=iC; p=iP; sz=iR.zw; vec2 s=iR.xy+aQ*iR.zw; vec2 n=vec2(s.x/uScreen.x*2.-1.,1.-s.y/uScreen.y*2.); gl_Position=vec4(n,0.,1.); }
