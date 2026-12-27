@@ -49,7 +49,7 @@ const float FORK_Z = -11.5f, FORK_SIDE = .6f, FORK_END = -13;   // the last fork
 const float CREDITS_TIME = 3;              // before SPACE may leave them
 const float LINE_GUARD = .3f, FIGHT_GUARD = 1.2f;   // whoever is still hammering the sword must not skip what is said
 const int MISSED_HINT = 3;                 // cuts wasted on Hiri before the next hint
-const float CAT_ARMS = .56f, CAT_OUT = .26f, CAT_BIG = 1.3f, HOP_H = 1.1f;    // Mochi in the arms of his man: how high, how far in front; the top of his jump
+const float CAT_ARMS = .49f, CAT_OUT = .26f, CAT_BIG = 1.3f, HOP_H = 1.1f;    // Mochi in the arms of his man: how high, how far in front; the top of his jump
 const int HOLE_CLOSE = 40;                 // ticks: the ice heals once the fight is over
 const int TWINS_HP = 16;                   // the two share one life
 const float STILL_TIME = 3;                // standing there this long: say where to go
@@ -342,7 +342,7 @@ void Director::drawWorld(Frame& f, const World& W, bool visions) {
 
 // Nobody tells the renderer who is who: a body is found again by its sheet and by being the nearest one to where it was.
 // How much hair and cloth swing: the machine is stiff, a veil of snow and a scarf of wind are not.
-static float looseness(int sheet) { switch (sheet) { case SH_SEAM: return 0; case SH_WHEEL: return .5f; case SH_GUARD: case SH_LANCER: case SH_ARCHER: case SH_BRUTE: case SH_CITYA: return .6f; case SH_DESIRIS: return 1.5f; case SH_SPIROLO: return 1.8f; case SH_SKIV: case SH_SHADOW: return 2; case SH_AMBLICO: return 1.5f; default: return 1; } }
+static float looseness(int sheet) { switch (sheet) { case SH_SEAM: return 0; case SH_WHEEL: return .5f; case SH_GUARD: case SH_LANCER: case SH_ARCHER: case SH_BRUTE: case SH_CITYA: return .6f; case SH_DESIRIS: return 1.5f; case SH_SPIROLO: return 1.8f; case SH_SKIV: case SH_SHADOW: return 2; case SH_AMBLICO: case SH_MAN: return 1.5f; default: return 1; } }
 const float WAKE_REACH = 1.4f, WAKE_EASE = .30f, WAKE_MAX = 14, BURST_FADE = 4.5f;
 void Director::trail(Frame& f) {
     std::vector<Wake> next; for (Sprite& s : f.sprites) { if (s.ghost > 0) continue;
@@ -384,7 +384,7 @@ static const Mood MOODS[] = {
     {"spirolo", AIR_WIND, 34, {.55f, 1, .88f}, 1.6f, 1.5f, 0, .22f, {.88f, 1.06f, 1.02f}}, {"dollr", AIR_PETALS, 44, {1, .74f, .82f}, .35f, .25f, 0, .03f, {1.08f, .94f, .94f}}, {"dollb", AIR_PETALS, 44, {.95f, .16f, .22f}, .35f, .25f, 0, -.03f, {1.08f, .94f, .94f}},
     {"amblico", AIR_DUST, 54, {.80f, .42f, 1}, 1.2f, .8f, 0, -.05f, {1, .92f, 1.10f}}, {"king", AIR_EMBERS, 60, {1, .42f, .12f}, .5f, 1.2f, 0, .02f, {1.10f, .96f, .86f}}, {"seam", AIR_DUST, 30, {1, .70f, .30f}, .12f, 0, 0, .10f, {1.06f, .99f, .90f}},
     {"mad", AIR_SPARKS, 16, {.45f, 1, .62f}, .5f, 1.3f, 0, .06f, {.92f, 1.08f, .94f}}, {"gown", 0, 0, {0, 0, 0}, .35f, .9f, 0, 0, {1, 1, 1}}, {"wheel", 0, 0, {0, 0, 0}, .35f, .8f, 0, 0, {1, 1, 1}},
-    {"cat", AIR_EMBERS, 40, {.40f, 1, .74f}, .8f, 1, 0, .05f, {.98f, 1.03f, .98f}}, {"man", AIR_SNOW, 40, {1, .96f, .90f}, .3f, 1.1f, 0, .02f, {1.06f, 1, .92f}},
+    {"cat", AIR_EMBERS, 40, {.40f, 1, .74f}, .8f, 1, 0, .05f, {.98f, 1.03f, .98f}}, {"man", AIR_EMBERS, 54, {1, .34f, .16f}, 1.3f, .9f, 0, .04f, {1.06f, .97f, .96f}},
     {"guard", AIR_EMBERS, 50, {1, .55f, .18f}, 0, .8f, 1, .02f, {1.08f, .98f, .88f}} };
 static const Mood& moodOf(const char* name) { for (const Mood& m : MOODS) if (!strcmp(m.name, name)) return m; return MOODS[0]; }
 static const float FACE_MEDAL = 78, FACE_MIDDLE = 108;   // from the top of the moving part of a face: the middle of the medallion, of the head

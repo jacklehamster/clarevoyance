@@ -568,8 +568,8 @@ say cat [smug] THE CAT | LE CHAT : Meow. | Miaou.
 line [doubt] He was looking at me before I came. | Il me regardait déjà avant que j'arrive.
 end
 when talk man
-!mochi say man AN ORDINARY MAN | UN HOMME ORDINAIRE : Nice cat, isn't he? He follows me everywhere. I choose all our routes. | Beau chat, hein ? Il me suit partout. C'est moi qui choisis tous nos trajets.
-?mochi say man AN ORDINARY MAN | UN HOMME ORDINAIRE : Have you seen a cat? ...Funny. I do not remember why I came to this kingdom. | Vous n'auriez pas vu un chat ? ...C'est drôle. Je ne sais plus pourquoi je suis venu dans ce royaume.
+!mochi say man [smirk] A MAN IN A RED CAPE | UN HOMME EN CAPE ROUGE : Nice cat, isn't he? He follows me everywhere. I choose all our routes. | Beau chat, hein ? Il me suit partout. C'est moi qui choisis tous nos trajets.
+?mochi say man [doubt] A MAN IN A RED CAPE | UN HOMME EN CAPE ROUGE : Have you seen a cat? ...Funny. I do not remember why I came to this kingdom. The cape suits me, though. | Vous n'auriez pas vu un chat ? ...C'est drôle. Je ne sais plus pourquoi je suis venu dans ce royaume. Mais la cape me va bien.
 end
 when talk m1
 say m1 A MOTH | UNE MITE : I sell holes. Very old, very fine. You put them where you need a window. | Je vends des trous. Très anciens, très fins. On les met là où il manque une fenêtre.

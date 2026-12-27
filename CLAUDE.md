@@ -330,7 +330,7 @@ one second late: throw it at the ghost of where he will be. It does not use `src
   After `HELP_AFTER` defeats in one fight the wounds stay and Desiris breaks Spirolo's ice (`World::help`): the game can be finished.
   The great ones (Hiri's helpers, the twins, Amblico, the King) take one plain cut per opening, then guard: `theGreatOnesAreRead`
   Desiris starts as an enemy (chapter 4: her ice refuses plain cuts except just after a spell) and is an ally against Dr. Mad (chapter 5): `theWitchAndTheDoctor`.
-  Mochi (chapter 3) is the wizard and his man (`K_MAN`) has no ghost, since he decides nothing: that is the clue, never give the man one. The cat can be cut only while he washes: `theCatIsTheWizard`
+  Mochi (chapter 3) is the wizard and his man (`K_MAN`) has no ghost, since he decides nothing: that is the clue, never give the man one. The man looks and talks like a manga villain (red cape, long black hair, a cat's paw for a clasp: the user asked for it) and believes that the magic is his; he has none. The cat can be cut only while he washes: `theCatIsTheWizard`
   Hiri's two helpers are never shown, not even as ghosts (`Enemy::unseen`): only their impact is (`H_FIST`); Hiri herself leaps away from everything: `nobodyTouchesHiri`
 - `src/solstice/director.*` — runs `src/levels/solstice/story.txt` (all dialogue, staging and
   fights are data; the commands are listed at the top of `director.cpp`)

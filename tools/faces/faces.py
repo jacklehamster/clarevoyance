@@ -33,7 +33,7 @@ RIGHT = ('clare', 'gown')            # who looks to the right; the others are mi
 VX, VY, ZOOM = 60, 88, 1.25          # what of the 600 x 690 drawing is in the picture, and how much larger
 PX, PW, PH = 168, 264, 262           # the part of it that moves, in pixels
 FACE_TOP = 234                       # where that part starts, in the drawing
-HEAD = dict(mad=-34, spirolo=-28, hiri=-24, desiris=-22, seam=-36, king=-20, dollr=-14, dollb=-14)   # who needs head room, for a crown or a top-knot
+HEAD = dict(man=-46, mad=-34, spirolo=-28, hiri=-24, desiris=-22, seam=-36, king=-20, dollr=-14, dollb=-14)   # who needs head room, for a crown or a top-knot
 def top(name): return round((FACE_TOP - VY - HEAD.get(name, 0)) * ZOOM)
 INK, GOLD, NIGHT = '#120820', '#e2b04e', '#1c1740'
 
@@ -83,7 +83,7 @@ def strands_(p, w, pal, rnd, kind):
     for i in range(n):
         t = rnd.uniform(-1.12, 1.12); d = rnd.uniform(-.22, .22); a = rnd.choice((0, 0, 1, 3)); b = len(N) - rnd.choice((0, 0, 1, 3, 5)); o += line(P([(x + dx * (t + d * k / len(N)), y + dy * (t + d * k / len(N))) for k, (x, y, dx, dy) in enumerate(N[a:b])], False), rnd.choice(u), rnd.uniform(.45, 1.15), f'opacity="{rnd.uniform(.45, .95):.2f}"')
     return o
-SHAPE = dict(taper=lambda t: min(1, .55 + t * 4) * (1 - t ** 2.6) ** .8, leaf=lambda t: math.sin(math.pi * min(1, max(0, t))) ** .75, band=lambda t: 1)
+SHAPE = dict(taper=lambda t: min(1, .55 + t * 4) * (1 - t ** 2.6) ** .8, leaf=lambda t: math.sin(math.pi * min(1, max(0, t))) ** .75, band=lambda t: 1, spike=lambda t: min(1, .55 + t * 4) * (1 - t) ** .62)
 def hang(N):
     """the same ribbon in the map of the hair: how free it is, and which way it runs"""
     n = len(N) - 1; free = min(1, sum(math.hypot(N[i+1][0] - N[i][0], N[i+1][1] - N[i][1]) for i in range(n)) / 430); o = ''
@@ -463,20 +463,26 @@ def cat(e, talk):
     o += line(f'M308,378 V392 M308,392 C{304},{402+k*3} {284},{404} {270},{396-k*9} M308,392 C{314},{402+k*3} {332},{404} {346},{395-k*9}', '#5a3a3a', 3.4)
     o += fill('M292,366 C298,361 320,361 325,366 C324,376 314,382 308,383 C302,382 293,376 292,366Z', '#e08a88') + line('M292,366 C298,361 320,361 325,366 C324,376 314,382 308,383 C302,382 293,376 292,366Z', '#7a3a40', 2) + ell(302, 367, 5, 2.4, '#ffffff', 'opacity=".7"')
     return look_left(o + ''.join(ell(x + q * j * 9, y + (j % 2) * 7, 1.6, 1.6, '#8a7464') for q, x, y in ((-1, 280, 384), (1, 336, 384)) for j in range(3)))
-@cast('man', ['smile', 'calm', 'surprised', 'doubt'])
+@cast('man', ['smirk', 'cold', 'surprised', 'doubt', 'smile'])
 def man(e, talk):
-    r = random.Random(5); hair = ('#4a2c18', '#7a5030', '#a87848', '#d8a870'); wool = ('#7a1e24', '#b03a34', '#d8685a', '#f0a090'); e = dict(e, blush=.9)
-    m = dict(MAN, face=skull(12, 4, 12), skin='#f2cba4', sk2='#d8a47c', sk3='#a86a50', blush='#e88a70', ew=23, eh=15, ir=11.5, iris=('#3a2010', '#7a4a24', '#c89858'), lash='#3a2418', brow='#6a4426', bw=13, bu=17, my=412, mw=19, lip='#b8604a', lipi='#5a2018', lipo=.3, near=[(206, 260), (198, 330), (216, 384), (300, 442)])
-    tash = ''.join(rib([(318, 384), (318 + q * 20, 378), (318 + q * 46, 392), (318 + q * (60 if q < 0 else 48), 380)], 23, hair, r) + rib([(318, 386), (318 + q * 16, 388), (318 + q * 34, 402), (318 + q * (54 if q < 0 else 44), 398)], 15, hair, r) for q in (-1, 1)); m['lip_over'] = tash + ell(326, 366, 19, 15, '#eeb490') + ell(326, 366, 19, 15, '#e07a64', 'opacity=".45" ' + soft(5)) + line('M308,370 C312,382 338,384 344,370', '#a86a50', 2.2) + ell(321, 360, 5, 3.4, '#fff', 'opacity=".8"')
-    def button(i): return ell(300, 126, 13, 13, '#c89858') + ell(300, 126, 9, 9, '#8a5a30') + ell(296.5, 126, 1.8, 1.8, '#2c1c14') + ell(303.5, 126, 1.8, 1.8, '#2c1c14') if i % 2 else line('M286,126 H314 M292,120 L308,132 M308,120 L292,132', '#e8dcc4', 2)
-    o = medallion(button, 14, '#4a3626', '#d8b078') + neck(m, 10) + cloth('M232,462 C160,496 92,522 68,590 L48,700 H552 L530,588 C500,520 430,494 368,464 L300,560Z', '#a87440', '#6a4222', 'M430,510 C486,528 530,576 552,700 H440Z') + line('M302,560 V700', '#5a3418', 3) + ''.join(ell(328, y, 12, 12, '#f0e4cc') + ell(328, y, 12, 12, 'url(#satin)') + ell(324, y, 2, 2, '#5a3418') + ell(332, y, 2, 2, '#5a3418') for y in (606, 660))
-    for i in range(9): t = i / 8; o += rib([(212 + 6 * t, 436 + 70 * t), (260, 486 + 74 * t), (340, 490 + 74 * t), (394 - 6 * t, 438 + 70 * t)], 18, wool, r, 'band')
-    for i in range(6): o += rib([(352 + i * 11, 516), (362 + i * 11, 570), (350 + i * 12, 620), (356 + i * 13, 676)], 17, wool, r)
-    h = ''.join(rib([(x, 250), (x + q * 10, 280), (x + q * 6, 316), (x - q * 2, 350 - 14 * i)], 24, hair, r) for q, x0 in ((-1, 214), (1, 394)) for i, x in enumerate((x0, x0 + q * 9))) + head(m, e, talk)
-    h += cloth('M196,238 C188,150 236,96 302,94 C372,96 416,148 408,236 C350,214 256,214 196,238Z', '#b03a34', '#6e1a20') + ''.join(line(f'M{212+i*24},{232-14*math.sin(i/7.5*3.14):.0f} C{214+i*23},{180} {250+i*13},{120} {288+i*3.6:.0f},{100}', '#7a1e24', 2.6, 'opacity=".7"') for i in range(8))
-    h += ''.join(rib([(190 + i * 15.5, 258 - 24 * math.sin(i / 14 * 3.14)), (194 + i * 15.5, 240 - 24 * math.sin(i / 14 * 3.14)), (198 + i * 15.5, 226 - 24 * math.sin(i / 14 * 3.14)), (200 + i * 15.5, 206 - 24 * math.sin(i / 14 * 3.14))], 26, ('#b8a48c', '#e8dcc4', '#faf2e0', '#ffffff'), r, 'leaf') for i in range(15))
-    h += ''.join(rib([(302, 92), (302 + 18 * math.sin(a), 92 - 18 * math.cos(a)), (302 + 30 * math.sin(a), 90 - 28 * math.cos(a)), (302 + 38 * math.sin(a), 92 - 32 * math.cos(a))], 15, ('#b8a48c', '#e8dcc4', '#faf2e0', '#ffffff'), r) for a in [i * 6.283 / 16 for i in range(16)])
-    return look_left(o + turn(-3, 300, 430, h))
+    """he looks like the villain of the story, and believes it: the only true sign is the clasp of his cape, a cat's paw"""
+    r = random.Random(5); hair, back, white = ('#07060f', '#1b1a30', '#3f4274', '#a9b8f4'), ('#04040a', '#100f1e', '#25264a', '#4c5088'), ('#8a8294', '#d8d0d8', '#f6f0f0', '#ffffff')
+    m = dict(MAN, face=skull(3, 19, 1), skin='#f8e2d6', sk2='#d2aaac', sk3='#7c465e', blush='#b87a90', white='#fff6f4', ew=32, eh=14.5, ir=12.5, slant=11, lash='#160a18', lw=6.5, wing=.20, iris=('#4a0416', '#d4183a', '#ffa070'), brow='#17131f', bw=10.5, bu=10, my=411, mw=24, lip='#a05a62', lipi='#4a1424', lipo=.26, undero=.40,
+        marks=brush([(236, 366), (246, 384), (262, 402), (280, 414)], 7, '#7c465e', .4, .1, 'opacity=".28" ' + soft(5)) + brush([(384, 358), (378, 374), (368, 390), (354, 404)], 7, '#7c465e', .4, .1, 'opacity=".28" ' + soft(5)) + brush([(322, 300), (318, 318), (318, 332), (324, 344)], 2.2, '#7c465e', .5, .1, 'opacity=".45"'))   # hollow cheeks, a straight nose
+    o = medallion(lambda i: line('M288,140 C284,122 296,118 300,104 C304,118 318,122 312,140 C308,148 292,148 288,140', '#ff8a5a', 2) + ell(300, 137, 3, 5, '#ffd08a') if i % 2 else fill('M300,146 L296,126 L300,108 L304,126Z', '#c8283a'), 18, '#2a0a18', '#d8864a')      # the fire that he believes is his
+    o += fan([(250, 150), (140, 210), (186, 380), (104, 610)], [(330, 170), (250, 270), (262, 440), (214, 650)], 7, 52, back, r) + fan([(380, 180), (450, 260), (408, 400), (476, 600)], [(350, 200), (400, 300), (376, 420), (410, 640)], 4, 44, back, r) + neck(m, 13)
+    o += cloth('M226,474 C262,520 326,528 374,480 L404,700 H198Z', '#1d1a2c', '#0b0914', 'M330,520 L374,480 L404,700 H344Z') + line('M301,520 V700', '#c8ccdc', 2) + ''.join(gem(301, y, 4.5, 4.5, '#dfe4f2') for y in (640, 672)) + cloth('M242,440 C256,474 340,480 356,444 L364,484 C340,520 262,518 234,482Z', '#2a2640', '#100d1c')
+    o += cloth('M236,486 C176,512 104,524 74,584 L46,700 H232 C250,640 254,560 236,486Z', '#c41c2e', '#5e0818', 'M74,584 C108,606 122,650 124,700 H46Z') + cloth('M366,486 C424,512 496,526 526,584 L554,700 H372 C350,640 346,560 366,486Z', '#aa1426', '#4e0614', 'M440,526 C484,536 530,580 554,700 H452Z')
+    for d in ('M150,548 C176,590 186,640 184,700', 'M206,520 C222,580 222,640 212,700', 'M400,520 C388,580 388,640 400,700', 'M456,548 C432,590 424,640 428,700'): o += line(d, '#4e0614', 5, 'opacity=".55"')
+    wing = lambda out, lin, edge: cloth(out, '#d42236', '#6a0a1c') + cloth(lin, '#2c0a18', '#12040c') + braid(edge, 4, '#e8a850')          # the collar stands up to his cheeks, and it is black inside
+    o += wing('M240,500 C190,486 148,440 138,352 C176,392 226,410 246,430Z', 'M244,496 C206,474 172,436 156,384 C190,408 226,420 244,438Z', 'M138,352 C148,440 190,486 240,500') + wing('M362,500 C414,486 452,440 462,356 C424,394 376,412 354,432Z', 'M358,496 C396,474 428,436 444,388 C410,410 376,422 356,440Z', 'M462,356 C452,440 414,486 362,500')
+    o += line('M236,506 C262,548 340,548 364,506', '#5e3a12', 7) + line('M236,506 C262,548 340,548 364,506', '#f0c060', 3.4, 'stroke-dasharray="7 4"') + ell(300, 548, 25, 25, '#5e3a12') + ell(300, 548, 22, 22, '#f0c060') + ell(300, 556, 9.5, 8, '#8a1020') + ''.join(ell(x, y, 4, 5.4, '#8a1020') for x, y in ((286, 546), (294, 536), (306, 536), (314, 546))) + ell(297, 553, 3, 2, '#fff', 'opacity=".6"')
+    h = fan([(300, 128), (196, 96), (164, 200), (186, 350)], [(300, 136), (258, 142), (216, 206), (212, 300)], 7, 34, hair, r)
+    h = head(m, e, talk) + h + fan([(304, 128), (404, 92), (446, 204), (420, 360)], [(304, 136), (372, 148), (402, 204), (404, 300)], 5, 32, hair, r)
+    for p, w in (([(330, 150), (380, 96), (424, 118), (446, 176)], 34), ([(318, 146), (350, 88), (392, 78), (430, 110)], 32), ([(330, 150), (250, 128), (184, 150), (134, 232)], 36), ([(334, 146), (250, 100), (178, 112), (118, 172)], 36), ([(338, 144), (262, 82), (190, 82), (126, 114)], 36), ([(342, 142), (292, 78), (226, 72), (164, 84)], 34), ([(344, 142), (330, 84), (280, 66), (228, 66)], 30)): h += rib(p, w * 1.15, hair, r, 'spike')      # swept back by the wind of his own importance
+    for p, w, q in (([(338, 136), (262, 144), (212, 226), (222, 330), (218, 376), (204, 424), (184, 456)], 30, hair), ([(340, 134), (276, 146), (232, 206), (226, 300)], 28, hair), ([(342, 132), (290, 150), (256, 204), (250, 284)], 24, hair), ([(340, 134), (372, 142), (404, 206), (402, 320), (402, 372), (414, 424), (432, 462)], 28, hair), ([(342, 132), (366, 156), (392, 210), (392, 296)], 24, hair), ([(343, 132), (362, 170), (368, 218), (350, 292)], 22, hair), ([(343, 132), (344, 172), (346, 214), (326, 268)], 20, hair), ([(343, 132), (318, 160), (290, 214), (302, 312)], 24, hair), ([(343, 132), (312, 150), (276, 196), (276, 262)], 15, white)): h += rib(p, w, q, r)
+    h += line('M208,372 V394', '#f0c060', 2.4) + fill('M208,392 L215,408 L208,428 L201,408Z', '#d4183a') + line('M208,392 L215,408 L208,428 L201,408Z', '#f0c060', 1.8)
+    return look_left(o + turn(3, 300, 430, h))
 
 # ------------------------------------------------------------------ SVG -> pixels -> sheet
 CSS = dict(bust='.med{display:none}', back='svg *{visibility:hidden} .med,.med *{visibility:visible}', map='.med,[opacity],image{display:none} path[fill]:not([fill="none"]),ellipse[fill]:not([fill="none"]),circle[fill]:not([fill="none"]),rect{fill:#000} [stroke]{stroke:#000}')

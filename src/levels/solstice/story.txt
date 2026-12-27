@@ -253,11 +253,12 @@ camera 9 .50 2 1
 line [doubt] And prints in the snow, as wide as a cart. | Et des empreintes dans la neige, larges comme une charrette.
 camera 7.5 .34 0 -1.6
 walk 0 .8
-say man [smile] A MAN WITH A CAT | UN HOMME AVEC UN CHAT : Good evening, miss! Mind the craters. The weather has been odd lately. | Bonsoir, mademoiselle ! Attention aux cratères. Le temps est bizarre, en ce moment.
-say man [calm] A MAN WITH A CAT | UN HOMME AVEC UN CHAT : It rains fire wherever I go. Then gates open, and kings bow. Ever since I adopted this cat: nothing but luck! | Il pleut du feu partout où je passe. Ensuite les portes s'ouvrent, et les rois s'inclinent. Depuis que j'ai adopté ce chat : que de la chance !
-line [determined] They say that the King has hired a sorcerer. One who took four kingdoms without raising his voice. | On dit que le Roi a engagé un sorcier. Il aurait pris quatre royaumes sans élever la voix.
-say man [surprised] A MAN WITH A CAT | UN HOMME AVEC UN CHAT : A sorcerer? Around here? Did you hear that, kitty? | Un sorcier ? Par ici ? Tu entends ça, minou ?
+say man [smirk] THE SORCERER | LE SORCIER : Stop there. This orchard is mine. So is the winter. | Arrête-toi là. Ce verger est à moi. Cet hiver aussi.
+say man [cold] THE SORCERER | LE SORCIER : Four kingdoms have knelt before this cape. I raise one finger, and it rains fire. | Quatre royaumes se sont agenouillés devant cette cape. Je lève un doigt, et il pleut du feu.
+line [determined] The King's sorcerer. They say that you never raise your voice. | Le sorcier du Roi. On dit que vous n'élevez jamais la voix.
+say man [surprised] THE SORCERER | LE SORCIER : She has heard of me! Did you hear that, kitty? | Elle a entendu parler de moi ! Tu entends ça, minou ?
 say mochi [smug] THE CAT | LE CHAT : Meow. | Miaou.
+say man [smirk] THE SORCERER | LE SORCIER : Do not mind the cat. He insists on coming to all my battles. | Ne fais pas attention au chat. Il tient à venir à toutes mes batailles.
 line [worried] Everybody I look at has a ghost, one second ahead. This man has none. | Tous ceux que je regarde ont un fantôme, une seconde devant eux. Cet homme n'en a pas.
 line [doubt] As if he had never decided anything. | Comme s'il n'avait jamais rien décidé.
 hold 0
@@ -269,14 +270,14 @@ mercy 1
 music duel_cat
 bossbar THE SORCERER | LE SORCIER
 hint Fire falls where the gold circles are. Keep moving, and find out who is casting | Le feu tombe dans les cercles dorés. Reste en mouvement, et trouve qui jette les sorts
-hint2 The man always steps aside, and never notices. Lucky, or carried? | L'homme s'écarte toujours, sans s'en apercevoir. De la chance, ou bien quelqu'un le guide ?
-hint2 Look for the GHOST. The man has none. So whose is it? | Cherche le FANTÔME. L'homme n'en a pas. Alors, à qui est-il ?
+hint2 The sorcerer always steps aside, without even looking. Is he that strong, or is somebody carrying him? | Le sorcier s'écarte toujours, sans même regarder. Si fort que ça, ou bien quelqu'un le guide ?
+hint2 Look for the GHOST. The man in red has none. So whose is it? | Cherche le FANTÔME. L'homme en rouge n'en a pas. Alors, à qui est-il ?
 hint2 The CAT! He jumps down to cast. Once he has cast, he washes his ears: {strike} | Le CHAT ! Il saute à terre pour jeter ses sorts. Ensuite, il se lave les oreilles : {strike}
 hinthp 12 mochi The CAT is the sorcerer! {dash} over the taut wool, keep out of the paw prints, and strike him while he washes. Or bomb his ghost | Le sorcier, c'est le CHAT ! {dash} par-dessus la laine tendue, évite les pas du géant, et frappe-le pendant sa toilette. Ou bombarde son fantôme
 barkhp 12 mochi THE CAT | LE CHAT : Ow! My EAR! | Aïe ! Mon OREILLE !
-barkhp 9 mochi A MAN WITH A CAT | UN HOMME AVEC UN CHAT : Kitty, do not bother the young lady. | Minou, n'embête pas la demoiselle.
+barkhp 9 mochi THE SORCERER | LE SORCIER : Kitty, do not stand under my spells. | Minou, ne reste pas sous mes sorts.
 barkhp 6 mochi THE CAT | LE CHAT : Four kingdoms, child! FOUR! | Quatre royaumes, petite ! QUATRE !
-barkhp 3 mochi A MAN WITH A CAT | UN HOMME AVEC UN CHAT : What a lovely evening. | Quelle belle soirée.
+barkhp 3 mochi THE SORCERER | LE SORCIER : Tremble! ...Are you all right, kitty? | Tremble ! ...Ça va, minou ?
 fight
 music none
 allow
@@ -286,12 +287,13 @@ stand 1.5
 pose mochi hurt
 pose man idle
 wait 1
-say man [doubt] A MAN WITH A CAT | UN HOMME AVEC UN CHAT : Are you all right, miss? You have been fighting the air. Very gracefully. | Tout va bien, mademoiselle ? Vous vous battiez contre l'air. Avec beaucoup de grâce.
-line [surprised] Your cat is a sorcerer. | Votre chat est un sorcier.
-say man [smile] A MAN WITH A CAT | UN HOMME AVEC UN CHAT : And so affectionate! | Et si affectueux !
+say man [doubt] THE SORCERER | LE SORCIER : I am raising my finger. Nothing is falling. | Je lève le doigt. Rien ne tombe.
+line [surprised] The sorcerer is your cat. | Le sorcier, c'est votre chat.
+say man [surprised] THE SORCERER | LE SORCIER : Kitty? ...He is afraid of brooms. | Minou ? ...Il a peur des balais.
 pose mochi recover
 music lake
-say mochi [cold] MOCHI | MOCHI : He does not hear me. He believes that he chose this road, this war and this hat. | Il ne m'entend pas. Il croit avoir choisi cette route, cette guerre et ce bonnet.
+say mochi [cold] MOCHI | MOCHI : He does not hear me. He used to sell combs at a fair. I needed somebody whom people would look at. | Il ne m'entend pas. Il vendait des peignes, sur une foire. Il me fallait quelqu'un que l'on regarde.
+say mochi [smug] MOCHI | MOCHI : With hair like that, nobody has ever looked at the cat. | Avec des cheveux pareils, personne n'a jamais regardé le chat.
 line [angry] Four kingdoms. What did the King promise you for the fifth? | Quatre royaumes. Qu'est-ce que le Roi vous a promis pour le cinquième ?
 say mochi [calm>surprised] MOCHI | MOCHI : An address. | Une adresse.
 say mochi [sad>worried] MOCHI | MOCHI : My family lives on the back of something that never lands. One evening I went down, to rule a little. When I looked up, they had passed. | Ma famille vit sur le dos de quelque chose qui ne se pose jamais. Un soir, je suis descendu régner un peu. Quand j'ai levé les yeux, elle était passée.
@@ -306,7 +308,7 @@ line [shut] ... | ...
 line [smile] Every night, a little before four, something enormous goes over my roof. It smells of warm milk. | Toutes les nuits, un peu avant quatre heures, quelque chose d'énorme passe au-dessus de mon toit. Ça sent le lait chaud.
 say mochi [surprised>smile] MOCHI | MOCHI : ...What time is it? | ...Quelle heure est-il ?
 line [smile] One second to four. Hold on to my coat. | Quatre heures moins une seconde. Accrochez-vous à mon manteau.
-say man [smile] A MAN WITH A CAT | UN HOMME AVEC UN CHAT : Off you go, kitty. Be back for dinner! | Va, minou. Rentre pour le dîner !
+say man [smile] THE COMB SELLER | LE MARCHAND DE PEIGNES : Off you go, kitty. The terrible sorcerer can spare you for one evening. Be back for dinner! | Va, minou. Le terrible sorcier peut se passer de toi un soir. Rentre pour le dîner !
 sew 0 1.4
 wait 1.5
 
