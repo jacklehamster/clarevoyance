@@ -140,7 +140,7 @@ bars 0
 camera 11.5 .45 follow
 allow move strike bomb dash sight
 meter 1
-hint Hold {sights}: THE SIGHT. Time slows: lay several bombs, then let go | Maintiens {sights} : LA VISION. Le temps ralentit : pose des bombes, puis lâche
+hint The blue ball of thread is THE SIGHT. Walk over it: the world slows. Strike, lay several bombs | La pelote bleue, c'est LA VISION. Marche dessus : le monde ralentit. Frappe, pose plusieurs bombes
 reach -26
 spawn guard -4 -31
 spawn guard 4 -31

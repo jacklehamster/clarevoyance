@@ -52,7 +52,7 @@ struct Player {
     float leap = 1;                             // how long this leap is, against the usual one. air: something is under her, she lands on the other side
     float height() const;                       // of her feet, in metres
 };
-struct Input { float mx = 0, mz = 0; bool strike = false, dash = false, sight = false, bomb = false; };   // strike/dash/bomb are presses
+struct Input { float mx = 0, mz = 0; bool strike = false, dash = false, bomb = false; };   // strike/dash/bomb are presses
 
 enum EvKind : uint8_t { EV_SWING, EV_LAND, EV_HIT, EV_KILL, EV_HURT, EV_DEATH, EV_DASH, EV_SLIP, EV_WIND, EV_STRIKE, EV_SHOOT, EV_SLAM, EV_STEP, EV_SHATTER, EV_HOLE, EV_TRIP, EV_EVADE, EV_CLANG, EV_SIGHT_ON, EV_SIGHT_OFF, EV_CLASH, EV_CLINK, EV_TICK, EV_THROW, EV_BURST };
 struct Ev { uint8_t k; float x, z; int a; };
@@ -66,6 +66,7 @@ struct World {
     Player p; Enemy e[MAX_E]; Cut c[MAX_CUT]; Bomb o[MAX_BOMB]; Shot s[MAX_SHOT]; Haz h[MAX_HAZ];
     Bounds b;
     uint8_t ice = 0, sightOk = 0, canStrike = 1, canDash = 1, canBomb = 1, mercy = 0, ally = 0, lies = 0, chase = 0, truce = 0, help = 0;   // help: Desiris breaks the ice for her, or freezes the Doctor, after too many defeats; truce: nobody attacks; ally: Clare is the player's to move; mercy: the King, Desiris, Mochi or the Seamstress stops there, at that many knots; lies: false Amblicos to keep up
+    uint8_t gem = 0, gemN = 0; float gemX = 0, gemZ = 0;   // the Sight is a thing on the ground (a blue ball of thread): it lies there once her meter is full, and walking over it slows the world. No button
     uint8_t grand = 0, grandVar = 0; int16_t grandT = 0; float grandX = 0, grandZ = 0;   // a great technique is under way: the kind of whoever casts it, since when, from where
     float chaseZ = 0; int16_t chaseT = 0; int16_t bossHp = 0, bossMax = 0; int16_t hurtsTaken = 0, cutsHit = 0;
 

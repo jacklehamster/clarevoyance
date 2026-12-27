@@ -14,6 +14,8 @@ const float FALL_R = .45f;                      // this near the middle of a hol
 const float PROVOKED = 6.f;                     // a cut that lands on nobody calls the nearest foe within this many metres
 const float CUT_FWD = .85f, CUT_R = 1.12f, LEAN = 2.7f; const int CUT_ACTIVE = 5;
 const int   BOMB_CD_SIGHT = 34;   // in the Sight she can lay several, before the world has moved
+const float GEM_LOST = 8;   // further from her than this, the Sight is lost and falls again
+const float GEM_R = .75f, GEM_FAR = 3.2f, GEM_TURN = 2.39996f, SIGHT_SECS = 4.2f;   // how near she picks the Sight up; how far from her it falls, turning each time; how long a full one lasts
 const float SIGHT_CUT = .11f;                   // each cut in the Sight burns this much of it
 const int   MAX_ATTACKERS = 2;
 const int   KING_SMIRK = 74;                    // how long the King admires his own sidestep: long enough for a second cut
@@ -340,6 +342,8 @@ void grandStep(World& w, std::vector<Ev>* ev) {
     w.grand = 0; for (Enemy& e : w.e) if (e.on && !e.lie && e.st != E_DEAD && (e.kind == kind || (kind == K_DOLLR && e.kind == K_DOLLB)) && kind != K_HIRI) { set(e, E_STUN); emit(ev, EV_TRIP, e.x, e.z, e.kind); } }
 }  // namespace
 
+// The Sight lies a few steps from her, each time on another side: going for it is the choice.
+static void dropGem(World& w) { for (int k = 0; k < 8; k++) { const float a = 1 + w.gemN++ * GEM_TURN; float x = w.p.x + std::sin(a) * GEM_FAR, z = w.p.z + std::cos(a) * GEM_FAR; keepIn(w.b, x, z, P_R + .25f); if (hyp(x - w.p.x, z - w.p.z) > GEM_FAR * .6f) { w.gem = 1; w.gemX = x; w.gemZ = z; return; } } }
 void World::startGrand(int kind, int var) {
     grand = (uint8_t)kind; grandVar = (uint8_t)var; grandT = 0; for (Shot& q : s) q.on = 0; for (Haz& q : h) q.on = 0; for (Cut& q : c) if (q.foe) q.on = 0; for (Bomb& q : o) q.on = 0;
     for (Enemy& x : e) if (x.on && x.st != E_DEAD) { x.st = E_MOVE; x.t = 0; x.cd = 60; x.flash = x.seen = 0; if (x.kind == K_MOCHI && x.var) { x.var = 0; x.x += x.x > 0 ? -1.1f : 1.1f; keepIn(b, x.x, x.z, E_R); } if (x.kind == kind) { grandX = x.x; grandZ = x.z; } }
@@ -397,7 +401,8 @@ void swings(World& w, std::vector<Ev>* ev) {
 void World::step(const Input& in, std::vector<Ev>* ev) {
     tick++; if (p.inv > 0) p.inv--; if (p.dashCd > 0) p.dashCd--; if (p.bombCd > 0) p.bombCd--; if (in.bomb && canBomb && p.bombCd <= 0 && (p.st == P_FREE || p.st == P_STRIKE)) throwBomb(*this, ev); if (p.slipT > 0) p.slipT--; if (p.edge > 0) p.edge--; if (p.comboT > 0 && --p.comboT == 0) p.combo = 0; if (p.buffer > 0) p.buffer--; p.t++;
     float ox = p.x, oz = p.z; float m = hyp(in.mx, in.mz); float mx = m > .01f ? in.mx / std::fmax(1.f, m) : 0, mz = m > .01f ? in.mz / std::fmax(1.f, m) : 0; if (in.strike && canStrike) p.buffer = 9;
-    bool wantSight = in.sight && sightOk && p.st != P_DEAD && p.st != P_HURT; if (wantSight && !p.sight && p.meter > .12f) { p.sight = 1; emit(ev, EV_SIGHT_ON, p.x, p.z); } if (p.sight) { p.meter -= 1.f / (4.2f * HZ); if (!wantSight || p.meter <= 0) { p.sight = 0; if (p.meter < 0) p.meter = 0; emit(ev, EV_SIGHT_OFF, p.x, p.z); } }
+    if (!sightOk || p.st == P_DEAD) gem = 0; else if (!p.sight) { if (gem && hyp(p.x - gemX, p.z - gemZ) > GEM_LOST) gem = 0;   /* left behind on the road: it comes back beside her */ if (!gem && p.meter >= 1) dropGem(*this); if (gem && p.st != P_HURT && hyp(p.x - gemX, p.z - gemZ) < GEM_R) { gem = 0; p.sight = 1; emit(ev, EV_SIGHT_ON, p.x, p.z); } }
+    if (p.sight) { p.meter -= 1.f / (SIGHT_SECS * HZ); if (p.meter <= 0 || p.st == P_DEAD) { p.sight = 0; p.meter = 0; emit(ev, EV_SIGHT_OFF, p.x, p.z); } }
     auto dash = [&] { if (!in.dash || !canDash || p.dashCd > 0) return false; p.st = P_DASH; p.t = 0; p.dashCd = DASH_T + DASH_CD; if (m > .1f) { p.dx = mx / std::fmax(m, .001f) * (m > 1 ? m : 1); p.dz = mz / std::fmax(m, .001f) * (m > 1 ? m : 1); float q = hyp(p.dx, p.dz); p.dx /= q; p.dz /= q; } p.yaw = std::atan2(p.dx, p.dz); takeOff(b, p); emit(ev, EV_DASH, p.x, p.z); return true; };
     switch (p.st) {
     case P_FREE: { float sp = P_SPEED * (p.sight ? .72f : !chase && foes() == 0 ? TRAVEL : 1); float hole = 1; for (Haz& q : h) if (q.on && q.kind == H_HOLE && hyp(p.x - q.x, p.z - q.z) < q.r) hole = .45f; p.vx += (mx * sp * hole - p.vx) * .28f; p.vz += (mz * sp * hole - p.vz) * .28f; p.x += p.vx; p.z += p.vz; if (m > .1f) { p.dx = mx / hyp(mx, mz); p.dz = mz / hyp(mx, mz); p.yaw = std::atan2(p.dx, p.dz); } if (dash()) break;

@@ -41,7 +41,6 @@ Input scripted(int i) {
     in.mz = std::cos(i * 0.031f);
     in.strike = i % 41 == 7;
     in.dash = i % 97 == 50;
-    in.sight = i % 300 > 240;
     in.bomb = i % 130 == 20;
     return in;
 }
@@ -316,7 +315,7 @@ void theStrawManIsWhereSheSaw() {
 
 // The screen speaks of what the player holds: no text names a key by itself, and every control has its word on every device.
 void theScreenNamesTheRightButton() {
-    CHECK(spell("{strike} - talk", D_KEYS, true) == "ESPACE - talk"); CHECK(spell("Hold {sight}, then {bomb}", D_XBOX, false) == "Hold RT, then Y"); CHECK(spell("{dash}", D_PS, true) == "ROND"); CHECK(spell("{strike}", D_SWITCH, false) == "B");
+    CHECK(spell("{strike} - talk", D_KEYS, true) == "X - talk"); CHECK(spell("{dash}, then {bomb}", D_XBOX, false) == "B, then Y"); CHECK(spell("{bomb} {dash}", D_KEYS, true) == "Z ESPACE"); CHECK(spell("{sight}", D_KEYS, false) == "{sight}");   /* the Sight has no button any more */ CHECK(spell("{dash}", D_PS, true) == "ROND"); CHECK(spell("{strike}", D_SWITCH, false) == "B");
     CHECK(spell("no key", D_PS, false) == "no key"); CHECK(spell("{nothing} {", D_PS, false) == "{nothing} {");
     CHECK(padNamed("Xbox 360 Controller (XInput STANDARD GAMEPAD)") == D_XBOX); CHECK(padNamed("Xbox Wireless Controller") == D_XBOX); CHECK(padNamed("Wireless Controller (STANDARD GAMEPAD Vendor: 054c Product: 0ce6)") == D_PS); CHECK(padNamed("057e-2009-Pro Controller") == D_SWITCH); CHECK(padNamed(nullptr) == D_XBOX);
     int controls = 0;

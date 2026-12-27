@@ -72,11 +72,12 @@ private:
     // the places (places.cpp)
     std::map<std::string, int> vars; std::string place, theme, placeEn, placeFr, travelTo, slabVar; std::vector<Lane> lanes; std::vector<Prop> props; std::vector<Gate> gates; std::vector<Rule> rules; std::vector<Thing> things; std::vector<std::string> melody; std::vector<st::V3> course; std::vector<Cmd> straw; Stash stash; Game game;
     float travelT = 0; double placeAt = -99, sightAt = 0; int tuneStep = -1, heard = 0, tune = 0; std::string pushed, beside, stance; double stanceAt = 0; int dress = 0; float rolled = 0, rollX = 0, rollZ = 0, jolt = 0;   // what she pushes, what she wears
-    bool inRule = false, ruleTalked = false; size_t explorePc = 0; st::V3 ruleCam; Input botHeld; int botLeg = 0; std::vector<std::string> botBeen, botLost;
+    bool inRule = false, ruleTalked = false; size_t explorePc = 0; st::V3 ruleCam; Input botHeld; int botLeg = 0, botStill = 0; st::V3 botFrom; std::vector<std::string> botBeen, botLost;
     int var(const std::string& n) const; bool holds(const std::vector<std::string>& w1) const; int baseHp() const; bool placeCmd(const Cmd& c, bool& go); void install(uint32_t seed); void leave(const std::string& to); void travel(); void fire(Rule& r); int listener() const; void solved(const std::string& v); void wander(Actor& a);
     void exploreTick(Keys& k); void thingsTick(); void hurdle(int kind, float x0, float z0, float x1, float z1); float over(float x, float z) const; bool aloft = false; void thingEvent(const Ev& e); void startGame(const Cmd& c); void endGame(bool won); void gameTick(); void drawPlace(st::Frame& f); void placeUi(st::Frame& f); bool route(float gx, float gz, float r, Input& in, bool& dash); void placeBot(Keys& k);
 
     // the great techniques (arcana.cpp)
+    st::V3 walkFrom; int walkStill = 0; bool walkLeap = false;   // W_WALK: where she last made headway, and for how long she has not
     struct Show { bool on = false, brief = false; int cmd = -1, who[2] = {-1, -1}, grand = -1, var = 0; char join = 0; int stage = 0; float t = 0; st::V3 at; } show;   // join: '+' two together, '>' the second one breaks the first
     std::vector<int> showSeen; float lowK = 0, waveT = -1; st::V3 waveAt, waveCol;   // already shown in this chapter: brief from then on; how low the camera is; the ring that runs over the ground afterwards
     void startArcana(const std::string& names, int cmd, bool grand); void arcanaTick(const Keys& k); void arcanaLook(st::Frame& f); void arcanaBodies(st::Frame& f); void arcanaUi(st::Frame& f); bool caster(int who, st::V3& p) const;

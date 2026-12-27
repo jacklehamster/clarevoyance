@@ -345,7 +345,9 @@ one second late: throw it at the ghost of where he will be. It does not use `src
   while an `explore` waits on the main road. Commands: top of `places.cpp`. Never needed to finish,
   and never a new control. The way on is an arch too (`ONWARD`): every `explore` of the main road shows its exit. The bot tries every place (`SOL_PLACE=name`) and every gate (`SOL_SIDE=1`)
 - `src/solstice/prompts.h` — the names of the controls for the keyboard and for Xbox, PlayStation and Switch pads. A text
-  never names a key: write `{strike}`, `{bomb}`, `{dash}`, `{sight}`, `{walk}`… The last device touched decides (`theScreenNamesTheRightButton`)
+  never names a key: write `{strike}`, `{bomb}`, `{dash}`, `{walk}`… The last device touched decides (`theScreenNamesTheRightButton`).
+  Three keys, side by side, and no more: X the sword, Z the bomb, SPACE the leap (the user asked for it, and finds one more button a nuisance).
+  The Sight (slow world) therefore has NO button: it is a thing on the ground, a blue ball of thread (`World::gem`, `dropGem`), that falls beside Clare once her meter is full; walking over it slows the world. Never give it a button back
 - `src/levels/solstice/knights.mid` — the user's song ("Knights from another galaxy"), their own MIDI file, read as it is (`src/stage/midi.h`)
   and played by the synth on the title, in the great duels and the credits. Never retouch its notes; `src/stage/knights.h` only says
   who plays them: one `Band` per tune (tempo, an instrument per voice, drums). There is no recording in Solstice

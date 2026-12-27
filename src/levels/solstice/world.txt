@@ -77,7 +77,7 @@ say spin THE WINDER | LA DÉVIDEUSE : He has never looked to the side in his lif
 end
 !bells when near 14 -10 3.6
 think Three bells. If I hold the next second still, I can hear them before they ring. | Trois cloches. Si je retiens la seconde qui vient, je les entends avant qu'elles sonnent.
-hint Hold {sight}: the Sight plays the tune. Then strike the bells in that order ({strike}) | Maintiens {sight} : la Vision joue l'air. Puis frappe les cloches dans cet ordre ({strike})
+hint Walk over the blue ball of thread: the Sight plays the tune. Then strike the bells in that order ({strike}) | Marche sur la pelote bleue : la Vision joue l'air. Puis frappe les cloches dans cet ordre ({strike})
 end
 ?bells when near 19 -10 2
 think A slit in the cloth. It was there all along, waiting to be heard. | Une fente dans l'étoffe. Elle était là depuis le début, elle attendait qu'on l'entende.
