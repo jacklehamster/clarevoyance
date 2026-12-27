@@ -71,10 +71,9 @@ void saveStr(const char* key, const std::string& v) {
 void learn(SDL_Scancode k, SDL_Keycode c) { if (k >= SDL_SCANCODE_A && k <= SDL_SCANCODE_Z && c >= 'a' && c <= 'z') PRINTED[k - SDL_SCANCODE_A] = (char)(c - 'a' + 'A'); }
 void key(SDL_Scancode k) {
     switch (k) {
-    case SDL_SCANCODE_X: case SDL_SCANCODE_O: KEYSET = k == SDL_SCANCODE_O; pressed.in.strike = pressed.ok = true; break;   // the sword
+    case SDL_SCANCODE_X: case SDL_SCANCODE_O: KEYSET = k == SDL_SCANCODE_O; pressed.in.dash = pressed.ok = true; break;     // the leap
     case SDL_SCANCODE_Z: case SDL_SCANCODE_P: KEYSET = k == SDL_SCANCODE_P; pressed.in.bomb = true; break;                    // the bomb: two sets of keys, the last one used is the one the screen names
-    case SDL_SCANCODE_J: case SDL_SCANCODE_RETURN: pressed.in.strike = pressed.ok = true; break;
-    case SDL_SCANCODE_SPACE: pressed.ok = true; pressed.in.dash = true; break;
+    case SDL_SCANCODE_SPACE: case SDL_SCANCODE_J: case SDL_SCANCODE_RETURN: pressed.in.strike = pressed.ok = true; break;
     case SDL_SCANCODE_LSHIFT: case SDL_SCANCODE_RSHIFT: case SDL_SCANCODE_K: pressed.in.dash = true; break;
     case SDL_SCANCODE_B: pressed.in.bomb = true; break;
     case SDL_SCANCODE_T: KEYSET = !KEYSET; break;

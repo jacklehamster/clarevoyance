@@ -11,7 +11,7 @@
 #include "../stage/synth.h"
 namespace sol {
 struct Cmd { std::string op; std::vector<std::string> a; std::string en, fr, whoEn, whoFr, face, react; int cond = 0; std::vector<std::string> when; };   // cond: 1 north ending, 2 home ending; when: ?var !var ?var>=n
-struct Actor { std::string name; int sheet = 0; float x = 0, z = 0, yaw = 0, tx = 0, tz = 0, speed = 0; std::string clip = "idle"; double clipAt = 0; float alpha = 1, alphaTo = 1, flash = 0; float scale = 1, lift = 0, shadow = 1, roam = 0, homeX = 0, homeZ = 0, flyT = 40; bool fly = false; double roamAt = 0; float wasX = 0, wasZ = 0, trod = 0; };
+struct Actor { std::string name; float sewing = 1.1f; int sheet = 0; float x = 0, z = 0, yaw = 0, tx = 0, tz = 0, speed = 0; std::string clip = "idle"; double clipAt = 0; float alpha = 1, alphaTo = 1, flash = 0; float scale = 1, lift = 0, shadow = 1, roam = 0, homeX = 0, homeZ = 0, flyT = 40; bool fly = false; double roamAt = 0; float wasX = 0, wasZ = 0, trod = 0; };
 struct Part { st::V3 p, v; float life, max, size; st::V4 col; int kind; };
 // --- off the main road (places.cpp)
 enum ThingKind { TH_THREAD, TH_BELL, TH_SLAB, TH_CRACK, TH_CURTAIN, TH_LOG, TH_RIP, TH_WIRE };
@@ -81,6 +81,9 @@ private:
     struct Show { bool on = false, brief = false; int cmd = -1, who[2] = {-1, -1}, grand = -1, var = 0; char join = 0; int stage = 0; float t = 0; st::V3 at; } show;   // join: '+' two together, '>' the second one breaks the first
     std::vector<int> showSeen; float lowK = 0, waveT = -1; st::V3 waveAt, waveCol;   // already shown in this chapter: brief from then on; how low the camera is; the ring that runs over the ground afterwards
     void startArcana(const std::string& names, int cmd, bool grand); void arcanaTick(const Keys& k); void arcanaLook(st::Frame& f); void arcanaBodies(st::Frame& f); void arcanaUi(st::Frame& f); bool caster(int who, st::V3& p) const;
+
+    // a scene looked at from the ground (arcana.cpp), for as long as the story wants
+    struct Lens { bool on = false; st::V3 at, to; float d = 4, dTo = 4, h = 1, hTo = 1, k = 0; } lens; void lensLook(st::Frame& f); void thud(const Actor& a);
 
     // what the night hides (dread.cpp): only the picture and the sound
     float dreadK = 0, pool = 8, boughK = 0, watchK = 0, hudK = 0, walkedT = 0, lampsK = 1, lampsTo = 1; double hudAt = -9, echoAt = 0; bool could[3] = {false, false, false}; int hadHp = -1;   // how black, how far her light goes, the branches, the eyes, the knots of life on the screen

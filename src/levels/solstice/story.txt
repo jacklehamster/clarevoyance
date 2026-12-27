@@ -252,18 +252,61 @@ music duel_hands
 bossbar HIRI, HANDS OF GOD | HIRI, MAINS DE DIEU
 bark hiri HIRI | HIRI : You feel it? Divine breath! | Tu le sens ? Le souffle divin !
 fight 1
-music court
+# --- the two of them, seen at last: from the ground, while they fall
 allow
 hold 1
 bars 1
-camera 8 .36 boss
+fade 0 0 0 1 .3
+music none
+wait .5
+pose hiri cast
+actor hiri hiri 0 -4.7 0
+pose hiri cast
+clare -2.55 -5.2 75
+actor left helper -1.35 -4.5 0
+unseen left
+pose left loom
+actor right helper 1.45 -4.2 0
+unseen right
+pose right loom
+low 0 -4.4 4.7 1.18
+camera 8 .34 0 -4.2
+fade 0 0 0 0 .9
+wait 1.1
+say hiri [smug] HIRI | HIRI : You see? Nobody. There was never anybody. | Tu vois ? Personne. Il n'y a jamais eu personne.
+wait .5
+low -.75 -4.4 3.7 1.30
+sfx bell
+seen left 1.3
+wait 1.9
+pose left die -75
+wait .72
+thud left
+wait .9
+low .85 -4.2 3.7 1.20
+sfx bell
+seen right 1
+wait 1.2
+move right 1.05 -3.75 1.1
+wait .8
+pose right die 75
+wait .72
+thud right
+wait 1
+low 0 -4.3 4.3 .85
 pose hiri cower
+wait 1
+music court
+say hiri [surprised] HIRI | HIRI : ...Get up. Get up, both of you. People are watching. | ...Levez-vous. Levez-vous, tous les deux. On nous regarde.
+low off
 line [doubt] Two servants in cloth the colour of nothing. | Deux serviteurs vêtus d'une étoffe couleur de rien.
 say hiri [fear>sad] HIRI | HIRI : ...Please. They applaud me. Do you know what that is, to be applauded? | ...Pitié. On m'applaudit. Tu sais ce que c'est, d'être applaudie ?
 line [calm] Go home, Hiri. | Rentre chez toi, Hiri.
 say hiri [sad>surprised] HIRI | HIRI : He warned me about you. "She always watches the one who is talking." | Il m'avait prévenue. « Elle regarde toujours celui qui parle. »
 line [worried] Him again. The man behind the King. | Encore lui. L'homme derrière le Roi.
 gone hiri
+gone left
+gone right
 bars 0
 allow move strike bomb dash sight
 camera 12.5 .50 follow

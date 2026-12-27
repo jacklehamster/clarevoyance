@@ -19,6 +19,7 @@ namespace {
 enum Stage { S_LOW, S_HELD, S_FREE, S_RIP, S_LAST };
 const float LOW_T = 1.15f, HELD_T = 1.35f, FREE_T = .95f, BROKEN_T = .55f, RIP_T = 1.0f, BRIEF_T = .95f, SKIP_T = .35f;   // seconds; BROKEN: how long the first one lasts before the second tears it; SKIP: before a press may cut it short
 const float LOW_EYE = .16f, LOW_AIM = 1.02f, LOW_NEAR = 2.9f, LOW_FOV = .86f, LOW_IN = 7.5f, LOW_OUT = 3.2f;    // the camera near the ground: how high it is, what height it looks at, how far, how wide; how quickly it goes down and comes back
+const float LENS_IN = .9f, LENS_OUT = 1.1f, LENS_GLIDE = 1.9f, LENS_FOV = .80f;    // the same, held by the story (`low`): how fast it goes down, comes back, glides; how wide
 const float THREE_QUARTERS = .785f;       // they turn to us for the gesture, still looking towards the fight
 const float RING_FAR = 11, RING_T = .75f;
 const float STEP = 1.f / HZ;
@@ -88,6 +89,18 @@ void Director::arcanaLook(Frame& f) {
     const float back = LOW_NEAR + std::max(0.f, near) + std::fabs(side) * .38f; V3 aim{at.x + c * side * .32f, LOW_AIM + .06f * back, at.z - s * side * .32f}, eye{at.x + c * side * .42f + s * back, LOW_EYE, at.z - s * side * .42f + c * back};
     const float j = std::sin(f.time * 77) * shake * .03f; aim.y += j; f.at = f.at + (aim - f.at) * k; f.eye = f.eye + (eye - f.eye) * k; f.eye.y = std::max(f.eye.y, LOW_EYE); f.fovY += (LOW_FOV - f.fovY) * k; f.post.focus = f.post.focus + (back - f.post.focus) * k; f.gauze = false;
     const Craft& w0 = CRAFTS[std::max(0, show.who[0])]; f.stars = std::max(f.stars, k); f.aurora = std::max(f.aurora, 1.5f * k); f.skyTop = f.skyTop + (w0.deep * .35f - f.skyTop) * (k * .8f); f.skyHor = f.skyHor + (w0.deep * 1.3f + w0.col * .06f - f.skyHor) * (k * .7f); }
+
+// The same place for the camera, held by the story: `low X Z DISTANCE HEIGHT`. It glides from one thing to the next, and it never turns.
+void Director::lensLook(Frame& f) {
+    lens.k = clamp(lens.k + (lens.on ? LENS_IN : -LENS_OUT) * STEP, 0, 1); if (lens.k <= .001f) return; const float q = std::min(1.f, LENS_GLIDE * STEP), k = smoothIn(lens.k), s = std::sin(f.camYaw), c = std::cos(f.camYaw);
+    lens.at = lens.at + (lens.to - lens.at) * q; lens.d += (lens.dTo - lens.d) * q; lens.h += (lens.hTo - lens.h) * q; const float jx = std::sin(f.time * 71) * shake * .05f, jy = std::sin(f.time * 87 + 1) * shake * .05f;
+    const V3 at{lens.at.x + c * jx, lens.h + jy, lens.at.z - s * jx}, eye{lens.at.x + s * lens.d, LOW_EYE, lens.at.z + c * lens.d}; f.at = f.at + (at - f.at) * k; f.eye = f.eye + (eye - f.eye) * k; f.eye.y = std::max(f.eye.y, LOW_EYE); f.fovY += (LENS_FOV - f.fovY) * k; f.post.focus += (lens.d - f.post.focus) * k; f.gauze = false; f.stars = std::max(f.stars, k); }
+
+// A body comes down: its whole length in the snow, and both hands.
+void Director::thud(const Actor& a) {
+    const V3 p{a.x, 0, a.z}, fd{std::sin(a.yaw), 0, std::cos(a.yaw)}, sd{fd.z, 0, -fd.x}; synthSfx(SFX_SLAM, 1.1f, 0, .62f); synthSfx(SFX_LAND, .7f, 0, .5f); shake = std::max(shake, 1.f);
+    for (int i = -3; i <= 3; i++) { const V3 q = p + fd * (i * .30f); if (set.snow) gfxStampSnow(q, .24f, .9f, a.yaw, 1.2f); burst(q + V3{0, .12f, 0}, 12, {.9f, .95f, 1.2f, .3f}, 2.6f, 0, 2.4f); burst(q + V3{0, .2f, 0}, 5, {.8f, .85f, 1.0f, .4f}, 1.8f, 1, 2); }
+    if (set.snow) for (int q = -1; q <= 1; q += 2) gfxStampSnow(p + fd * 1.15f + sd * (q * .42f), .26f, 1, a.yaw, 1.1f); }
 
 // Their gesture, and what rises around them; then the ring over the ground.
 void Director::arcanaBodies(Frame& f) {
