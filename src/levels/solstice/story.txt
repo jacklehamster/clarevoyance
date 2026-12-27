@@ -2,6 +2,33 @@
 # Text is "English | Français". Commands are explained in src/solstice/director.cpp.
 # Coordinates in metres: x right, z towards the camera at yaw 0.
 
+# ============================================================ BETWEEN TWO CHAPTERS
+# The cloth of tomorrow is not sewn yet. Three threads hang there; Clare takes one, by walking to it, and becomes a little
+# different (`gift`, in places.cpp: each changes one thing, for good, by a lot). `use threads` ends every chapter but two:
+# the fifth, which ends with a kidnapping, and the tenth, after which nobody fights any more.
+block threads
+place between between
+path 0 3.6 0 -4.2 4.2
+path -4.2 -2.6 4.2 -2.6 2.6
+build
+gift -4.2 -2.4
+gift 0 -4.2
+gift 4.2 -2.4
+clare 0 3.4 180
+allow move
+music dream
+bars 0
+camera 11 .58 0 -1
+sew .62 1.6
+!between think Tomorrow is not sewn yet. Three threads. I can only pull one. | Demain n'est pas encore cousu. Trois fils. Je ne peux en tirer qu'un.
+!between hint {walk}: take ONE of the three. The other two come undone | {walk} : prends-en UN des trois. Les deux autres se défont
+let between
+explore
+wait 1.4
+sew 0 1.1
+wait 1.1
+end
+
 # ============================================================ 0. THE EVE
 # The first thing one plays: she can walk and leap, and that is all. What she finds is a key:
 # the leap goes to the bombs, a bomb opens the wall, behind it the sword, and the sword undoes the seam across the way out.
@@ -140,6 +167,7 @@ sfx rewind
 sew 0 1.6
 fade 0 0 0 1 1.2
 wait 1.2
+use threads
 
 # ============================================================ 1. THE ROAD
 chapter 1 THE ROAD | LA ROUTE
@@ -263,6 +291,7 @@ gate 5.2 -44 -90 camp : A camp, off the road | Un campement, à l'écart
 explore -47.5
 sew 0 1.2
 wait 1.2
+use threads
 
 # ============================================================ 2. HANDS OF GOD
 chapter 2 THE HANDS OF GOD | LES MAINS DE DIEU
@@ -368,6 +397,7 @@ hint North: the road goes on. The slits in the cloth lead elsewhere | Au nord, l
 explore -6.4
 sew 0 1.6
 wait 1.6
+use threads
 
 # ============================================================ 3. THE GARDEN UNDER THE CITY
 chapter 3 THE GARDEN UNDER THE CITY | LE JARDIN SOUS LA VILLE
@@ -551,6 +581,7 @@ end
 explore -12
 sew 0 1.8
 wait 1.8
+use threads
 
 # ============================================================ 4. THE MAN WITH THE CAT
 chapter 4 THE MAN WITH THE CAT | L'HOMME AU CHAT
@@ -689,6 +720,7 @@ let mochi 2
 say c1 [smug>smile] AN OLD CAT | UNE VIEILLE CHATTE : Drink your milk first, child. | Bois ton lait d'abord, petite.
 sew 0 1.6
 wait 1.7
+use threads
 
 # ============================================================ 5. THE LAKE
 chapter 5 THE LAKE | LE LAC
@@ -1078,6 +1110,7 @@ hint North: the road goes on. The slits in the cloth lead elsewhere | Au nord, l
 explore -9
 sew 0 1.6
 wait 1.6
+use threads
 
 # ============================================================ 6. THE BRIDGE
 chapter 7 THE BRIDGE | LE PONT
@@ -1167,6 +1200,7 @@ hint North: the road goes on. The slits in the cloth lead elsewhere | Au nord, l
 explore -58.4
 sew 0 1.6
 wait 1.6
+use threads
 
 # ============================================================ 7. AMBLICO
 chapter 8 THE ONE WHO LIES | CELUI QUI MENT
@@ -1244,6 +1278,7 @@ hint North: the road goes on. The slits in the cloth lead elsewhere | Au nord, l
 explore -6.6
 sew 0 1.8
 wait 1.8
+use threads
 
 # ============================================================ 8. THE SEAMSTRESS
 chapter 9 THE ONE WHO CANNOT LIE | CELLE QUI NE PEUT PAS MENTIR
@@ -1309,6 +1344,7 @@ hint North: the road goes on. The slits in the cloth lead elsewhere | Au nord, l
 explore -6.4
 sew 0 1.8
 wait 1.8
+use threads
 
 # ============================================================ 9. SOLSTICE
 chapter 10 SOLSTICE | SOLSTICE
@@ -1345,7 +1381,7 @@ say king [smirk>angry] KING DEV | LE ROI DEV : There she is. Strike, then. I kno
 say king [calm>worried] KING DEV | LE ROI DEV : And you came alone. I saw to that, too. The friend lies. The witch hates everyone. | Et tu es venue seule. À cela aussi, j'ai veillé. L'ami ment. La sorcière déteste tout le monde.
 line [calm] The snowflake on my sleeve says nothing. Good. | Le flocon, sur ma manche, ne dit rien. Tant mieux.
 gone king
-boss king 0 -4.8 22
+boss king 0 -4.8 44
 bars 0
 camera 12 .55 follow
 allow move strike bomb dash sight
@@ -1354,13 +1390,13 @@ music duel_king
 bossbar KING DEV | LE ROI DEV
 hint He sidesteps, then gloats: hit him THEN | Il esquive, puis il fait le malin : frappe-le À CE MOMENT-LÀ
 hint2 One cut, then he guards. He never sees BOMBS coming: throw them at his ghost | Un coup, puis il se protège. Il ne voit jamais venir les BOMBES : vise son fantôme
-barkhp 18 king KING DEV | LE ROI DEV : Left. You always go left when you are angry. | À gauche. Tu vas toujours à gauche quand tu es en colère.
-barkhp 15 king KING DEV | LE ROI DEV : Your father stepped back, too. Just like that. | Ton père a reculé, lui aussi. Exactement comme ça.
+barkhp 36 king KING DEV | LE ROI DEV : Left. You always go left when you are angry. | À gauche. Tu vas toujours à gauche quand tu es en colère.
+barkhp 29 king KING DEV | LE ROI DEV : Your father stepped back, too. Just like that. | Ton père a reculé, lui aussi. Exactement comme ça.
 barkfall desiris DESIRIS | DESIRIS : He knows where you will step. He does not know that I am counting his steps. | Il sait où tu vas poser le pied. Il ne sait pas que je compte ses pas, à lui.
 barkfall desiris DESIRIS | DESIRIS : He steps aside, then he talks. A man who talks stands still. Hit him then. | Il s'écarte, puis il parle. Un homme qui parle ne bouge pas. Frappe à ce moment-là.
 barkfall desiris DESIRIS | DESIRIS : He has studied you for years. He has had no time to study the two of us. | Il t'étudie depuis des années. Nous deux, il n'a pas eu le temps.
 barkfall desiris DESIRIS | DESIRIS : Get up, Clare. I did not give that snowflake to someone who stays down. | Relève-toi, Clare. Je n'ai pas donné ce flocon à quelqu'un qui reste par terre.
-mercy 12
+mercy 22
 fight
 music none
 allow
@@ -1403,9 +1439,9 @@ hint Desiris lays FROST between you and him. Stand behind it: when he crosses it
 hint2 Do not run around the frost. Let him come THROUGH it, then strike as much as you can | Ne contourne pas le givre. Laisse-le venir AU TRAVERS, puis frappe autant que tu peux
 hint2 He never sees BOMBS coming either: {bomb} at his ghost | Il ne voit pas venir les BOMBES non plus : {bomb} sur son fantôme
 bark desiris DESIRIS | DESIRIS : Stand behind my frost. Try to look afraid. | Reste derrière mon givre. Essaie d'avoir l'air effrayée.
-barkhp 9 king KING DEV | LE ROI DEV : Which of you... am I supposed to read? | Laquelle de vous deux... suis-je censé lire ?
-barkhp 6 king DESIRIS | DESIRIS : He is looking at me. Now, Clare. | C'est moi qu'il regarde. Maintenant, Clare.
-barkhp 3 king KING DEV | LE ROI DEV : ...I did not foresee that. | ...Ça, je ne l'avais pas prévu.
+barkhp 17 king KING DEV | LE ROI DEV : Which of you... am I supposed to read? | Laquelle de vous deux... suis-je censé lire ?
+barkhp 11 king DESIRIS | DESIRIS : He is looking at me. Now, Clare. | C'est moi qu'il regarde. Maintenant, Clare.
+barkhp 5 king KING DEV | LE ROI DEV : ...I did not foresee that. | ...Ça, je ne l'avais pas prévu.
 barkfall desiris DESIRIS | DESIRIS : I did not cross a kingdom to watch you lie down. | Je n'ai pas traversé un royaume pour te regarder t'allonger.
 barkfall desiris DESIRIS | DESIRIS : Behind the frost, Clare. BEHIND. It is a simple word. | Derrière le givre, Clare. DERRIÈRE. C'est un mot simple.
 barkfall desiris DESIRIS | DESIRIS : He has studied you for years. He has had one minute to study the two of us. | Il t'étudie depuis des années. Nous deux, il n'a eu qu'une minute.

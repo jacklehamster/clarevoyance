@@ -391,6 +391,39 @@ static void sheLeaps() {
     CHECK(w.p.x > 3.2f);                                                      // from one ribbon to the next
 }
 
+// What she takes between two chapters: each changes one thing, by a lot, and nothing else.
+void eachThreadIsOneThing() {
+    const char* WHAT[12] = {"walk", "leap", "leaps", "reach", "cut", "blast", "bombs", "bomb", "spared", "sight", "gain", "ahead"};
+    const int OF[12] = {GF_STRIDE, GF_FAR, GF_AGAIN, GF_REACH, GF_FORCE, GF_BLAST, GF_VOLLEY, GF_POWDER, GF_VEIL, GF_LONG, GF_SOON, GF_EYE};
+    auto measure = [](uint32_t gifts, float* m) {
+        auto bare = [&] { World w; w.b.x0 = w.b.z0 = -90; w.b.x1 = w.b.z1 = 90; w.p.gifts = gifts; w.p.x = w.p.z = 0; w.p.dx = 0; w.p.dz = -1; w.canDash = w.canBomb = w.canStrike = 1; return w; };
+        auto foe = [&](float z, int hp) { World w = bare(); Enemy* e = w.spawn(K_BRUTE, 0, z, hp); e->st = E_IDLE; return w; }; auto still = [](World& w) { w.e[0].st = E_IDLE; w.e[0].t = 0; };
+        { World w = bare(); Input in; in.mx = 1; for (int i = 0; i < 60; i++) w.step(in, nullptr); m[0] = w.p.x; }
+        { World w = bare(); Input in; in.mx = 1; in.dash = true; w.step(in, nullptr); const float x = w.p.x; while (w.p.st == P_DASH) w.step(Input(), nullptr); m[1] = w.p.x - x; }
+        { World w = bare(); int n = 0; std::vector<Ev> ev; Input in; in.dash = true; for (int i = 0; i < 6 * HZ; i++) { ev.clear(); w.step(in, &ev); for (const Ev& q : ev) n += q.k == EV_DASH; } m[2] = (float)n; }
+        m[3] = 0; for (float z = 1; z < 7; z += .05f) { World w = foe(-z, 90); Input in; in.strike = true; for (int i = 0; i < 14; i++) { still(w); w.step(i ? Input() : in, nullptr); } if (w.e[0].hp < 90) m[3] = z; }
+        { World w = foe(-1.4f, 90); const float was = w.p.meter; Input in; in.strike = true; for (int i = 0; i < 14; i++) { still(w); w.step(i ? Input() : in, nullptr); } m[4] = 90.f - w.e[0].hp; m[10] = w.p.meter - was; }
+        m[5] = 0; for (float d = .1f; d < 6; d += .05f) { World w = foe(-40, 90); w.o[0].on = 1; w.o[0].t = 1; w.o[0].x = 9; w.o[0].z = 0; w.e[0].x = 9 + d; w.e[0].z = 0; still(w); w.step(Input(), nullptr); still(w); w.step(Input(), nullptr); if (w.e[0].hp < 90) { m[5] = d; m[7] = 90.f - w.e[0].hp; } }
+        { World w = bare(); int n = 0; Input in; in.bomb = true; for (int i = 0; i < 12 * HZ; i++) { const int was = w.p.bombCd; w.step(in, nullptr); n += w.p.bombCd > was; } m[6] = (float)n; }
+        { World w = bare(); w.h[0].on = 1; w.h[0].kind = H_NEEDLE; w.h[0].t = 1; w.h[0].r = 2; int n = 0; for (int i = 0; i < 6 * HZ; i++) { w.step(Input(), nullptr); n += w.p.inv > 0; } CHECK(w.p.hp == PLAYER_HP - 1); m[8] = (float)n; }
+        { World w = bare(); w.sightOk = 1; w.p.meter = 1; w.p.sight = 1; int n = 0; while (w.p.sight && n < 60 * HZ) { w.step(Input(), nullptr); n++; } m[9] = (float)n; }
+        { World w = bare(); w.b.x0 = w.b.z0 = -9; w.b.x1 = w.b.z1 = 9; w.p.z = 4; w.spawn(K_LANCER, 0, -1); int far = 0; Vision v; for (int i = 0; i < 9 * HZ; i++) { w.p.hp = PLAYER_HP; foresee(w, v, false); for (const Blow& b : v.blows) far = std::max(far, b.in); w.step(Input(), nullptr); } m[11] = (float)far; } };
+    float plain[12], m[12]; measure(0, plain);
+    for (int g = 0; g < 12; g++) { measure(1u << OF[g], m); for (int k = 0; k < 12; k++) { const float r = m[k] / plain[k]; if (k == g) { std::printf("solstice: thread %-6s x%.2f\n", WHAT[k], r); CHECK(r >= 1.35f); } else { if (std::fabs(r - 1) > .02f) std::printf("solstice: %s also changes %s: %.2f\n", WHAT[g], WHAT[k], r); CHECK(std::fabs(r - 1) <= .02f); } } }
+}
+
+// Even with all of them at once: strength is still no use against the machine, and hammering does not win the great duels.
+void threadsAreNoShortcut() {
+    const uint32_t ALL = (1u << GIFTS) - 1; auto lives = [](World& w) { w.p.hp = PLAYER_HP + HEART_HP; };
+    { World a; a.b.round = 8; a.p.z = 4; a.spawn(K_SEAM, 0, -5.6f); World b = a; b.p.gifts = ALL; bool same = true; for (int i = 0; i < 40 * HZ && same; i++) { a.p.hp = b.p.hp = PLAYER_HP; Input in; in.mx = std::sin(i * .03f); in.mz = std::cos(i * .05f); in.dash = i % 50 == 0; a.step(Input(), nullptr); b.step(in, nullptr); same = a.e[0].x == b.e[0].x && a.e[0].z == b.e[0].z && a.e[0].st == b.e[0].st && a.e[0].t == b.e[0].t; } CHECK(same); }
+    struct { const char* who; void (*set)(World&); } D[] = {
+        {"the Seamstress", [](World& w) { w.b.round = 8; w.spawn(K_SEAM, 0, -5.6f); }},
+        {"Mochi", [](World& w) { w.b.round = 10; w.mercy = 1; w.spawn(K_MAN, 0, -3); w.spawn(K_MOCHI, 0, -3); }},
+        {"the King", [](World& w) { w.b.round = 9; w.canBomb = w.canDash = 1; w.spawn(K_KING, 0, -4); }}};
+    for (auto& d : D) { int won[2] = {0, 0}; float secs[2] = {0, 0}; for (int reads = 0; reads < 2; reads++) for (int seed = 1; seed <= 12; seed++) { World w; w.rng = seed * 7919; w.p.z = 4; w.p.gifts = ALL; lives(w); d.set(w); Vision v; int i = 0; for (; i < 120 * HZ && w.foes() && !w.truce && w.p.st != P_DEAD; i++) { foresee(w, v, false); w.step(reads ? botPlay(w, v) : mashPlay(w), nullptr); } won[reads] += w.p.st != P_DEAD && i < 120 * HZ; secs[reads] += i / (float)HZ / 12; }
+        std::printf("solstice: 12 duels with %s, every thread taken: hammering wins %d (%.0f s), reading wins %d (%.0f s)\n", d.who, won[0], secs[0], won[1], secs[1]); CHECK(won[1] >= 9); if (d.set == D[0].set) CHECK(won[0] == 0); }
+}
+
 void test_solstice() {
     sheLeaps();
     theSongsAreTheComposers();
@@ -408,6 +441,7 @@ void test_solstice() {
     theWitchAndTheDoctor(); theCatIsTheWizard(); theBoarBreaksItself(); theBearSleepsByHalves();
     theMachineNeverChangesHerMind(); theGreatPatternsAreCertain(); theTwoOfThemAgainstTheKing();
     onlyReadingBeatsTheMachine();
+    eachThreadIsOneThing(); threadsAreNoShortcut();
     replay();
     visionsComeTrue();
 }

@@ -26,6 +26,13 @@ const int   THREAD_WAIT = 45, THREAD_TURN = 75; // the Seamstress pulls her thre
 const int   FROST_T = 170;                     // how long a circle of frost waits for the King
 const int   EDGE_T = 150;                      // after a rush through a blow, the next cut is sharp for this long
 
+// What Clare may become: at the end of a chapter three threads hang in the dark, and she takes one (block `threads`
+// in story.txt). Each changes one thing only, once, and by a lot: there are no levels. Player::gifts holds them, a bit each.
+enum Gift { GF_STRIDE, GF_FAR, GF_AGAIN, GF_REACH, GF_FORCE, GF_BLAST, GF_VOLLEY, GF_POWDER, GF_HEART, GF_VEIL, GF_LONG, GF_SOON, GF_EYE, GIFTS };
+const float STRIDE_K = 2, FAR_K = 1.6f, REACH_K = 1.5f, BLAST_K = 1.7f, LONG_K = 2, SOON_K = 2;
+const int   TOUGH = 18, TOUGH_FROM = 2;   // the great ones of the later chapters are ready for her: each thread she holds past the second makes them this much (%) harder to wear down. Common soldiers are not
+const int   FORCE_K = 2, VOLLEY_K = 2, POWDER_K = 2, HEART_HP = 3, VEIL_T = 132, EYE_K = 2;
+
 enum Kind : uint8_t { K_GUARD, K_LANCER, K_ARCHER, K_BRUTE, K_HIRI, K_HELPER, K_SPIROLO, K_DOLLR, K_DOLLB, K_AMBLICO, K_KING, K_SEAM, K_DESIRIS, K_MAD, K_MAN, K_MOCHI, K_BOAR, K_SCRAP, K_BEAR, K_DUMMY, K_COUNT };   // K_BOAR: the first of the creatures, a thing that fell off the loom; K_SCRAP: what falls out of it; K_BEAR: the second, one head sleeps while the other fights
 inline bool giant(int kind) { return kind == K_BOAR || kind == K_BEAR; }       // the size of a cart: she cannot walk through it, and its hide turns a plain cut unless it is out of breath
 enum ESt : uint8_t { E_ENTER, E_MOVE, E_WIND, E_STRIKE, E_RECOVER, E_HURT, E_STUN, E_DEAD, E_IDLE };
@@ -33,7 +40,7 @@ enum PSt : uint8_t { P_FREE, P_STRIKE, P_DASH, P_HURT, P_DEAD };   // P_DASH: th
 
 struct Enemy {
     uint8_t kind = 0, st = E_IDLE, on = 0, hidden = 0, lie = 0, atk = 0, seen = 0, var = 0;
-    int16_t t = 0, hp = 1, hpMax = 1, cd = 0, flash = 0, evade = 0, combo = 0, cdSide = 0, x0 = 0;   // x0: where a straw man is in his swing
+    int16_t t = 0, hp = 1, hpMax = 1, part = 0, cd = 0, flash = 0, evade = 0, combo = 0, cdSide = 0, x0 = 0;   // x0: where a straw man is in his swing
     float x = 0, z = 0, yaw = 0, dx = 0, dz = 1, tx = 0, tz = 0;
     bool carried() const { return kind == K_MOCHI && var; }                    // in the arms of the man: nothing reaches him there
     bool friendly() const { return kind == K_DESIRIS && var; }                 // Desiris, on the last night: she fights beside Clare
@@ -50,6 +57,8 @@ struct Player {
     float x = 0, z = 0, yaw = 3.14159f, vx = 0, vz = 0, dx = 0, dz = -1, hx = 0, hz = 0;  // hx,hz: habit (smoothed velocity)
     uint8_t st = P_FREE, swing = 0, sight = 0; uint8_t air = 0; int16_t t = 0, hp = PLAYER_HP, inv = 0, dashCd = 0, buffer = 0, slipT = 0, edge = 0, combo = 0, comboT = 0, bombCd = 0;
     float meter = 0;                            // the Sight, 0..1
+    uint32_t gifts = 0; bool has(int g) const { return gifts >> g & 1; }
+    float blast() const { return BOMB_R * (has(GF_BLAST) ? BLAST_K : 1); }   // how wide her bombs burst
     float leap = 1;                             // how long this leap is, against the usual one. air: something is under her, she lands on the other side
     float height() const;                       // of her feet, in metres
 };

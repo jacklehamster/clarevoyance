@@ -14,6 +14,6 @@ bool knownTheme(const std::string& theme);
 bool knownProp(const std::string& kind);
 Set  buildRegion(const std::string& theme, const std::vector<Lane>& lanes, const std::vector<Prop>& props, int seed, int mesh);
 // The small things a place may hold; drawn one by one, since they move or vanish.
-enum ThingMesh { TM_GATE, TM_BELL, TM_SLAB, TM_CRACK, TM_THREAD, TM_FLAG, TM_SWORD, TM_BOMBS, TM_CORD, TM_BLOOM, TM_LOG, TM_RIP, TM_WIRE, TM_DYE, TM_COUNT };   // from TM_LOG on: a metre of it
+enum ThingMesh { TM_GATE, TM_BELL, TM_SLAB, TM_CRACK, TM_THREAD, TM_FLAG, TM_SWORD, TM_BOMBS, TM_BOOTS, TM_HEART, TM_EYE, TM_CORD, TM_BLOOM, TM_LOG, TM_RIP, TM_WIRE, TM_DYE, TM_COUNT };   // from TM_LOG on: a metre of it
 int  thingMesh(int which);              // built the first time it is asked for
 }  // namespace sol
