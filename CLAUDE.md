@@ -212,6 +212,11 @@ Cloudflare Pages is configured with no build command — WASM must be pre-built 
 Emscripten is not available on Cloudflare's build machines. The built output is committed to
 `docs-web/` and Cloudflare serves it directly.
 
+**A file of more than 25 MiB makes the whole Pages deployment fail, while our own CI is green.** So the web build of
+Solstice has two packages: `solstice.data`, and `solstice.drawings.data` (portraits and pages of the great techniques);
+`scripts/check_size.py` stops the build if one is too big. After a push, look at the live site itself, or at the
+"Cloudflare Pages" check of the deploy commit (`gh api repos/…/commits/SHA/check-runs`).
+
 ```bash
 # Full deploy (build + commit + push → CF auto-deploys)
 source ~/emsdk/emsdk_env.sh && make build-wasm

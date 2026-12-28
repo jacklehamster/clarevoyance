@@ -34,8 +34,11 @@ SOL_WOBJ := $(SOL_SRC:src/%.cpp=build/obj-wasm/%.o)
 SOL_WCXX := -std=c++17 -O2 -ffp-contract=off -sUSE_SDL=2
 SOL_WASM := $(SOL_WCXX) -sMIN_WEBGL_VERSION=2 -sMAX_WEBGL_VERSION=2 \
             -sINITIAL_MEMORY=268435456 -sALLOW_MEMORY_GROWTH=1 -sSTACK_SIZE=1048576 \
-            --preload-file art/solstice --preload-file src/levels/solstice \
-            --shell-file web/solstice.html --pre-js web/pre.js
+            --preload-file art/solstice --exclude-file '*/face_*' --exclude-file '*/arc_*' --preload-file src/levels/solstice \
+            --shell-file web/solstice.html --pre-js web/pre.js --pre-js build/obj-wasm/drawings.js
+# Cloudflare Pages refuses a file of more than 25 MiB (the whole deployment then fails, silently): the portraits and the
+# pages of the great techniques go in a package of their own. `make build-solstice-wasm` stops if one grows too big again.
+PAGES_MAX := 26214400
 
 SRC      := $(wildcard src/engine/*.cpp) $(wildcard src/game/*.cpp)
 GAME_SRC := $(wildcard src/game/*.cpp)
@@ -285,9 +288,11 @@ build/obj-wasm/%.o: src/%.cpp $(SOL_HDR)
 
 $(WASM_OUT)/solstice.html: $(SOL_WOBJ) web/solstice.html web/pre.js $(wildcard art/solstice/*) $(wildcard src/levels/solstice/*)
 	@mkdir -p $(WASM_OUT)
+	bash -c '$(EMSDK_ENV) && $${EMSDK_PYTHON:-python3} $$(dirname $$(which emcc))/tools/file_packager.py $(WASM_OUT)/solstice.drawings.data --preload art/solstice/face_*.png art/solstice/arc_*.png --js-output=build/obj-wasm/drawings.js'
 	bash -c '$(EMSDK_ENV) && emcc $(SOL_WASM) $(SOL_WOBJ) -o $@'
 
 build-solstice-wasm: $(WASM_OUT)/solstice.html
+	python3 scripts/check_size.py $(PAGES_MAX) $(WASM_OUT)
 
 run-wasm: build-wasm
 	bash -c '$(EMSDK_ENV) && emrun $(WASM_OUT)/stress.html'
