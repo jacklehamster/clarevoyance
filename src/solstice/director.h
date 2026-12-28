@@ -64,7 +64,9 @@ private:
     struct Bust { int id = -1, expr = 0, tex = -1, back = -1, map = -1, cell = 0, was = 0; float in = 0, lit = 0, talk = 0; double turned = -9; float turn = .1f; bool on = false; }; Bust bust[2], peep[2]; void showBust(int side, const std::string& who, const std::string& expr);   // 0 Clare, 1 whoever she talks to
     std::vector<std::pair<std::string, std::string>> nextHints; int missed = 0;   // each mistake shows the next one; cuts wasted on Hiri
     struct HpBark { int hp; int cmd; bool done; }; std::vector<HpBark> hpBarks;
-    std::vector<int> downs; size_t downsUsed = 0;   // what she says when Desiris is thrown on her back (barkdown)
+    std::vector<int> downs; size_t downsUsed = 0; std::vector<int> helds; size_t heldsUsed = 0;   // and what the Doctor cries when the ice shuts on him (barkheld, each in turn, again and again)
+    bool panics(const Enemy& e) const { return e.kind == K_MAD && (e.st == E_STUN || (w.grand == K_MAD && w.bitten)); }
+      // what she says when Desiris is thrown on her back (barkdown)
     std::vector<int> fallNow, fallNext; size_t fallUsed = 0;   // what is said after a defeat, in this fight and in the next one (barkfall)
     bool flake = false; float flakeIn = 0, flakeTalk = 0; st::V3 flakeP;   // the snowflake of Desiris, near Clare's shoulder
     struct Land { st::V3 p; float yaw; double at; bool foe; uint8_t side; }; std::vector<Land> lands;
@@ -82,7 +84,7 @@ private:
     float travelT = 0; double placeAt = -99, sightAt = 0; int tuneStep = -1, heard = 0, tune = 0; std::string pushed, beside, stance; double stanceAt = 0; int dress = 0; float rolled = 0, rollX = 0, rollZ = 0, jolt = 0;   // what she pushes, what she wears
     bool inRule = false, ruleTalked = false; uint8_t hers[4] = {1, 1, 1, 1};   /* what she can do, given back after a rule: sword, bombs, leap, Sight */ std::string slipEn, slipFr; size_t explorePc = 0; st::V3 ruleCam; Input botHeld; int botLeg = 0, botStill = 0; st::V3 botFrom; std::vector<std::string> botBeen, botLost;
     float keenK = 0; float keen() const;   // the great moments of the fight against the Doctor are seen from lower down and nearer (walker.cpp)
-    Machine crab; bool walkerCmd(const Cmd& c); void walkerTick(); void drawWalker(st::Frame& f); void drawBolts(st::Frame& f); double zapped = -9;   /* when his lightning threw Desiris */   // walker.cpp: the machine of the Doctor
+    Machine crab; bool walkerCmd(const Cmd& c); void walkerTick(); void drawWalker(st::Frame& f); void drawBolts(st::Frame& f); double criedAt = -9; void cries(st::V3 at);   /* the Doctor loses his head */ double zapped = -9;   /* when his lightning threw Desiris */   // walker.cpp: the machine of the Doctor
     bool trapCmd(const Cmd& c); void drawTraps(st::Frame& f); void restTick(Thing& t); Input careful(Input in) const;   // dungeon.cpp
     int var(const std::string& n) const; bool holds(const std::vector<std::string>& w1) const; int baseHp() const; uint32_t giftsNow() const; Thing* giftNear(float r); Thing* giftInReach(); void takeGift(Thing& t); int shown = -1; int drawer() const; void hangGift(float x, float z, bool all); std::string giftName(int g) const; bool placeCmd(const Cmd& c, bool& go); void install(uint32_t seed); void leave(const std::string& to); void travel(); void fire(Rule& r); int listener() const; void solved(const std::string& v); void wander(Actor& a);
     double fallAt = -1; int fallen = 0; void townDraw(st::Frame& f); void townTick(); int townDin(bool indoor) const; std::string towards() const;   // city.cpp

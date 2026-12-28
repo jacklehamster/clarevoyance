@@ -2295,7 +2295,11 @@ arcanahp 15 mad mad/fury THE RED BUTTON / THE WORST WINTER | LE BOUTON ROUGE / L
 barkhp 15 mad DESIRIS | DESIRIS : Get away from him, Clare. And away from ME. | Écarte-toi de lui, Clare. Et de MOI.
 arcanahp 9 mad mad/fury THE RED BUTTON / THE WORST WINTER | LE BOUTON ROUGE / LE PIRE HIVER
 arcanahp 4 mad mad/fury THE RED BUTTON / THE WORST WINTER | LE BOUTON ROUGE / LE PIRE HIVER
-hint2 When they both cast, keep away from BOTH of them, between the lines | Quand ils lancent leur sort tous les deux, écarte-toi des DEUX, entre les lignes
+hint2 When they both cast: his lightning runs in lines, her ice falls everywhere | Quand ils lancent leur sort tous les deux : ses éclairs vont en ligne, la glace de Desiris tombe partout
+barkheld mad DR. MAD | DR. MAD : Ice?! On my MACHINE?! Which button is it for ICE?! | De la glace ?! Sur ma MACHINE ?! C'est quel bouton, pour la GLACE ?!
+barkheld mad DR. MAD | DR. MAD : My legs! She has frozen my LEGS! | Mes pattes ! Elle a gelé mes PATTES !
+barkheld desiris DESIRIS | DESIRIS : He is stuck, Clare. STRIKE him! | Il est coincé, Clare. FRAPPE !
+barkheld mad DR. MAD | DR. MAD : Walk! WALK, I tell you! Nurse! NURSE! | Marche ! Mais MARCHE donc ! Infirmière ! INFIRMIÈRE !
 barkhp 17 mad DESIRIS | DESIRIS : Come DOWN from there! | DESCENDS de là !
 barkhp 13 mad DESIRIS | DESIRIS : Push him towards ME. Not towards the wall. | Pousse-le vers MOI. Pas vers le mur.
 barkhp 7 mad DR. MAD | DR. MAD : Subjects do not COOPERATE! It is in none of my notes! | Des sujets ne COOPÈRENT pas ! Ce n'est dans aucune de mes notes !
