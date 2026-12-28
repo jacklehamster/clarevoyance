@@ -25,6 +25,8 @@ struct Game { int kind = G_NONE, goal = 1, score = 0, t = 0, turn = 0, wait = 60
 struct Stash { bool on = false; World w; std::vector<Actor> actors; std::vector<Rule> rules; std::vector<Gate> gates; std::vector<Thing> low; size_t pc = 0; float reachZ = 0, sewR = 0; int setId = 0, tune = 0, dress = 0; st::V3 cam; std::string left, pushed, beside; };   // the main road, while she is away
 struct Keys { Input in; bool ok = false, back = false, turnL = false, turnR = false, up = false, down = false, lang = false; };
 
+const float WALKER_SAT = .26f, WALKER_UP = 2.45f, WALKER_SEAT = .34f; float walkerY(float evade);   // the belly of the Doctor's machine, sitting and standing; how high he stands in it
+struct Machine { bool on = false, wreck = false; float x = 0, z = 0, yaw = 0, vx = 0, vz = 0, up = 0, tilt = 0; struct Foot { st::V3 from, to; float u = 1; } foot[6]; };
 class Director {
 public:
     std::vector<std::string> journal; std::string build;   // what main.cpp keeps on this machine (Director::note); when this program was made
@@ -79,6 +81,7 @@ private:
     std::map<std::string, int> vars; std::string place, theme, placeEn, placeFr, travelTo, slabVar; std::vector<Lane> lanes; std::vector<Prop> props; std::vector<Gate> gates; std::vector<Rule> rules; std::vector<Thing> things; std::vector<std::string> melody; std::vector<st::V3> course; std::vector<Cmd> straw; std::string ruleWho; Stash stash; Game game; std::vector<Trap> traps; std::string onEn, onFr; st::V3 exitAt;   /* the machines of a dungeon (dungeon.cpp); what is written on the next way on */
     float travelT = 0; double placeAt = -99, sightAt = 0; int tuneStep = -1, heard = 0, tune = 0; std::string pushed, beside, stance; double stanceAt = 0; int dress = 0; float rolled = 0, rollX = 0, rollZ = 0, jolt = 0;   // what she pushes, what she wears
     bool inRule = false, ruleTalked = false; uint8_t hers[4] = {1, 1, 1, 1};   /* what she can do, given back after a rule: sword, bombs, leap, Sight */ std::string slipEn, slipFr; size_t explorePc = 0; st::V3 ruleCam; Input botHeld; int botLeg = 0, botStill = 0; st::V3 botFrom; std::vector<std::string> botBeen, botLost;
+    Machine crab; bool walkerCmd(const Cmd& c); void walkerTick(); void drawWalker(st::Frame& f);   // walker.cpp: the machine of the Doctor
     bool trapCmd(const Cmd& c); void drawTraps(st::Frame& f); void restTick(Thing& t); Input careful(Input in) const;   // dungeon.cpp
     int var(const std::string& n) const; bool holds(const std::vector<std::string>& w1) const; int baseHp() const; uint32_t giftsNow() const; Thing* giftNear(float r); Thing* giftInReach(); void takeGift(Thing& t); int shown = -1; int drawer() const; void hangGift(float x, float z, bool all); std::string giftName(int g) const; bool placeCmd(const Cmd& c, bool& go); void install(uint32_t seed); void leave(const std::string& to); void travel(); void fire(Rule& r); int listener() const; void solved(const std::string& v); void wander(Actor& a);
     double fallAt = -1; int fallen = 0; void townDraw(st::Frame& f); void townTick(); int townDin(bool indoor) const; std::string towards() const;   // city.cpp

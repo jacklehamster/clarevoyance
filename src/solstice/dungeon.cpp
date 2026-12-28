@@ -12,6 +12,7 @@
 #include "waits.h"
 using namespace st;
 namespace sol {
+M4 limb(V3 a, V3 b, float r) { const V3 y = b - a, X = norm(cross(y, V3{.13f, 0, 1})), Z = norm(cross(X, y)); M4 m; m.m[0] = X.x * r; m.m[1] = X.y * r; m.m[2] = X.z * r; m.m[4] = y.x; m.m[5] = y.y; m.m[6] = y.z; m.m[8] = Z.x * r; m.m[9] = Z.y * r; m.m[10] = Z.z * r; m.m[12] = a.x; m.m[13] = a.y; m.m[14] = a.z; return m; }
 namespace {
 const float REST_R = 1.35f;                                  // how near a knot of blue thread she must pass
 const float NEEDLE_UP = 3.0f; const int NEEDLE_FALL = 11, NEEDLE_STAYS = 16, NEEDLE_RISES = 34, NEEDLE_SHIVERS = 30;   // where the needles wait, and how they come down
@@ -22,7 +23,6 @@ float sm(float x) { x = clamp(x, 0, 1); return x * x * (3 - 2 * x); }
 // The Tall Ones (TR_STRIDE): four legs that end in thimbles, and far above, a belly. Their steps are the World's (hoofAt); the rest is only drawn.
 const float HIP = 14.2f, SHANK = 7.7f, STEP_UP = 3.4f, STANDS = .60f, LEG_THICK = .30f;   // how high the legs begin, half a leg, how high a foot is raised, the share of its walk that a foot spends on the ground
 const float HERD_NEAR = 46, HERD_GAP = 24; const int HERD = 6, HERD_WALK = 5200;             // those one only sees far away
-M4 limb(V3 a, V3 b, float r) { const V3 y = b - a, X = norm(cross(y, V3{.13f, 0, 1})), Z = norm(cross(X, y)); M4 m; m.m[0] = X.x * r; m.m[1] = X.y * r; m.m[2] = X.z * r; m.m[4] = y.x; m.m[5] = y.y; m.m[6] = y.z; m.m[8] = Z.x * r; m.m[9] = Z.y * r; m.m[10] = Z.z * r; m.m[12] = a.x; m.m[13] = a.y; m.m[14] = a.z; return m; }
 void strider(Frame& f, const Trap& q, float k) {
     const float dx = q.x1 - q.x0, dz = q.z1 - q.z0, L = std::max(.1f, std::hypot(dx, dz)), yaw = std::atan2(dx, dz), go = L * k / q.every; const V3 d{dx / L, 0, dz / L}, r{d.z, 0, -d.x}; const V3 at{q.x0 + d.x * go, HIP + .22f * std::sin(k * 2 * PI / (2 * HOOF_BEAT)), q.z0 + d.z * go};
     f.draws.push_back({thingMesh(TM_STRIDER), translate(at) * rotY(yaw) * rotZ(.035f * std::sin(k * PI / (2 * HOOF_BEAT))), {1, 1, 1, 0}});

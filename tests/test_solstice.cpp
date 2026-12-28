@@ -7,6 +7,7 @@
 #include "../src/solstice/sim.h"
 #include "../src/solstice/between.h"
 #include "../src/solstice/sets.h"
+#include "../src/solstice/face_index.h"
 #include "../src/stage/songs.h"
 #include "../src/stage/midi.h"
 
@@ -221,24 +222,28 @@ void nobodyTouchesHiri() {
     CHECK(won[0] <= 2); CHECK(won[1] >= 11); CHECK(leaps > 12); CHECK(nearest > 2.5f);
 }
 
-// Desiris wears ice and the Doctor is always behind another machine: both are open only while they catch their breath, or after a bomb.
+// Desiris wears ice and the Doctor is always behind another machine: she is open only while she catches her breath, he only while his machine sits; or after a bomb.
 void theWitchAndTheDoctor() {
     for (int kind : {(int)K_DESIRIS, (int)K_MAD}) { int won[2] = {0, 0}, hurts[2] = {0, 0}; float secs[2] = {0, 0};
         for (int reads = 0; reads < 2; reads++) for (int seed = 1; seed <= 12; seed++) { World w; w.rng = seed * 7919; w.b.round = 9; w.p.z = 3 + seed * .15f; w.p.x = (seed * 7 % 12 - 6) * .16f; /* neither rolls a die before the first blow: without this, twelve times the same duel */ w.mercy = kind == K_DESIRIS; w.spawn(kind, 0, -4); if (kind == K_MAD) w.join(-4, -2); Vision v; int i = 0;
-            for (; i < 240 * HZ && w.foes() && !w.truce && w.p.st != P_DEAD; i++) { std::vector<Ev> ev; int hp = w.e[0].hp, st = w.e[0].st; foresee(w, v, false); w.step(reads ? botPlay(w, v) : mashPlay(w), &ev); if (!reads && w.e[0].hp < hp && !w.p.edge) CHECK(kind == K_MAD ? st == E_STUN : st == E_RECOVER || st == E_STUN || st == E_HURT || st == E_STRIKE); }   // only the cold holds the Doctor
+            for (; i < 240 * HZ && w.foes() && !w.truce && w.p.st != P_DEAD; i++) { std::vector<Ev> ev; int hp = w.e[0].hp, st = w.e[0].st; foresee(w, v, false); w.step(reads ? botPlay(w, v) : mashPlay(w), &ev); const bool high = w.e[0].aloft(); if (kind == K_MAD && w.e[0].hp < hp) CHECK(!high || w.e[0].st == E_STUN); if (!reads && w.e[0].hp < hp && !w.p.edge && kind != K_MAD) CHECK( st == E_RECOVER || st == E_STUN || st == E_HURT || st == E_STRIKE); }   // high on his machine nothing reaches the Doctor
             won[reads] += !w.foes() || w.truce; if (kind == K_DESIRIS && w.truce) CHECK(w.e[0].hp == 1 && w.e[0].st == E_STUN); hurts[reads] += w.hurtsTaken; secs[reads] += i / (float)HZ / 12; }
         std::printf("solstice: 12 duels with %s: hammering wins %d (%.0f s), reading wins %d (%.0f s, %d blows taken)\n", kind == K_MAD ? "Dr. Mad" : "Desiris", won[0], secs[0], won[1], secs[1], hurts[1]);
         CHECK(won[0] <= (kind == K_DESIRIS ? 0 : 4)); CHECK(won[1] >= (kind == K_DESIRIS ? 4 : 10)); }   // she is meant to be very hard: the user went through her without a single thread
 }
 
-// Dr. Mad leaps back from every blade, and does not look where: whoever drives him into the frost of Desiris has him, with the sword alone.
+// The machine of Dr. Mad strolls about on its long legs, and nothing reaches him there; it sits down each time he casts, whatever Clare does. Struck, it strides straight away from her and does not look where:
+// whoever drives it onto the frost of Desiris has him, with the sword alone.
 void theDoctorIsDrivenIntoTheCold() {
+    { World w; w.b.round = 8; w.p.z = 4; w.spawn(K_MAD, 0, -3); w.join(-4, -2); int sits = 0, high = 0, tried = 0; bool was = false; for (int i = 0; i < 60 * HZ; i++) { w.p.hp = PLAYER_HP; std::vector<Ev> ev; w.step(Input(), &ev); const Enemy& m = w.e[0]; const bool up = m.aloft(); high += up; sits += was && !up; was = up; if (m.st == E_WIND && m.t > STAND_T) CHECK(!up); if (up) { World f = w; for (int k = 0; k < MAX_E; k++) if (!f.e[k].friendly()) f.p.x = m.x + 1.2f, f.p.z = m.z; Input in; in.mx = -.3f; in.strike = true; const int hp = m.hp; for (int k = 0; k < 6; k++) { f.step(in, nullptr); if (!f.e[0].aloft()) break; CHECK(f.e[0].hp == hp); } } for (const Ev& e : ev) tried += e.k == EV_SPAR && up; }
+        std::printf("solstice: in a minute the machine sits %d times and walks %d s; Desiris strikes at it %d times up there\n", sits, high / HZ, tried); CHECK(sits >= 12 && high > 15 * HZ && tried >= 8);
+      World u; u.b.round = 8; u.spawn(K_MAD, 0, -3); int down = 0; for (int i = 0; i < 20 * HZ; i++) { u.p.hp = PLAYER_HP; u.p.inv = 99; u.p.st = P_FREE; u.p.x = u.e[0].x; u.p.z = u.e[0].z; const bool up = u.e[0].aloft(); u.step(Input(), nullptr); down += up && !u.e[0].aloft(); } CHECK(down >= 3); }   // whoever stays under its belly does not keep it from sitting down
     int driven = 0; for (int seed = 1; seed <= 12; seed++) { World w; w.rng = seed * 7919; w.b.round = 9; w.p.z = 4; w.spawn(K_MAD, 0, -3); w.join(-4, -2); bool got = false;
         for (int i = 0; i < 60 * HZ && !got; i++) { w.p.hp = PLAYER_HP; const Enemy& m = w.e[0]; const Haz* c = nullptr; for (const Haz& h : w.h) if (h.on && h.kind == H_FROST) c = &h; Input in; float gx = m.x, gz = m.z; if (c) { float dx = m.x - c->x, dz = m.z - c->z, d = std::max(.1f, std::hypot(dx, dz)); gx += dx / d * 1.3f; gz += dz / d * 1.3f; } float dx = gx - w.p.x, dz = gz - w.p.z, d = std::hypot(dx, dz); if (d > .2f) { in.mx = dx / d; in.mz = dz / d; }
             if (c && c->t < 0 && d < .5f) { float ex = m.x - w.p.x, ez = m.z - w.p.z, q = std::hypot(ex, ez); in.mx = ex / q; in.mz = ez / q; in.strike = true; } const int hp = m.hp, st = m.st; w.step(in, nullptr); if (st != E_STUN) CHECK(w.e[0].hp >= hp - 2); got = w.e[0].st == E_STUN; } driven += got; }
     std::printf("solstice: the Doctor, driven into the frost: %d of 12\n", driven); CHECK(driven >= 10);
     int thrown = 0; for (int seed = 1; seed <= 12; seed++) { World w; w.rng = seed * 7919; w.b.round = 9; w.p.z = 6; w.spawn(K_MAD, 0, -3); w.join(-4, -2); for (int i = 0; i < HZ; i++) w.step(Input(), nullptr); w.e[0].st = E_STUN; w.e[0].t = 0; bool down = false;      // the wave that breaks the ice spares nobody
-        for (int i = 0; i < 5 * HZ && !down; i++) { w.p.hp = PLAYER_HP; std::vector<Ev> ev; bool wave = false; for (const Haz& h : w.h) wave |= h.on && h.kind == H_RING && ringAt(h) > 0; w.step(Input(), &ev); for (const Ev& e : ev) down |= e.k == EV_DOWN && wave; } thrown += down; CHECK(w.e[1].on && w.e[1].st != E_DEAD); }
+        for (int i = 0; i < 5 * HZ && !down; i++) { w.p.hp = PLAYER_HP; std::vector<Ev> ev; bool wave = false; for (const Haz& h : w.h) wave |= h.on && (h.kind == H_RING || h.kind == H_DISC);   /* she is so near him that the ice itself may throw her */ w.step(Input(), &ev); for (const Ev& e : ev) down |= e.k == EV_DOWN && wave; } thrown += down; CHECK(w.e[1].on && w.e[1].st != E_DEAD); }
     std::printf("solstice: his wave throws Desiris on her back: %d of 12\n", thrown); CHECK(thrown >= 11); }
 
 // Darius and his cat. The man is not the wizard: struck at, he draws back (he runs, he never vanishes) and the ground throws Clare on her back. The cat strolls about as long as nobody minds him;
@@ -425,7 +430,7 @@ void theScreenNamesTheRightButton() {
 
 // The songs are the composer's own files: every note on the sixteenth, every band has something to play, and every drum is known.
 void theSongsAreTheComposers() {
-    const size_t NOTES[st::SONG_COUNT] = {2162, 1307, 1588, 782, 768};
+    const size_t NOTES[st::SONG_COUNT] = {2162, 1307, 1588, 782, 768, 1265};
     for (int q = 0; q < st::SONG_COUNT; q++) { const st::Song& song = st::SONGS[q];
         std::ifstream f(song.file, std::ios::binary); CHECK(f.good()); std::vector<unsigned char> d((std::istreambuf_iterator<char>(f)), std::istreambuf_iterator<char>());
         std::vector<st::MidiNote> n; int ticks = 0; CHECK(st::readMidi(d.data(), d.size(), n, ticks)); CHECK(ticks == 96); CHECK(n.size() == NOTES[q]);
@@ -437,6 +442,14 @@ void theSongsAreTheComposers() {
             if (!song.drums && b.drum > 0) { CHECK(std::strlen(b.skin) == (size_t)song.beats * st::BEAT_STEPS); CHECK(std::strlen(b.tick) == (size_t)song.beats * st::BEAT_STEPS); } }
         CHECK(!st::readMidi(d.data(), 40, n, ticks)); CHECK(!st::readMidi(d.data(), 0, n, ticks)); }   // a broken file is refused, not played
     for (const st::Take& t : st::TAKES) { std::ifstream f(t.file, std::ios::binary); CHECK(f.good()); CHECK(t.speed > .5f && t.speed < 2 && t.gain > 0); }
+}
+
+// Whoever speaks has the face that the text asks for (a passer-by of the white city once took the name, and so the face, of Darius).
+void everyFaceIsTheirOwn() {
+    int asked = 0; for (const char* file : {"src/levels/solstice/story.txt", "src/levels/solstice/world.txt"}) { std::ifstream f(file); CHECK(f.good()); std::string l;
+        while (std::getline(f, l)) { size_t a = l.find("say "); if (a == std::string::npos || (a && l[a - 1] != ' ') || l[0] == '#') continue; a += 4; const size_t b = l.find(' ', a); if (b == std::string::npos || b + 1 >= l.size() || l[b + 1] != '[') continue;
+            const std::string who = l.substr(a, b - a), expr = l.substr(b + 2, l.find_first_of(">]", b) - b - 2); for (const sol::FaceDef& d : sol::FACES) if (who == d.name) { asked++; bool has = false; for (int i = 0; i < d.n; i++) has |= expr == d.expr[i]; if (who == "desiris") for (const sol::FaceDef& g : sol::FACES) if (!std::strcmp(g.name, "wheel")) for (int i = 0; i < g.n; i++) has |= expr == g.expr[i];   /* in the white city she has another face */ if (!has) std::printf("%s: %s has no face '%s'\n", file, who.c_str(), expr.c_str()); CHECK(has); } } }
+    std::printf("solstice: %d expressions asked for\n", asked); CHECK(asked > 200);
 }
 
 }  // namespace
@@ -539,7 +552,7 @@ void noServantStaysWedged() {
 
 void test_solstice() {
     sheLeaps();
-    theSongsAreTheComposers();
+    theSongsAreTheComposers(); everyFaceIsTheirOwn();
     theScreenNamesTheRightButton();
     desirisHelpsWhoeverInsists(); theIceHolds(); spiroloLearns();
     theRibbonsHold();

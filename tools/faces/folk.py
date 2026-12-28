@@ -22,13 +22,14 @@ WHO = dict(
     waitress=dict(b='c', jaw=-1, freckles=54), baker=dict(b='c', jaw=13, tip=8, old=.35, flour=1), neighbour=dict(b='c', jaw=5, down=2, old=.75, glasses='round', grey=.35), cook=dict(b='c', jaw=7, tip=5, old=.2, band='#c8453c'), mum=dict(b='c', jaw=2, down=1, loose=1, old=.15, apron=0),
     guest=dict(b='d', old=.8, jaw=4), sitter=dict(b='d', old=1, jaw=-4, down=5, beard=1), books=dict(b='d', old=.8, jaw=2, down=3, glasses='round', scarf='#7a2c34'), eater3=dict(b='d', old=1, jaw=9, tip=6), smoker=dict(b='d', old=.7, jaw=8, down=6, tip=6, beard=.6), ducks=dict(b='d', old=.85, jaw=0, glasses='square', beard=1.2), angler=dict(b='d', old=.95, jaw=5, down=3, beard=.9, scarf='#c8923a'), wheelman=dict(b='a', old=.45, jaw=6, tache=1.2, scarf='#a83a2c'),
     waiting2=dict(b='e', jaw=-4, down=0), clerk=dict(b='e', jaw=3, down=5, goatee=1), fruit=dict(b='e', jaw=9, down=4, tip=6, beard=.8, old=.3),
-    child=dict(b='e', kid=1), kid=dict(b='e', kid=1, gap=1, jaw=4), ballgame=dict(b='e', kid=1, plaster=1), castle=dict(b='e', kid=1, freckles=26), icekid=dict(b='e', kid=1, gap=1, freckles=18, jaw=-3), glacier=dict(b='a', old=.25, jaw=5, tache=.8, scarf='#e88ca6'),
+    child=dict(b='e', kid=1), boy=dict(b='e', kid=1, gap=1, jaw=4), ballgame=dict(b='e', kid=1, plaster=1), castle=dict(b='e', kid=1, freckles=26), icekid=dict(b='e', kid=1, gap=1, freckles=18, jaw=-3), glacier=dict(b='a', old=.25, jaw=5, tache=.8, scarf='#e88ca6'),
     fiddler=dict(b='f', old=.5, jaw=-2, down=8, goatee=1.3), guitarist=dict(b='g', jaw=-2, down=2, freckles=30),
-    seller=dict(b='c', jaw=9, down=3, tip=7, old=.25, band='#3c86b4'), old=dict(b='d', old=1, jaw=1, down=6, glasses='round', beard=.7), lady=dict(b='b', jaw=3, down=2, scarf='#e0b83c', pearls=1), man=dict(b='a', jaw=5, down=6, stubble=.8, tilt=2), man2=dict(b='a', jaw=8, down=3, old=.3, tache=.8, tie=0), lady2=dict(b='b', jaw=-1, down=0, glasses='square'), sleeper=dict(b='d', jaw=6, down=2, old=.6, grey=.2))
+    seller=dict(b='c', jaw=9, down=3, tip=7, old=.25, band='#3c86b4'), elder=dict(b='d', old=1, jaw=1, down=6, glasses='round', beard=.7), lady=dict(b='b', jaw=3, down=2, scarf='#e0b83c', pearls=1), hurried=dict(b='a', jaw=5, down=6, stubble=.8, tilt=2), man2=dict(b='a', jaw=8, down=3, old=.3, tache=.8, tie=0), lady2=dict(b='b', jaw=-1, down=0, glasses='square'), sleeper=dict(b='d', jaw=6, down=2, old=.6, grey=.2))
 ASK = dict(cashier=['calm', 'smile', 'worried', 'sad', 'surprised'])      # the others: calm, smile
 def enrol(g):
     """add them to the cast of faces.py, whose tools (g) they are drawn with"""
     globals().update({k: v for k, v in g.items() if not k.startswith('__')})
+    twice = set(WHO) & set(CAST); assert not twice, f'two people have one name, and one face: {twice}'      # it happened: a passer-by took the face of Darius
     for n, w in WHO.items(): CAST[n] = (ASK.get(n, ['calm', 'smile']), lambda e, talk, w=w, n=n: REAL_(n, w, e, talk))
 def REAL_(n, w, e, talk):
     REAL[0] = 1

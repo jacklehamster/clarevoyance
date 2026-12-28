@@ -5,7 +5,7 @@
 #pragma once
 namespace st {
 enum SongVoice { V_LEAD, V_THEME, V_HIGH, V_ARP, V_CHORD, V_BASS, V_COUNT };   // tracks 1 to 6 of the file (these are their names in "Knights")
-enum SongId { SONG_KNIGHTS, SONG_CITY, SONG_CASTLE, SONG_GARDEN, SONG_DRAMA, SONG_COUNT };
+enum SongId { SONG_KNIGHTS, SONG_CITY, SONG_CASTLE, SONG_GARDEN, SONG_DRAMA, SONG_CORNER, SONG_COUNT };
 struct Hit { int key; char what; };                            // what a key of the drum track is: x a skin, o a higher one, h a tick
 struct Song { const char *file, *title; int beats, drums; Hit kit[6]; };   // quarters in a bar; the track of its drums, 0 if it has none (then the band has lines of its own)
 const Song SONGS[SONG_COUNT] = {
@@ -13,7 +13,8 @@ const Song SONGS[SONG_COUNT] = {
     {"src/levels/solstice/city.mid", "Magnificent City", 4, 5, {{36, 'x'}, {41, 'x'}, {39, 'o'}, {40, 'o'}, {49, 'h'}, {54, 'h'}}},
     {"src/levels/solstice/castle.mid", "Abandoned Castle", 4, 5, {{45, 'x'}, {40, 'h'}, {39, 'o'}, {49, 'h'}, {69, 'h'}}},
     {"src/levels/solstice/garden.mid", "Sewer Garden", 4, 6, {{0, 'x'}, {84, 'o'}, {36, 'h'}}},
-    {"src/levels/solstice/drama.mid", "Drama Q", 4, 4, {{24, 'x'}, {72, 'x'}, {96, 'o'}, {127, 'h'}}}};
+    {"src/levels/solstice/drama.mid", "Drama Q", 4, 4, {{24, 'x'}, {72, 'x'}, {96, 'o'}, {127, 'h'}}},
+    {"src/levels/solstice/corner.mid", "Your Corner of the Galaxy", 6, 4, {{36, 'x'}, {127, 'h'}}}};   // no band: Deborah plays it alone on her synthesizer (piano in synth.cpp)
 const int BEAT_STEPS = 4;                                      // sixteenths
 enum Player { PL_NONE, PL_STRING, PL_BELL, PL_CHOIR, PL_VIOLIN, PL_PAD, PL_BASS };
 struct Part { Player who; float gain; };

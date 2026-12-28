@@ -15,6 +15,6 @@ bool knownTheme(const std::string& theme);
 bool knownProp(const std::string& kind);
 Set  buildRegion(const std::string& theme, const std::vector<Lane>& lanes, const std::vector<Prop>& props, int seed, int mesh);
 // The small things a place may hold; drawn one by one, since they move or vanish.
-enum ThingMesh { TM_GATE, TM_BELL, TM_SLAB, TM_CRACK, TM_THREAD, TM_FLAG, TM_SWORD, TM_BOMBS, TM_BOOTS, TM_HEART, TM_EYE, TM_CORD, TM_BLOOM, TM_JAW, TM_SPOOL, TM_SLIT, TM_NEEDLE, TM_KNOT, TM_HAND, TM_LOG, TM_RIP, TM_WIRE, TM_DYE, TM_STRIDER, TM_LIMB, TM_THIMBLE, TM_SNOWBALL, TM_SLEEPER, TM_ORB, TM_COUNT };   // from TM_LOG to TM_DYE: a metre of it. The last ones: what lives on the way to the mountain
+enum ThingMesh { TM_GATE, TM_BELL, TM_SLAB, TM_CRACK, TM_THREAD, TM_FLAG, TM_SWORD, TM_BOMBS, TM_BOOTS, TM_HEART, TM_EYE, TM_CORD, TM_BLOOM, TM_JAW, TM_SPOOL, TM_SLIT, TM_NEEDLE, TM_KNOT, TM_HAND, TM_LOG, TM_RIP, TM_WIRE, TM_DYE, TM_STRIDER, TM_LIMB, TM_THIMBLE, TM_SNOWBALL, TM_SLEEPER, TM_ORB, TM_HULL, TM_SHANK, TM_FOOT, TM_COUNT };   // from TM_LOG to TM_DYE: a metre of it. The last ones: what lives on the way to the mountain
 int  thingMesh(int which);              // built the first time it is asked for
 }  // namespace sol

@@ -25,6 +25,7 @@ const int   COMBO = 3;                         // cuts in a row; the last one is
 const int   MAX_BOMB = 8, BOMB_CD = 105, BOMB_FLY = 22;   // ticks before the next bomb; ticks in the air
 const float BOMB_R = 1.75f, BOMB_FAR = 5.5f;    // how wide it bursts; how far she throws
 const int   THREAD_WAIT = 45, THREAD_TURN = 75; // the Seamstress pulls her thread taut, then it makes half a turn
+const int   STAND_T = 16, STRIDE_T = 30;        // the walking machine of the Doctor: ticks to stand up or to sit down (Enemy::evade counts them for him: 0, it sits); ticks of the long stride that takes him away from a blade
 const int   FROST_T = 170;                     // how long a circle of frost waits for the King
 const int   EDGE_T = 150;                      // after a rush through a blow, the next cut is sharp for this long
 
@@ -51,6 +52,7 @@ struct Enemy {
     bool carried() const { return kind == K_MOCHI && var; }                    // in the arms of the man: nothing reaches him there
     bool friendly() const { return kind == K_DESIRIS && var; }                 // Desiris, on the last night: she fights beside Clare
     bool nobody() const { return kind == K_MAN || carried() || friendly(); }   // not somebody one can fight
+    bool aloft() const { return kind == K_MAD && st != E_STUN && evade > STAND_T / 2; }   // the Doctor on the long legs of his machine: nothing on the ground reaches him. He has to sit down to cast
     bool unseen() const { return hidden && seen <= 0 && st != E_DEAD; }   // nobody can tell he is there
     bool dazed() const { return st == E_HURT && t < 0; }                       // by a bomb: he stands there and sees nothing, until t = 0
     bool committed() const { return st == E_WIND || st == E_STRIKE || st == E_RECOVER || st == E_HURT || st == E_STUN; }
@@ -58,7 +60,7 @@ struct Enemy {
 struct Cut { float x = 0, z = 0, yaw = 0; int16_t t = 0; uint8_t on = 0, foe = 0, side = 0, sharp = 0; uint16_t hit = 0; };   // t counts down; ≤0 = landing; hit: whom it has touched
 struct Echo { float x = 0, z = 0, yaw = 0; int16_t t = 0; uint8_t on = 0; };   // GF_ECHO: a cut given to a ghost; it waits there for whoever comes (on 1), then lands (on 2: only drawn)
 struct Bomb { float x0 = 0, z0 = 0, x = 0, z = 0; int16_t t = 0; uint8_t on = 0; };   // from her hand (x0,z0) to (x,z); bursts at t = 0
-struct Shot { float x = 0, z = 0, vx = 0, vz = 0; int16_t life = 0; uint8_t on = 0, kind = 0, from = 0; };   // kind 0 arrow, 1 shard/needle
+struct Shot { float x = 0, z = 0, vx = 0, vz = 0; int16_t life = 0; uint8_t on = 0, kind = 0, from = 0; };   // kind 0 arrow, 1 shard/needle, 3 the ice of Desiris, for the Doctor alone
 enum HazKind : uint8_t { H_DISC, H_HOLE, H_HAND, H_FIST, H_NEEDLE, H_THREAD, H_SPIKE, H_FLASK, H_FIRE, H_PAW, H_FROST, H_RING, H_PUSH, H_HOOF, H_ICE, H_BLADE };   // H_BLADE: the one true sword among the ten of Amblico (never drawn as a circle: that would tell)
                                                                                                                                                                                                      // H_FIST: where an unseen helper will strike; H_THREAD: a taut thread turning about the origin; x = first angle, z = which way, r = reach; H_SPIKE: ice that comes up; H_FLASK: thrown by the Doctor; H_FIRE: falls from the sky; H_PAW: a step of a cat too big to be seen; H_FROST: Desiris's, for the King alone; H_RING: the ground gives under a great weight, and the wave goes out from there: one leaps over it (ringAt); H_PUSH: whoever stands too near Darius is thrown on her back
 struct Haz { float x = 0, z = 0, r = 1; int16_t t = 0; uint8_t on = 0, kind = 0, from = 0; };
@@ -75,7 +77,7 @@ struct Player {
 };
 struct Input { float mx = 0, mz = 0; bool strike = false, dash = false, bomb = false; };   // strike/dash/bomb are presses
 
-enum EvKind : uint8_t { EV_SWING, EV_LAND, EV_HIT, EV_KILL, EV_HURT, EV_DEATH, EV_DASH, EV_SLIP, EV_WIND, EV_STRIKE, EV_SHOOT, EV_SLAM, EV_STEP, EV_SHATTER, EV_HOLE, EV_TRIP, EV_EVADE, EV_CLANG, EV_SIGHT_ON, EV_SIGHT_OFF, EV_CLASH, EV_CLINK, EV_TICK, EV_THROW, EV_BURST, EV_ICE, EV_TUG, EV_THAW, EV_SLAP, EV_GLIDE, EV_DOWN };
+enum EvKind : uint8_t { EV_SWING, EV_LAND, EV_HIT, EV_KILL, EV_HURT, EV_DEATH, EV_DASH, EV_SLIP, EV_WIND, EV_STRIKE, EV_SHOOT, EV_SLAM, EV_STEP, EV_SHATTER, EV_HOLE, EV_TRIP, EV_EVADE, EV_CLANG, EV_SIGHT_ON, EV_SIGHT_OFF, EV_CLASH, EV_CLINK, EV_TICK, EV_THROW, EV_BURST, EV_ICE, EV_TUG, EV_THAW, EV_SLAP, EV_GLIDE, EV_DOWN, EV_SPAR };   // EV_SPAR: Desiris and the Doctor, at each other (a: 0 he parries, 1 her ice breaks on him, 2 her hand on the ice that holds him)
 struct Ev { uint8_t k; float x, z; int a; };
 
 struct Lane { float x0 = 0, z0 = 0, x1 = 0, z1 = 0, r = 2; };   // a ribbon of ground one can walk on: everything within r of a segment

@@ -1211,17 +1211,17 @@ music none
 actor desiris wheel -2.1 1.2 0
 push desiris
 actor neighbour cityc -8.2 .3 70
-actor kid citye 8.6 .4 -90
-size kid .78
-fly kid 4.6 .9 11.6 .9 0 5
+actor boy citye 8.6 .4 -90
+size boy .78
+fly boy 4.6 .9 11.6 .9 0 5
 camera 7.4 .20 follow
 when talk neighbour
 say neighbour The neighbour | La voisine : Clarisse! You're back. I watered your plants. | Clarisse ! Vous êtes rentrée. J'ai arrosé vos plantes.
 line [worried] I have plants? | J'ai des plantes ?
 say neighbour The neighbour | La voisine : Seven. And you talk to them, too: the walls are thin. | Sept. Et vous leur parlez, en plus : les murs sont fins.
 end
-when talk kid
-say kid A child | Un enfant : I'm not allowed to run in here. So I walk VERY fast. | J'ai pas le droit de courir, ici. Alors je marche TRÈS vite.
+when talk boy
+say boy A child | Un enfant : I'm not allowed to run in here. So I walk VERY fast. | J'ai pas le droit de courir, ici. Alors je marche TRÈS vite.
 end
 !door7 when near 10.6 -1.0 1.5
 let door7 1

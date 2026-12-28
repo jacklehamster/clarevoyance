@@ -9,32 +9,32 @@ gate 10.55 -14.85 -90 cafe : The café | Le café
 gate 10.55 -20.85 -90 photo : The photographer | Le photographe
 gate 10.4 -11 -90 square : The square | La grande place
 actor seller cityc -6.2 -8.7 90
-actor old cityd -5.7 -22.3 90
-actor kid citye 9.9 -17.6 -90
-size kid .78
+actor elder cityd -5.7 -22.3 90
+actor boy citye 9.9 -17.6 -90
+size boy .78
 when talk seller
 say seller The ice-cream seller | Le marchand de glaces : What flavour, ladies? | Quel parfum, mesdames ?
 say desiris [calm] DESIRIS WINTER | DESIRIS WINTER : Snow. | Neige.
 say seller The ice-cream seller | Le marchand de glaces : Snow isn't a flavour. | La neige, c'est pas un parfum.
 say desiris [cold] DESIRIS WINTER | DESIRIS WINTER : It was the only one, at home. | C'était le seul, chez moi.
 end
-when talk old
-say old Somebody old | Quelqu'un de très âgé : Ah, the two from the third floor! So they let you out? | Ah, les deux du troisième étage ! On vous laisse sortir, alors ?
+when talk elder
+say elder Somebody old | Quelqu'un de très âgé : Ah, the two from the third floor! So they let you out? | Ah, les deux du troisième étage ! On vous laisse sortir, alors ?
 line [doubt] You know us? | Vous nous connaissez ?
-say old Somebody old | Quelqu'un de très âgé : You always tell me about your sword. And she about her castle. It passes the time. | Vous me parlez toujours de votre épée. Et elle, de son château. Ça fait passer le temps.
+say elder Somebody old | Quelqu'un de très âgé : You always tell me about your sword. And she about her castle. It passes the time. | Vous me parlez toujours de votre épée. Et elle, de son château. Ça fait passer le temps.
 end
-when talk kid
-say kid A child | Un enfant : You're the girl from the game! | T'es la fille du jeu !
+when talk boy
+say boy A child | Un enfant : You're the girl from the game! | T'es la fille du jeu !
 line [surprised] What game? | Quel jeu ?
-say kid A child | Un enfant : The one on the television, in the shop across the road. Can you really see the future? | Celui de la télé, dans le magasin d'en face. Tu vois vraiment l'avenir ?
+say boy A child | Un enfant : The one on the television, in the shop across the road. Can you really see the future? | Celui de la télé, dans le magasin d'en face. Tu vois vraiment l'avenir ?
 line [sad] Not any more. | Plus maintenant.
 end
 when talk lady
 say lady The lady with the yellow bag | La dame au sac jaune : Good morning! Lovely sunshine, isn't it? | Bonjour ! Quel beau soleil, n'est-ce pas ?
 say desiris [surprised>smile] DESIRIS WINTER | DESIRIS WINTER : ...Good morning. Nobody ever says that to me. | ...Bonjour. On ne me dit jamais ça.
 end
-when talk man
-say man A man in a hurry | Un homme pressé : Sorry, I'm late. I am always late. | Pardon, je suis en retard. Je suis toujours en retard.
+when talk hurried
+say hurried A man in a hurry | Un homme pressé : Sorry, I'm late. I am always late. | Pardon, je suis en retard. Je suis toujours en retard.
 end
 when talk man2
 say man2 A passer-by | Un passant : The square? The little street, opposite the crossing. You can't miss it: there is a lady with wings. | La grande place ? La petite rue, en face du passage piéton. Vous ne pouvez pas la rater : il y a une dame avec des ailes.
@@ -920,7 +920,7 @@ low 0 -4.3 4.3 .85
 pose hiri cower
 wait 1
 music city
-say hiri [surprised] HIRI | HIRI : ...Get up. Get up, both of you. People are watching. | ...Levez-vous. Levez-vous, tous les deux. On nous regarde.
+say hiri [fear] HIRI | HIRI : ...Get up. Get up, both of you. People are watching. | ...Levez-vous. Levez-vous, tous les deux. On nous regarde.
 low off
 line [doubt] Two invisible servants. They were the ones who struck, all along. | Deux serviteurs invisibles. C'étaient eux qui frappaient, depuis le début.
 say hiri [fear>sad] HIRI | HIRI : ...Please. They applaud me. Do you know what that is, to be applauded? | ...Pitié. On m'applaudit. Tu sais ce que c'est, d'être applaudie ?
@@ -1871,7 +1871,7 @@ hint2 A bomb breaks her ice and stuns her: {bomb} at her ghost, then {strike} | 
 hint2 {dash} over a spell, then strike: a cut after a leap goes through the ice too | {dash} par-dessus un sort, puis frappe : un coup après l'élan traverse aussi la glace
 arcanahp 17 desiris desiris THE FIRST WINTER | LE PREMIER HIVER
 hinthp 16 desiris The small pieces hold you for a moment, the big ones too long. Free in time? {dash} over her blow, then {strike} | Les petits morceaux te tiennent un instant, les gros trop longtemps. Libre à temps ? {dash} par-dessus son coup, puis {strike}
-barkhp 14 mad DESIRIS WINTER | DESIRIS WINTER : You do not scream. The others all screamed. | Tu ne cries pas. Les autres criaient tous.
+barkhp 14 desiris DESIRIS WINTER | DESIRIS WINTER : You do not scream. The others all screamed. | Tu ne cries pas. Les autres criaient tous.
 arcanahp 12 desiris desiris:1 THE FIRST WINTER | LE PREMIER HIVER
 arcanahp 8 desiris desiris:1 THE FIRST WINTER | LE PREMIER HIVER
 arcanahp 4 desiris desiris:2 THE FIRST WINTER | LE PREMIER HIVER
@@ -2143,8 +2143,8 @@ wear gown
 clare -3.9 4.5 180
 actor desiris wheel -3.9 3.7 180
 push desiris
-actor man citya -5.5 0 0
-fly man -5.5 -46 -5.5 8 0 27
+actor hurried citya -5.5 0 0
+fly hurried -5.5 -46 -5.5 8 0 27
 actor lady cityb -2.7 0 180
 fly lady -3.3 9 -3.3 -46 0 24
 actor man2 citya 8.6 0 0
@@ -2258,6 +2258,7 @@ music mirror
 clare 3 -6.8 0
 actor desiris desiris -3 -6.8 0
 actor mad mad 0 -1.4 180
+walker 4.4 -2.4 200
 camera 10.5 .42 0 -3.6
 allow
 bars 1
@@ -2268,25 +2269,30 @@ line [determined] Yes. That was the mistake. | Oui. C'était ça, l'erreur.
 say mad [calm] DR. MAD | DR. MAD : But she was happy in there! I have the figures! | Mais elle était heureuse, là-dedans ! J'ai les chiffres !
 wait .5
 say desiris [sad] DESIRIS | DESIRIS : I was at home. | J'étais chez moi.
-say desiris [angry>determined] DESIRIS | DESIRIS : He has taken it from me. Clare, you drive him. I freeze. | Il me l'a pris. Clare, tu le pousses. Je gèle.
-move desiris -6.6 -2.6 4
+say desiris [angry>determined] DESIRIS | DESIRIS : He took it from me. He is mine, Clare. | Il me l'a pris. Il est à moi, Clare.
+move desiris -4.6 -2.6 4
+move mad 3.6 -2.2 2.4
+wait 1.9
+say mad [grin] DR. MAD | DR. MAD : Yours? Up there, madam, nobody has ever laid a hand on me! | À vous ? Là-haut, madame, personne n'a jamais posé la main sur moi !
 gone mad
-boss mad 0 -1.4
-friend -6.6 -2.6
+boss mad 4.4 -2.4
+friend -4.6 -2.6
 bars 0
-camera 14.5 .70 follow
+camera 15 .68 follow
 allow move strike bomb dash sight
 meter 1
 music duel_glass
 bossbar DR. MAD | DR. MAD
-hint A blade makes him leap back. {strike} to drive him into the frost of Desiris! | Une lame le fait bondir en arrière. {strike} pour le pousser dans le givre de Desiris !
+hint Up there, nothing reaches him. His machine has to sit down before he can attack: {strike} then! | Là-haut, rien ne l'atteint. Sa machine doit s'asseoir pour qu'il attaque : {strike} à ce moment-là !
+hint2 Struck, it strides straight away from you. Push it onto the frost of Desiris: its feet will freeze | Frappée, elle s'éloigne droit devant toi. Pousse-la sur le givre de Desiris : ses pattes vont geler
 hint2 Frozen, he is yours: {strike}, then get away before he breaks the ice | Gelé, il est à toi : {strike}, puis écarte-toi avant qu'il ne brise la glace
-hint2 A bomb on his ghost holds him too: {bomb} | Une bombe sur son fantôme le retient aussi : {bomb}
+hint2 A bomb under its legs brings it down: {bomb} | Une bombe sous ses pattes la fait tomber : {bomb}
 hint2 The beam turns round the room: leap over it ({dash}) | Le rayon tourne autour de la pièce : saute par-dessus ({dash})
 barkdown clare CLARE | CLARE : Desiris! | Desiris !
 barkdown desiris DESIRIS | DESIRIS : He threw GLASS at me. | Il m'a lancé du VERRE dessus.
 barkdown desiris DESIRIS | DESIRIS : I am not hurt. I am offended. | Je ne suis pas blessée. Je suis vexée.
-barkhp 14 mad DESIRIS | DESIRIS : Push him towards ME. Not towards the wall. | Pousse-le vers MOI. Pas vers le mur.
+barkhp 16 mad DESIRIS | DESIRIS : Come DOWN from there! | DESCENDS de là !
+barkhp 13 mad DESIRIS | DESIRIS : Push him towards ME. Not towards the wall. | Pousse-le vers MOI. Pas vers le mur.
 barkhp 9 mad DR. MAD | DR. MAD : Subjects do not COOPERATE! It is in none of my notes! | Des sujets ne COOPÈRENT pas ! Ce n'est dans aucune de mes notes !
 barkhp 4 mad DR. MAD | DR. MAD : You could go back! I kept the street warm for you! | Vous pourriez y retourner ! J'ai gardé la rue au chaud !
 fight
@@ -2678,7 +2684,7 @@ wait .8
 say desiris [cold>surprised] DESIRIS WINTER | DESIRIS WINTER : Equally. I hate everyone EQUALLY. You never listen. | Autant. Je déteste tout le monde AUTANT. Vous n'écoutez jamais.
 line [surprised] You left your lake! | Vous avez quitté votre lac !
 say desiris [calm>smile] DESIRIS | DESIRIS : That snowflake is a door. You have carried it on your sleeve for days. Did you think that it was jewellery? | Ce flocon est une porte. Tu le portes sur ta manche depuis des jours. Tu croyais que c'était un bijou ?
-say king [doubt>determined] KING DEV | LE ROI DEV : You were not part of the plan. | Vous n'étiez pas prévue.
+say king [surprised>determined] KING DEV | LE ROI DEV : You were not part of the plan. | Vous n'étiez pas prévue.
 say desiris [cold>determined] DESIRIS | DESIRIS : No. Nobody asked me. It is rather the story of my life. | Non. Personne ne m'a demandé mon avis. C'est un peu l'histoire de ma vie.
 arcana desiris THE FIRST WINTER | LE PREMIER HIVER
 friend 3.2 -1.2
@@ -2710,7 +2716,7 @@ allow
 bars 1
 camera 8.5 .34 boss
 stand 2
-say desiris [determined>determined] DESIRIS | DESIRIS : Together. On your second. | Ensemble. À ta seconde.
+say desiris [cold>determined] DESIRIS | DESIRIS : Together. On your second. | Ensemble. À ta seconde.
 arcana clare+desiris SOLSTICE | SOLSTICE
 wait .6
 line [determined] My blade stops on his collar. There is frost on it. | Ma lame s'arrête sur son col. Elle est couverte de givre.

@@ -1,8 +1,11 @@
 """flake.py [0 1 2 ...] - Desiris, bored: an open palm, nothing else. The snowflake that turns over it is not drawn here (it is computed by FS_ARCANA);
-what happens to her: her hair (desiris_a, at rest, then desiris_b, _c, _d... pushed back by the wave) and her hand, which opens all the way as the flake bursts. Her face and her dress are the same pixels in every picture."""
-import sys, time
+what happens to her: her hair (desiris_a, at rest, then desiris_b, _c, _d... pushed back by the wave) and her hand, which opens all the way as the flake bursts. Her face and her dress are the same pixels in every picture.
+FURY=1: the same pictures, fury_a.._g, for her answer to Dr. Mad: this once she is not bored at all."""
+import os, sys, time
 from poses import *
 BORED = dict(E['calm'], open=.33, low=.04, lid=.02, tilt=0, inner=3, outer=1, arch=.7, drop=-3, iris=1.0, mw=.84, curl=-.16, gx=.12, gy=.30, mouth='closed', mo=0)
+FURIOUS = dict(E['angry'], open=.98, low=.24, lid=-.34, tilt=.55, inner=-17, outer=10, arch=.45, drop=7, iris=.78, mw=1.12, gx=.12, gy=.26, mouth='grit', mo=9, crease=1)
+FURY = bool(os.environ.get('FURY')); FACE_, NAME_ = (FURIOUS, 'fury') if FURY else (BORED, 'desiris')
 HX, HY, HS, FLAKE = 600, 268, 1.0, (300, 250)
 FAR = 942                 # no lock leaves the page: its edge would be seen
 PUSH = [(0, 0), (.42, .3), (.86, 1.1), (1.12, 2.0), (1.02, 3.1), (1.06, 4.4), (1.0, 5.6)]      # how far the hair is blown (over 1: the first gust), and where it is in its flutter
@@ -47,7 +50,7 @@ def palm(o=0):
     im = shade(d, S, v, D['tones'], (.15, .40, .92), rimc=D['rim'], away=(.5, .6), ink=(1.6, 2.0), **RIM); return im, creases(ha['marks'], w, d, F_, C, '#5a5fc0', .7)
 def still():
     """everything that never moves"""
-    r = random.Random(4); hd = Head(Z.DESIRIS, BORED, HX, HY, HS, -4, True, .0004); rel = blur(hd.relief((330, 330, 290), power=2.1, reach=420, sew=0, wrap=.12), 2 * K)
+    r = random.Random(4); hd = Head(Z.DESIRIS, FACE_, HX, HY, HS, -4, True, .0004); rel = blur(hd.relief((330, 330, 290), power=2.1, reach=420, sew=0, wrap=.12), 2 * K)
     B_ = Solid(); bust(B_, HX + 6, 480, 1.02, 146, True, 36); bt = body_of(B_, flatcam(330, 330, 260), 1.9, 360, D['tones'], (.16, .43, 1.05), D['rim'], away=(.7, .7), more=lambda b: region(b, f'M{HX-240},480 L{HX-62},450 C{HX-54},524 {HX-34},570 {HX-8},598 C{HX+16},570 {HX+44},524 {HX+52},450 L{HX+220},480 V700 H{HX-240}Z', 1, 5))
     cloak = fill('M560,500 C430,520 330,590 280,700 H980 C960,600 860,540 730,500Z', '#0f0a34') + ''.join(strand(p, k, ('#0f0a34', '#231f6c', '#4a62c8', '#3a3f9c'), FLAKE, 'leaf', back=(1000, 100), hairs=0, r=r, ink=0) for p, k in (([(540, 510), (440, 550), (360, 610), (300, 700)], 56), ([(760, 500), (850, 540), (920, 620), (950, 710)], 56)))
     P_ = Page(); P_.draw(cloak).put(bt).face(hd, D['looks'], rel, (.13, .34)).draw(line(f'M{HX+6},596 V690', '#9fe0ff', 4) + fur([([(HX - 58, 424), (HX - 122, 474), (HX - 74, 556), (HX + 4, 596)], 1), ([(HX + 72, 424), (HX + 134, 472), (HX + 82, 556), (HX + 8, 596)], -1)], FLAKE, r)); mid = P_.finish()
@@ -56,4 +59,4 @@ def front(o): hand_, cr = palm(o); return etch(hand_, pixels([cr])[0], (.6, .66,
 NAMES = 'abcdefg'
 if __name__ == '__main__':
     t = time.time(); hd, mid = still(); want = [int(i) for i in sys.argv[1:]] or range(len(PUSH)); L = pixels([s for i in want for s in (mane(*PUSH[i]), fringe(hd, *PUSH[i]))]); H_ = {o: front(o) for o in sorted({OPEN[i] for i in want})}
-    for q, i in enumerate(want): im = over(over(over(L[2 * q], mid), tilt(L[2 * q + 1], hd.x, hd.y, hd.low)), H_[OPEN[i]]); f = f'desiris_{NAMES[i]}.png'; s = save(im, f, 26); big(s, f'see_{f}', SEE['desiris']); print(f, os.path.getsize(f) // 1024, 'KB', f'{time.time()-t:.0f}s')
+    for q, i in enumerate(want): im = over(over(over(L[2 * q], mid), tilt(L[2 * q + 1], hd.x, hd.y, hd.low)), H_[OPEN[i]]); f = f'{NAME_}_{NAMES[i]}.png'; s = save(im, f, 26); big(s, f'see_{f}', SEE['desiris']); print(f, os.path.getsize(f) // 1024, 'KB', f'{time.time()-t:.0f}s')
