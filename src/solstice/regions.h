@@ -9,6 +9,7 @@
 #include "sets.h"
 #include "sim.h"
 namespace sol {
+const float REEL_H = .72f;   // the stand on which the Haberdasher shows what she has
 struct Prop { std::string kind; float x = 0, z = 0, yaw = 0, s = 1; };   // yaw in radians, s: a size
 bool knownTheme(const std::string& theme);
 bool knownProp(const std::string& kind);

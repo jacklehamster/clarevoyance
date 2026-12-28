@@ -3,28 +3,55 @@
 # Coordinates in metres: x right, z towards the camera at yaw 0.
 
 # ============================================================ BETWEEN TWO CHAPTERS
-# The cloth of tomorrow is not sewn yet. Three threads hang there; Clare takes one, by walking to it, and becomes a little
-# different (`gift`, in places.cpp: each changes one thing, for good, by a lot). `use threads` ends every chapter but two:
+# An abstract room, drawn in chalk: the Haberdasher waits there with three things (`gift`, in places.cpp: each changes one thing,
+# for good, by a lot). She says a word about whatever Clare comes near; {strike} takes it. `use threads` ends every chapter but two:
 # the fifth, which ends with a kidnapping, and the tenth, after which nobody fights any more.
+# THE DOOR (`way`): Clare may walk out with nothing. No text ever says so. The next three things are then sure to be others, and
+# whoever finishes the story without ever taking anything sees the last scene of this file (`?untouched`).
 block threads
 place between between
-path 0 3.6 0 -4.2 4.2
-path -4.2 -2.6 4.2 -2.6 2.6
+path -2.6 3.4 2.6 3.4 3.6
+path -2.6 -1.2 2.6 -1.2 3.6
+path 5.0 -2.6 5.0 -5.6 .9
+prop chamber 0 0
+prop reel -1.5 -1.3
+prop reel 1.4 -1.3
+prop reel 4.3 -1.3
 build
-gift -4.2 -2.4
-gift 0 -4.2
-gift 4.2 -2.4
-clare 0 3.4 180
-allow move
+actor mercer mercer -4.5 -1.3 28
+way 5.0 -5.3
+gift -1.5 -1.3
+gift 1.4 -1.3
+gift 4.3 -1.3
+clare 0 5.6 180
+fade 0 0 0 0 .5
+allow
 music dream
+camera 11.5 .40 0 .4
+sew .66 1.6
+walk 0 2.6
+!visit>=2 say mercer [calm>surprised] THE HABERDASHER | LA MERCIÈRE : Come in. The door is only drawn, but it opens. | Entre. La porte n'est que dessinée, mais elle s'ouvre.
+!visit>=2 line [worried] Where am I? | Où suis-je ?
+!visit>=2 say mercer [calm>doubt] THE HABERDASHER | LA MERCIÈRE : Between two days. Tomorrow is not cut yet. | Entre deux jours. Demain n'est pas encore coupé.
+!visit>=2 say mercer [smile>doubt] THE HABERDASHER | LA MERCIÈRE : Three things. Never two at once. What you take changes you for good. | Trois objets. Jamais deux à la fois. Celui que tu prends te change pour toujours.
+?left>=1 !doors>=2 say mercer [calm>surprised] THE HABERDASHER | LA MERCIÈRE : You left by the door. People never see it. Here are three others. | Tu es sortie par la porte. D'habitude, personne ne la voit. En voici trois autres.
+?left>=1 ?doors>=2 say mercer [smile>smile] THE HABERDASHER | LA MERCIÈRE : Still nothing? Three others, then. | Toujours rien ? Trois autres, alors.
+?visit>=2 !visit>=3 say mercer [calm>worried] THE HABERDASHER | LA MERCIÈRE : You have grown. I took your measurements while you slept. | Tu as grandi. J'ai pris tes mesures pendant ton sommeil.
+?visit>=3 !visit>=4 say mercer [smile>doubt] THE HABERDASHER | LA MERCIÈRE : She had four hands to serve her. I have only these two. Choose. | Elle avait quatre mains pour la servir. Moi, je n'ai que ces deux-là. Choisis.
+?visit>=4 !visit>=5 say mercer [calm>worried] THE HABERDASHER | LA MERCIÈRE : You have red on your boots. Mind the drawing. | Tu as du rouge sous tes bottes. Attention au dessin.
+?visit>=5 !visit>=6 say mercer [smile>doubt] THE HABERDASHER | LA MERCIÈRE : A cat came here, once. He looked at all three for a long time, and took nothing. | Un chat est venu ici, une fois. Il a longtemps regardé les trois, et il n'a rien pris.
+?visit>=6 !visit>=7 say mercer [calm>sad] THE HABERDASHER | LA MERCIÈRE : Over there, you were nobody. I kept your things warm. | Là-bas, tu n'étais personne. J'ai gardé tes affaires au chaud.
+?visit>=7 !visit>=8 say mercer [smile>calm] THE HABERDASHER | LA MERCIÈRE : They always chose together. Alone, it takes longer. I have time. | Elles choisissaient toujours à deux. Seule, c'est plus long. J'ai le temps.
+?visit>=8 !visit>=9 say mercer [calm>doubt] THE HABERDASHER | LA MERCIÈRE : Touch them, if you doubt. Nothing here pretends to be anything else. | Touche-les, si tu doutes. Rien, ici, ne fait semblant d'être autre chose.
+?visit>=9 line [worried] The hole in the pattern, my size. Was it you who cut it? | Le trou dans le patron, à ma taille. C'est vous qui l'avez coupé ?
+?visit>=9 say mercer [calm>worried] THE HABERDASHER | LA MERCIÈRE : I only take the measurements. | Moi, je prends seulement les mesures.
+?visit>=9 say mercer [smile>determined] THE HABERDASHER | LA MERCIÈRE : I have no chalk left. Choose well. | Je n'ai plus de craie. Choisis bien.
+allow move
 bars 0
-camera 11 .58 0 -1
-sew .62 1.6
-!between think Tomorrow is not sewn yet. Three threads. I can only pull one. | Demain n'est pas encore cousu. Trois fils. Je ne peux en tirer qu'un.
-!between hint {walk}: take ONE of the three. The other two come undone | {walk} : prends-en UN des trois. Les deux autres se défont
+!between hint {walk}: go near the things and listen to her. {strike}: take one | {walk} : approche-toi des objets et écoute-la. {strike} : en prendre un
 let between
 explore
-wait 1.4
+wait 1.6
 sew 0 1.1
 wait 1.1
 end
@@ -167,6 +194,7 @@ sfx rewind
 sew 0 1.6
 fade 0 0 0 1 1.2
 wait 1.2
+let visit 1
 use threads
 
 # ============================================================ 1. THE ROAD
@@ -291,6 +319,7 @@ gate 5.2 -44 -90 camp : A camp, off the road | Un campement, à l'écart
 explore -47.5
 sew 0 1.2
 wait 1.2
+let visit 2
 use threads
 
 # ============================================================ 2. HANDS OF GOD
@@ -397,6 +426,7 @@ hint North: the road goes on. The slits in the cloth lead elsewhere | Au nord, l
 explore -6.4
 sew 0 1.6
 wait 1.6
+let visit 3
 use threads
 
 # ============================================================ 3. THE GARDEN UNDER THE CITY
@@ -581,6 +611,7 @@ end
 explore -12
 sew 0 1.8
 wait 1.8
+let visit 4
 use threads
 
 # ============================================================ 4. THE MAN WITH THE CAT
@@ -720,6 +751,7 @@ let mochi 2
 say c1 [smug>smile] AN OLD CAT | UNE VIEILLE CHATTE : Drink your milk first, child. | Bois ton lait d'abord, petite.
 sew 0 1.6
 wait 1.7
+let visit 5
 use threads
 
 # ============================================================ 5. THE LAKE
@@ -1110,6 +1142,7 @@ hint North: the road goes on. The slits in the cloth lead elsewhere | Au nord, l
 explore -9
 sew 0 1.6
 wait 1.6
+let visit 6
 use threads
 
 # ============================================================ 6. THE BRIDGE
@@ -1200,6 +1233,7 @@ hint North: the road goes on. The slits in the cloth lead elsewhere | Au nord, l
 explore -58.4
 sew 0 1.6
 wait 1.6
+let visit 7
 use threads
 
 # ============================================================ 7. AMBLICO
@@ -1278,6 +1312,7 @@ hint North: the road goes on. The slits in the cloth lead elsewhere | Au nord, l
 explore -6.6
 sew 0 1.8
 wait 1.8
+let visit 8
 use threads
 
 # ============================================================ 8. THE SEAMSTRESS
@@ -1344,6 +1379,7 @@ hint North: the road goes on. The slits in the cloth lead elsewhere | Au nord, l
 explore -6.4
 sew 0 1.8
 wait 1.8
+let visit 9
 use threads
 
 # ============================================================ 9. SOLSTICE
@@ -1572,4 +1608,79 @@ home line [calm] There is still a snowflake on my sleeve. | Il y a toujours un f
 home say desiris [cold>smile] DESIRIS | DESIRIS : Hide and seek. At your age. | Cache-cache. À ton âge.
 home say desiris [calm>smile] DESIRIS | DESIRIS : Finish your game. Then come north. I know how to wait, and you are learning to be on time. | Finis ta partie. Ensuite, viens au nord. Moi, je sais attendre, et toi, tu apprends à être à l'heure.
 wait 1.5
+# ... and one more room, for whoever never took anything
+?untouched bars 1
+?untouched sew 0 1.4
+?untouched wait 1.6
+?untouched place between between
+?untouched path -2.6 3.4 2.6 3.4 3.6
+?untouched path -2.6 -1.2 2.6 -1.2 3.6
+?untouched path 5.0 -2.6 5.0 -6.2 .9
+?untouched prop chamber 0 0
+?untouched prop dawn 5.1 -4.9
+?untouched prop reel -5.2 -2.6
+?untouched prop reel -5.2 -0.9
+?untouched prop reel -5.2 0.8
+?untouched prop reel -5.2 2.5
+?untouched prop reel -5.2 4.2
+?untouched prop reel 5.6 -0.4
+?untouched prop reel 5.6 1.2
+?untouched prop reel 5.6 2.8
+?untouched prop reel 5.6 4.4
+?untouched prop reel -3.6 -3.5
+?untouched prop reel -1.9 -3.5
+?untouched prop reel 1.5 -3.5
+?untouched prop reel 3.1 -3.5
+?untouched build
+?untouched actor mercer mercer 1.0 -1.5 -20
+?untouched gift -5.2 -2.6 1
+?untouched gift -5.2 -0.9 1
+?untouched gift -5.2 0.8 1
+?untouched gift -5.2 2.5 1
+?untouched gift -5.2 4.2 1
+?untouched gift 5.6 -0.4 1
+?untouched gift 5.6 1.2 1
+?untouched gift 5.6 2.8 1
+?untouched gift 5.6 4.4 1
+?untouched gift -3.6 -3.5 1
+?untouched gift -1.9 -3.5 1
+?untouched gift 1.5 -3.5 1
+?untouched gift 3.1 -3.5 1
+?untouched clare 0 6 180
+?untouched allow
+?untouched music dream
+?untouched camera 11.5 .40 0 .6
+?untouched bars 1
+?untouched sew .72 1.8
+?untouched walk -1.3 .5
+?untouched line [surprised] This room, again. | Encore cette pièce.
+?untouched say mercer [calm>doubt] THE HABERDASHER | LA MERCIÈRE : The last day is over. I have nothing left to cut. | Le dernier jour est passé. Je n'ai plus rien à couper.
+?untouched say mercer [calm>calm] THE HABERDASHER | LA MERCIÈRE : Thirteen things. You took none of them. | Treize objets. Tu n'en as pris aucun.
+?untouched line [smile] I was not missing anything. | Il ne me manquait rien.
+?untouched say mercer [smile>doubt] THE HABERDASHER | LA MERCIÈRE : I said that too, the first time. Then I took one. One is never enough. | J'ai dit ça aussi, la première fois. Puis j'en ai pris un. Un, ça ne suffit jamais.
+?untouched line [doubt] How many did you take? | Vous en avez pris combien ?
+?untouched say mercer [calm>worried] THE HABERDASHER | LA MERCIÈRE : Count the threads on my hat. | Compte les fils de mon chapeau.
+?untouched camera 5.8 .24 .2 -.6
+?untouched pose mercer untie
+?untouched wait 1.2
+?untouched pose mercer free
+?untouched wait .8
+?untouched say mercer [free>surprised] THE HABERDASHER | LA MERCIÈRE : ... | ...
+?untouched line [tears] Those are my eyes. | Ce sont mes yeux.
+?untouched say mercer [free>tears] THE HABERDASHER | LA MERCIÈRE : They saw everything, in the end. Every second, down to the last one. So I tied this over them. | À la fin, ils voyaient tout. Chaque seconde, jusqu'à la dernière. Alors j'ai noué ça dessus.
+?untouched say mercer [free>sad] THE HABERDASHER | LA MERCIÈRE : I had drawn a door, to get out. I forgot which wall. | J'avais dessiné une porte, pour sortir. J'ai oublié sur quel mur.
+?untouched line [smile] I know where it is. Come. | Moi, je sais où elle est. Viens.
+?untouched say mercer [free>smile] THE HABERDASHER | LA MERCIÈRE : What is there behind it? | Qu'est-ce qu'il y a, derrière ?
+?untouched line [smile] No idea. | Aucune idée.
+?untouched camera 11.5 .42 follow
+?untouched bars 0
+?untouched allow move
+?untouched beside mercer
+?untouched hint {walk}: the door, the two of you | {walk} : la porte, toutes les deux
+?untouched near 5.0 -5.4 1.1
+?untouched allow
+?untouched bars 1
+?untouched wait .8
+?untouched sew 0 2.4
+?untouched wait 2.6
 credits

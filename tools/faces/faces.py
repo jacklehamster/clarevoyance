@@ -33,7 +33,7 @@ RIGHT = ('clare', 'gown')            # who looks to the right; the others are mi
 VX, VY, ZOOM = 60, 88, 1.25          # what of the 600 x 690 drawing is in the picture, and how much larger
 PX, PW, PH = 168, 264, 262           # the part of it that moves, in pixels
 FACE_TOP = 234                       # where that part starts, in the drawing
-HEAD = dict(man=-46, mad=-34, spirolo=-28, hiri=-24, desiris=-22, seam=-36, king=-20, dollr=-14, dollb=-14)   # who needs head room, for a crown or a top-knot
+HEAD = dict(mercer=-78, man=-46, mad=-34, spirolo=-28, hiri=-24, desiris=-22, seam=-36, king=-20, dollr=-14, dollb=-14)   # who needs head room, for a crown or a top-knot
 def top(name): return round((FACE_TOP - VY - HEAD.get(name, 0)) * ZOOM)
 INK, GOLD, NIGHT = '#120820', '#e2b04e', '#1c1740'
 
@@ -132,6 +132,7 @@ CALM = dict(open=.82, low=.06, lid=0, asym=0, tilt=0, inner=0, outer=0, arch=1, 
 def ex(**k): d = dict(CALM); d.update(k); return d
 E = dict(
     calm=ex(),
+    free=dict(ex(open=.80, low=.30, inner=8, outer=1, arch=1., gy=.12, mw=.95, curl=.30), free=1),
     smile=ex(open=.80, low=.44, inner=5, outer=3, arch=1.3, mw=1.16, curl=1.05, blush=.8),
     worried=ex(open=.94, lid=.14, inner=11, outer=-7, arch=.5, gx=.5, gy=.15, iris=.95, mw=.80, curl=-.55, crease=.5),
     sad=ex(open=.70, low=.12, lid=.24, tilt=-.6, inner=13, outer=-8, arch=.5, gy=.9, mw=.82, curl=-.75, crease=.3),
@@ -485,6 +486,34 @@ def man(e, talk):
     for p, w in (([(330, 150), (380, 96), (424, 118), (446, 176)], 34), ([(318, 146), (350, 88), (392, 78), (430, 110)], 32), ([(330, 150), (250, 128), (184, 150), (134, 232)], 36), ([(334, 146), (250, 100), (178, 112), (118, 172)], 36), ([(338, 144), (262, 82), (190, 82), (126, 114)], 36), ([(342, 142), (292, 78), (226, 72), (164, 84)], 34), ([(344, 142), (330, 84), (280, 66), (228, 66)], 30)): h += rib(p, w * 1.15, hair, r, 'spike')      # swept back by the wind of his own importance
     for p, w, q in (([(338, 136), (262, 144), (212, 226), (222, 330), (218, 376), (204, 424), (184, 456)], 30, hair), ([(340, 134), (276, 146), (232, 206), (226, 300)], 28, hair), ([(342, 132), (290, 150), (256, 204), (250, 284)], 24, hair), ([(340, 134), (372, 142), (404, 206), (402, 320), (402, 372), (414, 424), (432, 462)], 28, hair), ([(342, 132), (366, 156), (392, 210), (392, 296)], 24, hair), ([(343, 132), (362, 170), (368, 218), (350, 292)], 22, hair), ([(343, 132), (344, 172), (346, 214), (326, 268)], 20, hair), ([(343, 132), (318, 160), (290, 214), (302, 312)], 24, hair), ([(343, 132), (312, 150), (276, 196), (276, 262)], 15, white)): h += rib(p, w, q, r)
     h += line('M208,372 V394', '#f0c060', 2.4) + fill('M208,392 L215,408 L208,428 L201,408Z', '#d4183a') + line('M208,392 L215,408 L208,428 L201,408Z', '#f0c060', 1.8)
+    return look_left(o + turn(3, 300, 430, h))
+
+@cast('mercer', ['calm', 'smile', 'free'])
+def mercer(e, talk):
+    """she who waits between two chapters. Nobody has seen her eyes: a tailor's tape is tied over them, and she measures all the same"""
+    r = random.Random(17); hair, back, straw, silk = ('#0d0a18', '#2a2140', '#5a4a80', '#bfb0ee'), ('#070510', '#171226', '#2f2748', '#5c4f86'), '#1d1930', '#9c2444'
+    m = dict(WOMAN, face=skull(0, 8, -1), skin='#f6e4ee', sk2='#d6bccb', sk3='#8a6488', blush='#e08a9c', iris=('#c89a30', '#f3d269', '#fbe9a8'), lash='#2a1830', brow='#2a2140', mx=320, my=403, mw=16.5, lip='#a81838', lipi='#4e0a1e', lipo=.95, undero=.30, marks=ell(345, 416, 1.9, 1.9, '#5a2a44'))
+    def reel(i): return line('M300,148 V104', '#e6dcc8', 1.6) + (ell(300, 126, 3.6, 8, silk) if i % 2 else line('M292,104 H308 M294,112 H306', '#e6dcc8', 1.6))
+    o = medallion(reel, 26, '#1a1428', '#cbbfa6') + fan([(240, 190), (160, 280), (178, 440), (120, 640)], [(330, 180), (250, 280), (262, 440), (222, 660)], 7, 54, back, r) + fan([(380, 190), (440, 280), (412, 440), (470, 640)], [(350, 200), (400, 300), (372, 430), (404, 660)], 4, 44, back, r) + neck(m, -4)
+    o += cloth('M240,486 C196,506 132,520 106,560 C86,592 80,650 76,700 H308 C300,620 280,550 240,486Z', '#ece2d0', '#b5a48e') + cloth('M362,486 C408,506 470,520 494,560 C514,592 520,650 524,700 H296 C304,620 324,550 362,486Z', '#e2d6c2', '#a4937e') + cloth('M250,440 C268,462 336,466 350,444 L364,492 C336,524 266,522 238,490Z', '#f2eadc', '#c0b09a')
+    o += cloth('M250,494 C276,514 328,514 352,494 L332,700 H272Z', '#efe6d6', '#b9a993')
+    for d in ('M136,556 C176,590 190,640 192,700', 'M464,556 C428,590 412,640 408,700', 'M240,500 C262,560 290,630 300,700', 'M362,500 C342,560 312,630 303,700'): o += line(d, '#4a5a9a', 1.8, 'stroke-dasharray="11 7" opacity=".8"')      # basted, never sewn: a dress that is only tried on
+    o += line('M241,488 C268,516 334,518 362,490', mix(silk, INK, .5), 13) + line('M241,488 C268,516 334,518 362,490', silk, 9) + fill('M300,512 C284,540 276,570 280,604 L292,592 L300,606 C304,570 306,540 304,512Z', silk) + fill('M304,512 C320,536 330,560 328,590 L317,581 L309,594 C304,566 302,540 302,512Z', mix(silk, INK, .25)) + ell(302, 511, 10, 9, mix(silk, '#ffffff', .15))
+    free = e.get('free')      # once, at the very end: whose eyes they are, and whose scar
+    if free: m.update(iris=('#1f2a78', '#3f74d8', '#9fe0ff'))
+    m['marks'] += brush([(352, 368), (359, 373), (366, 376), (374, 378)], 2.4, '#b06a78', .6) + brush([(360, 379), (363, 374), (365, 370), (367, 365)], 1.8, '#b06a78', .6)
+    h = head(m, e, talk)
+    up, lo = [(204, 288), (244, 292), (338, 296), (396, 280)], [(206, 340), (250, 350), (340, 352), (393, 332)]; edge = bez(up, 60), bez(lo, 60); tape = P(edge[0] + edge[1][::-1]); tie = fill(tape, '#f3d269') + line(P(edge[0], False), '#6a4a14', 2.2) + line(P(edge[1], False), '#6a4a14', 2.2) + line(P([(x, y + 4) for x, y in edge[0]], False), '#fdf0b8', 1.6)
+    for k in range(2, 60): (x0, y0), (x1, y1) = edge[1][k * len(edge[1]) // 61], edge[0][k * len(edge[0]) // 61]; t = .62 if k % 10 == 0 else .44 if k % 5 == 0 else .27; tie += line(f'M{x0:.1f},{y0-1:.1f} L{x0+(x1-x0)*t:.1f},{y0+(y1-y0)*t:.1f}', '#3a2410', 1.9 if k % 5 == 0 else 1.2)
+    if not free: h += tie
+    h += fan([(330, 160), (250, 150), (196, 220), (204, 330)], [(334, 164), (290, 170), (236, 220), (226, 290)], 5, 30, hair, r) + fan([(352, 160), (404, 160), (420, 230), (404, 330)], [(350, 164), (374, 176), (390, 220), (398, 290)], 3, 26, hair, r)
+    if free:
+        for x0, x1 in ((214, 214), (384, 392)): o += line(f'M{x0},446 C{x0},540 {x1},600 {x1},700', '#6a4a14', 27) + line(f'M{x0},446 C{x0},540 {x1},600 {x1},700', '#f3d269', 23) + ''.join(line(f'M{x0+(x1-x0)*(y-478)/222-11:.0f},{y} h{12 if (y//9) % 5 else 19}', '#3a2410', 1.4) for y in range(486, 700, 9))
+    for p, w in (([(338, 158), (236, 146), (184, 230), (196, 340), (202, 430), (180, 520), (196, 640)], 38), ([(336, 160), (260, 160), (210, 230), (214, 330), (218, 430), (208, 520), (222, 620)], 24), ([(352, 158), (420, 160), (432, 240), (416, 340), (408, 430), (424, 520), (410, 640)], 32), ([(338, 160), (322, 190), (300, 230), (262, 286)], 20), ([(342, 160), (356, 196), (372, 240), (392, 282)], 18), ([(340, 160), (336, 200), (326, 240), (304, 276)], 15)): h += rib(p, w, hair, r)
+    for i, (x, y, n) in enumerate(((78, 206, 96), (102, 214, 132), (128, 221, 84), (154, 227, 118), (448, 226, 92), (472, 220, 128), (498, 212, 78), (521, 203, 108))): h += line(f'M{x},{y} q{(-1)**i*3},{n*.5:.0f} 0,{n}', '#e6dcc8', 1.8) + ell(x, y + n + 7, 4.2, 8, silk) + ell(x - 1, y + n + 3, 1.4, 2.4, '#ffffff', 'opacity=".5"')
+    h += cloth('M40,176 C96,120 210,150 300,150 C400,150 506,116 560,172 C548,226 420,236 300,236 C176,236 54,230 40,176Z', '#2a1a30', '#120a18') + cloth('M36,170 C70,96 200,116 300,116 C404,116 528,92 564,166 C520,160 430,204 300,206 C172,204 84,166 36,170Z', straw, '#0a0814')
+    h += cloth('M196,150 C188,96 206,40 244,30 C282,42 324,42 356,30 C396,42 414,96 406,150 C350,168 252,168 196,150Z', straw, '#0a0814') + cloth('M195,146 C192,130 192,118 194,104 C254,122 348,122 408,104 C410,118 410,130 407,146 C350,166 252,166 195,146Z', silk, '#4e0a1e')
+    h += line('M392,140 L474,14', '#4a5068', 6) + line('M392,140 L474,14', '#dfe6f6', 3.4) + f'<ellipse cx="478" cy="8" rx="5" ry="11" fill="none" stroke="#dfe6f6" stroke-width="3" transform="rotate(33 478 8)"/>' + line('M481,12 C520,40 470,70 512,104 C540,128 520,160 536,196', '#e6dcc8', 2)      # a needle in the band, and its thread
     return look_left(o + turn(3, 300, 430, h))
 
 # ------------------------------------------------------------------ SVG -> pixels -> sheet

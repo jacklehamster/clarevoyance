@@ -42,7 +42,7 @@ def stars():
 
 # The look of each one. Nobody here is innocent: heavy lids, the inner corner low, the outer one high, the iris bitten by the lid.
 #   tall: height of the eye; slant: outer corner up; open: how far the lid goes up; low: how far the lower lid does; lid: the inner end hangs; brow: its inner end comes down; iris: its size
-GAZE = dict(clare=dict(tall=.84, slant=5, open=.88, low=.10, lid=-.12, brow=4, iris=.96), desiris=dict(tall=.80, slant=6, open=.80, low=.14, lid=-.16, brow=6, iris=.92), king=dict(tall=.92, slant=7, open=.84, low=.20, lid=-.22, brow=8, iris=.90),
+GAZE = dict(mercer=dict(tall=.80, slant=6, open=.70, low=.16, lid=-.16, brow=3, iris=.94), clare=dict(tall=.84, slant=5, open=.88, low=.10, lid=-.12, brow=4, iris=.96), desiris=dict(tall=.80, slant=6, open=.80, low=.14, lid=-.16, brow=6, iris=.92), king=dict(tall=.92, slant=7, open=.84, low=.20, lid=-.22, brow=8, iris=.90),
             cat=dict(tall=1, slant=4, open=.58, low=.12, lid=-.16, brow=0, iris=.92), hiri=dict(tall=.86, slant=7, open=.84, low=.16, lid=-.18, brow=5, iris=.90), spirolo=dict(tall=.92, slant=4, open=.80, low=.16, lid=-.22, brow=7, iris=.80),
             amblico=dict(tall=.82, slant=7, open=.78, low=.16, lid=-.20, brow=8, iris=.92), seam=dict(tall=.80, slant=8, open=.74, low=.16, lid=-.18, brow=8, iris=.88), mad=dict(tall=.96, slant=5, open=.92, low=.16, lid=-.24, brow=10, iris=.70), man=dict(tall=1, slant=3, open=.84, low=.14, lid=-.14, brow=5, iris=.94))
 TENDER = dict(surprised=.35, fear=.3, tears=.3, sad=.4, worried=.45, smile=.75, tired=.7, shut=.5)      # what is felt comes first
@@ -51,15 +51,15 @@ def stare(name, x, e):
     if not g: return e
     k = TENDER.get(x, 1); wide = e['open'] > .06; return dict(e, open=e['open'] * (1 - (1 - g['open']) * k) if wide else e['open'], low=e['low'] + g['low'] * k, lid=e['lid'] + g['lid'] * k, inner=e['inner'] - g['brow'] * k, outer=e['outer'] + g['brow'] * .6 * k, drop=e['drop'] + g['brow'] * .5 * k, iris=e['iris'] * (1 - (1 - g['iris']) * k))
 MODERN = ('gown', 'wheel')
-FACE_POLY = {}; STAGE = ['back']; IRIS = {}; NOW = ['']; TURN = dict(clare=-3, desiris=4, king=2, hiri=2, spirolo=5, amblico=4, mad=3, man=3, dollr=-2, dollb=-2)
+FACE_POLY = {}; STAGE = ['back']; IRIS = {}; NOW = ['']; TURN = dict(mercer=3, clare=-3, desiris=4, king=2, hiri=2, spirolo=5, amblico=4, mad=3, man=3, dollr=-2, dollb=-2)
 # where the light comes from, everyone being drawn looking to the right: right, down, towards us
-LAMP = dict(clare=(.76, -.46, .52), desiris=(.84, -.34, .44), king=(.13, -.82, .43), cat=(.80, -.40, .46), hiri=(.62, -.62, .50), spirolo=(.82, -.36, .46),
+LAMP = dict(mercer=(.80, -.10, .52), clare=(.76, -.46, .52), desiris=(.84, -.34, .44), king=(.13, -.82, .43), cat=(.80, -.40, .46), hiri=(.62, -.62, .50), spirolo=(.82, -.36, .46),
             dollr=(.70, -.44, .56), dollb=(.70, -.44, .56), amblico=(.84, -.32, .40), seam=(.40, -.66, .60), mad=(.42, .70, .52), man=(.80, -.42, .42))      # Dr. Mad is lit from below, by what he brews
 GLOBE = dict(guard=(300, 300, 150))     # he is a lantern: the light is his own head
 # what is left of the colours in the shadow
-DARK = dict(clare=(.66, .58, .74), desiris=(.58, .61, .86), king=(.47, .37, .48), cat=(.54, .52, .78), hiri=(.60, .48, .56), spirolo=(.46, .60, .70), dollr=(.64, .54, .72), dollb=(.64, .54, .72),
+DARK = dict(mercer=(.52, .46, .68), clare=(.66, .58, .74), desiris=(.58, .61, .86), king=(.47, .37, .48), cat=(.54, .52, .78), hiri=(.60, .48, .56), spirolo=(.46, .60, .70), dollr=(.64, .54, .72), dollb=(.64, .54, .72),
             amblico=(.50, .44, .70), seam=(.62, .50, .60), mad=(.52, .58, .62), man=(.55, .44, .60), guard=(.42, .38, .60))
-BACK_LIGHT = dict(clare=(.25, .55, 1.), desiris=(.4, .8, 1.1), king=(.9, .28, .12), cat=(.2, .8, .6), hiri=(1., .5, .15), spirolo=(.2, .9, .7), dollr=(.9, .2, .3), dollb=(.9, .2, .3), amblico=(.6, .25, 1.), seam=(.9, .5, .2), mad=(.3, .9, .5), man=(.9, .15, .2), guard=(0, 0, 0))
+BACK_LIGHT = dict(mercer=(.55, .65, 1.), clare=(.25, .55, 1.), desiris=(.4, .8, 1.1), king=(.9, .28, .12), cat=(.2, .8, .6), hiri=(1., .5, .15), spirolo=(.2, .9, .7), dollr=(.9, .2, .3), dollb=(.9, .2, .3), amblico=(.6, .25, 1.), seam=(.9, .5, .2), mad=(.3, .9, .5), man=(.9, .15, .2), guard=(0, 0, 0))
 EDGE_FORM, EDGE_CAST, EDGE_FAR = .34, 2.2, .11      # how soft the edge of a shadow is: on what turns, on what is hidden, and more so far from what hides it
 C = dict(face='#ff0000', front='#00ff00', back='#0000ff', neck='#ffff00', cloth='#ff00ff')
 o_cloth, o_head, o_neck, o_rib, o_eye, o_fill, o_paint = base.cloth, base.head, base.neck, base.rib, base.eye, base.fill, base.paint
@@ -118,6 +118,7 @@ def relief(name, ident, al):
     lock = np.minimum(swell(front), 26); zh = np.maximum(np.where(face, zf0, -99), swell(face | front | crown) * .62 + 24); k = 0 if name == 'king' else smooth((YY - px(name, 0, 420)[1]) / 90); hair = np.maximum(zh * (1 - k) + (np.maximum(zt, -20) + 10) * k, np.where(torso, zt + 8, -99)) + 4 + lock * (.3 if name == 'king' else .55)
     Z = np.where(face & (seen | front | crown), zf, Z); Z = np.where(front, np.maximum(hair, Z + 3), Z); Z = np.where(ears, swell(ears) * .5 - 6, Z)
     if name not in ('king', 'cat', 'desiris'): Z = np.where(black & ~seen & ~torso, np.maximum(Z, zh + 12), Z)      # flowers, pins, earrings
+    if name == 'mercer': h = N.binary_opening(cl, iterations=4) & (YY < px(name, 0, 250)[1]); Z = np.where(h, swell(h) * .55 + 84, Z)      # her hat, as wide as a table: the light goes under it
     if name == 'seam': Z = np.where(front & (YY < px(name, 0, 232)[1]), Z + 40, Z)      # the rim of her hat
     if name == 'king': Z = np.where(crown, N.gaussian_filter(np.maximum(zh, zf0), 6) + 92, Z)
     if name == 'desiris': d = black & (YY < px(name, 0, 230)[1]); Z = np.where(d, zh + 14, Z)
@@ -178,7 +179,7 @@ FROST, STARS = frost(4, [(600, 60, 2.5, 190), (600, 250, 2.9, 170), (600, 430, 3
 if __name__ == '__main__':
     a = sys.argv[1:]
     if a and a[0] == '--look':
-        n = a[2]; CAST[n] = (CAST[n][0][:1], CAST[n][1]); o = Image.new('RGBA', (3 * W, H), '#0a0d22'); b, p = o_paint(n, 'back')[1][0], paint(n)[1][0]; s, Z = GLOW[n][:2]; o.alpha_composite(b); o.alpha_composite(p); o.paste(Image.fromarray((s * 255).astype(np.uint8)), (W, 0)); o.paste(Image.fromarray(np.clip(Z + 80, 0, 255).astype(np.uint8)), (2 * W, 0)); o.convert('RGB').save(a[1])
+        n, _, x = a[2].partition(':'); CAST[n] = ([x] if x else CAST[n][0][:1], CAST[n][1]); o = Image.new('RGBA', (3 * W, H), '#0a0d22'); b, p = o_paint(n, 'back')[1][0], paint(n)[1][0]; s, Z = GLOW[n][:2]; o.alpha_composite(b); o.alpha_composite(p); o.paste(Image.fromarray((s * 255).astype(np.uint8)), (W, 0)); o.paste(Image.fromarray(np.clip(Z + 80, 0, 255).astype(np.uint8)), (2 * W, 0)); o.convert('RGB').save(a[1])
     else:
         from concurrent.futures import ProcessPoolExecutor
         with ProcessPoolExecutor(2) as pool: list(pool.map(base.sheet, a or list(CAST)))

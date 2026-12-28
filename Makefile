@@ -173,7 +173,7 @@ SOL_CHAPTERS := 0 1 2 3 4 5 6 7 8 9 10 11
 SOL_PLACES := woods glade camp library fair attic under market whale well home reverse woods+ fair+ attic+ whale+ well+ home+ reverse+   # +: later in the story
 SOL_SIDES := 1 2 6 7 8 9
 SOL_LATER := threads=8;twins=1;truth=1;mochi=2;skiv=1;raced=1;bells=1;hiri=1;slabs=1;flake=1;voice=1;
-test-solstice: $(SOL_CHAPTERS:%=test-solstice-%) test-end-solstice-1 test-end-solstice-2 test-end-solstice-3 test-places-solstice test-side-solstice
+test-solstice: $(SOL_CHAPTERS:%=test-solstice-%) test-end-solstice-1 test-end-solstice-2 test-end-solstice-3 test-places-solstice test-side-solstice test-door-solstice
 	@echo "Solstice: every chapter can be finished"
 
 test-solstice-%: $(SOL_BIN)
@@ -181,6 +181,15 @@ test-solstice-%: $(SOL_BIN)
 	@SOL_BOT=1 SOL_ONE=1 SOL_CHAPTER=$* SOL_SHOTS=$(TEST_DIR)/solstice/$* SOL_TIME=400 SOL_EVERY=20 ./$(SOL_BIN) > $(TEST_DIR)/solstice/$*.log 2>&1
 	@tail -1 $(TEST_DIR)/solstice/$*.log
 	@grep -q "finished=1 gl=0" $(TEST_DIR)/solstice/$*.log
+
+# Out by the door of the Haberdasher every time: what was refused is never shown again at once, and the
+# last scene, with all thirteen things in it, comes only to whoever has never taken any.
+test-door-solstice: $(SOL_BIN)
+	@mkdir -p $(TEST_DIR)/solstice/door
+	@SOL_BOT=1 SOL_CHAPTER=7 SOL_VARS="refuse=1;" SOL_SHOTS=$(TEST_DIR)/solstice/door SOL_TIME=900 SOL_EVERY=9999 SOL_W=320 ./$(SOL_BIN) > $(TEST_DIR)/solstice/door.log 2>&1
+	@tail -1 $(TEST_DIR)/solstice/door.log
+	@grep -q "finished=1 gl=0" $(TEST_DIR)/solstice/door.log && test $$(grep -c "^LEAVES" $(TEST_DIR)/solstice/door.log) = 3 && test $$(grep -c "^SHOWS" $(TEST_DIR)/solstice/door.log) = 13
+	@awk '/^GIFT/ { k = $$0; sub(/^GIFT ch=[0-9]+ /, "", k); r = int(n++ / 3); if (k in at && at[k] == r - 1) { print "shown again: " k; exit 1 } at[k] = r }' $(TEST_DIR)/solstice/door.log
 
 # After the end: the credits, the title, and the story from the start, by each of the last roads.
 test-places-solstice: $(SOL_PLACES:%=test-place-solstice-%)
