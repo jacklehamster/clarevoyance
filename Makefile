@@ -288,11 +288,12 @@ build/obj-wasm/%.o: src/%.cpp $(SOL_HDR)
 
 $(WASM_OUT)/solstice.html: $(SOL_WOBJ) web/solstice.html web/pre.js $(wildcard art/solstice/*) $(wildcard src/levels/solstice/*)
 	@mkdir -p $(WASM_OUT)
-	bash -c '$(EMSDK_ENV) && $${EMSDK_PYTHON:-python3} $$(dirname $$(which emcc))/tools/file_packager.py $(WASM_OUT)/solstice.drawings.data --preload art/solstice/face_*.png art/solstice/arc_*.png --js-output=build/obj-wasm/drawings.js'
+	bash -c '$(EMSDK_ENV) && $${EMSDK_PYTHON:-python3} $$(dirname $$(which emcc))/tools/file_packager.py $(WASM_OUT)/solstice.drawings.data --preload art/solstice/face_* art/solstice/arc_* --js-output=build/obj-wasm/drawings.js'
 	bash -c '$(EMSDK_ENV) && emcc $(SOL_WASM) $(SOL_WOBJ) -o $@'
 
 build-solstice-wasm: $(WASM_OUT)/solstice.html
 	python3 scripts/check_size.py $(PAGES_MAX) $(WASM_OUT)
+	python3 scripts/check_packed.py art/solstice $(WASM_OUT)/solstice.js
 
 run-wasm: build-wasm
 	bash -c '$(EMSDK_ENV) && emrun $(WASM_OUT)/stress.html'
