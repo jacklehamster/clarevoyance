@@ -19,6 +19,7 @@
 #include <SDL.h>
 #include <cstdio>
 #include <cstdlib>
+#include <ctime>
 #include <string>
 #include <vector>
 #include "../engine/gl.h"
