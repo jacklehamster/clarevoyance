@@ -38,7 +38,7 @@ public:
     int  device = D_KEYS; bool silent = false;   // what the player holds (prompts.h); the browser still holds the sound back
     void tick(const Keys& k);                    // 1/60 s
     void compose(st::Frame& f, int w, int h);
-    bool french = false; bool bot = false, masher = false, slowBot = false, botHome = false, botStraight = false; Input slowIn; int unlocked = 0, resume = 0;   // resume: the chapter the title offers first
+    bool french = false; bool bot = false, masher = false, slowBot = false, stillBot = false, botHome = false, botStraight = false; Input slowIn; int unlocked = 0, resume = 0;   // resume: the chapter the title offers first
     int  chapterNow() const { return chapter; }
     bool onTitle() const { return mode == M_TITLE; }
     bool paused = false; bool lowDuels = false;   // the fights seen from near the ground: a trial

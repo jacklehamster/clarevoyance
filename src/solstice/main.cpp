@@ -2,7 +2,7 @@
 //
 // Headless test hooks (environment, or ?NAME=value on the web):
 //   SOL_CHAPTER=n   start there            SOL_FR=1    in French
-//   SOL_BOT=1       the bot plays (2: it only hammers the sword; 3: slow to react)      SOL_MUTE=1  silent
+//   SOL_BOT=1       the bot plays (2: it only hammers the sword; 3: slow to react; 4: stands still in a fight)      SOL_MUTE=1  silent
 //   SOL_AFTER=1     with SOL_SHOTS: go on after the credits, pressing SPACE every second (2: by the other
 //                   ending, 3: straight on between the two roads), until the story has begun again (again=1)
 //   SOL_PAUSE=s     with SOL_SHOTS: ESC after s seconds
@@ -176,7 +176,7 @@ int main(int, char**) {
     if (!headless && loadInt("edition") < EDITION) { int c = loadInt("chapter"), r = loadInt("resume"); for (int e = std::max(1, loadInt("edition")); e < EDITION; e++) { const int in = CAME_IN[e - 1]; if (c >= in) c++; if (r - 1 >= in) r++; } saveInt("chapter", c); saveInt("resume", r); saveInt("edition", EDITION); const std::string m = shifted(game.memory()); game.remember(m); saveStr("memory", m); }   // chapters came between others that people had already played
     if (*env("SOL_KEYS")) KEYSET = atoi(env("SOL_KEYS")); game.gallery = env("SOL_FACES"); game.lowDuels = *env("SOL_LOW");
     game.build = __DATE__ ", " __TIME__; if (!headless) keep("open " + game.build);
-    game.unlocked = headless ? 0 : loadInt("chapter"); savedChapter = game.unlocked; const int saved = headless ? 0 : loadInt("resume"); game.resume = saved ? saved - 1 : game.unlocked >= THE_END ? 0 : game.unlocked; game.french = savedFr = headless ? false : loadInt("french") != 0; if (*env("SOL_FR")) game.french = true; if (*env("SOL_PAD")) game.device = padNamed(env("SOL_PAD")); game.bot = *env("SOL_BOT") != 0; game.masher = env("SOL_BOT")[0] == '2'; game.slowBot = env("SOL_BOT")[0] == '3'; game.title(); if (*env("SOL_CHAPTER") || (headless && game.bot)) game.startChapter(atoi(env("SOL_CHAPTER"))); if (*env("SOL_PLACE")) game.visit(env("SOL_PLACE"));
+    game.unlocked = headless ? 0 : loadInt("chapter"); savedChapter = game.unlocked; const int saved = headless ? 0 : loadInt("resume"); game.resume = saved ? saved - 1 : game.unlocked >= THE_END ? 0 : game.unlocked; game.french = savedFr = headless ? false : loadInt("french") != 0; if (*env("SOL_FR")) game.french = true; if (*env("SOL_PAD")) game.device = padNamed(env("SOL_PAD")); game.bot = *env("SOL_BOT") != 0; game.masher = env("SOL_BOT")[0] == '2'; game.slowBot = env("SOL_BOT")[0] == '3'; game.stillBot = env("SOL_BOT")[0] == '4'; game.title(); if (*env("SOL_CHAPTER") || (headless && game.bot)) game.startChapter(atoi(env("SOL_CHAPTER"))); if (*env("SOL_PLACE")) game.visit(env("SOL_PLACE"));
 #ifndef __EMSCRIPTEN__
     if (headless) {
         const int W = atoi(env("SOL_W", "1280")), H = W * 9 / 16; st::gfxResize(W, H); GLuint tex, fbo; glGenTextures(1, &tex); glBindTexture(GL_TEXTURE_2D, tex); glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA8, W, H, 0, GL_RGBA, GL_UNSIGNED_BYTE, nullptr); glGenFramebuffers(1, &fbo); glBindFramebuffer(GL_FRAMEBUFFER, fbo); glFramebufferTexture2D(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_2D, tex, 0);

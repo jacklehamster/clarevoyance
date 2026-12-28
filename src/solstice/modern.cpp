@@ -1,17 +1,17 @@
 // modern.cpp — the other world of chapter 7: a hospital ward and a street, as they are here. Nothing in it is sewn (FS_REAL
 // in shaders.h draws it): real measures, real matter, the sun of an afternoon. Where it tears, the cloth shows (`torn`).
 #include <cstring>
-#include "sets.h"
+#include "modern.h"
 namespace sol {
 using namespace st;
-namespace {
+using namespace town;
+namespace town {
 const float FRONT = -7.6f, FRONT2 = 11.4f, KEPT_FREE = 4.2f;   // nobody waits on a crossing
 const float SHOP_W = 4.6f, SHOP_BACK = -5.2f, SHOP_FRONT = 4.2f, SHOP_H = 3.3f;          // the house fronts on her side, and across the road
-Mat mt(uint32_t c, Material m = M_MATT, float emit = 0) { return Mat{hex(c), m, emit, 0, 0}; }
+Mat mt(uint32_t c, Material m, float emit) { return Mat{hex(c), m, emit, 0, 0}; }
 void pane(Builder& b, float x0, float y0, float x1, float y1, float z, const Mat& m) { b.quad({x0, y0, z}, {x1, y0, z}, {x1, y1, z}, {x0, y1, z}, m); }
 
 // A wall with a hole in it, the sides of the hole, and what closes it.
-struct Hole { float x0, y0, x1, y1; };
 void opening(Builder& b, Hole wall, Hole h, float deep, const Mat& w, const Mat& side) {
     pane(b, wall.x0, wall.y0, wall.x1, h.y0, 0, w); pane(b, wall.x0, h.y1, wall.x1, wall.y1, 0, w); pane(b, wall.x0, h.y0, h.x0, h.y1, 0, w); pane(b, h.x1, h.y0, wall.x1, h.y1, 0, w);
     b.quad({h.x0, h.y0, 0}, {h.x0, h.y0, -deep}, {h.x0, h.y1, -deep}, {h.x0, h.y1, 0}, side); b.quad({h.x1, h.y0, -deep}, {h.x1, h.y0, 0}, {h.x1, h.y1, 0}, {h.x1, h.y1, -deep}, side);
@@ -21,8 +21,7 @@ void frame(Builder& b, Hole h, float z, float t, const Mat& m, int across, int u
     for (int k = 0; k <= across; k++) b.box({h.x0 + t + (2 * hx - 2 * t) * k / across, cy, z}, {t, hy, .03f}, m); for (int k = 0; k <= up; k++) b.box({cx, h.y0 + t + (2 * hy - 2 * t) * k / up, z}, {hx, t, .028f}, m); }
 
 // A skin over a row of rounded rectangles: cars, pillows, everything that has no corner.
-struct Ring { float z, y, hx, hy; };
-void loft(Builder& b, const std::vector<Ring>& r, float round, const Mat& m, int n = 20) {
+void loft(Builder& b, const std::vector<Ring>& r, float round, const Mat& m, int n) {
     auto P = [&](int i, int j) { i = i < 0 ? 0 : i >= (int)r.size() ? (int)r.size() - 1 : i; float a = 2 * PI * (j + .5f) / n, c = std::cos(a), s = std::sin(a); return V3{r[i].hx * (c < 0 ? -1.f : 1.f) * std::pow(std::fabs(c), round), r[i].y + r[i].hy * (s < 0 ? -1.f : 1.f) * std::pow(std::fabs(s), round), r[i].z}; };
     uint32_t k = (uint32_t)b.v.size(); for (int i = 0; i < (int)r.size(); i++) for (int j = 0; j <= n; j++) { V3 nn = cross(P(i, j + 1) - P(i, j - 1), P(i + 1, j) - P(i - 1, j)); b.vert(P(i, j), len(nn) > 1e-6f ? norm(nn) : V3{0, 1, 0}, m); }
     for (int i = 0; i + 1 < (int)r.size(); i++) for (int j = 0; j < n; j++) { uint32_t a = k + i * (n + 1) + j, c = a + n + 1; b.i.insert(b.i.end(), {a, a + 1, c + 1, a, c + 1, c}); } }
@@ -33,7 +32,7 @@ void sign(Builder& b, const char* w, float cx, float y, float h, float z, const 
     float u = h / 4, step = u * 3.1f, x = cx - (std::strlen(w) * step - u * 1.1f) * .5f, t = u * .26f;
     for (; *w; w++, x += step) for (const char* s = strokes(*w); *s; s += 4) { float x0 = x + (s[0] - '0') * u, y0 = y + (s[1] - '0') * u, x1 = x + (s[2] - '0') * u, y1 = y + (s[3] - '0') * u; b.box({(x0 + x1) * .5f, (y0 + y1) * .5f, z}, {std::fabs(x1 - x0) * .5f + t, std::fabs(y1 - y0) * .5f + t, .025f}, m); } }
 
-void bend(Builder& b, V3 a, V3 mid, V3 z, float r, const Mat& m, int n = 6) { V3 q = a; for (int k = 1; k <= n; k++) { float t = (float)k / n; V3 p = a * ((1 - t) * (1 - t)) + mid * (2 * t * (1 - t)) + z * (t * t); b.tube(q, p, r, r, 7, m, false); q = p; } }
+void bend(Builder& b, V3 a, V3 mid, V3 z, float r, const Mat& m, int n) { V3 q = a; for (int k = 1; k <= n; k++) { float t = (float)k / n; V3 p = a * ((1 - t) * (1 - t)) + mid * (2 * t * (1 - t)) + z * (t * t); b.tube(q, p, r, r, 7, m, false); q = p; } }
 
 void car(Builder& b, V3 p, bool away, uint32_t col) {
     M4 save = b.xf; b.xf = b.xf * translate(p) * rotY(away ? PI : 0); Mat body = mt(col, M_LACQUER), black = mt(0x121214), tyre = mt(0x1b1b1d), glass = mt(0x101418, M_GLASS), chrome = mt(0xb8bcc0, M_METAL);
@@ -73,7 +72,7 @@ void house(Builder& b, int kind, float half) {
     b.tube({half - .14f, .1f, .09f}, {half - .14f, top, .09f}, .045f, .045f, 8, mt(0x5a6064, M_METAL), false); }
 
 void lampPost(Builder& b, V3 p) { Mat iron = mt(0x2c3234, M_METAL); b.tube(p, p + V3{0, .7f, 0}, .085f, .07f, 10, iron); b.tube(p + V3{0, .7f, 0}, p + V3{0, 5.2f, 0}, .052f, .04f, 10, iron, false); bend(b, p + V3{0, 5.2f, 0}, p + V3{0, 6.0f, 0}, p + V3{1.2f, 6.05f, 0}, .034f, iron); b.box(p + V3{1.45f, 6.03f, 0}, {.32f, .05f, .12f}, iron); b.box(p + V3{1.48f, 5.975f, 0}, {.24f, .012f, .09f}, mt(0xe8ecee)); }
-}  // namespace
+}  // namespace town
 
 // ---------------------------------------------------------------- the street
 void street(Set& s, Builder& b) {
@@ -106,6 +105,7 @@ void street(Set& s, Builder& b) {
 
 // ---------------------------------------------------------------- the ward
 namespace {
+const V3 HER_BED{3.2f, 0, -9.65f};
 void bed(Builder& b, V3 p, float yaw, bool open) {
     M4 save = b.xf; b.xf = b.xf * translate(p) * rotY(yaw); Mat steel = mt(0xb4babd, M_METAL), sheet = mt(0xeef0ee, M_FABRIC), blanket = mt(0x8fb0b4, M_FABRIC), plastic = mt(0xd4d8d6, M_LACQUER), rubber = mt(0x26282a);
     b.box({0, .42f, 0}, {.44f, .035f, 1.0f}, steel); loft(b, {{-1.0f, .54f, .40f, .06f}, {-.97f, .54f, .455f, .085f}, {.97f, .54f, .455f, .085f}, {1.0f, .54f, .40f, .06f}}, .28f, sheet, 20); loft(b, {{-.94f, .66f, .20f, .02f}, {-.88f, .67f, .30f, .065f}, {-.68f, .68f, .33f, .085f}, {-.50f, .66f, .29f, .055f}, {-.44f, .65f, .18f, .02f}}, .55f, sheet, 18);
@@ -129,9 +129,9 @@ void ward(Set& s, Builder& b) {
     for (int k = 0; k < 3; k++) { float x0 = X[k], x1 = X[k + 1]; for (int q = 0; q < 2; q++) { float a = q ? WX[k] + 1.35f : x0, z = q ? x1 : WX[k] - 1.35f; b.box({(a + z) * .5f, .68f, .012f}, {(z - a) * .5f, .68f, .012f}, low); b.box({(a + z) * .5f, 1.38f, .02f}, {(z - a) * .5f, .025f, .02f}, white); } b.box({(x0 + x1) * .5f, .06f, .025f}, {(x1 - x0) * .5f, .06f, .02f}, mt(0x6a7a74)); } b.xf = save;
     for (int q = -1; q <= 1; q += 2) { M4 sv = b.xf; b.xf = translate({q * W, 0, 0}) * rotY(q * -PI / 2); Hole all{-16, 0, 10.9f, H}; pane(b, all.x0, all.y0, all.x1, all.y1, 0, high); b.box({-2.5f, .68f, .012f}, {13.4f, .68f, .012f}, low); b.box({-2.5f, 1.38f, .02f}, {13.4f, .025f, .02f}, white); b.box({-2.5f, .06f, .025f}, {13.4f, .06f, .02f}, mt(0x6a7a74)); b.box({0, H * .5f, -.3f}, {15, H * .5f, .1f}, shade);
         float dx = q * -5.2f; b.box({dx, 1.15f, .03f}, {.98f, 1.15f, .035f}, white); b.box({dx, 1.12f, .07f}, {.88f, 1.10f, .025f}, wood); b.box({dx, 1.12f, .098f}, {.006f, 1.10f, .003f}, dark); for (int j = -1; j <= 1; j += 2) { b.box({dx + j * .44f, 1.62f, .10f}, {.16f, .30f, .006f}, mt(0x0, M_GLASS)); b.box({dx + j * .10f, 1.05f, .11f}, {.02f, .12f, .02f}, steel); } b.box({dx, 2.52f, .06f}, {.42f, .13f, .05f}, mt(0x2f9a5c, M_MATT, .35f)); b.xf = sv; }
-    // four beds; she woke in one of them
-    for (int q = -1; q <= 1; q += 2) { bed(b, {q * 3.0f, 0, -9.5f}, 0, q > 0); s.solids.push_back({q * 3.0f, -9.5f, 1.0f}); s.solids.push_back({q * 3.0f, -8.7f, .7f}); monitor(b, {q * 3.0f + q * 1.0f, 0, -10.2f}, true); drip(b, {q * 3.0f - q * .85f, 0, -10.1f}); bed(b, {q * 9.9f, 0, 1.4f}, q > 0 ? -PI / 2 : PI / 2, false); s.solids.push_back({q * 9.9f, 1.4f, 1.0f}); monitor(b, {q * 11.2f, 0, .3f}, false);
-        V3 t{q * 1.75f, 0, -10.35f}; b.box(t + V3{0, .40f, 0}, {.24f, .36f, .22f}, mt(0xdcdcd4, M_LACQUER)); b.box(t + V3{0, .775f, 0}, {.27f, .018f, .25f}, wood); for (int k = 0; k < 2; k++) b.box(t + V3{0, .55f - k * .28f, .225f}, {.07f, .010f, .012f}, steel); b.tube(t + V3{.08f, .79f, .02f}, t + V3{.08f, .90f, .02f}, .032f, .036f, 12, mt(0xcfe0e4, M_LACQUER)); curtain(b, {q * 4.75f, 0, -10.6f}, {q * 4.75f, 0, -9.0f}, .35f, 2.65f, cloth); b.tube({q * 4.75f, 2.68f, -10.8f}, {q * 4.75f, 2.68f, -7.3f}, .015f, .015f, 8, steel); b.tube({q * 4.75f, 2.68f, -7.3f}, {q * 4.75f, H, -7.3f}, .010f, .010f, 6, steel); }
+    // four beds; she wakes in the one that is seen from its side (story.txt, chapter 7)
+    for (int q = -1; q <= 1; q += 2) { if (q > 0) { bed(b, HER_BED, PI / 2, true); for (int k = -1; k <= 1; k++) s.solids.push_back({HER_BED.x + k * .75f, HER_BED.z, .62f}); monitor(b, {HER_BED.x - .45f, 0, -10.55f}, true); drip(b, {HER_BED.x + .35f, 0, -10.5f}); } else { bed(b, {-3.0f, 0, -9.5f}, 0, false); s.solids.push_back({-3.0f, -9.5f, 1.0f}); s.solids.push_back({-3.0f, -8.7f, .7f}); monitor(b, {-4.0f, 0, -10.2f}, true); drip(b, {-2.15f, 0, -10.1f}); } bed(b, {q * 9.9f, 0, 1.4f}, q > 0 ? -PI / 2 : PI / 2, false); s.solids.push_back({q * 9.9f, 1.4f, 1.0f}); monitor(b, {q * 11.2f, 0, .3f}, false);
+        V3 t{q > 0 ? 1.60f : -1.75f, 0, q > 0 ? -9.9f : -10.35f}; b.box(t + V3{0, .40f, 0}, {.24f, .36f, .22f}, mt(0xdcdcd4, M_LACQUER)); b.box(t + V3{0, .775f, 0}, {.27f, .018f, .25f}, wood); for (int k = 0; k < 2; k++) b.box(t + V3{0, .55f - k * .28f, .225f}, {.07f, .010f, .012f}, steel); b.tube(t + V3{.08f, .79f, .02f}, t + V3{.08f, .90f, .02f}, .032f, .036f, 12, mt(0xcfe0e4, M_LACQUER)); curtain(b, {q * 4.75f, 0, -10.6f}, {q * 4.75f, 0, -9.0f}, .35f, 2.65f, cloth); b.tube({q * 4.75f, 2.68f, -10.8f}, {q * 4.75f, 2.68f, -7.3f}, .015f, .015f, 8, steel); b.tube({q * 4.75f, 2.68f, -7.3f}, {q * 4.75f, H, -7.3f}, .010f, .010f, 6, steel); }
     { V3 c{3.0f, 3.9f, BACK + .06f}; b.tube(c, c + V3{0, 0, .05f}, .34f, .34f, 30, dark); b.tube(c + V3{0, 0, .05f}, c + V3{0, 0, .055f}, .31f, .31f, 30, white); for (int k = 0; k < 12; k++) { float a = k * PI / 6; b.box(c + V3{std::sin(a) * .26f, std::cos(a) * .26f, .06f}, {.007f, .022f, .003f}, dark, 0, 0, -a); } b.box(c + V3{0, .10f, .065f}, {.008f, .13f, .003f}, dark); b.box(c + V3{.07f, 0, .065f}, {.085f, .010f, .003f}, dark); }
     // a cupboard of files, a sink, tubes of cold light
     { V3 p{-11.7f, 0, -7.4f}; b.box(p + V3{0, 1.0f, 0}, {.38f, 1.0f, 1.1f}, mt(0xc8ccc8, M_LACQUER)); for (int k = 0; k < 4; k++) for (int j = -1; j <= 1; j += 2) { b.box(p + V3{.385f, .30f + k * .46f, j * .54f}, {.006f, .205f, .51f}, mt(0xd6dad6, M_LACQUER)); b.box(p + V3{.40f, .36f + k * .46f, j * .54f}, {.012f, .010f, .10f}, steel); } }
@@ -143,7 +143,7 @@ void ward(Set& s, Builder& b) {
 }
 
 // ---------------------------------------------------------------- inside the shops
-namespace {
+namespace town {
 void chair(Builder& b, V3 p, float yaw, const Mat& wood, const Mat& steel) { M4 save = b.xf; b.xf = b.xf * translate(p) * rotY(yaw); for (int i = -1; i <= 1; i += 2) for (int j = -1; j <= 1; j += 2) b.tube({i * .17f, 0, j * .17f}, {i * .15f, .45f, j * .15f}, .012f, .012f, 7, steel); b.tube({0, .45f, 0}, {0, .475f, 0}, .20f, .20f, 18, wood);
     for (int i = -1; i <= 1; i += 2) b.tube({i * .15f, .47f, -.16f}, {i * .16f, .86f, -.21f}, .012f, .012f, 7, steel); b.box({0, .80f, -.205f}, {.17f, .07f, .012f}, wood); b.xf = save; }
 void cup(Builder& b, V3 p, const Mat& m) { b.tube(p, p + V3{0, .012f, 0}, .06f, .07f, 14, m); b.tube(p + V3{0, .012f, 0}, p + V3{0, .075f, 0}, .026f, .038f, 14, m); }
@@ -160,7 +160,7 @@ void tv(Builder& b, V3 p, float w, float h, int what, int seed) {
 void frameOnWall(Builder& b, V3 p, float w, float h, int seed) {   // somebody's holiday, somebody's wedding; always the same two people, a little too far to be sure
     static const uint32_t SKY[5] = {0x8fb4d8, 0xe0c090, 0xb8c8b0, 0xd8d4cc, 0x6c84a8}, LAND[5] = {0x5c7c4a, 0xb08a58, 0x7c8c98, 0x9c5c4c, 0x3c5468}; b.box(p, {w + .05f, h + .05f, .018f}, mt(seed % 3 ? 0x1e1c1a : 0xa88048, M_LACQUER)); b.box(p + V3{0, 0, .019f}, {w + .02f, h + .02f, .002f}, mt(0xf2f0ea)); b.box(p + V3{0, h * .28f, .022f}, {w * .82f, h * .50f, .001f}, mt(SKY[seed % 5])); b.box(p + V3{0, -h * .50f, .022f}, {w * .82f, h * .28f, .001f}, mt(LAND[seed % 5]));
     for (int q = -1; q <= 1; q += 2) { const float x = q * w * .20f; b.box(p + V3{x, -h * .30f, .024f}, {w * .10f, h * .26f, .001f}, mt(q > 0 ? 0xe4e8ee : 0x3a5088)); b.ball(p + V3{x, h * .06f, .024f}, {w * .075f, w * .085f, .002f}, 10, mt(0xe8c4a8)); b.ball(p + V3{x, h * .10f, .023f}, {w * .10f, w * .11f, .002f}, 10, mt(q > 0 ? 0xd4dcea : 0xb84a20)); } }
-}  // namespace
+}  // namespace town
 void shop(Set& s, Builder& b, const std::string& what) {
     const bool cafe = what == "cafe", photo = what == "photo"; Frame& f = s.look; f = Frame(); f.real = f.indoor = true; s.x0 = -SHOP_W + .55f; s.x1 = SHOP_W - .35f; s.z0 = SHOP_BACK + .5f; s.z1 = SHOP_FRONT - .4f; s.snow = false; f.stars = f.moonDisc = f.snowfall = f.shafts = f.air = f.aurora = 0; f.mirror = .9f;
     f.skyTop = {.13f, .30f, .66f}; f.skyHor = {.62f, .72f, .84f}; f.moonDir = {.86f, .46f, .20f}; f.moonCol = {2.7f, 2.3f, 1.75f}; f.ambUp = cafe ? V3{.40f, .36f, .30f} : photo ? V3{.42f, .42f, .42f} : V3{.24f, .26f, .32f}; f.ambDown = {.24f, .21f, .18f}; f.fogCol = {.5f, .48f, .45f}; f.fogDen = .002f; f.fogH = 0; f.post.exposure = .95f; f.post.vignette = .36f; f.post.grain = .5f;

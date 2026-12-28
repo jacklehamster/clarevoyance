@@ -1951,12 +1951,16 @@ let ninth 0
 set lab dream
 music none
 wear gown
-clare 3 -6.8 0
+clare 3.5 -8.5 30
+stance away
+actor her gown 3.28 -9.6 90
+pose her abed
+noshadow her
 actor desiris wheel -3.4 -3.0 40
 pose desiris floor
 actor chair wheel 5.6 1.6 -60
 pose chair empty
-camera 6.4 .20 2.4 -6.2
+camera 4.3 .20 3.1 -8.8
 allow
 bars 1
 fade 1 1 1 1 0
@@ -1964,8 +1968,25 @@ sew 1
 wait .6
 fade 1 1 1 0 3.2
 card
-wait 4.9
-wait 4.6
+wait 5.4
+pose her situp
+wait 4.0
+actor her gown 3.2 -9.25 25
+pose her edge
+wait .7
+camera 4.6 .26 3.3 -7.9
+wait 1.5
+actor her gown 3.0 -8.75 88
+pose her slip
+wait .45
+thud her
+wait 2.2
+pose her rise
+wait 1.9
+unseen her
+stance nothing
+camera 6.0 .20 2.6 -7.4
+wait 1.0
 line [surprised] ...Where is my sword? | ...Où est mon épée ?
 line [worried] There is light, and no flame. Nothing here is sewn. This is not my world. | Il y a de la lumière, et pas de flamme. Rien n'est cousu, ici. Ce n'est pas mon monde.
 line [shut] One second ahead... | Une seconde en avant...

@@ -127,7 +127,8 @@ void Director::lensLook(Frame& f) {
 
 // A body comes down: its whole length in the snow, and both hands.
 void Director::thud(const Actor& a) {
-    const V3 p{a.x, 0, a.z}, fd{std::sin(a.yaw), 0, std::cos(a.yaw)}, sd{fd.z, 0, -fd.x}; synthSfx(SFX_SLAM, 1.1f, 0, .62f); synthSfx(SFX_LAND, .7f, 0, .5f); shake = std::max(shake, 1.f);
+    const V3 p{a.x, 0, a.z}, fd{std::sin(a.yaw), 0, std::cos(a.yaw)}, sd{fd.z, 0, -fd.x}; if (real()) { synthSfx(SFX_LAND, .9f, 0, .7f); synthSfx(SFX_SHOE, .8f, 0, .5f); shake = std::max(shake, .35f); return; }   /* bare knees on a hospital floor: nothing flies */
+    synthSfx(SFX_SLAM, 1.1f, 0, .62f); synthSfx(SFX_LAND, .7f, 0, .5f); shake = std::max(shake, 1.f);
     for (int i = -3; i <= 3; i++) { const V3 q = p + fd * (i * .30f); if (set.snow) gfxStampSnow(q, .24f, .9f, a.yaw, 1.2f); burst(q + V3{0, .12f, 0}, 12, {.9f, .95f, 1.2f, .3f}, 2.6f, 0, 2.4f); burst(q + V3{0, .2f, 0}, 5, {.8f, .85f, 1.0f, .4f}, 1.8f, 1, 2); }
     if (set.snow) for (int q = -1; q <= 1; q += 2) gfxStampSnow(p + fd * 1.15f + sd * (q * .42f), .26f, 1, a.yaw, 1.1f); }
 
