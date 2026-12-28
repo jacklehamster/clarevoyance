@@ -5,7 +5,7 @@ is blown up under each outline, and the nose and the sockets are carved in it), 
 turns away from the light, and what something else hides from it (the fringe on the brow, the nose on the cheek, the jaw on
 the neck). Nobody paints a shadow by hand. The two people who speak stand on each side of the screen: the light is between them.
 What a person hides is in the shadow: frost in the hair of Desiris, stars in Mochi, and the next second beside Clare.
-The modern world (gown, wheel) keeps its own faces, untouched.
+The modern world (gown, wheel, cashier: MODERN) keeps its own faces, untouched.
 
   relief.py [name ...]        paint into art/solstice (default: all)
   relief.py --look OUT name   the calm face, its shadow and its relief, to look at
@@ -50,7 +50,6 @@ def stare(name, x, e):
     g = GAZE.get(name)
     if not g: return e
     k = TENDER.get(x, 1); wide = e['open'] > .06; return dict(e, open=e['open'] * (1 - (1 - g['open']) * k) if wide else e['open'], low=e['low'] + g['low'] * k, lid=e['lid'] + g['lid'] * k, inner=e['inner'] - g['brow'] * k, outer=e['outer'] + g['brow'] * .6 * k, drop=e['drop'] + g['brow'] * .5 * k, iris=e['iris'] * (1 - (1 - g['iris']) * k))
-MODERN = ('gown', 'wheel')
 FACE_POLY = {}; STAGE = ['back']; IRIS = {}; NOW = ['']; TURN = dict(mercer=3, clare=-3, desiris=4, king=2, hiri=2, spirolo=5, amblico=4, mad=3, man=3, dollr=-2, dollb=-2)
 # where the light comes from, everyone being drawn looking to the right: right, down, towards us
 LAMP = dict(mercer=(.80, -.10, .52), clare=(.76, -.46, .52), desiris=(.84, -.34, .44), king=(.13, -.82, .43), cat=(.80, -.40, .46), hiri=(.62, -.62, .50), spirolo=(.82, -.36, .46),
@@ -167,7 +166,7 @@ def light(name, im):
     if under is not None: A = al + under[..., 3] * (1 - al); out = np.dstack([np.clip((out[..., :3] * al[..., None] + np.clip(under[..., :3], 0, 1) * (under[..., 3] * (1 - al))[..., None]) / np.maximum(A, 1e-4)[..., None], 0, 1), A])
     out = Image.fromarray((out * 255 + .5).astype(np.uint8)); return out.transpose(Image.FLIP_LEFT_RIGHT) if flip else out
 def paint(name, layer='bust'):
-    if name in MODERN or layer != 'bust': return o_paint(name, layer)
+    if name in base.MODERN or layer != 'bust': return o_paint(name, layer)
     if name not in GLOW: GLOW[name] = build(name)
     keep = {k: dict(v) for k, v in E.items()}; NOW[0] = name
     for x in E: E[x] = stare(name, x, E[x])

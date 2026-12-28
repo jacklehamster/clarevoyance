@@ -38,7 +38,7 @@ static const SheetDef SHEETS[] = {
   {"skiv",4,1.00f,1,{{"idle",0,4},}},
   {"father",4,1.00f,1,{{"idle",0,4},}},
   {"gown",36,1.00f,9,{{"idle",0,4},{"run",4,8},{"hold",12,4},{"push",16,8},{"abed",24,1},{"situp",25,4},{"edge",29,2},{"slip",31,3},{"rise",34,2},}},
-  {"wheel",7,1.00f,3,{{"idle",0,4},{"floor",4,2},{"empty",6,1},}},
+  {"wheel",11,1.00f,4,{{"idle",0,4},{"floor",4,2},{"empty",6,1},{"play",7,4},}},
   {"mad",18,1.06f,7,{{"idle",0,2},{"run",2,6},{"windup",8,2},{"strike",10,1},{"recover",11,3},{"hurt",14,1},{"die",15,3},}},
   {"citya",10,1.00f,2,{{"idle",0,2},{"run",2,8},}},
   {"cityb",10,1.00f,2,{{"idle",0,2},{"run",2,8},}},

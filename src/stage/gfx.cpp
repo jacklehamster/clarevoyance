@@ -146,7 +146,7 @@ void target(const Rt& r) { glBindFramebuffer(GL_FRAMEBUFFER, r.fbo); glViewport(
 }  // namespace
 
 namespace {
-const float UI_PORTRAIT = 7;   // a UiQuad of this kind is a place in the order for a Portrait
+const float UI_PICTURE = 8, UI_PORTRAIT = 7;   // a UiQuad of this kind is a place in the order for a Portrait
 // From the back to the front: the medallion, what floats behind, the person, the threads of the hair, what floats before.
 void portrait(const Portrait& p, float time) {
     if (p.sheet < 0 || p.back < 0 || p.map < 0) return;
@@ -215,8 +215,8 @@ void gfxRender(const Frame& f, unsigned fbo) {
     glBindFramebuffer(GL_FRAMEBUFFER, fbo); glViewport(0, 0, outW, outH); glUseProgram(pPost.id); bindTex(0, GL_TEXTURE_2D, hdr.tex); bindTex(1, GL_TEXTURE_2D, upRt[0].tex); bindTex(2, GL_TEXTURE_2D, bloomRt[0].tex); bindTex(3, GL_TEXTURE_2D, bloomRt[1].tex); bindTex(4, GL_TEXTURE_2D, air2.tex); pPost.i("uHdr", 0); pPost.i("uBloom", 1); pPost.i("uSoft", 2); pPost.i("uSoft2", 3); pPost.i("uAir", 4); pPost.i("uDepth", 6); const Post& P = f.post; pPost.m("uInv", inv); pPost.v("uEye", f.eye); pPost.f("uTime", f.time); pPost.v("uP0", V4{P.exposure, P.bloom, P.vignette, P.aberration}); pPost.v("uP1", V4{P.focus, P.dof, P.sight, P.rewind}); pPost.v("uP2", V4{P.grain, P.letterbox, f.real ? 1.f : 0.f, 0}); pPost.v("uFade", P.fade); pPost.v("uLift", P.lift); pPost.v("uGain", P.gain); pPost.f2("uRes", (float)outW, (float)outH); full();
     if (f.arcana.in > 0) arcana(f.arcana, f.time);
     if (!f.ui.empty()) { std::vector<UiI> v; for (const UiQuad& q : f.ui) v.push_back({{q.x, q.y, q.w, q.h}, {q.u0, q.v0, q.u1, q.v1}, {q.col.x, q.col.y, q.col.z, q.col.w}, {q.kind, q.par, q.kind == 4 ? q.u0 : 0, 0}}); glEnable(GL_BLEND); glBlendFunc(GL_ONE, GL_ONE_MINUS_SRC_ALPHA);
-        for (size_t a = 0; a < v.size();) { if (v[a].p[0] == UI_PORTRAIT) { portrait(f.portraits[(size_t)v[a].p[1]], f.time); a++; continue; } size_t b = a; while (b < v.size() && v[b].p[0] != UI_PORTRAIT) b++;   // in the order they were asked for
-            upload(uiVbo, std::vector<UiI>(v.begin() + a, v.begin() + b)); glUseProgram(pUi.id); bindTex(0, GL_TEXTURE_2D, fontTex); pUi.i("uFont", 0); pUi.f2("uScreen", 1280, 720); pUi.f("uTime", f.time); glBindVertexArray(uiVao); glDrawArraysInstanced(GL_TRIANGLE_STRIP, 0, 4, (int)(b - a)); a = b; }
+        for (size_t a = 0; a < v.size();) { if (v[a].p[0] == UI_PORTRAIT) { portrait(f.portraits[(size_t)v[a].p[1]], f.time); a++; continue; } const bool pic = v[a].p[0] == UI_PICTURE; size_t b = pic ? a + 1 : a; while (!pic && b < v.size() && v[b].p[0] != UI_PORTRAIT && v[b].p[0] != UI_PICTURE) b++;   // in the order they were asked for
+            upload(uiVbo, std::vector<UiI>(v.begin() + a, v.begin() + b)); glUseProgram(pUi.id); bindTex(0, GL_TEXTURE_2D, pic ? (GLuint)v[a].p[1] : fontTex); pUi.i("uFont", 0); pUi.f2("uScreen", 1280, 720); pUi.f("uTime", f.time); glBindVertexArray(uiVao); glDrawArraysInstanced(GL_TRIANGLE_STRIP, 0, 4, (int)(b - a)); a = b; }
         glDisable(GL_BLEND); }
     glBindVertexArray(0);
 }

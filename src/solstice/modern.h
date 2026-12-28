@@ -5,6 +5,9 @@
 namespace sol {
 namespace town {
 using st::Builder; using st::M4; using st::Mat; using st::V3;
+const float CROSS_Z = -11, ROAD_MID = 1.6f;                                                  // the crossing of the street
+const V3 LAMP[2] = {{-2.0f, 0, -13.0f}, {5.15f, 0, -9.0f}};                 // the two lamps of the crossing, one for each way
+const int CARS = 14;                                                       // that go round in the street
 struct Hole { float x0, y0, x1, y1; };
 struct Ring { float z, y, hx, hy; };
 Mat mt(uint32_t c, st::Material m = st::M_MATT, float emit = 0);
@@ -20,6 +23,7 @@ enum Statue { ST_LADY, ST_LION, ST_READER };
 void statue(Builder& b, Statue what, V3 p, float yaw, float k, const Mat& m);                    // tools/statues; k: how many times larger than life
 void house(Builder& b, int kind, float half);                                                     // its front at z = 0, looking along +z
 void lampPost(Builder& b, V3 p);
+void frameOnWall(Builder& b, V3 p, float w, float h, int seed);
 void chair(Builder& b, V3 p, float yaw, const Mat& wood, const Mat& steel);
 void cup(Builder& b, V3 p, const Mat& m);
 void roundTable(Set& s, Builder& b, V3 p, const Mat& top, const Mat& steel, const Mat& wood);

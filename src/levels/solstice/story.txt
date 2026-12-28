@@ -7,7 +7,7 @@ block street
 gate -6.75 -19.15 90 hifi : HIFI: televisions | HIFI : télévisions
 gate 10.55 -14.85 -90 cafe : The café | Le café
 gate 10.55 -20.85 -90 photo : The photographer | Le photographe
-gate -3.9 -36 0 square : The square | La grande place
+gate 10.4 -11 -90 square : The square | La grande place
 actor seller cityc -6.2 -8.7 90
 actor old cityd -5.7 -22.3 90
 actor kid citye 9.9 -17.6 -90
@@ -37,7 +37,7 @@ when talk man
 say man A man in a hurry | Un homme pressé : Sorry, I'm late. I am always late. | Pardon, je suis en retard. Je suis toujours en retard.
 end
 when talk man2
-say man2 A passer-by | Un passant : The square? Straight on. You can't miss it: there is a lady with wings. | La grande place ? Tout droit. Vous ne pouvez pas la rater : il y a une dame avec des ailes.
+say man2 A passer-by | Un passant : The square? The little street, opposite the crossing. You can't miss it: there is a lady with wings. | La grande place ? La petite rue, en face du passage piéton. Vous ne pouvez pas la rater : il y a une dame avec des ailes.
 end
 when talk lady2
 say lady2 A passer-by | Une passante : Nice pyjamas. Very brave. | Joli pyjama. C'est courageux.
@@ -2053,32 +2053,76 @@ wait 1.2
 bars 0
 allow move
 hint {walk}: the way out is straight ahead | {walk} : la sortie est tout droit
-reach -1.6
-allow
+let returned 0
+let bagknown 0
+let has_id_a 0
+let has_id_b 0
+let has_key 0
+let has_photo 0
+let has_flower 0
+let has_book 0
+let has_bag 0
+let has_note 0
+let has_bread 0
+let has_coin 0
+let has_towel 0
+let has_marble 0
+!returned when near 0 -7.0 1.5
 bars 1
-camera 7.0 .17 1.8 -2.6
+line [doubt] The doors do not open. | Les portes ne s'ouvrent pas.
+say desiris [cold] DESIRIS WINTER | DESIRIS WINTER : Ask her. The lady at the till, on the right. | Demande-lui. La dame à la caisse, à droite.
+bars 0
+hint Go to the lady at the till, on the right, and talk to her: {strike} | Va voir la dame à la caisse, à droite, et parle-lui : {strike}
+end
+!returned when talk cashier
+bars 1
+camera 6.4 .17 2.6 -2.9
 say cashier The lady at the till | La caissière : Not so fast, you two! Your bracelets, please. | Pas si vite, vous deux ! Vos bracelets, s'il vous plaît.
 wait .4
-say cashier The lady at the till | La caissière : So? How was the game? | Alors ? Il était comment, ce jeu ?
+say cashier The lady at the till | La caissière : [smile] So? How was the game? | Alors ? Il était comment, ce jeu ?
 line [doubt] What game? | Quel jeu ?
 say cashier The lady at the till | La caissière : Solstice. The sword, the ice witch, the King who has to be saved. You spent eleven hours in it, lying side by side. | Solstice. L'épée, la sorcière des glaces, le Roi à sauver. Vous y avez passé onze heures, allongées l'une à côté de l'autre.
 say desiris [cold] DESIRIS WINTER | DESIRIS WINTER : I am not in a game. I have a castle. | Je ne suis pas dans un jeu. J'ai un château.
-say cashier The lady at the till | La caissière : They all say that, when they come out. It is normal: the game takes up all the room. Your real memory comes back little by little. A street, a smell, a name. | Ils disent tous ça, en sortant. C'est normal : le jeu prend toute la place. Votre vraie mémoire revient petit à petit. Une rue, une odeur, un nom.
+say cashier The lady at the till | La caissière : [smile] They all say that, when they come out. It is normal: the game takes up all the room. Your real memory comes back little by little. A street, a smell, a name. | Ils disent tous ça, en sortant. C'est normal : le jeu prend toute la place. Votre vraie mémoire revient petit à petit. Une rue, une odeur, un nom.
 line [determined] My memory is very good. I remember my father. I remember the snow. | Ma mémoire va très bien. Je me souviens de mon père. Je me souviens de la neige.
-say cashier The lady at the till | La caissière : Of course. It is very well made. | Bien sûr. C'est très bien fait.
-wait .9
-say cashier The lady at the till | La caissière : Here, this was in your pocket. The key to your flat: the tower, seventh floor. | Tenez, c'était dans votre poche. La clé de votre appartement : la tour, septième étage.
+say cashier The lady at the till | La caissière : [sad] Of course. It is very well made. | Bien sûr. C'est très bien fait.
+wait .7
+say cashier The lady at the till | La caissière : Now, your things. Two wallets. Check that nothing is missing. | Et vos affaires. Deux portefeuilles. Vérifiez qu'il ne manque rien.
+page id_a
+wait 1.2
+think It is my face. "Clarisse Martin." | C'est mon visage. « Clarisse Martin ».
+wait 4.0
+page off
+take id_a
+wait .5
+line [worried] Who is Clarisse? | Qui est Clarisse ?
+say cashier The lady at the till | La caissière : [surprised] That is you, miss. | C'est vous, mademoiselle.
+line [determined] My name is Clare. | Je m'appelle Clare.
+say cashier The lady at the till | La caissière : [smile] Clare is the name you chose for the game. It is almost the same one. People often do that. | Clare, c'est le nom que vous avez choisi pour le jeu. C'est presque le même. Les gens font souvent ça.
+page id_b
+wait 1.2
+think "Deborah Lambert." It is her. | « Deborah Lambert ». C'est elle.
+wait 4.0
+page off
+take id_b
+wait .5
+say desiris [surprised] DESIRIS WINTER | DESIRIS WINTER : Deborah... | Deborah...
+say desiris [sad] DESIRIS WINTER | DESIRIS WINTER : Somebody used to call me that. I no longer know who. | Quelqu'un m'appelait comme ça. Je ne sais plus qui.
+say cashier The lady at the till | La caissière : You see? It is coming back already. And the key to your flat: the tower, seventh floor. | Vous voyez ? Ça revient déjà. Et la clé de votre appartement : la tour, septième étage.
+take key
 line [worried] I have never had a key. | Je n'ai jamais eu de clé.
-say cashier The lady at the till | La caissière : And no driving for a week, madam. After what happened to you... | Et pas de voiture pendant une semaine, madame. Après ce qui vous est arrivé...
+say cashier The lady at the till | La caissière : [worried] And no driving for a week, madam. After what happened to you... | Et pas de voiture pendant une semaine, madame. Après ce qui vous est arrivé...
 say desiris [surprised] DESIRIS WINTER | DESIRIS WINTER : What happened to me? | Qu'est-ce qui m'est arrivé ?
-say cashier The lady at the till | La caissière : ...It will come back. It is better when it comes by itself. | ...Ça va revenir. C'est mieux quand ça vient tout seul.
-camera 8.0 .20 follow
+say cashier The lady at the till | La caissière : [sad] ...It will come back. It is better when it comes by itself. | ...Ça va revenir. C'est mieux quand ça vient tout seul.
+say cashier The lady at the till | La caissière : [smile] There, the doors are open. Have a good day, Clarisse. Goodbye, Deborah. | Voilà, les portes sont ouvertes. Bonne journée, Clarisse. Au revoir, Deborah.
 bars 0
-when talk cashier
+let returned 1
+end
+?returned when talk cashier
 say cashier The lady at the till | La caissière : Would you like me to call somebody for you? | Vous voulez que j'appelle quelqu'un ?
 line [calm] My father. | Mon père.
 wait .8
-say cashier The lady at the till | La caissière : ...I have no number for your father. I am sorry. | ...Je n'ai pas de numéro pour votre père. Je suis désolée.
+say cashier The lady at the till | La caissière : [sad] ...I have no number for your father. I am sorry. | ...Je n'ai pas de numéro pour votre père. Je suis désolée.
 end
 when talk waiting
 say waiting Somebody waiting | Quelqu'un qui attend : My son is in there. He is a knight. He is forty-three. | Mon fils est là-dedans. Il est chevalier. Il a quarante-trois ans.
@@ -2087,7 +2131,7 @@ when talk waiting2
 say waiting2 Somebody waiting | Quelqu'un qui attend : Is it true that one forgets that it is a game? | C'est vrai qu'on oublie que c'est un jeu ?
 line [sad] I don't know. | Je ne sais pas.
 end
-allow move
+shut returned
 explore -7.2 0
 allow
 fade 1 1 1 1 .7
@@ -2128,18 +2172,34 @@ line [smile] You could be rich. | Vous seriez riche.
 say desiris [smile>smile] DESIRIS WINTER | DESIRIS WINTER : I buried a whole kingdom in it, for nothing. | J'en ai enseveli un royaume entier, pour rien.
 bars 0
 allow move
-reach -11.5
+reach -8
 allow
 bars 1
-line [doubt] Why do the iron carts not move? | Pourquoi les chariots de fer n'avancent pas ?
-say desiris [calm] DESIRIS WINTER | DESIRIS WINTER : The lamp is red. I think they obey it. | La lampe est rouge. Je crois qu'ils lui obéissent.
-line [doubt] And whom does the lamp obey? | Et la lampe, elle obéit à qui ?
-say desiris [surprised>calm] DESIRIS WINTER | DESIRIS WINTER : Look at all these doors. Nobody is guarding them. | Regarde toutes ces portes. Personne ne les garde.
+line [worried] These iron carts go so fast. How does one get across? | Ces chariots de fer vont si vite. Comment est-ce qu'on traverse ?
+wait 1.2
+say desiris [surprised] DESIRIS WINTER | DESIRIS WINTER : The lamp has turned red. They have all stopped. | La lampe est passée au rouge. Ils se sont tous arrêtés.
+line [doubt] They obey a lamp? | Ils obéissent à une lampe ?
+say desiris [calm] DESIRIS WINTER | DESIRIS WINTER : They are waiting for us to go across. Come on. | Ils attendent qu'on passe. Vas-y.
+bars 0
+allow move
+hint {walk}: cross the road, on the white lines | {walk} : traverse la route, sur les bandes blanches
+near 6.4 -11 1.8
+allow
+bars 1
+turn 1
+camera 6.2 .10 follow 2.2
+wait 1.8
+say desiris [surprised] DESIRIS WINTER | DESIRIS WINTER : Look. At the end of the little street. | Regarde. Au bout de la petite rue.
+line [surprised] A lady with wings. | Une dame avec des ailes.
+wait 1.0
+turn 0
+camera 7.4 .235 follow
+say desiris [surprised>calm] DESIRIS WINTER | DESIRIS WINTER : And look at all these doors. Nobody is guarding them. | Et regarde toutes ces portes. Personne ne les garde.
 line [smile] Then let us go in. | Alors entrons.
 bars 0
 use street
 allow move
-hint {walk}: cross the road, go into the shops, talk to people. The square is straight on | {walk} : traverse la rue, entre dans les magasins, parle aux gens. La grande place est tout droit
+hint The square is on the right, at the end of the little street. You may also go into the shops and talk to people | La grande place est à droite, au bout de la petite rue. Tu peux aussi entrer dans les magasins et parler aux gens
 explore
 # behind the crack (world.txt: `cross`, in the place called outskirts): the same town, drawn with lines
 allow
@@ -2155,16 +2215,16 @@ sew 1
 wait .3
 fade .2 1 .5 0 1.6
 wait 2.4
-say desiris [surprised] DESIRIS | DESIRIS : ...The houses are made of lines. | ...Les maisons sont faites de traits.
+say desiris [surprised] DESIRIS | DESIRIS : ...Where are the fields? | ...Où sont les champs ?
 line [determined] You see it. | Tu le vois.
-say desiris [sad] DESIRIS | DESIRIS : I see it. | Je le vois.
+say desiris [pain] DESIRIS | DESIRIS : I see badly. It is my head. It is the accident. | Je vois mal. C'est ma tête. C'est l'accident.
 bars 0
 allow move
 hint {walk}: straight on | {walk} : tout droit
 reach -13
 allow
 bars 1
-say desiris [calm] DESIRIS | DESIRIS : There is no wind. There is no smell. Nobody has thought of it. | Il n'y a pas de vent. Pas d'odeur. Personne n'y a pensé.
+say desiris [tired] DESIRIS | DESIRIS : Turn round, Clare. I want to go home. | Fais demi-tour, Clare. Je veux rentrer.
 sfx slam
 wait 1.0
 line [surprised] Behind us! | Derrière nous !
@@ -2180,12 +2240,12 @@ fade 0 0 0 0 .7
 wait 1.6
 collapse
 wait 5.0
-say desiris [sad] DESIRIS | DESIRIS : The tower. The market. | La tour. Le marché.
+say desiris [surprised] DESIRIS | DESIRIS : The tower. The market. | La tour. Le marché.
 wait 2.2
-say desiris [sad] DESIRIS | DESIRIS : There was a yellow kitchen. | Il y avait une cuisine jaune.
-line [sad] It was well made. | C'était bien fait.
+say desiris [pain] DESIRIS | DESIRIS : No. Not the kitchen. | Non. Pas la cuisine.
+line [sad] I am sorry. | Pardon.
 wait 3.4
-say desiris [tired] DESIRIS | DESIRIS : It was warm. | Il faisait chaud.
+say desiris [sad] DESIRIS | DESIRIS : There were people there, Clare. | Il y avait des gens, là-bas, Clare.
 wait 5.6
 fade 0 0 0 1 1.2
 wait 1.4
@@ -2207,8 +2267,8 @@ say mad [surprised] DR. MAD | DR. MAD : Awake? Nobody wakes! It was PERFECT! | R
 line [determined] Yes. That was the mistake. | Oui. C'était ça, l'erreur.
 say mad [calm] DR. MAD | DR. MAD : But she was happy in there! I have the figures! | Mais elle était heureuse, là-dedans ! J'ai les chiffres !
 wait .5
-say desiris [sad] DESIRIS | DESIRIS : Yes. I was. | Oui. Je l'étais.
-say desiris [angry>determined] DESIRIS | DESIRIS : Clare. You drive him. I freeze. | Clare. Tu le pousses. Je gèle.
+say desiris [sad] DESIRIS | DESIRIS : I was at home. | J'étais chez moi.
+say desiris [angry>determined] DESIRIS | DESIRIS : He has taken it from me. Clare, you drive him. I freeze. | Il me l'a pris. Clare, tu le pousses. Je gèle.
 move desiris -6.6 -2.6 4
 gone mad
 boss mad 0 -1.4

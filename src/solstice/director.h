@@ -43,13 +43,14 @@ public:
     bool onTitle() const { return mode == M_TITLE; }
     bool paused = false; bool lowDuels = false;   // the fights seen from near the ground: a trial
     int  refused = 0; bool finished = false;
+    double now = 0, keysAt = -99;                // TAB: when the keys were changed, so that the screen says so
     std::string status() const;
     std::string memory() const; void remember(const std::string& s); void dates(); void goesBack(int n); static const int UNDATED = -1;   // what she has found and done, for good
     void visit(const std::string& place);        // tests: straight into a place
     bool botSide = false;                        // the bot looks behind every gate of the road, and comes back
 private:
     enum Mode { M_TITLE, M_PLAY, M_DYING, M_REWIND, M_CREDITS };
-    std::vector<Cmd> cmds; size_t pc = 0; int mode = M_TITLE; int chapter = 0, menu = 0; double now = 0; float modeT = 0;
+    std::vector<Cmd> cmds; size_t pc = 0; int mode = M_TITLE; int chapter = 0, menu = 0; float modeT = 0;
     World w; Vision vis, alt; Between B, ghosts[4];   /* what is drawn of the world, and of its futures */ Set set; int setId = -1; int meshA = -1, handMesh = -1, gearMesh = -1; std::vector<Actor> actors; std::vector<Ev> evs; std::vector<Part> parts; struct Chunk { st::V3 p, v; float a = 0, s = .1f; double at = 0; }; std::vector<Chunk> chunks;   // of the ice that held her
     bool real() const { return set.look.real && sewn > REAL_ENDS; } static constexpr float REAL_ENDS = .5f;   // the other world (chapter 7), until it comes undone: printed letters, no music, only noises
     int din = -1; void noises();                               // and those are made here
@@ -81,6 +82,8 @@ private:
     bool trapCmd(const Cmd& c); void drawTraps(st::Frame& f); void restTick(Thing& t); Input careful(Input in) const;   // dungeon.cpp
     int var(const std::string& n) const; bool holds(const std::vector<std::string>& w1) const; int baseHp() const; uint32_t giftsNow() const; Thing* giftNear(float r); Thing* giftInReach(); void takeGift(Thing& t); int shown = -1; int drawer() const; void hangGift(float x, float z, bool all); std::string giftName(int g) const; bool placeCmd(const Cmd& c, bool& go); void install(uint32_t seed); void leave(const std::string& to); void travel(); void fire(Rule& r); int listener() const; void solved(const std::string& v); void wander(Actor& a);
     double fallAt = -1; int fallen = 0; void townDraw(st::Frame& f); void townTick(); int townDin(bool indoor) const; std::string towards() const;   // city.cpp
+    std::vector<Car> cars; bool red = false, walkNow = false; double redAt = -99; float hush = 1, doorsK = 0; std::string shutBy; void traffic(); void trafficDraw(st::Frame& f); bool across(float x) const;   // the cars of the street and the lamp they obey; the doors of the clinic (`shut VAR`)
+    struct Bag { bool open = false, near = false; int at = 0; float k = 0; double since = -9; } bag; std::vector<const Cmd*> carried() const; bool bagTick(Keys& k); void bagUi(st::Frame& f);   // what they carry, over there (bag.cpp)
     void exploreTick(Keys& k); void thingsTick(); void showsIt(Actor& m); void hurdle(int kind, float x0, float z0, float x1, float z1); float over(float x, float z) const; bool aloft = false; void thingEvent(const Ev& e); void startGame(const Cmd& c); void endGame(bool won); void gameTick(); void drawPlace(st::Frame& f); void placeUi(st::Frame& f); void streetUi(st::Frame& f); void besideHer(); bool route(float gx, float gz, float r, Input& in, bool& dash); void placeBot(Keys& k);
 
     // the great techniques (arcana.cpp)

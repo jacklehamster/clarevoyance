@@ -8,6 +8,7 @@ namespace sol {
 enum SetId { SET_PLAZA, SET_ROAD, SET_COURT, SET_LAKE, SET_BRIDGE, SET_MIRRORS, SET_NORTH, SET_HOOP, SET_LAB, SET_CITY, SET_ORCHARD, SET_WIRES, SET_TILL, SET_COUNT };
 struct Piece { int solid = -1, wire = -1; st::V3 at, spin; float when = 0; };   // a piece of a world that can fall: its mesh, its edges, its middle, how it tumbles, how many seconds after the first one
 struct Solid { float x, z, r; bool low = false; };   // low: a leap goes over it, and so do blows, arrows and everybody else
+struct Car { float at, v; uint8_t lane, col; };   // of the street: where its middle is, how fast it goes, which way, what colour (city.cpp)
 struct Set {
     int mesh = -1;
     st::Frame look;                       // sky, ambient, moon, fog, snow, grade: copied into every frame
@@ -17,6 +18,7 @@ struct Set {
     float x0 = -8, x1 = 8, z0 = -8, z1 = 8;   // walkable rectangle
     float round = 0;                      // or a disc of this radius around the origin
     bool snow = true;                     // the ground keeps footprints
+    int cars = -1;                        // the street: its first solid of a car, three for each
     int wire = -1; std::vector<Piece> pieces;   // edges only; what is still standing (city.cpp)
 };
 void street(Set& s, st::Builder& b); void ward(Set& s, st::Builder& b); void shop(Set& s, st::Builder& b, const std::string& what);   // modern.cpp: the other world (what: cafe, photo, hifi)

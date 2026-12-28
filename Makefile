@@ -170,7 +170,7 @@ solstice: $(SOL_BIN)
 # The bot plays every chapter, without a window. Each chapter is its own test, so
 # `make -j4 test-solstice` runs them side by side. Fails if one cannot be finished.
 SOL_CHAPTERS := 0 1 2 3 4 5 6 7 8 9 10 11 12
-SOL_PLACES := woods glade camp library fair attic under market whale well home reverse woods+ fair+ attic+ whale+ well+ home+ reverse+ cafe photo hifi square stalls lobby corridor buffet roof park beach outskirts   # +: later in the story
+SOL_PLACES := woods glade camp library fair attic under market whale well home reverse woods+ fair+ attic+ whale+ well+ home+ reverse+ cafe photo hifi square stalls lobby corridor flat buffet roof park beach pier outskirts   # +: later in the story
 SOL_SIDES := 1 2 7 8 9 10
 SOL_LATER := threads=8;twins=1;truth=1;mochi=2;skiv=1;raced=1;bells=1;hiri=1;slabs=1;flake=1;voice=1;
 test-solstice: $(SOL_CHAPTERS:%=test-solstice-%) test-end-solstice-1 test-end-solstice-2 test-end-solstice-3 test-places-solstice test-side-solstice test-door-solstice test-memory-solstice test-sound-solstice

@@ -869,6 +869,32 @@ end
 explore
 
 # ============================================================ THE OTHER WORLD (chapter 7): the shops of the street. Real: no arch, no thread, no game. Nothing here says that it is false
+# What they carry, over there (bag.cpp): their names and what Clare thinks of them; the pictures are arc_<name>.jpg (tools/faces/things.py)
+item id_a Clarisse Martin's wallet | Le portefeuille de Clarisse Martin
+about id_a She has my face. She goes to the library. | Elle a mon visage. Elle va à la bibliothèque.
+item id_b Deborah Lambert's wallet | Le portefeuille de Deborah Lambert
+about id_b Desiris asked me to carry it. She says that she does not want to see it. | Desiris m'a demandé de le porter. Elle dit qu'elle ne veut pas le voir.
+item key The key to the seventh floor | La clé du septième étage
+about key A key to my home. I did not know that I had one here. | La clé de chez moi. Je ne savais pas que j'habitais ici.
+item photo The picture from last summer | La photo de l'été dernier
+about photo The two of us, by the sea. I have never seen the sea with her. | Nous deux, au bord de la mer. Je n'ai jamais vu la mer avec elle.
+item flower The flower from the market | La fleur du marché
+about flower Desiris looks at it every five minutes. It is still alive. | Desiris la regarde toutes les cinq minutes. Elle est toujours vivante.
+item bag A red school bag | Un cartable rouge
+about bag "TOM 4B." There is half a sandwich in it. He must be looking for it everywhere. | « TOM 4B ». Il y a un demi-sandwich dedans. Il doit le chercher partout.
+item note A folded note | Un mot plié
+about note For somebody on the roof of the tower. I have not read it. Desiris has. | Pour quelqu'un, sur le toit de la tour. Je ne l'ai pas lu. Desiris, si.
+item bread Some bread from home | Du pain de la maison
+about bread One does not steal from oneself. I think. | On ne se vole pas soi-même. Je crois.
+item coin Small change | De la petite monnaie
+about coin Enough for a musician. Or for two, if they are not difficult. | De quoi payer un musicien. Ou deux, s'ils ne sont pas difficiles.
+item towel A beach towel | Une serviette de plage
+about towel There is still sand in it. | Il y a encore du sable dedans.
+item marble Tom's marble | La bille de Tom
+about marble His best one. When I look through it, the street is upside down. | Sa plus belle. Quand je regarde à travers, la rue est à l'envers.
+item book A detective story | Un roman policier
+about book I have never opened it. I know who did it. | Je ne l'ai jamais ouvert. Je sais qui est le coupable.
+
 place cafe cafe THE CAFE | LE CAFÉ
 build
 wear gown
@@ -906,7 +932,7 @@ clare 2.3 1.45 270
 gate 3.95 1.45 -90 back : The street | La rue
 actor desiris wheel 1.7 1.45 270
 push desiris
-actor photographer citye -2.6 -4.22 0
+actor photographer citya -2.6 -4.22 0
 camera 7.6 .27 follow
 when talk photographer
 say photographer The photographer | Le photographe : Ah, there you are! Your picture is ready. The one from last summer. | Ah, vous voilà ! Votre photo est prête. Celle de l'été dernier.
@@ -916,6 +942,7 @@ wait 1.4
 think It is the two of us, by the sea. We are smiling. | C'est nous deux, au bord de la mer. On sourit.
 wait 4.6
 page off
+take photo
 wait .5
 line [worried] I met you last night. You were trying to kill me. | Je vous ai rencontrée hier soir. Vous essayiez de me tuer.
 say desiris [sad] DESIRIS WINTER | DESIRIS WINTER : I looked happy. | J'avais l'air heureuse.
@@ -931,7 +958,7 @@ clare 2.3 1.45 270
 gate 3.95 1.45 -90 back : The street | La rue
 actor desiris wheel 1.7 1.45 270
 push desiris
-actor clerk citya 2.5 -4.28 0
+actor clerk citye 2.5 -4.28 0
 actor tiny clare -1.2 -2.40 90
 size tiny .27
 lift tiny .80
@@ -977,6 +1004,8 @@ fly walks -14 -29.6 14 -29.6 0 21
 actor pup dog -5 -29 90
 pose pup run
 fly pup -13 -29.2 15 -29.2 0 21
+!tombag actor bag gown 6.2 -13.5 0
+!tombag unseen bag
 camera 10.5 .10 follow 1.9
 !sq bars 1
 !sq camera 15.5 .055 0 -5 4.2
@@ -996,6 +1025,9 @@ when near 7.6 -14.4 2.6
 !crash say desiris [pain] DESIRIS WINTER | DESIRIS WINTER : Stop. Stop! | Arrête. Arrête !
 !crash line [worried] Are you in pain? | Vous avez mal ?
 !crash say desiris [surprised] DESIRIS WINTER | DESIRIS WINTER : Two lights, very fast. A road with ice on it. Somebody was shouting my name. | Deux lumières, très vite. Une route gelée. Quelqu'un criait mon nom.
+!crash line [doubt] Which name? | Quel nom ?
+!crash wait .8
+!crash say desiris [pain] DESIRIS WINTER | DESIRIS WINTER : ...Deborah. | ...Deborah.
 !crash line [doubt] When was that? | C'était quand ?
 !crash say desiris [tired] DESIRIS WINTER | DESIRIS WINTER : I don't know. I was sitting, as I am now. Then there was the cold, and my legs... | Je ne sais pas. J'étais assise, comme maintenant. Et puis il y a eu le froid, et mes jambes...
 !crash wait .8
@@ -1018,7 +1050,21 @@ when talk child
 say child A child | Un enfant : Shh. If you don't move, the pigeons come on your shoes. | Chut. Si on ne bouge pas, les pigeons viennent sur les chaussures.
 say desiris [smile] DESIRIS WINTER | DESIRIS WINTER : I am very good at not moving. | Je suis très forte pour ne pas bouger.
 end
-when talk fiddler
+when talk bag
+think A school bag, all alone. "TOM 4B." | Un cartable, tout seul. « TOM 4B ».
+wait 2.8
+say desiris [calm] DESIRIS WINTER | DESIRIS WINTER : We were in a hurry, I believe. | Nous étions pressées, je crois.
+line [determined] He is going to be scolded. | Il va se faire gronder.
+take bag
+gone bag
+let tombag 1
+end
+?has_coin when talk fiddler
+line [smile] This time I have some coins. | Cette fois, j'ai des pièces.
+say fiddler A violinist | Un violoniste : Then I owe you a whole evening. | Alors je vous dois une soirée entière.
+let has_coin 0
+end
+!has_coin when talk fiddler
 say fiddler A violinist | Un violoniste : A coin, or a smile. I take both. | Une pièce, ou un sourire. Je prends les deux.
 line [smile] I have no coins. | Je n'ai pas de pièces.
 say fiddler A violinist | Un violoniste : I've been paid. | Je suis payé.
@@ -1038,16 +1084,16 @@ gate 7.4 -15 -90 park : The park | Le parc
 gate 0 -38.2 0 lobby : The tower | La tour
 actor desiris wheel 0 2.6 180
 push desiris
-actor fruit cityc -6.6 -1.5 90
+actor fruit citye -6.6 -1.5 90
 actor flowers cityb 6.6 -2.7 -90
 actor books cityd -6.6 -7.8 90
-actor baker citya -6.6 -20.4 90
+actor baker cityc -6.6 -20.4 90
 actor guitarist busker 2.7 -27.3 -20
 actor buyer citya -1.8 -12 0
 fly buyer -1.9 5 -1.9 -35 0 30
 actor buyer2 cityb 2 -24 180
 fly buyer2 2.0 -23 2.0 4 0 24
-actor buyer3 citye -2.6 -18.6 100
+actor buyer3 citya -2.6 -18.6 100
 camera 9.4 .13 follow 1.2
 !mk bars 1
 !mk say desiris [calm] DESIRIS WINTER | DESIRIS WINTER : Stop here a moment. | Arrête-toi un instant.
@@ -1070,7 +1116,12 @@ when near .8 -25.6 2.6
 !piano bars 0
 let piano 1
 end
-when talk guitarist
+?has_coin when talk guitarist
+line [calm] Here. For the tune. | Tenez. Pour l'air.
+say guitarist A musician | Une musicienne : Thank you! It's an old one. Everybody hums it, nobody knows where it comes from. | Merci ! C'est un vieil air. Tout le monde le fredonne, personne ne sait d'où il vient.
+let has_coin 0
+end
+!has_coin when talk guitarist
 say guitarist A musician | Une musicienne : Any request? | Une demande ?
 say desiris [calm] DESIRIS WINTER | DESIRIS WINTER : The same one. Again. | La même. Encore.
 end
@@ -1078,22 +1129,46 @@ when talk fruit
 say fruit The fruit seller | Le marchand de fruits : Taste, taste! Whoever tastes comes back. | Goûtez, goûtez ! Qui goûte revient.
 line [surprised] It is sweet all the way through. | C'est sucré jusqu'au milieu.
 end
-when talk flowers
+?gave when talk flowers
+say flowers The flower seller | La fleuriste : He came down on foot. Twelve floors! He could not speak any more. | Il est descendu à pied. Douze étages ! Il ne pouvait plus parler.
+say desiris [smile] DESIRIS WINTER | DESIRIS WINTER : It is often better so. | C'est souvent mieux comme ça.
+end
+!gave ?has_note when talk flowers
+say flowers The flower seller | La fleuriste : The roof of the tower. The lift on the right. | Le toit de la tour. L'ascenseur de droite.
+end
+!gave !has_note ?has_flower when talk flowers
+say flowers The flower seller | La fleuriste : If you go up the tower... There is somebody on the roof, every evening. Would you give him this? | Si vous montez à la tour... Il y a quelqu'un sur le toit, tous les soirs. Vous lui donneriez ça ?
+line [calm] Of course. | Bien sûr.
+take note
+say desiris [cold] DESIRIS WINTER | DESIRIS WINTER : You are aware that we are lost? | Tu te rappelles que nous sommes perdues ?
+line [smile] It is on the way. | C'est sur le chemin.
+end
+!gave !has_note !has_flower when talk flowers
 say flowers The flower seller | La fleuriste : For the lady in the chair. No, no, it's a present. | Pour la dame au fauteuil. Non, non, c'est cadeau.
 say desiris [surprised] DESIRIS WINTER | DESIRIS WINTER : It will die if I touch it. | Elle va mourir si je la touche.
 wait .9
 say desiris [smile] DESIRIS WINTER | DESIRIS WINTER : ...It is not dying. | ...Elle ne meurt pas.
+take flower
 end
 when talk books
-say books The bookseller | Le bouquiniste : Clare! I've kept your detective stories for you. You always guess the end. | Clare ! Je vous ai gardé vos policiers. Vous devinez toujours la fin.
-line [doubt] How do you know my name? | Comment savez-vous mon nom ?
-say books The bookseller | Le bouquiniste : Ah. You have just come out of the game. It will come back. | Ah. Vous sortez du jeu. Ça va revenir.
+say books The bookseller | Le bouquiniste : Clarisse! I've kept your detective stories for you. You always guess the end. | Clarisse ! Je vous ai gardé vos policiers. Vous devinez toujours la fin.
+line [determined] My name is Clare. | Je m'appelle Clare.
+say books The bookseller | Le bouquiniste : Ah. You have just come out of the game. Take this one, it will help you remember. | Ah. Vous sortez du jeu. Prenez celui-là, ça vous aidera à vous souvenir.
+take book
 end
 when talk baker
-say baker The baker | Le boulanger : Still hot. Mind your fingers. | Il sort du four. Attention aux doigts.
+say baker The baker | La boulangère : Still hot. Mind your fingers. | Il sort du four. Attention aux doigts.
 end
-when talk buyer3
+!candles when talk buyer3
 say buyer3 Somebody with a list | Quelqu'un avec une liste : Leeks, eggs, and something I can't read. My own writing! | Des poireaux, des œufs, et un truc que je n'arrive pas à lire. Ma propre écriture !
+say desiris [calm] DESIRIS WINTER | DESIRIS WINTER : Show me. ...Candles. It says "candles". | Montrez. ...Bougies. C'est écrit « bougies ».
+say buyer3 Somebody with a list | Quelqu'un avec une liste : Candles! It's my daughter's birthday! Thank you! | Des bougies ! C'est l'anniversaire de ma fille ! Merci !
+line [surprised] How could you read that? | Comment avez-vous pu lire ça ?
+say desiris [sad] DESIRIS WINTER | DESIRIS WINTER : My mother wrote like that. | Ma mère écrivait comme ça.
+let candles 1
+end
+?candles when talk buyer3
+say buyer3 Somebody with a list | Quelqu'un avec une liste : Seven candles. Seven! It goes so fast. | Sept bougies. Sept ! Ça passe si vite.
 end
 explore
 
@@ -1131,15 +1206,17 @@ allow move
 clare -2.1 .4 0
 gate -2.1 -1.35 0 lobby : Lift: ground floor | Ascenseur : rez-de-chaussée
 gate 2.1 -1.35 0 buffet : Lift: 12th floor, the buffet | Ascenseur : 12e étage, le buffet
+?door7 gate 10.6 -1.45 0 flat : Home | Chez moi
+music none
 actor desiris wheel -2.1 1.2 0
 push desiris
-actor neighbour cityd -8.2 .3 70
+actor neighbour cityc -8.2 .3 70
 actor kid citye 8.6 .4 -90
 size kid .78
 fly kid 4.6 .9 11.6 .9 0 5
 camera 7.4 .20 follow
 when talk neighbour
-say neighbour The neighbour | La voisine : Clare! You're back. I watered your plants. | Clare ! Vous êtes rentrée. J'ai arrosé vos plantes.
+say neighbour The neighbour | La voisine : Clarisse! You're back. I watered your plants. | Clarisse ! Vous êtes rentrée. J'ai arrosé vos plantes.
 line [worried] I have plants? | J'ai des plantes ?
 say neighbour The neighbour | La voisine : Seven. And you talk to them, too: the walls are thin. | Sept. Et vous leur parlez, en plus : les murs sont fins.
 end
@@ -1156,8 +1233,222 @@ line [worried] If I open it, I am afraid that it will be my home. | Si j'ouvre, 
 say desiris [surprised] DESIRIS WINTER | DESIRIS WINTER : And would that be so terrible? | Et ce serait si terrible ?
 line [determined] Yes. It would mean that my father never existed. | Oui. Ça voudrait dire que mon père n'a jamais existé.
 wait .7
-say desiris [sad] DESIRIS WINTER | DESIRIS WINTER : ...Leave it shut, then. | ...Alors laisse fermé.
+say desiris [sad] DESIRIS WINTER | DESIRIS WINTER : ...I am coming in with you. | ...J'entre avec toi.
 bars 0
+hint {walk}: go in | {walk} : entre
+end
+explore
+
+# Clarisse's home. Everything in it has been used by somebody. Nothing says that it is false; the more one looks, the more one wants to stay.
+place flat flat CLARISSE'S HOME | CHEZ CLARISSE
+build
+wear gown
+allow move
+music none
+let vinyl 0
+clare 0 2.2 180
+gate 0 3.6 180 corridor : The landing | Le palier
+actor desiris wheel -3.15 .75 90
+pose desiris play
+actor record gown 5.6 -4.3 0
+unseen record
+actor shelf gown 2.7 -4.4 0
+unseen shelf
+actor dad gown 4.3 -4.4 0
+unseen dad
+actor hoop gown -5.9 .75 0
+unseen hoop
+actor bowl gown -3.3 -4.3 0
+unseen bowl
+actor bed gown 5.3 .4 0
+unseen bed
+actor loaf gown -4.5 -1.5 0
+unseen loaf
+actor jar gown -4.6 -4.2 0
+unseen jar
+actor fridge gown -5.9 -3.7 0
+unseen fridge
+actor towels gown 3.9 2.4 0
+unseen towels
+camera 7.8 .24 follow
+!home bars 1
+!home wait 3.4
+!home line [surprised] You have found a piano. | Vous avez trouvé un piano.
+!home say desiris [smile] DESIRIS WINTER | DESIRIS WINTER : It was waiting for me. Go and look around your home. I am not moving from here. | Il m'attendait. Va voir chez toi. Moi, je ne bouge plus d'ici.
+!home line [surprised] It smells of tea. The one I make. | Ça sent le thé. Celui que je fais, moi.
+!home bars 0
+!home hint {walk}: look around the flat. {strike}: look at things more closely | {walk} : fais le tour de l'appartement. {strike} : regarder les choses de près
+let home 1
+!vinyl when talk record
+!disc bars 1
+!disc page record
+!disc wait 1.2
+!disc think "Falling from the sky." The corners of the sleeve are worn. | « Falling from the sky ». Les coins de la pochette sont usés.
+!disc wait 4.2
+!disc page off
+!disc wait .4
+let vinyl 1
+pose desiris idle
+sfx shoe
+music fall
+!disc wait 2.6
+!disc say desiris [surprised] DESIRIS WINTER | DESIRIS WINTER : There is an orchestra in that little box. | Il y a un orchestre dans cette petite boîte.
+!disc line [worried] I knew the tune before the needle came down. | Je connaissais l'air avant que l'aiguille se pose.
+!disc say desiris [smile] DESIRIS WINTER | DESIRIS WINTER : As usual. Be quiet and listen. | Comme d'habitude. Tais-toi et écoute.
+!disc bars 0
+let disc 1
+end
+?vinyl when talk record
+let vinyl 0
+sfx shoe
+music none
+pose desiris play
+end
+when talk shelf
+bars 1
+think Detective stories. Whole walls of them. | Des romans policiers. Des murs entiers.
+wait 3.0
+think On page ten of every one, somebody has written the name of the culprit, in pencil. It is my handwriting. | À la page dix de chacun, quelqu'un a écrit le nom du coupable, au crayon. C'est mon écriture.
+wait 5.0
+say desiris [smile] DESIRIS WINTER | DESIRIS WINTER : You spoil everything, even here. | Tu gâches tout, même ici.
+bars 0
+end
+when talk dad
+bars 1
+page dad
+wait 1.4
+think It is my father, in front of his workbench. He is smiling. | C'est mon père, devant son établi. Il sourit.
+wait 4.4
+page off
+wait .5
+!dad line [surprised] He existed. | Il a existé.
+!dad say desiris [calm] DESIRIS WINTER | DESIRIS WINTER : Turn it over. People write on the back. | Retourne-la. Les gens écrivent derrière.
+think "For Clarisse, who always knows how it ends. Dad." | « Pour Clarisse, qui sait toujours comment ça finit. Papa. »
+wait 4.4
+!dad line [sad] He is dead here too. One does not put a picture in the middle of the room for somebody who can come to dinner. | Il est mort ici aussi. On ne met pas une photo au milieu de la pièce pour quelqu'un qui peut venir dîner.
+!dad wait .9
+!dad say desiris [sad] DESIRIS WINTER | DESIRIS WINTER : ...No. | ...Non.
+bars 0
+let dad 1
+end
+when talk hoop
+bars 1
+page hoop
+wait 1.2
+think An embroidery. A girl with a hat, a road in the night. It is not finished. | Une broderie. Une fille avec un chapeau, une route dans la nuit. Elle n'est pas finie.
+wait 4.8
+page off
+wait .4
+!hoop line [worried] The needle is still in it. I don't know how to embroider. | L'aiguille est encore dedans. Je ne sais pas broder.
+!hoop say desiris [calm] DESIRIS WINTER | DESIRIS WINTER : An hour ago, I did not know how to play. | Il y a une heure, je ne savais pas jouer.
+bars 0
+let hoop 1
+end
+when talk fridge
+bars 1
+think There is a picture, under a red magnet. | Il y a une photo, sous un aimant rouge.
+wait 1.8
+page us
+wait 1.8
+think It is the two of us. We are holding each other tight. | C'est nous deux. On se serre l'une contre l'autre.
+wait 4.2
+think I have never seen her smile like that. Nor me. | Je ne l'ai jamais vue sourire comme ça. Moi non plus.
+wait 4.4
+page off
+wait .6
+bars 0
+let us 1
+end
+?us !asked9 when talk desiris
+bars 1
+say desiris [calm] DESIRIS WINTER | DESIRIS WINTER : What were you looking at, on that cupboard? | Que regardais-tu, sur cette armoire ?
+line [smile] A picture. The two of us. | Une photo. Nous deux.
+say desiris [surprised] DESIRIS WINTER | DESIRIS WINTER : What do I look like? | De quoi ai-je l'air ?
+line [sad] Happy. | Heureuse.
+wait 1.2
+say desiris [shy] DESIRIS WINTER | DESIRIS WINTER : ...I have lost my place. Let me start again. | ...J'ai perdu le fil. Laisse-moi reprendre.
+bars 0
+let asked9 1
+pose desiris play 90
+end
+!deb when talk desiris
+bars 1
+line [surprised] You never told me that you played. | Vous ne m'avez jamais dit que vous jouiez.
+say desiris [calm] DESIRIS WINTER | DESIRIS WINTER : I did not know. I sat down, and my hands went by themselves. | Je ne savais pas. Je me suis mise là, et mes mains sont parties toutes seules.
+say desiris [sad] DESIRIS WINTER | DESIRIS WINTER : My mother is counting, just behind me. One, two, three. I am not turning round. | Ma mère compte, juste derrière moi. Un, deux, trois. Je ne me retourne pas.
+line [doubt] Why not? | Pourquoi ?
+say desiris [sad] DESIRIS WINTER | DESIRIS WINTER : She would stop. | Elle s'arrêterait.
+bars 0
+let deb 1
+pose desiris play 90
+end
+?deb !deb2 when talk desiris
+bars 1
+say desiris [surprised] DESIRIS WINTER | DESIRIS WINTER : Have you noticed? There is room everywhere. Between the bed and the table. In front of the window. | Tu as remarqué ? Il y a de la place partout. Entre le lit et la table. Devant la fenêtre.
+line [calm] Room for what? | De la place pour quoi ?
+say desiris [shy] DESIRIS WINTER | DESIRIS WINTER : For a chair with wheels. | Pour une chaise à roues.
+wait .8
+line [worried] ... | ...
+bars 0
+let deb2 1
+pose desiris play 90
+end
+?deb2 when talk desiris
+say desiris [smile] DESIRIS WINTER | DESIRIS WINTER : Go and look at your things. I am listening to you walk. | Va voir tes affaires. Je t'écoute marcher.
+pose desiris play 90
+end
+when talk bowl
+bars 1
+think A bowl, with a name on it: "Mochi". Somebody has filled it this morning. | Une gamelle, avec un nom dessus : « Mochi ». Quelqu'un l'a remplie ce matin.
+wait 4.2
+line [smile] So he has a home here. | Il a donc une maison, ici.
+bars 0
+end
+!loaf when talk loaf
+think A loaf of bread, still soft. | Un pain, encore mou.
+wait 2.2
+take bread
+let loaf 1
+say desiris [calm] DESIRIS WINTER | DESIRIS WINTER : You are robbing the house. | Tu cambrioles la maison.
+line [worried] It is mine, it seems. | C'est la mienne, il paraît.
+end
+!jar when talk jar
+think Small change, in a jam jar. "Holidays." | De la petite monnaie, dans un pot de confiture. « Vacances ».
+wait 3.0
+take coin
+let jar 1
+end
+!towels when talk towels
+think Beach towels. There is still sand in them. | Des serviettes de plage. Il y a encore du sable dedans.
+wait 2.8
+take towel
+let towels 1
+say desiris [surprised] DESIRIS WINTER | DESIRIS WINTER : What do you want to do with that? | Que veux-tu faire de ça ?
+line [calm] I don't know yet. | Je ne sais pas encore.
+end
+when talk bed
+bars 1
+think The bed is made. I am so tired. | Le lit est fait. Je suis si fatiguée.
+wait 2.8
+say desiris [calm] DESIRIS WINTER | DESIRIS WINTER : Lie down. I will watch the door. | Allonge-toi. Je surveille la porte.
+line [worried] If I fall asleep here, it is here that I will wake up. | Si je m'endors ici, c'est ici que je me réveillerai.
+bars 0
+end
+?dad !stay when near 0 2.2 1.5
+bars 1
+music none
+let vinyl 0
+pose desiris idle 60
+wait .7
+say desiris [calm] DESIRIS WINTER | DESIRIS WINTER : We could stay. Just for tonight. | On pourrait rester. Juste ce soir.
+wait .8
+line [sad] I want to. | J'en ai envie.
+wait .8
+line [determined] That is why we have to go. | C'est pour ça qu'il faut partir.
+say desiris [sad] DESIRIS WINTER | DESIRIS WINTER : One more bar, then. | Encore une mesure, alors.
+pose desiris play 90
+bars 0
+let stay 1
 end
 explore
 
@@ -1170,13 +1461,13 @@ gate -8.7 2.6 90 lobby : Lift: ground floor | Ascenseur : rez-de-chaussée
 gate 8.7 2.6 -90 roof : Lift: the roof | Ascenseur : le toit
 actor desiris wheel -6.6 2.6 90
 push desiris
-actor cook citye -1.2 -5.7 0
+actor cook cityc -1.2 -5.7 0
 actor eater citya 4.4 1.7 -60
 actor eater2 cityb -4.1 1.9 70
 actor eater3 cityd -7.6 -.1 90
 camera 8.6 .20 follow
 when talk cook
-say cook The cook | Le cuisinier : Take, take, it's free! What is left tonight, I have to eat myself. | Prenez, prenez, c'est gratuit ! Ce qui reste ce soir, c'est moi qui dois le manger.
+say cook The cook | La cuisinière : Take, take, it's free! What is left tonight, I have to eat myself. | Prenez, prenez, c'est gratuit ! Ce qui reste ce soir, c'est moi qui dois le manger.
 end
 when near -1 -3.4 2.4
 !berry say desiris [surprised] DESIRIS WINTER | DESIRIS WINTER : Not the red ones. Strawberries make my lips swell. | Pas les rouges. Les fraises me font gonfler les lèvres.
@@ -1184,6 +1475,19 @@ when near -1 -3.4 2.4
 !berry say desiris [surprised] DESIRIS WINTER | DESIRIS WINTER : Never. Nothing red grows on my lake. How do I know that? | Jamais. Rien de rouge ne pousse sur mon lac. Comment est-ce que je le sais ?
 !berry line [smile] More cake for me, then. | Ça fait plus de gâteau pour moi.
 let berry 1
+end
+!stairs when near 5.8 -4.5 1.7
+bars 1
+camera 8.0 .12 5.4 -5.4 1.2
+wait 1.0
+say desiris [surprised] DESIRIS WINTER | DESIRIS WINTER : Stairs made of light. They go all the way up to the sky. | Un escalier de lumière. Il monte jusqu'au ciel.
+wait .9
+say desiris [cold] DESIRIS WINTER | DESIRIS WINTER : You go up on foot. I will take the cupboard. | Monte à pied, toi. Moi, je prendrai l'armoire.
+line [calm] We take the lift. Both of us. | On prend l'ascenseur. Toutes les deux.
+say desiris [shy] DESIRIS WINTER | DESIRIS WINTER : ...As you like. | ...Comme tu veux.
+bars 0
+hint The lift to the roof is on the right | L'ascenseur pour le toit est à droite
+let stairs 1
 end
 when talk eater
 say eater A gentleman having lunch | Un monsieur qui déjeune : I work on the fifteenth floor. I come down for the view. | Je travaille au quinzième. Je descends pour la vue.
@@ -1219,7 +1523,14 @@ camera 11 .27 follow 1
 !top camera 11 .27 follow 1
 !top bars 0
 let top 1
-when talk smoker
+?has_note when talk smoker
+line [calm] This is for you. From the flower seller. | C'est pour vous. De la part de la fleuriste.
+say smoker Somebody who likes it up here | Quelqu'un qui aime être ici : ...She closes at seven. She says that she closes at seven! How do I look? | ...Elle ferme à sept heures. Elle dit qu'elle ferme à sept heures ! De quoi j'ai l'air ?
+say desiris [smile] DESIRIS WINTER | DESIRIS WINTER : Of somebody who is late. | De quelqu'un qui est en retard.
+let has_note 0
+let gave 1
+end
+!has_note when talk smoker
 line [calm] Where does that road go? | Où va cette route ?
 say smoker Somebody who likes it up here | Quelqu'un qui aime être ici : That one? It starts behind the park. I have never gone to look. | Celle-là ? Elle part de derrière le parc. Je ne suis jamais allé voir.
 line [doubt] Nobody ever has? | Personne n'y est jamais allé ?
@@ -1252,6 +1563,8 @@ actor mum cityc -9.2 -.6 -120
 actor jogger citya -7.5 -20 180
 fly jogger -7.2 -9.5 -7.2 -25 0 11
 actor ducks cityd 3.4 -11.4 150
+!news actor icekid citye 4.4 -9.0 -60
+!news size icekid .74
 camera 10.5 .12 follow 1.6
 !pk bars 1
 !pk say desiris [surprised] DESIRIS WINTER | DESIRIS WINTER : Oh. | Oh.
@@ -1264,8 +1577,19 @@ camera 10.5 .12 follow 1.6
 !pk line [doubt] I am behind you. | Je suis derrière vous.
 !pk say desiris [shy] DESIRIS WINTER | DESIRIS WINTER : I can feel you looking. | Je te sens regarder.
 !pk bars 0
-!pk hint A path goes on to the left, past the crossing, behind the trees | Un chemin continue à gauche, après le croisement, derrière les arbres
+!pk hint The beach is on the right. On the left, behind the trees, a road leads out of town | La plage est à droite. À gauche, derrière les arbres, une route sort de la ville
 let pk 1
+!news when near 0 -1.4 3.4
+let news 1
+move icekid .9 -3.6 4.6
+say icekid A child in a hurry | Un enfant pressé : Miss! Miss! They are giving ice cream away, at the beach! For free! | Madame ! Madame ! Ils donnent des glaces, à la plage ! Gratuites !
+say desiris [cold] DESIRIS WINTER | DESIRIS WINTER : We are not children. | Nous ne sommes pas des enfants.
+say icekid A child in a hurry | Un enfant pressé : They have all the flavours. Even snow! | Il y a tous les parfums. Même à la neige !
+say desiris [surprised] DESIRIS WINTER | DESIRIS WINTER : ...Where is this beach? | ...Où est-elle, cette plage ?
+say icekid A child in a hurry | Un enfant pressé : Over there! On the right, where the big sign is! | Par là ! À droite, au grand panneau !
+move icekid 13.6 -8.4 4.2
+hint The beach: on the right at the crossing | La plage : à droite au croisement
+end
 when talk stray
 think It smells my hand. It has decided that I am somebody nice. | Il sent ma main. Il a décidé que j'étais quelqu'un de bien.
 say desiris [cold] DESIRIS WINTER | DESIRIS WINTER : If it licks me, I declare war. | S'il me lèche, je déclare la guerre.
@@ -1278,10 +1602,30 @@ end
 when talk mum
 say mum A mother | Une maman : Five more minutes. I have been saying it for an hour. | Encore cinq minutes. Ça fait une heure que je le dis.
 end
-when talk ballgame
-say ballgame A child | Un enfant : Push me? Oh. No. You're already pushing somebody. | Tu me pousses ? Ah. Non. Tu pousses déjà quelqu'un.
+?has_bag when talk ballgame
+line [smile] Are you Tom, by any chance? | Tu ne serais pas Tom, par hasard ?
+say ballgame Tom | Tom : My bag! Mum was going to turn me into mince! | Mon cartable ! Maman allait me transformer en purée !
+say ballgame Tom | Tom : Here. It's my best one. You can see inside. | Tiens. C'est ma plus belle. On voit dedans.
+let has_bag 0
+take marble
+let tom 1
+say desiris [smile] DESIRIS WINTER | DESIRIS WINTER : You saved a kingdom for less than that. | Tu as sauvé un royaume pour moins que ça.
 end
-when talk ducks
+!has_bag !tom when talk ballgame
+say ballgame A child | Un enfant : You haven't seen a red bag? I put it down in the square, to look at the pigeons... | Vous n'avez pas vu un cartable rouge ? Je l'ai posé sur la grande place, pour regarder les pigeons...
+line [calm] If I find it, I will bring it to you. | Si je le trouve, je te le rapporte.
+end
+?tom when talk ballgame
+say ballgame Tom | Tom : Push me? Oh. No. You're already pushing somebody. | Tu me pousses ? Ah. Non. Tu pousses déjà quelqu'un.
+end
+?has_bread when talk ducks
+line [calm] I have some bread. May we? | J'ai du pain. On peut ?
+say ducks Somebody feeding the ducks | Quelqu'un qui nourrit les canards : Small pieces! The big one steals from the others. | Des petits morceaux ! Le gros vole les autres.
+wait .8
+say desiris [cold] DESIRIS WINTER | DESIRIS WINTER : That one is a king. I know the type. | Celui-là, c'est un roi. Je connais le genre.
+let has_bread 0
+end
+!has_bread when talk ducks
 say ducks Somebody feeding the ducks | Quelqu'un qui nourrit les canards : That way? It's the road to the country. There is nothing there. Fields. | Par là-bas ? C'est la route de la campagne. Il n'y a rien. Des champs.
 end
 explore
@@ -1292,9 +1636,11 @@ wear gown
 allow move
 clare 0 5.6 180
 gate 0 8.0 180 park : The park | Le parc
+gate -13.2 5.6 90 pier : The pier | La jetée
 actor desiris wheel 0 4.8 180
 push desiris
 actor sleeper cityd -6.2 -2.4 160
+actor glacier citya 5.5 5.0 -40
 actor castle citye 3.2 .4 200
 size castle .78
 actor stroll citya -8 5.8 90
@@ -1316,6 +1662,20 @@ when talk castle
 say castle A child | Un enfant : It's a castle for a witch. But a nice one. | C'est un château pour une sorcière. Mais une gentille.
 say desiris [cold] DESIRIS WINTER | DESIRIS WINTER : They do not exist. | Ça n'existe pas.
 say castle A child | Un enfant : Yes they do. | Si.
+end
+!ice when talk glacier
+say glacier The ice cream seller | Le marchand de glaces : Two? It's my last day of the season, I'm emptying the cart. What flavour, for the lady? | Deux ? C'est mon dernier jour, je vide la charrette. Quel parfum, pour madame ?
+say desiris [cold] DESIRIS WINTER | DESIRIS WINTER : Snow. | Neige.
+say glacier The ice cream seller | Le marchand de glaces : One snow! And for you? | Une neige, une ! Et pour vous ?
+line [smile] The same. | La même chose.
+wait 1.2
+say desiris [surprised] DESIRIS WINTER | DESIRIS WINTER : It is cold. | C'est froid.
+wait .7
+say desiris [smile] DESIRIS WINTER | DESIRIS WINTER : It is the first cold that somebody gives me. | C'est le premier froid que quelqu'un m'offre.
+let ice 1
+end
+?ice when talk glacier
+say glacier The ice cream seller | Le marchand de glaces : Another one? Go on. It would only melt. | Encore une ? Allez. Elle fondrait, de toute façon.
 end
 when talk sleeper
 say sleeper Somebody asleep | Quelqu'un qui dort : Five minutes... | Cinq minutes...
@@ -1380,11 +1740,87 @@ when near 0 -4.6 1.5
 !swim camera 11 .09 follow 1.6
 !swim fade 0 0 0 0 1.0
 !swim wait 1.2
+!swim ?has_towel line [calm] Here. I have brought a towel. | Tenez. J'ai apporté une serviette.
+!swim ?has_towel say desiris [surprised] DESIRIS WINTER | DESIRIS WINTER : You had seen this coming. | Tu l'avais vu venir.
+!swim ?has_towel line [smile] No. I was hoping for it. | Non. Je l'espérais.
+!swim ?has_towel let has_towel 0
 !swim say desiris [calm] DESIRIS WINTER | DESIRIS WINTER : If you tell anybody, I will bury you under a glacier. | Si tu le racontes à quelqu'un, je t'ensevelis sous un glacier.
 !swim line [smile] You no longer have a glacier. | Vous n'avez plus de glacier.
 !swim say desiris [smile] DESIRIS WINTER | DESIRIS WINTER : I will borrow one. | J'en emprunterai un.
 !swim bars 0
 let swim 1
+end
+explore
+
+# As far as one can go without leaving. Nothing announces it: one sees it from the beach.
+place pier pier THE PIER | LA JETÉE
+build
+wear gown
+allow move
+clare 0 -5.8 180
+gate 0 -3.0 180 beach : The beach | La plage
+actor desiris wheel 0 -6.6 180
+push desiris
+actor angler cityd 1.5 -26.4 70
+actor runs citye -1.3 -12 180
+size runs .78
+fly runs -1.3 -9 -1.3 -52 0 13
+actor wheelman citya -1.5 -58.6 60
+camera 10.5 .10 follow 1.9
+!jetty bars 1
+!jetty wait 1.6
+!jetty say desiris [surprised] DESIRIS WINTER | DESIRIS WINTER : It goes out into the sea, and it does not fall. | Ça avance dans la mer, et ça ne tombe pas.
+!jetty line [smile] It creaks a little. | Ça grince un peu.
+!jetty say desiris [calm] DESIRIS WINTER | DESIRIS WINTER : To the end, then. | Jusqu'au bout, alors.
+!jetty bars 0
+let jetty 1
+when talk angler
+line [calm] What do you catch here? | On pêche quoi, ici ?
+say angler Somebody with a rod | Quelqu'un avec une canne : Nothing. For eleven years. That's not why one comes. | Rien. Depuis onze ans. Ce n'est pas pour ça qu'on vient.
+say desiris [smile] DESIRIS WINTER | DESIRIS WINTER : At last, somebody sensible. | Enfin quelqu'un de raisonnable.
+end
+!aloft when talk wheelman
+say wheelman The man of the big wheel | Le monsieur de la grande roue : Last turn of the day. Are you getting in? I'll look after the chair. | Dernier tour de la journée. Vous montez ? Je garde la chaise.
+line [doubt] Desiris? | Desiris ?
+say desiris [shy] DESIRIS WINTER | DESIRIS WINTER : I am not afraid, if that is the question. | Je n'ai pas peur, si c'est la question.
+bars 1
+fade 0 0 0 1 .7
+wait .9
+push nothing
+actor desiris wheel 0 -96 0
+gone runs
+stance away
+turn 2
+camera 26 .02 0 -35 -5.4 21.4
+fade 0 0 0 0 1.4
+wait 3.4
+say desiris [surprised] DESIRIS WINTER | DESIRIS WINTER : Everything is so small. | Tout est si petit.
+?home line [calm] The tower. The park. My window, on the seventh floor. | La tour. Le parc. Ma fenêtre, au septième.
+?home say desiris [calm] DESIRIS WINTER | DESIRIS WINTER : You said "my". | Tu as dit « ma ».
+?home wait .9
+!home line [calm] The tower. The park. The street we crossed. | La tour. Le parc. La rue qu'on a traversée.
+!home say desiris [calm] DESIRIS WINTER | DESIRIS WINTER : One could learn it by heart. | On pourrait l'apprendre par cœur.
+wait 1.2
+say desiris [smile] DESIRIS WINTER | DESIRIS WINTER : From a throne, one sees fewer people. | D'un trône, on voit moins de monde.
+wait 1.4
+line [smile] Are you holding my hand? | Vous me tenez la main ?
+say desiris [shy] DESIRIS WINTER | DESIRIS WINTER : It is windy. | Il y a du vent.
+wait 3.2
+fade 0 0 0 1 1.0
+wait 1.2
+turn 0
+stance nothing
+clare 0 -57.4 0
+actor desiris wheel 0 -56.6 0
+push desiris
+camera 10.5 .10 follow 1.9
+fade 0 0 0 0 1.0
+wait 1.0
+bars 0
+let aloft 1
+end
+?aloft when talk wheelman
+say wheelman The man of the big wheel | Le monsieur de la grande roue : Twice in one day? It's bad for the heart. | Deux fois le même jour ? C'est mauvais pour le cœur.
 end
 explore
 
@@ -1398,10 +1834,12 @@ actor desiris wheel 0 4.4 180
 push desiris
 camera 10.5 .09 follow 1.6
 !out bars 1
-!out say desiris [calm] DESIRIS WINTER | DESIRIS WINTER : There is nothing here. | Il n'y a rien, ici.
-!out line [doubt] Exactly. | Justement.
+!out say desiris [smile] DESIRIS WINTER | DESIRIS WINTER : Fields. It smells of cut grass. | Des champs. Ça sent l'herbe coupée.
+!out line [doubt] There is nobody here. | Il n'y a personne.
 !out say desiris [tired] DESIRIS WINTER | DESIRIS WINTER : You may stop saying "Desiris Winter". You are pushing my chair. | Tu peux me dire « tu », tu sais. Depuis le temps que tu pousses ma chaise.
 !out line [smile] ...Desiris. | ...D'accord. Toi.
+!out !sea say desiris [calm] DESIRIS | DESIRIS : We have not seen the sea. The child said: on the right. | Nous n'avons pas vu la mer. L'enfant a dit : à droite.
+!out !sea line [calm] We can still turn round. | On peut encore faire demi-tour.
 !out bars 0
 !out hint {walk}: go to the end of the road | {walk} : va jusqu'au bout de la route
 let out 1
@@ -1419,20 +1857,25 @@ camera 8.4 .15 follow
 line [surprised] There. In the air. A green line. | Là. En l'air. Un trait vert.
 say desiris [calm] DESIRIS | DESIRIS : I see a road. And fields. | Je vois une route. Et des champs.
 line [worried] It comes down to the ground. And behind it, there is nothing. | Ça descend jusqu'au sol. Et derrière, il n'y a rien.
-wait .7
-say desiris [sad] DESIRIS | DESIRIS : Clare. The lady said that it would come back. It is coming back. The piano. The road. Aiden. | Clare. La dame a dit que ça reviendrait. Ça revient. Le piano. La route. Aiden.
+say desiris [calm] DESIRIS | DESIRIS : Clare. There is no line. | Clare. Il n'y a pas de trait.
+line [determined] This town is not real. I have felt it since the clinic. | Cette ville n'est pas vraie. Je le sens depuis la clinique.
+say desiris [calm] DESIRIS | DESIRIS : It is. I grew up here. The yellow kitchen, the piano, the road, the accident. Every hour, something more comes back. | Si. J'ai grandi ici. La cuisine jaune, le piano, la route, l'accident. Toutes les heures, il me revient quelque chose.
 line [sad] To me, nothing comes back. I have my father, and the snow. And you, on your lake. | Moi, il ne me revient rien. J'ai mon père, et la neige. Et toi, sur ton lac.
-say desiris [calm] DESIRIS | DESIRIS : And what if she is right? | Et si c'est elle qui a raison ?
-line [determined] Then there is nothing behind this line, and I will buy you an ice cream. | Alors il n'y a rien derrière ce trait, et je te paie une glace.
-say desiris [smile] DESIRIS | DESIRIS : Snow. | À la neige.
-line [smile] Snow. | À la neige.
-wait .8
-say desiris [sad] DESIRIS | DESIRIS : And if you are right, I will be cold again. | Et si c'est toi qui as raison, j'aurai de nouveau froid.
-line [sad] ...Yes. | ...Oui.
-?swim say desiris [calm] DESIRIS | DESIRIS : I have swum in the sea. That, at least, I shall keep. | Je me suis baignée dans la mer. Ça, au moins, je le garde.
-!swim say desiris [calm] DESIRIS | DESIRIS : I had a throne and an army. I never had anyone to push a chair. | J'avais un trône et une armée. Je n'ai jamais eu personne pour pousser une chaise.
+say desiris [sad] DESIRIS | DESIRIS : There never was a lake. It was a game. The lady told us so. | Il n'y a jamais eu de lac. C'était un jeu. La dame nous l'a dit.
 wait .7
-say desiris [sad] DESIRIS | DESIRIS : Go on, then. Quickly. Before I ask you not to. | Vas-y, alors. Vite. Avant que je te demande de ne pas le faire.
+?swim say desiris [smile] DESIRIS | DESIRIS : Today, I swam in the sea. I am not cold any more. I like it here. | Aujourd'hui, je me suis baignée dans la mer. Je n'ai plus froid. Je suis bien, ici.
+!swim say desiris [smile] DESIRIS | DESIRIS : I am not cold any more. People say good morning to me. I like it here. | Je n'ai plus froid. Les gens me disent bonjour. Je suis bien, ici.
+say desiris [smile] DESIRIS | DESIRIS : Tomorrow, I want to buy strawberries. And learn to get up a kerb by myself. | Demain, je veux acheter des fraises. Et apprendre à monter un trottoir toute seule.
+wait .6
+line [sad] And if I walk into that line? | Et si j'entre dans ce trait ?
+say desiris [smile] DESIRIS | DESIRIS : Then you will be standing in a field, with wet feet. And I shall laugh. | Alors tu seras dans un champ, les pieds mouillés. Et je rirai.
+!ice line [sad] If there is nothing, I will buy you an ice cream. | S'il n'y a rien, je te paie une glace.
+?ice line [sad] If there is nothing, I will buy you another ice cream. | S'il n'y a rien, je te paie une autre glace.
+!ice say desiris [smile] DESIRIS | DESIRIS : Strawberry. | À la fraise.
+?ice say desiris [smile] DESIRIS | DESIRIS : Strawberry, this time. | À la fraise, cette fois.
+wait .7
+say desiris [calm] DESIRIS | DESIRIS : Go on, push. You will see that there is nothing. And then we go home. | Vas-y, pousse. Tu verras bien qu'il n'y a rien. Et après, on rentre.
+line [sad] ...Yes. | ...Oui.
 bars 0
 hint The green line, at the end of the road: walk into it | Le trait vert, au bout de la route : marche dedans
 end

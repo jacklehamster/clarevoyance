@@ -6,8 +6,8 @@ Asked for by the user. Their words, in short: "I want to try to make it an enorm
 - Shops one enters and leaves, people one talks to.
 - Buildings: a lift up to the roof, perhaps to floors in the middle too; people met in the corridors; restaurants on some floors, with free buffets.
 - Parks, people walking their dogs, street sellers, musicians.
-- **Almost no hint that this world is false.** Clare only FEELS it. Desiris does not even believe her.
-- The sea: a beach scene where Clare carries Desiris into the water and lets her bathe. Optional: whoever does not go there never sees it (and nothing says so).
+- **Almost no hint that this world is false.** Clare only FEELS it. Desiris does not even believe her, to the very end: she is convinced, she remembers, she begins to enjoy her life. Clare is the contrary of it.
+- The sea: a beach scene where Clare carries Desiris into the water and lets her bathe. Optional: whoever does not go there never sees it (but a sign and a child in the park say that the beach is worth it: asked for later).
 - The way out: explore as far as the very edge of the world; a crack there leads into a world where the 3D is a green wireframe. Perhaps they turn round and see the world collapse behind them.
 
 ## What stays true
@@ -25,3 +25,15 @@ Asked for by the user. Their words, in short: "I want to try to make it an enorm
 - When they go out, a cashier tells them that they were in a video game, and that memory comes back little by little.
 - It almost works on Desiris: she remembers the accident, then her childhood, odd details. Clare refuses this reality.
 - Desiris also remembers something (false) about Clare. She is embarrassed, refuses to say what it is, and **nobody ever knows**. No text may hint at the answer.
+
+## Added after the first playtest (all asked for by the user)
+
+- The cashier explains only when spoken to; the doors of the clinic open afterwards. She gives back two wallets: Clarisse Martin, Deborah Lambert.
+- Everybody who speaks has a portrait, in the style of the modern world.
+- One crosses the road on foot, when the cars have stopped, to reach the square.
+- The leap or the bomb key opens the bag: wallets, key, photo, flower, book, and whatever is found.
+- Clarisse's flat, on the seventh floor, can be visited: very full, with a record player in the corner, a synthesizer that Deborah plays while Clare explores alone, and on the fridge a picture of the two of them, happy.
+- The pier can be walked to its end; the big wheel shows the town from above.
+- Errands of no importance: Tom's school bag (square → park), a note (market → roof), bread (flat → ducks), change (flat → a musician), a towel (flat → sea), the list nobody can read (market).
+- Glass stairs, brightly lit, go up from the buffet to the roof. They cannot take them; they take the lift.
+- Small bugs that make the place feel out of joint are kept on purpose. Only what stops the player is repaired.

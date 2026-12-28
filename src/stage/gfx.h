@@ -49,7 +49,7 @@ struct Fx { V3 c, u, v; int kind = 0; V4 col{1, 1, 1, 0}; V4 par; };
 
 struct Draw { int mesh; M4 model; V4 tint{1, 1, 1, 0}; bool lines = false; };   // lines: its indices go two by two (edges, not triangles)
 
-struct UiQuad { float x, y, w, h, u0, v0, u1, v1; V4 col; float kind; float par; };   // kind 7: Frame::portraits[par] goes here
+struct UiQuad { float x, y, w, h, u0, v0, u1, v1; V4 col; float kind; float par; };   // kind 7: Frame::portraits[par] goes here; kind 8: the picture `par` (gfxArcana), cut with round corners
 
 // A portrait, kept alive by FS_BUST: three pictures and how the person is.
 struct Portrait {

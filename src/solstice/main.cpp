@@ -35,7 +35,7 @@
 #endif
 using namespace sol;
 namespace {
-SDL_Window* win = nullptr; SDL_GameController* pad = nullptr; Director game; Keys pressed; double acc = 0; float quality = 1, slow = 0; int timed = 0; Uint64 last = 0; int fbW = 0, fbH = 0, savedChapter = -1, savedResume = -1; bool savedFr = false; int savedKeys = 0; bool running = true;
+SDL_Window* win = nullptr; SDL_GameController* pad = nullptr; Director game; Keys pressed; double acc = 0; float quality = 1, slow = 0; int timed = 0; Uint64 last = 0; int fbW = 0, fbH = 0, savedChapter = -1, savedResume = -1; bool savedFr = false; int savedKeys = 0, savedLayout = 0; bool running = true;
 const float MAX_LINES = 900, MIN_LINES = 480; const int PAD_MOVED = 16000;   // of 32767
 const char* env(const char* n, const char* d = "") { const char* v = getenv(n); return v ? v : d; }
 
@@ -76,7 +76,10 @@ void keep(const std::string& line) {
 #endif
 }
 // What is printed on that key.
-void learn(SDL_Scancode k, SDL_Keycode c) { if (k >= SDL_SCANCODE_A && k <= SDL_SCANCODE_Z && c >= 'a' && c <= 'z') PRINTED[k - SDL_SCANCODE_A] = (char)(c - 'a' + 'A'); }
+void learn(SDL_Scancode k, SDL_Keycode c) { if (k >= SDL_SCANCODE_A && k <= SDL_SCANCODE_Z && c >= 'a' && c <= 'z') learned((char)('A' + k - SDL_SCANCODE_A), (char)(c - 'a' + 'A')); }
+#ifdef __EMSCRIPTEN__
+extern "C" EMSCRIPTEN_KEEPALIVE void solPrinted(int place, int letter) { if (place >= 'A' && place <= 'Z' && letter >= 'A' && letter <= 'Z') learned((char)place, (char)letter); }   // told by the browser
+#endif
 void key(SDL_Scancode k) {
     switch (k) {
     case SDL_SCANCODE_X: case SDL_SCANCODE_O: KEYSET = k == SDL_SCANCODE_O; pressed.in.dash = pressed.ok = true; break;     // the leap
@@ -84,11 +87,11 @@ void key(SDL_Scancode k) {
     case SDL_SCANCODE_SPACE: case SDL_SCANCODE_J: case SDL_SCANCODE_RETURN: pressed.in.strike = pressed.ok = true; break;
     case SDL_SCANCODE_LSHIFT: case SDL_SCANCODE_RSHIFT: case SDL_SCANCODE_K: pressed.in.dash = true; break;
     case SDL_SCANCODE_B: pressed.in.bomb = true; break;
-    case SDL_SCANCODE_T: KEYSET = !KEYSET; break;
+    case SDL_SCANCODE_TAB: nextKeys(); game.keysAt = game.now; break;
     case SDL_SCANCODE_Q: pressed.turnL = true; break;
-    case SDL_SCANCODE_C: pressed.turnR = true; break;
+    case SDL_SCANCODE_E: pressed.turnR = true; break;
     case SDL_SCANCODE_LEFT: case SDL_SCANCODE_A: if (game.onTitle()) pressed.turnL = true; break;
-    case SDL_SCANCODE_E: case SDL_SCANCODE_RIGHT: case SDL_SCANCODE_D: if (game.onTitle()) pressed.turnR = true; break;
+    case SDL_SCANCODE_RIGHT: case SDL_SCANCODE_D: if (game.onTitle()) pressed.turnR = true; break;
     case SDL_SCANCODE_L: pressed.lang = true; break;
     case SDL_SCANCODE_M: st::synthMute(!st::synthMuted()); break;
     case SDL_SCANCODE_F: SDL_SetWindowFullscreen(win, SDL_GetWindowFlags(win) & SDL_WINDOW_FULLSCREEN_DESKTOP ? 0 : SDL_WINDOW_FULLSCREEN_DESKTOP); break;
@@ -110,7 +113,7 @@ void use(SDL_GameController* c) {
 void poll() {
     SDL_Event e; while (SDL_PollEvent(&e)) switch (e.type) {
         case SDL_QUIT: running = false; break;
-        case SDL_KEYDOWN: game.device = D_KEYS; if (!e.key.repeat) { learn(e.key.keysym.scancode, e.key.keysym.sym); key(e.key.keysym.scancode); } break;
+        case SDL_KEYDOWN: game.device = D_KEYS; if (!e.key.repeat) { learn(e.key.keysym.scancode, e.key.keysym.sym); key(e.key.keysym.sym == SDLK_m ? SDL_SCANCODE_M : e.key.keysym.scancode); } break;   /* M is not in the same place on a French keyboard */
         case SDL_MOUSEBUTTONDOWN: game.device = D_KEYS; if (e.button.button == SDL_BUTTON_LEFT) pressed.in.strike = pressed.ok = true; if (e.button.button == SDL_BUTTON_MIDDLE) pressed.in.dash = true; break;
         case SDL_CONTROLLERDEVICEADDED: if (SDL_GameController* c = SDL_GameControllerOpen(e.cdevice.which)) use(c); break;
         case SDL_CONTROLLERDEVICEREMOVED: if (SDL_GameController* c = SDL_GameControllerFromInstanceID(e.cdevice.which)) { SDL_GameControllerClose(c); if (c == pad) { pad = nullptr; if (game.device != D_KEYS) game.unplugged(); } } break;
@@ -155,14 +158,20 @@ void frame() {
     SDL_GL_SwapWindow(win);
 #endif
     for (const std::string& l : game.journal) keep(l); game.journal.clear();
-    if (game.unlocked != savedChapter) saveInt("chapter", savedChapter = game.unlocked); if (game.resume != savedResume) saveInt("resume", (savedResume = game.resume) + 1); if (KEYSET != savedKeys) saveInt("keys", savedKeys = KEYSET); if (game.french != savedFr) saveInt("french", savedFr = game.french); static int beat = 0; static std::string known = game.memory(); if (++beat % 30 == 0) { game.dates(); std::string m = game.memory(); if (m != known) saveStr("memory", known = m); } }
+    if (game.unlocked != savedChapter) saveInt("chapter", savedChapter = game.unlocked); if (game.resume != savedResume) saveInt("resume", (savedResume = game.resume) + 1); if (KEYSET != savedKeys) saveInt("keys", savedKeys = KEYSET); if (LAYOUT != savedLayout) saveInt("layout", savedLayout = LAYOUT); if (game.french != savedFr) saveInt("french", savedFr = game.french); static int beat = 0; static std::string known = game.memory(); if (++beat % 30 == 0) { game.dates(); std::string m = game.memory(); if (m != known) saveStr("memory", known = m); } }
 }  // namespace
 
 int main(int, char**) {
     const std::string shots = env("SOL_SHOTS"); const bool headless = !shots.empty(); if (headless) setvbuf(stdout, nullptr, _IOLBF, 4096);   /* whole lines: the tests read them, and the warnings go to the same file */
     SDL_SetHint(SDL_HINT_GAMECONTROLLER_USE_BUTTON_LABELS, "0"); if (SDL_Init(SDL_INIT_VIDEO | SDL_INIT_GAMECONTROLLER) != 0) { fprintf(stderr, "SDL: %s\n", SDL_GetError()); return 1; }
+#ifndef __EMSCRIPTEN__
     for (int k = SDL_SCANCODE_A; k <= SDL_SCANCODE_Z; k++) learn((SDL_Scancode)k, SDL_GetKeyFromScancode((SDL_Scancode)k));   // on a French keyboard, W is where Z is elsewhere
-    KEYSET = savedKeys = loadInt("keys") == 1;
+#endif
+    if (LAYOUT == 0 && loadInt("layout") == 2) { LAYOUT = 2; azerty(true); } savedLayout = LAYOUT; KEYSET = savedKeys = loadInt("keys") == 1;
+#ifdef __EMSCRIPTEN__
+    EM_ASM({ var tell = function (p, l) { Module['_solPrinted'](p.charCodeAt(0), l.toUpperCase().charCodeAt(0)); }; var guess = function () { if (!localStorage.getItem('solstice.layout') && /^fr-(FR|BE)/i.test(navigator.language)) tell('A', 'Q'); };
+        try { if (navigator.keyboard && navigator.keyboard.getLayoutMap) navigator.keyboard.getLayoutMap().then(function (m) { 'AQWZY'.split('').forEach(function (p) { var l = m.get('Key' + p); if (l && l.length == 1) tell(p, l); }); }).catch(guess); else guess(); } catch (e) {} });   // some browsers know what is printed on the keys; the others tell at the first one pressed
+#endif
 #ifdef __EMSCRIPTEN__
     SDL_GL_SetAttribute(SDL_GL_CONTEXT_PROFILE_MASK, SDL_GL_CONTEXT_PROFILE_ES); SDL_GL_SetAttribute(SDL_GL_CONTEXT_MAJOR_VERSION, 3); SDL_GL_SetAttribute(SDL_GL_CONTEXT_MINOR_VERSION, 0);
 #else

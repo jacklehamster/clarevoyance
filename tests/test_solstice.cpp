@@ -410,6 +410,9 @@ void theStrawManIsWhereSheSaw() {
 void theScreenNamesTheRightButton() {
     CHECK(spell("{strike} - talk", D_KEYS, true) == "ESPACE - talk"); CHECK(spell("{dash}, then {bomb}", D_XBOX, false) == "B, then Y"); CHECK(spell("{bomb} {dash}", D_KEYS, true) == "Z X"); CHECK(spell("{sight}", D_KEYS, false) == "{sight}");   /* the Sight has no button any more */ CHECK(spell("{dash}", D_PS, true) == "ROND"); CHECK(spell("{strike}", D_SWITCH, false) == "B");
     KEYSET = 1; CHECK(spell("{walk}: {strike}, {bomb}, {dash}", D_KEYS, false) == "WASD: SPACE, P, O"); CHECK(spell("{strike}", D_XBOX, false) == "A"); KEYSET = 0; CHECK(spell("{walk}", D_KEYS, true) == "FLÈCHES");   // whoever walks with WASD has O and P beside each other
+    // Q and E turn; TAB goes from the arrows to WASD, to ZQSD, and back; whoever types on an AZERTY keyboard is recognised
+    CHECK(spell("{turn}", D_KEYS, false) == "Q / E"); nextKeys(); CHECK(spell("{walk} {turn}", D_KEYS, true) == "WASD Q / E"); nextKeys(); CHECK(spell("{walk} {turn} {dash} {bomb}", D_KEYS, true) == "ZQSD A / E O P"); nextKeys(); CHECK(spell("{walk} {turn}", D_KEYS, false) == "ARROWS Q / E");
+    learned('A', 'Q'); CHECK(LAYOUT == 2 && spell("{turn} {bomb}", D_KEYS, true) == "A / E W"); learned('W', 'W'); CHECK(LAYOUT == 1 && spell("{turn} {bomb}", D_KEYS, true) == "Q / E Z"); LAYOUT = 0;
     CHECK(spell("no key", D_PS, false) == "no key"); CHECK(spell("{nothing} {", D_PS, false) == "{nothing} {");
     CHECK(padNamed("Xbox 360 Controller (XInput STANDARD GAMEPAD)") == D_XBOX); CHECK(padNamed("Xbox Wireless Controller") == D_XBOX); CHECK(padNamed("Wireless Controller (STANDARD GAMEPAD Vendor: 054c Product: 0ce6)") == D_PS); CHECK(padNamed("057e-2009-Pro Controller") == D_SWITCH); CHECK(padNamed(nullptr) == D_XBOX);
     int controls = 0;

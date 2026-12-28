@@ -75,6 +75,7 @@ def grad(attrs, stops):
     body = f'{attrs}>' + ''.join(f'<stop offset="{a:.2f}" stop-color="{c}"/>' for a, c in stops); k = GRADS.setdefault(body, f'g{len(GRADS)}'); return f'url(#{k})'
 
 # ------------------------------------------------------------------ silk
+MODERN = ['gown', 'wheel']               # those of the other world; the people of its streets are added by folk.py
 REAL = [0]                                # 1: somebody of the other world (chapter 6). Skin, hair and cotton: no thread, no ink line, no medallion
 def strands_(p, w, pal, rnd, kind):
     """a lock of real hair: many fine lines that part and cross a little, over a soft body"""
@@ -434,7 +435,6 @@ def real(f, e, talk):
 def gown(e, talk): return real(clare, e, talk)
 @cast('wheel', ['calm', 'sad', 'smile', 'surprised', 'tired', 'cold', 'pain', 'shy'])
 def wheel(e, talk): return real(desiris, e, talk)
-
 @cast('guard', ['calm', 'pain'])
 def guard(e, talk):
     hurt = e['crease'] > .5; glow = '#ffb84a' if not hurt else '#ff8a5a'; body = 'M300,150 C392,150 418,230 414,300 C410,376 372,430 300,434 C228,430 190,376 186,300 C182,230 208,150 300,150Z'; u, g = new(), new()
@@ -522,6 +522,9 @@ def mercer(e, talk):
     h += line('M392,140 L474,14', '#4a5068', 6) + line('M392,140 L474,14', '#dfe6f6', 3.4) + f'<ellipse cx="478" cy="8" rx="5" ry="11" fill="none" stroke="#dfe6f6" stroke-width="3" transform="rotate(33 478 8)"/>' + line('M481,12 C520,40 470,70 512,104 C540,128 520,160 536,196', '#e6dcc8', 2)      # a needle in the band, and its thread
     return look_left(o + turn(3, 300, 430, h))
 
+import folk                             # everybody one can talk to in the white city
+folk.enrol(globals()); MODERN += list(folk.WHO); HEAD.update({n: -16 for n, w in folk.WHO.items() if w['b'] in 'efg'})
+
 # ------------------------------------------------------------------ SVG -> pixels -> sheet
 CSS = dict(bust='.med{display:none}', back='svg *{visibility:hidden} .med,.med *{visibility:visible}', map='.med,[opacity],image{display:none} path[fill]:not([fill="none"]),ellipse[fill]:not([fill="none"]),circle[fill]:not([fill="none"]),rect{fill:#000} [stroke]{stroke:#000}')
 def paint(name, layer='bust'):
@@ -531,7 +534,7 @@ def paint(name, layer='bust'):
         for st in range(3 if layer == 'bust' else 1): e = dict(E[x]); e.update(open=0) if st == 2 else 0; IDS[0] = 0; cells.append(f(e, st == 1))
     cols, d = 6, tempfile.mkdtemp(); rows = -(-len(cells) // cols)
     html = '<meta charset="utf-8"><style>' + CSS[layer] + '</style><body style="margin:0;background:transparent"><svg width="0" height="0" style="position:absolute">' + DEFS + '<defs>' + ''.join(f'<linearGradient id="{k}" {b}</linearGradient>' for b, k in list(GRADS.items())) + '</defs></svg>'
-    rim = 'filter="url(#rim)"' if layer != 'map' and name not in ('gown', 'wheel') else ''
+    rim = 'filter="url(#rim)"' if layer != 'map' and name not in MODERN else ''
     for i, s in enumerate(cells):
         s = re.sub(r'(id="|url\(#)(u\d+x|fc|nk)\b', rf'\1c{i}_\2', s)
         html += f'<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H}" viewBox="{VX} {VY+HEAD.get(name,0)} {W/ZOOM} {H/ZOOM}" style="position:absolute;left:{i%cols*W}px;top:{i//cols*H}px;overflow:hidden"><g {rim}>{s}</g></svg>'
@@ -542,7 +545,7 @@ def paint(name, layer='bust'):
         time.sleep(.1)
     chrome.terminate(); chrome.wait()
     im = Image.open(d + '/p.png').convert('RGBA'); shutil.rmtree(d, ignore_errors=True); return exprs, [im.crop((i % cols * W, i // cols * H, (i % cols + 1) * W, (i // cols + 1) * H)) for i in range(len(cells))]
-def size(n): cols = min(5, n); return cols, W + cols * (PW + 2), max(H, -(-n // cols) * (PH + 2))   # under 2048 each way: every browser takes that
+def size(n, name=''): cols = 3 if name in folk.WHO and n <= 6 else min(5, n); return cols, W + cols * (PW + 2), max(H, -(-n // cols) * (PH + 2))   # under 2048 each way: every browser takes that
 EDGE = 15                                # shades of the soft ink edge; the other colours of the palette are for what is solid
 def save(im, path):
     """256 colours, chosen on the solid pixels only: an empty pixel must stay perfectly empty, or patches would show"""
@@ -552,7 +555,7 @@ def save(im, path):
     soft_ = a.point(lambda v: 0 if v < 9 or v > 250 else n + min(EDGE - 1, v * EDGE // 256)); out.paste(255, (0, 0), a.point(lambda v: 255 if v < 9 else 0)); out.paste(soft_, (0, 0), soft_.point(lambda v: 255 if v else 0))
     out.putpalette((pal.getpalette()[:n * 3] + [0] * (n * 3))[:n * 3] + list(rgb(INK)) * (EDGE + 1)); out.save(path, optimize=True, transparency=bytes([255] * n + [int((i + .5) * 256 / EDGE) for i in range(EDGE)] + [0]))
 def sheet(name):
-    exprs, ims = paint(name); cols, w, h = size(len(ims)); out = Image.new('RGBA', (w, h)); box = (PX - 1, top(name) - 1, PX + PW + 1, top(name) + PH + 1); base = ims[0].crop(box)
+    exprs, ims = paint(name); cols, w, h = size(len(ims), name); out = Image.new('RGBA', (w, h)); box = (PX - 1, top(name) - 1, PX + PW + 1, top(name) + PH + 1); base = ims[0].crop(box)
     for i, im in enumerate(ims):
         p = im.crop(box); r, g, b, _ = ImageChops.difference(p, base).split(); d = ImageChops.lighter(ImageChops.lighter(r, g), b).point(lambda v: 255 if v > 3 else 0); q = Image.new('RGBA', p.size); q.paste(p, (0, 0), d); out.paste(q, (W + i % cols * (PW + 2), i // cols * (PH + 2)))
         side = max(sum(1 for v in d.crop(k).getdata() if v) / (18 * d.height) for k in ((0, 0, 18, d.height), (d.width - 18, 0, d.width, d.height)))
@@ -573,7 +576,7 @@ def hairmap(im, bust, name):
     return Image.fromarray(np.clip(np.concatenate([left, right], 1) + .5, 0, 255).astype('uint8') // 2 * 2)
 def index():
     o = ['// face_index.h - GENERATED by tools/faces/faces.py. Do not edit.', '#pragma once', 'namespace sol {', 'struct FaceDef { const char* name; int w, h, cols, n, py; const char* expr[12]; };', f'static const int FACE_W={W}, FACE_H={H}, FACE_PX={PX}, FACE_PW={PW}, FACE_PH={PH};', 'static const FaceDef FACES[] = {']
-    for n, (x, _) in CAST.items(): cols, w, h = size(len(x) * 3); o.append('  {"%s",%d,%d,%d,%d,%d,{%s}},' % (n, w, h, cols, len(x), top(n), ','.join(f'"{q}"' for q in x)))
+    for n, (x, _) in CAST.items(): cols, w, h = size(len(x) * 3, n); o.append('  {"%s",%d,%d,%d,%d,%d,{%s}},' % (n, w, h, cols, len(x), top(n), ','.join(f'"{q}"' for q in x)))
     open(f'{ROOT}/src/solstice/face_index.h', 'w').write('\n'.join(o + ['};', f'static const int FACE_COUNT={len(CAST)};', '}', '']))
 if __name__ == '__main__':
     a = sys.argv[1:]
