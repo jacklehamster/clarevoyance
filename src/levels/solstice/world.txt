@@ -56,14 +56,15 @@ think Every autumn, somebody winds the trees again. | Chaque automne, quelqu'un 
 end
 !raced when talk hare
 say hare THE WOOL HARE | LE LIÈVRE DE LAINE : You walk ahead of your own feet. I run ahead of mine. | Tu marches plus vite que tes pieds. Moi, je cours plus vite que les miens.
-say hare THE WOOL HARE | LE LIÈVRE DE LAINE : Once round the wood, back to the flag. I have never lost. I have also never raced. | Un tour du bois, retour au drapeau. Je n'ai jamais perdu. Je n'ai jamais couru non plus.
+say hare THE WOOL HARE | LE LIÈVRE DE LAINE : Race me! Once round the wood, back to the flag. If you win, you get my loose end of blue thread. | On fait la course ? Un tour du bois, retour au drapeau. Si tu gagnes, je te donne mon bout de fil bleu.
 line [smile] I will try not to look at the end. | J'essaierai de ne pas regarder la fin.
 hint Follow the path round to the west. {dash}: leap | Suis le chemin par l'ouest. {dash} : bond
 game race hare 5.5
 !won say hare THE WOOL HARE | LE LIÈVRE DE LAINE : First! And last, since there are two of us. Again? | Premier ! Et avant-dernier, vu qu'on est deux. Encore ?
 ?won let raced
 ?won say hare THE WOOL HARE | LE LIÈVRE DE LAINE : So that is what losing is like. It is quieter than I thought. | Alors c'est ça, perdre. C'est plus calme que je croyais.
-?won say hare THE WOOL HARE | LE LIÈVRE DE LAINE : Take this. I found it where the path stops being a path. The other end goes down. | Prends ça. Je l'ai trouvé là où le chemin cesse d'être un chemin. L'autre bout descend.
+?won !t_hare say hare THE WOOL HARE | LE LIÈVRE DE LAINE : You won it: my loose end of blue thread. There, on the ground, by the flag. | Tu l'as gagné : mon bout de fil bleu. Là, par terre, près du drapeau.
+?won ?t_hare say hare THE WOOL HARE | LE LIÈVRE DE LAINE : You have my blue thread already, from the last time. So today you only win the race. | Mon fil bleu, tu l'as déjà, depuis la dernière fois. Alors aujourd'hui, tu gagnes seulement la course.
 ?won thread hare 0 -11.5
 end
 ?raced when talk hare
@@ -205,7 +206,7 @@ game targets 8 40
 ?won let targets
 ?won say d3 THE ARCHER | L'ARCHÈRE : You did not even look at them. | Tu ne les as même pas regardés.
 ?won line I looked at where they were going. It is politer. | J'ai regardé où ils allaient. C'est plus poli.
-?won say d3 THE ARCHER | L'ARCHÈRE : This was tangled in the rail. Blue. It is not one of ours. | C'était pris dans le rail. Du bleu. Ce n'est pas à nous.
+?won !t_camp say d3 THE ARCHER | L'ARCHÈRE : Take this loose end of blue thread. It was tangled in the rail, and it is not one of ours. | Prends ce bout de fil bleu. Il était pris dans le rail, et il n'est pas à nous.
 ?won thread camp 5.6 -13
 end
 ?targets when talk d3
