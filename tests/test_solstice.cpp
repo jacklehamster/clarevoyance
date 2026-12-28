@@ -5,6 +5,7 @@
 
 #include "../src/solstice/prompts.h"
 #include "../src/solstice/sim.h"
+#include "../src/solstice/between.h"
 #include "../src/solstice/sets.h"
 #include "../src/stage/songs.h"
 #include "../src/stage/midi.h"
@@ -419,12 +420,13 @@ static void sheLeaps() {
 
 // What she takes between two chapters: each changes one thing, by a lot, and nothing else.
 void eachThreadIsOneThing() {
-    const char* WHAT[12] = {"walk", "leap", "leaps", "reach", "cut", "blast", "bombs", "early", "spared", "sight", "gain", "ahead"};
-    const int OF[12] = {GF_STRIDE, GF_FAR, GF_AGAIN, GF_REACH, GF_FORCE, GF_BLAST, GF_VOLLEY, GF_ECHO, GF_VEIL, GF_LONG, GF_SOON, GF_EYE};
+    const char* WHAT[13] = {"walk", "leap", "leaps", "reach", "cut", "blast", "bombs", "early", "spared", "sight", "gain", "ahead", "slowed"};
+    const int OF[13] = {GF_STRIDE, GF_FAR, GF_AGAIN, GF_REACH, GF_FORCE, GF_BLAST, GF_VOLLEY, GF_ECHO, GF_VEIL, GF_LONG, GF_SOON, GF_EYE, GF_QUICK};
     auto measure = [](uint32_t gifts, float* m) {
         auto bare = [&] { World w; w.b.x0 = w.b.z0 = -90; w.b.x1 = w.b.z1 = 90; w.p.gifts = gifts; w.p.x = w.p.z = 0; w.p.dx = 0; w.p.dz = -1; w.canDash = w.canBomb = w.canStrike = 1; return w; };
         auto foe = [&](float z, int hp) { World w = bare(); Enemy* e = w.spawn(K_BRUTE, 0, z, hp); e->st = E_IDLE; return w; }; auto still = [](World& w) { w.e[0].st = E_IDLE; w.e[0].t = 0; };
         { World w = bare(); Input in; in.mx = 1; for (int i = 0; i < 60; i++) w.step(in, nullptr); m[0] = w.p.x; }
+        { World w = bare(); w.sightOk = 1; w.p.meter = 1; w.p.sight = 1; Input in; in.mx = 1; for (int i = 0; i < 60; i++) w.step(in, nullptr); CHECK(w.p.sight); m[12] = w.p.x / m[0]; }   // how fast she walks among slow things
         { World w = bare(); Input in; in.mx = 1; in.dash = true; w.step(in, nullptr); const float x = w.p.x; while (w.p.st == P_DASH) w.step(Input(), nullptr); m[1] = w.p.x - x; }
         { World w = bare(); int n = 0; std::vector<Ev> ev; Input in; in.dash = true; for (int i = 0; i < 6 * HZ; i++) { ev.clear(); w.step(in, &ev); for (const Ev& q : ev) n += q.k == EV_DASH; } m[2] = (float)n; }
         m[3] = 0; for (float z = 1; z < 7; z += .05f) { World w = foe(-z, 90); Input in; in.strike = true; for (int i = 0; i < 14; i++) { still(w); w.step(i ? Input() : in, nullptr); } if (w.e[0].hp < 90) m[3] = z; }
@@ -435,9 +437,18 @@ void eachThreadIsOneThing() {
         { World w = bare(); w.h[0].on = 1; w.h[0].kind = H_NEEDLE; w.h[0].t = 1; w.h[0].r = 2; int n = 0; for (int i = 0; i < 6 * HZ; i++) { w.step(Input(), nullptr); n += w.p.inv > 0; } CHECK(w.p.hp == PLAYER_HP - 1); m[8] = (float)n; }
         { World w = bare(); w.sightOk = 1; w.p.meter = 1; w.p.sight = 1; int n = 0; while (w.p.sight && n < 60 * HZ) { w.step(Input(), nullptr); n++; } m[9] = (float)n; }
         { World w = bare(); w.b.x0 = w.b.z0 = -9; w.b.x1 = w.b.z1 = 9; w.p.z = 4; w.spawn(K_LANCER, 0, -1); int far = 0; Vision v; for (int i = 0; i < 9 * HZ; i++) { w.p.hp = PLAYER_HP; foresee(w, v, false); for (const Blow& b : v.blows) far = std::max(far, b.in); w.step(Input(), nullptr); } m[11] = (float)far; } };
-    float plain[12], m[12]; measure(0, plain);
-    for (int g = 0; g < 12; g++) { measure(1u << OF[g], m); for (int k = 0; k < 12; k++) { const float r = m[k] / plain[k]; if (k == g) { std::printf("solstice: thread %-6s x%.2f\n", WHAT[k], r); CHECK(r >= 1.35f); } else { if (std::fabs(r - 1) > .02f) std::printf("solstice: %s also changes %s: %.2f\n", WHAT[g], WHAT[k], r); CHECK(std::fabs(r - 1) <= .02f); } } }
+    float plain[13], m[13]; measure(0, plain);
+    for (int g = 0; g < 13; g++) { measure(1u << OF[g], m); for (int k = 0; k < 13; k++) { const float r = m[k] / plain[k]; if (k == g) { std::printf("solstice: thread %-6s x%.2f\n", WHAT[k], r); CHECK(r >= 1.35f); } else { if (std::fabs(r - 1) > .02f) std::printf("solstice: %s also changes %s: %.2f\n", WHAT[g], WHAT[k], r); CHECK(std::fabs(r - 1) <= .02f); } } }
 }
+
+// The Sight slows the world, never the picture: whoever walks is drawn a little further in every one of them, and no clock ever jumps.
+void theSlowWorldIsSmooth() {
+    World w; w.b.x0 = w.b.z0 = -20; w.b.x1 = w.b.z1 = 20; w.p.z = 9; w.canStrike = w.canDash = w.canBomb = 1; w.sightOk = 1; w.spawn(K_GUARD, -3, -8); w.spawn(K_LANCER, 3, -8); for (int i = 0; i < 70; i++) w.step(Input(), nullptr); w.p.sight = 1; w.p.meter = 1;
+    Between was, is; int still = 0, moved = 0; float most = 0, tick = 0; was.set(w, (w.tick % SIGHT_SLOW) / (float)SIGHT_SLOW);
+    for (int i = 0; i < 120; i++) { const World before = w; w.step(Input(), nullptr); is.set(w, (w.tick % SIGHT_SLOW) / (float)SIGHT_SLOW); if (!w.p.sight) break;
+        for (int q = 0; q < 2; q++) { const float d = std::hypot(is.e[q].x - was.e[q].x, is.e[q].z - was.e[q].z), step = std::hypot(w.e[q].x - before.e[q].x, w.e[q].z - before.e[q].z); tick = std::max(tick, step); most = std::max(most, d); if (w.e[q].st == E_MOVE && before.e[q].st == E_MOVE) (d > 1e-5f ? moved : still)++; if (is.e[q].st == was.e[q].st) CHECK(is.e[q].t - was.e[q].t > -.01f && is.e[q].t - was.e[q].t < .3f); }
+        was = is; }
+    CHECK(moved > 60 && still * 10 < moved); CHECK(most < tick / SIGHT_SLOW * 1.6f); std::printf("solstice: slowed, they move in %d pictures of %d, %.4f m at most (a step of the world: %.4f m)\n", moved, moved + still, most, tick); }
 
 // What her father built: each machine warns for a second, strikes whoever still stands there, and nobody else. It looks at nobody.
 void theMachinesWarnFirst() {
@@ -492,7 +503,7 @@ void test_solstice() {
     theMachineNeverChangesHerMind(); theGreatPatternsAreCertain(); theTwoOfThemAgainstTheKing();
     onlyReadingBeatsTheMachine();
     theMachinesWarnFirst(); theBlowThatWaits();
-    eachThreadIsOneThing(); threadsAreNoShortcut();
+    eachThreadIsOneThing(); theSlowWorldIsSmooth(); threadsAreNoShortcut();
     replay();
     visionsComeTrue();
 }

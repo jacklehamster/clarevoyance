@@ -17,7 +17,8 @@ using namespace st;
 namespace sol {
 namespace {
 enum Stage { S_LOW, S_HELD, S_FREE, S_RIP, S_LAST };
-const float LOW_T = 1.15f, HELD_T = 1.35f, FREE_T = .95f, BROKEN_T = .55f, RIP_T = 1.0f, BRIEF_T = .95f, SKIP_T = .35f;   // seconds; BROKEN: how long the first one lasts before the second tears it; SKIP: before a press may cut it short
+const float LOW_T = 1.15f, HELD_T = 1.35f, FREE_T = .95f, BROKEN_T = .55f, RIP_T = 1.0f;   // seconds; BROKEN: how long the first one lasts before the second tears it
+const float ASIDE = 1.55f, ASIDE_V = 4.2f;    // how far to the side of the caster Clare stands in the picture; how fast she is pushed there, m/s
 const float LOW_EYE = .16f, LOW_AIM = 1.02f, LOW_NEAR = 2.9f, LOW_FOV = .86f, LOW_IN = 7.5f, LOW_OUT = 3.2f;    // the camera near the ground: how high it is, what height it looks at, how far, how wide; how quickly it goes down and comes back
 const float LENS_IN = .9f, LENS_OUT = 1.1f, LENS_GLIDE = 1.9f, LENS_FOV = .80f;    // the same, held by the story (`low`): how fast it goes down, comes back, glides; how wide
 const float THREE_QUARTERS = .785f;       // they turn to us for the gesture, still looking towards the fight
@@ -65,21 +66,29 @@ bool Director::caster(int who, V3& p) const {
 void Director::startArcana(const std::string& called, int cmd, bool grand) {
     show = Show(); std::string names = called; if (size_t c = names.find(':'); c != std::string::npos) { show.var = atoi(names.c_str() + c + 1); names = names.substr(0, c); } size_t j = names.find_first_of("+>"); show.who[0] = craftOf(names.substr(0, j)); if (j != std::string::npos) { show.join = names[j]; show.who[1] = craftOf(names.substr(j + 1)); }
     if (show.who[0] < 0 || (show.join && show.who[1] < 0)) { fprintf(stderr, "story: nobody casts '%s'\n", names.c_str()); return; }
-    show.on = true; show.cmd = cmd; show.grand = grand ? CRAFTS[show.who[0]].kind : -1; show.brief = std::find(showSeen.begin(), showSeen.end(), cmd) != showSeen.end(); if (!show.brief) showSeen.push_back(cmd);
+    show.on = true; show.cmd = cmd; show.grand = grand ? CRAFTS[show.who[0]].kind : -1;
     if (!caster(show.who[0], show.at)) show.at = {w.p.x, 0, w.p.z};
-    if (!show.brief) for (int q = 0; q < 2; q++) if (show.who[q] >= 0) for (int s = 0; s <= (icy(CRAFTS[show.who[q]]) ? HAIR_LAST : 1); s++) gfxArcana((std::string(CRAFTS[show.who[q]].name) + "_" + (char)('a' + s)).c_str());   // now, not in the middle of the gesture
+    for (int q = 0; q < 2; q++) if (show.who[q] >= 0) for (int s = 0; s <= (icy(CRAFTS[show.who[q]]) ? HAIR_LAST : 1); s++) gfxArcana((std::string(CRAFTS[show.who[q]].name) + "_" + (char)('a' + s)).c_str());   // now, not in the middle of the gesture
     for (Enemy& e : w.e) e.flash = 0; for (Cut& q : w.c) q.on = 0; for (Shot& q : w.s) q.on = 0; for (Haz& q : w.h) q.on = 0; for (Bomb& q : w.o) q.on = 0;   // the blow that brought us here is over: nothing is left hanging in the picture
     lands.clear(); marks.clear(); w.p.sight = 0; shake = std::max(shake, .25f); synthSfx(SFX_SIGHT); synthSfx(SFX_WIND, 1, 0, .5f); }
+
+// Seen from the ground, whoever stands before the caster hides them (or is hidden): the wind of what is coming pushes Clare to
+// one side, until there is room for both in the picture. Only in a duel: a scene has its own places.
+void Director::standAside() {
+    if (show.grand < 0) return; const float s = std::sin(camYaw), c = std::cos(camYaw), dx = w.p.x - show.at.x, dz = w.p.z - show.at.z, side = dx * c - dz * s; if (std::fabs(side) >= ASIDE) return;
+    auto room = [&](float dir) { float x = show.at.x + dir * c * ASIDE + (dx * s + dz * c) * s, z = show.at.z - dir * s * ASIDE + (dx * s + dz * c) * c; const float x0 = x, z0 = z; standIn(w.b, x, z); return std::hypot(x - x0, z - z0) < .1f; };
+    if (!show.aside) { const float near1 = side >= 0 ? 1.f : -1.f; show.aside = room(near1) || !room(-near1) ? near1 : -near1; }
+    const float v = ASIDE_V * STEP; w.p.x += show.aside * c * v; w.p.z -= show.aside * s * v; standIn(w.b, w.p.x, w.p.z); }
 
 void Director::arcanaTick(const Keys& k) {
     show.t += STEP; const Craft& c = CRAFTS[show.who[0]]; const float was = show.t - STEP, held = heldT(c), freed = std::max(freeT(c), show.join == '+' ? freeT(CRAFTS[show.who[1]]) : 0.f); const bool ice = icy(c) && !show.join; auto next = [&](int s) { show.stage = s; show.t = 0; };
     lowK += (1 - lowK) * std::min(1.f, LOW_IN * STEP); synthMood(1, show.stage == S_HELD ? .55f : 0); evs.clear();
     auto pass = [&](float at) { return was < at && show.t >= at; };
-    bool done = k.ok && (show.stage > S_LOW || show.t > SKIP_T);
+    bool done = false; (void)k;   // no press cuts it short: whoever hammers the sword would never see it, and it is shown in full every time, after a defeat too (the user asked)
     switch (show.stage) {
-    case S_LOW: if ((int)(show.t * HZ) % 3 == 0) { burst(show.at + V3{0, .15f, 0}, 4, V4{c.col.x * 1.7f, c.col.y * 1.7f, c.col.z * 1.7f, 0}, 1.5f, 0, 3.4f); burst(show.at + V3{0, .3f, 0}, 2, V4{c.col.x, c.col.y, c.col.z, .3f}, 1.1f, 1, 4.2f); }
+    case S_LOW: standAside(); if ((int)(show.t * HZ) % 3 == 0) { burst(show.at + V3{0, .15f, 0}, 4, V4{c.col.x * 1.7f, c.col.y * 1.7f, c.col.z * 1.7f, 0}, 1.5f, 0, 3.4f); burst(show.at + V3{0, .3f, 0}, 2, V4{c.col.x, c.col.y, c.col.z, .3f}, 1.1f, 1, 4.2f); }
         shake = std::max(shake, .10f + .20f * show.t); if (pass(.45f)) synthSfx(SFX_WIND, 1, 0, .8f);
-        if (show.t > (show.brief ? BRIEF_T : LOW_T)) { if (show.brief) done = true; else { next(S_HELD); synthSfx(SFX_BELL, 1, 0, .5f); synthSfx(SFX_SWING, .9f, 0, .6f); } } break;
+        if (show.t > LOW_T) { next(S_HELD); synthSfx(SFX_BELL, 1, 0, .5f); synthSfx(SFX_SWING, .9f, 0, .6f); } break;
     case S_HELD: if (ice) { if (pass(.55f)) synthSfx(SFX_BELL, .55f, 0, 1.5f); if (pass(1.35f)) synthSfx(SFX_BELL, .4f, 0, 2.f); if (show.t > held - ICE_HUSH) synthMood(1, 0); }   /* one flake, no effort, then not a sound */
         else { if (pass(.40f)) synthSfx(SFX_BELL, .8f, 0, .75f); if (pass(.75f)) synthSfx(SFX_BELL, .8f, 0, 1.f); if (pass(1.05f)) synthSfx(SFX_WIND, 1, 0, 1.3f); }
         if (show.t > held) { next(S_FREE); if (ice) { synthSfx(SFX_SHATTER, 1.4f, 0, 1.3f); synthSfx(SFX_WIND, 1.4f, 0, .5f); synthSfx(SFX_SLAM, 1.2f, 0, .35f); } synthSfx(SFX_SLAM, 1.3f, 0, .6f); synthSfx(SFX_SHATTER, .7f, 0, .6f); synthSfx(SFX_KILL, .8f, 0, .7f); aberr = 1; } break;
@@ -127,7 +136,7 @@ void Director::arcanaUi(Frame& f) {
         A.p[0] = panelOf(CRAFTS[first], free, A.k, two ? 352.f : 640.f, size, show.t); if (two) { A.p[1] = panelOf(CRAFTS[show.who[1]], free, A.k, 928.f, size, show.t); A.split = 1; } if (st0 == S_RIP) { A.p[0].go = 1; A.p[1] = panelOf(CRAFTS[show.who[1]], false, A.k, 640, 1, show.t); A.rip = clamp(show.t / (RIP_T * .8f), 0, 1); }
         A.flash = free && st0 != S_RIP ? std::max(clamp(1 - show.t / .14f, 0, 1), st0 == S_FREE && broken ? 0.f : clamp((A.k - .82f) / .18f, 0, 1)) : st0 == S_HELD ? clamp((A.k - .93f) / .07f, 0, 1) : 0; if (ice) A.flash = free ? clamp((A.k - .86f) / .14f, 0, 1) : 0; }   // she needs no build-up: it simply happens
     // its name, called out: letter by letter while it is held, then all at once
-    std::string s = tr(c.en, c.fr); const size_t cut = s.find(" / "); if (cut != std::string::npos) s = st0 >= S_RIP ? s.substr(cut + 3) : s.substr(0, cut); if (st0 == S_LOW && !show.brief) return; if (st0 == S_RIP && show.t < RIP_T * .6f) return;
+    std::string s = tr(c.en, c.fr); const size_t cut = s.find(" / "); if (cut != std::string::npos) s = st0 >= S_RIP ? s.substr(cut + 3) : s.substr(0, cut); if (st0 == S_LOW) return; if (st0 == S_RIP && show.t < RIP_T * .6f) return;
     const bool calling = st0 == S_HELD; const float t = st0 == S_RIP ? show.t - RIP_T * .6f : show.t, slam = calling || st0 == S_LOW ? 0 : clamp(1 - show.t / .16f, 0, 1); float size = 86; const float wide = text(f, 2, size, 0, 0, s, {0, 0, 0, 0}); if (wide > 1120) size *= 1120 / wide; size *= 1 + .6f * slam; const int n = calling || st0 == S_RIP ? std::max(0, (int)((t - (calling ? .30f : 0)) * 26)) : -1;
     const V3 col = CRAFTS[st0 >= S_RIP ? show.who[1] : show.who[0]].col; f.ui.push_back({0, 720, 1280, -210, 0, 0, 1, 1, {.004f, .006f, .02f, .78f}, 5, 0});
     if (n < 0) { text(f, 2, size, 640, 668, s, {col.x, col.y, col.z, 1}, 1); text(f, 2, size, 637, 664, s, {1, 1, 1, 1}, 1); } else { const float w0 = text(f, 2, size, 0, 0, s, {0, 0, 0, 0}); text(f, 2, size, 640 - w0 * .5f, 664, s, {1, 1, 1, 1}, 0, n); } }

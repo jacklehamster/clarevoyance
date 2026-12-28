@@ -14,6 +14,7 @@
 #include <vector>
 namespace sol {
 const int   HZ = 60, HORIZON = 60;             // one second ahead
+const float SIGHT_WALK = .72f;                 // how fast she walks among slow things (GF_QUICK: as ever)
 const int   SIGHT_SLOW = 7;                    // in the Sight the world moves 1 tick in 7
 const int   MAX_E = 12, MAX_CUT = 28, MAX_SHOT = 28, MAX_HAZ = 96;
 const int   PLAYER_HP = 5;
@@ -29,7 +30,7 @@ const int   EDGE_T = 150;                      // after a rush through a blow, t
 
 // What Clare may become: at the end of a chapter three threads hang in the dark, and she takes one (block `threads`
 // in story.txt). Each changes one thing only, once, and by a lot: there are no levels. Player::gifts holds them, a bit each.
-enum Gift { GF_STRIDE, GF_FAR, GF_AGAIN, GF_REACH, GF_FORCE, GF_BLAST, GF_VOLLEY, GF_ECHO, GF_HEART, GF_VEIL, GF_LONG, GF_SOON, GF_EYE, GIFTS };
+enum Gift { GF_STRIDE, GF_FAR, GF_AGAIN, GF_REACH, GF_FORCE, GF_BLAST, GF_VOLLEY, GF_ECHO, GF_HEART, GF_VEIL, GF_LONG, GF_SOON, GF_EYE, GF_QUICK, GIFTS };
 const float STRIDE_K = 2, FAR_K = 1.6f, REACH_K = 1.5f, BLAST_K = 1.7f, LONG_K = 2, SOON_K = 2;
 const int   TOUGH = 18, TOUGH_FROM = 2;   // the great ones of the later chapters are ready for her: each thread she holds past the second makes them this much (%) harder to wear down. Common soldiers are not
 const float CIRCLE_R = 2.1f, PUSH_R = 3.0f;    // round Darius nothing reaches the cat; how far he throws back whoever comes too near
@@ -89,7 +90,7 @@ const float TRAP_FAR = 19, SPOOL_R = 1.0f, SNIP_R = .42f, NEEDLE_R = .60f;   // 
 int  trapClock(const Trap& t, uint32_t wtick);   // ticks since its warning began
 const float HOOF_R = 1.5f, HOOF_SIDE = 2.3f; const int HOOF_BEAT = 44, HOOFS = 4;   // the foot of a Tall One; how far apart its left and its right feet are (half); ticks between two of its steps
 void hoofAt(const Trap& t, int n, float& x, float& z);   // where its nth step falls: ticks TRAP_LEAD + n * HOOF_BEAT of its walk
-float spoolAt(const Trap& t, int clock);         // how far the spool has rolled, 0..1; under 0: not yet; over 1: it is gone
+float spoolAt(const Trap& t, float clock);         // how far the spool has rolled, 0..1; under 0: not yet; over 1: it is gone
 
 struct World {
     uint32_t tick = 0, wtick = 0, rng = 1;
@@ -119,7 +120,8 @@ int phaseLen(const Enemy& e);                    // ticks the current wind-up / 
 Input botPlay(World& w, const Vision& v);         // a decent player, for tests and the attract mode
 Input mashPlay(World& w);                         // runs at the nearest foe and hammers the sword: the player the fights must refuse
 bool aimBomb(const World& now, const World& later, float& x, float& z);   // where a bomb thrown now would go; true if on a ghost
-float ringAt(const Haz& h);                      // how far the wave has gone (H_RING); under 0: she has not fallen yet
-float threadAngle(const Haz& h);                  // where the turning thread points now (H_THREAD)
+void standIn(const Bounds& b, float& x, float& z);   // back to where Clare can stand
+float ringAt(const Haz& h, float t); inline float ringAt(const Haz& h) { return ringAt(h, h.t); }                      // how far the wave has gone (H_RING); under 0: she has not fallen yet
+float threadAngle(const Haz& h, float t); inline float threadAngle(const Haz& h) { return threadAngle(h, h.t); }                  // where the turning thread points now (H_THREAD)
 void foresee(const World& now, Vision& out, bool deep);
 }  // namespace sol

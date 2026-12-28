@@ -77,8 +77,10 @@ const char* const GIFT_TEXT[GIFTS][6] = {   // name, what it does in one line, a
     {"THE BLUE THREAD", "LE FIL BLEU", "The blue ball comes twice as fast", "La pelote bleue vient deux fois plus vite",
         "This one looks for you. I have to tie it down.", "Celui-ci te cherche. Je suis obligée de l'attacher."},
     {"THE SECOND SIGHT", "LA SECONDE VUE", "You see blows two seconds ahead", "Tu vois les coups deux secondes avant",
-        "That is the one I began with.", "C'est par celui-là que j'ai commencé."}};
-const int GIFT_MESH[GIFTS] = {TM_BOOTS, TM_BOOTS, TM_BOOTS, TM_SWORD, TM_SWORD, TM_BOMBS, TM_BOMBS, TM_HAND, TM_HEART, TM_HEART, -1, -1, TM_EYE};   // -1: the blue ball of thread
+        "That is the one I began with.", "C'est par celui-là que j'ai commencé."},
+    {"QUICKSILVER", "LE VIF-ARGENT", "The world slows down, and you do not", "Le monde ralentit, et toi non",
+        "Let the world drag its feet. Not yours.", "Le monde peut traîner les pieds. Pas toi."}};
+const int GIFT_MESH[GIFTS] = {TM_BOOTS, TM_BOOTS, TM_BOOTS, TM_SWORD, TM_SWORD, TM_BOMBS, TM_BOMBS, TM_HAND, TM_HEART, TM_HEART, -1, -1, TM_EYE, TM_BOOTS};   // -1: the blue ball of thread
 const float SLAB_HOLD = .8f;                  // how long a burst keeps a slab down
 const int   THREADS = 20, KNOT = 6, KNOTS = 2;   // loose ends in the whole world; how many make one more knot of life; at most
 const float GONE = 9999;                      // where the obstacles of an opened way go: one of no width would still stop her

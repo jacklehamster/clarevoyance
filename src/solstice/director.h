@@ -7,6 +7,7 @@
 #include "prompts.h"
 #include "regions.h"
 #include "sets.h"
+#include "between.h"
 #include "sim.h"
 #include "../stage/synth.h"
 namespace sol {
@@ -48,7 +49,7 @@ public:
 private:
     enum Mode { M_TITLE, M_PLAY, M_DYING, M_REWIND, M_CREDITS };
     std::vector<Cmd> cmds; size_t pc = 0; int mode = M_TITLE; int chapter = 0, menu = 0; double now = 0; float modeT = 0;
-    World w; Vision vis, alt; Set set; int setId = -1; int meshA = -1, handMesh = -1, gearMesh = -1; std::vector<Actor> actors; std::vector<Ev> evs; std::vector<Part> parts; struct Chunk { st::V3 p, v; float a = 0, s = .1f; double at = 0; }; std::vector<Chunk> chunks;   // of the ice that held her
+    World w; Vision vis, alt; Between B, ghosts[4];   /* what is drawn of the world, and of its futures */ Set set; int setId = -1; int meshA = -1, handMesh = -1, gearMesh = -1; std::vector<Actor> actors; std::vector<Ev> evs; std::vector<Part> parts; struct Chunk { st::V3 p, v; float a = 0, s = .1f; double at = 0; }; std::vector<Chunk> chunks;   // of the ice that held her
     bool real() const { return set.look.real && sewn > REAL_ENDS; } static constexpr float REAL_ENDS = .5f;   // the other world (chapter 7), until it comes undone: printed letters, no music, only noises
     void noises();                               // and those are made here
     // waiting
@@ -79,9 +80,9 @@ private:
 
     // the great techniques (arcana.cpp)
     st::V3 walkFrom; int walkStill = 0; bool walkLeap = false;   // W_WALK: where she last made headway, and for how long she has not
-    struct Show { bool on = false, brief = false; int cmd = -1, who[2] = {-1, -1}, grand = -1, var = 0; char join = 0; int stage = 0; float t = 0; st::V3 at; } show;   // join: '+' two together, '>' the second one breaks the first
-    std::vector<int> showSeen; float lowK = 0, waveT = -1; st::V3 waveAt, waveCol;   // already shown in this chapter: brief from then on; how low the camera is; the ring that runs over the ground afterwards
-    void startArcana(const std::string& names, int cmd, bool grand); void arcanaTick(const Keys& k); void arcanaLook(st::Frame& f); void arcanaBodies(st::Frame& f); void arcanaUi(st::Frame& f); bool caster(int who, st::V3& p) const;
+    struct Show { bool on = false; float aside = 0; int cmd = -1, who[2] = {-1, -1}, grand = -1, var = 0; char join = 0; int stage = 0; float t = 0; st::V3 at; } show;   // join: '+' two together, '>' the second one breaks the first
+    float lowK = 0, waveT = -1; st::V3 waveAt, waveCol;   // how low the camera is; the ring that runs over the ground afterwards
+    void startArcana(const std::string& names, int cmd, bool grand); void standAside(); void arcanaTick(const Keys& k); void arcanaLook(st::Frame& f); void arcanaBodies(st::Frame& f); void arcanaUi(st::Frame& f); bool caster(int who, st::V3& p) const;
 
     // a scene looked at from the ground (arcana.cpp), for as long as the story wants
     struct Lens { bool on = false; st::V3 at, to; float d = 4, dTo = 4, h = 1, hTo = 1, k = 0; } lens; bool slapLow = false; void lensLook(st::Frame& f); void thud(const Actor& a);
