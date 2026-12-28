@@ -1094,12 +1094,12 @@ camera 9 .50 2 1
 line [doubt] And prints in the snow, as wide as a cart. | Et des empreintes dans la neige, larges comme une charrette.
 camera 7.5 .34 0 -1.6
 walk 0 .8
-say man [smirk] THE SORCERER | LE SORCIER : Stop there. This orchard is mine. So is the winter. | Arrête-toi là. Ce verger est à moi. Cet hiver aussi.
-say man [cold] THE SORCERER | LE SORCIER : Four kingdoms have knelt before this cape. I raise one finger, and it rains fire. | Quatre royaumes se sont agenouillés devant cette cape. Je lève un doigt, et il pleut du feu.
-line [determined] The King's sorcerer. They say that you never raise your voice. | Le sorcier du Roi. On dit que vous n'élevez jamais la voix.
-say man [surprised] THE SORCERER | LE SORCIER : She has heard of me! Did you hear that, kitty? | Elle a entendu parler de moi ! Tu entends ça, minou ?
+say man [smirk] DARIUS | DARIUS : Stop there. I am Darius. This orchard is mine. So is the winter. | Arrête-toi là. Je suis Darius. Ce verger est à moi. Cet hiver aussi.
+say man [cold] DARIUS | DARIUS : Four kingdoms have knelt before this cape. I close my eyes, I raise one finger, and it rains fire. | Quatre royaumes se sont agenouillés devant cette cape. Je ferme les yeux, je lève un doigt, et il pleut du feu.
+line [determined] Darius, the King's sorcerer. They say that you never raise your voice. | Darius, le sorcier du Roi. On dit que vous n'élevez jamais la voix.
+say man [surprised] DARIUS | DARIUS : She has heard of me! Did you hear that, kitty? | Elle a entendu parler de moi ! Tu entends ça, minou ?
 say mochi [smug] THE CAT | LE CHAT : Meow. | Miaou.
-say man [smirk] THE SORCERER | LE SORCIER : Do not mind the cat. He insists on coming to all my battles. | Ne fais pas attention au chat. Il tient à venir à toutes mes batailles.
+say man [smirk] DARIUS | DARIUS : Do not mind the cat. He insists on coming to all my battles. | Ne fais pas attention au chat. Il tient à venir à toutes mes batailles.
 line [worried] Everybody I look at has a ghost, one second ahead. He has one. His cat has none. | Tous ceux que je regarde ont un fantôme, une seconde devant eux. Lui aussi. Pas son chat.
 line [doubt] As if the cat knew that I was looking. | Comme si le chat savait que je regarde.
 hold 0
@@ -1109,18 +1109,18 @@ allow move strike bomb dash sight
 meter .6
 mercy 1
 music duel_cat
-bossbar THE SORCERER | LE SORCIER
+bossbar DARIUS | DARIUS
 hint Fire falls where the gold circles are. Keep moving, and find out who is casting | Le feu tombe dans les cercles dorés. Reste en mouvement, et trouve qui jette les sorts
-hint2 The sorcerer always steps aside, without even looking. Is he that strong, or is somebody carrying him? | Le sorcier s'écarte toujours, sans même regarder. Si fort que ça, ou bien quelqu'un le guide ?
+hint2 Strike at Darius and he draws back, then the ground throws you on your back. And not a scratch on him | Frappe Darius : il recule, puis le sol te jette sur le dos. Et lui, pas une égratignure
 hint2 The man in red shows his GHOST to everybody. So who is hiding his? | L'homme en rouge montre son FANTÔME à tout le monde. Alors, qui cache le sien ?
-hint2 The CAT! He jumps down to cast. Once he has cast, he washes his ears: {strike} | Le CHAT ! Il saute à terre pour jeter ses sorts. Ensuite, il se lave les oreilles : {strike}
-hinthp 17 mochi He washes after each spell: {strike}. Or a bomb where he lands: it stuns him ({bomb}) | Il se lave après chaque sort : {strike}. Ou une bombe là où il atterrit : elle l'étourdit ({bomb})
+hint2 The CAT! Nothing reaches him in the green circle of Darius. But he likes to go for a walk: {strike} | Le CHAT ! Dans le cercle vert de Darius, rien ne l'atteint. Mais il aime se promener : {strike}
+hinthp 19 mochi He is wary now. Leave him alone, and he will stroll off again | Il se méfie, maintenant. Laisse-le tranquille, et il repartira se promener
 barkhp 17 mochi THE CAT | LE CHAT : Ow! My EAR! | Aïe ! Mon OREILLE !
 arcanahp 14 mochi man RAIN OF FIRE | PLUIE DE FEU
-barkhp 11 mochi THE SORCERER | LE SORCIER : Kitty, do not stand under my spells. | Minou, ne reste pas sous mes sorts.
+barkhp 11 mochi DARIUS | DARIUS : Kitty, do not stand under my spells. | Minou, ne reste pas sous mes sorts.
 arcanahp 7 mochi man RAIN OF FIRE | PLUIE DE FEU
 barkhp 6 mochi THE CAT | LE CHAT : Four kingdoms, child! FOUR! | Quatre royaumes, petite ! QUATRE !
-barkhp 3 mochi THE SORCERER | LE SORCIER : Tremble! ...Are you all right, kitty? | Tremble ! ...Ça va, minou ?
+barkhp 3 mochi DARIUS | DARIUS : Tremble! ...Are you all right, kitty? | Tremble ! ...Ça va, minou ?
 fight
 music none
 allow
@@ -1130,9 +1130,9 @@ stand 1.5
 pose mochi hurt
 pose man idle
 wait 1
-say man [doubt] THE SORCERER | LE SORCIER : I am raising my finger. Nothing is falling. | Je lève le doigt. Rien ne tombe.
+say man [doubt] DARIUS | DARIUS : I am raising my finger. Nothing is falling. | Je lève le doigt. Rien ne tombe.
 line [surprised] The sorcerer is your cat. | Le sorcier, c'est votre chat.
-say man [surprised] THE SORCERER | LE SORCIER : Kitty? ...He is afraid of brooms. | Minou ? ...Il a peur des balais.
+say man [surprised] DARIUS | DARIUS : Kitty? ...He is afraid of brooms. | Minou ? ...Il a peur des balais.
 pose mochi recover
 music lake
 say mochi [cold] MOCHI | MOCHI : He does not hear me. He used to sell combs at a fair. I needed somebody whom people would look at. | Il ne m'entend pas. Il vendait des peignes, sur une foire. Il me fallait quelqu'un que l'on regarde.
@@ -1151,7 +1151,7 @@ line [shut] ... | ...
 line [smile] Every night, a little before four, something enormous goes over my roof. It smells of warm milk. | Toutes les nuits, un peu avant quatre heures, quelque chose d'énorme passe au-dessus de mon toit. Ça sent le lait chaud.
 say mochi [surprised>smile] MOCHI | MOCHI : ...What time is it? | ...Quelle heure est-il ?
 line [smile] One second to four. Hold on to my coat. | Quatre heures moins une seconde. Accrochez-vous à mon manteau.
-say man [smile] THE COMB SELLER | LE MARCHAND DE PEIGNES : Off you go, kitty. The terrible sorcerer can spare you for one evening. Be back for dinner! | Va, minou. Le terrible sorcier peut se passer de toi un soir. Rentre pour le dîner !
+say man [smile] DARIUS | DARIUS : Off you go, kitty. The terrible sorcerer can spare you for one evening. Be back for dinner! | Va, minou. Le terrible sorcier peut se passer de toi un soir. Rentre pour le dîner !
 sew 0 1.4
 wait 1.5
 

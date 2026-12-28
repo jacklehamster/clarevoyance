@@ -7,7 +7,7 @@ static const int CELL_W=128, CELL_H=112, SHEET_COLS=16, SHEET_DIRS=5;
 static const float CELL_PX=0.02620f, CELL_FOOT=20.0f;
 static const int CELL_FINE=2; static const float CELL_DIST=20.0f;
 static const SheetDef SHEETS[] = {
-  {"clare",33,1.00f,8,{{"idle",0,6},{"run",6,8},{"slash",14,5},{"slash2",19,5},{"dash",24,2},{"hurt",26,2},{"kneel",28,3},{"vow",31,2},}},
+  {"clare",37,1.00f,9,{{"idle",0,6},{"run",6,8},{"slash",14,5},{"slash2",19,5},{"dash",24,2},{"hurt",26,2},{"kneel",28,3},{"vow",31,2},{"fall",33,4},}},
   {"shadow",21,1.00f,4,{{"idle",0,6},{"run",6,8},{"slash",14,5},{"vow",19,2},}},
   {"guard",27,1.00f,7,{{"idle",0,4},{"run",4,8},{"windup",12,4},{"strike",16,2},{"recover",18,4},{"hurt",22,1},{"die",23,4},}},
   {"lancer",27,1.00f,7,{{"idle",0,4},{"run",4,8},{"windup",12,4},{"strike",16,2},{"recover",18,4},{"hurt",22,1},{"die",23,4},}},
@@ -31,7 +31,7 @@ static const SheetDef SHEETS[] = {
   {"stag",4,0.88f,1,{{"idle",0,4},}},
   {"whale",6,1.00f,1,{{"idle",0,6},}},
   {"cat",19,1.00f,6,{{"idle",0,4},{"run",4,4},{"windup",8,4},{"strike",12,2},{"recover",14,4},{"hurt",18,1},}},
-  {"man",11,1.00f,3,{{"idle",0,4},{"run",4,6},{"cast",10,1},}},
+  {"man",25,1.00f,6,{{"idle",0,4},{"run",4,6},{"cast",10,3},{"alone",13,4},{"stride",17,6},{"back",23,2},}},
   {"snail",4,1.00f,1,{{"idle",0,4},}},
   {"skiv",4,1.00f,1,{{"idle",0,4},}},
   {"father",4,1.00f,1,{{"idle",0,4},}},

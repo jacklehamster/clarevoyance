@@ -230,17 +230,22 @@ void theWitchAndTheDoctor() {
         CHECK(won[0] <= 4); CHECK(won[1] >= 11); }
 }
 
-// The man with the cat: he is not the wizard, and he has nothing to do with it. Only the cat can be beaten, once he has cast.
+// Darius and his cat. The man is not the wizard: struck at, he draws back (he runs, he never vanishes) and the ground throws Clare on her back. The cat strolls about as long as nobody minds him;
+// struck, he stays near his man, and nothing reaches him in that circle.
 void theCatIsTheWizard() {
-    { World w; w.b.round = 10; w.p.z = 4; w.spawn(K_MAN, 0, -3); w.spawn(K_MOCHI, 0, -3); int away = 0; CHECK(w.foes() == 1);      // whoever runs after the man gets nowhere
-        for (int i = 0; i < 60 * HZ; i++) { const Enemy& m = w.e[0]; Input in; float dx = m.x - w.p.x, dz = m.z - w.p.z, d = std::hypot(dx, dz); in.mx = dx / d; in.mz = dz / d; in.strike = d < 1.8f && i % 9 == 0; std::vector<Ev> ev; w.p.hp = PLAYER_HP; int hp = w.e[1].hp; if (w.e[1].st == E_RECOVER) in.strike = false; w.step(in, &ev); for (const Ev& e : ev) away += e.k == EV_EVADE && e.a == K_MAN; CHECK(w.e[0].st != E_WIND && w.e[0].st != E_STRIKE); if (w.e[1].carried()) CHECK(w.e[1].hp == hp); }
-        CHECK(away >= 3); CHECK(w.e[0].on && w.foes() == 1); }
+    { World w; w.b.round = 10; w.p.z = 4; w.spawn(K_MAN, 0, -3); w.spawn(K_MOCHI, 0, -3); int away = 0, falls = 0; CHECK(w.foes() == 1);      // whoever runs after the man gets nowhere
+        for (int i = 0; i < 60 * HZ; i++) { const Enemy m = w.e[0]; Input in; float dx = m.x - w.p.x, dz = m.z - w.p.z, d = std::hypot(dx, dz); in.mx = dx / d; in.mz = dz / d; in.strike = d < 1.8f && i % 9 == 0; std::vector<Ev> ev; w.p.hp = PLAYER_HP; const int hp = w.e[1].hp; const bool safe = w.sheltered(w.e[1]); w.step(in, &ev); for (const Ev& e : ev) { away += e.k == EV_EVADE && e.a == K_MAN; falls += e.k == EV_HURT && w.p.fell; }
+            CHECK(w.e[0].st != E_WIND && w.e[0].st != E_STRIKE); CHECK(std::hypot(w.e[0].x - m.x, w.e[0].z - m.z) < .2f); if (safe) CHECK(w.e[1].hp == hp); }
+        CHECK(away >= 3); CHECK(falls >= 2); CHECK(w.e[0].on && w.foes() == 1); }
+    { float calm = 0, wary = 0; int n = 0, m = 0, out = 0; for (int seed = 1; seed <= 12; seed++) for (int struck = 0; struck < 2; struck++) { World w; w.rng = seed * 7919; w.b.round = 10; w.p.z = 4; w.spawn(K_MAN, 0, -3); w.spawn(K_MOCHI, 0, -3);      // left alone he goes everywhere; struck at, he remembers it
+            for (int i = 0; i < 40 * HZ; i++) { w.p.hp = PLAYER_HP; w.p.inv = 99; if (struck) w.e[1].fear = 200; w.step(Input(), nullptr); if (i < 3 * HZ) continue; const float d = std::hypot(w.e[1].x - w.e[0].x, w.e[1].z - w.e[0].z); if (struck) { wary += d; m++; } else { calm += d; n++; out += !w.sheltered(w.e[1]); } } }
+        std::printf("solstice: the cat is %.1f m from Darius when nobody minds him (out of the circle %d %% of the time), %.1f m when he is wary\n", calm / n, 100 * out / n, wary / m); CHECK(calm / n > 1.8f * wary / m); CHECK(out > n / 2); }
     int won[2] = {0, 0}, hurts[2] = {0, 0}; float secs[2] = {0, 0};
-    for (int reads = 0; reads < 2; reads++) for (int seed = 1; seed <= 12; seed++) { World w; w.rng = seed * 7919; w.b.round = 10; w.p.z = 4; w.mercy = 1; w.spawn(K_MAN, 0, -3); w.spawn(K_MOCHI, 0, -3); Vision v; int i = 0;
-        for (; i < 120 * HZ && !w.truce && w.p.st != P_DEAD; i++) { foresee(w, v, false); w.step(reads ? botPlay(w, v) : mashPlay(w), nullptr); }
+    for (int reads = 0; reads < 2; reads++) for (int seed = 1; seed <= 12; seed++) { World w; w.rng = seed * 7919; w.b.round = 10; w.p.z = 4; w.mercy = 1; w.spawn(K_MAN, 0, -3); w.spawn(K_MOCHI, 0, -3, 20); Vision v; int i = 0;
+        for (; i < 180 * HZ && !w.truce && w.p.st != P_DEAD; i++) { foresee(w, v, false); w.step(reads ? botPlay(w, v) : mashPlay(w), nullptr); }
         won[reads] += w.truce; if (w.truce) CHECK(w.e[1].hp == 1 && w.e[1].st == E_STUN); hurts[reads] += w.hurtsTaken; secs[reads] += i / (float)HZ / 12; }
     std::printf("solstice: 12 duels with Mochi: hammering wins %d (%.0f s), reading wins %d (%.0f s, %d blows taken)\n", won[0], secs[0], won[1], secs[1], hurts[1]);
-    CHECK(won[0] <= 4); CHECK(won[1] >= 11);
+    CHECK(won[0] <= 1); CHECK(won[1] >= 10);
 }
 
 // The Unsewn One cannot stop: it runs until the edge of the world stops it, and only then does a plain cut go in. What falls out of it dies with it.
@@ -442,10 +447,10 @@ void threadsAreNoShortcut() {
     { World a; a.b.round = 8; a.p.z = 4; a.spawn(K_SEAM, 0, -5.6f); World b = a; b.p.gifts = ALL; bool same = true; for (int i = 0; i < 40 * HZ && same; i++) { a.p.hp = b.p.hp = PLAYER_HP; Input in; in.mx = std::sin(i * .03f); in.mz = std::cos(i * .05f); in.dash = i % 50 == 0; a.step(Input(), nullptr); b.step(in, nullptr); same = a.e[0].x == b.e[0].x && a.e[0].z == b.e[0].z && a.e[0].st == b.e[0].st && a.e[0].t == b.e[0].t; } CHECK(same); }
     struct { const char* who; void (*set)(World&); } D[] = {
         {"the Seamstress", [](World& w) { w.b.round = 8; w.spawn(K_SEAM, 0, -5.6f); }},
-        {"Mochi", [](World& w) { w.b.round = 10; w.mercy = 1; w.spawn(K_MAN, 0, -3); w.spawn(K_MOCHI, 0, -3); }},
+        {"Mochi", [](World& w) { w.b.round = 10; w.mercy = 1; w.spawn(K_MAN, 0, -3); w.spawn(K_MOCHI, 0, -3, 20); }},
         {"the King", [](World& w) { w.b.round = 9; w.canBomb = w.canDash = 1; w.spawn(K_KING, 0, -4); }}};
-    for (auto& d : D) { int won[2] = {0, 0}; float secs[2] = {0, 0}; for (int reads = 0; reads < 2; reads++) for (int seed = 1; seed <= 12; seed++) { World w; w.rng = seed * 7919; w.p.z = 4; w.p.gifts = ALL; lives(w); d.set(w); Vision v; int i = 0; for (; i < 120 * HZ && w.foes() && !w.truce && w.p.st != P_DEAD; i++) { foresee(w, v, false); w.step(reads ? botPlay(w, v) : mashPlay(w), nullptr); } won[reads] += w.p.st != P_DEAD && i < 120 * HZ; secs[reads] += i / (float)HZ / 12; }
-        std::printf("solstice: 12 duels with %s, every thread taken: hammering wins %d (%.0f s), reading wins %d (%.0f s)\n", d.who, won[0], secs[0], won[1], secs[1]); CHECK(won[1] >= 9); if (d.set != D[1].set) CHECK(won[0] == 0); }
+    for (auto& d : D) { int won[2] = {0, 0}; float secs[2] = {0, 0}; for (int reads = 0; reads < 2; reads++) for (int seed = 1; seed <= 12; seed++) { World w; w.rng = seed * 7919; w.p.z = 4; w.p.gifts = ALL; lives(w); d.set(w); Vision v; int i = 0; for (; i < 180 * HZ && w.foes() && !w.truce && w.p.st != P_DEAD; i++) { foresee(w, v, false); w.step(reads ? botPlay(w, v) : mashPlay(w), nullptr); } won[reads] += w.p.st != P_DEAD && i < 180 * HZ; secs[reads] += i / (float)HZ / 12; }
+        std::printf("solstice: 12 duels with %s, every thread taken: hammering wins %d (%.0f s), reading wins %d (%.0f s)\n", d.who, won[0], secs[0], won[1], secs[1]); CHECK(won[1] >= 9); CHECK(won[0] <= (d.set == D[1].set ? 1 : 0)); }
 }
 
 void test_solstice() {

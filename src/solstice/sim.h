@@ -32,6 +32,9 @@ const int   EDGE_T = 150;                      // after a rush through a blow, t
 enum Gift { GF_STRIDE, GF_FAR, GF_AGAIN, GF_REACH, GF_FORCE, GF_BLAST, GF_VOLLEY, GF_ECHO, GF_HEART, GF_VEIL, GF_LONG, GF_SOON, GF_EYE, GIFTS };
 const float STRIDE_K = 2, FAR_K = 1.6f, REACH_K = 1.5f, BLAST_K = 1.7f, LONG_K = 2, SOON_K = 2;
 const int   TOUGH = 18, TOUGH_FROM = 2;   // the great ones of the later chapters are ready for her: each thread she holds past the second makes them this much (%) harder to wear down. Common soldiers are not
+const float CIRCLE_R = 2.1f, PUSH_R = 3.0f;    // round Darius nothing reaches the cat; how far he throws back whoever comes too near
+const int   PUSH_SHOWN = 50;                   // from the finger he lifts to the end of the blow
+const int   HURT_T = 18, FALL_T = 48;          // a blow, and one that throws her on her back
 const int   FORCE_K = 2, VOLLEY_K = 2, ECHO_T = HORIZON + 20, MAX_ECHO = 3, HEART_HP = 3, VEIL_T = 132, EYE_K = 2;
 
 enum Kind : uint8_t { K_GUARD, K_LANCER, K_ARCHER, K_BRUTE, K_HIRI, K_HELPER, K_SPIROLO, K_DOLLR, K_DOLLB, K_AMBLICO, K_KING, K_SEAM, K_DESIRIS, K_MAD, K_MAN, K_MOCHI, K_BOAR, K_SCRAP, K_BEAR, K_DUMMY, K_COUNT };   // K_BOAR: the first of the creatures, a thing that fell off the loom; K_SCRAP: what falls out of it; K_BEAR: the second, one head sleeps while the other fights
@@ -41,7 +44,7 @@ enum PSt : uint8_t { P_FREE, P_STRIKE, P_DASH, P_HURT, P_DEAD };   // P_DASH: th
 
 struct Enemy {
     uint8_t kind = 0, st = E_IDLE, on = 0, hidden = 0, lie = 0, atk = 0, seen = 0, var = 0;
-    int16_t t = 0, hp = 1, hpMax = 1, part = 0, cd = 0, flash = 0, evade = 0, combo = 0, cdSide = 0, x0 = 0, wary = 0;   // x0: where a straw man is in his swing
+    int16_t t = 0, hp = 1, hpMax = 1, part = 0, cd = 0, flash = 0, evade = 0, combo = 0, cdSide = 0, x0 = 0, wary = 0, fear = 0;   // x0: where a straw man is in his swing; fear: how long the cat will remember that somebody struck at him
     float x = 0, z = 0, yaw = 0, dx = 0, dz = 1, tx = 0, tz = 0;
     bool carried() const { return kind == K_MOCHI && var; }                    // in the arms of the man: nothing reaches him there
     bool friendly() const { return kind == K_DESIRIS && var; }                 // Desiris, on the last night: she fights beside Clare
@@ -54,14 +57,15 @@ struct Cut { float x = 0, z = 0, yaw = 0; int16_t t = 0; uint8_t on = 0, foe = 0
 struct Echo { float x = 0, z = 0, yaw = 0; int16_t t = 0; uint8_t on = 0; };   // GF_ECHO: a cut given to a ghost; it waits there for whoever comes (on 1), then lands (on 2: only drawn)
 struct Bomb { float x0 = 0, z0 = 0, x = 0, z = 0; int16_t t = 0; uint8_t on = 0; };   // from her hand (x0,z0) to (x,z); bursts at t = 0
 struct Shot { float x = 0, z = 0, vx = 0, vz = 0; int16_t life = 0; uint8_t on = 0, kind = 0, from = 0; };   // kind 0 arrow, 1 shard/needle
-enum HazKind : uint8_t { H_DISC, H_HOLE, H_HAND, H_FIST, H_NEEDLE, H_THREAD, H_SPIKE, H_FLASK, H_FIRE, H_PAW, H_FROST, H_RING };   // H_FIST: where an unseen helper will strike; H_THREAD: a taut thread turning about the origin; x = first angle, z = which way, r = reach; H_SPIKE: ice that comes up; H_FLASK: thrown by the Doctor; H_FIRE: falls from the sky; H_PAW: a step of a cat too big to be seen; H_FROST: Desiris's, for the King alone; H_RING: the ground gives under a great weight, and the wave goes out from there: one leaps over it (ringAt)
+enum HazKind : uint8_t { H_DISC, H_HOLE, H_HAND, H_FIST, H_NEEDLE, H_THREAD, H_SPIKE, H_FLASK, H_FIRE, H_PAW, H_FROST, H_RING, H_PUSH };   // H_FIST: where an unseen helper will strike; H_THREAD: a taut thread turning about the origin; x = first angle, z = which way, r = reach; H_SPIKE: ice that comes up; H_FLASK: thrown by the Doctor; H_FIRE: falls from the sky; H_PAW: a step of a cat too big to be seen; H_FROST: Desiris's, for the King alone; H_RING: the ground gives under a great weight, and the wave goes out from there: one leaps over it (ringAt); H_PUSH: whoever stands too near Darius is thrown on her back
 struct Haz { float x = 0, z = 0, r = 1; int16_t t = 0; uint8_t on = 0, kind = 0, from = 0; };
 struct Player {
     float x = 0, z = 0, yaw = 3.14159f, vx = 0, vz = 0, dx = 0, dz = -1, hx = 0, hz = 0;  // hx,hz: habit (smoothed velocity)
-    uint8_t st = P_FREE, swing = 0, sight = 0; uint8_t air = 0; int16_t t = 0, hp = PLAYER_HP, inv = 0, dashCd = 0, buffer = 0, slipT = 0, edge = 0, combo = 0, comboT = 0, bombCd = 0;
+    uint8_t st = P_FREE, swing = 0, sight = 0; uint8_t air = 0, fell = 0; int16_t t = 0, hp = PLAYER_HP, inv = 0, dashCd = 0, buffer = 0, slipT = 0, edge = 0, combo = 0, comboT = 0, bombCd = 0;
     float meter = 0;                            // the Sight, 0..1
     uint32_t gifts = 0; bool has(int g) const { return gifts >> g & 1; }
     float blast() const { return BOMB_R * (has(GF_BLAST) ? BLAST_K : 1); }   // how wide her bombs burst
+    // fell: that blow has thrown her on her back, and it takes her a while to get up
     float leap = 1;                             // how long this leap is, against the usual one. air: something is under her, she lands on the other side
     float height() const;                       // of her feet, in metres
 };
@@ -96,6 +100,7 @@ struct World {
     Enemy* dummy(float x, float z, float dx, float dz, float reach, float speed);   // a straw man on a rail: slides about (x,z), never strikes
     Enemy* join(float x, float z);              // Desiris comes to fight beside Clare
     void startGrand(int kind, int var = 0);      // `var`: which of his great patterns (Hiri has three)                  // everybody holds still while the great pattern of `kind` falls; then he is out of breath
+    bool sheltered(const Enemy& e) const;       // the cat, in the circle of his man: nothing reaches him there
     int  foes() const;                          // living enemies that count
     void step(const Input& in, std::vector<Ev>* ev);          // one player tick (and maybe a world tick)
     void stepWorld(std::vector<Ev>* ev);                      // one world tick, Clare inert

@@ -168,3 +168,4 @@ side place, and goes through every gate of the road) and `tests/test_solstice.cp
 | S44 | Bombs stun | Any fight. | A bomb no longer kills: three lights turn round the head of whoever it caught, and the sword finishes. A great one wakes at the first cut. |
 | S45 | The Clock Hand | One of the thirteen objects. | Strike at a ghost, in the empty air: a blue blow stays there, and hits whoever walks into it, half as hard. |
 | S46 | The washing lines, the lanternman's village | Start of chapter II (`SOL_CHAPTER=2`). | Leaps from sheet to sheet over the forest, arrows, rolling bales; then a village without a light, a bed in the square, and what the mitten was for. |
+| S47 | Darius and his cat | Chapter IV (`SOL_CHAPTER=4`). | The cat strolls all over the orchard; struck at, he goes back to Darius and stays near him. In the green circle nothing reaches him. Strike at Darius: he draws back, shuts his eyes, lifts one finger, and Clare is thrown on her back. |

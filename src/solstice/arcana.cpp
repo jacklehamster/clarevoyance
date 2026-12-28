@@ -24,6 +24,7 @@ const float THREE_QUARTERS = .785f;       // they turn to us for the gesture, st
 const float RING_FAR = 11, RING_T = .75f;
 const float STEP = 1.f / HZ;
 const int DRAWN_W = 960, DRAWN_H = 688;
+const float OVER_WALL = 1.25f;
 const float EMBLEM_X = 640, EMBLEM_Y = 316, EMBLEM_R = 300;
 // Where the power is in each drawing, in its own pixels: held, then let go. The emblem: broken lines about (0,0), y down, 1 = EMBLEM_R; a 9 lifts the needle.
 struct Craft { const char* name; int sheet, kind; V3 col, deep; float hand[2][2]; std::vector<float> emblem; };
@@ -35,7 +36,7 @@ const Craft CRAFTS[] = {
     {"hiri", SH_HIRI, K_HIRI, {1.45f, .78f, .20f}, {.20f, .07f, .02f}, {{339, 464}, {480, 420}}, {-.55f, 1.05f, -.80f, .25f, -1.75f, -.35f, UP, UP, -.80f, .25f, -.95f, -.95f, UP, UP, -.35f, .10f, 0, -1.20f, UP, UP, .30f, .10f, .85f, -1.0f, UP, UP, .70f, .40f, 1.60f, -.50f, UP, UP, -.80f, .25f, -.35f, .10f, .30f, .10f, .70f, .40f, .55f, 1.05f, -.55f, 1.05f}},
     {"amblico", SH_AMBLICO, K_AMBLICO, {1.0f, .42f, 1.35f}, {.12f, .02f, .20f}, {{595, 289}, {480, 500}}, {-1.6f, -.9f, 0, 0, 1.6f, -.9f, UP, UP, -1.7f, .4f, 0, 0, 1.7f, .4f, UP, UP, -.4f, 1.1f, 0, 0, .3f, -1.2f, UP, UP, -.98f, -.55f, -.95f, .22f, -.24f, .66f, .92f, .22f, .92f, -.52f, .18f, -.72f, -.98f, -.55f}},
     {"twins", SH_DOLLR, K_DOLLR, {1.35f, .30f, .42f}, {.18f, .01f, .05f}, {{468, 433}, {480, 330}}, {-1.8f, .10f, -1.1f, -.38f, -.4f, -.62f, .4f, -.62f, 1.1f, -.38f, 1.8f, .10f, UP, UP, -1.8f, .55f, -1.1f, 1.0f, -.4f, 1.2f, .4f, 1.2f, 1.1f, 1.0f, 1.8f, .55f, UP, UP, -1.1f, -.38f, -1.1f, 1.0f, UP, UP, 1.1f, -.38f, 1.1f, 1.0f, UP, UP, -1.8f, .32f, 1.8f, .32f}},
-    {"man", SH_MAN, K_MOCHI, {1.40f, .48f, .16f}, {.18f, .02f, .06f}, {{448, 488}, {704, 384}}, {-1.0f, .35f, -1.15f, -1.05f, -.45f, -.62f, .45f, -.62f, 1.15f, -1.05f, 1.0f, .35f, .45f, .95f, -.45f, .95f, -1.0f, .35f, UP, UP, -.9f, .35f, -1.8f, .15f, UP, UP, -.9f, .50f, -1.8f, .65f, UP, UP, .9f, .35f, 1.8f, .15f, UP, UP, .9f, .50f, 1.8f, .65f}},
+    {"man", SH_MAN, K_MOCHI, {1.40f, .48f, .16f}, {.18f, .02f, .06f}, {{448, 488}, {209, 143}}, {-1.0f, .35f, -1.15f, -1.05f, -.45f, -.62f, .45f, -.62f, 1.15f, -1.05f, 1.0f, .35f, .45f, .95f, -.45f, .95f, -1.0f, .35f, UP, UP, -.9f, .35f, -1.8f, .15f, UP, UP, -.9f, .50f, -1.8f, .65f, UP, UP, .9f, .35f, 1.8f, .15f, UP, UP, .9f, .50f, 1.8f, .65f}},
 };
 const int CRAFT_COUNT = sizeof CRAFTS / sizeof CRAFTS[0];
 int craftOf(const std::string& n) { for (int i = 0; i < CRAFT_COUNT; i++) if (n == CRAFTS[i].name) return i; return -1; }
@@ -87,6 +88,7 @@ void Director::arcanaTick(const Keys& k) {
 void Director::arcanaLook(Frame& f) {
     if (!show.on) lowK = std::max(0.f, lowK - LOW_OUT * STEP * (lowK * .8f + .2f)); if (lowK <= .001f) return; const float k = smoothIn(lowK), s = std::sin(f.camYaw), c = std::cos(f.camYaw); V3 at = show.at, me{w.p.x, 0, w.p.z}, d = me - at; const float side = d.x * c - d.z * s, near = d.x * s + d.z * c;   // where Clare is, seen from him: to the right, towards us
     const float back = LOW_NEAR + std::max(0.f, near) + std::fabs(side) * .38f; V3 aim{at.x + c * side * .32f, LOW_AIM + .06f * back, at.z - s * side * .32f}, eye{at.x + c * side * .42f + s * back, LOW_EYE, at.z - s * side * .42f + c * back};
+    if (w.b.round > 0) eye.y += clamp((std::hypot(eye.x, eye.z) - w.b.round) * .9f, 0, OVER_WALL);   // from outside, it looks over the low wall, not at it
     const float j = std::sin(f.time * 77) * shake * .03f; aim.y += j; f.at = f.at + (aim - f.at) * k; f.eye = f.eye + (eye - f.eye) * k; f.eye.y = std::max(f.eye.y, LOW_EYE); f.fovY += (LOW_FOV - f.fovY) * k; f.post.focus = f.post.focus + (back - f.post.focus) * k; f.gauze = false;
     const Craft& w0 = CRAFTS[std::max(0, show.who[0])]; f.stars = std::max(f.stars, k); f.aurora = std::max(f.aurora, 1.5f * k); f.skyTop = f.skyTop + (w0.deep * .35f - f.skyTop) * (k * .8f); f.skyHor = f.skyHor + (w0.deep * 1.3f + w0.col * .06f - f.skyHor) * (k * .7f); }
 
