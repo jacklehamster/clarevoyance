@@ -424,6 +424,7 @@ one second late: throw it at the ghost of where he will be. The bomb does NOT ki
 - `src/solstice/prompts.h` — the names of the controls for the keyboard and for Xbox, PlayStation and Switch pads. A text
   never names a key: write `{strike}`, `{bomb}`, `{dash}`, `{walk}`… The last device touched decides (`theScreenNamesTheRightButton`).
   Three keys, side by side, and no more: SPACE the sword, X the leap, Z the bomb (the user asked for it, then had the sword and the leap swapped, and finds one more button a nuisance).
+  The older keys (SHIFT, B, J, K, the mouse buttons) are GONE, the user asked for it: never put one back. ENTER and a click only say yes.
   A second set, asked for too: WASD, SPACE the sword, O the leap, P the bomb. Both are always alive; `KEYSET` is the one the screen names (TAB changes it: arrows, WASD, ZQSD; so does using the other; remembered). Q and E turn the camera. `PRINTED` is what is really written on each key; an AZERTY keyboard is recognised by the system, the browser, or the first letter typed (`learned`)
   Slowed, the world steps once in `SIGHT_SLOW`, but everybody is drawn on the way to the next step (`between.h`; the user wants the same frame rate as ever): `theSlowWorldIsSmooth`. Draw from `B` and `ghosts`, not from `w`.
   The Sight (slow world) therefore has NO button: it is a thing on the ground, a blue ball of thread (`World::gem`, `dropGem`), that falls beside Clare once her meter is full, only where there is somebody to fight; walking over it slows the world. Never give it a button back

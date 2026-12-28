@@ -97,9 +97,8 @@ void key(SDL_Scancode k) {
     switch (k) {
     case SDL_SCANCODE_X: case SDL_SCANCODE_O: KEYSET = k == SDL_SCANCODE_O; pressed.in.dash = pressed.ok = true; break;     // the leap
     case SDL_SCANCODE_Z: case SDL_SCANCODE_P: KEYSET = k == SDL_SCANCODE_P; pressed.in.bomb = true; break;                    // the bomb: two sets of keys, the last one used is the one the screen names
-    case SDL_SCANCODE_SPACE: case SDL_SCANCODE_J: case SDL_SCANCODE_RETURN: pressed.in.strike = pressed.ok = true; break;
-    case SDL_SCANCODE_LSHIFT: case SDL_SCANCODE_RSHIFT: case SDL_SCANCODE_K: pressed.in.dash = true; break;
-    case SDL_SCANCODE_B: pressed.in.bomb = true; break;
+    case SDL_SCANCODE_SPACE: pressed.in.strike = pressed.ok = true; break;                                                       // the sword. No other key fights: the old ones (SHIFT, J, K, B) are gone, the user asked for it
+    case SDL_SCANCODE_RETURN: pressed.ok = true; break;                                                                           // only says yes
     case SDL_SCANCODE_TAB: nextKeys(); game.keysAt = game.now; break;
     case SDL_SCANCODE_Q: pressed.turnL = true; break;
     case SDL_SCANCODE_E: pressed.turnR = true; break;
@@ -129,7 +128,7 @@ void poll() {
     SDL_Event e; while (SDL_PollEvent(&e)) switch (e.type) {
         case SDL_QUIT: running = false; break;
         case SDL_KEYDOWN: game.device = D_KEYS; if (!e.key.repeat) { learn(e.key.keysym.scancode, e.key.keysym.sym); key(e.key.keysym.sym == SDLK_m ? SDL_SCANCODE_M : e.key.keysym.scancode); } break;   /* M is not in the same place on a French keyboard */
-        case SDL_MOUSEBUTTONDOWN: game.device = D_KEYS; if (e.button.button == SDL_BUTTON_LEFT) pressed.in.strike = pressed.ok = true; if (e.button.button == SDL_BUTTON_MIDDLE) pressed.in.dash = true; break;
+        case SDL_MOUSEBUTTONDOWN: game.device = D_KEYS; if (e.button.button == SDL_BUTTON_LEFT) pressed.ok = true; break;   /* a click only says yes */
         case SDL_CONTROLLERDEVICEADDED: if (SDL_GameController* c = SDL_GameControllerOpen(e.cdevice.which)) use(c); break;
         case SDL_CONTROLLERDEVICEREMOVED: if (SDL_GameController* c = SDL_GameControllerFromInstanceID(e.cdevice.which)) { SDL_GameControllerClose(c); if (c == pad) { pad = nullptr; if (game.device != D_KEYS) game.unplugged(); } } break;
         case SDL_CONTROLLERAXISMOTION: if (std::abs((int)e.caxis.value) > PAD_MOVED) use(SDL_GameControllerFromInstanceID(e.caxis.which)); break;
@@ -137,7 +136,7 @@ void poll() {
     const Uint8* s = SDL_GetKeyboardState(nullptr); Input& in = pressed.in; in.mx = (float)((s[SDL_SCANCODE_D] || s[SDL_SCANCODE_RIGHT]) - (s[SDL_SCANCODE_A] || s[SDL_SCANCODE_LEFT])); in.mz = (float)((s[SDL_SCANCODE_S] || s[SDL_SCANCODE_DOWN]) - (s[SDL_SCANCODE_W] || s[SDL_SCANCODE_UP]));
     if (pad) { float x = SDL_GameControllerGetAxis(pad, SDL_CONTROLLER_AXIS_LEFTX) / 32767.f, y = SDL_GameControllerGetAxis(pad, SDL_CONTROLLER_AXIS_LEFTY) / 32767.f; if (x * x + y * y > .06f) { in.mx = x; in.mz = y; } static bool pushed = false; const bool push = std::fabs(x) > .6f; if (push && !pushed && game.choosing()) (x < 0 ? pressed.turnL : pressed.turnR) = true; pushed = push; static bool leant = false; const bool lean = std::fabs(y) > .6f; if (lean && !leant && game.paused) pressed.up = true; leant = lean; } }
 void step() {
-    const Uint8* s = SDL_GetKeyboardState(nullptr); pressed.holding = s[SDL_SCANCODE_SPACE] || s[SDL_SCANCODE_X] || s[SDL_SCANCODE_O] || s[SDL_SCANCODE_J] || s[SDL_SCANCODE_K] || (pad && (SDL_GameControllerGetButton(pad, SDL_CONTROLLER_BUTTON_A) || SDL_GameControllerGetButton(pad, SDL_CONTROLLER_BUTTON_B) || SDL_GameControllerGetButton(pad, SDL_CONTROLLER_BUTTON_X)));
+    const Uint8* s = SDL_GetKeyboardState(nullptr); pressed.holding = s[SDL_SCANCODE_SPACE] || s[SDL_SCANCODE_X] || s[SDL_SCANCODE_O] || (pad && (SDL_GameControllerGetButton(pad, SDL_CONTROLLER_BUTTON_A) || SDL_GameControllerGetButton(pad, SDL_CONTROLLER_BUTTON_B) || SDL_GameControllerGetButton(pad, SDL_CONTROLLER_BUTTON_X)));
     game.tick(pressed); Input held = pressed.in; pressed = Keys(); pressed.in.mx = held.mx; pressed.in.mz = held.mz; }
 void resize() {
     int w, h;
