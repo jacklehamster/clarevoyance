@@ -210,9 +210,9 @@ test-door-solstice: $(SOL_BIN)
 # A chapter played again goes back to before it: what was learnt since is forgotten, what was learnt before and what is hers is not.
 test-memory-solstice: $(SOL_BIN)
 	@mkdir -p $(TEST_DIR)/solstice/memory
-	@SOL_BOT=1 SOL_CHAPTER=8 SOL_VARS="before=1;@before=3;after=1;@after=9;rope=1;t_x=1;gift8=2;" SOL_SHOTS=$(TEST_DIR)/solstice/memory SOL_TIME=2 SOL_EVERY=9999 SOL_W=320 ./$(SOL_BIN) > $(TEST_DIR)/solstice/memory.log 2>&1
+	@SOL_BOT=1 SOL_CHAPTER=8 SOL_VARS="before=1;@before=3;after=1;@after=9;rope=1;slabs=1;t_x=1;gift8=2;" SOL_SHOTS=$(TEST_DIR)/solstice/memory SOL_TIME=2 SOL_EVERY=9999 SOL_W=320 ./$(SOL_BIN) > $(TEST_DIR)/solstice/memory.log 2>&1
 	@grep "^MEMORY" $(TEST_DIR)/solstice/memory.log
-	@grep "^MEMORY" $(TEST_DIR)/solstice/memory.log | tr ' ;' '\n\n' > $(TEST_DIR)/solstice/memory.txt; for v in before=1 t_x=1 gift8=2; do grep -qx "$$v" $(TEST_DIR)/solstice/memory.txt || { echo "forgot $$v"; exit 1; }; done; for v in after=1 rope=1; do ! grep -qx "$$v" $(TEST_DIR)/solstice/memory.txt || { echo "still knows $$v"; exit 1; }; done
+	@grep "^MEMORY" $(TEST_DIR)/solstice/memory.log | tr ' ;' '\n\n' > $(TEST_DIR)/solstice/memory.txt; for v in before=1 t_x=1 gift8=2; do grep -qx "$$v" $(TEST_DIR)/solstice/memory.txt || { echo "forgot $$v"; exit 1; }; done; for v in after=1 rope=1 slabs=1; do ! grep -qx "$$v" $(TEST_DIR)/solstice/memory.txt || { echo "still knows $$v"; exit 1; }; done
 
 # After the end: the credits, the title, and the story from the start, by each of the last roads.
 test-places-solstice: $(SOL_PLACES:%=test-place-solstice-%)

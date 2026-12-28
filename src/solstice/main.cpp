@@ -141,7 +141,7 @@ void step() {
 void resize() {
     int w, h;
 #ifdef __EMSCRIPTEN__
-    double cw, ch; emscripten_get_element_css_size("#canvas", &cw, &ch); double dpr = emscripten_get_device_pixel_ratio(); double k = std::min(dpr, 1920.0 / std::max(1.0, cw)); w = (int)(cw * k); h = (int)(ch * k); if (w != fbW || h != fbH) emscripten_set_canvas_element_size("#canvas", w, h);
+    double cw, ch; emscripten_get_element_css_size("#canvas", &cw, &ch); double dpr = emscripten_get_device_pixel_ratio(); double k = std::min(dpr, 1920.0 / std::max(1.0, cw)); w = (int)(cw * k); h = (int)(ch * k); int aw = 0, ah = 0; emscripten_get_canvas_element_size("#canvas", &aw, &ah); if (w > 8 && h > 8 && (aw != w || ah != h)) emscripten_set_canvas_element_size("#canvas", w, h);   // what the canvas really is, not what it was last told: SDL changes it too when the window does, and the picture then filled one corner only
 #else
     SDL_GL_GetDrawableSize(win, &w, &h);
 #endif
@@ -197,7 +197,7 @@ int main(int, char**) {
 #if !defined(__APPLE__) && !defined(__EMSCRIPTEN__)
     glewExperimental = GL_TRUE; glewInit();
 #endif
-    SDL_GL_SetSwapInterval(1); if (!st::gfxInit("art/solstice") || !game.load(env("SOL_STORY", "src/levels/solstice/story.txt")) || !game.load(env("SOL_WORLD", "src/levels/solstice/world.txt"))) return 1; if (!headless) game.remember(loadStr("memory")); if (*env("SOL_VARS")) game.remember(env("SOL_VARS")); game.botSide = *env("SOL_SIDE") != 0;
+    SDL_GL_SetSwapInterval(1); if (!st::gfxInit("art/solstice") || !game.load(env("SOL_STORY", "src/levels/solstice/story.txt")) || !game.load(env("SOL_WORLD", "src/levels/solstice/world.txt"))) return 1; if (!headless) { game.remember(loadStr("memory")); game.forgetsPuzzles(); } if (*env("SOL_VARS")) game.remember(env("SOL_VARS")); game.botSide = *env("SOL_SIDE") != 0;
     if (!headless && loadInt("edition") < EDITION) { int c = loadInt("chapter"), r = loadInt("resume"); for (int e = std::max(1, loadInt("edition")); e < EDITION; e++) { const int in = CAME_IN[e - 1]; if (c >= in) c++; if (r - 1 >= in) r++; } saveInt("chapter", c); saveInt("resume", r); saveInt("edition", EDITION); const std::string m = shifted(game.memory()); game.remember(m); saveStr("memory", m); saveStr("mark", ""); }   // chapters came between others that people had already played
     if (*env("SOL_KEYS")) KEYSET = atoi(env("SOL_KEYS")); game.gallery = env("SOL_FACES"); game.lowDuels = *env("SOL_LOW");
     game.build = __DATE__ ", " __TIME__; if (!headless) keep("open " + game.build);

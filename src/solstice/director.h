@@ -51,7 +51,7 @@ public:
     int  refused = 0; bool finished = false;
     double now = 0, keysAt = -99;                // TAB: when the keys were changed, so that the screen says so
     std::string status() const;
-    std::string memory() const; void remember(const std::string& s); void dates(); void goesBack(int n); static const int UNDATED = -1;   // what she has found and done, for good
+    std::string memory() const; void remember(const std::string& s); void dates(); void goesBack(int n); void forgetsPuzzles(); static const int UNDATED = -1;   // what she has found and done, for good
     void visit(const std::string& place);        // tests: straight into a place
     bool botSide = false;                        // the bot looks behind every gate of the road, and comes back
 private:
