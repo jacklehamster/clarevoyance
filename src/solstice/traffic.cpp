@@ -1,5 +1,5 @@
 // traffic.cpp — the street of the White City (chapter 7): cars that drive, a lamp that turns red for whoever wants to cross, and the
-// doors of the clinic, which open once somebody has been spoken to (`shut VAR`). Nobody is ever run over: they stop.
+// doors of the clinic, which open for whoever comes near. Nobody is ever run over: they stop.
 #include <algorithm>
 #include <cmath>
 #include "director.h"
@@ -17,7 +17,7 @@ const float STOP = 4.6f, BEHIND = 6.2f, BEFORE_HER = 3.6f;                     /
 const float WANTS_X = 3.6f, WANTS_Z = 3.4f, RED_AT_LEAST = 5, AMBER = 1.1f;    // how near the crossing one waits; seconds
 const float HUSHED = .35f, CAR_Y = 0;                                          // what is left of the noise of the street when they all stand still
 const uint32_t PAINT[6] = {0xa8241e, 0xd8dade, 0x1e3a66, 0x26282b, 0x8a9298, 0xe8e4d8};
-const float LEAF = .66f, SLIDES = 1.24f; const float DOOR_SPEED = 1.1f;        // the doors of the clinic: half a door, how far it slides
+const float LEAF = .66f, SLIDES = 1.24f; const float DOOR_SPEED = 1.5f, DOOR_Z = -9, DOOR_SEES = 4.6f, DOOR_WIDE = 3.2f;        // the doors of the clinic: half a door, how far it slides; how fast, where they are, from how near they see somebody
 int glow(uint32_t c) { Builder b; b.ball({0, 0, 0}, {.095f, .095f, .035f}, 12, mt(c, M_MATT, 1.6f)); return gfxMesh(b.v, b.i); }
 int walker(uint32_t c) { Builder b; const Mat m = mt(c, M_MATT, 1.5f); b.ball({0, .072f, 0}, {.018f, .018f, .010f}, 8, m); b.box({0, .015f, 0}, {.020f, .036f, .006f}, m); for (int q = -1; q <= 1; q += 2) { b.box({q * .016f, -.052f, 0}, {.007f, .040f, .006f}, m, 0, 0, q * .22f); b.box({q * .031f, .014f, 0}, {.006f, .032f, .006f}, m, 0, 0, q * .30f); } return gfxMesh(b.v, b.i); }
 }  // namespace
@@ -25,7 +25,7 @@ int walker(uint32_t c) { Builder b; const Mat m = mt(c, M_MATT, 1.5f); b.ball({0
 bool Director::across(float x) const { return !cars.empty() && (x < ROAD_MID) != (w.p.x < ROAD_MID); }
 
 void Director::traffic() {
-    { const float to = shutBy.empty() || var(shutBy) ? 1.f : 0.f; if (setId == SET_TILL && place.empty() && to > 0 && doorsK == 0) synthSfx(SFX_BELL, .35f, 0, 1.7f); doorsK = to > doorsK ? std::min(to, doorsK + DOOR_SPEED / HZ) : to; }
+    { const float to = std::fabs(w.p.x) < DOOR_WIDE && w.p.z - DOOR_Z < DOOR_SEES ? 1.f : 0.f; if (setId == SET_TILL && place.empty() && to > 0 && doorsK == 0) synthSfx(SFX_BELL, .35f, 0, 1.7f); doorsK += clamp(to - doorsK, -DOOR_SPEED / HZ, DOOR_SPEED / HZ); }   // the doors of the clinic open for anybody who comes near, always: nobody is locked in (the user insists)
     if (setId != SET_CITY || !place.empty() || set.cars < 0) return;
     const float dt = 1.f / HZ; if (cars.empty()) for (int k = 0; k < CARS; k++) { const int l = k & 1; cars.push_back({FROM[l] + (TO[l] - FROM[l]) * (k / 2 + .18f + .5f * hash2(k, 7)) / (CARS / 2), SPEED, (uint8_t)l, (uint8_t)((k * 5 + k / 3) % 6)}); }
     // whoever stands at the crossing is let through; it stays red for as long as there is somebody on the road

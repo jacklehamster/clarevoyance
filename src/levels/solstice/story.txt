@@ -1944,6 +1944,9 @@ wait 1.8
 
 chapter 7 THE WHITE CITY | LA VILLE BLANCHE
 # no `goal` here, on purpose: the player must believe that they have just come out of a virtual world
+# they have their own names until the lady at the till gives them the others (`take id_a`, `take id_b`)
+let has_id_a 0
+let has_id_b 0
 set lab dream
 music none
 wear gown
@@ -2054,6 +2057,7 @@ bars 0
 allow move
 hint {walk}: the way out is straight ahead | {walk} : la sortie est tout droit
 let returned 0
+let called 0
 let bagknown 0
 let has_id_a 0
 let has_id_b 0
@@ -2067,17 +2071,28 @@ let has_bread 0
 let has_coin 0
 let has_towel 0
 let has_marble 0
-!returned when near 0 -7.0 1.5
+# the doors open for anybody: nobody is kept here. It is the lady at the till who calls them back
+!returned !called when near 0 -8.2 1.6
+let called 1
 bars 1
-line [doubt] The doors do not open. | Les portes ne s'ouvrent pas.
-say desiris [cold] DESIRIS WINTER | DESIRIS WINTER : Ask her. The lady at the till, on the right. | Demande-lui. La dame à la caisse, à droite.
+say cashier The lady at the till | La caissière : Miss! Madam! You are leaving without your things! | Mademoiselle ! Madame ! Vous partez sans vos affaires !
+line [doubt] What things? | Quelles affaires ?
+say desiris [cold] DESIRIS WINTER | DESIRIS WINTER : Go and see what she wants. We will go out afterwards. | Va voir ce qu'elle veut. On sortira après.
+walk .7 -4.0
 bars 0
 hint Go to the lady at the till, on the right, and talk to her: {strike} | Va voir la dame à la caisse, à droite, et parle-lui : {strike}
 end
+!returned ?called when near 0 -8.2 1.6
+bars 1
+say cashier The lady at the till | La caissière : Your things, miss! It only takes a minute! | Vos affaires, mademoiselle ! Il y en a pour une minute !
+walk .7 -4.0
+bars 0
+end
 !returned when talk cashier
+let called 1
 bars 1
 camera 6.4 .17 2.6 -2.9
-say cashier The lady at the till | La caissière : Not so fast, you two! Your bracelets, please. | Pas si vite, vous deux ! Vos bracelets, s'il vous plaît.
+say cashier The lady at the till | La caissière : There you are! I have your things here. Your bracelets, please. | Ah, vous voilà ! J'ai vos affaires ici. Vos bracelets, s'il vous plaît.
 wait .4
 say cashier The lady at the till | La caissière : [smile] So? How was the game? | Alors ? Il était comment, ce jeu ?
 line [doubt] What game? | Quel jeu ?
@@ -2111,10 +2126,10 @@ say desiris [sad] DESIRIS WINTER | DESIRIS WINTER : Somebody used to call me tha
 say cashier The lady at the till | La caissière : You see? It is coming back already. And the key to your flat: the tower, seventh floor. | Vous voyez ? Ça revient déjà. Et la clé de votre appartement : la tour, septième étage.
 take key
 line [worried] I have never had a key. | Je n'ai jamais eu de clé.
-say cashier The lady at the till | La caissière : [worried] And no driving for a week, madam. After what happened to you... | Et pas de voiture pendant une semaine, madame. Après ce qui vous est arrivé...
+say cashier The lady at the till | La caissière : [worried] And you, madam, do not tire yourself. After what happened to you... | Et vous, madame, ne vous fatiguez pas trop. Après ce qui vous est arrivé...
 say desiris [surprised] DESIRIS WINTER | DESIRIS WINTER : What happened to me? | Qu'est-ce qui m'est arrivé ?
 say cashier The lady at the till | La caissière : [sad] ...It will come back. It is better when it comes by itself. | ...Ça va revenir. C'est mieux quand ça vient tout seul.
-say cashier The lady at the till | La caissière : [smile] There, the doors are open. Have a good day, Clarisse. Goodbye, Deborah. | Voilà, les portes sont ouvertes. Bonne journée, Clarisse. Au revoir, Deborah.
+say cashier The lady at the till | La caissière : [smile] There, you have everything. Have a good day, Clarisse. Goodbye, Deborah. | Voilà, vous avez tout. Bonne journée, Clarisse. Au revoir, Deborah.
 bars 0
 let returned 1
 end
@@ -2131,7 +2146,7 @@ when talk waiting2
 say waiting2 Somebody waiting | Quelqu'un qui attend : Is it true that one forgets that it is a game? | C'est vrai qu'on oublie que c'est un jeu ?
 line [sad] I don't know. | Je ne sais pas.
 end
-shut returned
+stay returned
 explore -7.2 0
 allow
 fade 1 1 1 1 .7

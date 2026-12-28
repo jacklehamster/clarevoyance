@@ -28,7 +28,7 @@ Asked for by the user. Their words, in short: "I want to try to make it an enorm
 
 ## Added after the first playtest (all asked for by the user)
 
-- The cashier explains only when spoken to; the doors of the clinic open afterwards. She gives back two wallets: Clarisse Martin, Deborah Lambert.
+- The doors of the clinic open for anybody; the cashier calls the two of them back as long as they have not taken their things. She explains only when spoken to. She gives back two wallets: Clarisse Martin, Deborah Lambert.
 - Everybody who speaks has a portrait, in the style of the modern world.
 - One crosses the road on foot, when the cars have stopped, to reach the square.
 - The leap or the bomb key opens the bag: wallets, key, photo, flower, book, and whatever is found.
