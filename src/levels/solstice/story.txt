@@ -428,7 +428,7 @@ onward The road | La route
 fade 0 0 0 0 1.6
 sew 1 2.4
 when near 0 -4.6 3.6
-camera 14.5 .045 0 -5.6
+camera 14.5 .045 0 -5.6 2.6
 !saw1 think The whole forest. And behind it, the King's mountain. | Toute la forêt. Et derrière, la montagne du Roi.
 let saw1
 end
@@ -1745,6 +1745,8 @@ ice 1
 music duel_ice
 bossbar SPIROLO | SPIROLO
 hint {bomb}: your BOMBS break the ice. Leave a hole on his GOLD line. When he is stuck in it, hit him! | {bomb} : tes BOMBES brisent la glace. Laisse un trou sur sa ligne DORÉE. Quand il est coincé dedans, frappe-le !
+barkhp 11 spirolo SPIROLO | SPIROLO : Onceonceonce! Iseetheholesnow! | Unefoisuneseulefois ! Jevoislestrousmaintenant !
+hinthp 11 spirolo He runs where there is NO hole now. Wait until he has chosen his line, THEN break the ice on it: {bomb} | Il court là où il n'y a PAS de trou, maintenant. Attends qu'il ait choisi sa ligne, PUIS brise la glace dessus : {bomb}
 barkhp 5 spirolo SPIROLO | SPIROLO : Icanseeyourthoughts they are SO SLOW! | Jevoistespensées elles sont SI LENTES !
 fight
 music lake
@@ -1774,8 +1776,11 @@ hint She wears her ice like armour, and it is thin just AFTER she has cast. Dodg
 hint2 Your blade slides on the ice. Wait until her hands come down, then {strike} | Ta lame glisse sur la glace. Attends que ses mains retombent, puis {strike}
 hint2 A bomb breaks her ice and stuns her: {bomb} at her ghost, then {strike} | Une bombe brise sa glace et l'étourdit : {bomb} sur son fantôme, puis {strike}
 hint2 {dash} over a spell, then strike: a cut after a leap goes through the ice too | {dash} par-dessus un sort, puis frappe : un coup après l'élan traverse aussi la glace
-barkhp 7 desiris DESIRIS WINTER | DESIRIS WINTER : You do not scream. The others all screamed. | Tu ne cries pas. Les autres criaient tous.
-arcanahp 6 desiris desiris THE FIRST WINTER | LE PREMIER HIVER
+arcanahp 12 desiris desiris THE FIRST WINTER | LE PREMIER HIVER
+hinthp 11 desiris The small pieces hold you for a moment, the big ones too long. Free in time? {dash} over her blow, then {strike} | Les petits morceaux te tiennent un instant, les gros trop longtemps. Libre à temps ? {dash} par-dessus son coup, puis {strike}
+barkhp 10 desiris DESIRIS WINTER | DESIRIS WINTER : You do not scream. The others all screamed. | Tu ne cries pas. Les autres criaient tous.
+arcanahp 8 desiris desiris:1 THE FIRST WINTER | LE PREMIER HIVER
+arcanahp 4 desiris desiris:2 THE FIRST WINTER | LE PREMIER HIVER
 barkhp 3 desiris DESIRIS WINTER | DESIRIS WINTER : Why... won't you... FALL? | Pourquoi... tu ne... TOMBES pas ?
 fight
 music none

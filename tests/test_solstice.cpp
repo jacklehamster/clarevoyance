@@ -227,7 +227,7 @@ void theWitchAndTheDoctor() {
             for (; i < 240 * HZ && w.foes() && !w.truce && w.p.st != P_DEAD; i++) { std::vector<Ev> ev; int hp = w.e[0].hp, st = w.e[0].st; foresee(w, v, false); w.step(reads ? botPlay(w, v) : mashPlay(w), &ev); if (!reads && w.e[0].hp < hp && !w.p.edge) CHECK(st == E_RECOVER || st == E_STUN || st == E_HURT || st == E_STRIKE); }
             won[reads] += !w.foes() || w.truce; if (kind == K_DESIRIS && w.truce) CHECK(w.e[0].hp == 1 && w.e[0].st == E_STUN); hurts[reads] += w.hurtsTaken; secs[reads] += i / (float)HZ / 12; }
         std::printf("solstice: 12 duels with %s: hammering wins %d (%.0f s), reading wins %d (%.0f s, %d blows taken)\n", kind == K_MAD ? "Dr. Mad" : "Desiris", won[0], secs[0], won[1], secs[1], hurts[1]);
-        CHECK(won[0] <= 4); CHECK(won[1] >= 11); }
+        CHECK(won[0] <= (kind == K_DESIRIS ? 0 : 4)); CHECK(won[1] >= (kind == K_DESIRIS ? 7 : 11)); }   // she is meant to be hard
 }
 
 // Darius and his cat. The man is not the wizard: struck at, he draws back (he runs, he never vanishes) and the ground throws Clare on her back. The cat strolls about as long as nobody minds him;
@@ -281,9 +281,9 @@ void theBearSleepsByHalves() {
 
 // The great techniques fall where they were going to fall, whatever she does; they can be walked through, and whoever cast one is out of breath afterwards.
 void theGreatPatternsAreCertain() {
-    for (int pick : {(int)K_HIRI, (int)K_HIRI + 100, (int)K_HIRI + 200, (int)K_DESIRIS, (int)K_DOLLR, (int)K_AMBLICO, (int)K_MOCHI}) { const int kind = pick % 100, var = pick / 100;   // Hiri has three
+    for (int pick : {(int)K_HIRI, (int)K_HIRI + 100, (int)K_HIRI + 200, (int)K_DESIRIS, (int)K_DESIRIS + 200, (int)K_DOLLR, (int)K_AMBLICO, (int)K_MOCHI}) { const int kind = pick % 100, var = pick / 100;   // Hiri has three
         auto make = [&](int seed) { World w; w.rng = seed; if (kind == K_DOLLR) { w.b.x0 = -5.6f; w.b.x1 = 5.6f; w.b.z0 = -5.6f; w.b.z1 = 5.6f; } else w.b.round = 10; w.p.z = 4; w.spawn(kind, 0, -4); if (kind == K_DOLLR) w.spawn(K_DOLLB, 1, -4); if (kind == K_HIRI) { w.spawn(K_HELPER, -3, -3); w.spawn(K_HELPER, 3, -3); } w.startGrand(kind, var); return w; };
-        { World a = make(1), b = make(2); for (int i = 0; i < 20 * HZ && a.grand; i++) { a.p.hp = b.p.hp = PLAYER_HP; Input ia, ib; ib.mx = std::sin(i * .05f); ib.mz = std::cos(i * .05f); ib.strike = i % 20 == 0; a.step(ia, nullptr); b.step(ib, nullptr); bool same = a.grand == b.grand && a.grandT == b.grandT; for (int k = 0; k < MAX_HAZ; k++) same = same && a.h[k].on == b.h[k].on && a.h[k].x == b.h[k].x && a.h[k].z == b.h[k].z && a.h[k].t == b.h[k].t; if (!same) { CHECK(same); break; } }
+        { World a = make(1), b = make(2); for (int i = 0; i < 20 * HZ && a.grand; i++) { a.p.hp = b.p.hp = PLAYER_HP; Input ia, ib; ib.mx = std::sin(i * .05f); ib.mz = std::cos(i * .05f); ib.strike = i % 20 == 0; a.step(ia, nullptr); b.step(ib, nullptr); bool same = a.grand == b.grand && a.grandT == b.grandT; for (int k = 0; k < MAX_HAZ; k++) if (a.h[k].kind != H_PUSH && b.h[k].kind != H_PUSH) /* her own blow is the only thing that looks at Clare */ same = same && a.h[k].on == b.h[k].on && a.h[k].x == b.h[k].x && a.h[k].z == b.h[k].z && a.h[k].t == b.h[k].t; if (!same) { CHECK(same); break; } }
           CHECK(!a.grand); if (kind != K_HIRI) CHECK(a.e[0].st == E_STUN); }
         int hurts = 0, dead = 0, most = 0; for (int seed = 1; seed <= 12; seed++) { World w = make(seed); w.p.x = std::sin(seed * 1.f) * 4; w.p.z = std::cos(seed * 1.f) * 4; Vision v; for (int i = 0; i < 20 * HZ && w.grand && w.p.st != P_DEAD; i++) { foresee(w, v, false); w.step(botPlay(w, v), nullptr); int n = 0; for (const Haz& q : w.h) n += q.on; most = std::max(most, n); } dead += w.p.st == P_DEAD; hurts += w.hurtsTaken; }
         std::printf("solstice: great pattern %d.%d: read 12 times, %d blows taken, %d deaths, %d circles at most\n", kind, var, hurts, dead, most); CHECK(dead == 0); CHECK(hurts <= 14); CHECK(most < MAX_HAZ); }
@@ -325,6 +325,26 @@ void onlyReadingBeatsTheMachine() {
 }
 
 // After too many defeats Desiris opens the ice on Spirolo's line, never under Clare; before that she does not.
+// The great flake does not wound. A small piece holds Clare until just before the blow, a big one until it has fallen on her, and then the ice breaks and she is on her back.
+void theIceHolds() {
+    auto held = [](bool big, bool leaps, int& hp, bool& broke, bool& fell, int& tugs) { World w; w.b.round = 10; w.p.z = 4; w.spawn(K_DESIRIS, 0, -4); w.startGrand(K_DESIRIS, 0); broke = fell = false; tugs = 0; int since = -1; const int start = w.p.hp;
+        for (int i = 0; i < (big ? 420 : 200); i++) { std::vector<Ev> ev; if (i > 92 && big && !w.slapT) break; if (i == 90) { for (Haz& h : w.h) h.on = 0; Haz& h = w.h[0]; h = Haz(); h.on = 1; h.kind = H_ICE; h.x = w.p.x; h.z = w.p.z; h.r = big ? ICE_BIG : ICE_R; h.t = 1; } if (i < 90) w.p.inv = 2; if (i == 90) w.p.inv = 0; Input in; in.dash = leaps && i > 90 && i % 5 == 0; const float x = w.p.x, z = w.p.z; const bool was = w.p.held(); w.step(in, &ev); if (was && w.p.held()) CHECK(w.p.x == x && w.p.z == z);
+            for (const Ev& q : ev) { broke |= q.k == EV_THAW && q.a; tugs += q.k == EV_TUG; if (q.k == EV_ICE) since = i; } fell |= w.p.st == P_HURT && w.p.fell; if (since == i) CHECK(w.p.hp == start); } hp = start - w.p.hp; CHECK(since > 0); };
+    {   // a big one: she walks up to Clare, never in a hurry, and slaps her. Nothing else touches Clare before, and it is over soon after
+        World w; w.b.round = 10; w.p.z = 6; Enemy* e = w.spawn(K_DESIRIS, 0, -7); w.startGrand(K_DESIRIS, 0); w.p.inv = 0; for (int i = 0; i < 3; i++) w.step(Input(), nullptr); Haz& h = w.h[0]; h = Haz(); h.on = 1; h.kind = H_ICE; h.x = w.p.x; h.z = w.p.z; h.r = ICE_BIG; h.t = 1; const int start = w.p.hp; int slap = -1, over = -1; float fast = 0, near = 99;
+        for (int i = 0; i < 60 * 8 && over < 0; i++) { std::vector<Ev> ev; const float x = e->x, z = e->z; const bool was = w.p.held(); w.step(Input(), &ev); if (was && w.slapT) fast = std::fmax(fast, std::hypot(e->x - x, e->z - z) * 60); for (const Ev& q : ev) if (q.k == EV_SLAP) { slap = i; near = std::hypot(e->x - w.p.x, e->z - w.p.z); } if (slap < 0) CHECK(w.p.hp == start); if (slap >= 0 && !w.slapT) over = i; }
+        CHECK(slap > 60 && slap < 60 * 5 && over > slap && over < slap + 90); CHECK(fast > .5f && fast < 6); CHECK(near < 1.3f); CHECK(w.p.hp == start - 1); }
+    int lost, tugs; bool broke, fell; held(true, true, lost, broke, fell, tugs); CHECK(lost == 1 && broke && fell && tugs > 3); held(false, true, lost, broke, fell, tugs); CHECK(lost == 0 && !broke && !fell); held(false, false, lost, broke, fell, tugs); CHECK(lost == 1 && !broke && fell);
+}
+// Once he has fallen, Spirolo runs where there is no hole; one that opens after he has chosen, he does not see.
+void spiroloLearns() {
+    auto run = [](bool wary, int when) { World w; w.ice = 1; w.b.round = 10; w.p.z = 5; w.p.hp = 99; Enemy* e = w.spawn(K_SPIROLO, 0, -4); e->var = wary; e->hp = 9; int winds = 0, trips = 0, aim = -1;
+        for (int i = 0; i < 60 * 20 && !trips; i++) { std::vector<Ev> ev; w.p.inv = 999; auto open = [&](float x, float z) { for (Haz& h : w.h) if (!h.on) { h = Haz(); h.on = 1; h.kind = H_HOLE; h.x = x; h.z = z; h.r = 1.15f; h.t = 600; break; } };
+            if (when == 0 && i % 500 == 0) { for (Haz& h : w.h) h.on = 0; open(0, 2.6f); } if (aim >= 0 && --aim == 0) open(e->x + e->dx * 3.5f, e->z + e->dz * 3.5f);
+            w.step(Input(), &ev); for (const Ev& q : ev) { if (q.k == EV_WIND) { winds++; if (when == 1 && !e->atk) aim = 70; } trips += q.k == EV_TRIP; } }
+        CHECK(winds > 0); return trips; };
+    CHECK(run(false, 0) > 0); CHECK(run(true, 0) == 0); CHECK(run(true, 1) > 0);
+}
 void desirisHelpsWhoeverInsists() {
     for (int help = 0; help < 2; help++) { World w; w.ice = 1; w.help = (uint8_t)help; w.p.x = 0; w.p.z = 5; w.p.hp = 99; Enemy* e = w.spawn(K_SPIROLO, 0, -4); CHECK(e != nullptr); int holes = 0, trips = 0; bool under = false;
         for (int i = 0; i < 60 * 30; i++) { std::vector<Ev> ev; w.p.inv = 999; w.step(Input(), &ev); for (const Ev& q : ev) { if (q.k == EV_HOLE) { holes++; under |= std::hypot(q.x - w.p.x, q.z - w.p.z) < 1.4f; } trips += q.k == EV_TRIP; } }
@@ -458,7 +478,7 @@ void test_solstice() {
     sheLeaps();
     theSongsAreTheComposers();
     theScreenNamesTheRightButton();
-    desirisHelpsWhoeverInsists();
+    desirisHelpsWhoeverInsists(); theIceHolds(); spiroloLearns();
     theRibbonsHold();
     theStrawManIsWhereSheSaw();
     theRushGoesThrough();

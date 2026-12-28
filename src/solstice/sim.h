@@ -15,7 +15,7 @@
 namespace sol {
 const int   HZ = 60, HORIZON = 60;             // one second ahead
 const int   SIGHT_SLOW = 7;                    // in the Sight the world moves 1 tick in 7
-const int   MAX_E = 12, MAX_CUT = 28, MAX_SHOT = 28, MAX_HAZ = 64;
+const int   MAX_E = 12, MAX_CUT = 28, MAX_SHOT = 28, MAX_HAZ = 96;
 const int   PLAYER_HP = 5;
 const int   BOMB_DMG = 2;                       // knots a bomb takes from what is not alive (the Seamstress, straw men, reflections). It hurts nobody else: it only stuns
 const int   DAZE_T = 84, DAZE_GREAT = 54, WARY_T = 170;   // ticks: how long a bomb stuns a soldier, a great one; and how long a great one then shrugs off the next bombs
@@ -40,7 +40,7 @@ const int   FORCE_K = 2, VOLLEY_K = 2, ECHO_T = HORIZON + 20, MAX_ECHO = 3, HEAR
 enum Kind : uint8_t { K_GUARD, K_LANCER, K_ARCHER, K_BRUTE, K_HIRI, K_HELPER, K_SPIROLO, K_DOLLR, K_DOLLB, K_AMBLICO, K_KING, K_SEAM, K_DESIRIS, K_MAD, K_MAN, K_MOCHI, K_BOAR, K_SCRAP, K_BEAR, K_DUMMY, K_COUNT };   // K_BOAR: the first of the creatures, a thing that fell off the loom; K_SCRAP: what falls out of it; K_BEAR: the second, one head sleeps while the other fights
 inline bool giant(int kind) { return kind == K_BOAR || kind == K_BEAR; }       // the size of a cart: she cannot walk through it, and its hide turns a plain cut unless it is out of breath
 enum ESt : uint8_t { E_ENTER, E_MOVE, E_WIND, E_STRIKE, E_RECOVER, E_HURT, E_STUN, E_DEAD, E_IDLE };
-enum PSt : uint8_t { P_FREE, P_STRIKE, P_DASH, P_HURT, P_DEAD };   // P_DASH: the leap, nothing touches her
+enum PSt : uint8_t { P_FREE, P_STRIKE, P_DASH, P_HURT, P_DEAD, P_ICE };   // P_DASH: the leap, nothing touches her; P_ICE: held in the ice of Desiris (iced)
 
 struct Enemy {
     uint8_t kind = 0, st = E_IDLE, on = 0, hidden = 0, lie = 0, atk = 0, seen = 0, var = 0;
@@ -57,7 +57,7 @@ struct Cut { float x = 0, z = 0, yaw = 0; int16_t t = 0; uint8_t on = 0, foe = 0
 struct Echo { float x = 0, z = 0, yaw = 0; int16_t t = 0; uint8_t on = 0; };   // GF_ECHO: a cut given to a ghost; it waits there for whoever comes (on 1), then lands (on 2: only drawn)
 struct Bomb { float x0 = 0, z0 = 0, x = 0, z = 0; int16_t t = 0; uint8_t on = 0; };   // from her hand (x0,z0) to (x,z); bursts at t = 0
 struct Shot { float x = 0, z = 0, vx = 0, vz = 0; int16_t life = 0; uint8_t on = 0, kind = 0, from = 0; };   // kind 0 arrow, 1 shard/needle
-enum HazKind : uint8_t { H_DISC, H_HOLE, H_HAND, H_FIST, H_NEEDLE, H_THREAD, H_SPIKE, H_FLASK, H_FIRE, H_PAW, H_FROST, H_RING, H_PUSH, H_HOOF };   // H_FIST: where an unseen helper will strike; H_THREAD: a taut thread turning about the origin; x = first angle, z = which way, r = reach; H_SPIKE: ice that comes up; H_FLASK: thrown by the Doctor; H_FIRE: falls from the sky; H_PAW: a step of a cat too big to be seen; H_FROST: Desiris's, for the King alone; H_RING: the ground gives under a great weight, and the wave goes out from there: one leaps over it (ringAt); H_PUSH: whoever stands too near Darius is thrown on her back
+enum HazKind : uint8_t { H_DISC, H_HOLE, H_HAND, H_FIST, H_NEEDLE, H_THREAD, H_SPIKE, H_FLASK, H_FIRE, H_PAW, H_FROST, H_RING, H_PUSH, H_HOOF, H_ICE };   // H_FIST: where an unseen helper will strike; H_THREAD: a taut thread turning about the origin; x = first angle, z = which way, r = reach; H_SPIKE: ice that comes up; H_FLASK: thrown by the Doctor; H_FIRE: falls from the sky; H_PAW: a step of a cat too big to be seen; H_FROST: Desiris's, for the King alone; H_RING: the ground gives under a great weight, and the wave goes out from there: one leaps over it (ringAt); H_PUSH: whoever stands too near Darius is thrown on her back
 struct Haz { float x = 0, z = 0, r = 1; int16_t t = 0; uint8_t on = 0, kind = 0, from = 0; };
 struct Player {
     float x = 0, z = 0, yaw = 3.14159f, vx = 0, vz = 0, dx = 0, dz = -1, hx = 0, hz = 0;  // hx,hz: habit (smoothed velocity)
@@ -65,13 +65,14 @@ struct Player {
     float meter = 0;                            // the Sight, 0..1
     uint32_t gifts = 0; bool has(int g) const { return gifts >> g & 1; }
     float blast() const { return BOMB_R * (has(GF_BLAST) ? BLAST_K : 1); }   // how wide her bombs burst
+    int16_t iced = 0, tug = 0, wish = 0; uint8_t tries = 0; bool held() const { return st == P_ICE; }   // how long the ice holds her; tug: she pulls at it (tries: 0 to walk, 1 to strike, 2 to leap, 3 to throw), and the picture must show it; wish: a leap asked for just before it gives
     // fell: that blow has thrown her on her back, and it takes her a while to get up
     float leap = 1;                             // how long this leap is, against the usual one. air: something is under her, she lands on the other side
     float height() const;                       // of her feet, in metres
 };
 struct Input { float mx = 0, mz = 0; bool strike = false, dash = false, bomb = false; };   // strike/dash/bomb are presses
 
-enum EvKind : uint8_t { EV_SWING, EV_LAND, EV_HIT, EV_KILL, EV_HURT, EV_DEATH, EV_DASH, EV_SLIP, EV_WIND, EV_STRIKE, EV_SHOOT, EV_SLAM, EV_STEP, EV_SHATTER, EV_HOLE, EV_TRIP, EV_EVADE, EV_CLANG, EV_SIGHT_ON, EV_SIGHT_OFF, EV_CLASH, EV_CLINK, EV_TICK, EV_THROW, EV_BURST };
+enum EvKind : uint8_t { EV_SWING, EV_LAND, EV_HIT, EV_KILL, EV_HURT, EV_DEATH, EV_DASH, EV_SLIP, EV_WIND, EV_STRIKE, EV_SHOOT, EV_SLAM, EV_STEP, EV_SHATTER, EV_HOLE, EV_TRIP, EV_EVADE, EV_CLANG, EV_SIGHT_ON, EV_SIGHT_OFF, EV_CLASH, EV_CLINK, EV_TICK, EV_THROW, EV_BURST, EV_ICE, EV_TUG, EV_THAW, EV_SLAP };
 struct Ev { uint8_t k; float x, z; int a; };
 
 struct Lane { float x0 = 0, z0 = 0, x1 = 0, z1 = 0, r = 2; };   // a ribbon of ground one can walk on: everything within r of a segment
@@ -82,6 +83,7 @@ float laneDist(const Lane* l, int n, float x, float z, float* nx = nullptr, floa
 // told LEAD ticks before (gold, on the ground), and it is a function of the world's clock only.
 enum TrapKind : uint8_t { TR_NEEDLES, TR_ARROW, TR_SHEARS, TR_SPOOL, TR_THREAD, TR_STRIDE, TR_COUNT };   // a row of needles; an arrow from a wall; a pair of shears lying across the way; a great spool that rolls down it; a taut thread that turns about the origin; one of the Tall Ones, who walks by without ever looking down
 struct Trap { uint8_t kind = 0; float x0 = 0, z0 = 0, x1 = 0, z1 = 0; int16_t every = 180, at = 0; float v = 0; };   // from (x0,z0) to (x1,z1); every: ticks between two blows; at: how late it is; v: a speed, or how unequally the needles fall
+const float ICE_R = 1.0f, ICE_BIG = 1.75f; const int TUG_T = 14, HELD_FAST = 9999;   // H_ICE: what the great flake throws. The small ones hold her just until she can still leap over the next blow, the few big ones until it has fallen on her
 const int   TRAP_LEAD = 60, SNIP_T = 7;        // the warning; how long the shears stay shut
 const float TRAP_FAR = 19, SPOOL_R = 1.0f, SNIP_R = .42f, NEEDLE_R = .60f;   // beyond this they are asleep; the spool; half the width of the blades
 int  trapClock(const Trap& t, uint32_t wtick);   // ticks since its warning began
@@ -95,7 +97,7 @@ struct World {
     Bounds b; const Trap* traps = nullptr; int nTraps = 0;
     uint8_t ice = 0, sightOk = 0, canStrike = 1, canDash = 1, canBomb = 1, mercy = 0, ally = 0, lies = 0, chase = 0, truce = 0, help = 0;   // help: Desiris breaks the ice for her, or freezes the Doctor, after too many defeats; truce: nobody attacks; ally: Clare is the player's to move; mercy: the King, Desiris, Mochi or the Seamstress stops there, at that many knots; lies: false Amblicos to keep up
     uint8_t gem = 0, gemN = 0; float gemX = 0, gemZ = 0;   // the Sight is a thing on the ground (a blue ball of thread): it lies there once her meter is full and there is somebody to fight, and walking over it slows the world. No button
-    uint8_t grand = 0, grandVar = 0; int16_t grandT = 0; float grandX = 0, grandZ = 0;   // a great technique is under way: the kind of whoever casts it, since when, from where
+    uint8_t grand = 0, grandVar = 0; int16_t grandT = 0; int16_t slapT = 0; float slapV = 0;   /* a big piece holds Clare: Desiris walks up to her, slowly, and slaps her; ticks since, and how fast she walks */ float grandX = 0, grandZ = 0;   // a great technique is under way: the kind of whoever casts it, since when, from where
     float chaseZ = 0; /* chase 1: the bridge of the twins; 2: the ground only, but it runs */ int16_t chaseT = 0; int16_t bossHp = 0, bossMax = 0; int16_t hurtsTaken = 0, cutsHit = 0;
 
     Enemy* spawn(int kind, float x, float z, int hp = 0);

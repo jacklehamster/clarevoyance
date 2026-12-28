@@ -11,38 +11,6 @@ def region(b, svg, was, to):
 RIM = dict(rim=(.7, .5, .5), rimw=.62)
 TAKE = {'two': [(4, 4, 6, 4), (-3, 0, 5, 4), (-4, 74, 96, 48), (-8, 72, 92, 46)]}      # two fingers up, two folded
 
-# ================================================================== DESIRIS
-GOWN = 'M400,480 L584,456 C592,530 612,576 638,604 C662,576 690,530 698,456 L860,480 V700 H400Z'
-def desiris_a():
-    """the sky answers: an arm straight up, two fingers on a star; the other hand on her heart"""
-    r = random.Random(4); F_, C = 900, (480, 344); S = Solid(); M = rot('z', 5) @ rot('y', 14) @ rot('x', -16); at = spot(296, 470, 545, F_)
-    ha = hand(S, [(5, -2, 6, 5), (-2, 2, 7, 5), (-3, 70, 92, 46), (-6, 68, 90, 44)], [(.55, .62, .60), (-.42, .80, .42), (-.72, .60, .30), (-.40, -.50, -.75)], slim=.90, long=1.16, nail=1.4, arm=A(-6, -200, -20)); w = place(S, 0, M, at); a, b = w((-3, -92, -10)), w((-8, -330, -40)); sleeve(S, a, b, 47, 84, folds=2.4, n=7, deep=6); cuff(S, w((-3, -86, -9)), b - a, 46, 22)
-    side('desiris a, raised', w, ha, F_, C, False); tip = (ha['tips'][0] + ha['tips'][1]) / 2; star = w(tip + A(0, 16, 12)); L2 = seen(star, F_)
-    lamps = [w(tip + A(6, 4, 34)), w((26, 60, 80))]; d = render(S, lamps, F_, C); v = glow(d, S, lamps, power=[1.5, .62], reach=[90, 120], wrap=.10, sew=.12, thread=.5, amb=.05)
-    front = shade(d, S, v, D['tones'], (.12, .33, .80), rimc=D['rim'], away=(.5, -.6), ink=(1.6, 2.0), **RIM)
-    # the hand on the heart
-    S2 = Solid(); M2 = rot('z', 62) @ rot('x', 10) @ rot('y', 170); hb = hand(S2, [(9, 6, 14, 8), (2, 4, 12, 8), (-5, 6, 14, 8), (-14, 10, 16, 8)], [(.80, .55, .22), (.55, .82, .10), (.45, .88, .05), (-.5, .2, .84)], slim=.86, long=1.14, nail=1.4, arm=A(26, -190, -30)); w2 = place(S2, 0, M2, spot(752, 634, 720, F_), flip=True); a, b = w2((3, -36, -4)), w2((40, -260, -40)); sleeve(S2, a, b, 44, 74, folds=2); cuff(S2, w2((2, -28, -3)), b - a, 43, 22); side('desiris a, on her heart', w2, hb, F_, C, True)
-    l2 = A(*spot(470, 330, 430, F_)); d2 = render(S2, l2, F_, C); v2, _ = lit(d2, S2, l2, 1.5, 230, .10, sew=.12, thread=.5, amb=.04); heart = shade(d2, S2, v2, D['tones'], (.12, .34, .95), rimc=D['rim'], away=(.7, .7), ink=(1.5, 1.8), **RIM)
-    hx, hy = 612, 286; hd = Head(Z.DESIRIS, dict(E['calm'], open=0, mouth='closed', mo=0, low=0), hx, hy, 1.0, -9, True, .0006)
-    rel = blur(hd.relief((400, 210, 300), power=2.2, reach=400, sew=0, wrap=.10), 2 * K); B_ = Solid(); bust(B_, 622, 508, 1.02, 146, True, 36, 6, (14, 0)); bt = body_of(B_, flatcam(360, 150, 260), 2.0, 380, D['tones'], (.16, .42, 1.0), D['rim'], more=lambda b: region(b, GOWN, 1, 5))
-    P_ = Page(); P_.draw(flame(hx, hy - 20, L2, (ICE2, ICE), r, n=(15, 13), high=(350, 250), wide=(56, 50), lean=(.45, -1), curl=.20, blow=.72) + fill('M380,560 C300,600 200,640 130,700 H940 C920,600 830,540 700,480Z', '#0f0a34') + ''.join(strand(p, k, ('#0f0a34', '#231f6c', '#4a62c8', '#3a3f9c'), L2, 'leaf', back=(1000, 100), hairs=0, r=r, ink=0) for p, k in (([(700, 490), (800, 520), (890, 600), (930, 700)], 60), ([(500, 510), (400, 560), (300, 600), (170, 690)], 60))))
-    P_.put(bt).face(hd, D['looks'], rel).draw(line('M624,622 V690', '#6f9ee8', 3) + fur([([(556, 452), (496, 502), (542, 586), (622, 622)], 1), ([(686, 456), (744, 500), (702, 584), (628, 622)], -1)], (L2[0] + 40, L2[1] + 160), r)).over_face(hd, desiris_locks(hd, L2, r)).draw([creases(hb['marks'], w2, d2, F_, C, '#5a5fc0', .8, ('hard',)), creases(ha['marks'], w, d, F_, C, '#5a5fc0', .7)], lambda a, b: over(etch(heart, a, (.6, .66, .88)), etch(front, b, (.6, .66, .88))))
-    P_.draw(star4(*L2, 34)); return P_.finish(), L2
-def star4(x, y, s, a='#9ff0ff', b='#ffffff'): f = lambda s, k=.13: P([(x + math.cos(i * math.pi / 4) * (s if i % 2 == 0 else s * k), y + math.sin(i * math.pi / 4) * (s if i % 2 == 0 else s * k)) for i in range(8)]); return fill(f(s, .2), a) + fill(f(s * .72, .2), b)
-def desiris_b():
-    r = random.Random(4); F_, C = 640, (480, 344); S = Solid(); M = rot('z', 12) @ rot('y', 16) @ rot('x', -9); at = spot(292, 590, 268, F_); inv = lambda v: (EYE @ M).T @ (A(*v) - at)
-    elbow = inv((14, -254, 516)); ha = hand(S, [(15, -2, 13, 10), (3, 8, 8, 6), (-8, 0, 16, 12), (-26, -2, 18, 13)], [(.86, .42, .42), (.80, .60, .05), (.66, .75, -.05), (-.50, .1, .85)], slim=.90, long=1.20, nail=1.5, arm=elbow); w = place(S, 0, M, at); a = w(unit(elbow) * 40); b = A(60, -330, 640); sleeve(S, a, b, 52, 66, folds=1.0); cuff(S, w(unit(elbow) * 24), w(elbow) - at, 48, 30)
-    S2 = Solid(); M2 = rot('z', -30) @ rot('y', 32) @ rot('x', 8); hb = hand(S2, [(15, 2, 12, 8), (3, -8, 10, 6), (-8, 8, 22, 12), (-24, 0, 16, 10)], [(.85, .5, .3), (.75, .7, 0), (.6, .8, 0), (-.5, .1, .8)], slim=.90, long=1.16, nail=1.4, arm=(0, -120, 0)); w2 = place(S2, 0, M2, spot(818, 452, 900, F_), flip=True); a = w2((0, -34, 0)); b = spot(716, 566, 960, F_); sleeve(S2, a, b, 46, 86, folds=2.0, n=8); cuff(S2, w2((0, -20, 0)), b - a, 43, 26)
-    side('desiris b, thrown at us', w, ha, F_, C, False); side('desiris b, swept back', w2, hb, F_, C, True); lamp = w((22, 70, 39)); L2 = seen(lamp, F_); d = render(S, lamp, F_, C); d2 = render(S2, lamp, F_, C); v2, _ = lit(d2, S2, lamp, .95, 420, .1, sew=.12, thread=.55, amb=.03); v, _ = lit(d, S, lamp, 1.6, 86, .05, sew=.12, thread=.5, amb=.05)
-    front = shade(d, S, v, D['tones'], (.16, .42, .95), rim=(.7, .5, .5), rimw=.68, rimc=D['rim'], away=(.6, .8), ink=(1.6, 2.2)); back = shade(d2, S2, v2, D['tones'], (.10, .30, .9), away=(.7, .7), rim=(.7, .5, .5), rimc=D['rim'])
-    hx, hy = 632, 270; hd = Head(Z.DESIRIS, dict(E['angry'], mouth='open', mo=9, low=.2, iris=.86, crease=.6, open=.92), hx, hy, 1.06, -6, True, .0007); rel = blur(hd.relief((330, 520, 260), power=2.1, reach=400, sew=0, wrap=.08), 2 * K)
-    B_ = Solid(); bust(B_, 636, 498, 1.06, 146, True, 36); bt = body_of(B_, flatcam(330, 470, 240), 1.5, 300, D['tones'], (.17, .44, 1.1), D['rim'], away=(.7, .7), more=lambda b: region(b, GOWN, 1, 5))
-    cloak = fill('M560,470 C430,470 250,520 40,420 C120,560 150,620 140,690 H960 V380 C850,470 760,476 690,470Z', '#0f0a34') + ''.join(strand(p, k, ('#0f0a34', '#231f6c', '#4a62c8', '#3a3f9c'), L2, 'leaf', back=(1000, 100), hairs=0, r=r, ink=0) for p, k in (([(520, 500), (400, 500), (220, 520), (60, 432)], 40), ([(560, 520), (420, 560), (260, 600), (160, 560)], 50), ([(700, 480), (800, 500), (900, 460), (980, 390)], 44), ([(730, 520), (820, 580), (920, 600), (980, 560)], 60)))
-    P_ = Page(); P_.draw(flame(hx, hy - 20, L2, (ICE2, ICE), r, n=(10, 9), high=(400, 300), wide=(96, 80), lean=(1, -.8), blow=.68) + cloak).put(back).put(bt).face(hd, D['looks'], rel, (.13, .34))
-    P_.draw(line('M638,610 V690', '#9fe0ff', 4) + fur([([(574, 440), (512, 490), (560, 574), (636, 612)], 1), ([(704, 440), (766, 488), (712, 574), (640, 612)], -1)], L2, r)).over_face(hd, desiris_locks(hd, L2, r, 20)).draw(creases(ha['marks'], w, d, F_, C, '#8496e2', .62), lambda l: etch(front, l, (.52, .60, .86))); return P_.finish(), L2
-
-# ================================================================== HIRI
-HC = S_['rim']; WRAP = 'M340,470 C430,570 580,660 800,690 H300Z'
 def hiri_a():
     """palms joined on a light that leaks out between the fingers; seen from below"""
     r = random.Random(3); S = Solid(); F_, C = 900, (480, 344); T = rot('x', 16) @ rot('y', -40); at = spot(396, 672, 440, F_); hs = []
@@ -129,7 +97,7 @@ def amblico_b():
             x, y = seen(w(t), F_); e = A(*K2) - A(x, y); far = A(*K2) + unit(e) * 700; z = A(-e[1], e[0]) * .03 * (i - 2); o2 += ell(x, y, 6, 4.5, 'none', 'stroke="#ffd8ff" stroke-width="2.4"'); th += f'M{x:.1f},{y:.1f} Q{(x+K2[0])/2+z[0]:.1f},{(y+K2[1])/2+z[1]+12:.1f} {K2[0]},{K2[1]} L{far[0]:.0f},{far[1]:.0f} '
     P_ = Page(); P_.draw(wings(X, Y, K2, r) + flame(hx, hy - 10, K2, (LIL2, LIL), r, n=(11, 10), hairs=0, high=(235, 175), wide=(52, 46), lean=(0, -1), curl=.26, blow=.62, spread=1.4, reach=460)).put(amblico_body(X, Y, flatcam(480, 540, 240))).draw(collar(X, Y - 6, K2, r)).face(hd, AM['looks'], rel).over_face(hd, amblico_locks(hd, K2, r, 20)).draw(creases(hs[0][1]['marks'], hs[0][0], d, F_, C, '#8a5cb8', .75) + creases(hs[1][1]['marks'], hs[1][0], d, F_, C, '#8a5cb8', .75), lambda l: etch(front, l, (.66, .54, .80)))
     P_.draw(line(th, '#2a0c60', 5.6) + line(th, '#f09cff', 3) + o2 + star4(*K2, 60, '#e070ff', '#fff4ff')); return P_.finish(), K2
-COLOURS = dict(desiris_a=32, desiris_b=24, hiri_a=46, hiri_b=32, king_a=46, king_b=46, amblico_a=46, amblico_b=21)      # as many as 60 KB allow
+COLOURS = dict(hiri_a=46, hiri_b=32, king_a=46, king_b=46, amblico_a=46, amblico_b=21)      # as many as 60 KB allow
 SEE = dict(desiris=(40, 60, 170), hiri=(120, 50, 20), king=(120, 30, 40), amblico=(70, 30, 130))
 if __name__ == '__main__':
     for n in sys.argv[1:]:

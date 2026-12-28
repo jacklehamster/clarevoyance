@@ -68,6 +68,7 @@ struct Panel {
     float x = 0, y = 0, w = 1280, h = 720;         // where the drawing goes
     float hx = 640, hy = 360;                      // where the power gathers, and where it leaves from
     float go = 0;                                  // 0 the gesture is held, 1 it is let go
+    float ice = 0;                                 // Desiris: 1..2, a snowflake grows over her palm; over 2, the seconds since it burst
     int n = 0; V4 line[ARC_LINES];                 // the emblem, on the screen
 };
 struct Arcana {
@@ -96,7 +97,8 @@ struct Frame {
     V3 fogCol; float fogDen = .02f, fogH = .25f; float air = 1;
     V3 focus;                                  // centre of the shadow map and snowfall
     float snowfall = 1, snowUp = 0, wind = .3f; V3 snowCol{1, 1, 1};
-    float stars = 1, aurora = 0; float moonDisc = 1;
+    float stars = 1, aurora = 0; float moonDisc = 1; float dusk = 0;   // dusk: the great sunset, painted with the needle, instead of the two colours of the sky
+   
     float mirror = 0;                          // reflective floor at y = 0
     float groundY = 0;
     bool  real = false, indoor = false;       // the other world: nothing is sewn (FS_REAL); a room, where there is no sky to reflect

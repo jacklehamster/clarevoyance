@@ -69,6 +69,6 @@ void Director::drawTraps(Frame& f) {
 // The bot does what a player who sees does: she tries it in her head first. If going there is not safe, she waits; if waiting is not, she finds a way out.
 Input Director::careful(Input in) const {
     auto lasts = [&](const Input& go, int ticks) { World g = w; for (int i = 0; i < CARE_GO + CARE_WAIT; i++) { Input j = i < ticks ? go : Input(); if (i) j.dash = j.bomb = j.strike = false; g.step(j, nullptr); if (g.hurtsTaken > w.hurtsTaken) return i; } return 999; };
-    if (w.p.st == P_DASH || w.p.st == P_HURT) return in; if (lasts(in, CARE_GO) == 999) return in; Input still; still.bomb = in.bomb; int best = lasts(still, 1); if (best == 999) return still; Input out = still;
+    if (w.p.st == P_DASH || w.p.st == P_HURT || w.p.held()) return in; if (lasts(in, CARE_GO) == 999) return in; Input still; still.bomb = in.bomb; int best = lasts(still, 1); if (best == 999) return still; Input out = still;
     for (int k = 0; k < CARE_WAYS * 2; k++) { Input j; const float a = k * 2 * PI / CARE_WAYS; j.mx = std::sin(a); j.mz = std::cos(a); j.dash = k >= CARE_WAYS; const int l = std::max(lasts(j, CARE_GO), lasts(j, 3 * CARE_GO)); if (l > best) { best = l; out = j; } } return out; }
 }  // namespace sol
