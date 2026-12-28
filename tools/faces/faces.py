@@ -142,6 +142,7 @@ E = dict(
     determined=ex(open=.80, low=.22, lid=-.20, tilt=.3, inner=-9, outer=5, arch=.8, drop=4, mw=.95, curl=-.12, crease=.3),
     tired=ex(open=.55, low=.08, lid=.12, tilt=-.3, inner=5, outer=-5, arch=.5, gy=.7, mw=.8, curl=-.3, dark=.5),
     doubt=ex(open=.76, low=.22, asym=.28, inner=-3, outer=4, arch=1.1, skew=1, gx=.7, mw=.85, curl=-.05),
+    shy=ex(open=.58, low=.26, lid=.06, inner=8, outer=-1, arch=.9, gx=-.95, gy=.55, mw=.64, curl=.12, skew=.5, blush=2.4),      # she has remembered something, and will not say what
     shut=ex(open=0, inner=2, arch=.9, mw=.85, curl=.2),
     cold=ex(open=.68, low=.10, lid=-.08, tilt=.2, inner=-3, outer=3, arch=.8, mw=.9, curl=-.05),
     smirk=ex(open=.78, low=.30, lid=-.10, asym=.2, tilt=.3, inner=-4, outer=6, arch=1.2, gx=.2, mw=1.15, curl=.8, skew=1),
@@ -288,7 +289,7 @@ def clare(e, talk, plain=False):
     for i in range(9): x, y, w = 228 - i * 2.2 + 6 * math.sin(i * .6), 452 + i * 21, 20 - i * .9; o += rib([(x + w, y - 16), (x + w * .8, y + 4), (x + 2, y + 12), (x - w * .35, y + 22)], w, hair, r, 'leaf') + rib([(x - w, y - 6), (x - w * .8, y + 14), (x - 2, y + 22), (x + w * .35, y + 32)], w, hair, r, 'leaf')
     return o
 
-@cast('desiris', ['cold', 'calm', 'sad', 'smile', 'surprised', 'angry', 'tired'])
+@cast('desiris', ['cold', 'calm', 'sad', 'smile', 'surprised', 'angry', 'tired', 'shy'])
 def desiris(e, talk, plain=False):
     r = random.Random(3); m = dict(WOMAN, face=skull(0, 6, 0), skin='#fbeaf0', sk2='#dcc3e2', sk3='#9474b4', blush='#f08fae', white='#fbfcff', ew=33, eh=22, ir=17, nx=263, fx=356, slant=8, lash='#2a1d52', lw=8, wing=.55, iris=('#23418e', '#35a5cf', '#c8fbff'), bu=17, bw=5, brow='#8d86bb', mx=320, my=401, mw=16, lip='#b83a68', lipi='#6d1c46', lipo=.80, undero=.26, under='M196,150 H404 V214 C330,200 270,240 232,320 L196,350Z', marks=ell(286, 384, 1.8, 1.8, '#6d4a86'))
     hair, back, ice = ('#6c77bd', '#bccdf0', '#e9f3ff', '#ffffff'), ('#3f4a92', '#7f93d2', '#aebfeb', '#dcebff'), '#2a3f86'
@@ -431,7 +432,7 @@ def real(f, e, talk):
     finally: REAL[0] = 0
 @cast('gown', ['calm', 'worried', 'sad', 'surprised', 'determined', 'doubt', 'smile', 'shut'])
 def gown(e, talk): return real(clare, e, talk)
-@cast('wheel', ['calm', 'sad', 'smile', 'surprised', 'tired', 'cold', 'pain'])
+@cast('wheel', ['calm', 'sad', 'smile', 'surprised', 'tired', 'cold', 'pain', 'shy'])
 def wheel(e, talk): return real(desiris, e, talk)
 
 @cast('guard', ['calm', 'pain'])

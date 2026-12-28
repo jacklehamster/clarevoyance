@@ -17,7 +17,8 @@ namespace st {
 
 struct Vtx { V3 p, n; uint8_t c[4]; uint8_t m[4]; };  // m: material, emission, sway, snow
 enum Material : uint8_t { M_PLAIN, M_STONE, M_WOOD, M_LEAF, M_CLOTH, M_SNOW, M_ICE, M_GLOW, M_ROOF, M_COBBLE, M_WATER, M_DAMASK,
-    M_TAR, M_PAVING, M_BRICK, M_RENDER, M_GLASS, M_LACQUER, M_METAL, M_FOLIAGE, M_MATT, M_LINO, M_FABRIC, M_BARK, M_UNSEEN };   // from M_TAR on: the other world (FS_REAL). M_UNSEEN only throws a shadow
+    M_TAR, M_PAVING, M_BRICK, M_RENDER, M_GLASS, M_LACQUER, M_METAL, M_FOLIAGE, M_MATT, M_LINO, M_FABRIC, M_BARK, M_UNSEEN, M_SEA, M_LAWN };   // (M_SEA: its glow, when there is one, is minus the z of a shore, and waves break along it)
+    // from M_TAR on: the other world (FS_REAL). M_UNSEEN only throws a shadow
 
 struct Light { V3 pos, col; float radius = 6; float flicker = 0; bool casts = false; };
 
@@ -46,7 +47,7 @@ enum FxKind { FX_GLOW, FX_ARC, FX_RING, FX_DISC, FX_BEAM, FX_BLOB, FX_SHARD, FX_
 // a = 0 adds light, a = 1 covers.
 struct Fx { V3 c, u, v; int kind = 0; V4 col{1, 1, 1, 0}; V4 par; };
 
-struct Draw { int mesh; M4 model; V4 tint{1, 1, 1, 0}; };
+struct Draw { int mesh; M4 model; V4 tint{1, 1, 1, 0}; bool lines = false; };   // lines: its indices go two by two (edges, not triangles)
 
 struct UiQuad { float x, y, w, h, u0, v0, u1, v1; V4 col; float kind; float par; };   // kind 7: Frame::portraits[par] goes here
 
@@ -101,6 +102,8 @@ struct Frame {
    
     float mirror = 0;                          // reflective floor at y = 0
     float groundY = 0;
+    float hollow = 0;                         // behind the crack: 1, there is no sky ahead (z < 0); up to 2, it falls to pieces behind too
+    float water = -100;                       // the height of the sea in the other world: a body stops there
     bool  real = false, indoor = false;       // the other world: nothing is sewn (FS_REAL); a room, where there is no sky to reflect
     float lit = 1;                             // how much whatever glows by itself does (lamps that somebody puts out)
     float dread = 0, pool = 6;                 // how black it is farther than `pool` from focus; whatever a lamp lights stays

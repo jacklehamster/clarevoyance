@@ -19,3 +19,9 @@ Asked for by the user. Their words, in short: "I want to try to make it an enorm
 ## What has to change
 - The ninth day (`ninth`: everybody says the same words) and the other plain oddities are too clear a hint: remove or soften.
 - The way out is no longer where it was: it is found by walking to the edge.
+
+## Added by the user (2026-12-28)
+- The city must be as beautiful as the world after the cat, but it is the REAL modern world: landmarks, beautiful statues, "an enormous effort to make the player believe they have left the game".
+- When they go out, a cashier tells them that they were in a video game, and that memory comes back little by little.
+- It almost works on Desiris: she remembers the accident, then her childhood, odd details. Clare refuses this reality.
+- Desiris also remembers something (false) about Clare. She is embarrassed, refuses to say what it is, and **nobody ever knows**. No text may hint at the answer.

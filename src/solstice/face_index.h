@@ -5,7 +5,7 @@ struct FaceDef { const char* name; int w, h, cols, n, py; const char* expr[12]; 
 static const int FACE_W=600, FACE_H=680, FACE_PX=168, FACE_PW=264, FACE_PH=262;
 static const FaceDef FACES[] = {
   {"clare",1930,1848,5,11,182,{"calm","smile","worried","sad","tears","surprised","angry","determined","tired","doubt","shut"}},
-  {"desiris",1930,1320,5,7,210,{"cold","calm","sad","smile","surprised","angry","tired"}},
+  {"desiris",1930,1320,5,8,210,{"cold","calm","sad","smile","surprised","angry","tired","shy"}},
   {"hiri",1930,792,5,4,212,{"smug","grin","fear","sad"}},
   {"spirolo",1930,680,5,3,218,{"grin","mad","surprised"}},
   {"dollr",1930,792,5,4,200,{"smile","grin","mad","laugh"}},
@@ -15,7 +15,7 @@ static const FaceDef FACES[] = {
   {"seam",1930,680,5,2,228,{"still","fast"}},
   {"mad",1930,792,5,5,225,{"calm","grin","mad","surprised","pain"}},
   {"gown",1930,1320,5,8,182,{"calm","worried","sad","surprised","determined","doubt","smile","shut"}},
-  {"wheel",1930,1320,5,7,182,{"calm","sad","smile","surprised","tired","cold","pain"}},
+  {"wheel",1930,1320,5,8,182,{"calm","sad","smile","surprised","tired","cold","pain","shy"}},
   {"guard",1930,680,5,2,182,{"calm","pain"}},
   {"cat",1930,1056,5,6,182,{"calm","smug","angry","surprised","sad","cold"}},
   {"man",1930,792,5,5,240,{"smirk","cold","surprised","doubt","smile"}},

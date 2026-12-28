@@ -236,7 +236,10 @@ void theDoctorIsDrivenIntoTheCold() {
     int driven = 0; for (int seed = 1; seed <= 12; seed++) { World w; w.rng = seed * 7919; w.b.round = 9; w.p.z = 4; w.spawn(K_MAD, 0, -3); w.join(-4, -2); bool got = false;
         for (int i = 0; i < 60 * HZ && !got; i++) { w.p.hp = PLAYER_HP; const Enemy& m = w.e[0]; const Haz* c = nullptr; for (const Haz& h : w.h) if (h.on && h.kind == H_FROST) c = &h; Input in; float gx = m.x, gz = m.z; if (c) { float dx = m.x - c->x, dz = m.z - c->z, d = std::max(.1f, std::hypot(dx, dz)); gx += dx / d * 1.3f; gz += dz / d * 1.3f; } float dx = gx - w.p.x, dz = gz - w.p.z, d = std::hypot(dx, dz); if (d > .2f) { in.mx = dx / d; in.mz = dz / d; }
             if (c && c->t < 0 && d < .5f) { float ex = m.x - w.p.x, ez = m.z - w.p.z, q = std::hypot(ex, ez); in.mx = ex / q; in.mz = ez / q; in.strike = true; } const int hp = m.hp, st = m.st; w.step(in, nullptr); if (st != E_STUN) CHECK(w.e[0].hp >= hp - 2); got = w.e[0].st == E_STUN; } driven += got; }
-    std::printf("solstice: the Doctor, driven into the frost: %d of 12\n", driven); CHECK(driven >= 10); }
+    std::printf("solstice: the Doctor, driven into the frost: %d of 12\n", driven); CHECK(driven >= 10);
+    int thrown = 0; for (int seed = 1; seed <= 12; seed++) { World w; w.rng = seed * 7919; w.b.round = 9; w.p.z = 6; w.spawn(K_MAD, 0, -3); w.join(-4, -2); for (int i = 0; i < HZ; i++) w.step(Input(), nullptr); w.e[0].st = E_STUN; w.e[0].t = 0; bool down = false;      // the wave that breaks the ice spares nobody
+        for (int i = 0; i < 5 * HZ && !down; i++) { w.p.hp = PLAYER_HP; std::vector<Ev> ev; bool wave = false; for (const Haz& h : w.h) wave |= h.on && h.kind == H_RING && ringAt(h) > 0; w.step(Input(), &ev); for (const Ev& e : ev) down |= e.k == EV_DOWN && wave; } thrown += down; CHECK(w.e[1].on && w.e[1].st != E_DEAD); }
+    std::printf("solstice: his wave throws Desiris on her back: %d of 12\n", thrown); CHECK(thrown >= 11); }
 
 // Darius and his cat. The man is not the wizard: struck at, he draws back (he runs, he never vanishes) and the ground throws Clare on her back. The cat strolls about as long as nobody minds him;
 // struck, he stays near his man, and nothing reaches him in that circle.

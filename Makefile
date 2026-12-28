@@ -58,7 +58,7 @@ IMGDIFF   := tools/imgdiff
 TEST_FRAMES := 120
 TEST_TIME   := 2.0
 
-.PHONY: faces all build bundle run demo demo-controls demo-events demo-menu demo-world demo-quest \
+.PHONY: faces statues all build bundle run demo demo-controls demo-events demo-menu demo-world demo-quest \
         demo-explore demo-dungeon demo-village play clean \
         build-wasm run-wasm \
         deploy \
@@ -170,7 +170,7 @@ solstice: $(SOL_BIN)
 # The bot plays every chapter, without a window. Each chapter is its own test, so
 # `make -j4 test-solstice` runs them side by side. Fails if one cannot be finished.
 SOL_CHAPTERS := 0 1 2 3 4 5 6 7 8 9 10 11 12
-SOL_PLACES := woods glade camp library fair attic under market whale well home reverse woods+ fair+ attic+ whale+ well+ home+ reverse+   # +: later in the story
+SOL_PLACES := woods glade camp library fair attic under market whale well home reverse woods+ fair+ attic+ whale+ well+ home+ reverse+ cafe photo hifi square stalls lobby corridor buffet roof park beach outskirts   # +: later in the story
 SOL_SIDES := 1 2 7 8 9 10
 SOL_LATER := threads=8;twins=1;truth=1;mochi=2;skiv=1;raced=1;bells=1;hiri=1;slabs=1;flake=1;voice=1;
 test-solstice: $(SOL_CHAPTERS:%=test-solstice-%) test-end-solstice-1 test-end-solstice-2 test-end-solstice-3 test-places-solstice test-side-solstice test-door-solstice test-memory-solstice test-sound-solstice
@@ -220,7 +220,7 @@ test-place-solstice-%: $(SOL_BIN)
 # Through every gate of a chapter, back again, and on to the end of it.
 SOL_GATES_1 := 2
 SOL_GATES_2 := 2
-SOL_GATES_7 := 5
+SOL_GATES_7 := 7   # the square twice: once to look, once on her way out of the town
 SOL_GATES_8 := 1
 SOL_GATES_9 := 2
 SOL_GATES_10 := 1
@@ -258,6 +258,11 @@ arcana: build/carve
 	for s in c d; do for n in man clare; do cp build/arcana/$${n}_$$s.png art/solstice/arc_$${n}_$$s.png; done; done
 	python3 tools/faces/wake.py art/solstice
 	python3 tools/faces/breaks.py build/arcana && for s in a b c d; do cp build/arcana/seam_$$s.png art/solstice/arc_seam_$$s.png; done
+
+# Carve the statues of the White City again (tools/statues).
+statues: tools/statues/statues.cpp
+	@mkdir -p build
+	$(CXX) -std=c++17 -O3 -ffast-math -o build/statues $< && ./build/statues art/solstice/statues.bin
 
 # Repaint every character sheet from its 3D model (tools/bake).
 bake: tools/bake/bake.cpp

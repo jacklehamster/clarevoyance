@@ -1,5 +1,5 @@
 // sets.cpp — see sets.h.
-#include "sets.h"
+#include "modern.h"
 #include <cstdio>
 #include <functional>
 using namespace st;
@@ -194,7 +194,7 @@ void lab(Set& s, Builder& b) {
 }  // namespace
 
 Set buildSet(int id, bool dream, int mesh) {
-    Set s; Builder b; switch (id) { case SET_PLAZA: plaza(s, b, dream); break; case SET_ROAD: road(s, b); break; case SET_COURT: court(s, b); break; case SET_ORCHARD: orchard(s, b); break; case SET_LAKE: lake(s, b); break; case SET_BRIDGE: bridge(s, b); break; case SET_MIRRORS: mirrors(s, b); break; case SET_HOOP: hoop(s, b); break; case SET_LAB: if (dream) ward(s, b); else lab(s, b); break; case SET_CITY: street(s, b); break; default: north(s, b); }
+    Set s; Builder b; switch (id) { case SET_PLAZA: plaza(s, b, dream); break; case SET_ROAD: road(s, b); break; case SET_COURT: court(s, b); break; case SET_ORCHARD: orchard(s, b); break; case SET_LAKE: lake(s, b); break; case SET_BRIDGE: bridge(s, b); break; case SET_MIRRORS: mirrors(s, b); break; case SET_HOOP: hoop(s, b); break; case SET_LAB: if (dream) ward(s, b); else lab(s, b); break; case SET_CITY: street(s, b); break; case SET_WIRES: wires(s, b); break; case SET_TILL: townPlace(s, b, "till"); break; default: north(s, b); }
     s.mesh = gfxMesh(b.v, b.i, mesh); return s;
 }
 }  // namespace sol
