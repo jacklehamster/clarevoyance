@@ -99,7 +99,7 @@ private:
 
     void run(); bool exec(const Cmd& c); void waitStep(const Keys& k, const Input& in); void enterWait(int kind, float t = 0); void useSet(int id, bool dream);
     void checkpoint(); void die(); void restore(); void events(); void finaleTick(); Actor* actor(const std::string& n); bool speaker(const std::string& n, st::V3& p) const; void bark(const Cmd& c); void mistake(); void relearn();
-    void burst(st::V3 p, int n, st::V4 col, float sp, int kind, float up = 2); void drawWorld(st::Frame& f, const World& w, bool visions); void ui(st::Frame& f); std::string tr(const std::string& en, const std::string& fr) const { return spell(french ? fr : en, device, french); }
+    void burst(st::V3 p, int n, st::V4 col, float sp, int kind, float up = 2); void drawWorld(st::Frame& f, const World& w, bool visions); void ui(st::Frame& f); const Cmd* goalOf(const Cmd* chapter) const; std::string tr(const std::string& en, const std::string& fr) const { return spell(french ? fr : en, device, french); }
     float text(st::Frame& f, int face, float size, float x, float y, const std::string& s, st::V4 col, int align = 0, int maxChars = -1); std::vector<std::string> wrap(int face, float size, const std::string& s, float width);
 };
 }  // namespace sol

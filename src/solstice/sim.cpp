@@ -398,6 +398,14 @@ void passerby(World& w, Enemy& e) {
     if (!e.atk) { face(e, p.x, p.z); return; }
     const float dx = e.dx - e.x, dz = e.dz - e.z, d = hyp(dx, dz); if (d < MAN_THERE) { e.cd = 0; return; } const float tx = e.dx, tz = e.dz; face(e, tx, tz); go(w, e, dx / d, dz / d, MAN_SPEED); e.dx = tx; e.dz = tz; }
 
+// As long as nobody has struck at him the cat is only somebody who watches: he sits for a long time, takes a few steps, and when the two of them come and fight beside him he gets up and goes a little farther.
+const float WATCH_CLEAR = 3.4f, WATCH_NEAR = 2.2f, WATCH_FIGHT = 4.6f, WATCH_STEP = 1.1f, WATCH_ASIDE = 2.5f; const int WATCH_REST = 300, WATCH_TRIES = 10;   // how far from the fight he likes to sit; too near; how near each other they are when they fight; the shortest walk worth getting up for; his pace when he makes room; how long he sits; places he thinks of
+float offFight(const World& w, const Enemy& man, float x, float z) { const float ax = man.x, az = man.z, bx = w.p.x - ax, bz = w.p.z - az, q = bx * bx + bz * bz, k = q > 1e-4f ? std::min(1.f, std::max(0.f, ((x - ax) * bx + (z - az) * bz) / q)) : 0; return hyp(x - ax - bx * k, z - az - bz * k); }   // from the line between Darius and Clare
+bool watches(const Enemy& e) { return e.kind == K_MOCHI && e.fear <= 0 && e.hp == e.hpMax; }
+void seat(World& w, Enemy& e, const Enemy& man) {   // the nearest place, out of the way, and where she can still see him
+    float best = 1e9f; for (int k = 0; k < WATCH_TRIES; k++) { const float a = w.rnd() * 6.283f, u = CAT_FAR * std::sqrt(w.rnd()); float x = w.p.x + std::sin(a) * u, z = w.p.z + std::cos(a) * u; keepIn(w.b, x, z, E_R);
+        const float walk = hyp(x - e.x, z - e.z), off = offFight(w, man, x, z), cost = walk + (off < WATCH_CLEAR ? 20 + 5 * (WATCH_CLEAR - off) : 0) + (walk < WATCH_STEP ? 10 : 0); if (cost < best) { best = cost; e.tx = x; e.tz = z; } } }
+
 void mochi(World& w, int i, std::vector<Ev>* ev) {
     Enemy& e = w.e[i]; const Tune& t = T[K_MOCHI]; Player& p = w.p; e.t++; if (e.cd > 0) e.cd--; if (e.flash > 0) e.flash--; if (e.fear > 0) e.fear--; if (e.evade > 0) e.evade--; const bool half = e.hp * 2 <= e.hpMax; const Enemy* man = nullptr; for (const Enemy& o : w.e) if (o.on && o.kind == K_MAN) man = &o;
     if (e.var && man) { e.x = man->x; e.z = man->z; }
@@ -416,13 +424,16 @@ void mochi(World& w, int i, std::vector<Ev>* ev) {
             if (e.atk == 2) for (int r = 0; r < (half ? 2 : 1); r++) { const float a = std::atan2(p.x - x, p.z - z) + r * 1.5708f, sx = lx - std::sin(a) * PAW_STEP * 4, sz = lz - std::cos(a) * PAW_STEP * 4; for (int q = 0; q < PAWS; q++) { const float o = q & 1 ? .38f : -.38f, u = q * PAW_STEP, px = sx + std::sin(a) * u + std::cos(a) * o, pz = sz + std::cos(a) * u - std::sin(a) * o; if (w.b.round > 0 && hyp(px, pz) > w.b.round) continue; hazard(w, px, pz, PAW_R, PAW_WAIT + q * PAW_GAP + r * 12, H_PAW, i); } }   // somebody very big walks by
             return; }
         if (w.truce) return;
+        const bool calm = man && watches(e), close = calm && hyp(p.x - man->x, p.z - man->z) < WATCH_FIGHT && offFight(w, *man, e.x, e.z) < WATCH_NEAR;
+        if (close && (e.x0 <= 0 || offFight(w, *man, e.tx, e.tz) < WATCH_NEAR)) { e.cdSide = 0; seat(w, e, *man); e.x0 = CAT_WAY; }
+        if (calm && e.cdSide > 0) face(e, (p.x + man->x) / 2, (p.z + man->z) / 2);                        // he watches them
         if (e.cdSide > 0 && !(afraid && home > CIRCLE_R)) { e.cdSide--; return; }                          // he sits, and looks elsewhere
-        if (e.x0 <= 0 || (afraid && hyp(e.tx - man->x, e.tz - man->z) > CIRCLE_R * CAT_ROUND)) { const float a = w.rnd() * 6.283f, u = std::sqrt(w.rnd()); if (afraid) { e.tx = man->x + std::sin(a) * CIRCLE_R * CAT_ROUND * u; e.tz = man->z + std::cos(a) * CIRCLE_R * CAT_ROUND * u; } else { e.tx = p.x + std::sin(a) * CAT_FAR * u; e.tz = p.z + std::cos(a) * CAT_FAR * u; }   /* anywhere, but where she can see him */ keepIn(w.b, e.tx, e.tz, E_R); e.x0 = CAT_WAY; }
-        const float dx = e.tx - e.x, dz = e.tz - e.z, d = hyp(dx, dz); e.x0--; if (d < CAT_THERE) { e.x0 = 0; e.cdSide = (int16_t)(CAT_REST * (.6f + w.rnd()) * (afraid ? .5f : 1)); return; }
-        face(e, e.tx, e.tz); go(w, e, dx / d, dz / d, !afraid ? CAT_STROLL : home > CIRCLE_R ? t.speed : CAT_WARY); return; }
+        if (e.x0 <= 0 || (afraid && hyp(e.tx - man->x, e.tz - man->z) > CIRCLE_R * CAT_ROUND)) { const float a = w.rnd() * 6.283f, u = std::sqrt(w.rnd()); if (afraid) { e.tx = man->x + std::sin(a) * CIRCLE_R * CAT_ROUND * u; e.tz = man->z + std::cos(a) * CIRCLE_R * CAT_ROUND * u; } else if (calm) seat(w, e, *man); else { e.tx = p.x + std::sin(a) * CAT_FAR * u; e.tz = p.z + std::cos(a) * CAT_FAR * u; }   /* anywhere, but where she can see him */ keepIn(w.b, e.tx, e.tz, E_R); e.x0 = CAT_WAY; }
+        const float dx = e.tx - e.x, dz = e.tz - e.z, d = hyp(dx, dz); e.x0--; if (d < CAT_THERE) { e.x0 = 0; e.cdSide = (int16_t)((calm ? WATCH_REST : CAT_REST) * (.6f + w.rnd()) * (afraid ? .5f : 1)); return; }
+        face(e, e.tx, e.tz); go(w, e, dx / d, dz / d, close ? WATCH_ASIDE : !afraid ? CAT_STROLL : home > CIRCLE_R ? t.speed : CAT_WARY); return; }
     case E_WIND: face(e, p.x, p.z); if (e.t >= t.wind) { set(e, E_STRIKE); emit(ev, EV_STRIKE, e.x, e.z, e.kind); } return;
     case E_STRIKE: if (e.t >= t.strike) set(e, E_RECOVER); return;
-    default: if (e.t >= t.recover) { set(e, E_MOVE); e.cd = (int16_t)((e.fear ? t.cd : CAT_CALM) / (half ? 2 : 1)); e.x0 = e.cdSide = 0; } return; } }
+    default: if (e.t >= t.recover) { set(e, E_MOVE); e.cd = (int16_t)((e.fear ? t.cd : CAT_CALM) / (half ? 2 : 1)); if (!watches(e)) e.x0 = e.cdSide = 0; }   /* nobody minds him: he stays where he sat */ return; } }
 
 // Desiris beside Clare. She keeps out of reach, on the King's flank, and lays a circle of frost on the way from him to Clare.
 // He never studied her: he walks into it. It is for Clare to stand where he has to cross it.

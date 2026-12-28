@@ -20,7 +20,7 @@ enum Inst { I_PLUCK, I_BELL, I_PAD, I_BASS, I_DRUM, I_NOISE, I_CHOIR, I_TONE, I_
 struct Voice { bool on = false; int inst = 0; float f = 220, g = .3f, pan = 0, len = 1, a = 0, b = 0, c = 0; float t = 0, ph[4] = {0, 0, 0, 0}, lp = 0, lp2 = 0; std::vector<float> ks; int kp = 0; float send = .4f; };
 Voice voices[72]; SDL_AudioDeviceID dev = 0; bool muted = false;
 float farther = 1;   // the music, when the night takes it away (night(), below)
-Voice* play(int inst, float f, float g, float pan, float len, float a = 0, float b = 0, float send = .4f) { g *= farther;
+Voice* play(int inst, float f, float g, float pan, float len, float a = 0, float b = 0, float send = .4f) { g *= farther; pan = std::max(-1.f, std::min(1.f, pan));   // beyond the edge the root of a negative number is not a sound, and the hall would keep it for ever
     Voice* v = nullptr; float old = -1e9f; for (Voice& x : voices) { if (!x.on) { v = &x; break; } if (x.t / x.len > old) { old = x.t / x.len; v = &x; } }
     std::vector<float> ks = std::move(v->ks); *v = Voice(); v->ks = std::move(ks); v->on = true; v->inst = inst; v->f = f; v->g = g; v->pan = pan; v->len = len; v->a = a; v->b = b; v->send = send;
     if (inst == I_PLUCK) { const float period = SR / f + .5f; int n = std::max(8, (int)(period - .3f)); const float d = std::max(.1f, period - n); v->c = (1 - d) / (1 + d);   // the loop: n samples, less half a one for the average (it looks ahead), and a fraction in the all-pass
@@ -158,8 +158,9 @@ void synthRender(float* out, int frames) {
         if (tune && now >= stepAt) { farther = 1 - DREAD_AWAY * dread; seq(); farther = 1; if (tune >= TUNE_TAKES) stepAt += 1; else if (tune >= TUNE_KNIGHTS) stepAt += 60 / BANDS[tune - TUNE_KNIGHTS].bpm / BEAT_STEPS; else { const Score& s = SCORES[tune]; stepAt += 60 / s.bpm / 2 * (step % 2 ? 1 - s.swing : 1 + s.swing); } step++; }
         float l = 0, r = 0, sl = 0, sr = 0; int k = 0; for (Voice& v : voices) { if (!v.on) { k++; continue; } float y = voice(v); float gl = std::sqrt(.5f * (1 - v.pan)), gr = std::sqrt(.5f * (1 + v.pan)); l += y * gl; r += y * gr; sl += y * gl * v.send; sr += y * gr * v.send; k++; } { float d[2]; night(d); l += d[0]; r += d[1]; }
         { float d[2]; ambience(d); l += d[0]; r += d[1]; }
+        if (!std::isfinite(l + r + sl + sr)) { for (Voice& v : voices) v.on = false; l = r = sl = sr = 0; }   // whatever the cause: one click, never the silence
         if (tune >= TUNE_TAKES) { float d[2]; reel(tune - TUNE_TAKES, d); const float g = std::max(0.f, tuneGain) * (1 - DREAD_AWAY * dread); l += d[0] * g; r += d[1] * g; }
-        float o[2] = {l + hall.run(0, sl) * .85f, r + hall.run(1, sr) * .85f}; float c = 1 - muffle * .965f; for (int s = 0; s < 2; s++) { mlp[s] += (o[s] - mlp[s]) * c; mlp2[s] += (mlp[s] - mlp2[s]) * std::min(1.f, c * 1.4f); float y = muffle > .01f ? mlp2[s] * (1 + muffle * .5f) : o[s]; out[i * 2 + s] = muted ? 0 : std::tanh(y * 1.15f) * .82f; }
+        float o[2] = {l + hall.run(0, sl) * .85f, r + hall.run(1, sr) * .85f}; if (!std::isfinite(o[0] + o[1] + mlp2[0] + mlp2[1])) { hall = Hall(); o[0] = l; o[1] = r; mlp[0] = mlp[1] = mlp2[0] = mlp2[1] = 0; } float c = 1 - muffle * .965f; for (int s = 0; s < 2; s++) { mlp[s] += (o[s] - mlp[s]) * c; mlp2[s] += (mlp[s] - mlp2[s]) * std::min(1.f, c * 1.4f); float y = muffle > .01f ? mlp2[s] * (1 + muffle * .5f) : o[s]; out[i * 2 + s] = muted ? 0 : std::tanh(y * 1.15f) * .82f; }
         now += 1.0 / SR; } }
 bool slurp(const char* path, std::vector<unsigned char>& d) { FILE* f = std::fopen(path, "rb"); if (!f) return false; unsigned char b[4096]; size_t n; while ((n = std::fread(b, 1, sizeof b, f)) > 0) d.insert(d.end(), b, b + n); std::fclose(f); return !d.empty(); }
 bool synthSongs() {

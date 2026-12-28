@@ -32,7 +32,7 @@ sew .66 1.6
 walk 0 2.6
 !visit>=2 say mercer [calm>surprised] THE HABERDASHER | LA MERCIÈRE : Come in. The door is only drawn, but it opens. | Entre. La porte n'est que dessinée, mais elle s'ouvre.
 !visit>=2 line [worried] Where am I? | Où suis-je ?
-!visit>=2 say mercer [calm>doubt] THE HABERDASHER | LA MERCIÈRE : Between two days. Tomorrow is not cut yet. | Entre deux jours. Demain n'est pas encore coupé.
+!visit>=2 say mercer [calm>doubt] THE HABERDASHER | LA MERCIÈRE : Between two days. Time does not pass here. | Entre deux jours. Ici, le temps ne passe pas.
 !visit>=2 say mercer [smile>doubt] THE HABERDASHER | LA MERCIÈRE : Three things. Never two at once. What you take changes you for good. | Trois objets. Jamais deux à la fois. Celui que tu prends te change pour toujours.
 ?left>=1 !doors>=2 say mercer [calm>surprised] THE HABERDASHER | LA MERCIÈRE : You left by the door. People never see it. Here are three others. | Tu es sortie par la porte. D'habitude, personne ne la voit. En voici trois autres.
 ?left>=1 ?doors>=2 say mercer [smile>smile] THE HABERDASHER | LA MERCIÈRE : Still nothing? Three others, then. | Toujours rien ? Trois autres, alors.
@@ -117,7 +117,7 @@ wait .6
 sew 1 4
 line [tired] I have the same dream every night. | Je fais le même rêve toutes les nuits.
 line [calm] The snow falls upward. Nobody moves. | La neige tombe vers le haut. Personne ne bouge.
-line [worried] It is the winter solstice. A hooded figure stands behind the King. | C'est le solstice d'hiver. Une silhouette encapuchonnée se tient derrière le Roi.
+line [worried] It is the night of the winter solstice. Someone in a hood is standing behind the King. He is going to kill him. | C'est la nuit du solstice. Quelqu'un en capuche se tient derrière le Roi. Il va le tuer.
 camera 10.5 .50 follow
 bars 0
 allow move
@@ -135,16 +135,16 @@ fade 1 1 1 0 .05
 sfx bell
 gone hood
 wait .5
-line I throw it. I always throw it. | Je la lance. Je la lance toujours.
+line I throw a bomb at the killer. I always do. | Je lance une bombe sur l'assassin. Je la lance toujours.
 line [worried] It never goes off. | Elle n'explose jamais.
-line [worried] And there is no one there. | Et il n'y a personne.
+line [worried] And under the hood, there is nobody. | Et sous la capuche, il n'y a personne.
 camera 7 .34 0 -4.6
 wait .4
 sfx slam
 pose king kneel
 flash king
 wait .9
-line [sad] But the King falls. | Mais le Roi tombe.
+line [sad] And still, the King dies. | Et le Roi meurt quand même.
 line [calm] My name is Clare. I see what will happen. | Je m'appelle Clare. Je vois ce qui va arriver.
 line [determined] I have never been wrong. | Je ne me suis jamais trompée.
 sfx rewind
@@ -178,17 +178,17 @@ onward The attic | Le grenier
 camera 9.5 .50 follow
 fade 0 0 0 0 .7
 sew 1 2.2
-think Three nights before the solstice. This evening, I go. | Trois nuits avant le solstice. Ce soir, je pars.
+think In three nights, somebody will kill the King. I leave tonight, to warn him. | Dans trois nuits, quelqu'un va tuer le Roi. Je pars ce soir, pour le prévenir.
 hint {walk}: walk | {walk} : marcher
 when talk nb
 !asked0 say nb [calm] THE NEIGHBOUR | LA VOISINE : You cried out again. The same dream? | Tu as encore crié. Le même rêve ?
-!asked0 line [tired] The King falls. I am the one who throws. | Le Roi tombe. C'est moi qui lance.
-!asked0 say nb [calm] THE NEIGHBOUR | LA VOISINE : Your father's things are in the attic. In eleven years I have never dared to touch them. | Les affaires de ton père sont au grenier. En onze ans, je n'ai jamais osé y toucher.
+!asked0 line [tired] Somebody kills the King, and I am too late. I have to go and warn him. | Quelqu'un tue le Roi, et j'arrive trop tard. Il faut que j'aille le prévenir.
+!asked0 say nb [calm] THE NEIGHBOUR | LA VOISINE : Then take your father's bombs. They are in the attic. He disappeared eleven years ago, and I have never dared to touch them. | Alors prends les bombes de ton père. Elles sont au grenier. Onze ans qu'il a disparu, et je n'ai jamais osé y toucher.
 ?asked0 say nb [calm] THE NEIGHBOUR | LA VOISINE : There are noises in the wall, up there. Machines. They never stopped. | Il y a des bruits dans le mur, là-haut. Des machines. Elles ne se sont jamais arrêtées.
 let asked0
 end
 when near -2.4 1.9 1.3
-think She has sewn the door shut. She knew. | Elle a cousu la porte. Elle savait.
+think She sewed the door shut, to keep me here. She knew I would leave. | Elle a cousu la porte, pour me retenir. Elle savait que je partirais.
 hint Another way: the ATTIC, on the right, at the back | Un autre chemin : le GRENIER, au fond à droite
 end
 explore -4.6 3.6
@@ -233,7 +233,7 @@ think There is something behind this wall. It ticks. | Il y a quelque chose derr
 hint It has been mended, badly. It would take a good BANG | Il a été recousu, mal. Il faudrait un grand BOUM
 end
 when near -6.1 .3 .9
-think His bombs. Always the same flaw: one second late. | Ses bombes. Toujours le même défaut : une seconde de retard.
+think My father's bombs. They always go off one second late. | Les bombes de mon père. Elles explosent toujours une seconde trop tard.
 hint {bomb}: throw a BOMB. The mended wall is on the RIGHT, at the back | {bomb} : lance une BOMBE. Le mur recousu est à DROITE, au fond
 end
 ?found_bomb !wall when near 4.2 -1.9 1.4
@@ -296,7 +296,7 @@ camera 10.5 .56 follow
 onward Farther down | Plus bas
 fade 0 0 0 0 .7
 sew 1 1.6
-think He built this. Under the house, all those nights. | C'est lui qui a construit ça. Sous la maison, toutes ces nuits.
+think My father built all this. Under our house, at night, and he never told me. | C'est mon père qui a construit tout ça. Sous notre maison, la nuit, sans me le dire.
 hint GOLD on the ground: it falls there in ONE SECOND. Wait, then cross | De l'OR par terre : ça tombe là dans UNE SECONDE. Attends, puis passe
 when near 1.0 -12.2 1.8
 think A knot in his blue. If I fall, it will hold me. | Un nœud, dans son bleu. Si je tombe, il me retiendra.
@@ -363,7 +363,7 @@ think Something is rolling. Something large. | Quelque chose roule. Quelque chos
 hint Run from hole to hole, on the LEFT, then on the RIGHT. Or LEAP over it | Cours d'abri en abri, à GAUCHE, puis à DROITE. Ou BONDIS par-dessus
 end
 when near 0 -45 2.4
-think Nobody could cross this without seeing. He made it for me. | Personne ne pourrait passer ici sans voir. Il l'a fait pour moi.
+think Only somebody who sees the future can cross this. He built it for me. | Il faut voir l'avenir pour traverser ça. Il l'a construit pour moi.
 end
 explore -53
 sew 0 .8
@@ -434,7 +434,7 @@ let saw1
 end
 !saw2 when near 0 -7.4 .9
 let saw2
-think He never came home. His sword did. It was waiting here, for someone who could see. | Il n'est jamais rentré. Son épée, si. Elle attendait ici quelqu'un qui sache voir.
+think My father's sword. He never came home, but he left it here for me. | L'épée de mon père. Lui n'est jamais rentré, mais il me l'a laissée ici.
 hint {strike}: the SWORD. On the LEFT, the way down is sewn shut | {strike} : l'ÉPÉE. À GAUCHE, le chemin qui descend est cousu
 actor hood shadow -14.4 -3.6 90
 end
@@ -456,6 +456,7 @@ wait 1.5
 
 # ============================================================ 1. THE ROAD
 chapter 1 THE ROAD | LA ROUTE
+goal Clare is walking to the palace, to warn the King: somebody is going to kill him. | Clare va au palais prévenir le Roi : quelqu'un va le tuer.
 set road
 leap log -6.3 -34.6 6.3 -34.2
 leap rip -6.3 -45.4 6.3 -45.8
@@ -465,15 +466,16 @@ camera 13 .40 follow
 allow
 sew 1 3.5
 card
+wait 4.9
 bars 1
-line [determined] Two nights before the solstice. If I walk fast, I can warn the King. | Deux nuits avant le solstice. Si je marche vite, je peux prévenir le Roi.
-line The world is a cloth. Most people only feel the stitch under their thumb. | Le monde est une étoffe. La plupart des gens ne sentent que le point sous leur pouce.
-line [smile] I see where the needle goes next. | Moi, je vois où l'aiguille va passer.
+line [determined] The King dies in two nights, unless I reach the palace first. | Le Roi meurt dans deux nuits, sauf si j'arrive au palais avant.
+line I am not like other people. I see what they are going to do, one second before they do it. | Je ne suis pas comme les autres. Je vois ce que les gens vont faire, une seconde avant.
+line [smile] One second is not much. It is often enough. | Une seconde, c'est peu. Souvent, ça suffit.
 bars 0
 camera 11.5 .45 follow
 # A lesson is a voice over the walk: it never stops her, least of all when she does the right thing.
 allow move strike bomb dash
-think The King's Lanternmen. They have stopped being men. | Les Lanterniers du Roi. Ils ont cessé d'être des hommes.
+think The King's soldiers. Why are they attacking ME? I am coming to save him. | Des soldats du Roi. Pourquoi m'attaquer, MOI ? Je viens le sauver.
 spawn guard 0 -3.5 1
 tag foe {strike}: hit him | {strike} : frappe-le
 hint {strike}: the SWORD. Get close, and hit the Lanternman | {strike} : l'ÉPÉE. Approche, et frappe le Lanternier
@@ -529,16 +531,16 @@ camera 7.5 .36 .6 -42
 walk -.9 -42.1
 face 100
 line [worried] You there. Breathe. Who sent you? | Toi. Respire. Qui vous a envoyés ?
-say dying [pain] THE LANTERNMAN | LE LANTERNIER : He said you would come by this road. | Il a dit que tu viendrais par cette route.
-line [surprised] The King? He cannot know. I told no one. | Le Roi ? Il ne peut pas savoir. Je ne l'ai dit à personne.
+say dying [pain] THE LANTERNMAN | LE LANTERNIER : The palace. They told us: a red-haired girl, on this road. Stop her. | Le palais. On nous a dit : une fille rousse, sur cette route. Arrêtez-la.
+line [surprised] But I am coming to save the King! And I told no one. | Mais je viens sauver le Roi ! Et je n'en ai parlé à personne.
 say dying [pain] THE LANTERNMAN | LE LANTERNIER : He said you would say that, too. | Il a dit que tu dirais ça aussi.
-line [worried] Then someone gives orders in his name. Someone who stands right behind him. | Alors quelqu'un donne des ordres à sa place. Quelqu'un qui se tient juste derrière lui.
-say dying [pain] THE LANTERNMAN | LE LANTERNIER : Put out... the lamps. It comes to the light. | Éteins... les lampes. Elle vient à la lumière.
-line [surprised] Who comes? | Qui ça, « elle » ?
+line [worried] Then there is a traitor beside the King. He gives the orders, and he knows that I am coming. | Alors il y a un traître à côté du Roi. C'est lui qui donne les ordres, et il sait que j'arrive.
+say dying [pain] THE LANTERNMAN | LE LANTERNIER : Put out... the lamps. The beast comes to the light. | Éteins... les lampes. La bête vient à la lumière.
+line [surprised] What beast? | Quelle bête ?
 gone dying
 lamps 0
 wait 2.2
-line [worried] That is not one of his. | Ça, ce n'est pas l'un des siens.
+line [worried] That is not one of the King's soldiers. | Ça, ce n'est pas un soldat du Roi.
 music none
 clare -.9 -38.2 180
 boss boar 0 -48.6 26
@@ -581,6 +583,7 @@ use threads
 
 # ============================================================ 2. HANDS OF GOD
 chapter 2 THE HANDS OF GOD | LES MAINS DE DIEU
+goal The King's own soldiers want to stop her. Somebody at the palace gives them orders. | Les soldats du Roi veulent l'arrêter. Quelqu'un, au palais, leur donne des ordres.
 # ------------------------------------------------------------ on the way, 1: the washing lines
 let mitten 0
 place lines lines THE WASHING LINES | LES CORDES À LINGE
@@ -796,12 +799,13 @@ allow
 bars 1
 sew 1 3
 card
+wait 4.9
 camera 8 .34 0 -4.4
 say hiri [grin] HIRI | HIRI : Welcome! The road to the King goes through me. Three hundred duels, not one scratch. | Bienvenue ! Pour aller chez le Roi, on passe par moi. Trois cents duels, pas une égratignure.
 say hiri [smug] HIRI | HIRI : I never lift a finger. God strikes for me. | Je ne lève jamais le petit doigt. Dieu frappe pour moi.
 camera 9 .42 0 5
 line [worried] I see three futures around this woman. | Je vois trois futurs autour de cette femme.
-line [doubt] Three. | Trois.
+line [doubt] Three. And there is only one of her. | Trois. Et elle est toute seule.
 bars 0
 hold 0
 camera 12 .54 follow
@@ -871,11 +875,11 @@ wait 1
 music city
 say hiri [surprised] HIRI | HIRI : ...Get up. Get up, both of you. People are watching. | ...Levez-vous. Levez-vous, tous les deux. On nous regarde.
 low off
-line [doubt] Two servants in cloth the colour of nothing. | Deux serviteurs vêtus d'une étoffe couleur de rien.
+line [doubt] Two invisible servants. They were the ones who struck, all along. | Deux serviteurs invisibles. C'étaient eux qui frappaient, depuis le début.
 say hiri [fear>sad] HIRI | HIRI : ...Please. They applaud me. Do you know what that is, to be applauded? | ...Pitié. On m'applaudit. Tu sais ce que c'est, d'être applaudie ?
 line [calm] Go home, Hiri. | Rentre chez toi, Hiri.
-say hiri [sad>surprised] HIRI | HIRI : He warned me about you. "She always watches the one who is talking." | Il m'avait prévenue. « Elle regarde toujours celui qui parle. »
-line [worried] Him again. The man behind the King. | Encore lui. L'homme derrière le Roi.
+say hiri [sad>surprised] HIRI | HIRI : The man from the palace had warned me about you. "She always watches the one who is talking." | L'homme du palais m'avait prévenue. « Elle regarde toujours celui qui parle. »
+line [worried] Him again. The traitor beside the King. | Encore lui. Le traître, à côté du Roi.
 gone hiri
 gone left
 gone right
@@ -893,6 +897,7 @@ use threads
 
 # ============================================================ 3. THE GARDEN UNDER THE CITY
 chapter 3 THE GARDEN UNDER THE CITY | LE JARDIN SOUS LA VILLE
+goal To reach the palace, Clare goes under the city. | Pour aller au palais, Clare passe sous la ville.
 let sluice 0
 let washer 0
 let linen 0
@@ -953,6 +958,7 @@ bars 1
 camera 9 .34 0 41
 sew 1 2.5
 card
+wait 4.9
 line [calm] Under the city, there is another river. | Sous la ville, il y a une autre rivière.
 line [worried] It is red. I dipped a finger in it. Only dye. | Elle est rouge. J'y ai trempé un doigt. Ce n'est que de la teinture.
 bars 0
@@ -1078,6 +1084,7 @@ use threads
 
 # ============================================================ 4. THE MAN WITH THE CAT
 chapter 4 THE MAN WITH THE CAT | L'HOMME AU CHAT
+goal A sorcerer who works for the King bars the way. | Un sorcier au service du Roi lui barre la route.
 set orchard
 music court
 clare 0 7.6 180
@@ -1089,6 +1096,7 @@ allow
 bars 1
 sew 1 3.5
 card
+wait 4.9
 line [calm] An orchard in the middle of winter. It still has all its fruit. | Un verger en plein hiver. Il a encore tous ses fruits.
 camera 9 .50 2 1
 line [doubt] And prints in the snow, as wide as a cart. | Et des empreintes dans la neige, larges comme une charrette.
@@ -1109,7 +1117,7 @@ allow move strike bomb dash sight
 meter .6
 mercy 1
 music duel_cat
-bossbar DARIUS | DARIUS
+bossbar THE SORCERER | LE SORCIER
 hint Fire falls where the gold circles are. Keep moving, and find out who is casting | Le feu tombe dans les cercles dorés. Reste en mouvement, et trouve qui jette les sorts
 hint2 Strike at Darius and he draws back, then the ground throws you on your back. And not a scratch on him | Frappe Darius : il recule, puis le sol te jette sur le dos. Et lui, pas une égratignure
 hint2 The man in red shows his GHOST to everybody. So who is hiding his? | L'homme en rouge montre son FANTÔME à tout le monde. Alors, qui cache le sien ?
@@ -1135,13 +1143,13 @@ line [surprised] The sorcerer is your cat. | Le sorcier, c'est votre chat.
 say man [surprised] DARIUS | DARIUS : Kitty? ...He is afraid of brooms. | Minou ? ...Il a peur des balais.
 pose mochi recover
 music lake
-say mochi [cold] MOCHI | MOCHI : He does not hear me. He used to sell combs at a fair. I needed somebody whom people would look at. | Il ne m'entend pas. Il vendait des peignes, sur une foire. Il me fallait quelqu'un que l'on regarde.
-say mochi [smug] MOCHI | MOCHI : With hair like that, nobody has ever looked at the cat. | Avec des cheveux pareils, personne n'a jamais regardé le chat.
-line [angry] Four kingdoms. What did the King promise you for the fifth? | Quatre royaumes. Qu'est-ce que le Roi vous a promis pour le cinquième ?
-say mochi [calm>surprised] MOCHI | MOCHI : An address. | Une adresse.
-say mochi [sad>worried] MOCHI | MOCHI : My family lives on the back of something that never lands. One evening I went down, to rule a little. When I looked up, they had passed. | Ma famille vit sur le dos de quelque chose qui ne se pose jamais. Un soir, je suis descendu régner un peu. Quand j'ai levé les yeux, elle était passée.
-say mochi [cold>worried] MOCHI | MOCHI : Your King casts no spells. He finds what each of us is afraid to lose. The champion, her applause. The fast one, first place. Me, the way home. | Ton Roi ne jette aucun sort. Il trouve ce que chacun a peur de perdre. La championne, ses applaudissements. Le rapide, la première place. Moi, le chemin de la maison.
-line [doubt] And does he know the way? | Et il le connaît, ce chemin ?
+say mochi [cold] MOCHI | MOCHI : He does not know. I cast the spells, and he believes that they are his. While people look at him, nobody looks at the cat. | Il ne le sait pas. C'est moi qui lance les sorts, et il croit que ce sont les siens. Pendant qu'on le regarde, personne ne regarde le chat.
+say mochi [smug] MOCHI | MOCHI : He used to sell combs at a fair. With hair like that, I chose him at once. | Il vendait des peignes, sur une foire. Avec des cheveux pareils, je l'ai choisi tout de suite.
+line [angry] Why do you work for the King? What did he promise you? | Pourquoi travailler pour le Roi ? Qu'est-ce qu'il vous a promis ?
+say mochi [calm>surprised] MOCHI | MOCHI : To tell me where my family is. | De me dire où est ma famille.
+say mochi [sad>worried] MOCHI | MOCHI : They live on the back of an enormous creature that flies and never lands. One evening I got off, to rule a little. When I looked up, they were gone. | Elle vit sur le dos d'une bête énorme, qui vole et ne se pose jamais. Un soir, je suis descendu régner un peu. Quand j'ai levé les yeux, elle était partie.
+say mochi [cold>worried] MOCHI | MOCHI : Your King has no magic. He finds out what each of us is most afraid to lose, and he uses it. That is how he holds us all. | Ton Roi n'a aucune magie. Il trouve ce que chacun a le plus peur de perdre, et il s'en sert. C'est comme ça qu'il nous tient tous.
+line [doubt] And does he know where they are? | Et il sait où elle est ?
 say mochi [sad>sad] MOCHI | MOCHI : No. I have known that for two kingdoms. | Non. Je le sais depuis deux royaumes.
 wait .6
 say mochi [calm>surprised] MOCHI | MOCHI : You have your father's hands. He carried me, one winter. | Tu as les mains de ton père. Il m'a porté, un hiver.
@@ -1151,8 +1159,8 @@ line [shut] ... | ...
 line [smile] Every night, a little before four, something enormous goes over my roof. It smells of warm milk. | Toutes les nuits, un peu avant quatre heures, quelque chose d'énorme passe au-dessus de mon toit. Ça sent le lait chaud.
 say mochi [surprised>smile] MOCHI | MOCHI : ...That is my mother's cooking. | ...C'est la cuisine de ma mère.
 say mochi [calm>doubt] MOCHI | MOCHI : She never lands. But there is a pass, behind the great plain, where she scrapes her belly on the stones. | Elle ne se pose jamais. Mais il y a un col, derrière la grande plaine, où elle se gratte le ventre contre les pierres.
-line [determined] Then we walk. I need to go north, and fast. | Alors on marche. Je dois aller au nord, et vite.
-say mochi [smug>smile] MOCHI | MOCHI : From up there, she will put you down wherever you like. | De là-haut, elle te déposera où tu veux.
+line [determined] Then I will take you home. But I must reach the palace, and soon. | Alors je vous ramène chez vous. Mais je dois être au palais, et vite.
+say mochi [smug>smile] MOCHI | MOCHI : It flies faster than you walk. It will drop you wherever you like. | Elle vole plus vite que tu ne marches. Elle te déposera où tu veux.
 say man [smile] DARIUS | DARIUS : Off you go, kitty. The terrible sorcerer can spare you for one evening. Be back for dinner! | Va, minou. Le terrible sorcier peut se passer de toi un soir. Rentre pour le dîner !
 sew 0 1.4
 fade 0 0 0 1 1.2
@@ -1164,6 +1172,7 @@ wait 1.5
 # WHO KILLED HIM is not known yet (chapter 9): nobody says a word about it here.
 # Something follows them from the last house on. It borrows voices and hums one note too late. Never shown, never explained.
 chapter 5 THE WAY HOME | LE CHEMIN DE LA MAISON
+goal Clare takes Mochi the cat back to his family. In return, they will bring her nearer the palace. | Clare ramène le chat Mochi dans sa famille. En échange, on la rapprochera du palais.
 place wayplain plain THE GREAT PLAIN | LA GRANDE PLAINE
 path 0 9 0 -34 4.2
 path 0 -34 10 -50 3.6
@@ -1200,6 +1209,7 @@ camera 14.5 .045 0 2.4
 fade 0 0 0 0 1.4
 sew 1 2.6
 card
+wait 4.9
 wait 3.6
 line [surprised] I did not know that there was so much of it. | Je ne savais pas qu'il y en avait autant.
 say mochi [calm] MOCHI | MOCHI : So much of what? | Autant de quoi ?
@@ -1693,9 +1703,9 @@ say c1 [cold] AN OLD CAT | UNE VIEILLE CHATTE : Four kingdoms, and ears like tha
 line [smile] It runs in every family. | C'est de famille, partout.
 move mochi -10.4 -6.4 1.6
 wait 1
-say mochi [calm>surprised] MOCHI | MOCHI : Seer. Nobody is protecting your King from you. He is waiting for you. He only knows how to do that: watch, and wait. | Voyante. Personne ne protège ton Roi de toi. Il t'attend. Il ne sait faire que ça : regarder, et attendre.
-say mochi [calm>doubt] MOCHI | MOCHI : When you are in front of him, do something you have not decided yet. | Quand tu seras devant lui, fais une chose que tu n'as pas encore décidée.
-say mochi [cold>worried] MOCHI | MOCHI : We pass over a lake. We shall drop you there. Beware of the witch: he could not buy her. She has nothing left to lose. | On passe au-dessus d'un lac. On te déposera. Méfie-toi de la sorcière : il n'a pas pu l'acheter. Elle n'a plus rien à perdre.
+say mochi [calm>surprised] MOCHI | MOCHI : Listen, seer. Your King does not look like a man in danger. He knows that you are coming, and he is waiting for you. | Écoute, voyante. Ton Roi n'a pas l'air d'un homme en danger. Il sait que tu viens, et il t'attend.
+say mochi [calm>doubt] MOCHI | MOCHI : He guesses everything that people are going to do. In front of him, do something you have not decided yet. | Il devine tout ce que les gens vont faire. Devant lui, fais une chose que tu n'as pas encore décidée.
+say mochi [cold>worried] MOCHI | MOCHI : We shall drop you by a lake. Beware of the witch who lives there: even the King could not buy her. She has nothing left to lose. | On te déposera près d'un lac. Méfie-toi de la sorcière qui y vit : même le Roi n'a pas pu l'acheter. Elle n'a plus rien à perdre.
 let mochi 2
 say c1 [smug>smile] AN OLD CAT | UNE VIEILLE CHATTE : Drink your milk first, child. | Bois ton lait d'abord, petite.
 sew 0 1.6
@@ -1705,6 +1715,7 @@ use threads
 
 # ============================================================ 6. THE LAKE
 chapter 6 THE LAKE | LE LAC
+goal One last lake to cross. The witch who lives there lets nobody through. | Un dernier lac à traverser. La sorcière qui y vit ne laisse passer personne.
 set lake
 music lake
 clare 0 7.5 180
@@ -1714,6 +1725,7 @@ allow
 bars 1
 sew 1 3.5
 card
+wait 4.9
 line [calm] Somebody has been standing on this ice for a very long time. | Quelqu'un est debout sur cette glace depuis très longtemps.
 camera 7.5 .32 -5.6 -2.6
 walk -4.2 -1.6
@@ -1732,7 +1744,7 @@ boss spirolo 7 -5
 hold 1
 camera 11 .42 0 -1
 say spirolo [grin>angry] SPIROLO | SPIROLO : Hesaidyouwouldstophere! Tooslowtooslow TOO SLOW! | Iladitquetut'arrêteraisici ! Troplentetroplente TROP LENTE !
-line [worried] He is faster than my second. | Il est plus rapide que ma seconde.
+line [worried] He is so fast that seeing him one second ahead is not enough. | Il est si rapide que le voir une seconde avant ne suffit pas.
 line [determined] Desiris Winter! He is running on YOUR lake! | Desiris Winter ! Il court sur VOTRE lac !
 say desiris [cold] DESIRIS WINTER | DESIRIS WINTER : I noticed. He is even louder than you. | J'ai vu. Il est encore plus bruyant que toi.
 say desiris [cold>determined] DESIRIS WINTER | DESIRIS WINTER : Break the ice, then. Whatever falls into my water, I keep. | Alors brise la glace. Ce qui tombe dans mon eau, je le garde.
@@ -1803,7 +1815,7 @@ say desiris [surprised>surprised] DESIRIS WINTER | DESIRIS WINTER : ...Who is th
 wait .8
 say mad [calm] DR. MAD | DR. MAD : Fascinating. | Fascinant.
 line [surprised] I didn't see him coming. I see EVERYTHING coming. | Je ne l'ai pas vu venir. Je vois TOUT venir.
-say mad [grin] DR. MAD | DR. MAD : One sees what is not yet. The other stops what already is. And both too tired to stand! | L'une voit ce qui n'est pas encore. L'autre arrête ce qui est déjà. Et toutes les deux trop fatiguées pour se lever !
+say mad [grin] DR. MAD | DR. MAD : One sees the future. The other freezes the present. What splendid subjects for an experiment! | L'une voit l'avenir. L'autre gèle le présent. Quels beaux sujets d'expérience !
 say desiris [angry] DESIRIS WINTER | DESIRIS WINTER : Get off my lake. | Hors de mon lac.
 say mad [mad>surprised] DR. MAD | DR. MAD : I shall take both. | Je prends les deux.
 sfx slam
@@ -1812,6 +1824,7 @@ fade 1 1 1 1 .5
 wait 1.5
 
 chapter 7 THE WHITE CITY | LA VILLE BLANCHE
+goal The Doctor has taken Clare and Desiris. They wake up elsewhere, without their powers. | Le docteur a enlevé Clare et Desiris. Elles se réveillent ailleurs, sans leurs pouvoirs.
 set lab dream
 music none
 wear gown
@@ -1828,12 +1841,13 @@ sew 1
 wait .6
 fade 1 1 1 0 3.2
 card
+wait 4.9
 wait 4.6
 line [surprised] ...Where is my sword? | ...Où est mon épée ?
-line [worried] There is light, and no flame. Nothing is sewn. Not the walls, not the sheets, not... my hands. | Il y a de la lumière, et pas de flamme. Rien n'est cousu. Ni les murs, ni les draps, ni... mes mains.
+line [worried] There is light, and no flame. Nothing here is sewn. This is not my world. | Il y a de la lumière, et pas de flamme. Rien n'est cousu, ici. Ce n'est pas mon monde.
 line [shut] One second ahead... | Une seconde en avant...
 wait .9
-line [surprised] Nothing. There is nothing there. | Rien. Il n'y a rien.
+line [surprised] Nothing. I cannot see the future any more. | Rien. Je ne vois plus l'avenir.
 camera 6.6 .24 -2.4 -3.4
 say desiris [pain>surprised] DESIRIS WINTER | DESIRIS WINTER : My legs. I can't... MY LEGS! | Mes jambes. Je ne peux pas... MES JAMBES !
 bars 0
@@ -1847,7 +1861,7 @@ camera 5.6 .24 -2.7 -2.9
 say desiris [pain>worried] DESIRIS WINTER | DESIRIS WINTER : Don't touch me! | Ne me touche pas !
 line [worried] You can't stand. | Vous ne tenez pas debout.
 say desiris [cold] DESIRIS WINTER | DESIRIS WINTER : I have a thousand soldiers of ice. I do not need... | J'ai mille soldats de glace. Je n'ai pas besoin...
-say desiris [tired] DESIRIS WINTER | DESIRIS WINTER : ...It does not come. The cold. It does not come. | ...Il ne vient pas. Le froid. Il ne vient pas.
+say desiris [tired] DESIRIS WINTER | DESIRIS WINTER : ...The cold will not come. My magic is gone. | ...Le froid ne vient pas. Je n'ai plus ma magie.
 line [sad] An hour ago you wanted to keep me under a lake. | Il y a une heure, vous vouliez me garder sous un lac.
 say desiris [cold] DESIRIS WINTER | DESIRIS WINTER : Then go. I would leave you here. | Alors pars. Moi, je te laisserais là.
 wait .8
@@ -1986,7 +2000,7 @@ wait .5
 line [surprised] ...This is where we set out from. | ...C'est de là qu'on est parties.
 line [determined] The street isn't long. It is SHORT. It repeats itself, like a pattern. | La rue n'est pas longue. Elle est COURTE. Elle se répète, comme un motif.
 say desiris [sad] DESIRIS | DESIRIS : What if it does? It is warm here. | Et alors ? Il fait chaud, ici.
-line [determined] The same four houses. The same crack in the same stone. Nobody built this. Somebody COPIED it. | Les quatre mêmes maisons. La même fissure sur la même pierre. Personne n'a construit ça. On l'a RECOPIÉ.
+line [determined] The same four houses. The same crack in the same stone. This is not a real world. It is a COPY. | Les quatre mêmes maisons. La même fissure sur la même pierre. Ce n'est pas un vrai monde. C'est une COPIE.
 sfx sew
 sew .78 .8
 bars 0
@@ -2069,11 +2083,11 @@ bars 1
 sew 1 2.5
 wait 1.8
 line [calm] The same night. The snow hasn't even covered our footsteps. | La même nuit. La neige n'a même pas recouvert nos pas.
-say desiris [sad>sad] DESIRIS | DESIRIS : Someone walked across this lake for me once. His name was Aiden. | Un jour, quelqu'un a traversé ce lac pour moi. Il s'appelait Aiden.
-say desiris [sad] DESIRIS | DESIRIS : I froze the water so that he would not fall in. Then I could not stop. | J'ai gelé l'eau pour qu'il ne tombe pas. Ensuite, je n'ai plus su m'arrêter.
+say desiris [sad>sad] DESIRIS | DESIRIS : The man I loved crossed this lake to reach me. His name was Aiden. | L'homme que j'aimais a traversé ce lac pour me rejoindre. Il s'appelait Aiden.
+say desiris [sad] DESIRIS | DESIRIS : I froze the water so that he would not fall in. I lost him all the same. Since then, I have not known how to stop. | J'ai gelé l'eau pour qu'il ne tombe pas. Je l'ai perdu quand même. Depuis, je ne sais plus m'arrêter.
 line [determined] I dream that someone kills the King at the solstice. I run to stop it. | Je rêve que quelqu'un tue le Roi au solstice. Je cours pour l'empêcher.
-say desiris [calm] DESIRIS | DESIRIS : You have run all this way to stop a hand. | Tu as couru jusqu'ici pour arrêter une main.
-say desiris [cold>surprised] DESIRIS | DESIRIS : Have you asked whose it is? | T'es-tu demandé à qui elle est ?
+say desiris [calm] DESIRIS | DESIRIS : So you know how the King dies. | Donc tu sais comment le Roi meurt.
+say desiris [cold>surprised] DESIRIS | DESIRIS : Do you know who kills him? | Et tu sais qui le tue ?
 wait .8
 line [sad] ...I have to go. | ...Je dois y aller.
 say desiris [calm] DESIRIS | DESIRIS : I know. I will not thank you, and I will not fight you. | Je sais. Je ne te dirai pas merci, et je ne me battrai pas.
@@ -2084,7 +2098,7 @@ say desiris [smile] DESIRIS | DESIRIS : If you ever come back, be on time. | Si 
 wait .6
 flake 2
 line [surprised] A snowflake, on my sleeve. It isn't melting. | Un flocon, sur ma manche. Il ne fond pas.
-say desiris [cold>smile] DESIRIS | DESIRIS : It is not a gift. It is an ear. I want to know how your story ends. | Ce n'est pas un cadeau. C'est une oreille. Je veux savoir comment finit ton histoire.
+say desiris [cold>smile] DESIRIS | DESIRIS : It is not a gift. It lets me hear you, wherever you are. I want to know how your story ends. | Ce n'est pas un cadeau. Avec ça, je t'entends, où que tu sois. Je veux savoir comment finit ton histoire.
 line [smile] Then I will speak up. | Alors je parlerai fort.
 say desiris [cold] DESIRIS | DESIRIS : You already do. | Tu le fais déjà.
 bars 0
@@ -2101,6 +2115,7 @@ use threads
 
 # ============================================================ 8. THE BRIDGE
 chapter 8 THE BRIDGE | LE PONT
+goal Back in her own world, Clare sets off for the palace again. | Revenue dans son monde, Clare repart vers le palais.
 set bridge
 leap rip -2.6 -12 2.6 -12
 leap rip -2.6 -27 2.6 -27
@@ -2113,10 +2128,11 @@ allow
 bars 1
 sew 1 2.5
 card
+wait 4.9
 line [worried] This bridge was not here last year. | Ce pont n'était pas là l'an dernier.
 say desiris [calm>surprised] DESIRIS | DESIRIS : No. I would have seen it. I look south more often than I admit. | Non. Je l'aurais vu. Je regarde vers le sud plus souvent que je ne l'avoue.
 line [surprised] ...The snowflake. It talks? | ...Le flocon. Il parle ?
-say desiris [cold>smile] DESIRIS | DESIRIS : I said it was an ear. I never said it was only an ear. | J'ai dit que c'était une oreille. Je n'ai jamais dit que ce n'était qu'une oreille.
+say desiris [cold>smile] DESIRIS | DESIRIS : I said that I could hear you. I never said that I could not answer. | J'ai dit que je t'entendais. Je n'ai jamais dit que je ne pouvais pas répondre.
 let voice
 giants 1
 sfx slam
@@ -2147,10 +2163,10 @@ boss dollr -1.1 -56
 boss dollb 1.1 -56
 hold 1
 line [doubt] You are... small. | Vous êtes... petites.
-say dollr [grin] THE RED TWIN | LA JUMELLE ROUGE : The hands are puppets. | Les mains, ce sont des marionnettes.
-say dollb [smile] THE BLACK TWIN | LA JUMELLE NOIRE : The puppets are puppets. | Les marionnettes, ce sont des marionnettes.
-say dollr [smile>worried] THE RED TWIN | LA JUMELLE ROUGE : He gave us a doll of you. | Il nous a donné une poupée de toi.
-say dollb [mad>determined] THE BLACK TWIN | LA JUMELLE NOIRE : We have been practising. | On s'est entraînées.
+say dollr [grin] THE RED TWIN | LA JUMELLE ROUGE : The giants were only puppets. | Les géantes, ce n'étaient que des marionnettes.
+say dollb [smile] THE BLACK TWIN | LA JUMELLE NOIRE : We are the ones who pull the strings. | C'est nous qui tirons les fils.
+say dollr [smile>worried] THE RED TWIN | LA JUMELLE ROUGE : The man from the palace gave us a doll of you. | L'homme du palais nous a donné une poupée de toi.
+say dollb [mad>determined] THE BLACK TWIN | LA JUMELLE NOIRE : We practised on it. | On s'est entraînées dessus.
 hold 0
 bars 0
 arena 0 -54 7.4
@@ -2173,7 +2189,7 @@ camera 8 .36 0 -54
 walk 0 -52.4
 line [angry] The doll. Show me. | La poupée. Montrez-la-moi.
 line [surprised] It is me. The coat, the braid. Even the scar I got last winter. | C'est moi. Le manteau, la tresse. Même la cicatrice de l'hiver dernier.
-line [worried] He has been studying me for years. And I have never seen his face. | Il m'étudie depuis des années. Et moi, je n'ai jamais vu son visage.
+line [worried] That man has been spying on me for years. And I have never seen his face. | Cet homme m'espionne depuis des années. Et moi, je n'ai jamais vu son visage.
 say desiris [angry>worried] DESIRIS | DESIRIS : Years. He had you sewn stitch by stitch, and you felt nothing? | Des années. Il t'a fait coudre point par point, et tu n'as rien senti ?
 line [sad] I only ever look ahead. | Je ne regarde jamais que devant.
 say desiris [calm>calm] DESIRIS | DESIRIS : Then I will look behind you. I have looked behind me for longer than you have been alive. I am good at it. | Alors je regarderai derrière toi. Je regarde derrière moi depuis plus longtemps que tu n'es née. Je suis douée.
@@ -2192,6 +2208,7 @@ use threads
 
 # ============================================================ 9. AMBLICO
 chapter 9 THE ONE WHO LIES | CELUI QUI MENT
+goal It is the day of the solstice. Clare goes through the village where she grew up. | C'est le jour du solstice. Clare traverse le village où elle a grandi.
 set mirrors
 music mirror
 clare 0 6.4 180
@@ -2201,6 +2218,7 @@ allow
 bars 1
 sew 1 3.5
 card
+wait 4.9
 line [tired] Solstice morning. I know this place. The well. The swing. | Le matin du solstice. Je connais cet endroit. Le puits. La balançoire.
 line [sad] I grew up here, before it burned. | J'ai grandi ici, avant l'incendie.
 actor amb amblico 1.1 -3.2 -25
@@ -2246,11 +2264,11 @@ say amb [sad>sad] AMBLICO | AMBLICO : You were nine. You saw your father come ho
 say amb [sad>tears] AMBLICO | AMBLICO : You waited three days. You stopped eating. So I took the memory away. | Tu as attendu trois jours. Tu ne mangeais plus. Alors je t'ai retiré ce souvenir.
 line [tears] My father... | Mon père...
 say amb [angry>tears] AMBLICO | AMBLICO : King Dev killed him on the road. He wanted to know if you could be wrong. | Le Roi Dev l'a tué sur la route. Il voulait savoir si tu pouvais te tromper.
-say amb [calm>angry] AMBLICO | AMBLICO : You can. He has studied you ever since. The man behind the King is the King. | Tu peux. Depuis, il t'étudie. L'homme derrière le Roi, c'est le Roi.
+say amb [calm>angry] AMBLICO | AMBLICO : You can. He has studied you ever since. There never was a traitor, Clare. The man behind all this is the King. | Tu peux. Depuis, il t'étudie. Il n'y a jamais eu de traître, Clare. L'homme derrière tout ça, c'est le Roi.
 line [angry] And I was running to save him. | Et moi qui courais le sauver.
 wait 1
 line [determined] Then my dream can be wrong, too. | Alors mon rêve aussi peut se tromper.
-say amb [sad>determined] AMBLICO | AMBLICO : Dreams don't lie. We do, about what we are looking at. Go and look at him. | Les rêves ne mentent pas. C'est nous, sur ce qu'on y regarde. Va le regarder, lui.
+say amb [sad>determined] AMBLICO | AMBLICO : Your dream is true: the King will die tonight. But you never looked closely at who kills him. Go and see. | Ton rêve dit vrai : le Roi mourra ce soir. Mais tu n'as pas bien regardé qui le tue. Va voir.
 let truth
 wait .8
 say desiris [sad>tears] DESIRIS | DESIRIS : ...I heard. | ...J'ai entendu.
@@ -2271,6 +2289,7 @@ use threads
 
 # ============================================================ 10. THE SEAMSTRESS
 chapter 10 THE ONE WHO CANNOT LIE | CELLE QUI NE PEUT PAS MENTIR
+goal The King killed her father. Clare gets into the palace through the cellars. | Le Roi a tué son père. Clare entre dans le palais par les caves.
 set hoop
 music army
 clare 0 7 180
@@ -2281,6 +2300,7 @@ allow
 bars 1
 sew 1 3.5
 card
+wait 4.9
 line [worried] The cellars of the palace. Something down here is keeping time. | Les caves du palais. Quelque chose, ici, bat la mesure.
 line [worried] A workshop. Thread up to the ceiling, all the blue of my coat. The doll was made here. | Un atelier. Du fil jusqu'au plafond, du bleu de mon manteau. La poupée vient d'ici.
 camera 8 .32 0 -3
@@ -2289,7 +2309,7 @@ say sm [still] THE SEAMSTRESS | LA COUSEUSE : Tick. | Tic.
 line [doubt] Did Dev build you? | C'est Dev qui t'a construite ?
 say sm [still>worried] THE SEAMSTRESS | LA COUSEUSE : Tick. Tick. | Tic. Tic.
 line [doubt] She isn't listening. She isn't even looking at me. | Elle n'écoute pas. Elle ne me regarde même pas.
-line And her futures are all gold. Everything she will do is already sewn. | Et ses futurs sont tous dorés. Tout ce qu'elle fera est déjà cousu.
+line And her futures are all gold. She cannot change anything that she is about to do. | Et ses futurs sont tous dorés. Elle ne peut rien changer à ce qu'elle va faire.
 line [sad] Everyone has been lying to me. She can't. | Tout le monde me ment. Elle, elle ne peut pas.
 say desiris [cold>doubt] DESIRIS | DESIRIS : I have not lied to you. I said that I hated you. It was true at the time. | Moi, je ne t'ai pas menti. J'ai dit que je te détestais. C'était vrai, à ce moment-là.
 line [smile] And now? | Et maintenant ?
@@ -2317,9 +2337,9 @@ camera 8 .34 0 -3
 walk 0 -1.6
 line [tired] She never missed a stitch. She never changed her mind, either. | Elle n'a jamais raté un point. Ni changé d'avis.
 walk 0 -5.4
-line [worried] There is a pattern on her table. The plaza. The carpet. The King. | Il y a un patron sur sa table. La place. Le tapis. Le Roi.
-line [surprised] Where the hooded figure should be, there is a hole. My size. | À la place de la silhouette encapuchonnée, un trou. À ma taille.
-line [angry] Dev has already had tonight sewn. | Dev a déjà fait coudre ce qui arrive ce soir.
+line [worried] There is a drawing on her table. It shows tonight: the plaza, the carpet, the King. | Il y a un dessin sur sa table. Il montre ce soir : la place, le tapis, le Roi.
+line [surprised] Where the killer should stand, there is a hole. It is my size. | À la place de l'assassin, il y a un trou. Il est à ma taille.
+line [angry] Dev has planned everything. Even me. | Dev a tout prévu. Même moi.
 wait .6
 line [smile] Good thing I am not a machine. | Heureusement que je ne suis pas une machine.
 say desiris [calm>calm] DESIRIS | DESIRIS : She never changed her mind. I was like that, for a long time. It is very restful, and nobody comes to see you. | Elle n'a jamais changé d'avis. J'ai été comme ça, longtemps. C'est très reposant, et personne ne vient te voir.
@@ -2338,6 +2358,7 @@ use threads
 
 # ============================================================ 11. SOLSTICE
 chapter 11 SOLSTICE | SOLSTICE
+goal Clare had come to save the King. Now she stands before him. | Clare était venue sauver le Roi. La voilà devant lui.
 set plaza
 music castle
 clare 0 8 180
@@ -2353,6 +2374,7 @@ allow
 bars 1
 sew 1 3.5
 card
+wait 4.9
 line [calm] The snow falls the right way. | La neige tombe dans le bon sens.
 line [worried] Nobody is standing behind the King. | Personne ne se tient derrière le Roi.
 say desiris [calm>worried] DESIRIS | DESIRIS : I am here. Do not answer: he must not know it. | Je suis là. Ne réponds pas : il ne doit pas le savoir.
@@ -2366,7 +2388,7 @@ line [worried] Why? | Pourquoi ?
 say king [cold>worried] KING DEV | LE ROI DEV : A seer who fears for her King watches his enemies. Never him. | Une voyante inquiète pour son Roi surveille ses ennemis. Jamais lui.
 line [angry] You killed my father. | Vous avez tué mon père.
 say king [smirk>angry] KING DEV | LE ROI DEV : There she is. Strike, then. I know exactly where. | La voilà. Frappe, alors. Je sais exactement où.
-?father line [determined] There is a hole in your pattern, Dev. My father cut it. To my size. | Il y a un trou dans votre patron, Dev. C'est mon père qui l'a découpé. À ma taille.
+?father line [determined] There is a hole in your plan, Dev. My father cut it. To my size. | Il y a un trou dans votre plan, Dev. C'est mon père qui l'a découpé. À ma taille.
 ?father say king [cold>determined] KING DEV | LE ROI DEV : ...So that is where the scissors went. | ...Voilà donc où étaient passés les ciseaux.
 say king [calm>worried] KING DEV | LE ROI DEV : And you came alone. I saw to that, too. The friend lies. The witch hates everyone. | Et tu es venue seule. À cela aussi, j'ai veillé. L'ami ment. La sorcière déteste tout le monde.
 line [calm] The snowflake on my sleeve says nothing. Good. | Le flocon, sur ma manche, ne dit rien. Tant mieux.
@@ -2394,14 +2416,14 @@ bars 1
 camera 8 .34 boss
 stand 2.6
 wait .3
-say king [smirk>determined] KING DEV | LE ROI DEV : Enough. Show me the one you keep for last. | Assez. Montre-moi celle que tu gardes pour la fin.
+say king [smirk>determined] KING DEV | LE ROI DEV : Enough. Show me your best blow. | Assez. Montre-moi ton meilleur coup.
 line [determined] Then look one second ahead, Dev. | Alors regarde une seconde plus loin, Dev.
 arcana clare>king THE SECOND AHEAD / ALREADY READ | LA SECONDE D'AVANCE / DÉJÀ LU
 stance hurt
 wait .5
 line [pain] Between two fingers. He caught it between two fingers. | Entre deux doigts. Il l'a arrêtée entre deux doigts.
 say king [calm>pain] KING DEV | LE ROI DEV : You look one second ahead. I read you for ten years. | Toi, tu regardes une seconde plus loin. Moi, je t'ai lue pendant dix ans.
-say king [cold>sad] KING DEV | LE ROI DEV : Nobody is coming, Clare. That is the best-sewn part. | Personne ne viendra, Clare. C'est la partie la mieux cousue.
+say king [cold>sad] KING DEV | LE ROI DEV : Nobody is coming to help you, Clare. I planned that, too. | Personne ne viendra t'aider, Clare. Ça aussi, je l'ai prévu.
 wait .5
 sfx ice
 flake 2
@@ -2413,8 +2435,8 @@ actor desiris desiris 3.2 -1.2 -120
 wait .8
 say desiris [cold>surprised] DESIRIS WINTER | DESIRIS WINTER : Equally. I hate everyone EQUALLY. You never listen. | Autant. Je déteste tout le monde AUTANT. Vous n'écoutez jamais.
 line [surprised] You left your lake! | Vous avez quitté votre lac !
-say desiris [calm>smile] DESIRIS | DESIRIS : You carried a door on your sleeve all this way. Did you think that it was jewellery? | Tu portes une porte sur ta manche depuis des jours. Tu croyais que c'était un bijou ?
-say king [doubt>determined] KING DEV | LE ROI DEV : You are not in the pattern. | Vous n'êtes pas dans le patron.
+say desiris [calm>smile] DESIRIS | DESIRIS : That snowflake is a door. You have carried it on your sleeve for days. Did you think that it was jewellery? | Ce flocon est une porte. Tu le portes sur ta manche depuis des jours. Tu croyais que c'était un bijou ?
+say king [doubt>determined] KING DEV | LE ROI DEV : You were not part of the plan. | Vous n'étiez pas prévue.
 say desiris [cold>determined] DESIRIS | DESIRIS : No. Nobody asked me. It is rather the story of my life. | Non. Personne ne m'a demandé mon avis. C'est un peu l'histoire de ma vie.
 arcana desiris THE FIRST WINTER | LE PREMIER HIVER
 friend 3.2 -1.2
@@ -2449,12 +2471,12 @@ wait .6
 line [determined] My blade stops on his collar. There is frost on it. | Ma lame s'arrête sur son col. Elle est couverte de givre.
 wait .3
 say king [pain>angry] KING DEV | LE ROI DEV : Well? You have seen it a thousand times. Finish it. | Eh bien ? Tu l'as vu mille fois. Finis-en.
-line [worried] He is right. I have seen it. The hood. The raised hand. The King falls. | Il a raison. Je l'ai vu. La capuche. La main levée. Le Roi tombe.
-line [worried] Under the hood, nobody. On the pattern, a hole my size. | Sous la capuche, personne. Sur le patron, un trou à ma taille.
-line [sad] I never asked whose hand it was. | Je n'ai jamais demandé à qui était la main.
+line [worried] He is right. This is my dream. The raised hand. The King falls. | Il a raison. C'est mon rêve. La main levée. Le Roi tombe.
+line [worried] The killer wore a hood. I never saw a face under it. | L'assassin portait une capuche. Dessous, je n'ai jamais vu de visage.
+line [sad] I never asked who it was. | Je ne me suis jamais demandé qui c'était.
 say desiris [sad>surprised] DESIRIS | DESIRIS : I asked you. On the lake. | Moi, je te l'ai demandé. Sur le lac.
-line [surprised] It was mine. | C'était la mienne.
-line [determined] No. I will not be your dream. | Non. Je ne serai pas votre rêve.
+line [surprised] It was me. The killer in my dream is me. | C'était moi. L'assassin de mon rêve, c'est moi.
+line [determined] No. I will not kill you. | Non. Je ne vous tuerai pas.
 say king [smirk>determined] KING DEV | LE ROI DEV : And you lower your sword. That, too, I expected. | Et tu baisses ton épée. Ça aussi, je m'y attendais.
 bars 0
 allow move dash
@@ -2470,14 +2492,14 @@ music none
 wait 1.0
 stand 1.9
 say king [surprised>calm] KING DEV | LE ROI DEV : You... did not throw anything. | Tu... n'as rien lancé.
-line [determined] I did. The first night. | Si. La première nuit.
-line [smile] It goes off late. They all do. | Elle explose en retard. Comme toutes les autres.
+line [determined] I did. In my dream, the first night. | Si. Dans mon rêve, la première nuit.
+line [smile] My father's bombs always go off late. | Les bombes de mon père explosent toujours en retard.
 say king [smile>sad] KING DEV | LE ROI DEV : ...That is very good, Clare. | ...C'est très bien joué, Clare.
 goneboss
 sfx bell
 wait 2.2
-line [calm] The dream was never wrong. | Le rêve ne s'est jamais trompé.
-line [tired] I was. I did not recognise myself. | Moi, si. Je ne m'y étais pas reconnue.
+line [calm] The dream was true. | Le rêve disait vrai.
+line [tired] I was the one who was wrong. I had not recognised myself. | C'est moi qui me trompais. Je ne m'y étais pas reconnue.
 say desiris [calm>tired] DESIRIS | DESIRIS : You lowered your sword. I would not have. | Tu as baissé ton épée. Moi, je ne l'aurais pas fait.
 line [smile] I know. You would have aimed well, too. | Je sais. Et vous auriez bien visé.
 say desiris [sad>sad] DESIRIS | DESIRIS : When Aiden died I froze everything, so that nothing would ever happen again. Tonight something happened. I was standing in the middle of it. | Quand Aiden est mort, j'ai tout gelé, pour que plus rien n'arrive. Ce soir, il est arrivé quelque chose. Et j'étais au milieu.
@@ -2491,6 +2513,7 @@ wait 2.6
 
 # ============================================================ 12. NORTH
 chapter 12 NORTH | LE NORD
+goal The King has fallen. For once, Clare does not know what will happen. | Le Roi est tombé. Pour une fois, Clare ne sait pas ce qui va arriver.
 set north
 music home
 clare 0 0 180
@@ -2500,6 +2523,7 @@ allow
 bars 1
 sew 1 4
 card
+wait 4.9
 line [smile] Morning. The longest night is over. | Le matin. La plus longue nuit est finie.
 line I look for the next second, out of habit. | Je cherche la seconde suivante, par habitude.
 line [doubt] There are two of me. | Je me vois. Deux fois.

@@ -173,7 +173,7 @@ SOL_CHAPTERS := 0 1 2 3 4 5 6 7 8 9 10 11 12
 SOL_PLACES := woods glade camp library fair attic under market whale well home reverse woods+ fair+ attic+ whale+ well+ home+ reverse+   # +: later in the story
 SOL_SIDES := 1 2 7 8 9 10
 SOL_LATER := threads=8;twins=1;truth=1;mochi=2;skiv=1;raced=1;bells=1;hiri=1;slabs=1;flake=1;voice=1;
-test-solstice: $(SOL_CHAPTERS:%=test-solstice-%) test-end-solstice-1 test-end-solstice-2 test-end-solstice-3 test-places-solstice test-side-solstice test-door-solstice
+test-solstice: $(SOL_CHAPTERS:%=test-solstice-%) test-end-solstice-1 test-end-solstice-2 test-end-solstice-3 test-places-solstice test-side-solstice test-door-solstice test-sound-solstice
 	@echo "Solstice: every chapter can be finished"
 
 test-solstice-%: $(SOL_BIN)
@@ -182,8 +182,14 @@ test-solstice-%: $(SOL_BIN)
 	@tail -1 $(TEST_DIR)/solstice/$*.log
 	@grep -q "finished=1 gl=0" $(TEST_DIR)/solstice/$*.log
 
+# Every noise at every edge of the screen: none may leave the game silent.
+test-sound-solstice: tests/sound/sound_solstice.cpp src/stage/synth.cpp src/stage/synth.h src/stage/songs.h src/stage/midi.h
+	@mkdir -p $(TEST_DIR)
+	@$(CXX) -std=c++17 -O1 -w tests/sound/sound_solstice.cpp src/stage/synth.cpp $(shell sdl2-config --cflags --libs) -o $(TEST_DIR)/sound_solstice
+	@$(TEST_DIR)/sound_solstice
+
 # Out by the door of the Haberdasher every time: what was refused is never shown again at once, and the
-# last scene, with all thirteen things in it, comes only to whoever has never taken any.
+# last scene, with all fourteen things in it, comes only to whoever has never taken any.
 test-door-solstice: $(SOL_BIN)
 	@mkdir -p $(TEST_DIR)/solstice/door
 	@SOL_BOT=1 SOL_CHAPTER=8 SOL_VARS="refuse=1;" SOL_SHOTS=$(TEST_DIR)/solstice/door SOL_TIME=900 SOL_EVERY=9999 SOL_W=320 ./$(SOL_BIN) > $(TEST_DIR)/solstice/door.log 2>&1

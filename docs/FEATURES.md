@@ -174,3 +174,6 @@ side place, and goes through every gate of the road) and `tests/test_solstice.cp
 | S50 | The sunset at the edge of the cloth | End of chapter 0, once the dungeon is crossed. | A sky in needle painting, from gold to rose, violet and night; the sun behind the ridge, stars, the other moon and its ring; the mountains gold on one side, violet on the other. |
 | S51 | The slowed world is smooth | Walk over the blue ball of thread in a fight. | Everybody moves slowly but in every picture, as fluid as at full speed. With the object QUICKSILVER (`SOL_VARS="gifts=8192;"`) Clare walks at her usual speed among them. |
 | S52 | A great technique cannot be skipped | Hammer the sword during one. | It is shown to the end, and in full again after a defeat. |
+| S53 | The story is told in plain words | Start any chapter; read nothing but the title and what is under it. | One sentence says where Clare goes and why; it can be read on snow, and is gone before anybody speaks. The bar of chapter 4 says THE SORCERER. |
+| S54 | The cat only watches | Chapter 4, before striking at the cat. | He sits, watches, takes a few steps, and gets out of the way when Darius and Clare fight beside him. |
+| S55 | The sound never dies | `make test-sound-solstice`; kill an enemy at the edge of the screen. | One still hears everything afterwards. |
