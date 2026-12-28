@@ -1943,7 +1943,7 @@ din off
 wait 1.8
 
 chapter 7 THE WHITE CITY | LA VILLE BLANCHE
-goal The Doctor has taken Clare and Desiris. They wake up elsewhere, without their powers. | Le docteur a enlevé Clare et Desiris. Elles se réveillent ailleurs, sans leurs pouvoirs.
+# no `goal` here, on purpose: the player must believe that they have just come out of a virtual world
 set lab dream
 music none
 wear gown
