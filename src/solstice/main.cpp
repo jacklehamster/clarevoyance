@@ -5,12 +5,14 @@
 //   SOL_BOT=1       the bot plays (2: it only hammers the sword; 3: slow to react; 4: stands still in a fight)      SOL_MUTE=1  silent
 //   SOL_AFTER=1     with SOL_SHOTS: go on after the credits, pressing SPACE every second (2: by the other
 //                   ending, 3: straight on between the two roads), until the story has begun again (again=1)
-//   SOL_PAUSE=s     with SOL_SHOTS: ESC after s seconds
+//   SOL_PAUSE=s     with SOL_SHOTS: ESC after s seconds    SOL_LEAVE=1  then leave for the title (2: and ask for another chapter; 3: and go on)
+//   SOL_MARK="7 explore 2 0 0 0 0 0"  go on from there (bookmark.cpp; the bot prints them as it goes: MARK …)
 //   SOL_PAD=name    the screen names the buttons of that pad (xbox, ps5, switch) until something else is touched
 //   SOL_ONE=1       with SOL_SHOTS: stop as soon as that chapter is over (finished=1)
 //   SOL_PLACE=name  straight into a side place; with SOL_BOT the bot tries everything there (finished=1)
 //   SOL_SIDE=1      the bot looks behind every gate of the main road       SOL_VARS=a=1;b=2;  what is remembered
 //   SOL_LOW=1       the fights are seen from near the ground (duel.cpp)
+//   SOL_NEXT=n      with SOL_MARK and SOL_SHOTS: stop once she is n landmarks farther (finished=1)
 //   SOL_KEYS=0|1    which set of keys the screen names (prompts.h)
 //   SOL_FACES=a:x,b:y  two portraits, all the time (name:expression)
 //   SOL_BENCH=1     with SOL_SHOTS: print the mean cost of a picture (GPU included)
@@ -19,6 +21,7 @@
 #include <SDL.h>
 #include <cstdio>
 #include <cstdlib>
+#include <cstring>
 #include <ctime>
 #include <string>
 #include <vector>
@@ -55,9 +58,9 @@ void saveInt(const char* key, int v) {
 }
 std::string loadStr(const char* key) {
 #ifdef __EMSCRIPTEN__
-    char b[4096]; b[0] = 0; EM_ASM({ try { stringToUTF8(localStorage.getItem('solstice.' + UTF8ToString($0)) || '', $1, 4096); } catch (e) {} }, key, b); return b;
+    const int n = EM_ASM_INT({ try { return lengthBytesUTF8(localStorage.getItem('solstice.' + UTF8ToString($0)) || '') + 1; } catch (e) { return 1; } }, key); std::vector<char> b(n, 0); EM_ASM({ try { stringToUTF8(localStorage.getItem('solstice.' + UTF8ToString($0)) || '', $1, $2); } catch (e) {} }, key, b.data(), n); return b.data();
 #else
-    std::string s; char* d = SDL_GetPrefPath("Clarevoyance", "Solstice"); if (!d) return s; if (FILE* f = fopen((std::string(d) + key).c_str(), "r")) { char b[4096]; size_t n = fread(b, 1, sizeof b, f); s.assign(b, n); fclose(f); } SDL_free(d); return s;
+    std::string s; char* d = SDL_GetPrefPath("Clarevoyance", "Solstice"); if (!d) return s; if (FILE* f = fopen((std::string(d) + key).c_str(), "r")) { char b[4096]; while (size_t n = fread(b, 1, sizeof b, f)) s.append(b, n); fclose(f); } SDL_free(d); return s;
 #endif
 }
 void saveStr(const char* key, const std::string& v) {
@@ -67,6 +70,16 @@ void saveStr(const char* key, const std::string& v) {
     char* d = SDL_GetPrefPath("Clarevoyance", "Solstice"); if (!d) return; if (FILE* f = fopen((std::string(d) + key).c_str(), "w")) { fputs(v.c_str(), f); fclose(f); } SDL_free(d);
 #endif
 }
+// The small picture of where she was, kept as text beside the rest.
+const char B64[] = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
+void savePhoto(const std::vector<unsigned char>& p) { std::string s; s.reserve(p.size() / 3 * 4); for (size_t i = 0; i + 2 < p.size(); i += 3) { const unsigned v = p[i] << 16 | p[i + 1] << 8 | p[i + 2]; for (int k = 18; k >= 0; k -= 6) s += B64[v >> k & 63]; } saveStr("photo", s); }
+int loadPhoto() { const std::string s = loadStr("photo"); std::vector<unsigned char> p; for (size_t i = 0; i + 3 < s.size(); i += 4) { unsigned v = 0; for (int k = 0; k < 4; k++) { const char* at = strchr(B64, s[i + k]); v = v << 6 | (unsigned)(at ? at - B64 : 0); } for (int k = 16; k >= 0; k -= 8) p.push_back(v >> k & 255); } return p.size() == st::PHOTO_W * st::PHOTO_H * 3 ? st::gfxHang(p.data()) : -1; }
+const double PHOTO_EVERY = 25, PHOTO_FIRST = 3;                     // seconds between two; after a new landmark
+// Reading a picture back costs a moment: only in a pause, while she stands still, or just after she has arrived somewhere.
+void pictures() {
+    static bool was = false; static double at = -99, came = 0; static std::string where; const std::string b = game.bookmark(), here = b.substr(0, b.find(' ', b.find(' ', b.find(' ') + 1) + 1)); if (here != where) { where = here; came = game.now; at = -99; }
+    const bool still = pressed.in.mx == 0 && pressed.in.mz == 0; if (game.poses() && ((game.paused && !was) || (!game.paused && game.now - came > PHOTO_FIRST && (at < 0 || (still && game.now - at > PHOTO_EVERY))))) { st::gfxPhoto(); at = game.now; } was = game.paused; }
+void developed() { std::vector<unsigned char> p; if (st::gfxPhotoTaken(p)) { game.photo = st::gfxHang(p.data()); savePhoto(p); } }
 // The journal of the fights (Director::note): the last ones, with the date, on this machine only.
 void keep(const std::string& line) {
 #ifdef __EMSCRIPTEN__
@@ -90,8 +103,10 @@ void key(SDL_Scancode k) {
     case SDL_SCANCODE_TAB: nextKeys(); game.keysAt = game.now; break;
     case SDL_SCANCODE_Q: pressed.turnL = true; break;
     case SDL_SCANCODE_E: pressed.turnR = true; break;
-    case SDL_SCANCODE_LEFT: case SDL_SCANCODE_A: if (game.onTitle()) pressed.turnL = true; break;
-    case SDL_SCANCODE_RIGHT: case SDL_SCANCODE_D: if (game.onTitle()) pressed.turnR = true; break;
+    case SDL_SCANCODE_LEFT: case SDL_SCANCODE_A: if (game.choosing()) pressed.turnL = true; break;
+    case SDL_SCANCODE_RIGHT: case SDL_SCANCODE_D: if (game.choosing()) pressed.turnR = true; break;
+    case SDL_SCANCODE_UP: case SDL_SCANCODE_W: if (game.paused) pressed.up = true; break;
+    case SDL_SCANCODE_DOWN: case SDL_SCANCODE_S: if (game.paused) pressed.down = true; break;
     case SDL_SCANCODE_L: pressed.lang = true; break;
     case SDL_SCANCODE_M: st::synthMute(!st::synthMuted()); break;
     case SDL_SCANCODE_F: SDL_SetWindowFullscreen(win, SDL_GetWindowFlags(win) & SDL_WINDOW_FULLSCREEN_DESKTOP ? 0 : SDL_WINDOW_FULLSCREEN_DESKTOP); break;
@@ -118,9 +133,9 @@ void poll() {
         case SDL_CONTROLLERDEVICEADDED: if (SDL_GameController* c = SDL_GameControllerOpen(e.cdevice.which)) use(c); break;
         case SDL_CONTROLLERDEVICEREMOVED: if (SDL_GameController* c = SDL_GameControllerFromInstanceID(e.cdevice.which)) { SDL_GameControllerClose(c); if (c == pad) { pad = nullptr; if (game.device != D_KEYS) game.unplugged(); } } break;
         case SDL_CONTROLLERAXISMOTION: if (std::abs((int)e.caxis.value) > PAD_MOVED) use(SDL_GameControllerFromInstanceID(e.caxis.which)); break;
-        case SDL_CONTROLLERBUTTONDOWN: letSoundOut(); use(SDL_GameControllerFromInstanceID(e.cbutton.which)); switch (e.cbutton.button) { case SDL_CONTROLLER_BUTTON_A: case SDL_CONTROLLER_BUTTON_X: pressed.in.strike = pressed.ok = true; break; case SDL_CONTROLLER_BUTTON_Y: pressed.in.bomb = true; break; case SDL_CONTROLLER_BUTTON_B: pressed.in.dash = true; break; case SDL_CONTROLLER_BUTTON_START: if (game.onTitle()) pressed.ok = true; else if (game.paused) game.resumePlay(); else game.escape(); break; case SDL_CONTROLLER_BUTTON_BACK: if (game.onTitle()) pressed.lang = true; else game.escape(); break; case SDL_CONTROLLER_BUTTON_DPAD_LEFT: case SDL_CONTROLLER_BUTTON_LEFTSHOULDER: pressed.turnL = true; break; case SDL_CONTROLLER_BUTTON_DPAD_RIGHT: case SDL_CONTROLLER_BUTTON_RIGHTSHOULDER: pressed.turnR = true; break; } break; }
+        case SDL_CONTROLLERBUTTONDOWN: letSoundOut(); use(SDL_GameControllerFromInstanceID(e.cbutton.which)); switch (e.cbutton.button) { case SDL_CONTROLLER_BUTTON_A: case SDL_CONTROLLER_BUTTON_X: pressed.in.strike = pressed.ok = true; break; case SDL_CONTROLLER_BUTTON_Y: pressed.in.bomb = true; break; case SDL_CONTROLLER_BUTTON_B: pressed.in.dash = true; break; case SDL_CONTROLLER_BUTTON_START: if (game.onTitle()) pressed.ok = true; else if (game.paused) game.resumePlay(); else game.escape(); break; case SDL_CONTROLLER_BUTTON_BACK: if (game.onTitle()) pressed.lang = true; else game.escape(); break; case SDL_CONTROLLER_BUTTON_DPAD_UP: case SDL_CONTROLLER_BUTTON_DPAD_DOWN: if (game.paused) pressed.up = true; break; case SDL_CONTROLLER_BUTTON_DPAD_LEFT: case SDL_CONTROLLER_BUTTON_LEFTSHOULDER: pressed.turnL = true; break; case SDL_CONTROLLER_BUTTON_DPAD_RIGHT: case SDL_CONTROLLER_BUTTON_RIGHTSHOULDER: pressed.turnR = true; break; } break; }
     const Uint8* s = SDL_GetKeyboardState(nullptr); Input& in = pressed.in; in.mx = (float)((s[SDL_SCANCODE_D] || s[SDL_SCANCODE_RIGHT]) - (s[SDL_SCANCODE_A] || s[SDL_SCANCODE_LEFT])); in.mz = (float)((s[SDL_SCANCODE_S] || s[SDL_SCANCODE_DOWN]) - (s[SDL_SCANCODE_W] || s[SDL_SCANCODE_UP]));
-    if (pad) { float x = SDL_GameControllerGetAxis(pad, SDL_CONTROLLER_AXIS_LEFTX) / 32767.f, y = SDL_GameControllerGetAxis(pad, SDL_CONTROLLER_AXIS_LEFTY) / 32767.f; if (x * x + y * y > .06f) { in.mx = x; in.mz = y; } static bool pushed = false; const bool push = std::fabs(x) > .6f; if (push && !pushed && game.onTitle()) (x < 0 ? pressed.turnL : pressed.turnR) = true; pushed = push; } }
+    if (pad) { float x = SDL_GameControllerGetAxis(pad, SDL_CONTROLLER_AXIS_LEFTX) / 32767.f, y = SDL_GameControllerGetAxis(pad, SDL_CONTROLLER_AXIS_LEFTY) / 32767.f; if (x * x + y * y > .06f) { in.mx = x; in.mz = y; } static bool pushed = false; const bool push = std::fabs(x) > .6f; if (push && !pushed && game.choosing()) (x < 0 ? pressed.turnL : pressed.turnR) = true; pushed = push; static bool leant = false; const bool lean = std::fabs(y) > .6f; if (lean && !leant && game.paused) pressed.up = true; leant = lean; } }
 void step() { game.tick(pressed); Input held = pressed.in; pressed = Keys(); pressed.in.mx = held.mx; pressed.in.mz = held.mz; }
 void resize() {
     int w, h;
@@ -153,12 +168,12 @@ void frame() {
 #endif
     Uint64 n = SDL_GetPerformanceCounter(); double dt = (n - last) / (double)SDL_GetPerformanceFrequency(); last = n; adapt(dt); acc += std::min(dt, .1); const double T = 1.0 / HZ; if (std::fabs(dt - T) < .002) acc = std::max(acc, T);   // lock to a 60 Hz screen
     for (int i = 0; acc >= T * .999 && i < 5; i++) { step(); acc = std::max(0.0, acc - T); }
-    static st::Frame f; game.compose(f, fbW, fbH); st::gfxRender(f, 0);
+    static st::Frame f; pictures(); game.compose(f, fbW, fbH); st::gfxRender(f, 0); developed();
 #ifndef __EMSCRIPTEN__
     SDL_GL_SwapWindow(win);
 #endif
     for (const std::string& l : game.journal) keep(l); game.journal.clear();
-    if (game.unlocked != savedChapter) saveInt("chapter", savedChapter = game.unlocked); if (game.resume != savedResume) saveInt("resume", (savedResume = game.resume) + 1); if (KEYSET != savedKeys) saveInt("keys", savedKeys = KEYSET); if (LAYOUT != savedLayout) saveInt("layout", savedLayout = LAYOUT); if (game.french != savedFr) saveInt("french", savedFr = game.french); static int beat = 0; static std::string known = game.memory(); if (++beat % 30 == 0) { game.dates(); std::string m = game.memory(); if (m != known) saveStr("memory", known = m); } }
+    if (game.unlocked != savedChapter) saveInt("chapter", savedChapter = game.unlocked); if (game.resume != savedResume) saveInt("resume", (savedResume = game.resume) + 1); if (KEYSET != savedKeys) saveInt("keys", savedKeys = KEYSET); if (LAYOUT != savedLayout) saveInt("layout", savedLayout = LAYOUT); if (game.french != savedFr) saveInt("french", savedFr = game.french); static int beat = 0; static std::string known = game.memory(); if (++beat % 30 == 0) { game.dates(); std::string m = game.memory(); if (m != known) saveStr("memory", known = m); static std::string was = game.bookmark(); const std::string at = game.bookmark(); if (at != was) saveStr("mark", was = at); } }
 }  // namespace
 
 int main(int, char**) {
@@ -182,16 +197,16 @@ int main(int, char**) {
     glewExperimental = GL_TRUE; glewInit();
 #endif
     SDL_GL_SetSwapInterval(1); if (!st::gfxInit("art/solstice") || !game.load(env("SOL_STORY", "src/levels/solstice/story.txt")) || !game.load(env("SOL_WORLD", "src/levels/solstice/world.txt"))) return 1; if (!headless) game.remember(loadStr("memory")); if (*env("SOL_VARS")) game.remember(env("SOL_VARS")); game.botSide = *env("SOL_SIDE") != 0;
-    if (!headless && loadInt("edition") < EDITION) { int c = loadInt("chapter"), r = loadInt("resume"); for (int e = std::max(1, loadInt("edition")); e < EDITION; e++) { const int in = CAME_IN[e - 1]; if (c >= in) c++; if (r - 1 >= in) r++; } saveInt("chapter", c); saveInt("resume", r); saveInt("edition", EDITION); const std::string m = shifted(game.memory()); game.remember(m); saveStr("memory", m); }   // chapters came between others that people had already played
+    if (!headless && loadInt("edition") < EDITION) { int c = loadInt("chapter"), r = loadInt("resume"); for (int e = std::max(1, loadInt("edition")); e < EDITION; e++) { const int in = CAME_IN[e - 1]; if (c >= in) c++; if (r - 1 >= in) r++; } saveInt("chapter", c); saveInt("resume", r); saveInt("edition", EDITION); const std::string m = shifted(game.memory()); game.remember(m); saveStr("memory", m); saveStr("mark", ""); }   // chapters came between others that people had already played
     if (*env("SOL_KEYS")) KEYSET = atoi(env("SOL_KEYS")); game.gallery = env("SOL_FACES"); game.lowDuels = *env("SOL_LOW");
     game.build = __DATE__ ", " __TIME__; if (!headless) keep("open " + game.build);
-    game.unlocked = headless ? 0 : loadInt("chapter"); savedChapter = game.unlocked; const int saved = headless ? 0 : loadInt("resume"); game.resume = saved ? saved - 1 : game.unlocked >= THE_END ? 0 : game.unlocked; game.french = savedFr = headless ? false : loadInt("french") != 0; if (*env("SOL_FR")) game.french = true; if (*env("SOL_PAD")) game.device = padNamed(env("SOL_PAD")); game.bot = *env("SOL_BOT") != 0; game.masher = env("SOL_BOT")[0] == '2'; game.slowBot = env("SOL_BOT")[0] == '3'; game.stillBot = env("SOL_BOT")[0] == '4'; game.title(); if (*env("SOL_CHAPTER") || (headless && game.bot)) game.startChapter(atoi(env("SOL_CHAPTER"))); if (*env("SOL_PLACE")) game.visit(env("SOL_PLACE"));
+    game.unlocked = headless ? 0 : loadInt("chapter"); savedChapter = game.unlocked; const int saved = headless ? 0 : loadInt("resume"); game.resume = saved ? saved - 1 : game.unlocked >= THE_END ? 0 : game.unlocked; game.french = savedFr = headless ? false : loadInt("french") != 0; if (*env("SOL_FR")) game.french = true; if (*env("SOL_PAD")) game.device = padNamed(env("SOL_PAD")); game.bot = *env("SOL_BOT") != 0; game.masher = env("SOL_BOT")[0] == '2'; game.slowBot = env("SOL_BOT")[0] == '3'; game.stillBot = env("SOL_BOT")[0] == '4'; game.bookmark(*env("SOL_MARK") ? env("SOL_MARK") : headless ? "" : loadStr("mark").c_str()); if (!headless) game.photo = loadPhoto(); if (*env("SOL_MARK")) game.unlocked = std::max(game.unlocked, atoi(env("SOL_MARK"))); game.title(); if (*env("SOL_MARK")) { if (!game.canGoOn()) { printf("MARK not found\n"); return 1; } game.goOn(); } else if (*env("SOL_CHAPTER") || (headless && game.bot)) game.startChapter(atoi(env("SOL_CHAPTER"))); if (*env("SOL_PLACE")) game.visit(env("SOL_PLACE"));
 #ifndef __EMSCRIPTEN__
     if (headless) {
         const int W = atoi(env("SOL_W", "1280")), H = W * 9 / 16; st::gfxResize(W, H); GLuint tex, fbo; glGenTextures(1, &tex); glBindTexture(GL_TEXTURE_2D, tex); glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA8, W, H, 0, GL_RGBA, GL_UNSIGNED_BYTE, nullptr); glGenFramebuffers(1, &fbo); glBindFramebuffer(GL_FRAMEBUFFER, fbo); glFramebufferTexture2D(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_2D, tex, 0);
         const int total = (int)(atof(env("SOL_TIME", "20")) * HZ), every = std::max(1, (int)(atof(env("SOL_EVERY", "2")) * HZ)), from = (int)(atof(env("SOL_FROM", "0")) * HZ); std::vector<unsigned char> px(W * H * 4); st::Frame f; stbi_flip_vertically_on_write(1); if (!*env("SOL_CHAPTER")) pressed.ok = false;
         const int pauseAt = atoi(env("SOL_PAUSE")) * HZ; const bool after = *env("SOL_AFTER"); game.botHome = env("SOL_AFTER")[0] == '2'; game.botStraight = env("SOL_AFTER")[0] == '3'; bool again = false;
-        for (int i = 1; i <= total && (!game.finished || after); i++) { if (pauseAt && i == pauseAt) game.escape(); if (after && game.finished && i % HZ == 0) pressed.ok = true; step(); if (*env("SOL_ONE") && game.unlocked > atoi(env("SOL_CHAPTER"))) game.finished = true; if (game.finished && !game.onTitle() && game.resume == 1) { again = true; break; } game.compose(f, W, H); bool shot = i >= from && i % every == 0; if (shot || i % 60 == 0) st::gfxRender(f, fbo);
+        for (int i = 1; i <= total && (!game.finished || after); i++) { if (pauseAt && i == pauseAt) { st::gfxPhoto(); game.escape(); } if (pauseAt && i == pauseAt + 2 * HZ && *env("SOL_LEAVE")) pressed.down = true; if (pauseAt && i == pauseAt + 3 * HZ && *env("SOL_LEAVE")) pressed.ok = true; if (env("SOL_LEAVE")[0] == '2' && i == pauseAt + 7 * HZ) pressed.turnL = true; if (env("SOL_LEAVE")[0] == '2' && i == pauseAt + 8 * HZ) pressed.ok = true; if (env("SOL_LEAVE")[0] == '3' && i == pauseAt + 8 * HZ) pressed.ok = true; if (after && game.finished && i % HZ == 0) pressed.ok = true; step(); if (*env("SOL_NEXT")) { static std::string was; static int passed = 0; const std::string at = game.bookmark(), here = at.substr(0, at.find(' ', at.find(' ', at.find(' ') + 1) + 1)); if (here != was) { was = here; if (++passed > atoi(env("SOL_NEXT"))) game.finished = true; } } if (*env("SOL_ONE") && game.unlocked > atoi(env("SOL_CHAPTER"))) game.finished = true; if (game.finished && !game.onTitle() && game.resume == 1) { again = true; break; } { std::vector<unsigned char> small; if (st::gfxPhotoTaken(small)) game.photo = st::gfxHang(small.data()); } game.compose(f, W, H); bool shot = i >= from && i % every == 0; if (shot || i % 60 == 0) st::gfxRender(f, fbo);
             if (*env("SOL_BENCH") && i % 480 == 0) { for (int k = 0; k < 6; k++) st::gfxRender(f, fbo); st::gfxFinish(); Uint64 t0 = SDL_GetPerformanceCounter(); for (int k = 0; k < 20; k++) st::gfxRender(f, fbo); st::gfxFinish(); slow += (SDL_GetPerformanceCounter() - t0) * 1000.f / SDL_GetPerformanceFrequency(); timed += 20; } if (shot) { glBindFramebuffer(GL_FRAMEBUFFER, fbo); glPixelStorei(GL_PACK_ALIGNMENT, 1); glReadPixels(0, 0, W, H, GL_RGBA, GL_UNSIGNED_BYTE, px.data()); for (size_t k = 3; k < px.size(); k += 4) px[k] = 255; char n[512]; snprintf(n, sizeof n, "%s/s%05d.png", shots.c_str(), i); stbi_write_png(n, W, H, 4, px.data(), W * 4); } if (i % (HZ * 5) == 0) printf("%s\n", game.status().c_str()); }
         if (timed) printf("BENCH %.2f ms over %d pictures\n", slow / timed, timed);
         if (*env("SOL_VARS")) printf("MEMORY %s\n", game.memory().c_str());

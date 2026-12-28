@@ -176,7 +176,7 @@ SOL_CHAPTERS := 0 1 2 3 4 5 6 7 8 9 10 11 12
 SOL_PLACES := woods glade camp library fair attic under market whale well home reverse woods+ fair+ attic+ whale+ well+ home+ reverse+ cafe photo hifi square stalls lobby corridor flat buffet roof park beach pier outskirts   # +: later in the story
 SOL_SIDES := 1 2 7 8 9 10
 SOL_LATER := threads=8;twins=1;truth=1;mochi=2;skiv=1;raced=1;bells=1;hiri=1;slabs=1;flake=1;voice=1;
-test-solstice: $(SOL_CHAPTERS:%=test-solstice-%) test-end-solstice-1 test-end-solstice-2 test-end-solstice-3 test-places-solstice test-side-solstice test-door-solstice test-memory-solstice test-sound-solstice
+test-solstice: $(SOL_CHAPTERS:%=test-solstice-%) test-end-solstice-1 test-end-solstice-2 test-end-solstice-3 test-places-solstice test-side-solstice test-door-solstice test-memory-solstice test-sound-solstice test-marks-solstice
 	@echo "Solstice: every chapter can be finished"
 
 # The duel with Desiris is meant to be lost a few times: what is tested is that it ends.
@@ -186,6 +186,11 @@ test-solstice-%: $(SOL_BIN)
 	@SOL_BOT=1 SOL_ONE=1 SOL_CHAPTER=$* SOL_SHOTS=$(TEST_DIR)/solstice/$* SOL_TIME=$(or $(SOL_LONG_$*),400) SOL_EVERY=20 ./$(SOL_BIN) > $(TEST_DIR)/solstice/$*.log 2>&1
 	@tail -1 $(TEST_DIR)/solstice/$*.log
 	@grep -q "finished=1 gl=0" $(TEST_DIR)/solstice/$*.log
+
+# Whoever leaves in the middle of a chapter comes back to the same moment: from every landmark that the bot met, the story goes on.
+test-marks-solstice: $(SOL_CHAPTERS:%=test-marks-solstice-%)
+test-marks-solstice-%: test-solstice-%
+	@scripts/test_marks.sh ./$(SOL_BIN) $(TEST_DIR)/solstice/marks-$* 1 $(TEST_DIR)/solstice/$*.log
 
 # Every noise at every edge of the screen: none may leave the game silent.
 test-sound-solstice: tests/sound/sound_solstice.cpp src/stage/synth.cpp src/stage/synth.h src/stage/songs.h src/stage/midi.h

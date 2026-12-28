@@ -33,8 +33,10 @@ public:
     std::string gallery;   // two portraits to look at, for tests: name:expression,name:expression
     bool load(const char* path);
     void title();
-    void startChapter(int n);
-    void escape();                               // once: pause; again: leave for the title
+    void startChapter(int n, bool fresh = true);
+    std::string bookmark() const; void bookmark(const std::string& s); bool canGoOn() const; void goOn(); bool poses() const; int photo = -1;   // where she was (bookmark.cpp): main.cpp keeps it
+    bool choosing() const { return mode == M_TITLE || paused; }   // the arrows choose
+    void escape();                               // once: pause; again: go on
     void resumePlay() { paused = false; }
     void unplugged();                            // the pad in use is gone: wait for her
     int  device = D_KEYS; bool silent = false;   // what the player holds (prompts.h); the browser still holds the sound back
@@ -56,6 +58,7 @@ private:
     World w; Vision vis, alt; Between B, ghosts[4];   /* what is drawn of the world, and of its futures */ Set set; int setId = -1; int meshA = -1, handMesh = -1, gearMesh = -1; std::vector<Actor> actors; std::vector<Ev> evs; std::vector<Part> parts; struct Chunk { st::V3 p, v; float a = 0, s = .1f; double at = 0; }; std::vector<Chunk> chunks;   // of the ice that held her
     bool real() const { return set.look.real && sewn > REAL_ENDS; } static constexpr float REAL_ENDS = .5f;   // the other world (chapter 7), until it comes undone: printed letters, no music, only noises
     int din = -1; void noises();                               // and those are made here
+    struct Bookmark { int chapter = 0; std::string op; int nth = 0; bool done = false, placed = false; int north = 0; float x = 0, z = 0; std::string at, left; size_t pc = 0; } mark; bool leaving = false, sure = false; size_t storyEnd = 0; size_t chapterAt(int n) const; void passes(size_t at); void stands(); void seek(size_t to); void unsay();   // done: the fight is won, the walk is over; at: a place off the road, entered by `left`
     // waiting
     float stillT = 0, barMax = 0, lastPaw = 0; double foughtAt = -9; float waitT = 0; int waitFor = 0; float reachZ = 0; int fightLeft = 0; float nearX = 0, nearZ = 0, nearR = 0; float shineX = 0, shineZ = 0, shineK = 0; bool shine = false;   /* a small light where she is expected (`shine X Z`) */ float walkX = 0, walkZ = 0; double lineAt = 0; bool lineDone = false; int curLine = -1; bool struck = false; int slips = 0, rushes = 0; double fightSince = 0;
     // picture
@@ -82,7 +85,7 @@ private:
     // the places (places.cpp)
     std::map<std::string, int> vars; std::string place, theme, placeEn, placeFr, travelTo, slabVar; std::vector<Lane> lanes; std::vector<Prop> props; std::vector<Gate> gates; std::vector<Rule> rules; std::vector<Thing> things; std::vector<std::string> melody; std::vector<st::V3> course; std::vector<Cmd> straw; std::string ruleWho; Stash stash; Game game; std::vector<Trap> traps; std::string onEn, onFr; st::V3 exitAt;   /* the machines of a dungeon (dungeon.cpp); what is written on the next way on */
     float travelT = 0; double placeAt = -99, sightAt = 0; int tuneStep = -1, heard = 0, tune = 0; std::string pushed, beside, stance; double stanceAt = 0; int dress = 0; float rolled = 0, rollX = 0, rollZ = 0, jolt = 0;   // what she pushes, what she wears
-    bool inRule = false, ruleTalked = false; uint8_t hers[4] = {1, 1, 1, 1};   /* what she can do, given back after a rule: sword, bombs, leap, Sight */ std::string slipEn, slipFr; size_t explorePc = 0; st::V3 ruleCam; Input botHeld; int botLeg = 0, botStill = 0; st::V3 botFrom; std::vector<std::string> botBeen, botLost;
+    bool inRule = false, ruleTalked = false; uint8_t hers[4] = {1, 1, 1, 1};   /* what she can do, given back after a rule: sword, bombs, leap, Sight */ std::string slipEn, slipFr; size_t explorePc = 0; st::V3 ruleCam; Input botHeld; int botLeg = 0, botStill = 0, jam = 0, jamLives = 0; st::V3 botFrom, jamAt; std::vector<std::string> botBeen, botLost;
     float keenK = 0; float keen() const;   // the great moments of the fight against the Doctor are seen from lower down and nearer (walker.cpp)
     Machine crab; bool walkerCmd(const Cmd& c); void walkerTick(); void drawWalker(st::Frame& f); void drawBolts(st::Frame& f); double criedAt = -9; void cries(st::V3 at);   /* the Doctor loses his head */ double zapped = -9;   /* when his lightning threw Desiris */   // walker.cpp: the machine of the Doctor
     bool trapCmd(const Cmd& c); void drawTraps(st::Frame& f); void restTick(Thing& t); Input careful(Input in) const;   // dungeon.cpp
@@ -90,7 +93,7 @@ private:
     double fallAt = -1; int fallen = 0; void townDraw(st::Frame& f); void townTick(); int townDin(bool indoor) const; std::string towards() const;   // city.cpp
     std::vector<Car> cars; bool red = false, walkNow = false; double redAt = -99; float hush = 1, doorsK = 0; std::string stayFor; void traffic(); void trafficDraw(st::Frame& f); bool across(float x) const;   // the cars of the street and the lamp they obey; the doors of the clinic; what Clare still has to do before she leaves (`stay VAR`)
     struct Bag { bool open = false, near = false; int at = 0; float k = 0; double since = -9; } bag; std::vector<const Cmd*> carried() const; bool bagTick(Keys& k); void bagUi(st::Frame& f);   // what they carry, over there (bag.cpp)
-    void exploreTick(Keys& k); void thingsTick(); void showsIt(Actor& m); void hurdle(int kind, float x0, float z0, float x1, float z1); float over(float x, float z) const; bool aloft = false; void thingEvent(const Ev& e); void startGame(const Cmd& c); void endGame(bool won); void gameTick(); void drawPlace(st::Frame& f); void placeUi(st::Frame& f); void streetUi(st::Frame& f); void besideHer(); bool route(float gx, float gz, float r, Input& in, bool& dash); void placeBot(Keys& k);
+    void exploreTick(Keys& k); void thingsTick(); void showsIt(Actor& m); void hurdle(int kind, float x0, float z0, float x1, float z1); float over(float x, float z) const; float herGround(float x, float z) const { return set.look.real && theme == "square" ? over(x, z) : 0; }   /* the ramp of the museum: on the sand she is already drawn where she stands */ bool aloft = false; void thingEvent(const Ev& e); void startGame(const Cmd& c); void endGame(bool won); void gameTick(); void drawPlace(st::Frame& f); void placeUi(st::Frame& f); void streetUi(st::Frame& f); void besideHer(); bool route(float gx, float gz, float r, Input& in, bool& dash); void placeBot(Keys& k);
 
     // the great techniques (arcana.cpp)
     st::V3 walkFrom; int walkStill = 0; bool walkLeap = false;   // W_WALK: where she last made headway, and for how long she has not

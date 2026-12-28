@@ -144,7 +144,7 @@ void Director::hangGift(float x, float z, bool all) {   // what she has just ref
 void Director::hurdle(int kind, float x0, float z0, float x1, float z1) {
     Thing t{kind, "", x0, z0}; t.x1 = x1; t.z1 = z1; const float dx = x1 - x0, dz = z1 - z0, L = std::hypot(dx, dz), r = kind == TH_RIP || kind == TH_DYE ? .52f : kind == TH_LOG ? .34f : .16f; const int n = std::max(1, (int)std::ceil(L / (r * 1.1f))); t.solid = (int)set.solids.size(); t.solids = n + 1;
     for (int k = 0; k <= n; k++) { const float x = x0 + dx * k / n, z = z0 + dz * k / n; set.solids.push_back({x, z, r, true}); if (kind == TH_RIP && set.snow) gfxStampSnow({x, 0, z}, .8f, 1, 0, 1.2f); } things.push_back(t); w.b.solids = set.solids.data(); w.b.n = (int)set.solids.size(); }
-float Director::over(float x, float z) const { if (set.look.real) return theme == "beach" ? shoreAt(z) : 0;   // how high the others step there
+float Director::over(float x, float z) const { if (set.look.real) return standsAt(theme, x, z);   // how high the others step there
     float h = 0; for (int i = 0; i < w.b.n; i++) if (w.b.solids[i].low) { const float d = std::hypot(x - w.b.solids[i].x, z - w.b.solids[i].z), R = w.b.solids[i].r + .75f; if (d < R) h = std::max(h, .8f * smooth(1 - d / R)); } return h; }
 
 // ---------------------------------------------------------------- the commands

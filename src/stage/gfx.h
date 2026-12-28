@@ -124,6 +124,10 @@ struct Font { std::vector<Glyph> g; std::vector<uint32_t> cp; float line = 1; co
 
 bool gfxInit(const char* assetDir);
 void gfxResize(int w, int h, float quality = 1);   // output size in pixels; the 3D is drawn at quality × that, words stay sharp
+const int PHOTO_W = 320, PHOTO_H = 180;
+void gfxPhoto();                               // take a small picture of the next frame, without what is written over it
+bool gfxPhotoTaken(std::vector<unsigned char>& rgb);   // PHOTO_W x PHOTO_H, from the bottom up; true once for each
+int  gfxHang(const unsigned char* rgb);        // and put one up: a picture for a UiQuad of kind 8 (v0 = 1, v1 = 0)
 void gfxFinish();                              // wait for the GPU (benchmarks only)
 int  gfxMesh(const std::vector<Vtx>& v, const std::vector<uint32_t>& idx, int reuse = -1);
 int  gfxFace(const char* name);                 // loads art/solstice/face_<name>.png once; -1 if missing (<name>_b: the medallion, <name>_h: the map of the hair)

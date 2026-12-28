@@ -162,6 +162,10 @@ void arcana(const Arcana& a, float time) {
     pArcana.i("uArt0", 0); pArcana.i("uArt1", 1); glUniform4fv(pArcana.loc("uRect"), 2, v[0]); glUniform4fv(pArcana.loc("uHand"), 2, h[0]); glUniform4fv(pArcana.loc("uCol"), 2, c[0]); glUniform4fv(pArcana.loc("uDeep"), 2, d[0]); glUniform4fv(pArcana.loc("uLine"), 2 * ARC_LINES, l[0]); full(); glDisable(GL_BLEND);
 }
 }  // namespace
+static bool photoAsked = false; static std::vector<unsigned char> photo;   // what the title shows of where she was
+void gfxPhoto() { photoAsked = true; }
+bool gfxPhotoTaken(std::vector<unsigned char>& rgb) { if (photo.empty()) return false; rgb.swap(photo); photo.clear(); return true; }
+int gfxHang(const unsigned char* rgb) { static GLuint t = 0; std::vector<unsigned char> px(PHOTO_W * PHOTO_H * 4, 255); for (int i = 0; i < PHOTO_W * PHOTO_H; i++) for (int k = 0; k < 3; k++) px[i * 4 + k] = rgb[i * 3 + k]; if (!t) t = tex2d(PHOTO_W, PHOTO_H, GL_RGBA8, GL_RGBA, GL_UNSIGNED_BYTE, GL_LINEAR); glActiveTexture(GL_TEXTURE0); glBindTexture(GL_TEXTURE_2D, t); glTexSubImage2D(GL_TEXTURE_2D, 0, 0, 0, PHOTO_W, PHOTO_H, GL_RGBA, GL_UNSIGNED_BYTE, px.data()); return (int)t; }
 void gfxRender(const Frame& f, unsigned fbo) {
     // ---- footprints: fade slowly, and wipe the strip about to scroll into view
     glDisable(GL_CULL_FACE); static int tick = 0; tick++;
@@ -213,6 +217,8 @@ void gfxRender(const Frame& f, unsigned fbo) {
 
     // ---- composite
     glBindFramebuffer(GL_FRAMEBUFFER, fbo); glViewport(0, 0, outW, outH); glUseProgram(pPost.id); bindTex(0, GL_TEXTURE_2D, hdr.tex); bindTex(1, GL_TEXTURE_2D, upRt[0].tex); bindTex(2, GL_TEXTURE_2D, bloomRt[0].tex); bindTex(3, GL_TEXTURE_2D, bloomRt[1].tex); bindTex(4, GL_TEXTURE_2D, air2.tex); pPost.i("uHdr", 0); pPost.i("uBloom", 1); pPost.i("uSoft", 2); pPost.i("uSoft2", 3); pPost.i("uAir", 4); pPost.i("uDepth", 6); const Post& P = f.post; pPost.m("uInv", inv); pPost.v("uEye", f.eye); pPost.f("uTime", f.time); pPost.v("uP0", V4{P.exposure, P.bloom, P.vignette, P.aberration}); pPost.v("uP1", V4{P.focus, P.dof, P.sight, P.rewind}); pPost.v("uP2", V4{P.grain, P.letterbox, f.real ? 1.f : 0.f, 0}); pPost.v("uFade", P.fade); pPost.v("uLift", P.lift); pPost.v("uGain", P.gain); pPost.f2("uRes", (float)outW, (float)outH); full();
+    if (photoAsked) { photoAsked = false; static GLuint t = 0, b = 0; if (!t) { t = tex2d(PHOTO_W, PHOTO_H, GL_RGBA8, GL_RGBA, GL_UNSIGNED_BYTE, GL_LINEAR); glGenFramebuffers(1, &b); glBindFramebuffer(GL_FRAMEBUFFER, b); glFramebufferTexture2D(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_2D, t, 0); bindTex(0, GL_TEXTURE_2D, hdr.tex); }
+        glBindFramebuffer(GL_FRAMEBUFFER, b); glViewport(0, 0, PHOTO_W, PHOTO_H); full(); std::vector<unsigned char> px(PHOTO_W * PHOTO_H * 4); glPixelStorei(GL_PACK_ALIGNMENT, 1); glReadPixels(0, 0, PHOTO_W, PHOTO_H, GL_RGBA, GL_UNSIGNED_BYTE, px.data()); photo.resize(PHOTO_W * PHOTO_H * 3); for (int i = 0; i < PHOTO_W * PHOTO_H; i++) for (int k = 0; k < 3; k++) photo[i * 3 + k] = px[i * 4 + k]; glBindFramebuffer(GL_FRAMEBUFFER, fbo); glViewport(0, 0, outW, outH); }
     if (f.arcana.in > 0) arcana(f.arcana, f.time);
     if (!f.ui.empty()) { std::vector<UiI> v; for (const UiQuad& q : f.ui) v.push_back({{q.x, q.y, q.w, q.h}, {q.u0, q.v0, q.u1, q.v1}, {q.col.x, q.col.y, q.col.z, q.col.w}, {q.kind, q.par, q.kind == 4 ? q.u0 : 0, 0}}); glEnable(GL_BLEND); glBlendFunc(GL_ONE, GL_ONE_MINUS_SRC_ALPHA);
         for (size_t a = 0; a < v.size();) { if (v[a].p[0] == UI_PORTRAIT) { portrait(f.portraits[(size_t)v[a].p[1]], f.time); a++; continue; } const bool pic = v[a].p[0] == UI_PICTURE; size_t b = pic ? a + 1 : a; while (!pic && b < v.size() && v[b].p[0] != UI_PORTRAIT && v[b].p[0] != UI_PICTURE) b++;   // in the order they were asked for

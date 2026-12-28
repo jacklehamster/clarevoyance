@@ -32,5 +32,6 @@ void counter(Set& s, Builder& b, float x0, float x1, float z, const Mat& front, 
 bool inTown(const std::string& theme);                                      // city.cpp: the places of the White City
 void townPlace(Set& s, st::Builder& b, const std::string& theme);
 void wires(Set& s, st::Builder& b);                                         // what is behind the crack
+float standsAt(const std::string& theme, float x, float z);                 // how high the ground is there: the beach, the ramp of the museum
 float shoreAt(float z);                                                     // how deep the sand is there, on the beach
 }  // namespace sol

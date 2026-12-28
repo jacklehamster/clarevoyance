@@ -21,5 +21,6 @@ void synthRoll(float speed);                           // a wheelchair, in units
 void synthMute(bool m);
 void synthPause(bool p);                              // everything goes on, but low; to be said again at each tick
 bool synthMuted();
+void synthDeaf(bool d);                               // no new noise while a scene is set up again
 void synthRender(float* out, int frames);              // interleaved stereo; also used by the audio callback
 }  // namespace st

@@ -1069,8 +1069,30 @@ say fiddler A violinist | Un violoniste : A coin, or a smile. I take both. | Une
 line [smile] I have no coins. | Je n'ai pas de pièces.
 say fiddler A violinist | Un violoniste : I've been paid. | Je suis payé.
 end
-when near 0 -35.4 2.4
+# up the ramp, to the glass: the great hall, and what hangs there
+!bones when near 0 -44.2 .8
+let bones
+bars 1
 think The museum. "Closed on Tuesdays." | Le musée. « Fermé le mardi. »
+camera 4.6 .02 0 -44.4 1.5 2.7
+wait 1.6
+line [surprised] Look. Inside. | Regardez. À l'intérieur.
+camera 6.2 .0 0 -51.7 1.75 3.35
+wait 2.2
+say desiris [surprised] DESIRIS WINTER | DESIRIS WINTER : The whale. It is still there. | La baleine. Elle est toujours là.
+say desiris [smile] DESIRIS WINTER | DESIRIS WINTER : My mother used to bring me, on Wednesdays. I thought that it was flying. | Ma mère m'amenait, le mercredi. Je croyais qu'elle volait.
+line [sad] I have seen one. It was flying. | J'en ai vu une. Elle volait.
+say desiris [calm] DESIRIS WINTER | DESIRIS WINTER : You see? It comes from here. One day you stood in front of this glass, like me. | Tu vois ? Elle vient d'ici. Un jour, tu t'es mise devant cette vitre, comme moi.
+wait .8
+line [determined] Mine was warm. | La mienne était chaude.
+wait 1.4
+bars 0
+camera 10.5 .10 follow 1.9
+end
+?bones when near 0 -44.2 .8
+camera 6.2 .0 0 -51.7 1.75 3.35
+wait 4.5
+camera 10.5 .10 follow 1.9
 end
 explore
 

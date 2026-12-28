@@ -31,6 +31,7 @@ Asked for by the user. Their words, in short: "I want to try to make it an enorm
 - Before it, on the lake, the man who takes them out is elegant, sad and polite (he is Dr. Mad; nobody can know it). He never says "game", nor do they. He is at the doors of the clinic once they have their wallets, and he is kind.
 - The doors of the clinic open for anybody; the cashier calls the two of them back as long as they have not taken their things. She explains only when spoken to. She gives back two wallets: Clarisse Martin, Deborah Lambert.
 - Everybody who speaks has a portrait, in the style of the modern world.
+- The museum, north of the square, is shut (it is Tuesday), but a ramp goes up between its steps, and one looks through the great window: the skeleton of a whale, two seascapes, somebody of stone who reads. Deborah remembers her Wednesdays; Clare has seen a whale that flew.
 - One crosses the road on foot, when the cars have stopped, to reach the square.
 - The leap or the bomb key opens the bag: wallets, key, photo, flower, book, and whatever is found.
 - Clarisse's flat, on the seventh floor, can be visited: very full, with a record player in the corner, a synthesizer that Deborah plays while Clare explores alone, and on the fridge a picture of the two of them, happy.

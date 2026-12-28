@@ -239,7 +239,9 @@ void synthRoll(float speed) { Lock l; rollTo = std::max(rollTo, std::min(5.f, sp
 void synthMute(bool m) { muted = m; }
 void synthPause(bool p) { paused = p; }
 bool synthMuted() { return muted; }
+static bool deaf = false; void synthDeaf(bool d) { deaf = d; }
 void synthSfx(int s, float g, float pan, float p) {
+    if (deaf) return;
     Lock l; pan = std::max(-.8f, std::min(.8f, pan));
     switch (s) {
     case SFX_SWING: play(I_NOISE, 900 * p, .5f * g, pan, .22f, 6, 0, .3f); play(I_BELL, 1760 * p, .05f * g, pan, 1.0f, 0, 0, .8f); break;
