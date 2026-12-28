@@ -173,6 +173,7 @@ void frame() {
 #ifndef __EMSCRIPTEN__
     SDL_GL_SwapWindow(win);
 #endif
+    static std::string stood; static double arrived = 0; const std::string stands = game.where(); if (stands != stood) { if (!stood.empty()) { char b[160]; snprintf(b, sizeof b, "left %s secs=%.0f", stood.c_str(), game.now - arrived); game.journal.push_back(b); } stood = stands; arrived = game.now; }   // how long she stayed in each place: where does one look for the way?
     for (const std::string& l : game.journal) keep(l); game.journal.clear();
     if (game.unlocked != savedChapter) saveInt("chapter", savedChapter = game.unlocked); if (game.resume != savedResume) saveInt("resume", (savedResume = game.resume) + 1); if (KEYSET != savedKeys) saveInt("keys", savedKeys = KEYSET); if (LAYOUT != savedLayout) saveInt("layout", savedLayout = LAYOUT); if (game.french != savedFr) saveInt("french", savedFr = game.french); static int beat = 0; static std::string known = game.memory(); if (++beat % 30 == 0) { game.dates(); std::string m = game.memory(); if (m != known) saveStr("memory", known = m); static std::string was = game.bookmark(); const std::string at = game.bookmark(); if (at != was) saveStr("mark", was = at); } }
 }  // namespace

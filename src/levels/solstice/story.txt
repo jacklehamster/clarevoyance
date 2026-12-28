@@ -589,6 +589,7 @@ meter 1
 think I can hold the next second still. Not for long. | Je peux retenir la seconde qui vient. Pas longtemps.
 hint The blue ball of thread is THE SIGHT. Walk over it: the world slows. Strike, lay several bombs | La pelote bleue, c'est LA VISION. Marche dessus : le monde ralentit. Frappe, pose plusieurs bombes
 reach -26
+drill 1
 spawn guard -4 -31
 spawn guard 4 -31
 spawn guard -2 -33
@@ -869,20 +870,60 @@ camera 12.5 .54 follow
 allow move strike bomb dash sight
 music road
 think Somebody else has seen the light. | Quelqu'un d'autre a vu la lumière.
-spawn guard -1.4 -11.6
-spawn guard 1.4 -11.8
-spawn lancer 0 -13
-spawn archer 3.2 -10.4
-hint The King's patrol. A dead village must stay dark | La patrouille du Roi. Un village mort doit rester éteint
-fight
+hold 0
+spawn guard -1.6 -9.4 1
+spawn guard 1.5 -9.8 1
+spawn lancer -.2 -11.2 1
+spawn archer 3.4 -8.8 1
+vigil 11 homecoming They are not attacking. The light of the lamps has stopped them. | Ils n'attaquent pas. C'est la lumière des lampes qui les a arrêtés.
+# She struck them: they defended themselves.
+!homecoming wait .6
+!homecoming line [worried] They had not raised their weapons. I struck first. | Ils n'avaient pas levé leurs armes. C'est moi qui ai frappé la première.
+# She did not: they are the people of the village.
+?homecoming allow
+?homecoming bars 1
+?homecoming music beast_asleep
+?homecoming camera 9 .34 .6 -7.6
+?homecoming walk 2.3 -6.2
+?homecoming face 200
+?homecoming line [worried] Why are you not attacking me? | Pourquoi vous ne m'attaquez pas ?
+?homecoming say home1 A SOLDIER | UN SOLDAT : The lamps are lit. That house, there. It is mine. | Les lampes sont allumées. Cette maison, là. C'est la mienne.
+?homecoming say home2 ANOTHER SOLDIER | UN AUTRE SOLDAT : I live across the square from him. I had forgotten. | Moi, j'habite en face de chez lui. J'avais oublié.
+?homecoming line [surprised] You are the people of this village. | Vous êtes les gens de ce village.
+?homecoming say home1 A SOLDIER | UN SOLDAT : One winter night, men came from the palace. They gave each of us a lantern, and told us to look into it. After that, you obey. | Une nuit d'hiver, des hommes sont venus du palais. Ils nous ont donné une lanterne à chacun, et nous ont dit de la regarder. Après, on obéit.
+?homecoming say home2 ANOTHER SOLDIER | UN AUTRE SOLDAT : Our Lanternman used to light these lamps, every evening. Is he coming home too? | C'est notre Lanternier qui allumait ces lampes, tous les soirs. Il rentre, lui aussi ?
+?homecoming wait .9
+?homecoming line [sad] ...No. He is not coming home. | ... Non. Il ne rentrera pas.
+?homecoming wait .8
+?homecoming move home1 -7.4 -2.8 1.5
+?homecoming move home2 7.4 -5.2 1.5
+?homecoming move home3 -3.2 -16.6 1.5
+?homecoming move home4 3.4 -19.6 1.5
+?homecoming wait 3.4
+?homecoming actor captain brute 0 -13.4 0
+?homecoming say captain [angry] THE CAPTAIN | LE CAPITAINE : Who lit these lamps? You four! Back in line! | Qui a allumé ces lampes ? Vous quatre ! Dans le rang !
+?homecoming line [angry] They are at home. Leave them alone. | Ils sont chez eux. Laissez-les tranquilles.
+?homecoming gone home1
+?homecoming gone home2
+?homecoming gone home3
+?homecoming gone home4
+?homecoming gone captain
+?homecoming bars 0
+?homecoming camera 12.5 .54 follow
+?homecoming allow move strike bomb dash sight
+?homecoming music road
 wait .5
+drill 2
 spawn brute 0 -12
 spawn guard -2 -11
 spawn archer 2.4 -11.4
+hint These two parry. Strike just AFTER their blow; or stun them first: {bomb} | Ces deux-là parent. Frappe juste APRÈS leur coup ; ou étourdis-les d'abord : {bomb}
 fight
+drill 1
 onward The gates of the city | Les portes de la ville
 when near 0 -18.4 1.8
-think Behind me, something is snoring. Two of them. | Derrière moi, quelque chose ronfle. Ils sont deux.
+!homecoming think Behind me, something is snoring. Two of them. | Derrière moi, quelque chose ronfle. Ils sont deux.
+?homecoming think Four windows are lit, behind me. Somebody is laughing. | Derrière moi, quatre fenêtres sont éclairées. Quelqu'un rit.
 end
 explore -26
 sew 0 1.2

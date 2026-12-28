@@ -192,6 +192,9 @@ void hammeringCosts() {
     auto brute = [](World& w) { w.spawn(K_BRUTE, 0, -3); w.spawn(K_ARCHER, -5, -6); w.spawn(K_ARCHER, 5, -6); };
     Score hs = fights(12, false, soldiers), rs = fights(12, true, soldiers), hb = fights(12, false, brute), rb = fights(12, true, brute);
     std::printf("solstice: 12 fights, hammering / reading. soldiers: %d / %d won, %d / %d blows taken. brute and archers: %d / %d won\n", hs.won, rs.won, hs.hurts, rs.hurts, hb.won, rb.won);
+    // The same five, better trained as the story goes: hammering costs more and more, reading still wins.
+    Score hd[3], rd[3]; for (int k = 0; k < 3; k++) { auto troop = [&](World& w) { soldiers(w); for (Enemy& e : w.e) e.var = (uint8_t)k; }; hd[k] = fights(12, false, troop); rd[k] = fights(12, true, troop); std::printf("solstice: soldiers drilled %d, hammering / reading: %d / %d won, %d / %d blows taken\n", k, hd[k].won, rd[k].won, hd[k].hurts, rd[k].hurts); }
+    CHECK(rd[1].won >= 11 && rd[2].won >= 11); CHECK(hd[2].hurts > hd[0].hurts && hd[2].won < 12);
     CHECK(rs.won == 12);
     CHECK(hs.hurts >= 12 && rs.hurts * 4 <= hs.hurts);
     CHECK(rb.won >= 11);

@@ -47,6 +47,7 @@ public:
     bool french = false; bool bot = false, masher = false, slowBot = false, stillBot = false, botHome = false, botStraight = false; Input slowIn; int unlocked = 0, resume = 0;   // resume: the chapter the title offers first
     int  chapterNow() const { return chapter; }
     bool onTitle() const { return mode == M_TITLE; }
+    std::string where() const { return onTitle() ? "title" : (place.empty() ? std::string("road") : place) + " ch=" + std::to_string(chapter); }   // for the journal
     bool paused = false; bool lowDuels = false;   // the fights seen from near the ground: a trial
     int  refused = 0; bool finished = false;
     double now = 0, keysAt = -99;                // TAB: when the keys were changed, so that the screen says so
@@ -111,7 +112,8 @@ private:
     struct Page { std::string name; bool on = false, cut = false; float k = 0, t = 0; } page; void pageUi(st::Frame& f);   // a drawing over the whole screen, still and silent (`page NAME`)
 
     // the journal: how each fight went, for whoever balances the game. main.cpp keeps it on this machine, and it is sent to nobody
-    struct Tally { int hurts = 0, cuts = 0, refused = 0, leaps = 0, slips = 0, bombs = 0, sights = 0, arcanas = 0; double since = 0; } tally; void note(const char* what); void tell(const Ev& e);
+    struct Tally { int hurts = 0, cuts = 0, refused = 0, leaps = 0, slips = 0, bombs = 0, sights = 0, arcanas = 0; double since = 0; } tally; void note(const char* what); void tell(const Ev& e); void theyStay(); std::string vigil; float vigilT = 0, vigilSecs = 0; size_t vigilPc = 0; bool stared() const { return !vigil.empty() && vigilT < vigilSecs; }   // soldiers who only look (`vigil`)
+    int drill = 0;   // how well the soldiers of this chapter are trained (Enemy::var)
 
     // what the night hides (dread.cpp): only the picture and the sound
     float dreadK = 0, pool = 8, boughK = 0, watchK = 0, hudK = 0, walkedT = 0, lampsK = 1, lampsTo = 1; double hudAt = -9, echoAt = 0; bool could[3] = {false, false, false}; int hadHp = -1;   // how black, how far her light goes, the branches, the eyes, the knots of life on the screen

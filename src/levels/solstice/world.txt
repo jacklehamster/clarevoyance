@@ -191,6 +191,7 @@ end
 when talk d2
 say d2 A DESERTER | UN DÉSERTEUR : If you killed some of us on the road, we do not blame you. | Si tu en as tué quelques-uns sur la route, on ne t'en veut pas.
 say d2 A DESERTER | UN DÉSERTEUR : If you did not, tell us how. | Si tu ne l'as pas fait, dis-nous comment.
+?homecoming line [calm] I lit the lamps of their village. They remembered where they lived. | J'ai allumé les lampes de leur village. Ils se sont souvenus de l'endroit où ils habitaient.
 end
 !targets when talk d3
 say d3 THE ARCHER | L'ARCHÈRE : Straw men, on rails. We throw where they are. We always miss. | Des hommes de paille, sur des rails. On vise où ils sont. On rate toujours.
