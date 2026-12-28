@@ -1,0 +1,58 @@
+// dungeon.cpp — the machines her father built under the house, and how they are shown.
+//
+// They live in the World (sim.cpp, trapStep): each strikes in its own time, looks at nobody, and says so one second before,
+// in gold, on the ground. So they are lessons of foresight, and whoever has it can cross without a sword.
+// Commands: `trap`, `rest` (see places.cpp).
+#include <algorithm>
+#include <cmath>
+#include <cstdio>
+#include <cstdlib>
+#include "director.h"
+#include "regions.h"
+#include "waits.h"
+using namespace st;
+namespace sol {
+namespace {
+const float REST_R = 1.35f;                                  // how near a knot of blue thread she must pass
+const float NEEDLE_UP = 3.0f; const int NEEDLE_FALL = 11, NEEDLE_STAYS = 16, NEEDLE_RISES = 34, NEEDLE_SHIVERS = 30;   // where the needles wait, and how they come down
+const float JAW_UP = .86f, JAW_Y = .10f; const int JAW_FALL = 6, JAW_STAYS = 14, JAW_RISES = 40;                       // the upper blade of the shears
+const V4 SURE{1.7f, .74f, .20f, 0};                          // gold: it is certain
+const int CARE_GO = 9, CARE_WAIT = 46, CARE_WAYS = 16;       // the test visitor: she only goes where she can then stand still for a while
+float sm(float x) { x = clamp(x, 0, 1); return x * x * (3 - 2 * x); }
+}  // namespace
+
+bool Director::trapCmd(const Cmd& c) {
+    auto n = [&](size_t i, float d = 0) { return i < c.a.size() ? (float)atof(c.a[i].c_str()) : d; };
+    if (c.op == "rest") { things.push_back({TH_REST, "", n(0), n(1)}); return true; }
+    static const char* const KIND[TR_COUNT] = {"needles", "arrow", "shears", "spool", "thread"}; static const float V[TR_COUNT] = {0, 8, 0, 6, 6};
+    for (int k = 0; k < TR_COUNT; k++) if (c.a[0] == KIND[k]) { Trap t; t.kind = (uint8_t)k; t.x0 = n(1); t.z0 = n(2); t.x1 = n(3); t.z1 = n(4); t.every = (int16_t)std::max(1.f, n(5, 180)); t.at = (int16_t)n(6); t.v = n(7, V[k]); traps.push_back(t); w.traps = traps.data(); w.nTraps = (int)traps.size(); return true; }
+    fprintf(stderr, "world: no trap '%s'\n", c.a[0].c_str()); return true; }
+
+void Director::restTick(Thing& t) {
+    t.lit += ((t.v > 0 ? 1.f : 0.f) - t.lit) * .05f; if (t.v > 0 || waitFor != W_EXPLORE || inRule || std::hypot(w.p.x - t.x, w.p.z - t.z) > REST_R) return;
+    t.v = 1; checkpoint(); if (bot) printf("REST %s %.0f,%.0f t=%.1f\n", place.c_str(), t.x, t.z, now); synthSfx(SFX_SLIP, .6f, 0, 1.3f); burst({t.x, 1.1f, t.z}, 22, {.5f, 1.2f, 2.2f, 0}, 1.8f, 1, 2); }
+
+void Director::drawTraps(Frame& f) {
+    const float t = (float)now; auto flat = [&](V3 c, float yaw, float sx, float sz, int kind, V4 col, V4 par) { Fx e; e.c = {c.x, .05f, c.z}; e.u = V3{std::cos(yaw), 0, -std::sin(yaw)} * sx; e.v = V3{std::sin(yaw), 0, std::cos(yaw)} * sz; e.kind = kind; e.col = col; e.par = par; f.fx.push_back(e); };
+    if (mode == M_PLAY) for (const Thing& q : things) if (q.kind == TH_REST) {   // a post, and his blue thread knotted round it
+        f.draws.push_back({thingMesh(TM_KNOT), translate({q.x, 0, q.z}), {1, 1, 1, 0}}); const float k = .35f + .65f * q.lit; f.lights.push_back({{q.x, 1.3f, q.z + .3f}, V3{.45f, 1.15f, 2.2f} * k, 4.2f, .02f, false}); if (q.lit > .02f) flat({q.x, 0, q.z}, t * .4f, .85f, .85f, FX_RING, V4{.45f, .95f, 1.8f, 0} * (.6f * q.lit), {.08f, 0, 0, 0}); }
+    const World* W = &w; if (mode == M_REWIND && !past.empty()) W = &past[(size_t)clamp(rewindPos, 0, past.size() - 1.f)];
+    for (int i = 0; i < W->nTraps; i++) { const Trap& q = W->traps[i]; const float dx = q.x1 - q.x0, dz = q.z1 - q.z0, L = std::max(.01f, std::hypot(dx, dz)), yaw = std::atan2(dx, dz), k = (float)trapClock(q, W->wtick), told = clamp(k / TRAP_LEAD, 0, 1); const V3 a{q.x0, 0, q.z0}, d{dx / L, 0, dz / L}, m{(q.x0 + q.x1) * .5f, 0, (q.z0 + q.z1) * .5f};
+        if (q.kind != TR_THREAD && std::hypot(m.x - W->p.x, m.z - W->p.z) > TRAP_FAR + L * .5f) continue;
+        switch (q.kind) {
+        case TR_NEEDLES: { const int n = std::max(1, (int)std::lround(L / (2 * NEEDLE_R)) + 1); for (int j = 0; j < n; j++) { const V3 p = a + d * (L * (n > 1 ? j / (float)(n - 1) : .5f)); const float g = k - TRAP_LEAD - (int)(q.v * j); float y = NEEDLE_UP; if (g > -NEEDLE_FALL && g < 0) y = NEEDLE_UP * std::pow(-g / NEEDLE_FALL, 1.5f); else if (g >= 0 && g < NEEDLE_STAYS) y = 0; else if (g >= NEEDLE_STAYS && g < NEEDLE_STAYS + NEEDLE_RISES) y = NEEDLE_UP * sm((g - NEEDLE_STAYS) / NEEDLE_RISES);
+                const float s = g < -NEEDLE_FALL && g > -NEEDLE_FALL - NEEDLE_SHIVERS ? .02f * std::sin(t * 60 + j) : 0; f.draws.push_back({thingMesh(TM_NEEDLE), translate({p.x + s, y, p.z}), {1, 1, 1, 0}}); flat(p, 0, .15f, .15f, FX_BLOB, {.002f, .002f, .004f, .9f}, {}); } break; }
+        case TR_ARROW: f.draws.push_back({thingMesh(TM_SLIT), translate(a - d * .15f) * rotY(yaw), {1, 1, 1, 0}}); if (k < TRAP_LEAD) { flat(m, yaw, .16f, L * .5f, FX_LINE, SURE * (.25f + .75f * told), {told, std::floor(L * 1.4f), 0, 0}); f.lights.push_back({a + V3{0, 1.f, 0} + d * .4f, V3{2.2f, 1.f, .3f} * told, 2.5f, 0, false}); } break;
+        case TR_SHEARS: { const float g = k - TRAP_LEAD; float up = JAW_UP; if (g > -JAW_FALL && g < 0) up = JAW_UP * (1 - sm(1 + g / JAW_FALL)); else if (g >= 0 && g < JAW_STAYS) up = 0; else if (g >= JAW_STAYS && g < JAW_STAYS + JAW_RISES) up = JAW_UP * sm((g - JAW_STAYS) / JAW_RISES); else if (g < 0) up = JAW_UP + .05f * told + .012f * std::sin(t * 50) * told;
+            const M4 at = translate(a + V3{0, JAW_Y, 0}) * rotY(yaw - PI / 2); f.draws.push_back({thingMesh(TM_JAW), at * scale({L, 1, 1}), {1, 1, 1, 0}}); f.draws.push_back({thingMesh(TM_JAW), at * translate({0, .05f, .05f}) * rotZ(up) * scale({L, 1, 1}), {1, 1, 1, 0}}); if (k < TRAP_LEAD) flat(m, yaw, SNIP_R, L * .5f, FX_LINE, SURE * (.25f + .75f * told), {told, std::floor(L * 1.4f), 0, 0}); break; }
+        case TR_SPOOL: { const float u = spoolAt(q, (int)k), far = std::max(u, 0.f) * L; if (u > 1) break; const V3 p = a + d * far; const float in = sm(k / 18), shake1 = u < 0 ? .03f * std::sin(t * 45) * told : 0; f.draws.push_back({thingMesh(TM_SPOOL), translate({p.x, SPOOL_R * in + shake1, p.z}) * rotY(yaw) * rotX(far / SPOOL_R) * scale(V3{1, 1, 1} * std::max(.02f, in)), {1, 1, 1, 0}}); f.lights.push_back({p + V3{0, 2.2f, 0}, V3{1.5f, .55f, .35f} * in, 4.5f, 0, false});
+            const float left = L - far; if (left > .3f) { const V3 c = p + d * (left * .5f); flat(c, yaw, SPOOL_R * .9f, left * .5f, FX_LINE, SURE * (u < 0 ? .12f + .30f * told : .42f), {u < 0 ? told : 1, std::floor(left * 1.4f), 0, 0}); } const float next = far + q.v * HORIZON / HZ; if (u >= 0 && next < L) flat(a + d * next, 0, SPOOL_R, SPOOL_R, FX_DISC, SURE, {.8f, 0, 0, 0}); break; }
+        case TR_THREAD: f.draws.push_back({thingMesh(TM_WIRE), scale({3.2f, 1.7f, 3.2f}), {1, 1, 1, 0}}); break;
+        default: break; } } }
+
+// The bot does what a player who sees does: she tries it in her head first. If going there is not safe, she waits; if waiting is not, she finds a way out.
+Input Director::careful(Input in) const {
+    auto lasts = [&](const Input& go, int ticks) { World g = w; for (int i = 0; i < CARE_GO + CARE_WAIT; i++) { Input j = i < ticks ? go : Input(); if (i) j.dash = j.bomb = j.strike = false; g.step(j, nullptr); if (g.hurtsTaken > w.hurtsTaken) return i; } return 999; };
+    if (w.p.st == P_DASH || w.p.st == P_HURT) return in; if (lasts(in, CARE_GO) == 999) return in; Input still; still.bomb = in.bomb; int best = lasts(still, 1); if (best == 999) return still; Input out = still;
+    for (int k = 0; k < CARE_WAYS * 2; k++) { Input j; const float a = k * 2 * PI / CARE_WAYS; j.mx = std::sin(a); j.mz = std::cos(a); j.dash = k >= CARE_WAYS; const int l = std::max(lasts(j, CARE_GO), lasts(j, 3 * CARE_GO)); if (l > best) { best = l; out = j; } } return out; }
+}  // namespace sol

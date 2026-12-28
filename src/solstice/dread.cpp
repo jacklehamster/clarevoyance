@@ -30,14 +30,14 @@ void bough(Builder& b, V3 a, V3 d, float L, float r, int dep, int s) {
     for (int k = 0; k < 3; k++) { float t = .45f + .55f * h2(s, k + 3); V3 q = norm(d + V3{h2(s, k + 7) * 1.5f - .75f, h2(s, k + 11) * .7f - .52f, h2(s, k + 17) * 1.5f - .75f}); bough(b, a + d * (L * t), q, L * (.48f + .24f * h2(s, k + 23)), r * .55f, dep - 1, s * 5 + k + 1); } }
 }  // namespace
 
-bool Director::woods() const { return !set.look.real && (place.empty() ? setId == SET_ROAD : theme == "field" || theme == "camp" || theme == "glade" || theme == "well" || theme == "wool"); }
+bool Director::woods() const { return !set.look.real && (place.empty() ? setId == SET_ROAD : theme == "field" || theme == "camp" || theme == "hamlet" || theme == "glade" || theme == "well" || theme == "wool"); }
 
 void Director::dreadTick() {
     const Frame& L = set.look; const bool fight = w.chase || waitFor == W_FIGHT || waitFor == W_SLIP || waitFor == W_STRUCK || waitFor == W_FINALE, talk = bars > .4f; const float open = real() || L.real ? 0 : 1 - sm((std::max(L.ambUp.x, L.ambUp.y) - BRIGHT_LO) / (BRIGHT_HI - BRIGHT_LO));
     auto to = [&](float& v, float t) { v += (t - v) * EASE; };
-    to(dreadK, (1 - (1 - SIGHT_LEFT) * sightK) * (mode == M_CREDITS ? 0 : open * (mode == M_TITLE ? .5f : fight ? FIGHT_DARK : talk ? TALK_DARK : WALK_DARK))); bool sleeper = false; for (const Enemy& e : w.e) sleeper |= e.on && e.kind == K_BEAR && e.st == E_IDLE; to(pool, fight || sleeper || mode == M_TITLE ? FIGHT_POOL : WALK_POOL); lampsK += clamp(lampsTo - lampsK, -DT * LAMPS_OUT, DT * LAMPS_ON); to(boughK, fight || talk || mode != M_PLAY ? 0.f : 1.f);
+    to(dreadK, (1 - (1 - SIGHT_LEFT) * sightK) * (mode == M_CREDITS ? 0 : open * (mode == M_TITLE ? .5f : fight ? FIGHT_DARK : talk ? TALK_DARK : WALK_DARK))); bool sleeper = false; for (const Enemy& e : w.e) sleeper |= e.on && e.kind == K_BEAR && e.st == E_IDLE; sleeper |= w.nTraps > 0; /* a trap must be seen */ to(pool, fight || sleeper || mode == M_TITLE ? FIGHT_POOL : WALK_POOL); lampsK += clamp(lampsTo - lampsK, -DT * LAMPS_OUT, DT * LAMPS_ON); to(boughK, fight || talk || mode != M_PLAY ? 0.f : 1.f);
     const bool alone = mode == M_PLAY && !fight && !talk && w.ally && dreadK > .5f; to(watchK, alone ? 1.f : 0.f); synthDread(mode == M_PLAY && !show.on ? dreadK * (fight ? .35f : 1) : 0);
-    const bool fresh = w.canStrike != could[0] || w.canBomb != could[1] || w.canDash != could[2] || w.p.hp != hadHp; could[0] = w.canStrike; could[1] = w.canBomb; could[2] = w.canDash; hadHp = w.p.hp; if (fight || fresh || game.kind != G_NONE) hudAt = now; hudK += clamp((now - hudAt < 5 ? 1.f : 0.f) - hudK, -DT * 1.2f, DT * 4);   // what is of no use is not shown
+    const bool fresh = w.canStrike != could[0] || w.canBomb != could[1] || w.canDash != could[2] || w.p.hp != hadHp; could[0] = w.canStrike; could[1] = w.canBomb; could[2] = w.canDash; hadHp = w.p.hp; if (fight || fresh || w.nTraps || game.kind != G_NONE) hudAt = now; hudK += clamp((now - hudAt < 5 ? 1.f : 0.f) - hudK, -DT * 1.2f, DT * 4);   // what is of no use is not shown
     // a step too many
     walkedT = std::hypot(w.p.vx, w.p.vz) * HZ > .7f ? walkedT + DT : stillT > STEP_LATE + .1f ? 0 : walkedT;
     if (alone && walkedT > STEP_WALKED && stillT > STEP_LATE && now - echoAt > STEP_REST) { echoAt = now; const float side = h2((int)now, 5) < .5f ? -.55f : .55f; synthSfx(SFX_STEP, .75f, side, .62f); }

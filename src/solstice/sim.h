@@ -17,7 +17,8 @@ const int   HZ = 60, HORIZON = 60;             // one second ahead
 const int   SIGHT_SLOW = 7;                    // in the Sight the world moves 1 tick in 7
 const int   MAX_E = 12, MAX_CUT = 28, MAX_SHOT = 28, MAX_HAZ = 64;
 const int   PLAYER_HP = 5;
-const int   BOMB_DMG = 2;                       // knots a bomb takes
+const int   BOMB_DMG = 2;                       // knots a bomb takes from what is not alive (the Seamstress, straw men, reflections). It hurts nobody else: it only stuns
+const int   DAZE_T = 84, DAZE_GREAT = 54, WARY_T = 170;   // ticks: how long a bomb stuns a soldier, a great one; and how long a great one then shrugs off the next bombs
 const int   CUT_T = 6;                         // from the press to the blade: a tenth of a second
 const int   COMBO = 3;                         // cuts in a row; the last one is wide, and leaves her open
 const int   MAX_BOMB = 8, BOMB_CD = 105, BOMB_FLY = 22;   // ticks before the next bomb; ticks in the air
@@ -28,10 +29,10 @@ const int   EDGE_T = 150;                      // after a rush through a blow, t
 
 // What Clare may become: at the end of a chapter three threads hang in the dark, and she takes one (block `threads`
 // in story.txt). Each changes one thing only, once, and by a lot: there are no levels. Player::gifts holds them, a bit each.
-enum Gift { GF_STRIDE, GF_FAR, GF_AGAIN, GF_REACH, GF_FORCE, GF_BLAST, GF_VOLLEY, GF_POWDER, GF_HEART, GF_VEIL, GF_LONG, GF_SOON, GF_EYE, GIFTS };
+enum Gift { GF_STRIDE, GF_FAR, GF_AGAIN, GF_REACH, GF_FORCE, GF_BLAST, GF_VOLLEY, GF_ECHO, GF_HEART, GF_VEIL, GF_LONG, GF_SOON, GF_EYE, GIFTS };
 const float STRIDE_K = 2, FAR_K = 1.6f, REACH_K = 1.5f, BLAST_K = 1.7f, LONG_K = 2, SOON_K = 2;
 const int   TOUGH = 18, TOUGH_FROM = 2;   // the great ones of the later chapters are ready for her: each thread she holds past the second makes them this much (%) harder to wear down. Common soldiers are not
-const int   FORCE_K = 2, VOLLEY_K = 2, POWDER_K = 2, HEART_HP = 3, VEIL_T = 132, EYE_K = 2;
+const int   FORCE_K = 2, VOLLEY_K = 2, ECHO_T = HORIZON + 20, MAX_ECHO = 3, HEART_HP = 3, VEIL_T = 132, EYE_K = 2;
 
 enum Kind : uint8_t { K_GUARD, K_LANCER, K_ARCHER, K_BRUTE, K_HIRI, K_HELPER, K_SPIROLO, K_DOLLR, K_DOLLB, K_AMBLICO, K_KING, K_SEAM, K_DESIRIS, K_MAD, K_MAN, K_MOCHI, K_BOAR, K_SCRAP, K_BEAR, K_DUMMY, K_COUNT };   // K_BOAR: the first of the creatures, a thing that fell off the loom; K_SCRAP: what falls out of it; K_BEAR: the second, one head sleeps while the other fights
 inline bool giant(int kind) { return kind == K_BOAR || kind == K_BEAR; }       // the size of a cart: she cannot walk through it, and its hide turns a plain cut unless it is out of breath
@@ -40,15 +41,17 @@ enum PSt : uint8_t { P_FREE, P_STRIKE, P_DASH, P_HURT, P_DEAD };   // P_DASH: th
 
 struct Enemy {
     uint8_t kind = 0, st = E_IDLE, on = 0, hidden = 0, lie = 0, atk = 0, seen = 0, var = 0;
-    int16_t t = 0, hp = 1, hpMax = 1, part = 0, cd = 0, flash = 0, evade = 0, combo = 0, cdSide = 0, x0 = 0;   // x0: where a straw man is in his swing
+    int16_t t = 0, hp = 1, hpMax = 1, part = 0, cd = 0, flash = 0, evade = 0, combo = 0, cdSide = 0, x0 = 0, wary = 0;   // x0: where a straw man is in his swing
     float x = 0, z = 0, yaw = 0, dx = 0, dz = 1, tx = 0, tz = 0;
     bool carried() const { return kind == K_MOCHI && var; }                    // in the arms of the man: nothing reaches him there
     bool friendly() const { return kind == K_DESIRIS && var; }                 // Desiris, on the last night: she fights beside Clare
     bool nobody() const { return kind == K_MAN || carried() || friendly(); }   // not somebody one can fight
     bool unseen() const { return hidden && seen <= 0 && st != E_DEAD; }   // nobody can tell he is there
+    bool dazed() const { return st == E_HURT && t < 0; }                       // by a bomb: he stands there and sees nothing, until t = 0
     bool committed() const { return st == E_WIND || st == E_STRIKE || st == E_RECOVER || st == E_HURT || st == E_STUN; }
 };
 struct Cut { float x = 0, z = 0, yaw = 0; int16_t t = 0; uint8_t on = 0, foe = 0, side = 0, sharp = 0; uint16_t hit = 0; };   // t counts down; ≤0 = landing; hit: whom it has touched
+struct Echo { float x = 0, z = 0, yaw = 0; int16_t t = 0; uint8_t on = 0; };   // GF_ECHO: a cut given to a ghost; it waits there for whoever comes (on 1), then lands (on 2: only drawn)
 struct Bomb { float x0 = 0, z0 = 0, x = 0, z = 0; int16_t t = 0; uint8_t on = 0; };   // from her hand (x0,z0) to (x,z); bursts at t = 0
 struct Shot { float x = 0, z = 0, vx = 0, vz = 0; int16_t life = 0; uint8_t on = 0, kind = 0, from = 0; };   // kind 0 arrow, 1 shard/needle
 enum HazKind : uint8_t { H_DISC, H_HOLE, H_HAND, H_FIST, H_NEEDLE, H_THREAD, H_SPIKE, H_FLASK, H_FIRE, H_PAW, H_FROST, H_RING };   // H_FIST: where an unseen helper will strike; H_THREAD: a taut thread turning about the origin; x = first angle, z = which way, r = reach; H_SPIKE: ice that comes up; H_FLASK: thrown by the Doctor; H_FIRE: falls from the sky; H_PAW: a step of a cat too big to be seen; H_FROST: Desiris's, for the King alone; H_RING: the ground gives under a great weight, and the wave goes out from there: one leaps over it (ringAt)
@@ -71,14 +74,23 @@ struct Lane { float x0 = 0, z0 = 0, x1 = 0, z1 = 0, r = 2; };   // a ribbon of g
 struct Bounds { float x0 = -8, x1 = 8, z0 = -8, z1 = 8, round = 0; const struct Solid* solids = nullptr; int n = 0; const Lane* lanes = nullptr; int nl = 0; };   // with lanes, their union is the ground, and the rectangle only frames it
 float laneDist(const Lane* l, int n, float x, float z, float* nx = nullptr, float* nz = nullptr);   // metres outside the union (negative inside); the middle of the nearest ribbon
 
+// What somebody has built to keep others out: machines that strike in their own time and look at nobody. Everything they do is
+// told LEAD ticks before (gold, on the ground), and it is a function of the world's clock only.
+enum TrapKind : uint8_t { TR_NEEDLES, TR_ARROW, TR_SHEARS, TR_SPOOL, TR_THREAD, TR_COUNT };   // a row of needles; an arrow from a wall; a pair of shears lying across the way; a great spool that rolls down it; a taut thread that turns about the origin
+struct Trap { uint8_t kind = 0; float x0 = 0, z0 = 0, x1 = 0, z1 = 0; int16_t every = 180, at = 0; float v = 0; };   // from (x0,z0) to (x1,z1); every: ticks between two blows; at: how late it is; v: a speed, or how unequally the needles fall
+const int   TRAP_LEAD = 60, SNIP_T = 7;        // the warning; how long the shears stay shut
+const float TRAP_FAR = 19, SPOOL_R = 1.0f, SNIP_R = .42f, NEEDLE_R = .60f;   // beyond this they are asleep; the spool; half the width of the blades
+int  trapClock(const Trap& t, uint32_t wtick);   // ticks since its warning began
+float spoolAt(const Trap& t, int clock);         // how far the spool has rolled, 0..1; under 0: not yet; over 1: it is gone
+
 struct World {
     uint32_t tick = 0, wtick = 0, rng = 1;
-    Player p; Enemy e[MAX_E]; Cut c[MAX_CUT]; Bomb o[MAX_BOMB]; Shot s[MAX_SHOT]; Haz h[MAX_HAZ];
-    Bounds b;
+    Player p; Enemy e[MAX_E]; Cut c[MAX_CUT]; Bomb o[MAX_BOMB]; Echo waits[MAX_ECHO]; Shot s[MAX_SHOT]; Haz h[MAX_HAZ];
+    Bounds b; const Trap* traps = nullptr; int nTraps = 0;
     uint8_t ice = 0, sightOk = 0, canStrike = 1, canDash = 1, canBomb = 1, mercy = 0, ally = 0, lies = 0, chase = 0, truce = 0, help = 0;   // help: Desiris breaks the ice for her, or freezes the Doctor, after too many defeats; truce: nobody attacks; ally: Clare is the player's to move; mercy: the King, Desiris, Mochi or the Seamstress stops there, at that many knots; lies: false Amblicos to keep up
     uint8_t gem = 0, gemN = 0; float gemX = 0, gemZ = 0;   // the Sight is a thing on the ground (a blue ball of thread): it lies there once her meter is full and there is somebody to fight, and walking over it slows the world. No button
     uint8_t grand = 0, grandVar = 0; int16_t grandT = 0; float grandX = 0, grandZ = 0;   // a great technique is under way: the kind of whoever casts it, since when, from where
-    float chaseZ = 0; int16_t chaseT = 0; int16_t bossHp = 0, bossMax = 0; int16_t hurtsTaken = 0, cutsHit = 0;
+    float chaseZ = 0; /* chase 1: the bridge of the twins; 2: the ground only, but it runs */ int16_t chaseT = 0; int16_t bossHp = 0, bossMax = 0; int16_t hurtsTaken = 0, cutsHit = 0;
 
     Enemy* spawn(int kind, float x, float z, int hp = 0);
     Enemy* dummy(float x, float z, float dx, float dz, float reach, float speed);   // a straw man on a rail: slides about (x,z), never strikes

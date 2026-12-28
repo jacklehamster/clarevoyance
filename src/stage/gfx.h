@@ -89,7 +89,7 @@ struct Post {
 
 struct Frame {
     float time = 0;
-    V3 eye, at; float fovY = 0.6f;
+    V3 eye, at; float fovY = 0.6f, farZ = 160;
     float camYaw = 0;                          // for sprite facing
     V3 skyTop, skyHor, ambUp, ambDown;
     V3 moonDir{-.4f, .8f, .4f}, moonCol; float shafts = .5f;
