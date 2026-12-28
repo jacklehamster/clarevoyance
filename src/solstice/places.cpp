@@ -176,7 +176,7 @@ bool Director::placeCmd(const Cmd& c, bool& go) {   // true: it was one of ours.
     else if (o == "trap" || o == "rest") return trapCmd(c);
     else if (o == "way") things.push_back({TH_WAY, "way", num(c, 0), num(c, 1)});
     else if (o == "when") { Rule r; r.when = c.when; r.talk = a(0) == "talk"; if (r.talk) r.who = a(1); else { r.x = num(c, 1); r.z = num(c, 2); r.r = num(c, 3, 2); } r.pc = pc; rules.push_back(r); while (pc < cmds.size() && cmds[pc].op != "end") pc++; pc++; }
-    else if (o == "end") { if (inRule) { inRule = false; pc = explorePc; if (ruleTalked) { barsTo = 0; bust[0].on = bust[1].on = false; } camDistTo = ruleCam.x; camPitchTo = ruleCam.y; camMode = (int)ruleCam.z; w.ally = 1; w.canStrike = hers[0]; w.canBomb = hers[1]; w.canDash = hers[2]; w.sightOk = hers[3]; enterWait(W_EXPLORE); go = false; } }
+    else if (o == "end") { if (inRule) { if (real() && ruleCam.z == 1) fprintf(stderr, "story: %s: the camera was left standing by a rule\n", place.c_str()); inRule = false; pc = explorePc; if (ruleTalked) { barsTo = 0; bust[0].on = bust[1].on = false; } camDistTo = ruleCam.x; camPitchTo = ruleCam.y; camMode = (int)ruleCam.z; w.ally = 1; w.canStrike = hers[0]; w.canBomb = hers[1]; w.canDash = hers[2]; w.sightOk = hers[3]; enterWait(W_EXPLORE); go = false; } }
     else if (o == "stay") stayFor = a(0);
     else if (o == "take") { vars["has_" + a(0)] = 1; synthSfx(SFX_UI, .7f, 0, .8f); if (!var("bagknown")) { vars["bagknown"] = 1; hintEn = "{dash} or {bomb}: look at what you carry"; hintFr = "{dash} ou {bomb} : regarder ce que tu portes"; hintT = 11; } }
     else if (o == "item" || o == "about") {}   /* read by bag.cpp */
@@ -219,7 +219,7 @@ void Director::travel() {
 void Director::visit(const std::string& to) { mode = M_PLAY; useSet(SET_ROAD, false); chapter = 1; waitFor = W_NONE; barsTo = 0; fade = fadeTo = {0, 0, 0, 0}; cardT = -1; travelTo = to; travel(); }
 
 // ---------------------------------------------------------------- walking about
-void Director::besideHer() { if (Actor* t = pushed.empty() ? nullptr : actor(pushed)) { t->x = t->tx = w.p.x + w.p.dx * .9f; t->z = t->tz = w.p.z + w.p.dz * .9f; t->yaw = w.p.yaw; } for (Actor& a : actors) { a.wasX = a.x; a.wasZ = a.z; } }
+void Director::besideHer() { if (Actor* t = pushed.empty() ? nullptr : actor(pushed)) { t->x = t->tx = w.p.x + w.p.dx * PUSH_GAP; t->z = t->tz = w.p.z + w.p.dz * PUSH_GAP; t->yaw = w.p.yaw; } for (Actor& a : actors) { a.wasX = a.x; a.wasZ = a.z; } }
 void Director::wander(Actor& a) {   // those who live here do not stand still
     if (a.fly && inRule && a.name == ruleWho) { a.held += 1. / HZ; a.clip = "idle"; a.yaw = std::atan2(w.p.x - a.x, w.p.z - a.z); return; }   // a passer-by who has been spoken to
     if (a.fly) { if (a.lift <= 0 && real()) a.clip = "run";   /* they have legs */ float u = a.flyAt < 0 ? std::fmod((float)(now - a.held) / a.flyT, 1.f) : std::min(1.f, (float)(now - a.flyAt) / a.flyT), dx = a.tx - a.homeX, dz = a.tz - a.homeZ; a.x = a.homeX + dx * u; a.z = a.homeZ + dz * u; a.yaw = std::atan2(dx, dz); a.alpha = std::max(.02f, std::min(1.f, std::min(u, 1 - u) * 9)); return; }

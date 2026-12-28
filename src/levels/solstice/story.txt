@@ -609,13 +609,33 @@ hint2 A leap OVER it sharpens the sword: that cut always goes through. A bomb as
 hint2 What falls out of it dies in one cut. Do not let them surround you | Ce qui tombe d'elle meurt d'un seul coup. Ne te laisse pas entourer
 hinthp 13 boar It runs TWICE now. Do not strike after the first | Elle court DEUX fois, maintenant. Ne frappe pas après la première
 fight
+# --- it comes undone, and there was nothing in it
 allow
-music road
+music none
 bars 1
+fade 0 0 0 1 .3
+wait .5
+cleared
+actor boar boar .7 -44.2 -60
+size boar 1.5
+pose boar die
+clare -2.5 -43.4 110
+low -.4 -44 5.0 1.15
 camera 8 .36 follow
-wait 1
+fade 0 0 0 0 .7
+wait 1.6
+sfx heart
+wait 1.3
+sfx heart
+wait 1.9
+sfx sew
+gone boar
+wait .5
 lamps 1
-wait 1.4
+wait 1.6
+low off
+music road
+walk -.6 -43.9
 line [doubt] Nothing inside. Only thread, and a child's mitten. | Rien dedans. Du fil, et une moufle d'enfant.
 line [worried] It was still warm. | Elle était encore tiède.
 bars 0
@@ -1841,22 +1861,71 @@ barkhp 11 spirolo SPIROLO | SPIROLO : Onceonceonce! Iseetheholesnow! | Unefoisun
 hinthp 11 spirolo He runs where there is NO hole now. Wait until he has chosen his line, THEN break the ice on it: {bomb} | Il court là où il n'y a PAS de trou, maintenant. Attends qu'il ait choisi sa ligne, PUIS brise la glace dessus : {bomb}
 barkhp 5 spirolo SPIROLO | SPIROLO : Icanseeyourthoughts they are SO SLOW! | Jevoistespensées elles sont SI LENTES !
 fight
-music lake
+# --- the one who never stopped (the user asked for a scene here): the ice climbs, and for the first time he sees something fall
+music none
 allow
-bars 1
 ice 0
-camera 10 .36 0 -.6
-walk 2.8 .8
-move desiris -3.4 -1.8 2.4
-wait 2.2
-face -115
+bars 1
+fade 0 0 0 1 .3
+wait .5
+cleared
+actor spirolo spirolo -8.5 -2.6 90
+actor desiris desiris -4.7 -3.2 70
+clare 2.5 -1.5 -100
+low -.3 -2.2 5.2 1.15
+camera 9 .34 -.3 -2
+fade 0 0 0 0 .5
+wait .3
+move spirolo 8.5 -3 24
+wait .95
+move spirolo -8.5 -2 17
+wait 1.2
+move spirolo -.3 -2.2 11
+wait .8
+pose spirolo hurt 20
+sunk spirolo .60 .16
+wait 1.2
+say spirolo [mad>surprised] SPIROLO | SPIROLO : Letmegoletmegoletmego! Imustrun! | Lâchemoilâchemoilâchemoi ! Ilfautquejecoure !
+move desiris -1.95 -2.35 1.1
+wait 1.5
+say desiris [cold] DESIRIS WINTER | DESIRIS WINTER : You have crossed my lake a thousand times. You never once looked at it. | Tu as traversé mon lac mille fois. Tu ne l'as jamais regardé.
+pose desiris cast 90
+iced spirolo .95 2.4
+wait 1.6
+say spirolo [mad>worried] SPIROLO | SPIROLO : Icantstop. I never stop. If I stop, I... | Jepeuxpasm'arrêter. Je m'arrête jamais. Si je m'arrête, je...
+line [doubt] What happens, if you stop? | Il se passe quoi, si tu t'arrêtes ?
+low -.35 -2.2 3.3 1.20
+lastflake -.3 -2.2 5.5
+iced spirolo 1.35 4
+wait 4.4
+say spirolo [surprised>surprised] SPIROLO | SPIROLO : Oh. ...It is snowing. | Oh. ...Il neige.
+wait .4
+say spirolo [surprised>sad] SPIROLO | SPIROLO : It falls... so slowly. I had never... seen... one. | Ça tombe... tout doucement. Je n'en avais... jamais... vu un.
+iced spirolo 2.0 1.1
+wait 1.3
+lastflake off
+low -.35 -2.2 4.6 1.0
+wait 1.0
+sfx ice
+sunk spirolo 3.2 2.6
+wait 3.1
+low off
+music lake
+pose desiris idle 90
+move desiris -2.1 -1.9 1.1
+camera 10 .36 -.9 -.8
+walk 1.7 -.5
+wait .5
+face -100
 say desiris [calm] DESIRIS WINTER | DESIRIS WINTER : There. He is quiet now. | Voilà. Il se tait, maintenant.
+line [worried] Is he dead? | Il est mort ?
+say desiris [cold>worried] DESIRIS WINTER | DESIRIS WINTER : He is keeping still. It is not the same thing. I should know. | Il se tient tranquille. Ce n'est pas pareil. J'en sais quelque chose.
 line [smile] Thank you. We did... | Merci. On a...
 say desiris [cold>surprised] DESIRIS WINTER | DESIRIS WINTER : We? I said that I would keep him. I said nothing of you. | « On » ? J'ai dit que je le gardais, lui. De toi, je n'ai rien dit.
 line [worried] I don't want to fight you. | Je ne veux pas me battre avec vous.
 say desiris [angry>determined] DESIRIS WINTER | DESIRIS WINTER : Nobody ever does. | Personne ne le veut jamais.
 gone desiris
-boss desiris -3.4 -1.8
+boss desiris -2.4 -1.9
 bars 0
 camera 13 .60 follow
 allow move strike bomb dash sight
@@ -2139,6 +2208,7 @@ say desiris [surprised] DESIRIS WINTER | DESIRIS WINTER : What happened to me? |
 say cashier The lady at the till | La caissière : [sad] ...It will come back. It is better when it comes by itself. | ...Ça va revenir. C'est mieux quand ça vient tout seul.
 say cashier The lady at the till | La caissière : [smile] There, you have everything. Have a good day, Clarisse. Goodbye, Deborah. | Voilà, vous avez tout. Bonne journée, Clarisse. Au revoir, Deborah.
 bars 0
+camera 8.0 .20 follow
 let returned 1
 end
 # he comes once, kind and tired. Nothing in him may look wrong: it is in the lab that he takes his good suit off
@@ -2352,17 +2422,67 @@ barkhp 13 mad DESIRIS | DESIRIS : Push him towards ME. Not towards the wall. | P
 barkhp 7 mad DR. MAD | DR. MAD : Subjects do not COOPERATE! It is in none of my notes! | Des sujets ne COOPÈRENT pas ! Ce n'est dans aucune de mes notes !
 barkhp 3 mad DR. MAD | DR. MAD : You could go back! I kept the street warm for you! | Vous pourriez y retourner ! J'ai gardé la rue au chaud !
 fight
+# --- his own words, given back to him
 music none
 allow
 bars 1
-camera 8.5 .36 follow
+fade 0 0 0 1 .3
+wait .5
+cleared
 friendgone stays
-move desiris -1.6 -1.8 2.4
-walk .6 -1
+actor desiris desiris -4.2 -3.4 90
+clare -3.3 -4.6 75
+walker 1.7 -4.2 200 high
+actor mad mad 1.7 -4.2 -30
+ride mad
+pose mad panic
+low .55 -3.4 7.8 2.2
+camera 9 .34 0 -3
+fade 0 0 0 0 .5
+wait .9
+walker falls
+toss mad .35 -2.7 .8 .9
+pose mad hurt -60
+wait 1.0
+pose mad die -70
 wait 1.4
-face -100
-say desiris [calm] DESIRIS | DESIRIS : That was quick. | C'était rapide.
-line [smile] We know each other's step. | On connaît le pas de l'autre.
+low -.2 -2.9 4.3 1.05
+sfx click
+wait .5
+sfx click
+wait .3
+sfx click
+say mad [surprised>determined] DR. MAD | DR. MAD : My button! It does not work any more! | Mon bouton ! Il ne marche plus !
+pose mad idle -70
+move desiris -1.25 -2.8 1.15
+wait 2.4
+# he puts the good face on once more
+actor doctor doctor .35 -2.7 -70
+unseen doctor
+say doctor [sad>angry] DR. MAD | DR. MAD : Madam. Let us be reasonable. I only wanted to help you. | Madame. Soyons raisonnables. Je voulais seulement vous aider.
+gone doctor
+wait .5
+say desiris [cold>surprised] DESIRIS | DESIRIS : Forgive me. It will be unpleasant, and then it will be over. | Pardonnez-moi. Ça va être désagréable, et puis ce sera fini.
+say mad [pain] DR. MAD | DR. MAD : That is MY line! | C'est MA phrase, ça !
+pose desiris cast 90
+wait .4
+say desiris [calm] DESIRIS | DESIRIS : Breathe. | Respirez.
+pose mad panic -70
+iced mad 2.0 .22
+sfx ice
+wait 2.6
+low off
+pose desiris idle 90
+camera 8.5 .36 -1.6 -3
+walk -2.4 -3.4
+face 60
+line [doubt] Do you feel better? | Tu te sens mieux ?
+say desiris [cold] DESIRIS | DESIRIS : No. | Non.
+wait .8
+say desiris [smile>smile] DESIRIS | DESIRIS : ...A little. | ...Un peu.
+move desiris -1.2 -1.9 1.1
+wait .6
+line [smile] We know each other's step, now. | On connaît le pas de l'autre, maintenant.
 wait .5
 line [calm] You're standing. | Tu es debout.
 say desiris [sad] DESIRIS | DESIRIS : Yes. | Oui.
@@ -2485,12 +2605,63 @@ barkfall desiris DESIRIS | DESIRIS : Get up. They are children. Loud ones. | Rel
 barkfall desiris DESIRIS | DESIRIS : They mirror each other. When you dodge one, look at the OTHER. | Elles se reflètent. Quand tu en esquives une, regarde l'AUTRE.
 barkfall desiris DESIRIS | DESIRIS : Again. I held a lake still. You can stay on your feet. | Encore. J'ai tenu un lac immobile. Tu peux bien tenir debout.
 fight
-music fall
+# --- nobody holds the threads any more: the giants come down, and one of the two is late for the first time
+music none
 allow
 bars 1
-camera 8 .36 0 -54
-walk 0 -52.4
-line [angry] The doll. Show me. | La poupée. Montrez-la-moi.
+fade 0 0 0 1 .3
+wait .5
+cleared
+actor dollr dollr -.95 -55.6 20
+actor dollb dollb .95 -55.6 -20
+clare -3.0 -55.2 100
+low 0 -55.4 5.8 1.9
+camera 8.5 .34 0 -55
+puppets up
+pose dollr cast 20
+pose dollb cast -20
+fade 0 0 0 0 .6
+wait 1.2
+say dollr [mad>worried] THE RED TWIN | LA JUMELLE ROUGE : Giants! Get up! Walk! | Les géantes ! Debout ! Marchez !
+say dollb [grin>worried] THE BLACK TWIN | LA JUMELLE NOIRE : Walk! | Marchez !
+wait .5
+puppets cut 0
+wait .5
+pose dollr hurt 20
+wait .9
+puppets cut 1
+wait .4
+pose dollb hurt -20
+wait 1.3
+low 0 -55.5 3.5 .85
+pose dollr die -90
+wait .45
+thud dollr
+wait 1.5
+pose dollb idle -80
+say dollb [smile>surprised] THE BLACK TWIN | LA JUMELLE NOIRE : ...Were we supposed to fall? | ...Il fallait tomber ?
+say dollr [smile] THE RED TWIN | LA JUMELLE ROUGE : Yes. Both of us. | Oui. Toutes les deux.
+say dollb [smile>worried] THE BLACK TWIN | LA JUMELLE NOIRE : Sorry. | Pardon.
+pose dollb die 90
+wait .45
+thud dollb
+wait 1.6
+puppets off
+low off
+music fall
+pose dollr idle -40
+pose dollb idle -50
+camera 7.5 .33 -.4 -54.6
+line [angry] The doll of me. Show me. | La poupée de moi. Montrez-la-moi.
+say dollr [grin>surprised] THE RED TWIN | LA JUMELLE ROUGE : Keep it. We will make another one. | Garde-la. On en fera une autre.
+say dollb [grin>worried] THE BLACK TWIN | LA JUMELLE NOIRE : We always make another one. | On en fait toujours une autre.
+sfx laugh
+move dollr 4.3 -54.3 4
+move dollb 4.3 -53.7 4
+wait 1.3
+gone dollr
+gone dollb
+walk 0 -52.6
 line [surprised] It is me. The coat, the braid. Even the scar I got last winter. | C'est moi. Le manteau, la tresse. Même la cicatrice de l'hiver dernier.
 line [worried] That man has been spying on me for years. And I have never seen his face. | Cet homme m'espionne depuis des années. Et moi, je n'ai jamais vu son visage.
 say desiris [angry>worried] DESIRIS | DESIRIS : Years. He had you sewn stitch by stitch, and you felt nothing? | Des années. Il t'a fait coudre point par point, et tu n'as rien senti ?
@@ -2635,9 +2806,47 @@ barkfall desiris DESIRIS | DESIRIS : She does the same thing every time. Count w
 barkfall desiris DESIRIS | DESIRIS : Do not hurry. She never does. Wait for the heart. | Ne te presse pas. Elle ne se presse jamais. Attends le cœur.
 barkfall desiris DESIRIS | DESIRIS : You crossed my lake. This is a clock with a needle. Again. | Tu as traversé mon lac. Ça, c'est une horloge avec une aiguille. Encore.
 fight
+# --- she has always done what her gold ghost had done one second before; this once there is no ghost after it
+music none
 allow
 bars 1
+fade 0 0 0 1 .3
+wait .5
+cleared
+actor sm seam 1.5 -4.2 -20
+pose sm hurt -20
+clare -1.3 -3.2 125
+low .5 -3.9 4.6 1.2
 camera 8 .34 0 -3
+fade 0 0 0 0 .6
+sfx tick
+wait .7
+sfx tick
+wait .8
+say sm [still] THE SEAMSTRESS | LA COUSEUSE : Tick. | Tic.
+sfx tick .9
+wait 1.1
+actor next seam 1.5 -4.2 -20
+vision next
+pose next die -20
+sfx tick .8
+wait 1.3
+line [sad] Her next second. All gold, like the others. She is going to fall. | Sa prochaine seconde. Toute dorée, comme les autres. Elle va tomber.
+sfx tick .7
+wait .6
+pose sm die -20
+wait .5
+gone next
+thud sm
+wait 1.6
+sfx tick .6
+wait 1.7
+sfx tick .5
+wait 2.6
+line [sad] There is nothing in front of her any more. | Il n'y a plus rien devant elle.
+wait .5
+music army
+low off
 walk 0 -1.6
 line [tired] She never missed a stitch. She never changed her mind, either. | Elle n'a jamais raté un point. Ni changé d'avis.
 walk 0 -5.4

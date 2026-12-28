@@ -1508,6 +1508,7 @@ say desiris [cold] DESIRIS WINTER | DESIRIS WINTER : You go up on foot. I will t
 line [calm] We take the lift. Both of us. | On prend l'ascenseur. Toutes les deux.
 say desiris [shy] DESIRIS WINTER | DESIRIS WINTER : ...As you like. | ...Comme tu veux.
 bars 0
+camera 8.6 .20 follow
 hint The lift to the roof is on the right | L'ascenseur pour le toit est à droite
 let stairs 1
 end

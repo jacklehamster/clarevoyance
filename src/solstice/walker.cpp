@@ -3,7 +3,7 @@
 // It has six legs. High on them the Doctor strolls round the room and nothing reaches him; it has to sit down before he can
 // cast. Where it is, and whether it stands, is the World's (doctor() in sim.cpp: Enemy::evade counts the ticks it takes to
 // get up). Everything here is only drawn: each foot stays where it was put until the belly has gone too far from it, and
-// two neighbours are never in the air together. Command: `walker X Z YAW` (it waits there, empty), `walker off`.
+// two neighbours are never in the air together. Command: `walker X Z YAW` (it waits there, empty; `walker X Z YAW high`: up on its legs), `walker falls`, `walker off`.
 #include <algorithm>
 #include <cmath>
 #include <cstdlib>
@@ -20,7 +20,7 @@ const int CRYSTALS = 13; const float ICE_SHUTS = 9, ZAP_T = 1.9f;   // the ice r
 const float BOLT_SEEN = 26, BOLT_STAYS = 15;   // ticks: how long before it strikes sparks run along its way, how long it stays afterwards
 const int KEEN_ENDS = 62, KEEN_FALL = 46; const float KEEN_SAFE = 1.6f;   // the camera is back up so many ticks before he breaks the ice; how long it stays down when she falls; no danger nearer than that
 const int SWEATS = 7, ALARM = 14; const float CRY_GAP = 2.6f, PANIC_SHAKE = .055f;   // when he panics: ticks between two drops, between two rings of his alarm; seconds between two cries; how much his machine struggles
-const float WRECK_TILT = .30f, DT = 1.f / HZ;
+const float WRECK_FALLS = .045f, WRECK_TILT = .30f, DT = 1.f / HZ;
 float ease01(float x) { x = clamp(x, 0, 1); return x * x * (3 - 2 * x); }
 V3 homeOf(const Machine& q, int j, float up) { const float a = q.yaw + (j + .5f) * PI / 3, r = FEET_SAT + (FEET_UP - FEET_SAT) * up; return {q.x + std::sin(a) * r, 0, q.z + std::cos(a) * r}; }
 }  // namespace
@@ -28,24 +28,25 @@ V3 homeOf(const Machine& q, int j, float up) { const float a = q.yaw + (j + .5f)
 float walkerY(float evade) { return WALKER_SAT + (WALKER_UP - WALKER_SAT) * ease01(evade / STAND_T); }
 
 bool Director::walkerCmd(const Cmd& c) {
+    if (!c.a.empty() && c.a[0] == "falls") { crab.high = false; crab.wreck = true; synthSfx(SFX_CLANG, 1, 0, .45f); synthSfx(SFX_SHATTER, .7f, 0, .6f); burst({crab.x, 1.6f, crab.z}, 40, {2.4f, 1.6f, .5f, 0}, 4, 0, 3); return true; }
     crab = Machine(); if (c.a.empty() || c.a[0] == "off") return true; auto n = [&](size_t i) { return i < c.a.size() ? (float)atof(c.a[i].c_str()) : 0.f; };
-    crab.on = true; crab.x = n(0); crab.z = n(1); crab.yaw = n(2) * PI / 180; for (int j = 0; j < 6; j++) crab.foot[j].to = crab.foot[j].from = homeOf(crab, j, 0); return true; }
+    crab.on = true; crab.x = n(0); crab.z = n(1); crab.yaw = n(2) * PI / 180; for (int j = 0; j < 6; j++) crab.foot[j].to = crab.foot[j].from = homeOf(crab, j, c.a.size() > 3 ? 1.f : 0.f); if (c.a.size() > 3) { crab.high = crab.staged = true; crab.up = 1; } return true; }
 
 // The ice of Desiris is what beats him, and he knows it: he shouts, waves his arms, strikes every button, sweats; his alarm rings.
 void Director::cries(V3 at) {
     synthSfx(SFX_CLANG, .6f, 0, 1.9f); burst(at + V3{0, 1.6f, 0}, 16, {.7f, 1.5f, 2.2f, 0}, 2.8f, 0, 2.4f); if (now - criedAt < CRY_GAP || helds.empty()) return; criedAt = now; bark(cmds[helds[heldsUsed++ % helds.size()]]); }
 
 void Director::walkerTick() {
-    Machine& q = crab; const Enemy* m = nullptr; for (const Enemy& e : w.e) if (e.on && e.kind == K_MAD) m = &e; if (!m && !q.on) return;
+    Machine& q = crab; const Enemy* m = nullptr; for (const Enemy& e : w.e) if (e.on && e.kind == K_MAD && !q.staged) m = &e; if (!m && !q.on) return;
     if (m && !q.on) { q.on = true; q.x = m->x; q.z = m->z; for (int j = 0; j < 6; j++) q.foot[j].to = q.foot[j].from = homeOf(q, j, 0); }
-    if (m) { const float k = .12f; q.vx += ((m->x - q.x) / DT - q.vx) * k; q.vz += ((m->z - q.z) / DT - q.vz) * k; q.x = m->x; q.z = m->z; q.up = m->evade / (float)STAND_T; if (m->st == E_DEAD) q.wreck = true; float want = q.yaw; if (std::hypot(q.vx, q.vz) > .6f) want = std::atan2(q.vx, q.vz); q.yaw += std::remainder(want - q.yaw, 2 * PI) * .05f; } else { q.vx = q.vz = 0; q.up = std::max(0.f, q.up - .1f); }
+    if (m) { const float k = .12f; q.vx += ((m->x - q.x) / DT - q.vx) * k; q.vz += ((m->z - q.z) / DT - q.vz) * k; q.x = m->x; q.z = m->z; q.up = m->evade / (float)STAND_T; if (m->st == E_DEAD) q.wreck = true; float want = q.yaw; if (std::hypot(q.vx, q.vz) > .6f) want = std::atan2(q.vx, q.vz); q.yaw += std::remainder(want - q.yaw, 2 * PI) * .05f; } else { q.vx = q.vz = 0; if (!q.high && q.up > 0) { q.up = std::max(0.f, q.up - (q.wreck ? WRECK_FALLS : .1f)); if (q.up <= 0 && q.wreck) { synthSfx(SFX_SLAM, 1.1f, 0, .55f); shake = std::max(shake, .9f); burst({q.x, .3f, q.z}, 44, {.9f, .8f, .6f, .3f}, 4, 0, 2.4f); } } }
     if (q.wreck) q.tilt += (1 - q.tilt) * .06f;
     if (m && m->st != E_DEAD && panics(*m)) { const int k = (int)(now * HZ); const V3 head{m->x, walkerY(m->evade) + WALKER_SEAT + 1.45f, m->z}; if (k % SWEATS == 0) burst(head, 3, {.8f, 1.5f, 2.f, .4f}, 2.6f, 0, 1.6f); if (k % ALARM == 0) { synthSfx(SFX_BELL, .30f, 0, k / ALARM & 1 ? 1.5f : 2.f); burst({m->x + .5f * std::sin(k * 1.7f), head.y - 1.1f, m->z + .5f * std::cos(k * 1.7f)}, 5, {2.6f, 1.2f, .3f, 0}, 2.4f, 0, 2); } }
     const float quick = std::hypot(q.vx, q.vz) > 5 ? HURRY : 1; for (int j = 0; j < 6; j++) { Machine::Foot& f = q.foot[j]; if (f.u < 1) { f.u += DT * quick / STEP_T; if (f.u >= 1) { f.u = 1; f.from = f.to; const float pan = clamp((f.to.x - w.p.x) / 8, -1, 1); synthSfx(SFX_CLANG, .055f, pan, .55f + .05f * j); synthSfx(SFX_STEP, .22f, pan, .6f); burst(f.to + V3{0, .05f, 0}, 2, {.7f, .7f, .6f, .3f}, .8f, 0, .8f); } }
         else { if (q.wreck || w.p.st == P_DEAD || q.foot[(j + 1) % 6].u < 1 || q.foot[(j + 5) % 6].u < 1) continue; const V3 h = homeOf(q, j, q.up); if (len(h - f.to) < STRAYS) continue; f.from = f.to; f.to = h + V3{q.vx, 0, q.vz} * LEADS; f.u = 0; } } }
 
 void Director::drawWalker(Frame& f) {
-    const Machine& q = crab; if (!q.on) return; const float t = (float)now; float x = q.x, z = q.z, ev = q.up * STAND_T; bool held = false; for (const SoftEnemy& e : B.e) if (e.on && e.kind == K_MAD) { x = e.x; z = e.z; ev = e.evade; held = e.st == E_STUN; }
+    const Machine& q = crab; if (!q.on) return; const float t = (float)now; float x = q.x, z = q.z, ev = q.up * STAND_T; bool held = false; if (!q.staged) for (const SoftEnemy& e : B.e) if (e.on && e.kind == K_MAD) { x = e.x; z = e.z; ev = e.evade; held = e.st == E_STUN; }
     const float up = clamp(ev / STAND_T, 0, 1), y = walkerY(ev) + .035f * std::sin(t * 3.1f) * (q.wreck ? 0 : 1) - .14f * q.tilt, lean = WRECK_TILT * q.tilt; const M4 body = translate({x, y, z}) * rotY(q.yaw) * rotZ(lean + (held || w.bitten ? PANIC_SHAKE * std::sin(t * 43) * (.6f + .4f * std::sin(t * 5)) : 0)) * rotX(clamp(std::hypot(q.vx, q.vz) * .018f, 0, .12f));
     const V4 tint = held ? V4{.75f, 1.15f, 1.5f, 0} : V4{1, 1, 1, 0}; f.draws.push_back({thingMesh(TM_HULL), body, tint});
     for (int j = 0; j < 6; j++) { const Machine::Foot& g = q.foot[j]; const float a = q.yaw + (j + .5f) * PI / 3, u = ease01(g.u); V3 foot = g.from + (g.to - g.from) * u; foot.y = g.u < 1 ? STEP_UP * std::sin(PI * g.u) : 0; const V3 out{std::sin(a), 0, std::cos(a)}, hip = V3{x, y + HIP_Y, z} + out * HIP_R, ankle = foot + V3{0, .15f, 0};

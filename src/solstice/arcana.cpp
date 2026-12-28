@@ -131,7 +131,7 @@ void Director::arcanaLook(Frame& f) {
 void Director::lensLook(Frame& f) {
     lens.k = clamp(lens.k + (lens.on ? LENS_IN : -LENS_OUT) * STEP, 0, 1); if (lens.k <= .001f) return; const float q = std::min(1.f, LENS_GLIDE * STEP), k = smoothIn(lens.k), s = std::sin(f.camYaw), c = std::cos(f.camYaw);
     lens.at = lens.at + (lens.to - lens.at) * q; lens.d += (lens.dTo - lens.d) * q; lens.h += (lens.hTo - lens.h) * q; const float jx = std::sin(f.time * 71) * shake * .05f, jy = std::sin(f.time * 87 + 1) * shake * .05f;
-    const V3 at{lens.at.x + c * jx, lens.h + jy, lens.at.z - s * jx}, eye{lens.at.x + s * lens.d, LOW_EYE + (w.b.round > 0 ? clamp((std::hypot(lens.at.x + s * lens.d, lens.at.z + c * lens.d) - w.b.round + LENS_BANK) * LENS_OVER, 0, LENS_HIGH) : 0), lens.at.z + c * lens.d}; f.at = f.at + (at - f.at) * k; f.eye = f.eye + (eye - f.eye) * k; f.eye.y = std::max(f.eye.y, LOW_EYE); f.fovY += (LENS_FOV - f.fovY) * k; f.post.focus += (lens.d - f.post.focus) * k; f.gauze = false; f.stars = std::max(f.stars, k); }
+    const V3 at{lens.at.x + c * jx, lens.h + jy, lens.at.z - s * jx}, eye{lens.at.x + s * lens.d, LOW_EYE + (w.b.round > 0 ? clamp((std::hypot(lens.at.x + s * lens.d, lens.at.z + c * lens.d) - w.b.round + LENS_BANK) * LENS_OVER, 0, LENS_HIGH) : 0), lens.at.z + c * lens.d}; f.at = f.at + (at - f.at) * k; f.eye = f.eye + (eye - f.eye) * k; f.eye.y = std::max(f.eye.y, LOW_EYE); f.fovY += (LENS_FOV - f.fovY) * k; f.post.focus += (lens.d - f.post.focus) * k; f.gauze = false; if (setId != SET_LAB && setId != SET_HOOP) f.stars = std::max(f.stars, k); }
 
 // A body comes down: its whole length in the snow, and both hands.
 void Director::thud(const Actor& a) {
