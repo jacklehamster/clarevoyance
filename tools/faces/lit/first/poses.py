@@ -8,6 +8,7 @@ def body_of(B_, lamp, power, reach, tones, cuts, rimc, rim=(.8, .4, .5), away=(.
     return shade(b, B_, v, tones, cuts, rim=rim, rimc=rimc, away=away)
 def region(b, svg, was, to):
     g = pixels([fill(svg, '#fff')])[0][..., 3] > 127; b[..., 7][g & (b[..., 7] == was)] = to
+def star4(x, y, s, a='#9ff0ff', b='#ffffff'): f = lambda s, k=.13: P([(x + math.cos(i * math.pi / 4) * (s if i % 2 == 0 else s * k), y + math.sin(i * math.pi / 4) * (s if i % 2 == 0 else s * k)) for i in range(8)]); return fill(f(s, .2), a) + fill(f(s * .72, .2), b)
 RIM = dict(rim=(.7, .5, .5), rimw=.62)
 TAKE = {'two': [(4, 4, 6, 4), (-3, 0, 5, 4), (-4, 74, 96, 48), (-8, 72, 92, 46)]}      # two fingers up, two folded
 

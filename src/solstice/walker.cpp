@@ -9,12 +9,16 @@
 #include <cstdlib>
 #include "director.h"
 #include "regions.h"
+#include "waits.h"
 using namespace st;
 namespace sol {
 M4 limb(V3 a, V3 b, float r);   // dungeon.cpp
 namespace {
 const float HIP_R = .78f, HIP_Y = .20f, THIGH = 1.62f, SHIN = 1.86f, THICK = .085f, FEET_UP = 1.72f, FEET_SAT = 1.58f;   // where the legs begin, the two halves of one, how far from the middle the feet are when it stands, when it sits
 const float STRAYS = .62f, LEADS = .22f, STEP_T = .17f, STEP_UP = .50f, HURRY = 1.9f;   // how far a foot may be left behind; it is put down where the belly will be in so many seconds; how long a step lasts, how high it goes; strides
+const int CRYSTALS = 13; const float ICE_SHUTS = 9, ZAP_T = 1.9f;   // the ice round his machine: how many pieces, in how many ticks; seconds: how long his lightning runs over Desiris
+const float BOLT_SEEN = 26, BOLT_STAYS = 15;   // ticks: how long before it strikes sparks run along its way, how long it stays afterwards
+const int KEEN_ENDS = 62, KEEN_FALL = 46; const float KEEN_SAFE = 1.6f;   // the camera is back up so many ticks before he breaks the ice; how long it stays down when she falls; no danger nearer than that
 const float WRECK_TILT = .30f, DT = 1.f / HZ;
 float ease01(float x) { x = clamp(x, 0, 1); return x * x * (3 - 2 * x); }
 V3 homeOf(const Machine& q, int j, float up) { const float a = q.yaw + (j + .5f) * PI / 3, r = FEET_SAT + (FEET_UP - FEET_SAT) * up; return {q.x + std::sin(a) * r, 0, q.z + std::cos(a) * r}; }
@@ -41,5 +45,26 @@ void Director::drawWalker(Frame& f) {
     for (int j = 0; j < 6; j++) { const Machine::Foot& g = q.foot[j]; const float a = q.yaw + (j + .5f) * PI / 3, u = ease01(g.u); V3 foot = g.from + (g.to - g.from) * u; foot.y = g.u < 1 ? STEP_UP * std::sin(PI * g.u) : 0; const V3 out{std::sin(a), 0, std::cos(a)}, hip = V3{x, y + HIP_Y, z} + out * HIP_R, ankle = foot + V3{0, .15f, 0};
         const V3 d = ankle - hip; const float L = std::min(len(d), THIGH + SHIN - .02f), along = (L * L + THIGH * THIGH - SHIN * SHIN) / (2 * L), high = std::sqrt(std::max(0.f, THIGH * THIGH - along * along)); const V3 dir = norm(d); V3 bend = V3{0, 1, 0} + out * .55f; bend = norm(bend - dir * dot(bend, dir)); const V3 knee = hip + dir * along + bend * high;
         f.draws.push_back({thingMesh(TM_SHANK), limb(hip, knee, THICK * 1.25f), tint}); f.draws.push_back({thingMesh(TM_SHANK), limb(knee, ankle, THICK), tint}); f.draws.push_back({thingMesh(TM_FOOT), translate(foot) * rotY(a), tint}); }
+    if (held && !q.wreck) for (const SoftEnemy& e : B.e) if (e.on && e.kind == K_MAD) {   // the ice of Desiris has shut on it: it stands all round, and trembles before it breaks
+        const V3 right{std::cos(f.camYaw), 0, -std::sin(f.camYaw)}, up1{0, 1, 0}; const float grown = ease01(e.t / ICE_SHUTS), sick = clamp((e.t - (FROZEN - KEEN_ENDS)) / (float)KEEN_ENDS, 0, 1);
+        for (int j = 0; j < CRYSTALS; j++) { const float a = j * 2.39996f, r = .95f + .75f * (j % 3) / 2.f, high = (1.0f + .75f * (j * 5 % 7) / 7.f) * grown, tip = .30f * std::sin(a * 3) + .05f * sick * std::sin(t * 47 + j); Fx c; c.c = {x + std::sin(a) * r, high * .5f, z + std::cos(a) * r}; c.v = (up1 * std::cos(tip) + right * std::sin(tip)) * (high * .62f); c.u = (right * std::cos(tip) - up1 * std::sin(tip)) * (.21f + .05f * (j % 2)); c.kind = FX_STONE; c.col = V4{.62f, 1.15f, 1.7f, .80f}; c.par = {tip, 0, 0, 0}; f.fx.push_back(c); }
+        Fx g; g.c = {x, 1.0f, z}; g.u = right * 2.4f; g.v = up1 * 2.0f; g.kind = FX_GLOW; g.col = V4{.16f, .42f, .80f, 0} * grown; f.fx.push_back(g); f.lights.push_back({{x, 1.2f, z}, V3{.5f, 1.3f, 2.3f} * grown, 5.5f, 0, false}); }
     if (!q.wreck) { const float fl = .9f + .1f * std::sin(t * 9); f.lights.push_back({{x, y - .25f, z}, V3{.35f, 1.7f, 1.0f} * (fl * (.5f + .5f * up)), 4.6f, 0, false}); } }
+
+// He is held by the ice, or she has just been thrown: the camera comes down. Not while something is about to fall on Clare: then the ground must be read.
+float Director::keen() const {
+    if (mode != M_PLAY || waitFor != W_FIGHT || show.on || lowDuels) return 0; float k = 0; for (const Enemy& e : w.e) if (e.on) { if (e.kind == K_MAD && e.st == E_STUN && e.t < FROZEN - KEEN_ENDS) k = 1; if (e.friendly() && e.st == E_HURT && e.t < KEEN_FALL) for (const Enemy& m : w.e) if (m.on && m.kind == K_MAD) k = std::max(k, .8f); }
+    for (const Haz& h : w.h) if (h.on && h.kind != H_FROST && h.t > 0 && std::hypot(h.x - w.p.x, h.z - w.p.z) < h.r + KEEN_SAFE) k = 0; return k; }
+
+// The lightning that runs out along the ground when he strikes his red button: a thin line of sparks first, then the whole bolt, knot after knot.
+void Director::drawBolts(Frame& f) {
+    const float t = (float)now, jump = std::floor(t * 24); auto wild = [&](float a) { const float v = std::sin(a * 127.1f + jump * 3.7f) * 43758.5f; return (v - std::floor(v)) * 2 - 1; };
+    auto line = [&](V3 a, V3 b, float wide, V4 col) { const V3 d = b - a, eye = norm(f.eye - (a + b) * .5f), side = norm(cross(d, eye)); Fx e; e.c = (a + b) * .5f; e.u = side * wide; e.v = d * .5f; e.kind = FX_THREAD; e.col = col; f.fx.push_back(e); };
+    if (const float z0 = (float)(now - zapped) / ZAP_T; z0 >= 0 && z0 < 1) for (const SoftEnemy& e : B.e) if (e.on && e.kind == K_DESIRIS) {   // it runs over her long after it has struck
+        for (int q = 0; q < 6; q++) { V3 a{e.x + .7f * wild(q * 1.7f), .1f + .5f * std::fabs(wild(q * 2.9f)), e.z + .5f * wild(q * 4.1f)}; for (int s = 0; s < 3; s++) { const V3 b = a + V3{.38f * wild(q * 5.3f + s), .30f * wild(q * 7.7f + s) + .05f, .30f * wild(q * 9.1f + s)}; line(a, b, .035f, V4{.6f, 2.8f, 1.6f, 0} * (1 - z0)); line(a, b, .012f, V4{2.6f, 3, 2.8f, 0} * (1 - z0)); a = b; } }
+        f.lights.push_back({{e.x, .7f, e.z}, V3{.5f, 2.4f, 1.3f} * (1 - z0), 4, 0, false}); }
+    if (w.grand != K_MAD) return;
+    for (const Soft<Haz>& h : B.h) if (h.on && h.kind == H_FLASK && h.t < BOLT_SEEN && h.t > -BOLT_STAYS) { const float dx = h.x - w.grandX, dz = h.z - w.grandZ, d = std::hypot(dx, dz); if (d < .5f) continue; const bool now0 = h.t <= 0; const float k = now0 ? 1 + h.t / BOLT_STAYS : .30f * (1 - h.t / BOLT_SEEN), L = std::min(d, 1.5f), ux = dx / d, uz = dz / d; const V4 col = V4{.5f, 2.6f, 1.4f, 0} * k;
+        V3 a{h.x - ux * L, .22f, h.z - uz * L}; for (int q = 1; q <= 5; q++) { const float u = q / 5.f, j = q == 5 ? 0 : (now0 ? .34f : .12f) * wild(h.x * 3 + h.z * 7 + q); V3 b{h.x - ux * L * (1 - u) + uz * j, .22f + (now0 ? .30f * std::fabs(wild(h.x + q * 5)) : 0), h.z - uz * L * (1 - u) - ux * j}; line(a, b, now0 ? .085f : .03f, col); if (now0) line(a, b, .03f, V4{2.6f, 3.f, 2.8f, 0} * k); a = b; }
+        if (now0) { const V3 up{h.x + .3f * wild(h.x), 1.5f * k + .2f, h.z + .3f * wild(h.z)}; line({h.x, .1f, h.z}, up, .05f, col); if (h.t > -4) f.lights.push_back({{h.x, .8f, h.z}, V3{.5f, 2.4f, 1.3f} * k, 3.2f, 0, false}); } } }
 }  // namespace sol

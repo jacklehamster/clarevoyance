@@ -4,7 +4,8 @@
 //   1. FROM BELOW: the camera drops to the ground and looks up at whoever casts it, arm raised under the sky;
 //   2. HELD: the drawing of the gesture, almost still, its emblem sewn star by star behind, power drawn to the hands;
 //   3. LET GO: the second drawing, all speed; then white, and the ring that runs over the ground of the real place.
-// Two people may cast together ('+'), or the second may tear the page of the first ('>').
+// Two people may cast together ('+'), or the second may tear the page of the first ('>'), or she answers him straight away ('/':
+// Dr. Mad strikes his red button, and Desiris, furious for once, does not even let the light fade).
 // The drawings are arc_<name>_a.png and _b.png (tools/faces/arcana.py); FS_ARCANA puts the rest around them.
 #include <algorithm>
 #include <cmath>
@@ -20,6 +21,7 @@ enum Stage { S_LOW, S_HELD, S_FREE, S_RIP, S_LAST };
 const float LOW_T = 1.15f, HELD_T = 1.35f, FREE_T = .95f, BROKEN_T = .55f, RIP_T = 1.0f;   // seconds; BROKEN: how long the first one lasts before the second tears it
 const float ASIDE = 1.55f, ASIDE_V = 4.2f;    // how far to the side of the caster Clare stands in the picture; how fast she is pushed there, m/s
 const float LOW_EYE = .16f, LOW_AIM = 1.02f, LOW_NEAR = 2.9f, LOW_FOV = .86f, LOW_IN = 7.5f, LOW_OUT = 3.2f;    // the camera near the ground: how high it is, what height it looks at, how far, how wide; how quickly it goes down and comes back
+const float ON_LEGS = 1.6f;   // how much higher the Doctor sits, on the legs of his machine
 const float LENS_IN = .9f, LENS_OUT = 1.1f, LENS_GLIDE = 1.9f, LENS_FOV = .80f;    // the same, held by the story (`low`): how fast it goes down, comes back, glides; how wide
 const float CUT_WIDE = 1.06f, CUT_NEARER = .10f, CUT_SHAKE = 9, CUT_HAND = 2.2f;   // a page that is cut in: how near, how fast it comes, how much it shakes at first and all along
 const float PAGE_IN = 1.5f, PAGE_OUT = 1.1f, PAGE_WIDE = 1.02f, PAGE_NEARER = .008f, PAGE_TOP = -58, PAGE_GLOW_X = .5f, PAGE_GLOW_Y = .262f;    // a page: how fast it comes and goes, how wide, how much nearer each second; where its small light is (the eyes of the cat)
@@ -40,6 +42,8 @@ const Craft CRAFTS[] = {
     {"king", SH_KING, K_KING, {1.35f, .55f, .16f}, {.20f, .02f, .03f}, {{531, 239}, {397, 246}}, {-1.5f, .75f, -1.7f, -.65f, -.95f, .05f, -.62f, -.95f, 0, -.05f, .62f, -.95f, .95f, .05f, 1.7f, -.65f, 1.5f, .75f, -1.5f, .75f, UP, UP, -1.45f, .98f, 1.45f, .98f}},
     {"hiri", SH_HIRI, K_HIRI, {1.45f, .78f, .20f}, {.20f, .07f, .02f}, {{339, 464}, {480, 420}}, {-.55f, 1.05f, -.80f, .25f, -1.75f, -.35f, UP, UP, -.80f, .25f, -.95f, -.95f, UP, UP, -.35f, .10f, 0, -1.20f, UP, UP, .30f, .10f, .85f, -1.0f, UP, UP, .70f, .40f, 1.60f, -.50f, UP, UP, -.80f, .25f, -.35f, .10f, .30f, .10f, .70f, .40f, .55f, 1.05f, -.55f, 1.05f}},
     {"amblico", SH_AMBLICO, K_AMBLICO, {1.0f, .42f, 1.35f}, {.12f, .02f, .20f}, {{595, 289}, {480, 500}}, {-1.6f, -.9f, 0, 0, 1.6f, -.9f, UP, UP, -1.7f, .4f, 0, 0, 1.7f, .4f, UP, UP, -.4f, 1.1f, 0, 0, .3f, -1.2f, UP, UP, -.98f, -.55f, -.95f, .22f, -.24f, .66f, .92f, .22f, .92f, -.52f, .18f, -.72f, -.98f, -.55f}},
+    {"mad", SH_MAD, K_MAD, {1.45f, .34f, .16f}, {.02f, .16f, .11f}, {{330, 560}, {330, 600}}, {}},   // no emblem: a man of science, and a red button (tools/faces/lit/first/mad.py)
+    {"fury", SH_DESIRIS, K_DESIRIS, {.45f, .95f, 1.35f}, {.02f, .06f, .24f}, {{300, 250}, {300, 250}}, {}},   // Desiris, the only time she is not bored
     {"twins", SH_DOLLR, K_DOLLR, {1.35f, .30f, .42f}, {.18f, .01f, .05f}, {{468, 433}, {480, 330}}, {-1.8f, .10f, -1.1f, -.38f, -.4f, -.62f, .4f, -.62f, 1.1f, -.38f, 1.8f, .10f, UP, UP, -1.8f, .55f, -1.1f, 1.0f, -.4f, 1.2f, .4f, 1.2f, 1.1f, 1.0f, 1.8f, .55f, UP, UP, -1.1f, -.38f, -1.1f, 1.0f, UP, UP, 1.1f, -.38f, 1.1f, 1.0f, UP, UP, -1.8f, .32f, 1.8f, .32f}},
     {"seam", SH_SEAM, K_SEAM, {1.35f, .66f, .22f}, {.16f, .05f, .02f}, {{480, 560}, {480, 330}}, {}},   // no emblem, no gesture: she breaks (tools/faces/breaks.py)
     {"man", SH_MAN, K_MOCHI, {1.40f, .48f, .16f}, {.18f, .02f, .06f}, {{448, 488}, {209, 143}}, {-1.0f, .35f, -1.15f, -1.05f, -.45f, -.62f, .45f, -.62f, 1.15f, -1.05f, 1.0f, .35f, .45f, .95f, -.45f, .95f, -1.0f, .35f, UP, UP, -.9f, .35f, -1.8f, .15f, UP, UP, -.9f, .50f, -1.8f, .65f, UP, UP, .9f, .35f, 1.8f, .15f, UP, UP, .9f, .50f, 1.8f, .65f}},
@@ -53,12 +57,16 @@ bool icy(const Craft& c) { return c.sheet == SH_DESIRIS; }
 const float SNAP_HELD = 2.3f, SNAP_FREE = 2.5f, SNAP_FROM = 2.2f, SNAP_GROWS = 6.5f;   // seconds; pictures a second at first, and how many more each second
 bool clockwork(const Craft& c) { return c.sheet == SH_SEAM; }
 int snapsAt(float t) { return t <= 0 ? 0 : (int)(t * SNAP_FROM + t * t * SNAP_GROWS * .5f); }
-float heldT(const Craft& c) { return icy(c) ? ICE_HELD : clockwork(c) ? SNAP_HELD : HELD_T; }
-float freeT(const Craft& c) { return icy(c) ? ICE_FREE : clockwork(c) ? SNAP_FREE : FREE_T; }
+const float BUTTON_HELD = 800, BUTTON_FREE = 850, BUTTON_FOOT = 734, BUTTON_NAME = 940, BUTTON_VEIL = .30f;   // the page of the red button: how high, where its foot is; its name is written beside the button, not on it
+const float FURY_HELD = 1.25f, FURY_FREE = 1.55f;   // she does not wait
+bool furious(const Craft& c) { return !strcmp(c.name, "fury"); }
+float heldT(const Craft& c) { if (furious(c)) return FURY_HELD; return icy(c) ? ICE_HELD : clockwork(c) ? SNAP_HELD : HELD_T; }
+float freeT(const Craft& c) { if (furious(c)) return FURY_FREE; return icy(c) ? ICE_FREE : clockwork(c) ? SNAP_FREE : FREE_T; }
 Panel panelOf(const Craft& c, bool free, float k, float cx, float size, float t) {
     Panel p; const bool ice = icy(c); std::string page = free ? "_b" : "_a"; if (ice) { int n = 0; if (free && t > WAVE_REACHES) { n = 1 + (int)((t - WAVE_REACHES) * HAIR_FPS); if (n > HAIR_LAST) n = HAIR_GUST + 1 + (n - HAIR_GUST - 1) % (HAIR_LAST - HAIR_GUST); } page = std::string("_") + (char)('a' + n); p.ice = free ? 2 + std::max(t, .001f) : 1 + std::min(t / ICE_GROWS, 1.f); }
     if (clockwork(c) && free) page = std::string("_") + (char)('b' + snapsAt(t) % 3);
     p.art = gfxArcana((c.name + page).c_str()); p.col = c.col; p.deep = c.deep; p.go = free ? 1 : 0; const float push = free ? 1.10f - .07f * (1 - (1 - k) * (1 - k)) : 1 + .05f * k; p.h = (free ? 900.f : 790.f) * size * push; p.w = p.h * DRAWN_W / DRAWN_H; p.x = cx - p.w * .5f; p.y = free ? 742 - p.h + 60 * (1 - size) + 34 : 726 - p.h; if (ice) { p.h = ICE_H * size * (free ? 1.03f + .02f * k : 1 + .03f * k); p.w = p.h * DRAWN_W / DRAWN_H; p.x = size < 1 ? cx - p.w * .5f : 1280 - p.w; p.y = ICE_Y + (size < 1 ? 720 - ICE_H * size : 0); }
+    if (c.kind == K_MAD) { p.h = (free ? BUTTON_FREE : BUTTON_HELD) * push; p.w = p.h * DRAWN_W / DRAWN_H; p.x = cx - p.w * .5f; p.y = BUTTON_FOOT - p.h; }   /* his button must be seen, down to its foot */
     p.hx = p.x + c.hand[free][0] / DRAWN_W * p.w; p.hy = p.y + c.hand[free][1] / DRAWN_H * p.h; const std::vector<float>& e = c.emblem; const float R = EMBLEM_R * (size < 1 ? .62f : 1), ex = cx + (EMBLEM_X - 640); if (ice) return p;   // no emblem behind her: it is in her hand
     if (clockwork(c)) { const int n = free ? snapsAt(t) : (int)(t / .8f); p.x += (n % 2 ? 9.f : -7.f) * free + 3 * std::sin(n * 2.4f); p.y += 6 * std::cos(n * 1.7f) * free; return p; }
     for (size_t i = 2; i + 1 < e.size() && p.n < ARC_LINES; i += 2) if (e[i] != UP && e[i - 2] != UP) p.line[p.n++] = {ex + e[i - 2] * R, EMBLEM_Y + e[i - 1] * R, ex + e[i] * R, EMBLEM_Y + e[i + 1] * R};
@@ -73,7 +81,7 @@ bool Director::caster(int who, V3& p) const {
     return false; }
 
 void Director::startArcana(const std::string& called, int cmd, bool grand) {
-    show = Show(); std::string names = called; if (size_t c = names.find(':'); c != std::string::npos) { show.var = atoi(names.c_str() + c + 1); names = names.substr(0, c); } size_t j = names.find_first_of("+>"); show.who[0] = craftOf(names.substr(0, j)); if (j != std::string::npos) { show.join = names[j]; show.who[1] = craftOf(names.substr(j + 1)); }
+    show = Show(); std::string names = called; if (size_t c = names.find(':'); c != std::string::npos) { show.var = atoi(names.c_str() + c + 1); names = names.substr(0, c); } size_t j = names.find_first_of("+>/"); show.who[0] = craftOf(names.substr(0, j)); if (j != std::string::npos) { show.join = names[j]; show.who[1] = craftOf(names.substr(j + 1)); }
     if (show.who[0] < 0 || (show.join && show.who[1] < 0)) { fprintf(stderr, "story: nobody casts '%s'\n", names.c_str()); return; }
     tally.arcanas++; show.on = true; show.cmd = cmd; show.grand = grand ? CRAFTS[show.who[0]].kind : -1;
     if (!caster(show.who[0], show.at)) show.at = {w.p.x, 0, w.p.z};
@@ -90,7 +98,7 @@ void Director::standAside() {
     const float v = ASIDE_V * STEP; w.p.x += show.aside * c * v; w.p.z -= show.aside * s * v; standIn(w.b, w.p.x, w.p.z); }
 
 void Director::arcanaTick(const Keys& k) {
-    show.t += STEP; const Craft& c = CRAFTS[show.who[0]]; const float was = show.t - STEP, held = heldT(c), freed = std::max(freeT(c), show.join == '+' ? freeT(CRAFTS[show.who[1]]) : 0.f); const bool ice = icy(c) && !show.join; auto next = [&](int s) { show.stage = s; show.t = 0; };
+    show.t += STEP; const Craft& c = CRAFTS[show.who[0]]; const float was = show.t - STEP, held = heldT(c), freed = std::max(freeT(c), show.join == '+' ? freeT(CRAFTS[show.who[1]]) : 0.f); const bool ice = icy(c) && !show.join, his = c.kind == K_MAD; auto next = [&](int s) { show.stage = s; show.t = 0; };
     lowK += (1 - lowK) * std::min(1.f, LOW_IN * STEP); synthMood(1, show.stage == S_HELD ? .55f : 0); evs.clear();
     auto pass = [&](float at) { return was < at && show.t >= at; };
     bool done = false; (void)k;   // no press cuts it short: whoever hammers the sword would never see it, and it is shown in full every time, after a defeat too (the user asked)
@@ -98,12 +106,12 @@ void Director::arcanaTick(const Keys& k) {
     case S_LOW: standAside(); if ((int)(show.t * HZ) % 3 == 0) { burst(show.at + V3{0, .15f, 0}, 4, V4{c.col.x * 1.7f, c.col.y * 1.7f, c.col.z * 1.7f, 0}, 1.5f, 0, 3.4f); burst(show.at + V3{0, .3f, 0}, 2, V4{c.col.x, c.col.y, c.col.z, .3f}, 1.1f, 1, 4.2f); }
         shake = std::max(shake, .10f + .20f * show.t); if (pass(.45f)) synthSfx(SFX_WIND, 1, 0, .8f);
         if (show.t > LOW_T) { next(S_HELD); synthSfx(SFX_BELL, 1, 0, .5f); synthSfx(SFX_SWING, .9f, 0, .6f); } break;
-    case S_HELD: if (ice) { if (pass(.55f)) synthSfx(SFX_BELL, .55f, 0, 1.5f); if (pass(1.35f)) synthSfx(SFX_BELL, .4f, 0, 2.f); if (show.t > held - ICE_HUSH) synthMood(1, 0); }   /* one flake, no effort, then not a sound */
+    case S_HELD: if (ice) { if (pass(.55f)) synthSfx(SFX_BELL, .55f, 0, 1.5f); if (pass(1.35f)) synthSfx(SFX_BELL, .4f, 0, 2.f); if (show.t > held - (furious(c) ? .12f : ICE_HUSH)) synthMood(1, 0); }   /* one flake, no effort, then not a sound */
         else if (clockwork(c)) { synthMood(1, 0); if (pass(.35f)) synthSfx(SFX_JOINT, 1.2f, 0, .8f); if (pass(1.25f)) synthSfx(SFX_JOINT, 1.2f, 0, .7f); if (pass(1.95f)) synthSfx(SFX_JOINT, 1.4f, 0, .5f); }
         else { if (pass(.40f)) synthSfx(SFX_BELL, .8f, 0, .75f); if (pass(.75f)) synthSfx(SFX_BELL, .8f, 0, 1.f); if (pass(1.05f)) synthSfx(SFX_WIND, 1, 0, 1.3f); }
-        if (show.t > held) { next(S_FREE); if (ice) { synthSfx(SFX_SHATTER, 1.4f, 0, 1.3f); synthSfx(SFX_WIND, 1.4f, 0, .5f); synthSfx(SFX_SLAM, 1.2f, 0, .35f); } synthSfx(SFX_SLAM, 1.3f, 0, .6f); synthSfx(SFX_SHATTER, .7f, 0, .6f); synthSfx(SFX_KILL, .8f, 0, .7f); aberr = 1; } break;
+        if (show.t > held) { next(S_FREE); if (his) { synthSfx(SFX_CLANG, 1.4f, 0, .45f); synthSfx(SFX_HIT, 1.3f, 0, .5f); shake = 1; } if (ice) { synthSfx(SFX_SHATTER, 1.4f, 0, 1.3f); synthSfx(SFX_WIND, 1.4f, 0, .5f); synthSfx(SFX_SLAM, 1.2f, 0, .35f); } synthSfx(SFX_SLAM, 1.3f, 0, .6f); synthSfx(SFX_SHATTER, .7f, 0, .6f); synthSfx(SFX_KILL, .8f, 0, .7f); aberr = 1; } break;
     case S_FREE: if (clockwork(c) && snapsAt(was) != snapsAt(show.t)) { const int n = snapsAt(show.t); synthSfx(n % 3 ? SFX_JOINT : SFX_CLANG, n % 3 ? 1.3f : .8f, n % 2 ? .4f : -.4f, .7f + .05f * n); aberr = std::max(aberr, .5f); shake = std::max(shake, .5f); }
-        if (show.t > (show.join == '>' ? BROKEN_T : freed)) { if (show.join == '>') { next(S_RIP); synthSfx(SFX_TEAR, 1.4f, 0, 1.2f); synthSfx(SFX_CLANG, 1.1f, 0, .7f); } else done = true; } break;
+        if (show.t > (show.join == '>' ? BROKEN_T : freed)) { if (show.join == '>') { next(S_RIP); synthSfx(SFX_TEAR, 1.4f, 0, 1.2f); synthSfx(SFX_CLANG, 1.1f, 0, .7f); } else if (show.join == '/') { show.join = 0; show.second = true; show.who[0] = show.who[1]; next(S_HELD); synthSfx(SFX_ICE, 1.2f, 0, .6f); synthSfx(SFX_BELL, .8f, 0, 1.2f); } else done = true; } break;
     case S_RIP: if (show.t > RIP_T) { next(S_LAST); synthSfx(SFX_SLAM, 1.3f, 0, .5f); synthSfx(SFX_CLANG, 1, 0, .5f); aberr = 1; } break;
     default: if (show.t > freeT(CRAFTS[show.who[1]])) done = true; }
     if (!done) return;
@@ -114,7 +122,7 @@ void Director::arcanaTick(const Keys& k) {
 // The camera of the first moment: nearly on the ground, looking up. It keeps the quarter turn it had, and Clare stays in the picture.
 void Director::arcanaLook(Frame& f) {
     if (!show.on) lowK = std::max(0.f, lowK - LOW_OUT * STEP * (lowK * .8f + .2f)); if (lowK <= .001f) return; const float k = smoothIn(lowK), s = std::sin(f.camYaw), c = std::cos(f.camYaw); V3 at = show.at, me{w.p.x, 0, w.p.z}, d = me - at; const float side = d.x * c - d.z * s, near = d.x * s + d.z * c;   // where Clare is, seen from him: to the right, towards us
-    const float back = LOW_NEAR + std::max(0.f, near) + std::fabs(side) * .38f; V3 aim{at.x + c * side * .32f, LOW_AIM + .06f * back, at.z - s * side * .32f}, eye{at.x + c * side * .42f + s * back, LOW_EYE, at.z - s * side * .42f + c * back};
+    const float tall = CRAFTS[std::max(0, show.who[0])].kind == K_MAD || show.second ? ON_LEGS : 0; const float back = LOW_NEAR + tall * 1.5f + std::max(0.f, near) + std::fabs(side) * .38f; V3 aim{at.x + c * side * .32f, LOW_AIM + tall * .55f + .06f * back, at.z - s * side * .32f}, eye{at.x + c * side * .42f + s * back, LOW_EYE, at.z - s * side * .42f + c * back};
     if (w.b.round > 0) eye.y += clamp((std::hypot(eye.x, eye.z) - w.b.round) * .9f, 0, OVER_WALL);   // from outside, it looks over the low wall, not at it
     const float j = std::sin(f.time * 77) * shake * .03f; aim.y += j; f.at = f.at + (aim - f.at) * k; f.eye = f.eye + (eye - f.eye) * k; f.eye.y = std::max(f.eye.y, LOW_EYE); f.fovY += (LOW_FOV - f.fovY) * k; f.post.focus = f.post.focus + (back - f.post.focus) * k; f.gauze = false;
     const Craft& w0 = CRAFTS[std::max(0, show.who[0])]; f.stars = std::max(f.stars, k); f.aurora = std::max(f.aurora, 1.5f * k); f.skyTop = f.skyTop + (w0.deep * .35f - f.skyTop) * (k * .8f); f.skyHor = f.skyHor + (w0.deep * 1.3f + w0.col * .06f - f.skyHor) * (k * .7f); }
@@ -157,8 +165,8 @@ void Director::arcanaUi(Frame& f) {
         A.p[0] = panelOf(CRAFTS[first], free, A.k, two ? 352.f : 640.f, size, show.t); if (two) { A.p[1] = panelOf(CRAFTS[show.who[1]], free, A.k, 928.f, size, show.t); A.split = 1; } if (st0 == S_RIP) { A.p[0].go = 1; A.p[1] = panelOf(CRAFTS[show.who[1]], false, A.k, 640, 1, show.t); A.rip = clamp(show.t / (RIP_T * .8f), 0, 1); }
         A.flash = free && st0 != S_RIP ? std::max(clamp(1 - show.t / .14f, 0, 1), st0 == S_FREE && broken ? 0.f : clamp((A.k - .82f) / .18f, 0, 1)) : st0 == S_HELD ? clamp((A.k - .93f) / .07f, 0, 1) : 0; if (ice) A.flash = free ? clamp((A.k - .86f) / .14f, 0, 1) : 0; }   // she needs no build-up: it simply happens
     // its name, called out: letter by letter while it is held, then all at once
-    std::string s = tr(c.en, c.fr); const size_t cut = s.find(" / "); if (cut != std::string::npos) s = st0 >= S_RIP ? s.substr(cut + 3) : s.substr(0, cut); if (st0 == S_LOW) return; if (st0 == S_RIP && show.t < RIP_T * .6f) return;
+    std::string s = tr(c.en, c.fr); const size_t cut = s.find(" / "); if (cut != std::string::npos) s = st0 >= S_RIP || show.second ? s.substr(cut + 3) : s.substr(0, cut); if (st0 == S_LOW) return; if (st0 == S_RIP && show.t < RIP_T * .6f) return;
     const bool calling = st0 == S_HELD; const float t = st0 == S_RIP ? show.t - RIP_T * .6f : show.t, slam = calling || st0 == S_LOW ? 0 : clamp(1 - show.t / .16f, 0, 1); float size = 86; const float wide = text(f, 2, size, 0, 0, s, {0, 0, 0, 0}); if (wide > 1120) size *= 1120 / wide; size *= 1 + .6f * slam; const int n = calling || st0 == S_RIP ? std::max(0, (int)((t - (calling ? .30f : 0)) * 26)) : -1;
-    const V3 col = CRAFTS[st0 >= S_RIP ? show.who[1] : show.who[0]].col; f.ui.push_back({0, 720, 1280, -210, 0, 0, 1, 1, {.004f, .006f, .02f, .78f}, 5, 0});
-    if (n < 0) { text(f, 2, size, 640, 668, s, {col.x, col.y, col.z, 1}, 1); text(f, 2, size, 637, 664, s, {1, 1, 1, 1}, 1); } else { const float w0 = text(f, 2, size, 0, 0, s, {0, 0, 0, 0}); text(f, 2, size, 640 - w0 * .5f, 664, s, {1, 1, 1, 1}, 0, n); } }
+    const V3 col = CRAFTS[st0 >= S_RIP ? show.who[1] : show.who[0]].col; const bool red = CRAFTS[show.who[0]].kind == K_MAD; const float tx = red ? BUTTON_NAME : 640; if (red) size = std::min(size, 66 * (1 + .6f * slam)); f.ui.push_back({0, 720, 1280, -210, 0, 0, 1, 1, {.004f, .006f, .02f, red ? BUTTON_VEIL : .78f}, 5, 0});
+    if (n < 0) { text(f, 2, size, tx, 668, s, {col.x, col.y, col.z, 1}, 1); text(f, 2, size, tx - 3, 664, s, {1, 1, 1, 1}, 1); } else { const float w0 = text(f, 2, size, 0, 0, s, {0, 0, 0, 0}); text(f, 2, size, tx - w0 * .5f, 664, s, {1, 1, 1, 1}, 0, n); } }
 }  // namespace sol

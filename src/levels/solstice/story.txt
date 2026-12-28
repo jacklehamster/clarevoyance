@@ -2278,7 +2278,7 @@ gone mad
 boss mad 4.4 -2.4
 friend -4.6 -2.6
 bars 0
-camera 15 .68 follow
+camera 14 .52 follow
 allow move strike bomb dash sight
 meter 1
 music duel_glass
@@ -2291,10 +2291,15 @@ hint2 The beam turns round the room: leap over it ({dash}) | Le rayon tourne aut
 barkdown clare CLARE | CLARE : Desiris! | Desiris !
 barkdown desiris DESIRIS | DESIRIS : He threw GLASS at me. | Il m'a lancé du VERRE dessus.
 barkdown desiris DESIRIS | DESIRIS : I am not hurt. I am offended. | Je ne suis pas blessée. Je suis vexée.
-barkhp 16 mad DESIRIS | DESIRIS : Come DOWN from there! | DESCENDS de là !
+arcanahp 15 mad mad/fury THE RED BUTTON / THE WORST WINTER | LE BOUTON ROUGE / LE PIRE HIVER
+barkhp 15 mad DESIRIS | DESIRIS : Get away from him, Clare. And away from ME. | Écarte-toi de lui, Clare. Et de MOI.
+arcanahp 9 mad mad/fury THE RED BUTTON / THE WORST WINTER | LE BOUTON ROUGE / LE PIRE HIVER
+arcanahp 4 mad mad/fury THE RED BUTTON / THE WORST WINTER | LE BOUTON ROUGE / LE PIRE HIVER
+hint2 When they both cast, keep away from BOTH of them, between the lines | Quand ils lancent leur sort tous les deux, écarte-toi des DEUX, entre les lignes
+barkhp 17 mad DESIRIS | DESIRIS : Come DOWN from there! | DESCENDS de là !
 barkhp 13 mad DESIRIS | DESIRIS : Push him towards ME. Not towards the wall. | Pousse-le vers MOI. Pas vers le mur.
-barkhp 9 mad DR. MAD | DR. MAD : Subjects do not COOPERATE! It is in none of my notes! | Des sujets ne COOPÈRENT pas ! Ce n'est dans aucune de mes notes !
-barkhp 4 mad DR. MAD | DR. MAD : You could go back! I kept the street warm for you! | Vous pourriez y retourner ! J'ai gardé la rue au chaud !
+barkhp 7 mad DR. MAD | DR. MAD : Subjects do not COOPERATE! It is in none of my notes! | Des sujets ne COOPÈRENT pas ! Ce n'est dans aucune de mes notes !
+barkhp 3 mad DR. MAD | DR. MAD : You could go back! I kept the street warm for you! | Vous pourriez y retourner ! J'ai gardé la rue au chaud !
 fight
 music none
 allow

@@ -244,7 +244,7 @@ faces:
 # Draw the great techniques again (arc_<name>_a.png, _b.png).
 # Hands are posed 3D hands lit by the power they hold (tools/faces/lit: carve.cpp says where the form is, light.py draws it
 # in four flat tones and ink). Needs numpy, Pillow, scipy and Chrome. About ten minutes.
-LIT = PYTHONPATH=../../tools/faces:../../tools/faces/lit CARVE=../carve python3 ../../tools/faces/lit
+LIT = PYTHONPATH=../../tools/faces:../../tools/faces/lit:../../tools/faces/lit/second CARVE=../carve python3 ../../tools/faces/lit
 build/carve: tools/faces/lit/carve.cpp
 	@mkdir -p build
 	$(CXX) -O2 -std=c++17 $< -o $@
@@ -253,8 +253,9 @@ arcana: build/carve
 	cd build/arcana && $(LIT)/first/poses.py hiri_a hiri_b king_a king_b king_c amblico_a amblico_b
 	cd build/arcana && $(LIT)/second/cast.py clare_a clare_b clare_c clare_d twins_a twins_b man_a man_b man_c man_d
 	cd build/arcana && K=2 $(LIT)/first/flake.py
-	for s in a b c d e f g; do cp build/arcana/desiris_$$s.png art/solstice/arc_desiris_$$s.png; done
-	for n in hiri king amblico clare twins man; do for s in a b; do cp build/arcana/$${n}_$$s.png art/solstice/arc_$${n}_$$s.png; done; done
+	cd build/arcana && K=2 FURY=1 $(LIT)/first/flake.py && K=2 $(LIT)/first/mad.py mad_a mad_b
+	for s in a b c d e f g; do for n in desiris fury; do cp build/arcana/$${n}_$$s.png art/solstice/arc_$${n}_$$s.png; done; done
+	for n in hiri king amblico clare twins man mad; do for s in a b; do cp build/arcana/$${n}_$$s.png art/solstice/arc_$${n}_$$s.png; done; done
 	for s in c d; do for n in man clare; do cp build/arcana/$${n}_$$s.png art/solstice/arc_$${n}_$$s.png; done; done
 	python3 tools/faces/wake.py art/solstice
 	python3 tools/faces/breaks.py build/arcana && for s in a b c d; do cp build/arcana/seam_$$s.png art/solstice/arc_seam_$$s.png; done

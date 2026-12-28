@@ -25,6 +25,7 @@ const int   COMBO = 3;                         // cuts in a row; the last one is
 const int   MAX_BOMB = 8, BOMB_CD = 105, BOMB_FLY = 22;   // ticks before the next bomb; ticks in the air
 const float BOMB_R = 1.75f, BOMB_FAR = 5.5f;    // how wide it bursts; how far she throws
 const int   THREAD_WAIT = 45, THREAD_TURN = 75; // the Seamstress pulls her thread taut, then it makes half a turn
+const int   FROZEN = 104;                       // ticks: how long the ice of Desiris holds the machine of the Doctor
 const int   STAND_T = 16, STRIDE_T = 30;        // the walking machine of the Doctor: ticks to stand up or to sit down (Enemy::evade counts them for him: 0, it sits); ticks of the long stride that takes him away from a blade
 const int   FROST_T = 170;                     // how long a circle of frost waits for the King
 const int   EDGE_T = 150;                      // after a rush through a blow, the next cut is sharp for this long
@@ -102,7 +103,7 @@ struct World {
     Bounds b; const Trap* traps = nullptr; int nTraps = 0;
     uint8_t ice = 0, sightOk = 0, canStrike = 1, canDash = 1, canBomb = 1, mercy = 0, ally = 0, lies = 0, chase = 0, truce = 0, help = 0;   // help: Desiris breaks the ice for her, or freezes the Doctor, after too many defeats; truce: nobody attacks; ally: Clare is the player's to move; mercy: the King, Desiris, Mochi or the Seamstress stops there, at that many knots; lies: false Amblicos to keep up
     uint8_t gem = 0, gemN = 0; float gemX = 0, gemZ = 0;   // the Sight is a thing on the ground (a blue ball of thread): it lies there once her meter is full and there is somebody to fight, and walking over it slows the world. No button
-    uint8_t grand = 0, grandVar = 0; int16_t grandT = 0; int16_t slapT = 0; float slapV = 0;   /* a big piece holds Clare: Desiris walks up to her, slowly, and slaps her; ticks since, and how fast she walks */ float grandX = 0, grandZ = 0;   // a great technique is under way: the kind of whoever casts it, since when, from where
+    uint8_t grand = 0, grandVar = 0; int16_t grandT = 0; int16_t slapT = 0; float slapV = 0;   float iceX = 0, iceZ = 0;   /* where the flake burst: the pieces come from there */   /* a big piece holds Clare: Desiris walks up to her, slowly, and slaps her; ticks since, and how fast she walks */ float grandX = 0, grandZ = 0;   // a great technique is under way: the kind of whoever casts it, since when, from where
     float chaseZ = 0; /* chase 1: the bridge of the twins; 2: the ground only, but it runs */ int16_t chaseT = 0; int16_t bossHp = 0, bossMax = 0; int16_t hurtsTaken = 0, cutsHit = 0;
 
     Enemy* spawn(int kind, float x, float z, int hp = 0);

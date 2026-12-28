@@ -16,7 +16,7 @@ static const SheetDef SHEETS[] = {
   {"hiri",29,1.08f,7,{{"idle",0,4},{"run",4,8},{"hurt",12,1},{"armr",13,6},{"arml",19,6},{"cower",25,2},{"cast",27,2},}},
   {"helper",33,1.26f,8,{{"idle",0,4},{"run",4,8},{"windup",12,4},{"strike",16,2},{"recover",18,4},{"hurt",22,1},{"die",23,8},{"loom",31,2},}},
   {"spirolo",27,1.05f,7,{{"idle",0,4},{"run",4,8},{"windup",12,4},{"strike",16,2},{"recover",18,4},{"hurt",22,1},{"die",23,4},}},
-  {"desiris",38,1.02f,11,{{"idle",0,4},{"run",4,8},{"windup",12,4},{"strike",16,2},{"recover",18,4},{"hurt",22,1},{"die",23,1},{"kneel",24,1},{"cast",25,2},{"slap",27,5},{"walk",32,6},}},
+  {"desiris",38,1.02f,11,{{"idle",0,4},{"run",4,8},{"windup",12,4},{"strike",16,2},{"recover",18,3},{"hurt",21,1},{"die",22,2},{"kneel",24,1},{"cast",25,2},{"slap",27,5},{"walk",32,6},}},
   {"giantr",34,1.80f,3,{{"walk",0,20},{"giggle",20,8},{"reach",28,6},}},
   {"giantb",34,1.80f,3,{{"walk",0,20},{"giggle",20,8},{"reach",28,6},}},
   {"dollr",31,1.00f,10,{{"idle",0,4},{"run",4,8},{"windup",12,4},{"strike",16,2},{"recover",18,4},{"hurt",22,1},{"die",23,4},{"giggle",27,2},{"point",29,1},{"cast",30,1},}},
