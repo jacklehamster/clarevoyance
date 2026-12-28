@@ -40,6 +40,7 @@ const Craft CRAFTS[] = {
     {"hiri", SH_HIRI, K_HIRI, {1.45f, .78f, .20f}, {.20f, .07f, .02f}, {{339, 464}, {480, 420}}, {-.55f, 1.05f, -.80f, .25f, -1.75f, -.35f, UP, UP, -.80f, .25f, -.95f, -.95f, UP, UP, -.35f, .10f, 0, -1.20f, UP, UP, .30f, .10f, .85f, -1.0f, UP, UP, .70f, .40f, 1.60f, -.50f, UP, UP, -.80f, .25f, -.35f, .10f, .30f, .10f, .70f, .40f, .55f, 1.05f, -.55f, 1.05f}},
     {"amblico", SH_AMBLICO, K_AMBLICO, {1.0f, .42f, 1.35f}, {.12f, .02f, .20f}, {{595, 289}, {480, 500}}, {-1.6f, -.9f, 0, 0, 1.6f, -.9f, UP, UP, -1.7f, .4f, 0, 0, 1.7f, .4f, UP, UP, -.4f, 1.1f, 0, 0, .3f, -1.2f, UP, UP, -.98f, -.55f, -.95f, .22f, -.24f, .66f, .92f, .22f, .92f, -.52f, .18f, -.72f, -.98f, -.55f}},
     {"twins", SH_DOLLR, K_DOLLR, {1.35f, .30f, .42f}, {.18f, .01f, .05f}, {{468, 433}, {480, 330}}, {-1.8f, .10f, -1.1f, -.38f, -.4f, -.62f, .4f, -.62f, 1.1f, -.38f, 1.8f, .10f, UP, UP, -1.8f, .55f, -1.1f, 1.0f, -.4f, 1.2f, .4f, 1.2f, 1.1f, 1.0f, 1.8f, .55f, UP, UP, -1.1f, -.38f, -1.1f, 1.0f, UP, UP, 1.1f, -.38f, 1.1f, 1.0f, UP, UP, -1.8f, .32f, 1.8f, .32f}},
+    {"seam", SH_SEAM, K_SEAM, {1.35f, .66f, .22f}, {.16f, .05f, .02f}, {{480, 560}, {480, 330}}, {}},   // no emblem, no gesture: she breaks (tools/faces/breaks.py)
     {"man", SH_MAN, K_MOCHI, {1.40f, .48f, .16f}, {.18f, .02f, .06f}, {{448, 488}, {209, 143}}, {-1.0f, .35f, -1.15f, -1.05f, -.45f, -.62f, .45f, -.62f, 1.15f, -1.05f, 1.0f, .35f, .45f, .95f, -.45f, .95f, -1.0f, .35f, UP, UP, -.9f, .35f, -1.8f, .15f, UP, UP, -.9f, .50f, -1.8f, .65f, UP, UP, .9f, .35f, 1.8f, .15f, UP, UP, .9f, .50f, 1.8f, .65f}},
 };
 const int CRAFT_COUNT = sizeof CRAFTS / sizeof CRAFTS[0];
@@ -47,12 +48,18 @@ int craftOf(const std::string& n) { for (int i = 0; i < CRAFT_COUNT; i++) if (n 
 float smoothIn(float x) { x = clamp(x, 0, 1); return x * x * (3 - 2 * x); }
 // One panel: the drawing, pushed in slowly; held it stands a little back, let go it fills the page and more.
 bool icy(const Craft& c) { return c.sheet == SH_DESIRIS; }
-float heldT(const Craft& c) { return icy(c) ? ICE_HELD : HELD_T; }
-float freeT(const Craft& c) { return icy(c) ? ICE_FREE : FREE_T; }
+// The Seamstress has no technique. She stops: one hears nothing any more. A tick, late. Then she comes apart, and snaps from one picture to the next, faster and faster.
+const float SNAP_HELD = 2.3f, SNAP_FREE = 2.5f, SNAP_FROM = 2.2f, SNAP_GROWS = 6.5f;   // seconds; pictures a second at first, and how many more each second
+bool clockwork(const Craft& c) { return c.sheet == SH_SEAM; }
+int snapsAt(float t) { return t <= 0 ? 0 : (int)(t * SNAP_FROM + t * t * SNAP_GROWS * .5f); }
+float heldT(const Craft& c) { return icy(c) ? ICE_HELD : clockwork(c) ? SNAP_HELD : HELD_T; }
+float freeT(const Craft& c) { return icy(c) ? ICE_FREE : clockwork(c) ? SNAP_FREE : FREE_T; }
 Panel panelOf(const Craft& c, bool free, float k, float cx, float size, float t) {
     Panel p; const bool ice = icy(c); std::string page = free ? "_b" : "_a"; if (ice) { int n = 0; if (free && t > WAVE_REACHES) { n = 1 + (int)((t - WAVE_REACHES) * HAIR_FPS); if (n > HAIR_LAST) n = HAIR_GUST + 1 + (n - HAIR_GUST - 1) % (HAIR_LAST - HAIR_GUST); } page = std::string("_") + (char)('a' + n); p.ice = free ? 2 + std::max(t, .001f) : 1 + std::min(t / ICE_GROWS, 1.f); }
+    if (clockwork(c) && free) page = std::string("_") + (char)('b' + snapsAt(t) % 3);
     p.art = gfxArcana((c.name + page).c_str()); p.col = c.col; p.deep = c.deep; p.go = free ? 1 : 0; const float push = free ? 1.10f - .07f * (1 - (1 - k) * (1 - k)) : 1 + .05f * k; p.h = (free ? 900.f : 790.f) * size * push; p.w = p.h * DRAWN_W / DRAWN_H; p.x = cx - p.w * .5f; p.y = free ? 742 - p.h + 60 * (1 - size) + 34 : 726 - p.h; if (ice) { p.h = ICE_H * size * (free ? 1.03f + .02f * k : 1 + .03f * k); p.w = p.h * DRAWN_W / DRAWN_H; p.x = size < 1 ? cx - p.w * .5f : 1280 - p.w; p.y = ICE_Y + (size < 1 ? 720 - ICE_H * size : 0); }
     p.hx = p.x + c.hand[free][0] / DRAWN_W * p.w; p.hy = p.y + c.hand[free][1] / DRAWN_H * p.h; const std::vector<float>& e = c.emblem; const float R = EMBLEM_R * (size < 1 ? .62f : 1), ex = cx + (EMBLEM_X - 640); if (ice) return p;   // no emblem behind her: it is in her hand
+    if (clockwork(c)) { const int n = free ? snapsAt(t) : (int)(t / .8f); p.x += (n % 2 ? 9.f : -7.f) * free + 3 * std::sin(n * 2.4f); p.y += 6 * std::cos(n * 1.7f) * free; return p; }
     for (size_t i = 2; i + 1 < e.size() && p.n < ARC_LINES; i += 2) if (e[i] != UP && e[i - 2] != UP) p.line[p.n++] = {ex + e[i - 2] * R, EMBLEM_Y + e[i - 1] * R, ex + e[i] * R, EMBLEM_Y + e[i + 1] * R};
     return p; }
 }  // namespace
@@ -69,7 +76,7 @@ void Director::startArcana(const std::string& called, int cmd, bool grand) {
     if (show.who[0] < 0 || (show.join && show.who[1] < 0)) { fprintf(stderr, "story: nobody casts '%s'\n", names.c_str()); return; }
     tally.arcanas++; show.on = true; show.cmd = cmd; show.grand = grand ? CRAFTS[show.who[0]].kind : -1;
     if (!caster(show.who[0], show.at)) show.at = {w.p.x, 0, w.p.z};
-    for (int q = 0; q < 2; q++) if (show.who[q] >= 0) for (int s = 0; s <= (icy(CRAFTS[show.who[q]]) ? HAIR_LAST : 1); s++) gfxArcana((std::string(CRAFTS[show.who[q]].name) + "_" + (char)('a' + s)).c_str());   // now, not in the middle of the gesture
+    for (int q = 0; q < 2; q++) if (show.who[q] >= 0) for (int s = 0; s <= (icy(CRAFTS[show.who[q]]) ? HAIR_LAST : clockwork(CRAFTS[show.who[q]]) ? 3 : 1); s++) gfxArcana((std::string(CRAFTS[show.who[q]].name) + "_" + (char)('a' + s)).c_str());   // now, not in the middle of the gesture
     for (Enemy& e : w.e) e.flash = 0; for (Cut& q : w.c) q.on = 0; for (Shot& q : w.s) q.on = 0; for (Haz& q : w.h) q.on = 0; for (Bomb& q : w.o) q.on = 0;   // the blow that brought us here is over: nothing is left hanging in the picture
     lands.clear(); marks.clear(); w.p.sight = 0; shake = std::max(shake, .25f); synthSfx(SFX_SIGHT); synthSfx(SFX_WIND, 1, 0, .5f); }
 
@@ -91,9 +98,11 @@ void Director::arcanaTick(const Keys& k) {
         shake = std::max(shake, .10f + .20f * show.t); if (pass(.45f)) synthSfx(SFX_WIND, 1, 0, .8f);
         if (show.t > LOW_T) { next(S_HELD); synthSfx(SFX_BELL, 1, 0, .5f); synthSfx(SFX_SWING, .9f, 0, .6f); } break;
     case S_HELD: if (ice) { if (pass(.55f)) synthSfx(SFX_BELL, .55f, 0, 1.5f); if (pass(1.35f)) synthSfx(SFX_BELL, .4f, 0, 2.f); if (show.t > held - ICE_HUSH) synthMood(1, 0); }   /* one flake, no effort, then not a sound */
+        else if (clockwork(c)) { synthMood(1, 0); if (pass(.35f)) synthSfx(SFX_JOINT, 1.2f, 0, .8f); if (pass(1.25f)) synthSfx(SFX_JOINT, 1.2f, 0, .7f); if (pass(1.95f)) synthSfx(SFX_JOINT, 1.4f, 0, .5f); }
         else { if (pass(.40f)) synthSfx(SFX_BELL, .8f, 0, .75f); if (pass(.75f)) synthSfx(SFX_BELL, .8f, 0, 1.f); if (pass(1.05f)) synthSfx(SFX_WIND, 1, 0, 1.3f); }
         if (show.t > held) { next(S_FREE); if (ice) { synthSfx(SFX_SHATTER, 1.4f, 0, 1.3f); synthSfx(SFX_WIND, 1.4f, 0, .5f); synthSfx(SFX_SLAM, 1.2f, 0, .35f); } synthSfx(SFX_SLAM, 1.3f, 0, .6f); synthSfx(SFX_SHATTER, .7f, 0, .6f); synthSfx(SFX_KILL, .8f, 0, .7f); aberr = 1; } break;
-    case S_FREE: if (show.t > (show.join == '>' ? BROKEN_T : freed)) { if (show.join == '>') { next(S_RIP); synthSfx(SFX_TEAR, 1.4f, 0, 1.2f); synthSfx(SFX_CLANG, 1.1f, 0, .7f); } else done = true; } break;
+    case S_FREE: if (clockwork(c) && snapsAt(was) != snapsAt(show.t)) { const int n = snapsAt(show.t); synthSfx(n % 3 ? SFX_JOINT : SFX_CLANG, n % 3 ? 1.3f : .8f, n % 2 ? .4f : -.4f, .7f + .05f * n); aberr = std::max(aberr, .5f); shake = std::max(shake, .5f); }
+        if (show.t > (show.join == '>' ? BROKEN_T : freed)) { if (show.join == '>') { next(S_RIP); synthSfx(SFX_TEAR, 1.4f, 0, 1.2f); synthSfx(SFX_CLANG, 1.1f, 0, .7f); } else done = true; } break;
     case S_RIP: if (show.t > RIP_T) { next(S_LAST); synthSfx(SFX_SLAM, 1.3f, 0, .5f); synthSfx(SFX_CLANG, 1, 0, .5f); aberr = 1; } break;
     default: if (show.t > freeT(CRAFTS[show.who[1]])) done = true; }
     if (!done) return;
@@ -126,7 +135,7 @@ void Director::arcanaBodies(Frame& f) {
     const V3 right{std::cos(f.camYaw), 0, -std::sin(f.camYaw)}; auto quad = [&](V3 c, V3 u, V3 v, int kind, V4 col, V4 par = {}) { Fx e; e.c = c; e.u = u; e.v = v; e.kind = kind; e.col = col; e.par = par; f.fx.push_back(e); }; auto lit = [](V3 c, float a) { return V4{c.x * a, c.y * a, c.z * a, 0}; };
     if (waveT >= 0) { const float u = waveT / RING_T; if (u < 1) { const float R = .5f + RING_FAR * (1 - (1 - u) * (1 - u)); quad(waveAt + V3{0, .05f, 0}, {R, 0, 0}, {0, 0, R}, FX_RING, lit(waveCol, 2.2f * (1 - u)), {.10f, 0, 0, .10f}); quad(waveAt + V3{0, .9f, 0}, right * (3.2f * (1 - u)), {0, 3.2f * (1 - u), 0}, FX_GLOW, lit(waveCol, 2 * (1 - u))); f.lights.push_back({waveAt + V3{0, 1.2f, 0}, waveCol * (5 * (1 - u)), 14, 0, false}); } }
     const bool falling = w.grand && mode == M_PLAY && !w.slapT; if (!show.on && !falling) return;
-    for (int q = 0; q < 2; q++) { int id = show.who[q]; if (falling && !show.on) { if (q) break; id = -1; for (int i = 0; i < CRAFT_COUNT; i++) if (CRAFTS[i].kind == w.grand) id = i; } V3 p; if (id < 0 || !caster(id, p) || (show.on && show.join == '>' && q)) continue; const Craft& c = CRAFTS[id]; const bool free = !show.on || show.t > LOW_T * .62f; const float k = show.on ? smoothIn(show.t / LOW_T) : .7f;
+    for (int q = 0; q < 2; q++) { int id = show.who[q]; if (falling && !show.on) { if (q) break; id = -1; if (w.grand == K_AMBLICO) break;   /* a light on him would tell which of the ten he is */ for (int i = 0; i < CRAFT_COUNT; i++) if (CRAFTS[i].kind == w.grand) id = i; } V3 p; if (id < 0 || !caster(id, p) || (show.on && show.join == '>' && q)) continue; const Craft& c = CRAFTS[id]; const bool free = !show.on || show.t > LOW_T * .62f; const float k = show.on ? smoothIn(show.t / LOW_T) : .7f;
         for (Sprite& s : f.sprites) { if (s.ghost > 0 || (s.sheet != c.sheet && !(c.sheet == SH_DOLLR && s.sheet == SH_DOLLB)) || (c.sheet != SH_DOLLR && std::hypot(s.pos.x - p.x, s.pos.z - p.z) > .6f)) continue;
             const SheetDef& S = SHEETS[s.sheet]; const char* clip = c.sheet == SH_CLARE ? "vow" : "cast"; for (int i = 0; i < S.nclips; i++) if (!strcmp(S.clips[i].name, clip)) { const int n = S.clips[i].count; s.anim = {(float)(S.clips[i].first + (c.sheet == SH_CLARE ? n - 1 : free ? n - 1 : 0)), 1, 1, 0}; s.loop = 1; } if (show.on) { const float r = std::sin(s.yaw - f.camYaw); s.yaw = f.camYaw + (r < 0 ? -THREE_QUARTERS : THREE_QUARTERS); } s.vel = {0, -5.f * k, 0}; s.loose = 2; s.flash = std::max(s.flash, .04f * k + .03f * std::sin((float)now * 30) * k); }
         const V3 away{-std::sin(f.camYaw) * .7f, 0, -std::cos(f.camYaw) * .7f}; const float R = 1.0f + .25f * std::sin((float)now * 9); quad(p + away + V3{0, 3.6f, 0}, right * (.9f * k * R), {0, 3.8f, 0}, FX_BEAM, lit(c.col, .55f * k), {2.2f, .35f, .5f, 0}); quad(p + V3{0, .04f, 0}, {1.5f * k, 0, 0}, {0, 0, 1.5f * k}, FX_RING, lit(c.col, 1.3f * k), {.10f, 12, 3, .25f}); quad(p + away + V3{0, 1.3f, 0}, right * 1.9f, {0, 1.9f, 0}, FX_GLOW, lit(c.col, .32f * k)); f.lights.push_back({p + V3{0, 1.6f, 0}, c.col * (3.2f * k), 9, .08f, false}); } }

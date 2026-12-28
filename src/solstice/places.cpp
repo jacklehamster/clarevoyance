@@ -82,6 +82,7 @@ const char* const GIFT_TEXT[GIFTS][6] = {   // name, what it does in one line, a
         "Let the world drag its feet. Not yours.", "Le monde peut traîner les pieds. Pas toi."}};
 const int GIFT_MESH[GIFTS] = {TM_BOOTS, TM_BOOTS, TM_BOOTS, TM_SWORD, TM_SWORD, TM_BOMBS, TM_BOMBS, TM_HAND, TM_HEART, TM_HEART, -1, -1, TM_EYE, TM_BOOTS};   // -1: the blue ball of thread
 const float SLAB_HOLD = .8f;                  // how long a burst keeps a slab down
+const int   DRAWER_ENDS = 4; const uint32_t RARE = 1u << GF_ECHO | 1u << GF_QUICK | 1u << GF_EYE | 1u << GF_FORCE | 1u << GF_AGAIN | 1u << GF_VEIL;   // what is kept in the drawer: the things that change the way one fights
 const int   THREADS = 20, KNOT = 6, KNOTS = 2;   // loose ends in the whole world; how many make one more knot of life; at most
 const float GONE = 9999;                      // where the obstacles of an opened way go: one of no width would still stop her
 const float SHOW_R = 3.4f, SHOW_SIDE = 1.0f, TAKE_R = 1.6f, SPEAK_R = 2.2f, SPEAK_T = 5.f, BOT_LISTENS = 1.6f, WAY_R = 1.0f;    // from how near she shows a thing; how far to the side it must be for one hand only
@@ -108,8 +109,14 @@ int Director::var(const std::string& n) const { if (n == "flake" && flake) retur
 bool Director::holds(const std::vector<std::string>& w1) const {
     for (const std::string& s : w1) { std::string n = s.substr(1); int want = 1; size_t p = n.find(">="); if (p != std::string::npos) { want = atoi(n.c_str() + p + 2); n = n.substr(0, p); } if ((var(n) >= want) != (s[0] == '?')) return false; }
     return true; }
+// Each thing remembers in which chapter it happened (`@name`): whoever plays a chapter again goes back to before it, and people meet her for the first time. What is hers stays hers: the loose ends, and what the Haberdasher gave.
+static bool hersForGood(const std::string& v) { return v.compare(0, 2, "t_") == 0 || v == "threads" || v.compare(0, 4, "gift") == 0 || v == "left" || (v.compare(0, 2, "no") == 0 && v.size() > 2 && isdigit((unsigned char)v[2])); }
+static bool aGame(const std::string& v) { return v == "raced" || v == "targets" || v == "rope" || v == "statues"; }   // an old save does not say when: at least the games tell their rules again
+void Director::dates() { std::vector<std::string> fresh; for (auto& v : vars) if (v.first[0] != '@' && v.second && v.first != "won" && !hersForGood(v.first) && !vars.count("@" + v.first)) fresh.push_back(v.first); for (const std::string& v : fresh) vars["@" + v] = chapter + 1; }
+void Director::goesBack(int n) { dates(); for (auto i = vars.begin(); i != vars.end();) { if (i->first[0] == '@') { ++i; continue; } const auto d = vars.find("@" + i->first); if (d == vars.end() ? false : d->second == UNDATED ? aGame(i->first) : d->second > n) { if (d != vars.end()) vars.erase(d); i = vars.erase(i); } else ++i; } }
 std::string Director::memory() const { std::string s; for (auto& v : vars) if (v.second && v.first != "won") s += v.first + "=" + std::to_string(v.second) + ";"; return s; }
-void Director::remember(const std::string& s) { vars.clear(); size_t i = 0; while (i < s.size()) { size_t e = s.find('=', i), q = s.find(';', i); if (e == std::string::npos || q == std::string::npos || e > q) break; vars[s.substr(i, e - i)] = atoi(s.c_str() + e + 1); i = q + 1; } }
+void Director::remember(const std::string& s) { vars.clear(); size_t i = 0; while (i < s.size()) { size_t e = s.find('=', i), q = s.find(';', i); if (e == std::string::npos || q == std::string::npos || e > q) break; vars[s.substr(i, e - i)] = atoi(s.c_str() + e + 1); i = q + 1; }
+    std::vector<std::string> old; for (auto& v : vars) if (v.first[0] != '@' && !hersForGood(v.first) && !vars.count("@" + v.first)) old.push_back(v.first); for (const std::string& v : old) vars["@" + v] = UNDATED; }
 int Director::baseHp() const { return PLAYER_HP + std::min(KNOTS, var("threads") / KNOT) + (giftsNow() >> GF_HEART & 1 ? HEART_HP : 0); }
 
 // ---------------------------------------------------------------- what she becomes
@@ -119,9 +126,12 @@ uint32_t Director::giftsNow() const {
     uint32_t g = (uint32_t)var("gifts"); if (set.look.real) return 0;   // (`gifts`: a hook for the tests). In the other world she is nobody special
     for (int c = 0; c < chapter; c++) if (const int k = var("gift" + std::to_string(c))) g |= 1u << (k - 1); return g; }
 std::string Director::giftName(int g) const { return tr(GIFT_TEXT[g][0], GIFT_TEXT[g][1]); }
+// The drawer of the rare things. It has a price: to have left once with nothing, or to have brought back DRAWER_ENDS loose ends. Each rare thing she takes is one price paid.
+int Director::drawer() const { int paid = var("threads") / DRAWER_ENDS; for (int c = 0; c < chapter; c++) { const std::string n = std::to_string(c); paid += var("no" + n) > 0; const int k = var("gift" + n); if (k && (RARE >> (k - 1) & 1)) paid--; } return std::max(0, paid); }
 void Director::hangGift(float x, float z, bool all) {   // what she has just refused does not come back at once: the next three are others
-    uint32_t taken = all ? 0 : (uint32_t)var("gifts") | (uint32_t)var("left"); if (!all) for (int c = 0; c < chapter; c++) if (const int k = var("gift" + std::to_string(c))) taken |= 1u << (k - 1); for (const Thing& t : things) if (t.kind == TH_GIFT) taken |= 1u << (int)t.v;
+    const bool open = !all && drawer() > 0; uint32_t taken = all ? 0 : (uint32_t)var("gifts") | (uint32_t)var("left"); if (!all) for (int c = 0; c < chapter; c++) if (const int k = var("gift" + std::to_string(c))) taken |= 1u << (k - 1); for (const Thing& t : things) if (t.kind == TH_GIFT) taken |= 1u << (int)t.v;
     std::vector<int> left; for (int i = 0; i < GIFTS; i++) if (!(taken >> i & 1)) left.push_back(i); if (left.empty()) return;
+    if (!all) { std::vector<int> kept; for (int i : left) if ((RARE >> i & 1) == (open ? 1u : 0u)) kept.push_back(i); if (!kept.empty()) left = kept; bool first = true; for (const Thing& t : things) first &= t.kind != TH_GIFT; if (first) vars["drawer"] = 0; if (open && !kept.empty()) vars["drawer"] = 1; }
     const int k = left[std::min(left.size() - 1, (size_t)(hash2((int)(now * HZ), (int)things.size() * 31 + chapter * 7) * left.size()))]; Thing t{TH_GIFT, "gift" + std::to_string(k), x, z}; t.v = (float)k; things.push_back(t); if (bot && all) printf("SHOWS %s\n", GIFT_TEXT[k][0]); else if (bot) printf("GIFT ch=%d %s\n", chapter, GIFT_TEXT[k][0]); }
 
 // Something low across the way. Everybody but Clare steps over it without a thought; she has to leap.
@@ -196,7 +206,7 @@ void Director::visit(const std::string& to) { mode = M_PLAY; useSet(SET_ROAD, fa
 
 // ---------------------------------------------------------------- walking about
 void Director::wander(Actor& a) {   // those who live here do not stand still
-    if (a.fly) { float u = a.flyAt < 0 ? std::fmod((float)now / a.flyT, 1.f) : std::min(1.f, (float)(now - a.flyAt) / a.flyT), dx = a.tx - a.homeX, dz = a.tz - a.homeZ; a.x = a.homeX + dx * u; a.z = a.homeZ + dz * u; a.yaw = std::atan2(dx, dz); a.alpha = std::max(.02f, std::min(1.f, std::min(u, 1 - u) * 9)); return; }
+    if (a.fly) { if (a.lift <= 0 && real()) a.clip = "run";   /* they have legs */ float u = a.flyAt < 0 ? std::fmod((float)now / a.flyT, 1.f) : std::min(1.f, (float)(now - a.flyAt) / a.flyT), dx = a.tx - a.homeX, dz = a.tz - a.homeZ; a.x = a.homeX + dx * u; a.z = a.homeZ + dz * u; a.yaw = std::atan2(dx, dz); a.alpha = std::max(.02f, std::min(1.f, std::min(u, 1 - u) * 9)); return; }
     if (a.roam <= 0 || inRule || waitFor == W_GAME || std::hypot(a.tx - a.x, a.tz - a.z) > .05f) return; if (a.roamAt == 0) a.roamAt = now + 1 + std::fmod(std::fabs(a.homeX * 7 + a.homeZ * 3), 4.f); if (now < a.roamAt) return;
     int s = (int)(a.roamAt * 10); float t = hash2(s, (int)(a.homeX * 5)) * 2 * PI, r = a.roam * std::sqrt(hash2(s, 8)), x = a.homeX + std::sin(t) * r, z = a.homeZ + std::cos(t) * r; if (set.lanes.empty() || laneDist(set.lanes.data(), (int)set.lanes.size(), x, z) < -.4f) { a.tx = x; a.tz = z; } a.roamAt = now + 2 + 5 * hash2(s, 9); }
 void Director::fire(Rule& r) { ruleTalked = false; inRule = true; hers[0] = w.canStrike; hers[1] = w.canBomb; hers[2] = w.canDash; hers[3] = w.sightOk; w.ally = 0; w.p.vx = w.p.vz = 0; ruleCam = {camDistTo, camPitchTo, (float)camMode}; r.fired = true; pc = r.pc; waitFor = W_NONE; if (r.talk) if (Actor* t = actor(r.who)) { t->tx = t->x; t->tz = t->z; t->clip = "idle"; if (!t->fly) t->yaw = std::atan2(w.p.x - t->x, w.p.z - t->z); } }
@@ -285,7 +295,9 @@ void Director::drawPlace(Frame& f) {
         case TH_GIFT: {   // it floats just over its stand, and turns. The nearest one is brighter
             const int g = (int)q.v, m = GIFT_MESH[g]; const float d = std::hypot(q.x - w.p.x, q.z - w.p.z), warm = clamp(1.6f - d * .22f, .55f, 1.3f), y = REEL_H + .10f + .05f * std::sin(t * 1.7f + q.x), beat = (.85f + .15f * std::sin(t * 2.4f + q.x)) * warm; const V3 c{q.x, y + .55f, q.z};
             if (m >= 0) f.draws.push_back({thingMesh(m), translate({q.x, y, q.z}) * rotY(.5f * std::sin(t * .8f + q.x)) * scale(V3{1, 1, 1} * (m == TM_SWORD ? .8f : 1.15f)), {1, 1, 1, 0}}); else face(c, .46f, .46f, FX_BALL, V4{.10f, .55f, 2.6f, 1}, {t * 1.6f, 0, 0, 0});
-            face(c, 1.7f, 1.7f, FX_GLOW, V4{.14f, .34f, .74f, 0} * beat); flat(q.x, q.z, t * .5f, 1.0f, FX_RING, V4{.45f, .95f, 1.8f, 0} * (.7f * beat), {.07f, 0, 0, 0}); f.lights.push_back({{q.x, 1.7f, q.z + .7f}, V3{1.3f, 1.8f, 2.6f} * beat, 5.5f, 0, false}); break; }
+            const bool rare = RARE >> g & 1;   // what comes out of the other drawer is lit in violet, with a second ring that turns the other way
+            face(c, 1.7f, 1.7f, FX_GLOW, (rare ? V4{.46f, .18f, .80f, 0} : V4{.14f, .34f, .74f, 0}) * beat); const V4 ring = rare ? V4{1.2f, .55f, 1.9f, 0} : V4{.45f, .95f, 1.8f, 0}; flat(q.x, q.z, t * .5f, 1.0f, FX_RING, ring * (.7f * beat), {.07f, 0, 0, 0}); if (rare) flat(q.x, q.z, -t * .8f, 1.35f, FX_RING, ring * (.5f * beat), {.05f, 12, 1, 0});
+            f.lights.push_back({{q.x, 1.7f, q.z + .7f}, (rare ? V3{2.1f, 1.3f, 2.7f} : V3{1.3f, 1.8f, 2.6f}) * beat, 5.5f, 0, false}); break; }
         case TH_ITEM: { const bool blade = q.name == "sword"; f.draws.push_back({thingMesh(blade ? TM_SWORD : TM_BOMBS), translate({q.x, 0, q.z}) * rotY(blade ? .35f : t * .15f) * rotZ(blade ? .13f : 0), {1, 1, 1, 0}}); const float beat = .8f + .2f * std::sin(t * 2.4f); face({q.x, .8f, q.z}, 1.2f, 1.4f, FX_GLOW, V4{.16f, .40f, .80f, 0} * beat); flat(q.x, q.z, t * .5f, .95f, FX_RING, V4{.45f, .95f, 1.8f, 0} * (.6f * beat), {.07f, 0, 0, 0}); f.lights.push_back({{q.x, 1.5f, q.z + .5f}, V3{1.1f, 1.8f, 2.8f} * beat, 5.5f, 0, false}); break; }
         case TH_SEAM: {   // the way is sewn shut: big crossed stitches between two posts; those that are cut hang down
             const float dx = q.x1 - q.x, dz = q.z1 - q.z, L = std::hypot(dx, dz), yaw = std::atan2(-dz, dx), H = 2.1f; for (int k = 0; k < 2; k++) f.draws.push_back({thingMesh(TM_WIRE), translate({k ? q.x1 : q.x, 0, k ? q.z1 : q.z}) * scale({2.2f, 3.7f, 2.2f}), {1, 1, 1, 0}}); const int n = std::max(3, (int)std::lround(L / .9f)), cut = (int)std::lround((SEAM_CUTS - q.v) / SEAM_CUTS * n);

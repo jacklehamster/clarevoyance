@@ -155,11 +155,12 @@ void frame() {
     SDL_GL_SwapWindow(win);
 #endif
     for (const std::string& l : game.journal) keep(l); game.journal.clear();
-    if (game.unlocked != savedChapter) saveInt("chapter", savedChapter = game.unlocked); if (game.resume != savedResume) saveInt("resume", (savedResume = game.resume) + 1); if (KEYSET != savedKeys) saveInt("keys", savedKeys = KEYSET); if (game.french != savedFr) saveInt("french", savedFr = game.french); static int beat = 0; static std::string known = game.memory(); if (++beat % 30 == 0) { std::string m = game.memory(); if (m != known) saveStr("memory", known = m); } }
+    if (game.unlocked != savedChapter) saveInt("chapter", savedChapter = game.unlocked); if (game.resume != savedResume) saveInt("resume", (savedResume = game.resume) + 1); if (KEYSET != savedKeys) saveInt("keys", savedKeys = KEYSET); if (game.french != savedFr) saveInt("french", savedFr = game.french); static int beat = 0; static std::string known = game.memory(); if (++beat % 30 == 0) { game.dates(); std::string m = game.memory(); if (m != known) saveStr("memory", known = m); } }
 }  // namespace
 
 int main(int, char**) {
-    const std::string shots = env("SOL_SHOTS"); const bool headless = !shots.empty(); SDL_SetHint(SDL_HINT_GAMECONTROLLER_USE_BUTTON_LABELS, "0"); if (SDL_Init(SDL_INIT_VIDEO | SDL_INIT_GAMECONTROLLER) != 0) { fprintf(stderr, "SDL: %s\n", SDL_GetError()); return 1; }
+    const std::string shots = env("SOL_SHOTS"); const bool headless = !shots.empty(); if (headless) setvbuf(stdout, nullptr, _IOLBF, 4096);   /* whole lines: the tests read them, and the warnings go to the same file */
+    SDL_SetHint(SDL_HINT_GAMECONTROLLER_USE_BUTTON_LABELS, "0"); if (SDL_Init(SDL_INIT_VIDEO | SDL_INIT_GAMECONTROLLER) != 0) { fprintf(stderr, "SDL: %s\n", SDL_GetError()); return 1; }
     for (int k = SDL_SCANCODE_A; k <= SDL_SCANCODE_Z; k++) learn((SDL_Scancode)k, SDL_GetKeyFromScancode((SDL_Scancode)k));   // on a French keyboard, W is where Z is elsewhere
     KEYSET = savedKeys = loadInt("keys") == 1;
 #ifdef __EMSCRIPTEN__
@@ -184,6 +185,7 @@ int main(int, char**) {
         for (int i = 1; i <= total && (!game.finished || after); i++) { if (pauseAt && i == pauseAt) game.escape(); if (after && game.finished && i % HZ == 0) pressed.ok = true; step(); if (*env("SOL_ONE") && game.unlocked > atoi(env("SOL_CHAPTER"))) game.finished = true; if (game.finished && !game.onTitle() && game.resume == 1) { again = true; break; } game.compose(f, W, H); bool shot = i >= from && i % every == 0; if (shot || i % 60 == 0) st::gfxRender(f, fbo);
             if (*env("SOL_BENCH") && i % 480 == 0) { for (int k = 0; k < 6; k++) st::gfxRender(f, fbo); st::gfxFinish(); Uint64 t0 = SDL_GetPerformanceCounter(); for (int k = 0; k < 20; k++) st::gfxRender(f, fbo); st::gfxFinish(); slow += (SDL_GetPerformanceCounter() - t0) * 1000.f / SDL_GetPerformanceFrequency(); timed += 20; } if (shot) { glBindFramebuffer(GL_FRAMEBUFFER, fbo); glPixelStorei(GL_PACK_ALIGNMENT, 1); glReadPixels(0, 0, W, H, GL_RGBA, GL_UNSIGNED_BYTE, px.data()); for (size_t k = 3; k < px.size(); k += 4) px[k] = 255; char n[512]; snprintf(n, sizeof n, "%s/s%05d.png", shots.c_str(), i); stbi_write_png(n, W, H, 4, px.data(), W * 4); } if (i % (HZ * 5) == 0) printf("%s\n", game.status().c_str()); }
         if (timed) printf("BENCH %.2f ms over %d pictures\n", slow / timed, timed);
+        if (*env("SOL_VARS")) printf("MEMORY %s\n", game.memory().c_str());
         printf("END %s again=%d finished=%d gl=%d\n", game.status().c_str(), again, game.finished, st::gfxError()); return 0; }
 #endif
     st::synthSongs(); if (!*env("SOL_MUTE")) st::synthOpen(); last = SDL_GetPerformanceCounter();

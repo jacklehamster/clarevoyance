@@ -263,6 +263,36 @@ def palms(limp):
     return stack(lay[0], ct, lay[1], lay[2], etch(front, lay[3], (.60, .50, .62)))
 def man_c(): return palms(False)
 def man_d(): return palms(True)
+# ------------------------------------------------------------------ the last night: what Clare sees over her own hands
+def vow(mirror):
+    """her two fists on the sword as she sees them herself. Held: the point at the King's collar. Then the blade comes up, and there is a hood in it: hers"""
+    name = 'clare_d' if mirror else 'clare_c'; r = random.Random(5); S = Solid(); Fo, C = 700, (480, 344); hs = []; g = grasp()
+    if mirror: G = spot(486, 512, 215, Fo, C); u = unit(A(-.07, 1, .10)); hw, L, flat = 25, 330, A(.04, .06, -1)
+    else: G = spot(500, 420, 400, Fo, C); u = unit(A(-.03, .80, .60)); hw, L, flat = 17, 172, A(.04, .60, -.80)
+    d = u * A(1, 1, -1); sword3(S, G, u, flat, L, hw, 178)
+    for q, al, el in ((False, 50, spot(1000, 1000, 330, Fo, C)), (True, 131, spot(40, 1020, 330, Fo, C))):      # the right hand above, near the guard
+        w, h = hold(S, G - u * al, d, None, q, 1, el, g, slim=.90, long=1.10, nail=1.2); hs.append((w, h, q)); a = w((0, -6, 0)); a = a + unit(el - a) * 60; sleeve(S, a, a + unit(el - a) * (np.linalg.norm(el - a) + 90), 40, 66, 5, 4, folds=7)
+    lamps = [G + A(-60, 150, -110), G + u * 190 + A(50, 30, -80)]; FOC[name] = seen(G + u * 150, Fo, C)
+    dd = render(S, lamps, 'cv', Fo, C); v = glow(dd, S, lamps, power=[1.15, 1.1] if mirror else [1.6, 1.3], reach=[190, 170], wrap=.05, sew=.10, thread=.5, amb=.06); st = dd[..., 7] == 7; v[st] = (.30 if mirror else .62) + .5 * np.clip(dd[..., 1][st] * 6, -1, 1) * (0 if mirror else 1)
+    front = shade(dd, S, v, {1: C_SKIN, 2: C_NAIL, 4: GOLD_, 5: CLOTH, 7: STEEL, 8: GRIP}, (.16, .40, .92), rim=(-.8, .4, .5), rimc=C_COLD, away=(-.5, .8), ink=(1.7, 2.3))
+    for w, h, q in hs: say(name, w, h, Fo, C, q)
+    wave = lambda y, a, c: fill(f'M0,{y} ' + ' '.join(f'Q{x + 30},{y + r.uniform(-a, a):.0f} {x + 60},{y + r.uniform(-a, a) * .5:.0f}' for x in range(0, W, 60)) + f' V{H} H0Z', c)
+    sky = f'<rect width="{W}" height="{H}" fill="#0a0818"/>' + wave(80, 9, '#130f2c') + wave(160, 8, '#1e1742') + wave(236, 7, '#2c2058') + wave(300, 6, '#40296a') + ''.join(ell(r.uniform(0, W), r.uniform(0, 250), a, a, '#d8d4ff') for a in [r.uniform(.6, 1.7) for _ in range(80)])
+    sky += wave(352, 5, '#4c5088') + wave(392, 7, '#383c74') + wave(452, 10, '#282b5a') + wave(540, 12, '#1a1c42') + ''.join(line(f'M{x:.0f},{y:.0f} q{l / 2:.0f},-3 {l:.0f},0', '#8088c4' if y < 450 else '#4c5490', 1.5) for x, y, l in [(r.uniform(0, W), 362 + r.random() ** 2 * 260, r.uniform(16, 60)) for _ in range(110)])
+    from PIL import Image
+    kg = Image.open('king_c.png').convert('RGBA'); k = .50; kg = kg.resize((int(W * k * K), int(H * k * K)), Image.LANCZOS); far = Image.new('RGBA', (W * K, H * K)); far.paste(kg, (int((486 - 432 * k) * K), int((-8 if not mirror else 10) * K))); far = np.asarray(far, float) / (1 if front.max() > 1.5 else 255)
+    if mirror: far = far * A(.42, .42, .58, 1)                                                                   # he is no longer what she looks at
+    robe = fill(f'M{486 - 146},{H * k - 14} L{486 - 250},720 H{486 + 250} L{486 + 146},{H * k - 14}Z', '#2c0618' if mirror else '#5c0a20')
+    robe += ''.join(fill(f'M{486 + a * .52},{H * k - 14} Q{486 + a * .7},{H * k + 120} {486 + a},720 H{486 + a + b} Q{486 + a * .72 + b * .4},{H * k + 130} {486 + a * .52 + 5},{H * k - 14}Z', c) for a, b, c in ((-214, 40, 1), (-140, 26, 0), (-70, 34, 1), (24, 26, 0), (84, 40, 1), (164, 30, 0)) for c in [('#1c0412', '#40081c')[c] if mirror else ('#38061a', '#8c1a2c')[c]])      # the folds of his robe
+    out = [sky + robe]; hd = Head(Z.CLARE, dict(E['calm'], open=.80, iris=.86, mouth='open', mo=4, low=.16), 476, 262, .62, -4)
+    hood = fill('M476,96 C386,104 366,210 372,330 C376,420 398,520 392,600 H560 C554,520 576,420 580,330 C586,210 566,104 476,96Z', CLOTH[0]) + fill('M476,112 C398,122 384,214 388,318 L402,300 C404,206 424,150 476,144 C528,150 548,206 550,300 L564,318 C568,214 554,122 476,112Z', CLOTH[1])
+    hair = locks_([([(470, 150), (424, 160), (410, 240), (412, 380)], 30), ([(482, 150), (530, 160), (544, 240), (540, 380)], 30), ([(474, 150), (446, 170), (430, 200), (424, 262)], 22), ([(480, 150), (506, 170), (520, 200), (528, 258)], 22), ([(476, 150), (474, 176), (482, 200), (478, 222)], 16)], RED, (476, 200), r)
+    out += [hood + hd.draw(dict(C_HALF, blush=C_HALF['skin'])), hair, ''.join(creases(h['marks'], w, dd, Fo, C, '#6a3458', 1.0, ('soft', 'hard')) for w, h, _ in hs)]; lay = pixels(out); im = stack(lay[0], far, etch(front, lay[3], (.62, .46, .56)))
+    if mirror:
+        for l in lay[1:3]: l = l.copy(); l[~st] = 0; im = stack(im, l)
+    return im
+def clare_c(): return vow(False)
+def clare_d(): return vow(True)
 def small(im, n):
     q = im.clip(0, 255).astype(np.uint8).astype(float); q[..., :3] *= q[..., 3:] / 255; q = q.reshape(H, K, W, K, 4).mean((1, 3)); q[..., :3] /= np.maximum(q[..., 3:] / 255, 1e-6); im = Image.fromarray(q.clip(0, 255).astype(np.uint8)); im.save(f'raw_{n}.png'); return pack(im, n + '.png')
 GLOW = dict(clare=(40, 70, 170), twins=(150, 26, 50), man=(150, 50, 24))

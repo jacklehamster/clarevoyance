@@ -44,7 +44,7 @@ public:
     bool paused = false; bool lowDuels = false;   // the fights seen from near the ground: a trial
     int  refused = 0; bool finished = false;
     std::string status() const;
-    std::string memory() const; void remember(const std::string& s);   // what she has found and done, for good
+    std::string memory() const; void remember(const std::string& s); void dates(); void goesBack(int n); static const int UNDATED = -1;   // what she has found and done, for good
     void visit(const std::string& place);        // tests: straight into a place
     bool botSide = false;                        // the bot looks behind every gate of the road, and comes back
 private:
@@ -54,13 +54,14 @@ private:
     bool real() const { return set.look.real && sewn > REAL_ENDS; } static constexpr float REAL_ENDS = .5f;   // the other world (chapter 7), until it comes undone: printed letters, no music, only noises
     void noises();                               // and those are made here
     // waiting
-    float stillT = 0, barMax = 0, lastPaw = 0; double foughtAt = -9; float waitT = 0; int waitFor = 0; float reachZ = 0; int fightLeft = 0; float nearX = 0, nearZ = 0, nearR = 0; float walkX = 0, walkZ = 0; double lineAt = 0; bool lineDone = false; int curLine = -1; bool struck = false; int slips = 0, rushes = 0; double fightSince = 0;
+    float stillT = 0, barMax = 0, lastPaw = 0; double foughtAt = -9; float waitT = 0; int waitFor = 0; float reachZ = 0; int fightLeft = 0; float nearX = 0, nearZ = 0, nearR = 0; float shineX = 0, shineZ = 0, shineK = 0; bool shine = false;   /* a small light where she is expected (`shine X Z`) */ float walkX = 0, walkZ = 0; double lineAt = 0; bool lineDone = false; int curLine = -1; bool struck = false; int slips = 0, rushes = 0; double fightSince = 0;
     // picture
     float camDist = 12, camDistTo = 12, camPitch = .5f, camPitchTo = .5f, camYaw = 0, camUp = 0, camUpTo = 0; int camQ = 0; int camMode = 0; st::V3 camAt, camFix; float bars = 0, barsTo = 0, sewn = 1, sewTo = 1, sewSpeed = 1; st::V4 fade, fadeTo; float fadeSpeed = 1; float shake = 0, sightK = 0, rewindK = 0, hitstop = 0; float boundsBack[4] = {0, 0, 0, 0}; float cardT = -1; float aberr = 0;
     std::string hintEn, hintFr, barkEn, barkFr, barkWhoEn, barkWhoFr, bossEn, bossFr, thinkEn, thinkFr; float hintT = 0, barkT = 0, thinkT = 0; double lastBlip = 0; std::string tagEn[2], tagFr[2];   // 0 over the nearest foe, 1 over his ghost
-    struct Bust { int id = -1, expr = 0, tex = -1, back = -1, map = -1, cell = 0, was = 0; float in = 0, lit = 0, talk = 0; double turned = -9; float turn = .1f; bool on = false; }; Bust bust[2]; void showBust(int side, const std::string& who, const std::string& expr);   // 0 Clare, 1 whoever she talks to
+    struct Bust { int id = -1, expr = 0, tex = -1, back = -1, map = -1, cell = 0, was = 0; float in = 0, lit = 0, talk = 0; double turned = -9; float turn = .1f; bool on = false; }; Bust bust[2], peep[2]; void showBust(int side, const std::string& who, const std::string& expr);   // 0 Clare, 1 whoever she talks to
     std::vector<std::pair<std::string, std::string>> nextHints; int missed = 0;   // each mistake shows the next one; cuts wasted on Hiri
     struct HpBark { int hp; int cmd; bool done; }; std::vector<HpBark> hpBarks;
+    std::vector<int> downs; size_t downsUsed = 0;   // what she says when Desiris is thrown on her back (barkdown)
     std::vector<int> fallNow, fallNext; size_t fallUsed = 0;   // what is said after a defeat, in this fight and in the next one (barkfall)
     bool flake = false; float flakeIn = 0, flakeTalk = 0; st::V3 flakeP;   // the snowflake of Desiris, near Clare's shoulder
     struct Land { st::V3 p; float yaw; double at; bool foe; uint8_t side; }; std::vector<Land> lands;
@@ -69,14 +70,16 @@ private:
     // time
     std::vector<World> past; World save; size_t savePc = 0; bool canRewind = false; float rewindPos = 0; int deathsHere = 0; int wounds[MAX_E] = {0}, twinsLeft = 0; int hpMax = PLAYER_HP; std::vector<HpBark> saveBarks; std::string saveHint[2]; std::vector<std::pair<std::string, std::string>> saveNext;   /* the lesson of a fight starts again with the fight */
     // the dream, recorded, and the last cut
-    struct Rec { float x, z, yaw; uint8_t st; int16_t t; }; std::vector<Rec> rec; bool recording = false; float recCutX = 0, recCutZ = 0; int finaleT = -1; bool giants = false, fork = false, holdFoes = false, ending = false; int north = 0; float giantZ = 0; st::V3 lastStep; int stepSide = 0; double deathAt = 0;
+    struct Rec { float x, z, yaw; uint8_t st; int16_t t; }; std::vector<Rec> rec; bool recording = false; float recCutX = 0, recCutZ = 0; int finaleT = -1; bool giants = false, fork = false, holdFoes = false, ending = false; int north = 0; struct Colossus { float z = 0, from = 0, to = 0, hand = 999, over = 0; int beat = -1; bool landed = true; } colossus[2]; double peepTill[2] = {-9, -9}, peepAt = 0; int peepNext = 0; void liesTick(); void liesDraw(st::Frame& f); int liesAt = -1;   // the ten swords of Amblico: lies.cpp
+    void giantsCome(); void giantsTick(); void giantsDraw(st::Frame& f); void giantsLaugh(st::Frame& f); void laugh(int q, float secs);   // the bridge: giants.cpp
+    st::V3 lastStep; int stepSide = 0; double deathAt = 0;
 
     // the places (places.cpp)
     std::map<std::string, int> vars; std::string place, theme, placeEn, placeFr, travelTo, slabVar; std::vector<Lane> lanes; std::vector<Prop> props; std::vector<Gate> gates; std::vector<Rule> rules; std::vector<Thing> things; std::vector<std::string> melody; std::vector<st::V3> course; std::vector<Cmd> straw; Stash stash; Game game; std::vector<Trap> traps; std::string onEn, onFr; st::V3 exitAt;   /* the machines of a dungeon (dungeon.cpp); what is written on the next way on */
     float travelT = 0; double placeAt = -99, sightAt = 0; int tuneStep = -1, heard = 0, tune = 0; std::string pushed, beside, stance; double stanceAt = 0; int dress = 0; float rolled = 0, rollX = 0, rollZ = 0, jolt = 0;   // what she pushes, what she wears
     bool inRule = false, ruleTalked = false; uint8_t hers[4] = {1, 1, 1, 1};   /* what she can do, given back after a rule: sword, bombs, leap, Sight */ std::string slipEn, slipFr; size_t explorePc = 0; st::V3 ruleCam; Input botHeld; int botLeg = 0, botStill = 0; st::V3 botFrom; std::vector<std::string> botBeen, botLost;
     bool trapCmd(const Cmd& c); void drawTraps(st::Frame& f); void restTick(Thing& t); Input careful(Input in) const;   // dungeon.cpp
-    int var(const std::string& n) const; bool holds(const std::vector<std::string>& w1) const; int baseHp() const; uint32_t giftsNow() const; Thing* giftNear(float r); Thing* giftInReach(); void takeGift(Thing& t); int shown = -1; void hangGift(float x, float z, bool all); std::string giftName(int g) const; bool placeCmd(const Cmd& c, bool& go); void install(uint32_t seed); void leave(const std::string& to); void travel(); void fire(Rule& r); int listener() const; void solved(const std::string& v); void wander(Actor& a);
+    int var(const std::string& n) const; bool holds(const std::vector<std::string>& w1) const; int baseHp() const; uint32_t giftsNow() const; Thing* giftNear(float r); Thing* giftInReach(); void takeGift(Thing& t); int shown = -1; int drawer() const; void hangGift(float x, float z, bool all); std::string giftName(int g) const; bool placeCmd(const Cmd& c, bool& go); void install(uint32_t seed); void leave(const std::string& to); void travel(); void fire(Rule& r); int listener() const; void solved(const std::string& v); void wander(Actor& a);
     void exploreTick(Keys& k); void thingsTick(); void showsIt(Actor& m); void hurdle(int kind, float x0, float z0, float x1, float z1); float over(float x, float z) const; bool aloft = false; void thingEvent(const Ev& e); void startGame(const Cmd& c); void endGame(bool won); void gameTick(); void drawPlace(st::Frame& f); void placeUi(st::Frame& f); bool route(float gx, float gz, float r, Input& in, bool& dash); void placeBot(Keys& k);
 
     // the great techniques (arcana.cpp)

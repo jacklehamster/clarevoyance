@@ -56,7 +56,7 @@ struct Portrait {
     float x = 0, y = 0, scale = 1;               // on the screen
     float patch[4] = {}, now[2] = {}, was[2] = {}, mix = 1;      // the moving part of the face, its picture for this expression and for the last one
     float medal = 260, face = 300;               // the height of the two middles
-    float sewn = 1, lit = 1, talk = 0;
+    float sewn = 1, lit = 1, talk = 0, fade = 0; bool flip = false;   // fade: the shoulders melt away below; flip: looks the other way
     float phase = 0, wind = 1, breath = 1, glow = 0, spin = 0; int kind = 1, motes = 40; V3 mote{1, .8f, .4f}, key{1, 1, 1};   // kind: see VS_DUST
 };
 

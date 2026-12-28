@@ -58,7 +58,8 @@ struct Cut { float x = 0, z = 0, yaw = 0; int16_t t = 0; uint8_t on = 0, foe = 0
 struct Echo { float x = 0, z = 0, yaw = 0; int16_t t = 0; uint8_t on = 0; };   // GF_ECHO: a cut given to a ghost; it waits there for whoever comes (on 1), then lands (on 2: only drawn)
 struct Bomb { float x0 = 0, z0 = 0, x = 0, z = 0; int16_t t = 0; uint8_t on = 0; };   // from her hand (x0,z0) to (x,z); bursts at t = 0
 struct Shot { float x = 0, z = 0, vx = 0, vz = 0; int16_t life = 0; uint8_t on = 0, kind = 0, from = 0; };   // kind 0 arrow, 1 shard/needle
-enum HazKind : uint8_t { H_DISC, H_HOLE, H_HAND, H_FIST, H_NEEDLE, H_THREAD, H_SPIKE, H_FLASK, H_FIRE, H_PAW, H_FROST, H_RING, H_PUSH, H_HOOF, H_ICE };   // H_FIST: where an unseen helper will strike; H_THREAD: a taut thread turning about the origin; x = first angle, z = which way, r = reach; H_SPIKE: ice that comes up; H_FLASK: thrown by the Doctor; H_FIRE: falls from the sky; H_PAW: a step of a cat too big to be seen; H_FROST: Desiris's, for the King alone; H_RING: the ground gives under a great weight, and the wave goes out from there: one leaps over it (ringAt); H_PUSH: whoever stands too near Darius is thrown on her back
+enum HazKind : uint8_t { H_DISC, H_HOLE, H_HAND, H_FIST, H_NEEDLE, H_THREAD, H_SPIKE, H_FLASK, H_FIRE, H_PAW, H_FROST, H_RING, H_PUSH, H_HOOF, H_ICE, H_BLADE };   // H_BLADE: the one true sword among the ten of Amblico (never drawn as a circle: that would tell)
+                                                                                                                                                                                                     // H_FIST: where an unseen helper will strike; H_THREAD: a taut thread turning about the origin; x = first angle, z = which way, r = reach; H_SPIKE: ice that comes up; H_FLASK: thrown by the Doctor; H_FIRE: falls from the sky; H_PAW: a step of a cat too big to be seen; H_FROST: Desiris's, for the King alone; H_RING: the ground gives under a great weight, and the wave goes out from there: one leaps over it (ringAt); H_PUSH: whoever stands too near Darius is thrown on her back
 struct Haz { float x = 0, z = 0, r = 1; int16_t t = 0; uint8_t on = 0, kind = 0, from = 0; };
 struct Player {
     float x = 0, z = 0, yaw = 3.14159f, vx = 0, vz = 0, dx = 0, dz = -1, hx = 0, hz = 0;  // hx,hz: habit (smoothed velocity)
@@ -73,7 +74,7 @@ struct Player {
 };
 struct Input { float mx = 0, mz = 0; bool strike = false, dash = false, bomb = false; };   // strike/dash/bomb are presses
 
-enum EvKind : uint8_t { EV_SWING, EV_LAND, EV_HIT, EV_KILL, EV_HURT, EV_DEATH, EV_DASH, EV_SLIP, EV_WIND, EV_STRIKE, EV_SHOOT, EV_SLAM, EV_STEP, EV_SHATTER, EV_HOLE, EV_TRIP, EV_EVADE, EV_CLANG, EV_SIGHT_ON, EV_SIGHT_OFF, EV_CLASH, EV_CLINK, EV_TICK, EV_THROW, EV_BURST, EV_ICE, EV_TUG, EV_THAW, EV_SLAP };
+enum EvKind : uint8_t { EV_SWING, EV_LAND, EV_HIT, EV_KILL, EV_HURT, EV_DEATH, EV_DASH, EV_SLIP, EV_WIND, EV_STRIKE, EV_SHOOT, EV_SLAM, EV_STEP, EV_SHATTER, EV_HOLE, EV_TRIP, EV_EVADE, EV_CLANG, EV_SIGHT_ON, EV_SIGHT_OFF, EV_CLASH, EV_CLINK, EV_TICK, EV_THROW, EV_BURST, EV_ICE, EV_TUG, EV_THAW, EV_SLAP, EV_GLIDE, EV_DOWN };
 struct Ev { uint8_t k; float x, z; int a; };
 
 struct Lane { float x0 = 0, z0 = 0, x1 = 0, z1 = 0, r = 2; };   // a ribbon of ground one can walk on: everything within r of a segment
@@ -104,6 +105,9 @@ struct World {
     Enemy* spawn(int kind, float x, float z, int hp = 0);
     Enemy* dummy(float x, float z, float dx, float dz, float reach, float speed);   // a straw man on a rail: slides about (x,z), never strikes
     Enemy* join(float x, float z);              // Desiris comes to fight beside Clare
+    int16_t herT = 0; uint8_t herN = 0, blowN = 0;   // a blow meant for Desiris, not for Clare: ticks before it lands; how many there have been; how many blows since the last
+    bool broken = false;   // the Seamstress has gone wrong: she keeps her last and quickest pattern to the end
+    float lieX = 0, lieZ = 0, lieCX = 0, lieCZ = 0, lieA = 0; uint8_t lieTrue = 0;   // the garden of lies: where the ten swords cross, the middle of the ring, its first angle, which of the ten is him
     void startGrand(int kind, int var = 0);      // `var`: which of his great patterns (Hiri has three)                  // everybody holds still while the great pattern of `kind` falls; then he is out of breath
     bool sheltered(const Enemy& e) const;       // the cat, in the circle of his man: nothing reaches him there
     int  foes() const;                          // living enemies that count
@@ -124,4 +128,10 @@ void standIn(const Bounds& b, float& x, float& z);   // back to where Clare can 
 float ringAt(const Haz& h, float t); inline float ringAt(const Haz& h) { return ringAt(h, h.t); }                      // how far the wave has gone (H_RING); under 0: she has not fallen yet
 float threadAngle(const Haz& h, float t); inline float threadAngle(const Haz& h) { return threadAngle(h, h.t); }                  // where the turning thread points now (H_THREAD)
 void foresee(const World& now, Vision& out, bool deep);
+// The garden of lies: ten of him in a ring around Clare, ten swords one after the other, and one of them is real: his body has a shadow, and so has his sword.
+const int   LIARS = 10, LIE_WAVES = 5, LIE_SHOW = 54, LIE_FLY = 16, LIE_AFTER = 26; const float LIE_RING = 5.0f;
+struct LieWave { int k, r, gap, len; };                                // which wave, ticks since it began, ticks from one sword to the next
+LieWave lieWave(int t);                                                // k < 0: over
+struct LieBody { float x, z, dx, dz; int at; bool real; };             // where he stands, which way his sword goes, when (in ticks of the wave) it leaves
+LieBody lieBody(const World& w, int i, int gap);
 }  // namespace sol

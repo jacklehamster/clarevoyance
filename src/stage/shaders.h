@@ -427,7 +427,7 @@ vec2 bend(vec2 p){ float t=uTime+uLife.x; vec2 s=p; float br=sin(t*1.35)*uAt.x,c
  float a=(.013*sin(t*.47)+.007*sin(t*1.13+1.)+uLife.z*.010*sin(t*5.3))*hd; vec2 q=s-vec2(300.,480.); s+=vec2(-q.y,q.x)*a; float d=inFace(p); vec2 turn=vec2(sin(t*.61)+.5*sin(t*.23+2.),.7*sin(t*.41+1.)+uLife.z*.9*sin(t*6.1)); s-=turn*d*vec2(6.,3.6);
  vec4 m=lock(s); float f=m.r; vec2 dir=(m.gb-.498)*2.; vec2 side=vec2(-dir.y,dir.x); float g=sin(t*1.7-m.r*5.+p.y*.006)+.55*sin(t*3.1-m.r*9.+p.x*.02)+.8*sin(t*.37)*sin(t*.83); s-=side*g*f*(5.+12.*f)*uLife.y; return s; }
 )"
-static const char* VS_BUST = R"(layout(location=0) in vec2 aQ; uniform vec4 uRect; uniform vec2 uScreen; out vec2 vP; void main(){ vP=mix(vec2(-30.,-30.),vec2(630.,680.),aQ); vec2 s=uRect.xy+vP*uRect.z; gl_Position=vec4(s.x/uScreen.x*2.-1.,1.-s.y/uScreen.y*2.,0.,1.); })";
+static const char* VS_BUST = R"(layout(location=0) in vec2 aQ; uniform vec4 uRect; uniform vec2 uScreen; out vec2 vP; void main(){ vP=mix(vec2(-30.,-30.),vec2(630.,680.),aQ); vec2 s=uRect.xy+(uRect.w>.5?vec2(600.-vP.x,vP.y):vP)*uRect.z; gl_Position=vec4(s.x/uScreen.x*2.-1.,1.-s.y/uScreen.y*2.,0.,1.); })";
 static const char* FS_BUST = BUST_WARP R"(
 in vec2 vP; layout(location=0) out vec4 o; uniform sampler2D uSheet,uBack; uniform vec4 uCut,uPatch,uK; uniform vec3 uKey; uniform vec2 uSize; uniform float uPass,uSpin;   // uK: new expression 0..1, sewn 0..1, lit 0..1
 vec4 on(vec4 a,vec4 b){ return b+a*(1.-b.a); }
@@ -440,7 +440,7 @@ void main(){ float t=uTime+uLife.x; vec4 c=vec4(0);
   vec2 hr=hairAt(s); float hair=hr.x*smoothstep(.6,1.,c.a); if(hair>.05){ vec2 d=(lock(s).gb-.498)*2.; d/=max(length(d),.2); float th=0.; for(int i=-5;i<=5;i++) th+=vn((s+d*float(i)*2.6)/1.5); th=smoothstep(.38,.66,th/11.);   // single threads, lying the way the hair falls
    float n=vn(s*vec2(.020,.010)+3.); float run=pow(.5+.5*sin(hr.y*9.-t*1.25+n*5.),6.); c.rgb+=(c.rgb*.85+.05)*hair*run*th; c.rgb*=1.-.10*hair*(1.-th); }
   float band=(s.x*.8+s.y*.6-mod(t*190.,2600.)+300.)/46.; c.rgb+=c.rgb*exp(-band*band)*.15*(1.-.8*inFace(s)); c.rgb*=mix(vec3(1.),uKey,.42); c.rgb*=1.+uLife.w*inFace(s)*(.22*sin(t*9.)+.14*sin(t*23.)+.10*sin(t*3.7)); }
- float L=.62+.38*uK.z; o=vec4(c.rgb*vec3(L,L,L+.05*(1.-uK.z)),c.a)*smoothstep(0.,.45,uK.y*1.45-.45*vP.y/680.); }
+ float L=.62+.38*uK.z; o=vec4(c.rgb*vec3(L,L,L+.05*(1.-uK.z)),c.a)*smoothstep(0.,.45,uK.y*1.45-.45*vP.y/680.)*mix(1.,smoothstep(665.,500.,vP.y),uK.w); }
 )";
 // What floats round a portrait, one quad each. uKind: 1 dust, 2 snow, 3 embers, 4 petals, 5 wind, 6 sparks, 7 crosses.
 static const char* VS_DUST = BUST_WARP R"(

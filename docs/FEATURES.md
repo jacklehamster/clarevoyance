@@ -180,3 +180,14 @@ side place, and goes through every gate of the road) and `tests/test_solstice.cp
 | S56 | Darius looks at his hands | Beat the cat in chapter 4. | He lifts a finger, nothing falls; one sees his empty hands through his own eyes, the cat between them; he kneels. Clare, he and the cat are all in the picture. |
 | S57 | Desiris is harder | Chapter 6, second fight, with nothing held. | Four incantations (at 17, 12, 8 and 4 of her 20 lives); her spells chain by two, then by three. Her face stays bored even while the flake bursts. |
 | S58 | The journal | Win or lose a fight, then read `localStorage['solstice.journal']`. | One line per fight: length, blows, leaps, bombs, incantations, things held. Nothing leaves the machine. The title shows the date of the program. |
+| S59 | The giants of the bridge | Chapter 8 (`SOL_CHAPTER=8`). | The two dolls walk beside Clare; their vicious faces come in from the sides and laugh, more so when she is hurt. |
+| S60 | The Garden of Lies | Chapter 9, the duel with Amblico, at 8 of his lives. | Ten of him in a ring, ten swords: only one has a shadow, him and his sword. That one wounds. Watching the shadow, one is never hurt. |
+| S61 | The spring breaks | Chapter 10, the Seamstress, at 4 of her lives. | She stops; her face opens on its works, the pictures snap faster and faster; a clock hand of needles goes round; from then on she keeps her quickest pattern. |
+| S62 | Hammering is answered | Chapters 8 and 11: strike without stopping at the twins or the King. | They parry and strike back; one cannot win that way. |
+| S63 | Desiris against Dr. Mad | End of chapter 7. | She fights: frost on his way. He is caught in it, then the sword goes in. |
+| S64 | Clare's own hands | End of chapter 11, after Desiris says "I asked you. On the lake." | Through her own eyes: the King at the end of her blade; then her own face in it. |
+| S65 | They have legs | Chapter 7, the street. | The passers-by walk; Clare pushes the chair with both arms. |
+| S66 | A chapter played again starts fresh | Play the dolls' game (chapter 8), then start chapter 8 again. | They explain their game as if they had never met her. |
+| S67 | They strike at Desiris too | Second half of the King's duel (chapter 11), Dr. Mad's duel (chapter 7). | The first blow meant for her throws her on her back: she kneels, gets up, says a dry word. The next one she glides aside from. Stun him in time and it never lands. |
+| S68 | The other drawer | Bring back four loose ends, or leave the Haberdasher's room with nothing; then go back to her. | Three RARE things in violet light, and she says why. After one is taken, ordinary things again until the next price is paid. |
+| S69 | Where to go at the end | Chapter 12, left: the lake with Desiris. | A light on the other side of the lake; Clare has no sword any more ("I left it at the King's feet"). |

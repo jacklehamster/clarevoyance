@@ -114,7 +114,7 @@ int gfxFace(const char* name) { return picture(std::string("face_") + name); }
 int gfxArcana(const char* name) { return picture(std::string("arc_") + name); }
 void gfxNeedSheet(int id, const char* name) {
     if (sheetLayer.count(id)) return; int layer = (int)sheetLayer.size(); if (layer >= SHEET_LAYERS) { fprintf(stderr, "too many sheets: %s\n", name); return; } sheetLayer[id] = layer;
-    if (!strcmp(name, "dollb")) name = "dollr";   // the twins: one drawing, two threads
+    if (!strcmp(name, "dollb")) name = "dollr"; if (!strcmp(name, "giantb")) name = "giantr";   // the twins: one drawing, two threads
     for (int k = 0; k < 2; k++) { int w, h, n; std::string p = dir + "/" + name + (k ? "_n.png" : "_c.png"); unsigned char* px = stbi_load(p.c_str(), &w, &h, &n, k ? 2 : 1); if (!px) { fprintf(stderr, "sheet missing %s\n", p.c_str()); continue; } bindTex(0, GL_TEXTURE_2D_ARRAY, k ? nrmArr : colArr); glPixelStorei(GL_UNPACK_ALIGNMENT, 1); h = std::min(h, LAYER_H * (k ? 1 : sol::CELL_FINE));
         if (!k) glTexSubImage3D(GL_TEXTURE_2D_ARRAY, 0, 0, 0, layer, w, h, 1, GL_RED, GL_UNSIGNED_BYTE, px);
         else { std::vector<unsigned char> q((size_t)w * h * 4); for (size_t j = 0; j < (size_t)w * h; j++) { int x = px[j * 2] >> 4, y = px[j * 2] & 15; float a = x / 7.5f - 1, b = y / 7.5f - 1; q[j * 4] = (unsigned char)(x * 17); q[j * 4 + 1] = (unsigned char)(y * 17); q[j * 4 + 2] = (unsigned char)(127.5f + 127.5f * std::sqrt(std::max(0.f, 1 - a * a - b * b))); q[j * 4 + 3] = px[j * 2 + 1]; } glTexSubImage3D(GL_TEXTURE_2D_ARRAY, 0, 0, 0, layer, w, h, 1, GL_RGBA, GL_UNSIGNED_BYTE, q.data()); }
@@ -148,7 +148,7 @@ const float UI_PORTRAIT = 7;   // a UiQuad of this kind is a place in the order 
 // From the back to the front: the medallion, what floats behind, the person, the threads of the hair, what floats before.
 void portrait(const Portrait& p, float time) {
     if (p.sheet < 0 || p.back < 0 || p.map < 0) return;
-    auto set = [&](Prog& g) { glUseProgram(g.id); bindTex(0, GL_TEXTURE_2D, (GLuint)p.sheet); bindTex(1, GL_TEXTURE_2D, (GLuint)p.back); bindTex(2, GL_TEXTURE_2D, (GLuint)p.map); g.i("uSheet", 0); g.i("uMap", 2); g.f("uTime", time); g.f2("uScreen", 1280, 720); g.f2("uSize", p.w, p.h); g.v("uRect", V4{p.x, p.y, p.scale, 0}); g.v("uLife", V4{p.phase, p.wind, p.talk, p.glow}); g.v("uAt", V4{p.breath, 0, p.medal, p.face}); g.v("uK", V4{p.mix, p.sewn, p.lit, 0}); };
+    auto set = [&](Prog& g) { glUseProgram(g.id); bindTex(0, GL_TEXTURE_2D, (GLuint)p.sheet); bindTex(1, GL_TEXTURE_2D, (GLuint)p.back); bindTex(2, GL_TEXTURE_2D, (GLuint)p.map); g.i("uSheet", 0); g.i("uMap", 2); g.f("uTime", time); g.f2("uScreen", 1280, 720); g.f2("uSize", p.w, p.h); g.v("uRect", V4{p.x, p.y, p.scale, p.flip ? 1.f : 0.f}); g.v("uLife", V4{p.phase, p.wind, p.talk, p.glow}); g.v("uAt", V4{p.breath, 0, p.medal, p.face}); g.v("uK", V4{p.mix, p.sewn, p.lit, p.fade}); };
     auto bust = [&](float pass) { set(pBust); pBust.i("uBack", 1); pBust.f("uPass", pass); pBust.f("uSpin", p.spin * time); pBust.v("uCut", V4{p.now[0], p.now[1], p.was[0], p.was[1]}); pBust.v("uPatch", V4{p.patch[0], p.patch[1], p.patch[2], p.patch[3]}); pBust.v("uKey", p.key); glDrawArrays(GL_TRIANGLE_STRIP, 0, 4); };
     auto dust = [&](int kind, int n, float front) { set(pDust); pDust.f("uKind", (float)kind); pDust.f("uFront", front); pDust.v("uMote", p.mote); glDrawArraysInstanced(GL_TRIANGLE_STRIP, 0, 4, n); };
     glBindVertexArray(quadVao); bust(0); dust(p.kind, p.motes, 0); bust(1); dust(p.kind, p.motes / 4, 1);

@@ -62,6 +62,10 @@ def king_a():
     lamps = [w(tip + A(14, 2, 34)), w((10, 88, 92))]; d = render(S, lamps, F_, C); v = glow(d, S, lamps, power=[1.7, .85], reach=[90, 105], wrap=.08, sew=.12, thread=.45, amb=.05); front = shade(d, S, v, KG['tones'], (.13, .36, .92), rim=(.8, .4, .5), rimc=KC, away=(.7, .7), ink=(1.6, 2.2))
     rel = blur(hd.relief((L2[0] + 40, L2[1] + 60, 230), power=2.2, reach=300, sew=0, wrap=.14), 3 * K); bh, bf = king_hair(hd, L2, r)
     body = king_body(432, 512, flatcam(610, 330, 280)); P_ = Page(); P_.draw(bh).put(body).draw(line(CAPE(432, 512), INKC, 4) + ermine(432, 512), lambda l: np.concatenate([l[..., :3], np.minimum(l[..., 3:], body[..., 3:])], -1)).face(hd, KG['looks'], rel).over_face(hd, bf + crown(hd)).draw(creases(h['marks'], w, d, F_, C, '#6a2c3c', .9), lambda l: etch(front, l, (.62, .46, .46))).draw(star4(L2[0], L2[1] - 4, 30, '#ffcf4a', '#fffbe0')); return P_.finish(), L2
+def king_c():
+    """he waits for the blow, and he looks at it. No hands: Clare's are in front of him (second/cast.py, clare_c)"""
+    r = random.Random(8); L2 = (432, 560); hd = Head(Z.KING, dict(E['calm'], open=.80, low=.1), 420, 290, 1.06, -2, False, .0006); rel = blur(hd.relief((470, 420, 230), power=2.2, reach=300, sew=0, wrap=.14), 3 * K); bh, bf = king_hair(hd, L2, r)
+    body = king_body(432, 512, flatcam(480, 430, 280)); P_ = Page(); P_.draw(bh).put(body).draw(line(CAPE(432, 512), INKC, 4) + ermine(432, 512), lambda l: np.concatenate([l[..., :3], np.minimum(l[..., 3:], body[..., 3:])], -1)).face(hd, KG['looks'], rel).over_face(hd, bf + crown(hd)); return P_.finish(), L2
 def king_b():
     """he stops the blade between two fingers"""
     r = random.Random(8); S = Solid(); F_, C = 720, (480, 344); M = rot('z', 6) @ rot('x', 6) @ rot('y', -30); at = spot(410, 604, 330, F_); arm = A(20, -200, -70)
@@ -97,7 +101,7 @@ def amblico_b():
             x, y = seen(w(t), F_); e = A(*K2) - A(x, y); far = A(*K2) + unit(e) * 700; z = A(-e[1], e[0]) * .03 * (i - 2); o2 += ell(x, y, 6, 4.5, 'none', 'stroke="#ffd8ff" stroke-width="2.4"'); th += f'M{x:.1f},{y:.1f} Q{(x+K2[0])/2+z[0]:.1f},{(y+K2[1])/2+z[1]+12:.1f} {K2[0]},{K2[1]} L{far[0]:.0f},{far[1]:.0f} '
     P_ = Page(); P_.draw(wings(X, Y, K2, r) + flame(hx, hy - 10, K2, (LIL2, LIL), r, n=(11, 10), hairs=0, high=(235, 175), wide=(52, 46), lean=(0, -1), curl=.26, blow=.62, spread=1.4, reach=460)).put(amblico_body(X, Y, flatcam(480, 540, 240))).draw(collar(X, Y - 6, K2, r)).face(hd, AM['looks'], rel).over_face(hd, amblico_locks(hd, K2, r, 20)).draw(creases(hs[0][1]['marks'], hs[0][0], d, F_, C, '#8a5cb8', .75) + creases(hs[1][1]['marks'], hs[1][0], d, F_, C, '#8a5cb8', .75), lambda l: etch(front, l, (.66, .54, .80)))
     P_.draw(line(th, '#2a0c60', 5.6) + line(th, '#f09cff', 3) + o2 + star4(*K2, 60, '#e070ff', '#fff4ff')); return P_.finish(), K2
-COLOURS = dict(hiri_a=46, hiri_b=32, king_a=46, king_b=46, amblico_a=46, amblico_b=21)      # as many as 60 KB allow
+COLOURS = dict(hiri_a=46, hiri_b=32, king_a=46, king_b=46, king_c=64, amblico_a=46, amblico_b=21)      # as many as 60 KB allow
 SEE = dict(desiris=(40, 60, 170), hiri=(120, 50, 20), king=(120, 30, 40), amblico=(70, 30, 130))
 if __name__ == '__main__':
     for n in sys.argv[1:]:

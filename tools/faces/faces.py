@@ -150,6 +150,7 @@ E = dict(
     fear=ex(open=1.26, lid=.10, inner=14, outer=-6, arch=.6, iris=.68, gx=.4, mouth='wavy', mw=1.1, curl=-.8, sweat=1, crease=.6),
     pain=ex(open=.45, low=.45, lid=-.2, inner=-7, outer=-2, arch=.4, drop=5, mouth='grit', mw=1.05, mo=7, sweat=1, crease=1),
     mad=ex(open=1.16, low=.22, lid=-.16, tilt=.4, inner=-9, outer=11, arch=1.3, iris=.62, mouth='teeth', mw=1.75, curl=1.15, mo=12),
+    laugh=ex(open=.86, low=.70, lid=-.30, tilt=.6, inner=-13, outer=15, arch=1.5, iris=.60, gy=.35, mouth='laugh', mw=3.5, curl=2.3, mo=27, crease=1),      # the twins, when somebody runs for her life
     still=ex(open=1.06, mw=.62, curl=.1), fast=ex(open=1.24, iris=.70, lid=-.12, inner=-6, outer=6, mw=.62, curl=-.1),
 )
 FACE = [(212, 250), (206, 300), (210, 340), (224, 364), (240, 392), (276, 420), (302, 431), (313, 435), (326, 434), (335, 427), (357, 411), (379, 386), (387, 352), (392, 334), (390, 322), (387, 308), (386, 292), (394, 276), (392, 250), (390, 180), (350, 140), (300, 140), (240, 140), (216, 190), (212, 250)]
@@ -215,6 +216,11 @@ def mouth(m, e, talk):
         c = [L, (x - w * .45, mid + 1.2 + k * 2), (x + w * .35, mid + 1.2 + k * 2), R]; o = fill(P(bez(upper) + bez(c)[::-1]), lp, f'opacity="{m["lipo"]}"') + fill(P(bez([L, (x - w * .5, mid + 11 + k * 2), (x + w * .42, mid + 11 + k * 2), R]) + bez(c)[::-1]), mix(lp, '#ffffff', .18), f'opacity="{m["lipo"]*.85:.2f}"')
         return o + (ell(x + 2, mid + 5.2 + k, w * .26, 1.8, '#fff', 'opacity=".5"') if m['lipo'] > .5 else '') + brush(c, 3.0, ink, .5, .25) + chin
     if kind == 'wavy': c = [L, (x - w * .7, mid - 4), (x - w * .35, mid - 4), (x, mid + 1), (x + w * .3, mid + 5), (x + w * .55, mid - 2), R]; return fill(P(bez(c) + bez([R, (x + w * .4, mid + 11), (x - w * .5, mid + 12), L])), lp, f'opacity="{m["lipo"]*.8:.2f}"') + brush(c, 3.2, ink, .5, .25) + chin
+    if kind == 'laugh':                     # from ear to ear: the dark of the throat, a row of small teeth above, another below
+        mo *= 1.25 if talk else 1; top = [L, (x - w * .55, mid + 1), (x + w * .45, mid + 1), R]; bot = [L, (x - w * .92, mid + mo * 1.30), (x + w * .74, mid + mo * 1.30), R]; q, t, z = bez(top, 40), bez(bot, 40), 13; u = new(); d = P(q + t[::-1]); hq, hb = min(11, mo * .40), min(8, mo * .26)
+        o = f'<clipPath id="{u}"><path d="{d}"/></clipPath>' + fill(d, '#2c0612') + f'<g clip-path="url(#{u})">' + ell(x, mid + mo * 1.0, w * .5, mo * .36, '#a8283e') + fill(P([(a, b + hq) for a, b in q] + [(a, b - 20) for a, b in q][::-1]), '#fff6e6') + fill(P([(a, b - hb) for a, b in t] + [(a, b + 20) for a, b in t][::-1]), '#f0e0cc')
+        for i in range(1, z): a, b = q[int(i * 39 / z)]; c, g = t[int(i * 39 / z)]; o += line(f'M{a},{b-4} V{b+hq}', '#7a4a58', 1.5) + line(f'M{c},{g+4} V{g-hb}', '#7a4a58', 1.4)
+        return o + '</g>' + line(d, lp, 5.5) + line(d, ink, 1.4, 'opacity=".55"') + brush([(L[0] - 9, L[1] - 9), (L[0] - 6, L[1] - 3), (L[0] - 2, L[1] + 3), (L[0], L[1] + 9)], 3, m['sk3'], .4, .1) + brush([(R[0] + 8, R[1] - 9), (R[0] + 6, R[1] - 3), (R[0] + 3, R[1] + 3), (R[0], R[1] + 9)], 3, m['sk3'], .4, .1)
     if kind == 'o': d = f'M{x-w*.62},{y} C{x-w*.62},{y-mo*.95} {x+w*.55},{y-mo*.95} {x+w*.55},{y} C{x+w*.55},{y+mo*1.15} {x-w*.62},{y+mo*1.15} {x-w*.62},{y}Z'; low = y + mo
     elif kind == 'grit': d = B([L, (x - w * .5, mid - mo * .7), (x + w * .4, mid - mo * .7), R, (x + w * .95, y + mo * 1.1), (x + w * .5, mid + mo * 1.2), (x, mid + mo), (x - w * .6, mid + mo * 1.2), (x - w * 1.2, y + mo * 1.1), L], True); low = mid + mo
     else: d = B([L, (x - w * .5, mid - 1.5 + k), (x + w * .4, mid - 1.5 + k), R, (x + w * .70, mid + mo * 1.45), (x - w * .80, mid + mo * 1.45), L], True); low = mid + mo
@@ -243,7 +249,7 @@ def head(m, e, talk):
     o += m.get('marks', '') + eye(m, 0, e) + eye(m, 1, e) + m.get('beard', '') + mouth(m, e, talk) + m.get('lip_over', '') + brow(m, 0, e) + brow(m, 1, e)
     if e['sweat'] and not REAL[0]: x, y = 376, 286; q = f'M{x},{y-13} C{x+4},{y-3} {x+8},{y+2} {x+6},{y+9} C{x+4},{y+15} {x-4},{y+15} {x-6},{y+9} C{x-8},{y+2} {x-4},{y-3} {x},{y-13}Z'; o += fill(q, '#d6efff') + line(q, '#4a78b0', 1.6) + ell(x - 2, y + 7, 1.6, 2.6, '#fff')
     return o
-PLAIN = dict(ew=22, eh=12.5, ir=10.2, ey=311, slant=1, wing=0, bu=11, my=402, mw=16.5, white='#ece4de', lipo=.95, blush='#d8806c')   # the measures of a real face
+PLAIN = dict(ew=29, eh=16.5, ir=13.4, wing=0, bu=13, white='#ece4de', lipo=.80, blush='#d8806c')   # a real face, but HERS: her own features where they are in the other world, only the eyes a little smaller (the user: "faire ressembler leur visage un peu plus a l'originale")
 def neck(m, w=0): d = f'M{262-w},388 C{262-w},430 {258-w},456 {236-w},478 L300,560 L{366+w},482 C{346+w},462 {342+w},440 {342+w},404Z'; return (cloth(d, m['skin'], m['sk2']) + f'<clipPath id="nk"><path d="{d}"/></clipPath><g clip-path="url(#nk)">' + fill(f'M{250-w},380 C{280-w},440 320,462 {352+w},440 V380Z', m['sk3'], 'opacity=".62" ' + soft(9)) + line('M292,452 L284,500 M330,456 L322,500', m['sk3'], 5, 'opacity=".25" ' + soft(5)) + '</g>') if REAL[0] else cloth(d, m['skin'], m['sk2'], f'M{262-w},396 C290,430 320,450 {342+w},440 L{342+w},404 L300,380Z')
 def hospital(c='#bcd6cf', d='#86aaa6', w=0):
     """the plain gown of the white city, tied at the neck"""
@@ -266,7 +272,7 @@ def clare(e, talk, plain=False):
     r = random.Random(7); m = dict(WOMAN, skin='#ffe3cc', sk2='#f6c4a6', sk3='#c9705f', blush='#ff7d6b', lash='#3a1526', iris=('#1f2a78', '#3f74d8', '#9fe0ff'), brow='#a5341a', lip='#e2686a', lipi='#8e2c38',
         marks=brush([(228, 360), (236, 367), (244, 372), (253, 375)], 2.6, '#d98a78', .5) + brush([(237, 375), (240, 370), (243, 366), (245, 361)], 1.9, '#d98a78', .5))
     hair, back = ('#7a1710', '#d23c1a', '#f4702f', '#ffc27a'), ('#4d0f14', '#93220f', '#c23e1c', '#e8763a')
-    if plain: m.update(PLAIN, face=skull(1, 7, 1), skin='#efcbb2', sk2='#dcab8e', sk3='#a8664e', lash='#3a2018', iris=('#20303c', '#4a6e80', '#94b4bc'), brow='#7c4226', lip='#bd6e64', lipi='#6e2e2c', marks='', freckles=46); hair, back = ('#4a1c10', '#8c3c1e', '#b85c30', '#e09a64'), ('#34140c', '#662a16', '#8c4322', '#b0683e')
+    if plain: m.update(PLAIN, slant=6, ey=320, skin='#f3d0b8', sk2='#e0ae92', sk3='#a8624c', lash='#2e1614', iris=('#1c2c5a', '#3a68b4', '#8cc0e4'), brow='#8c3a1e', lip='#c4625c', lipi='#702c2c', freckles=46, marks=''.join(line(q, '#b0665a', w_, 'opacity=".8" ' + soft(1)) for q, w_ in (('M228,360 Q240,370 253,375', 2.6), ('M237,375 L245,361', 1.9)))); hair, back = ('#561409', '#a02c12', '#d2542a', '#f0a070'), ('#3a0e08', '#74200e', '#9c3a1c', '#c06038')
     o = medallion(lambda i: line('M300,146 V112' if i % 2 else 'M300,146 C292,134 292,122 300,107 C308,122 308,134 300,146', GOLD, 2) + ell(300, 101, 2.4, 2.4, '#ffe9a8'), 24)   # the sun that comes back
     o += fan([(250, 150), (140, 190), (176, 400), (96, 600)], [(330, 170), (250, 260), (262, 450), (214, 640)], 7, 54, back, r) + fan([(380, 180), (446, 260), (404, 400), (462, 590)], [(350, 200), (400, 300), (372, 420), (404, 620)], 4, 44, back, r) + neck(m)
     if plain: o += hospital()
@@ -279,7 +285,6 @@ def clare(e, talk, plain=False):
     for p, w in (([(338, 140), (346, 186), (366, 226), (392, 268)], 26), ([(334, 140), (290, 172), (256, 222), (236, 296)], 30), ([(338, 140), (340, 190), (348, 234), (336, 282)], 20), ([(334, 138), (306, 182), (292, 232), (264, 288)], 28), ([(336, 138), (322, 186), (318, 236), (300, 282)], 24),
                  ([(326, 130), (226, 120), (184, 200), (192, 300), (198, 372), (218, 400), (180, 500)], 30), ([(328, 134), (250, 136), (214, 210), (210, 300), (208, 360), (230, 396), (212, 452)], 18), ([(344, 132), (396, 136), (414, 210), (410, 300), (408, 360), (398, 396), (424, 470)], 20)): h += rib(p, w, hair, r)
     o += turn(-3, 300, 430, h)
-    if plain: return o + (rib([(206, 330), (194, 420), (210, 490), (184, 600)], 36, hair, r) + rib([(214, 350), (208, 430), (230, 500), (212, 584)], 22, hair, r))
     for i in range(9): x, y, w = 228 - i * 2.2 + 6 * math.sin(i * .6), 452 + i * 21, 20 - i * .9; o += rib([(x + w, y - 16), (x + w * .8, y + 4), (x + 2, y + 12), (x - w * .35, y + 22)], w, hair, r, 'leaf') + rib([(x - w, y - 6), (x - w * .8, y + 14), (x - 2, y + 22), (x + w * .35, y + 32)], w, hair, r, 'leaf')
     return o
 
@@ -287,7 +292,7 @@ def clare(e, talk, plain=False):
 def desiris(e, talk, plain=False):
     r = random.Random(3); m = dict(WOMAN, face=skull(0, 6, 0), skin='#fbeaf0', sk2='#dcc3e2', sk3='#9474b4', blush='#f08fae', white='#fbfcff', ew=33, eh=22, ir=17, nx=263, fx=356, slant=8, lash='#2a1d52', lw=8, wing=.55, iris=('#23418e', '#35a5cf', '#c8fbff'), bu=17, bw=5, brow='#8d86bb', mx=320, my=401, mw=16, lip='#b83a68', lipi='#6d1c46', lipo=.80, undero=.26, under='M196,150 H404 V214 C330,200 270,240 232,320 L196,350Z', marks=ell(286, 384, 1.8, 1.8, '#6d4a86'))
     hair, back, ice = ('#6c77bd', '#bccdf0', '#e9f3ff', '#ffffff'), ('#3f4a92', '#7f93d2', '#aebfeb', '#dcebff'), '#2a3f86'
-    if plain: m.update(PLAIN, face=skull(0, 9, 0), ey=310, skin='#eed6ca', sk2='#d9b9ac', sk3='#9c7068', lash='#4a3a34', iris=('#2c4452', '#6490a8', '#b4d4de'), brow='#9a8870', lip='#b4706c', lipi='#6a3434', marks=ell(286, 386, 1.4, 1.4, '#6a4438', 'opacity=".8"'), under='M196,150 H404 V214 C330,200 270,240 232,320 L196,350Z', undero=.30); hair, back = ('#8a7c68', '#c0b298', '#ded4be', '#f6f0e2'), ('#6a5e4e', '#968870', '#b8aa90', '#d4c8b0')
+    if plain: m.update(PLAIN, ew=30, eh=16, slant=12, skin='#f0dcd6', sk2='#d6bcc0', sk3='#94707c', lash='#2e2430', iris=('#1c3a5c', '#3f8fb8', '#b4e2f0'), brow='#8c8694', lip='#b2505e', lipi='#6a2c3c', marks=ell(286, 384, 1.7, 1.7, '#5a3a40', 'opacity=".85"'), under='M196,150 H404 V214 C330,200 270,240 232,320 L196,350Z', undero=.30); hair, back = ('#7c8094', '#bcc0d0', '#e0e2ec', '#ffffff'), ('#5a5e74', '#8c90a6', '#b2b6c8', '#d4d8e6')
     o = medallion(lambda i: line('M300,146 V104 M300,124 l-12,-11 M300,124 l12,-11 M300,135 l-9,-8 M300,135 l9,-8', '#a9dcff', 2) + ell(300, 101, 2.6, 2.6, '#fff'), 12, '#1b1c4e', '#c9d8ee')   # a flake
     o += fan([(260, 150), (120, 200), (200, 400), (92, 560)], [(320, 180), (230, 270), (270, 430), (180, 650)], 7, 56, back, r) + fan([(380, 180), (450, 270), (392, 400), (470, 600)], [(350, 200), (404, 300), (366, 430), (420, 640)], 4, 40, back, r)
     o += cloth('M268,390 C268,440 264,472 222,500 L300,640 L388,500 C348,476 338,446 338,408Z', m['skin'], m['sk2'], 'M268,398 C292,436 320,456 338,444 L338,408 L300,380Z')
@@ -351,9 +356,9 @@ def doll(e, talk, flower, robe, lapel, sash, seed):
     for x, y, k in ((226, 128, 1.7), (252, 104, 1.1)): h += ''.join(turn(i * 72, x, y, ell(x, y - 12 * k, 8.6 * k, 11.6 * k, mix(flower, INK, .5)) + ell(x, y - 12 * k, 7.4 * k, 10.4 * k, flower) + ell(x, y - 10 * k, 3 * k, 6 * k, '#ffffff', 'opacity=".4"')) for i in range(5)) + ell(x, y, 5 * k, 5 * k, '#ffd25e')
     h += ''.join(line(f'M{x},150 V{y}', '#ffd25e', 2) + ell(x, y, 4, 5, flower) for x, y in ((210, 196), (222, 212), (234, 200)))
     return o + turn(-2, 300, 430, h)
-@cast('dollr', ['smile', 'grin', 'mad'])
+@cast('dollr', ['smile', 'grin', 'mad', 'laugh'])
 def dollr(e, talk): return look_left(doll(e, talk, '#ffe0e8', '#b81a30', '#ffd9c8', '#f0b840', 11))
-@cast('dollb', ['smile', 'grin', 'mad'])
+@cast('dollb', ['smile', 'grin', 'mad', 'laugh'])
 def dollb(e, talk): return look_left(doll(e, talk, '#f03a4a', '#221a34', '#f04454', '#b0182c', 12))
 
 @cast('amblico', ['calm', 'smirk', 'sad', 'angry', 'smile'])
