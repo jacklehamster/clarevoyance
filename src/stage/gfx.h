@@ -102,6 +102,7 @@ struct Frame {
    
     float mirror = 0;                          // reflective floor at y = 0
     float groundY = 0;
+    float bend = 0;                           // the ground bends away from Clare (a small planet), or rises round her (< 0). A mesh seen so must be cut fine (Builder::fine)
     float hollow = 0;                         // behind the crack: 1, there is no sky ahead (z < 0); up to 2, it falls to pieces behind too
     float water = -100;                       // the height of the sea in the other world: a body stops there
     bool  real = false, indoor = false;       // the other world: nothing is sewn (FS_REAL); a room, where there is no sky to reflect

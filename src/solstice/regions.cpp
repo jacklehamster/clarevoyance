@@ -290,8 +290,14 @@ static bool isShop(const std::string& t) { return t == "cafe" || t == "photo" ||
 bool knownTheme(const std::string& t) { return theme(t) != nullptr || isShop(t) || inTown(t); }
 bool knownProp(const std::string& k) { for (const char* p : PROPS) if (k == p) return true; return false; }
 
+// Where the ground bends away (the user's own trick, from their engine): only where there is a horizon to see. How much: a metre lost, d metres away, is d*d times this.
+struct Bent { const char* name; float k; };
+const Bent BENDS[] = {{"plain", .0055f}, {"wilds", .0060f}, {"pass", .0030f}, {"beach", .0013f}, {"outskirts", .0012f}};
+const float BENT_FINE = 9;   // no side of a triangle longer than that, there
+float bendOf(const std::string& name) { for (const Bent& q : BENDS) if (name == q.name) return q.k; return 0; }
+
 Set buildRegion(const std::string& name, const std::vector<Lane>& lanes, const std::vector<Prop>& props, int seed, int mesh) {
-    Set s; Builder b; if (isShop(name) || inTown(name)) { if (inTown(name)) townPlace(s, b, name); else shop(s, b, name); s.mesh = gfxMesh(b.v, b.i, mesh); return s; } const Theme* tp = theme(name); const Theme& T = tp ? *tp : THEMES[0]; Frame& f = s.look; s.lanes = lanes; s.snow = false;
+    Set s; Builder b; if (isShop(name) || inTown(name)) { if (inTown(name)) townPlace(s, b, name); else shop(s, b, name); s.look.bend = bendOf(name); if (s.look.bend != 0) b.fine(BENT_FINE); s.mesh = gfxMesh(b.v, b.i, mesh); return s; } const Theme* tp = theme(name); const Theme& T = tp ? *tp : THEMES[0]; Frame& f = s.look; s.lanes = lanes; s.snow = false;
     float k = T.sky; f.skyTop = hex(T.skyTop, k); f.skyHor = hex(T.skyHor, k); f.ambUp = hex(T.amb, T.ambK); f.ambDown = hex(T.amb, T.ambK * .5f); f.moonDir = T.moonDir; f.moonCol = hex(T.moon, T.moonK); f.fogCol = hex(T.fog, T.fogK); f.fogDen = T.fogDen; f.fogH = .16f; f.shafts = T.shafts; f.air = .8f; f.snowfall = T.snowfall; f.snowCol = {1, 1, 1}; f.stars = T.stars; f.moonDisc = T.stars; f.post.exposure = T.exposure;
     if (name == "reverse" || name == "well") { f.snowUp = 1; f.snowfall = std::max(f.snowfall, .25f); }
     s.x0 = s.z0 = 1e9f; s.x1 = s.z1 = -1e9f; for (const Lane& l : lanes) { s.x0 = std::min(s.x0, std::min(l.x0, l.x1) - l.r); s.x1 = std::max(s.x1, std::max(l.x0, l.x1) + l.r); s.z0 = std::min(s.z0, std::min(l.z0, l.z1) - l.r); s.z1 = std::max(s.z1, std::max(l.z0, l.z1) + l.r); }
@@ -316,7 +322,7 @@ Set buildRegion(const std::string& name, const std::vector<Lane>& lanes, const s
     if (name == "plain") { steppe(b, s, 11); f.farZ = VISTA_FAR; f.moonDisc = 1.2f; }
     if (name == "pass") { peaks(b, s, 7); f.farZ = VISTA_FAR; f.moonDisc = 1.6f; f.aurora = .55f; }
     if (hanging) { vista(s, b, s.z1 + 24, 5, 11); f.farZ = VISTA_FAR; f.moonDisc = 1.6f; }
-    s.mesh = gfxMesh(b.v, b.i, mesh); return s; }
+    f.bend = bendOf(name); if (f.bend != 0) b.fine(BENT_FINE); s.mesh = gfxMesh(b.v, b.i, mesh); return s; }
 
 int thingMesh(int which) {
     static int M[TM_COUNT]; static bool ready = false; if (!ready) { ready = true; std::fill(M, M + TM_COUNT, -1); } if (M[which] >= 0) return M[which]; Builder b; Mat st = plain(0xb8c4d8, .06f), stone{hex(0x8a8c98), M_STONE, 0, 0, 0};

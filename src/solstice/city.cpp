@@ -19,6 +19,7 @@ const char* const TOWN[] = {"till", "square", "stalls", "lobby", "corridor", "bu
 const float TOWER_W = 9, TOWER_FLOOR = 3.4f; const int TOWER_FLOORS = 22;      // the tower: seen from everywhere, one finds one's way by it
 const float ROOF_Y = 34;                                                       // how far down the streets are, from the roof
 const float SEA_Y = -.20f, SHORE = -6.8f, SEA_SWAY = .34f, SAND_ENDS = -5.6f, SAND_FALLS = .17f;   // the water, where the sand goes under it, how much it moves; from where the sand slopes, and how steeply
+const float EDGE_FROM = 2, EDGE_BEND = .011f, FOLD = -.0075f, FOLD_TAKES = 15;     // how the ground bends (Frame::bend) on the last road, and behind the crack while the town falls
 const float WORLD_ENDS = -33.5f;                                               // the road stops here, and so does everything
 const uint32_t GREEN = 0x40ff80;                                               // the colour of what is behind
 
@@ -262,6 +263,7 @@ float shoreAt(float z) { return -std::max(0.f, SAND_ENDS - z) * SAND_FALLS; }
 namespace {
 const float CELL = 6, CELL_UP = 6.8f, FALL_FAST = 9, FALL_G = 7.5f, FALL_LOOSE = 1.6f, FALL_GONE = 7, SHIVER = .8f;   // the size of a piece; metres a second at which it comes nearer; how fast they fall; what chance adds; seconds until one is out of sight; how long it trembles first
 const float LAST_FALLS = 13.2f, SKY_FALLS = 5, SKY_TAKES = 8;                                                                              // the sky goes last, tile after tile
+const int GRID_CUT = 4;                                                       // its lines are cut that often, so that they can bend
 const int GRID = 34; const float GRID_FAR = -84, HAMMER = .11f;                                                       // lines of the floor on each side, how far they go; the least time between two noises
 int pooled(size_t k, const std::vector<Vtx>& v, const std::vector<uint32_t>& i) { static std::vector<int> pool; while (pool.size() <= k) pool.push_back(-1); return pool[k] = gfxMesh(v, i, pool[k]); }
 // The edges of a solid, without the diagonal that cuts each flat square in two.
@@ -275,9 +277,9 @@ void wires(Set& s, Builder& b) {
     nothingSewn(s); Frame& f = s.look; f.mirror = 0; f.indoor = true; f.skyTop = f.skyHor = {.0f, .004f, .002f}; f.moonDir = {.50f, .66f, .50f}; f.moonCol = {1.9f, 1.7f, 1.4f}; f.ambUp = {.20f, .28f, .26f}; f.ambDown = {.05f, .12f, .08f}; f.fogCol = {0, .004f, .002f}; f.fogDen = .010f; f.fogH = 0; f.post.exposure = .95f; f.post.vignette = .4f; f.post.grain = .7f; f.farZ = 160;
     s.x0 = -5; s.x1 = 5; s.z0 = -40; s.z1 = -.8f; std::vector<Vtx> lv; std::vector<uint32_t> li;
     // the town ahead: a floor of lines, houses of lines
-    b.quad({-90, -.03f, 0}, {90, -.03f, 0}, {90, -.03f, -120}, {-90, -.03f, -120}, mt(0)); for (int q = 0; q < 2; q++) for (int k = 0; k < 11; k++) turned(b, {q ? 8.5f : -8.5f, 0, -4.f - k * 6}, q ? -PI / 2 : PI / 2, [&] { house(b, (k + q * 2) % 4, 3); }); tower(b, {-15, 0, -52}, TOWER_W * .7f, TOWER_FLOORS); for (int k = 0; k < 6; k++) block(b, {-45 + k * 18.f, 0, -82}, 6, 6, 18 + 12 * h2(k, 5), k);
-    for (float z : {-8.f, -20.f}) { car(b, {3.2f, 0, z}, false, 0); tree(b, {-5.6f, 0, z - 4}, (int)-z); } edges(b.v, b.i, lv, li, .55f); blackened(b.v);
-    auto line = [&](V3 p, V3 q) { for (const V3& w : {p, q}) { Builder t; t.vert(w, {0, 1, 0}, mt(GREEN, M_MATT, .8f)); lv.push_back(t.v[0]); li.push_back((uint32_t)lv.size() - 1); } }; for (int k = -GRID; k <= GRID; k++) line({(float)k, 0, 0}, {(float)k, 0, GRID_FAR}); for (int k = 0; k <= -(int)GRID_FAR; k++) line({(float)-GRID, 0, (float)-k}, {(float)GRID, 0, (float)-k});
+    for (int q = 0; q < 2; q++) for (int k = 0; k < 11; k++) turned(b, {q ? 8.5f : -8.5f, 0, -4.f - k * 6}, q ? -PI / 2 : PI / 2, [&] { house(b, (k + q * 2) % 4, 3); }); tower(b, {-15, 0, -52}, TOWER_W * .7f, TOWER_FLOORS); for (int k = 0; k < 6; k++) block(b, {-45 + k * 18.f, 0, -82}, 6, 6, 18 + 12 * h2(k, 5), k);
+    for (float z : {-8.f, -20.f}) { car(b, {3.2f, 0, z}, false, 0); tree(b, {-5.6f, 0, z - 4}, (int)-z); } edges(b.v, b.i, lv, li, .55f); b.quad({-90, -.03f, 0}, {90, -.03f, 0}, {90, -.03f, -120}, {-90, -.03f, -120}, mt(0)); blackened(b.v);
+    auto line = [&](V3 p, V3 q) { for (const V3& w : {p, q}) { Builder t; t.vert(w, {0, 1, 0}, mt(GREEN, M_MATT, .8f)); lv.push_back(t.v[0]); li.push_back((uint32_t)lv.size() - 1); } }; for (int k = -GRID; k <= GRID; k++) for (int j = 0; j > (int)GRID_FAR; j -= GRID_CUT) line({(float)k, 0, (float)j}, {(float)k, 0, std::max((float)(j - GRID_CUT), GRID_FAR)}); for (int k = 0; k <= -(int)GRID_FAR; k++) for (int j = -GRID; j < GRID; j += GRID_CUT) line({(float)j, 0, (float)-k}, {(float)std::min(j + GRID_CUT, GRID), 0, (float)-k});
     s.wire = pooled(0, lv, li);
     // the town they come from: the end of its road, its first houses, its tower
     Builder r; const float Z = 5; r.ground(-24, Z, 24, Z + 78, 6, [](float, float) { return 0.f; }, mt(0xb8b0a2, M_PAVING)); for (int k = 0; k < 13; k++) { r.box({0, .01f, Z + 3 + k * 6.f}, {3.4f, .02f, 2.98f}, mt(0x6a6a6c, M_TAR)); r.box({0, .034f, Z + 3 + k * 6.f}, {.06f, .003f, 1.1f}, mt(0xe6e6e0)); for (int i = -4; i < 4; i++) r.box({i * 6.f + 3, -1.2f - h2(k, i + 9), Z + 3 + k * 6.f}, {2.98f, 1.1f, 2.98f}, mt(0x6a4c34, M_RENDER)); }
@@ -290,7 +292,8 @@ void wires(Set& s, Builder& b) {
 }
 
 void Director::townDraw(Frame& f) {
-    if (setId != SET_WIRES || set.wire < 0) return; f.draws.push_back({set.wire, M4(), {1, 1, 1, 0}, true}); const float t = fallAt < 0 ? -1e3f : (float)(now - fallAt); f.hollow = 1 + clamp((t - SKY_FALLS) / SKY_TAKES, 0, 1);
+    if (theme == "outskirts" && !place.empty()) { const float u = clamp(1 - (w.p.z - set.z0) / (EDGE_FROM - set.z0), 0, 1); f.bend += (EDGE_BEND - f.bend) * u * u; }   // the nearer the edge, the more the earth falls away
+    if (setId != SET_WIRES || set.wire < 0) return; f.draws.push_back({set.wire, M4(), {1, 1, 1, 0}, true}); const float t = fallAt < 0 ? -1e3f : (float)(now - fallAt); f.hollow = 1 + clamp((t - SKY_FALLS) / SKY_TAKES, 0, 1); { const float u = clamp(t / FOLD_TAKES, 0, 1); f.bend = FOLD * u * u * (3 - 2 * u); }
     for (const Piece& p : set.pieces) { const float u = t - p.when; if (u > 0) f.draws.push_back({p.wire, translate(p.at), {1, 1, 1, 0}, true}); if (u > FALL_GONE) continue; const float d = std::max(0.f, u), k = u > -SHIVER && u <= 0 ? .035f * (1 + u / SHIVER) : 0; const V3 sh{k * std::sin(f.time * 61 + p.at.x), k * std::sin(f.time * 53 + p.at.z), 0};
         f.draws.push_back({p.solid, translate(p.at + sh - V3{0, .5f * FALL_G * d * d, 0}) * rotY(p.spin.y * d) * rotX(p.spin.x * d) * rotZ(p.spin.z * d), {1, 1, 1, 0}}); } }
 void Director::townTick() {   // what one hears of it

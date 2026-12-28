@@ -58,12 +58,16 @@ vec3 fogged(vec3 c,vec3 p){ float L=length(p-uEye); float h=exp(-max(0.,p.y)*uFo
 vec3 sighted(vec3 c){ float g=dot(c,vec3(.25,.6,.15)); return mix(c,vec3(.30,.34,.72)*g*.55,uSight); }
 )";
 
-static const char* VS_MESH = R"(
+// The ground bends away from Clare, as on a small planet (or, k < 0, rises round her as in a bowl). Only the picture: xy where she stands, z how
+// much, w how far from her it is still flat. Far away the slope stays the same, so that mountains do not sink out of sight.
+#define BENT R"(uniform vec4 uBend; vec4 bent(vec4 w){ float d=max(0.,length(w.xz-uBend.xy)-uBend.w); w.y-=uBend.z*d*d/(1.+d/90.); return w; }
+)"
+static const char* VS_MESH = BENT R"(
 layout(location=0) in vec3 aP; layout(location=1) in vec3 aN; layout(location=2) in vec4 aC; layout(location=3) in vec4 aM;
 uniform mat4 uVP,uM; uniform float uT; uniform vec2 uWind; uniform float uFlip;
 out vec3 vP,vN,vL; out vec4 vC; flat out vec4 vM; invariant gl_Position;
 void main(){ vec3 l=aP; vec4 w=uM*vec4(aP,1.); float s=aM.z*4.; float ph=w.x*.7+w.z*.9; w.x+=s*uWind.x*(sin(uT*1.3+ph)*.5+.6+sin(uT*3.7+ph*2.1)*.18); w.z+=s*uWind.y*(cos(uT*1.1+ph)*.5+.4); w.y+=s*.12*sin(uT*2.3+ph);
- vP=w.xyz; vN=mat3(uM)*aN; vL=l; vC=aC; vM=vec4(floor(aM.x*255.+.5),aM.y,aM.z,aM.w); if(uFlip>0.) w.y=-w.y; gl_Position=uVP*w; }
+ vP=w.xyz; vN=mat3(uM)*aN; vL=l; vC=aC; vM=vec4(floor(aM.x*255.+.5),aM.y,aM.z,aM.w); if(uFlip>0.) w.y=-w.y; gl_Position=uVP*bent(w); }
 )";
 static const char* FS_DEPTH = R"(void main(){} )";
 // Depth first, but only where every stitch is certainly in place: there the costly
@@ -202,7 +206,7 @@ void main(){ int m=int(vM.x); if(m==24||torn(vP,uSew)||(uFlip>0.&&vP.y<-.02)) di
  c+=vC.rgb*vC.rgb*em; o=vec4(fogged(c,vP),1.); }
 )";
 
-static const char* VS_SPRITE = R"(
+static const char* VS_SPRITE = BENT R"(
 layout(location=0) in vec2 aQ;
 layout(location=4) in vec4 iPos; layout(location=5) in vec4 iAnim; layout(location=6) in vec4 iTint; layout(location=7) in vec4 iA; layout(location=8) in vec4 iB;
 uniform mat4 uVP; uniform vec3 uEyeV; uniform float uCamYaw,uT,uFlip,uShadowPass; uniform vec4 uCell; uniform vec4 uGrid; uniform vec3 uLightDir;
@@ -212,7 +216,7 @@ void main(){ float face=uShadowPass>0.?atan(uLightDir.x,uLightDir.z):uCamYaw; ve
  float dt=max(0.,uT-iAnim.w); float fr=floor(dt*iAnim.z); fr=iB.y>0.?mod(fr,iAnim.y):min(fr,iAnim.y-1.); float cell=(iAnim.x+fr)*5.+o;
  float col=mod(cell,uGrid.x),row=floor(cell/uGrid.x); vec2 q=aQ; vec2 cq=vec2(flip>0.?q.x:1.-q.x,1.-q.y); vUV=(vec2(col,row)+mix(vec2(.002),vec2(.998),cq))*uGrid.yz;
  float s=iB.x; vec3 w=iPos.xyz+vec3(0.,iB.w,0.)+R*((q.x-.5)*uCell.x*s)+vec3(0.,(q.y*uCell.y-uCell.z)*s,0.); vP=w; vBase=iPos.xyz; vR=R*flip; vT=T; vGo=vec4(dot(iC.xyz,R),-dot(iC.xyz,T),iC.w,flip); vHow=vec4(iD.y,iD.z,iA.x*2.3+iD.x,iD.w); vTint=iTint; vA=iA; vB=iB; vQ=q;
- if(uFlip>0.) w.y=-w.y; gl_Position=uVP*vec4(w,1.);
+ if(uFlip>0.) w.y=-w.y; w=bent(vec4(w,1.)).xyz; gl_Position=uVP*vec4(w,1.);
  if(uShadowPass<=0.&&uFlip<=0.){ vec4 n=uVP*vec4(w+normalize(uEyeV-w)*.55*s,1.); gl_Position.z=n.z/n.w*gl_Position.w; } }
 )";
 // A figure is a map of materials. Every pixel asks the sixteen around it which one it belongs to, and the nearest
@@ -265,24 +269,24 @@ void main(){ float far; vec2 t=vUV/uGrid.yz*vec2(128.,112.)*uFine; if(vTint.a<.4
 )";
 
 // The shadow a lamp throws: the actor's own outline laid on the ground.
-static const char* VS_CAST = R"(
+static const char* VS_CAST = BENT R"(
 layout(location=0) in vec2 aQ;
 layout(location=4) in vec4 iPos; layout(location=5) in vec4 iAnim; layout(location=6) in vec4 iTint; layout(location=7) in vec4 iA; layout(location=8) in vec4 iB;
 uniform mat4 uVP; uniform float uCamYaw,uT; uniform vec4 uCell,uGrid; out vec2 vUV; flat out vec4 vK; flat out vec4 vTint; out float vQy;
 void main(){ vec2 d=iB.zw; float dl=length(d); vec2 D=d/max(dl,.001); vec3 T=vec3(D.x,0.,D.y),R=vec3(D.y,0.,-D.x); float face=atan(-D.x,-D.y);
  float rel=iPos.w-face; float o=floor(rel/(PI/4.)+.5); o=mod(o,8.); float flip=1.; if(o>4.5){o=8.-o;flip=-1.;}
  float dt=max(0.,uT-iAnim.w); float fr=floor(dt*iAnim.z); fr=iB.y>0.?mod(fr,iAnim.y):min(fr,iAnim.y-1.); float cell=(iAnim.x+fr)*5.+o; float col=mod(cell,uGrid.x),row=floor(cell/uGrid.x); vec2 q=aQ; vec2 cq=vec2(flip>0.?q.x:1.-q.x,1.-q.y); vUV=(vec2(col,row)+mix(vec2(.002),vec2(.998),cq))*uGrid.yz;
- float s=iB.x; float y=(q.y*uCell.y-uCell.z)*s; float hh=max(y,-.12); vec3 w=iPos.xyz+vec3(0.,.03,0.)-R*((q.x-.5)*uCell.x*s*(1.+max(y,0.)*.10*dl))+T*(hh*dl); vK=iA; vTint=iTint; vQy=max(0.,y)/1.8; gl_Position=uVP*vec4(w,1.); }
+ float s=iB.x; float y=(q.y*uCell.y-uCell.z)*s; float hh=max(y,-.12); vec3 w=iPos.xyz+vec3(0.,.03,0.)-R*((q.x-.5)*uCell.x*s*(1.+max(y,0.)*.10*dl))+T*(hh*dl); vK=iA; vTint=iTint; vQy=max(0.,y)/1.8; gl_Position=uVP*bent(vec4(w,1.)); }
 )";
 static const char* FS_CAST = SHEET_PICK R"(
 in vec2 vUV; flat in vec4 vK; flat in vec4 vTint; in float vQy; layout(location=0) out vec4 o; uniform vec4 uGrid;
 void main(){ float far; if(pick(vUV/uGrid.yz*vec2(128.,112.)*uFine,vK.x,far)<.5) discard; float k=vK.y*(1.-vQy*.75); o=vec4(vTint.rgb*k,k); }
 )";
 
-static const char* VS_FX = R"(
+static const char* VS_FX = BENT R"(
 layout(location=0) in vec2 aQ; layout(location=4) in vec4 iC; layout(location=5) in vec4 iU; layout(location=6) in vec4 iV; layout(location=7) in vec4 iCol; layout(location=8) in vec4 iPar;
 uniform mat4 uVP; out vec2 q; flat out vec4 vCol,vPar; flat out float vK; out vec3 vP;
-void main(){ q=aQ*2.-1.; vec3 w=iC.xyz+iU.xyz*q.x+iV.xyz*q.y; vP=w; vCol=iCol; vPar=iPar; vK=iC.w; gl_Position=uVP*vec4(w,1.); }
+void main(){ q=aQ*2.-1.; vec3 w=iC.xyz+iU.xyz*q.x+iV.xyz*q.y; vP=w; vCol=iCol; vPar=iPar; vK=iC.w; gl_Position=uVP*bent(vec4(w,1.)); }
 )";
 static const char* FS_FX = R"(
 in vec2 q; flat in vec4 vCol,vPar; flat in float vK; in vec3 vP; layout(location=0) out vec4 o; uniform float uTime; uniform vec3 uEye;

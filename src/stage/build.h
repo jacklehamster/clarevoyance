@@ -15,6 +15,7 @@ struct Builder {
     void tube(V3 a, V3 b, float r0, float r1, int sides, const Mat& m, bool caps = true);
     void ball(V3 c, V3 r, int seg, const Mat& m, float jitter = 0, int seed = 0);
     void ground(float x0, float z0, float x1, float z1, float step, const std::function<float(float, float)>& h, const Mat& m);
+    void fine(float most);                                // cut every triangle until no side is longer than that
     // props
     void pine(V3 p, float h, int seed);
     void deadTree(V3 p, float h, int seed);

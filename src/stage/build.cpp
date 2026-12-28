@@ -1,5 +1,7 @@
 // build.cpp — see build.h.
 #include "build.h"
+#include <array>
+#include <vector>
 namespace st {
 const V3 LIGHT_WARM{3.6f, 1.75f, .62f}, LIGHT_COLD{.7f, 1.5f, 2.6f};
 static uint8_t b8(float x) { return (uint8_t)(clamp(x, 0, 1) * 255 + .5f); }
@@ -25,6 +27,11 @@ void Builder::ground(float x0, float z0, float x1, float z1, float st, const std
     int nx = (int)std::ceil((x1 - x0) / st), nz = (int)std::ceil((z1 - z0) / st); uint32_t k = (uint32_t)v.size();
     for (int z = 0; z <= nz; z++) for (int x = 0; x <= nx; x++) { float X = x0 + x * st, Z = z0 + z * st, e = .3f; V3 n = norm({h(X - e, Z) - h(X + e, Z), 2 * e, h(X, Z - e) - h(X, Z + e)}); vert({X, h(X, Z), Z}, n, m); }
     for (int z = 0; z < nz; z++) for (int x = 0; x < nx; x++) { uint32_t a = k + z * (nx + 1) + x, b = a + nx + 1; i.insert(i.end(), {a, b, a + 1, a + 1, b, b + 1}); } }
+void Builder::fine(float most) {   // the longest side first, always at its middle: two neighbours cut the side they share at the same place
+    std::vector<uint32_t> out; std::vector<std::array<uint32_t, 3>> todo; out.reserve(i.size());
+    for (size_t k = 0; k + 2 < i.size(); k += 3) { todo.push_back({i[k], i[k + 1], i[k + 2]}); while (!todo.empty()) { const std::array<uint32_t, 3> t = todo.back(); todo.pop_back(); int e = 0; float far = 0; for (int j = 0; j < 3; j++) { const float d = len(v[t[(j + 1) % 3]].p - v[t[j]].p); if (d > far) { far = d; e = j; } }
+            if (far <= most) { out.insert(out.end(), t.begin(), t.end()); continue; } const uint32_t a = t[e], b = t[(e + 1) % 3], c = t[(e + 2) % 3]; Vtx m = v[a]; m.p = (v[a].p + v[b].p) * .5f; m.n = norm(v[a].n + v[b].n); for (int j = 0; j < 4; j++) m.c[j] = (uint8_t)((v[a].c[j] + v[b].c[j]) / 2); v.push_back(m); const uint32_t q = (uint32_t)v.size() - 1; todo.push_back({a, q, c}); todo.push_back({q, b, c}); } }
+    i.swap(out); }
 void Builder::pine(V3 p, float H, int s) {
     float r1 = hash2(s, 1), r2 = hash2(s, 2); Mat bark{hex(0x4a3428), M_WOOD, 0, 0, .2f}; tube(p, p + V3{0, H * .35f, 0}, H * .035f, H * .022f, 6, bark); static const uint32_t DARK[3] = {0x2f5a4c, 0x2c5560, 0x4c6238}, LIGHT[3] = {0x47705a, 0x4a7f86, 0x6d8048}; int g = (int)(hash2(s, 31) * 2.999f); V3 leaf = lerp(hex(DARK[g]), hex(LIGHT[g]), r1); int layers = 4 + (int)(hash2(s, 33) * 2.999f); float yaw = r2 * 6.28f, slim = .74f + .46f * hash2(s, 32);
     for (int l = 0; l < layers; l++) { float t = l / (float)layers; float y0 = H * (.16f + .70f * t), y1 = y0 + H * (.34f - .10f * t); float R = H * (.27f - .205f * t) * slim; int n = 7 + g * 2; Mat m{leaf * (.75f + .3f * t), M_LEAF, 0, .05f + .30f * t, .92f}; V3 top = p + V3{0, y1, 0};
