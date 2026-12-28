@@ -31,7 +31,7 @@ static const SheetDef SHEETS[] = {
   {"stag",4,0.88f,1,{{"idle",0,4},}},
   {"whale",6,1.00f,1,{{"idle",0,6},}},
   {"cat",19,1.00f,6,{{"idle",0,4},{"run",4,4},{"windup",8,4},{"strike",12,2},{"recover",14,4},{"hurt",18,1},}},
-  {"man",25,1.00f,6,{{"idle",0,4},{"run",4,6},{"cast",10,3},{"alone",13,4},{"stride",17,6},{"back",23,2},}},
+  {"man",30,1.00f,8,{{"idle",0,4},{"run",4,6},{"cast",10,3},{"alone",13,4},{"stride",17,6},{"back",23,2},{"hands",25,3},{"knees",28,2},}},
   {"snail",4,1.00f,1,{{"idle",0,4},}},
   {"skiv",4,1.00f,1,{{"idle",0,4},}},
   {"father",4,1.00f,1,{{"idle",0,4},}},

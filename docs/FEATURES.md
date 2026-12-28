@@ -177,3 +177,6 @@ side place, and goes through every gate of the road) and `tests/test_solstice.cp
 | S53 | The story is told in plain words | Start any chapter; read nothing but the title and what is under it. | One sentence says where Clare goes and why; it can be read on snow, and is gone before anybody speaks. The bar of chapter 4 says THE SORCERER. |
 | S54 | The cat only watches | Chapter 4, before striking at the cat. | He sits, watches, takes a few steps, and gets out of the way when Darius and Clare fight beside him. |
 | S55 | The sound never dies | `make test-sound-solstice`; kill an enemy at the edge of the screen. | One still hears everything afterwards. |
+| S56 | Darius looks at his hands | Beat the cat in chapter 4. | He lifts a finger, nothing falls; one sees his empty hands through his own eyes, the cat between them; he kneels. Clare, he and the cat are all in the picture. |
+| S57 | Desiris is harder | Chapter 6, second fight, with nothing held. | Four incantations (at 17, 12, 8 and 4 of her 20 lives); her spells chain by two, then by three. Her face stays bored even while the flake bursts. |
+| S58 | The journal | Win or lose a fight, then read `localStorage['solstice.journal']`. | One line per fight: length, blows, leaps, bombs, incantations, things held. Nothing leaves the machine. The title shows the date of the program. |

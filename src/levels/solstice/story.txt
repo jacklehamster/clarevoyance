@@ -1133,18 +1133,49 @@ fight
 music none
 allow
 bars 1
-camera 8 .36 follow
-stand 1.5
+wait .7
+fade 0 0 0 1 .5
+wait .6
 pose mochi hurt
-pose man idle
+pose man alone
+move man .35 -2.4 99
+move mochi 1.75 -1.5 99
+clare -1.45 -1.7 100
+wait .25
+pose man alone -25
+pose mochi hurt -60
+low .15 -2.2 4.1 1.02
+camera 8 .34 .2 -2
+fade 0 0 0 0 .9
+wait 1.2
+# The user asked for it: Darius looks at his hands, and understands that there is no magic in them. Silence, hardly a word.
+say man [cold] DARIUS | DARIUS : Enough! I raise one finger, and it rains fire. | Assez ! Je lève un doigt, et il pleut du feu.
+pose man cast
+wait 1.8
+say man [doubt] DARIUS | DARIUS : ...Nothing is falling. | ...Rien ne tombe.
+line [sad] It never was you. The sorcerer is your cat. | Ça n'a jamais été vous. Le sorcier, c'est votre chat.
+pose man hands
+wait 1.4
+page man_c
+sfx heart
+wait 3.2
+page man_d
+sfx heart
+wait 2.6
+page off
 wait 1
-say man [doubt] DARIUS | DARIUS : I am raising my finger. Nothing is falling. | Je lève le doigt. Rien ne tombe.
-line [surprised] The sorcerer is your cat. | Le sorcier, c'est votre chat.
-say man [surprised] DARIUS | DARIUS : Kitty? ...He is afraid of brooms. | Minou ? ...Il a peur des balais.
-pose mochi recover
+pose man knees
+wait .4
+sfx land
+wait 1.4
+say man [doubt] DARIUS | DARIUS : Four kingdoms knelt before me. And there is nothing in my hands. There never was. | Quatre royaumes se sont mis à genoux devant moi. Et il n'y a rien dans mes mains. Il n'y a jamais rien eu.
+wait .8
+pose mochi recover -60
 music lake
-say mochi [cold] MOCHI | MOCHI : He does not know. I cast the spells, and he believes that they are his. While people look at him, nobody looks at the cat. | Il ne le sait pas. C'est moi qui lance les sorts, et il croit que ce sont les siens. Pendant qu'on le regarde, personne ne regarde le chat.
-say mochi [smug] MOCHI | MOCHI : He used to sell combs at a fair. With hair like that, I chose him at once. | Il vendait des peignes, sur une foire. Avec des cheveux pareils, je l'ai choisi tout de suite.
+say man [surprised] DARIUS | DARIUS : Kitty... all that time, it was you? | Minou... tout ce temps, c'était toi ?
+say mochi [cold] MOCHI | MOCHI : It was me. While people looked at you, nobody looked at the cat. | C'était moi. Pendant qu'on te regardait, personne ne regardait le chat.
+low off
+say mochi [smug] MOCHI | MOCHI : You were selling combs at a fair. With hair like that, I chose you at once. | Tu vendais des peignes, sur une foire. Avec des cheveux pareils, je t'ai choisi tout de suite.
 line [angry] Why do you work for the King? What did he promise you? | Pourquoi travailler pour le Roi ? Qu'est-ce qu'il vous a promis ?
 say mochi [calm>surprised] MOCHI | MOCHI : To tell me where my family is. | De me dire où est ma famille.
 say mochi [sad>worried] MOCHI | MOCHI : They live on the back of an enormous creature that flies and never lands. One evening I got off, to rule a little. When I looked up, they were gone. | Elle vit sur le dos d'une bête énorme, qui vole et ne se pose jamais. Un soir, je suis descendu régner un peu. Quand j'ai levé les yeux, elle était partie.
@@ -1161,7 +1192,10 @@ say mochi [surprised>smile] MOCHI | MOCHI : ...That is my mother's cooking. | ..
 say mochi [calm>doubt] MOCHI | MOCHI : She never lands. But there is a pass, behind the great plain, where she scrapes her belly on the stones. | Elle ne se pose jamais. Mais il y a un col, derrière la grande plaine, où elle se gratte le ventre contre les pierres.
 line [determined] Then I will take you home. But I must reach the palace, and soon. | Alors je vous ramène chez vous. Mais je dois être au palais, et vite.
 say mochi [smug>smile] MOCHI | MOCHI : It flies faster than you walk. It will drop you wherever you like. | Elle vole plus vite que tu ne marches. Elle te déposera où tu veux.
-say man [smile] DARIUS | DARIUS : Off you go, kitty. The terrible sorcerer can spare you for one evening. Be back for dinner! | Va, minou. Le terrible sorcier peut se passer de toi un soir. Rentre pour le dîner !
+pose man alone
+say man [doubt] DARIUS | DARIUS : And me? What am I, without you? | Et moi ? Je suis quoi, sans toi ?
+say mochi [calm] MOCHI | MOCHI : The only one who ever warmed my milk without being asked. Keep the cape. It suits you. | Le seul qui ait jamais fait chauffer mon lait sans que je le demande. Garde la cape. Elle te va bien.
+say man [smile] DARIUS | DARIUS : ...Go home, kitty. I will leave the door open. | ...Rentre chez toi, minou. Je laisserai la porte ouverte.
 sew 0 1.4
 fade 0 0 0 1 1.2
 wait 1.5
@@ -1788,9 +1822,10 @@ hint She wears her ice like armour, and it is thin just AFTER she has cast. Dodg
 hint2 Your blade slides on the ice. Wait until her hands come down, then {strike} | Ta lame glisse sur la glace. Attends que ses mains retombent, puis {strike}
 hint2 A bomb breaks her ice and stuns her: {bomb} at her ghost, then {strike} | Une bombe brise sa glace et l'étourdit : {bomb} sur son fantôme, puis {strike}
 hint2 {dash} over a spell, then strike: a cut after a leap goes through the ice too | {dash} par-dessus un sort, puis frappe : un coup après l'élan traverse aussi la glace
-arcanahp 12 desiris desiris THE FIRST WINTER | LE PREMIER HIVER
-hinthp 11 desiris The small pieces hold you for a moment, the big ones too long. Free in time? {dash} over her blow, then {strike} | Les petits morceaux te tiennent un instant, les gros trop longtemps. Libre à temps ? {dash} par-dessus son coup, puis {strike}
-barkhp 10 desiris DESIRIS WINTER | DESIRIS WINTER : You do not scream. The others all screamed. | Tu ne cries pas. Les autres criaient tous.
+arcanahp 17 desiris desiris THE FIRST WINTER | LE PREMIER HIVER
+hinthp 16 desiris The small pieces hold you for a moment, the big ones too long. Free in time? {dash} over her blow, then {strike} | Les petits morceaux te tiennent un instant, les gros trop longtemps. Libre à temps ? {dash} par-dessus son coup, puis {strike}
+barkhp 14 desiris DESIRIS WINTER | DESIRIS WINTER : You do not scream. The others all screamed. | Tu ne cries pas. Les autres criaient tous.
+arcanahp 12 desiris desiris:1 THE FIRST WINTER | LE PREMIER HIVER
 arcanahp 8 desiris desiris:1 THE FIRST WINTER | LE PREMIER HIVER
 arcanahp 4 desiris desiris:2 THE FIRST WINTER | LE PREMIER HIVER
 barkhp 3 desiris DESIRIS WINTER | DESIRIS WINTER : Why... won't you... FALL? | Pourquoi... tu ne... TOMBES pas ?

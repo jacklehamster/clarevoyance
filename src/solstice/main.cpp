@@ -66,6 +66,14 @@ void saveStr(const char* key, const std::string& v) {
     char* d = SDL_GetPrefPath("Clarevoyance", "Solstice"); if (!d) return; if (FILE* f = fopen((std::string(d) + key).c_str(), "w")) { fputs(v.c_str(), f); fclose(f); } SDL_free(d);
 #endif
 }
+// The journal of the fights (Director::note): the last ones, with the date, on this machine only.
+void keep(const std::string& line) {
+#ifdef __EMSCRIPTEN__
+    EM_ASM({ try { var k = 'solstice.journal'; var s = localStorage.getItem(k) || ''; s += new Date().toISOString().slice(0, 19) + ' ' + UTF8ToString($0) + '|'; if (s.length > 60000) s = s.slice(s.indexOf('|', s.length - 50000) + 1); localStorage.setItem(k, s); } catch (e) {} }, line.c_str());
+#else
+    char* d = SDL_GetPrefPath("Clarevoyance", "Solstice"); if (!d) return; if (FILE* f = fopen((std::string(d) + "journal").c_str(), "a")) { fprintf(f, "%lld %s\n", (long long)time(nullptr), line.c_str()); fclose(f); } SDL_free(d);
+#endif
+}
 // What is printed on that key.
 void learn(SDL_Scancode k, SDL_Keycode c) { if (k >= SDL_SCANCODE_A && k <= SDL_SCANCODE_Z && c >= 'a' && c <= 'z') PRINTED[k - SDL_SCANCODE_A] = (char)(c - 'a' + 'A'); }
 void key(SDL_Scancode k) {
@@ -145,6 +153,7 @@ void frame() {
 #ifndef __EMSCRIPTEN__
     SDL_GL_SwapWindow(win);
 #endif
+    for (const std::string& l : game.journal) keep(l); game.journal.clear();
     if (game.unlocked != savedChapter) saveInt("chapter", savedChapter = game.unlocked); if (game.resume != savedResume) saveInt("resume", (savedResume = game.resume) + 1); if (KEYSET != savedKeys) saveInt("keys", savedKeys = KEYSET); if (game.french != savedFr) saveInt("french", savedFr = game.french); static int beat = 0; static std::string known = game.memory(); if (++beat % 30 == 0) { std::string m = game.memory(); if (m != known) saveStr("memory", known = m); } }
 }  // namespace
 
@@ -164,6 +173,7 @@ int main(int, char**) {
     SDL_GL_SetSwapInterval(1); if (!st::gfxInit("art/solstice") || !game.load(env("SOL_STORY", "src/levels/solstice/story.txt")) || !game.load(env("SOL_WORLD", "src/levels/solstice/world.txt"))) return 1; if (!headless) game.remember(loadStr("memory")); if (*env("SOL_VARS")) game.remember(env("SOL_VARS")); game.botSide = *env("SOL_SIDE") != 0;
     if (!headless && loadInt("edition") < EDITION) { int c = loadInt("chapter"), r = loadInt("resume"); for (int e = std::max(1, loadInt("edition")); e < EDITION; e++) { const int in = CAME_IN[e - 1]; if (c >= in) c++; if (r - 1 >= in) r++; } saveInt("chapter", c); saveInt("resume", r); saveInt("edition", EDITION); const std::string m = shifted(game.memory()); game.remember(m); saveStr("memory", m); }   // chapters came between others that people had already played
     if (*env("SOL_KEYS")) KEYSET = atoi(env("SOL_KEYS")); game.gallery = env("SOL_FACES"); game.lowDuels = *env("SOL_LOW");
+    game.build = __DATE__ ", " __TIME__; if (!headless) keep("open " + game.build);
     game.unlocked = headless ? 0 : loadInt("chapter"); savedChapter = game.unlocked; const int saved = headless ? 0 : loadInt("resume"); game.resume = saved ? saved - 1 : game.unlocked >= THE_END ? 0 : game.unlocked; game.french = savedFr = headless ? false : loadInt("french") != 0; if (*env("SOL_FR")) game.french = true; if (*env("SOL_PAD")) game.device = padNamed(env("SOL_PAD")); game.bot = *env("SOL_BOT") != 0; game.masher = env("SOL_BOT")[0] == '2'; game.slowBot = env("SOL_BOT")[0] == '3'; game.title(); if (*env("SOL_CHAPTER") || (headless && game.bot)) game.startChapter(atoi(env("SOL_CHAPTER"))); if (*env("SOL_PLACE")) game.visit(env("SOL_PLACE"));
 #ifndef __EMSCRIPTEN__
     if (headless) {

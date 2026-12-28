@@ -242,10 +242,11 @@ build/carve: tools/faces/lit/carve.cpp
 arcana: build/carve
 	@mkdir -p build/arcana
 	cd build/arcana && $(LIT)/first/poses.py hiri_a hiri_b king_a king_b amblico_a amblico_b
-	cd build/arcana && $(LIT)/second/cast.py clare_a clare_b twins_a twins_b man_a man_b
+	cd build/arcana && $(LIT)/second/cast.py clare_a clare_b twins_a twins_b man_a man_b man_c man_d
 	cd build/arcana && K=2 $(LIT)/first/flake.py
 	for s in a b c d e f g; do cp build/arcana/desiris_$$s.png art/solstice/arc_desiris_$$s.png; done
 	for n in hiri king amblico clare twins man; do for s in a b; do cp build/arcana/$${n}_$$s.png art/solstice/arc_$${n}_$$s.png; done; done
+	for s in c d; do cp build/arcana/man_$$s.png art/solstice/arc_man_$$s.png; done
 
 # Repaint every character sheet from its 3D model (tools/bake).
 bake: tools/bake/bake.cpp

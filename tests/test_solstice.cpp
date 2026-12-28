@@ -228,7 +228,7 @@ void theWitchAndTheDoctor() {
             for (; i < 240 * HZ && w.foes() && !w.truce && w.p.st != P_DEAD; i++) { std::vector<Ev> ev; int hp = w.e[0].hp, st = w.e[0].st; foresee(w, v, false); w.step(reads ? botPlay(w, v) : mashPlay(w), &ev); if (!reads && w.e[0].hp < hp && !w.p.edge) CHECK(st == E_RECOVER || st == E_STUN || st == E_HURT || st == E_STRIKE); }
             won[reads] += !w.foes() || w.truce; if (kind == K_DESIRIS && w.truce) CHECK(w.e[0].hp == 1 && w.e[0].st == E_STUN); hurts[reads] += w.hurtsTaken; secs[reads] += i / (float)HZ / 12; }
         std::printf("solstice: 12 duels with %s: hammering wins %d (%.0f s), reading wins %d (%.0f s, %d blows taken)\n", kind == K_MAD ? "Dr. Mad" : "Desiris", won[0], secs[0], won[1], secs[1], hurts[1]);
-        CHECK(won[0] <= (kind == K_DESIRIS ? 0 : 4)); CHECK(won[1] >= (kind == K_DESIRIS ? 7 : 11)); }   // she is meant to be hard
+        CHECK(won[0] <= (kind == K_DESIRIS ? 0 : 4)); CHECK(won[1] >= (kind == K_DESIRIS ? 4 : 11)); }   // she is meant to be very hard: the user went through her without a single thread
 }
 
 // Darius and his cat. The man is not the wizard: struck at, he draws back (he runs, he never vanishes) and the ground throws Clare on her back. The cat strolls about as long as nobody minds him;
@@ -289,7 +289,7 @@ void theGreatPatternsAreCertain() {
     for (int pick : {(int)K_HIRI, (int)K_HIRI + 100, (int)K_HIRI + 200, (int)K_DESIRIS, (int)K_DESIRIS + 200, (int)K_DOLLR, (int)K_AMBLICO, (int)K_MOCHI}) { const int kind = pick % 100, var = pick / 100;   // Hiri has three
         auto make = [&](int seed) { World w; w.rng = seed; if (kind == K_DOLLR) { w.b.x0 = -5.6f; w.b.x1 = 5.6f; w.b.z0 = -5.6f; w.b.z1 = 5.6f; } else w.b.round = 10; w.p.z = 4; w.spawn(kind, 0, -4); if (kind == K_DOLLR) w.spawn(K_DOLLB, 1, -4); if (kind == K_HIRI) { w.spawn(K_HELPER, -3, -3); w.spawn(K_HELPER, 3, -3); } w.startGrand(kind, var); return w; };
         { World a = make(1), b = make(2); for (int i = 0; i < 20 * HZ && a.grand; i++) { a.p.hp = b.p.hp = PLAYER_HP; Input ia, ib; ib.mx = std::sin(i * .05f); ib.mz = std::cos(i * .05f); ib.strike = i % 20 == 0; a.step(ia, nullptr); b.step(ib, nullptr); bool same = a.grand == b.grand && a.grandT == b.grandT; for (int k = 0; k < MAX_HAZ; k++) if (a.h[k].kind != H_PUSH && b.h[k].kind != H_PUSH) /* her own blow is the only thing that looks at Clare */ same = same && a.h[k].on == b.h[k].on && a.h[k].x == b.h[k].x && a.h[k].z == b.h[k].z && a.h[k].t == b.h[k].t; if (!same) { CHECK(same); break; } }
-          CHECK(!a.grand); if (kind != K_HIRI) CHECK(a.e[0].st == E_STUN); }
+          CHECK(!a.grand); if (kind != K_HIRI) CHECK(a.e[0].st == (kind == K_DESIRIS ? E_RECOVER : E_STUN)); }   // Desiris is hardly out of breath
         int hurts = 0, dead = 0, most = 0; for (int seed = 1; seed <= 12; seed++) { World w = make(seed); w.p.x = std::sin(seed * 1.f) * 4; w.p.z = std::cos(seed * 1.f) * 4; Vision v; for (int i = 0; i < 20 * HZ && w.grand && w.p.st != P_DEAD; i++) { foresee(w, v, false); w.step(botPlay(w, v), nullptr); int n = 0; for (const Haz& q : w.h) n += q.on; most = std::max(most, n); } dead += w.p.st == P_DEAD; hurts += w.hurtsTaken; }
         std::printf("solstice: great pattern %d.%d: read 12 times, %d blows taken, %d deaths, %d circles at most\n", kind, var, hurts, dead, most); CHECK(dead == 0); CHECK(hurts <= 14); CHECK(most < MAX_HAZ); }
 }

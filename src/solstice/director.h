@@ -27,6 +27,7 @@ struct Keys { Input in; bool ok = false, back = false, turnL = false, turnR = fa
 
 class Director {
 public:
+    std::vector<std::string> journal; std::string build;   // what main.cpp keeps on this machine (Director::note); when this program was made
     std::string gallery;   // two portraits to look at, for tests: name:expression,name:expression
     bool load(const char* path);
     void title();
@@ -86,6 +87,11 @@ private:
 
     // a scene looked at from the ground (arcana.cpp), for as long as the story wants
     struct Lens { bool on = false; st::V3 at, to; float d = 4, dTo = 4, h = 1, hTo = 1, k = 0; } lens; bool slapLow = false; void lensLook(st::Frame& f); void thud(const Actor& a);
+
+    struct Page { std::string name; bool on = false; float k = 0, t = 0; } page; void pageUi(st::Frame& f);   // a drawing over the whole screen, still and silent (`page NAME`)
+
+    // the journal: how each fight went, for whoever balances the game. main.cpp keeps it on this machine, and it is sent to nobody
+    struct Tally { int hurts = 0, cuts = 0, refused = 0, leaps = 0, slips = 0, bombs = 0, sights = 0, arcanas = 0; double since = 0; } tally; void note(const char* what); void tell(const Ev& e);
 
     // what the night hides (dread.cpp): only the picture and the sound
     float dreadK = 0, pool = 8, boughK = 0, watchK = 0, hudK = 0, walkedT = 0, lampsK = 1, lampsTo = 1; double hudAt = -9, echoAt = 0; bool could[3] = {false, false, false}; int hadHp = -1;   // how black, how far her light goes, the branches, the eyes, the knots of life on the screen

@@ -215,7 +215,7 @@ void Director::exploreTick(Keys& k) {
 Thing* Director::giftNear(float r) { Thing* best = nullptr; for (Thing& t : things) if (t.kind == TH_GIFT && !t.done) { const float d = std::hypot(w.p.x - t.x, w.p.z - t.z); if (d < r) { r = d; best = &t; } } return best; }
 Thing* Director::giftInReach() { return listener() >= 0 ? nullptr : giftNear(TAKE_R); }
 void Director::takeGift(Thing& t) {
-    const int g = (int)t.v; vars["gift" + std::to_string(chapter)] = g + 1; vars["no" + std::to_string(chapter)] = 0; vars["left"] = 0; reachZ = 1e9f; barkT = 0; if (bot) printf("TAKES %s\n", GIFT_TEXT[g][0]); for (Thing& o : things) if (o.kind == TH_GIFT) { o.done = true; burst({o.x, 1.f, o.z}, &o == &t ? 90 : 26, &o == &t ? V4{.9f, 1.6f, 2.6f, 0} : V4{.5f, .55f, .7f, .6f}, &o == &t ? 3.8f : 1.4f, 1, &o == &t ? 3.4f : 1.6f); }
+    const int g = (int)t.v; vars["gift" + std::to_string(chapter)] = g + 1; vars["no" + std::to_string(chapter)] = 0; vars["left"] = 0; reachZ = 1e9f; barkT = 0; if (bot) printf("TAKES %s\n", GIFT_TEXT[g][0]); note((std::string("takes ") + GIFT_TEXT[g][0]).c_str()); for (Thing& o : things) if (o.kind == TH_GIFT) { o.done = true; burst({o.x, 1.f, o.z}, &o == &t ? 90 : 26, &o == &t ? V4{.9f, 1.6f, 2.6f, 0} : V4{.5f, .55f, .7f, .6f}, &o == &t ? 3.8f : 1.4f, 1, &o == &t ? 3.4f : 1.6f); }
     synthSfx(SFX_BELL, 1, 0, 1.5f); synthSfx(SFX_SLIP, .9f, 0, 1.1f); synthSfx(SFX_SEW, .8f); aberr = .5f; shake = std::max(shake, .3f); thinkEn = GIFT_TEXT[g][2]; thinkFr = GIFT_TEXT[g][3]; thinkT = 3.5f; }
 // The Haberdasher holds out a hand towards whatever Clare walks to, and says a word about it; once it is taken, she bows.
 void Director::showsIt(Actor& m) {

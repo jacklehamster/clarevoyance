@@ -233,6 +233,36 @@ def man(big_):
     bell = np.isin(cd[..., 7], (4, 13)); ct2 = ct.copy(); ct2[~bell] = 0; return stack(im, lay[7], ct2, lay[8], *([] if big_ else [fr_]), lay[10])
 def man_a(): return man(False)
 def man_b(): return man(True)
+# ------------------------------------------------------------------ after the fight: what he sees when he looks at his own hands
+ASH = ('#1c1636', '#5a4c7c', '#c8b6cc', '#f2ecfa'); A_NAIL = ('#2c2248', '#7c6c98', '#e0d2e2', '#ffffff')
+OPEN_ = ([(10, 10, 20, 12), (2, 15, 24, 15), (-7, 20, 28, 17), (-17, 24, 30, 18)], [(.82, .46, .34), (.70, .66, .28), (.60, .78, .20), (-.45, .1, .88)])
+LIMP = ([(7, 26, 40, 22), (1, 33, 45, 24), (-5, 39, 48, 26), (-12, 43, 48, 27)], [(.76, .50, .42), (.50, .78, .38), (.32, .90, .28), (-.48, 0, .87)])
+def palms(limp):
+    """his two hands as he sees them himself: the palms at us, the thumbs to the outside. No ember in them, only the night. Between them, far away, the cat"""
+    name = 'man_d' if limp else 'man_c'; Fo, C = 700, (480, 344); S = Solid(); hs = []; f, th = LIMP if limp else OPEN_
+    for q in (1, -1):
+        n = len(S.g); w0 = spot(480 + q * 236, 584 + (10 if limp else 0), 345, Fo, C); M = rot('z', 17 * q) @ rot('y', -14 * q) @ rot('x', -30); D = A([1,0,0],[0,1,0],[0,0,-1]) @ M @ (np.diag([-1., 1, 1]) if q < 0 else np.eye(3)); el = spot(480 + q * 440, 1010, 290, Fo, C)
+        h = hand(S, [(a, b + 4 * (i % 2) * (q < 0), c + 3 * (q < 0), d) for i, (a, b, c, d) in enumerate(f)], th, slim=.98, long=1.13, nail=1.05, arm=D.T @ (el - w0)); w = place(S, n, M, w0, flip=q < 0); hs.append((w, h, q < 0)); u = unit(el - w0); sleeve(S, w0 + u * 44, el + u * 60, 44, 62, 5, 9, folds=6, hemw=30)
+    lamps = [A(-150, 330, 120), A(60, 420, 330)]; FOC[name] = (480, 170)
+    d = render(S, lamps, 'mp', Fo, C); v = glow(d, S, lamps, power=[1.5, .8], reach=[330, 300], wrap=.10, sew=.10, thread=.5, amb=.06)
+    front = shade(d, S, v, {1: ASH, 2: A_NAIL, 5: COAT, 9: ('#1c0616', '#4c0c24', '#9a2434', '#e08a80')}, (.17, .40, .86), away=(.2, .9), ink=(1.7, 2.4))
+    for w, h, q in hs: say(name, w, h, Fo, C, q)
+    CS = Solid(); t = feline(CS, 480, 262, .50, 0); cd, vc = body(CS, [flatcam(400, 60, 200)], 'mq', 1.5, 300); ct = shade(cd, CS, vc, {**MANS, 10: ('#2c2a50', '#6c6890', '#ccc6dc', '#ffffff'), 11: ('#16122c', '#383252', '#74688c', '#c8c0e0')}, (.15, .40, .97), rim=(.8, .4, .5), rimc=M_COLD, away=(.5, .8), ink=(1.0, 1.2))
+    r = random.Random(4); wave = lambda y, a, c: fill(f'M0,{y} ' + ' '.join(f'Q{x + 30},{y + r.uniform(-a, a):.0f} {x + 60},{y + r.uniform(-a, a) * .5:.0f}' for x in range(0, W, 60)) + f' V{H} H0Z', c)      # flat tones, their edges sewn by hand: no gradient
+    sky = f'<rect width="{W}" height="{H}" fill="#0a0a1c"/>' + wave(66, 9, '#101230') + wave(122, 8, '#191c44') + wave(168, 7, '#262a5a') + wave(204, 5, '#363c70')
+    sky += ''.join(ell(r.uniform(0, W), r.uniform(0, 150), a, a, '#cfd8ff') for a in [r.uniform(.6, 1.6) for _ in range(60)])
+    for x in [i * 78 + r.uniform(-16, 16) for i in range(13)]:                                                                  # the orchard, all round, with all its fruit
+        k = .72 + .55 * abs(x - 480) / 480; top = 232 - 92 * k; br = [(x + a * k, top + b * k) for a, b in ((-46, 14), (-28, -10), (-4, -22), (24, -12), (44, 12), (-14, 6), (16, 8))]
+        sky += fill(f'M{x - 7 * k},238 Q{x + 3 * k},{232 - 30 * k} {x - 5 * k},{232 - 52 * k} H{x + 5 * k} Q{x + 9 * k},{232 - 26 * k} {x + 9 * k},238Z', '#0c0a1e') + ''.join(line(f'M{x},{232 - 46 * k} Q{(x + u) / 2 + 4},{v + 26 * k} {u},{v}', '#0c0a1e', 4.4 * k) for u, v in br)
+        for u, v in br:
+            for _ in range(4): sky += ell(u + r.gauss(0, 10) * k, v + r.gauss(0, 7) * k, 3.1 * k, 3.1 * k, r.choice(('#a83c1c', '#e8682c', '#7c2818')))
+    sky += wave(232, 5, '#5a68a4') + wave(262, 7, '#414c86') + wave(316, 10, '#2f3668') + wave(392, 12, '#20244c') + wave(486, 14, '#131534') + ''.join(line(f'M{x:.0f},{y:.0f} q{l / 2:.0f},-3 {l:.0f},0', '#8c9ad0' if y < 330 else '#5a669c', 1.5) for x, y, l in [(r.uniform(0, W), 240 + r.random() ** 2 * 300, r.uniform(16, 60)) for _ in range(120)])      # snow, in long stitches
+    sky += ''.join(ell(480, 186, a, b, '#58d8a8', f'opacity="{o}"') for a, b, o in ((118, 100, .10), (88, 80, .12), (62, 62, .14))) + ell(480, 263, 60, 8, '#0c0e2a')
+    tw = ''.join(star(*t(q * 28, 181), 17, 1.7, '#ffffff') for q in (-1, 1)) if not limp else ''
+    lay = pixels([sky, cat_face(t, .50, not limp, r), tw, ''.join(creases(h['marks'], w, d, Fo, C, '#2c1c48', 1.0) for w, h, _ in hs)])
+    return stack(lay[0], ct, lay[1], lay[2], etch(front, lay[3], (.60, .50, .62)))
+def man_c(): return palms(False)
+def man_d(): return palms(True)
 def small(im, n):
     q = im.clip(0, 255).astype(np.uint8).astype(float); q[..., :3] *= q[..., 3:] / 255; q = q.reshape(H, K, W, K, 4).mean((1, 3)); q[..., :3] /= np.maximum(q[..., 3:] / 255, 1e-6); im = Image.fromarray(q.clip(0, 255).astype(np.uint8)); im.save(f'raw_{n}.png'); return pack(im, n + '.png')
 GLOW = dict(clare=(40, 70, 170), twins=(150, 26, 50), man=(150, 50, 24))

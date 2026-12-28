@@ -21,6 +21,7 @@ const float LOW_T = 1.15f, HELD_T = 1.35f, FREE_T = .95f, BROKEN_T = .55f, RIP_T
 const float ASIDE = 1.55f, ASIDE_V = 4.2f;    // how far to the side of the caster Clare stands in the picture; how fast she is pushed there, m/s
 const float LOW_EYE = .16f, LOW_AIM = 1.02f, LOW_NEAR = 2.9f, LOW_FOV = .86f, LOW_IN = 7.5f, LOW_OUT = 3.2f;    // the camera near the ground: how high it is, what height it looks at, how far, how wide; how quickly it goes down and comes back
 const float LENS_IN = .9f, LENS_OUT = 1.1f, LENS_GLIDE = 1.9f, LENS_FOV = .80f;    // the same, held by the story (`low`): how fast it goes down, comes back, glides; how wide
+const float PAGE_IN = 1.5f, PAGE_OUT = 1.1f, PAGE_WIDE = 1.02f, PAGE_NEARER = .008f, PAGE_TOP = -58, PAGE_GLOW_X = .5f, PAGE_GLOW_Y = .262f;    // a page: how fast it comes and goes, how wide, how much nearer each second; where its small light is (the eyes of the cat)
 const float THREE_QUARTERS = .785f;       // they turn to us for the gesture, still looking towards the fight
 const float RING_FAR = 11, RING_T = .75f;
 const float STEP = 1.f / HZ;
@@ -66,7 +67,7 @@ bool Director::caster(int who, V3& p) const {
 void Director::startArcana(const std::string& called, int cmd, bool grand) {
     show = Show(); std::string names = called; if (size_t c = names.find(':'); c != std::string::npos) { show.var = atoi(names.c_str() + c + 1); names = names.substr(0, c); } size_t j = names.find_first_of("+>"); show.who[0] = craftOf(names.substr(0, j)); if (j != std::string::npos) { show.join = names[j]; show.who[1] = craftOf(names.substr(j + 1)); }
     if (show.who[0] < 0 || (show.join && show.who[1] < 0)) { fprintf(stderr, "story: nobody casts '%s'\n", names.c_str()); return; }
-    show.on = true; show.cmd = cmd; show.grand = grand ? CRAFTS[show.who[0]].kind : -1;
+    tally.arcanas++; show.on = true; show.cmd = cmd; show.grand = grand ? CRAFTS[show.who[0]].kind : -1;
     if (!caster(show.who[0], show.at)) show.at = {w.p.x, 0, w.p.z};
     for (int q = 0; q < 2; q++) if (show.who[q] >= 0) for (int s = 0; s <= (icy(CRAFTS[show.who[q]]) ? HAIR_LAST : 1); s++) gfxArcana((std::string(CRAFTS[show.who[q]].name) + "_" + (char)('a' + s)).c_str());   // now, not in the middle of the gesture
     for (Enemy& e : w.e) e.flash = 0; for (Cut& q : w.c) q.on = 0; for (Shot& q : w.s) q.on = 0; for (Haz& q : w.h) q.on = 0; for (Bomb& q : w.o) q.on = 0;   // the blow that brought us here is over: nothing is left hanging in the picture
@@ -129,6 +130,11 @@ void Director::arcanaBodies(Frame& f) {
         for (Sprite& s : f.sprites) { if (s.ghost > 0 || (s.sheet != c.sheet && !(c.sheet == SH_DOLLR && s.sheet == SH_DOLLB)) || (c.sheet != SH_DOLLR && std::hypot(s.pos.x - p.x, s.pos.z - p.z) > .6f)) continue;
             const SheetDef& S = SHEETS[s.sheet]; const char* clip = c.sheet == SH_CLARE ? "vow" : "cast"; for (int i = 0; i < S.nclips; i++) if (!strcmp(S.clips[i].name, clip)) { const int n = S.clips[i].count; s.anim = {(float)(S.clips[i].first + (c.sheet == SH_CLARE ? n - 1 : free ? n - 1 : 0)), 1, 1, 0}; s.loop = 1; } if (show.on) { const float r = std::sin(s.yaw - f.camYaw); s.yaw = f.camYaw + (r < 0 ? -THREE_QUARTERS : THREE_QUARTERS); } s.vel = {0, -5.f * k, 0}; s.loose = 2; s.flash = std::max(s.flash, .04f * k + .03f * std::sin((float)now * 30) * k); }
         const V3 away{-std::sin(f.camYaw) * .7f, 0, -std::cos(f.camYaw) * .7f}; const float R = 1.0f + .25f * std::sin((float)now * 9); quad(p + away + V3{0, 3.6f, 0}, right * (.9f * k * R), {0, 3.8f, 0}, FX_BEAM, lit(c.col, .55f * k), {2.2f, .35f, .5f, 0}); quad(p + V3{0, .04f, 0}, {1.5f * k, 0, 0}, {0, 0, 1.5f * k}, FX_RING, lit(c.col, 1.3f * k), {.10f, 12, 3, .25f}); quad(p + away + V3{0, 1.3f, 0}, right * 1.9f, {0, 1.9f, 0}, FX_GLOW, lit(c.col, .32f * k)); f.lights.push_back({p + V3{0, 1.6f, 0}, c.col * (3.2f * k), 9, .08f, false}); } }
+
+// A page of the story: somebody looks at something, and nobody speaks. It comes nearer, hardly.
+void Director::pageUi(Frame& f) {
+    page.k = clamp(page.k + (page.on ? PAGE_IN : -PAGE_OUT) * STEP, 0, 1); if (page.k <= 0) return; page.t += STEP; Arcana& A = f.arcana; A.in = page.k; A.k = 0; A.flash = 0; Panel& p = A.p[0]; p.art = gfxArcana(page.name.c_str()); p.ice = -1; p.go = 0; p.n = 0; p.deep = {.03f, .035f, .10f}; p.col = {.10f, .30f, .22f};
+    p.w = 1280 * (PAGE_WIDE + PAGE_NEARER * std::min(page.t, 12.f)); p.h = p.w * DRAWN_H / DRAWN_W; p.x = 640 - p.w * .5f; p.y = PAGE_TOP - (p.h - 1280.f * DRAWN_H / DRAWN_W) * .3f; p.hx = p.x + PAGE_GLOW_X * p.w; p.hy = p.y + PAGE_GLOW_Y * p.h; }
 
 void Director::arcanaUi(Frame& f) {
     if (show.cmd < 0) return; const Cmd& c = cmds[show.cmd]; const int st0 = show.stage; const bool two = show.join == '+', broken = show.join == '>'; Arcana& A = f.arcana;

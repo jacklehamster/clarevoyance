@@ -45,7 +45,7 @@ const Tune T[K_COUNT] = {
     /* amblico */ {3.0f, 4.2f, 5.0f, .80f, 14, 40, 11, 46, 60},
     /* king    */ {2.8f, 3.4f, 3.4f, .90f, 16, 38, 11, 44, 56},
     /* seam    */ {0.0f, 99.f, 10.35f, .80f, 7, 45, 12, 3, 0},
-    /* desiris */ {3.9f, 6.6f, 0.0f, .30f, 16, 38, 10, 50, 28},
+    /* desiris */ {4.2f, 6.6f, 0.0f, .30f, 20, 36, 10, 44, 24},
     /* mad     */ {2.6f, 6.6f, 0.0f, .30f, 14, 34, 10, 66, 50},
     /* man     */ {1.7f, 0.0f, 0.0f, .50f, 1, 40, 10, 40, 60},
     /* mochi   */ {6.6f, 0.0f, 0.0f, .30f, 13, 44, 8, 64, 46},
@@ -344,6 +344,7 @@ bool stay(World& w, Enemy& e, float near, float far, float speed) {   // glide a
     return d < far + 2; }
 
 const int WITCH_TIRED = 3;
+int chained(const Enemy& e) { return e.hp * 4 <= e.hpMax ? 2 : e.hp * 10 <= e.hpMax * 7 ? 1 : 0; }   // spells that follow one another before she takes breath: after her first great flake, and at the end
 int fanOf(const Enemy& e) { return e.hp * 2 <= e.hpMax ? 4 : 3; }   // shards on each side of the middle one
 void desiris(World& w, int i, std::vector<Ev>* ev) {
     Enemy& e = w.e[i]; const Tune& t = T[K_DESIRIS]; Player& p = w.p; e.t++; if (e.cd > 0) e.cd--; if (e.flash > 0) e.flash--; if (e.evade > 0) e.evade--; bool half = e.hp * 2 <= e.hpMax;
@@ -359,7 +360,7 @@ void desiris(World& w, int i, std::vector<Ev>* ev) {
         if (e.atk == 2) { float g = std::atan2(e.x - p.x, e.z - p.z); for (int q = 1; q < RING; q++) { float a = g + q * 6.28318f / RING; hazard(w, p.x + std::sin(a) * 2.1f, p.z + std::cos(a) * 2.1f, .8f, 52, H_SPIKE, i); } hazard(w, p.x, p.z, 1.25f, 78, H_SPIKE, i); }   // a cage: the only way out leads to her
         return; }
     case E_WIND: if (e.t >= t.wind) { set(e, E_STRIKE); emit(ev, e.atk ? EV_STRIKE : EV_SHOOT, e.x, e.z, e.kind); if (!e.atk) { int n = fanOf(e); for (int k = -n; k <= n; k++) { float a = e.yaw + k * FAN; shoot(w, e.x + std::sin(a) * .6f, e.z + std::cos(a) * .6f, std::sin(a), std::cos(a), 8.4f, 1, i); } } } return;
-    case E_STRIKE: if (e.t >= t.strike) { if (half && !e.part && !w.help) { e.part = 1; set(e, E_MOVE); e.cd = 0; } else { e.part = 0; set(e, E_RECOVER); } } return;   // below half her life her spells come two by two
+    case E_STRIKE: if (e.t >= t.strike) { if (e.x0 < chained(e) && !w.help) { e.x0++; set(e, E_MOVE); e.cd = 0; } else { e.x0 = 0; set(e, E_RECOVER); } } return;   // her spells come two by two, then three by three
     default: if (e.t >= t.recover * (w.help ? WITCH_TIRED : 1)) { set(e, E_MOVE); e.cd = (int16_t)(half ? t.cd / 2 : t.cd); } return; } }   // help: whoever insists wears her out
 
 void blink(World& w, Enemy& e, std::vector<Ev>* ev) { emit(ev, EV_EVADE, e.x, e.z, K_MAD); leap(w, e, 6.f); e.evade = 0; e.cd = 34; emit(ev, EV_EVADE, e.x, e.z, K_MAD); }
@@ -504,7 +505,7 @@ break; }   // the pieces look at nobody
     case K_MOCHI: if (t % RAIN_GAP == 0) { const int k = t / RAIN_GAP; for (int q = 0; q < 2; q++) { const int m = k * 2 + q; const float a = m * GOLDEN, d = RAIN_STEP * std::sqrt((float)m); lay(w.grandX + std::sin(a) * d, w.grandZ + std::cos(a) * d, FIRE_R, H_FIRE); } } break;
     default: break; }
     if (t < grandLast(kind, w.grandVar) + GRAND_LEAD + GRAND_REST) return;
-    w.grand = 0; for (Enemy& e : w.e) if (e.on && !e.lie && e.st != E_DEAD && (e.kind == kind || (kind == K_DOLLR && e.kind == K_DOLLB)) && kind != K_HIRI) { set(e, E_STUN); emit(ev, EV_TRIP, e.x, e.z, e.kind); } }
+    w.grand = 0; for (Enemy& e : w.e) if (e.on && !e.lie && e.st != E_DEAD && (e.kind == kind || (kind == K_DOLLR && e.kind == K_DOLLB)) && kind != K_HIRI) { set(e, kind == K_DESIRIS && !w.help ? E_RECOVER : E_STUN); emit(ev, EV_TRIP, e.x, e.z, e.kind); } }   // Desiris is hardly out of breath: one cut, and she guards
 }  // namespace
 
 // The Sight lies a few steps from her, each time on another side: going for it is the choice.
