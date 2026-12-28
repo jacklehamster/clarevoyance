@@ -85,7 +85,7 @@ float laneDist(const Lane* l, int n, float x, float z, float* nx = nullptr, floa
 // told LEAD ticks before (gold, on the ground), and it is a function of the world's clock only.
 enum TrapKind : uint8_t { TR_NEEDLES, TR_ARROW, TR_SHEARS, TR_SPOOL, TR_THREAD, TR_STRIDE, TR_COUNT };   // a row of needles; an arrow from a wall; a pair of shears lying across the way; a great spool that rolls down it; a taut thread that turns about the origin; one of the Tall Ones, who walks by without ever looking down
 struct Trap { uint8_t kind = 0; float x0 = 0, z0 = 0, x1 = 0, z1 = 0; int16_t every = 180, at = 0; float v = 0; };   // from (x0,z0) to (x1,z1); every: ticks between two blows; at: how late it is; v: a speed, or how unequally the needles fall
-const float ICE_R = 1.0f, ICE_BIG = 1.75f; const int TUG_T = 14, HELD_FAST = 9999;   // H_ICE: what the great flake throws. The small ones hold her just until she can still leap over the next blow, the few big ones until it has fallen on her
+const float ICE_R = 1.0f, ICE_BIG = 1.75f; const int TUG_T = 14, HELD_FAST = 9999, FOR_HER = 98;   /* Haz::from of the big piece that is thrown at her */   // H_ICE: what the great flake throws. The small ones hold her just until she can still leap over the next blow, the few big ones until it has fallen on her
 const int   TRAP_LEAD = 60, SNIP_T = 7;        // the warning; how long the shears stay shut
 const float TRAP_FAR = 19, SPOOL_R = 1.0f, SNIP_R = .42f, NEEDLE_R = .60f;   // beyond this they are asleep; the spool; half the width of the blades
 int  trapClock(const Trap& t, uint32_t wtick);   // ticks since its warning began

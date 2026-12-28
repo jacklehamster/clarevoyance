@@ -218,7 +218,7 @@ test-place-solstice-%: $(SOL_BIN)
 # Through every gate of a chapter, back again, and on to the end of it.
 SOL_GATES_1 := 2
 SOL_GATES_2 := 2
-SOL_GATES_7 := 2
+SOL_GATES_7 := 5
 SOL_GATES_8 := 1
 SOL_GATES_9 := 2
 SOL_GATES_10 := 1
@@ -254,6 +254,7 @@ arcana: build/carve
 	for s in a b c d e f g; do cp build/arcana/desiris_$$s.png art/solstice/arc_desiris_$$s.png; done
 	for n in hiri king amblico clare twins man; do for s in a b; do cp build/arcana/$${n}_$$s.png art/solstice/arc_$${n}_$$s.png; done; done
 	for s in c d; do for n in man clare; do cp build/arcana/$${n}_$$s.png art/solstice/arc_$${n}_$$s.png; done; done
+	python3 tools/faces/wake.py art/solstice
 	python3 tools/faces/breaks.py build/arcana && for s in a b c d; do cp build/arcana/seam_$$s.png art/solstice/arc_seam_$$s.png; done
 
 # Repaint every character sheet from its 3D model (tools/bake).

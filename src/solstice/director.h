@@ -12,7 +12,7 @@
 #include "../stage/synth.h"
 namespace sol {
 struct Cmd { std::string op; std::vector<std::string> a; std::string en, fr, whoEn, whoFr, face, react; int cond = 0; std::vector<std::string> when; };   // cond: 1 north ending, 2 home ending; when: ?var !var ?var>=n
-struct Actor { std::string name; float sewing = 1.1f; int sheet = 0; float x = 0, z = 0, yaw = 0, tx = 0, tz = 0, speed = 0; std::string clip = "idle", still = "idle"; double clipAt = 0; float alpha = 1, alphaTo = 1, flash = 0; float scale = 1, lift = 0, shadow = 1, roam = 0, homeX = 0, homeZ = 0, flyT = 40; double flyAt = -1; bool fly = false; double roamAt = 0; float wasX = 0, wasZ = 0, trod = 0; };
+struct Actor { std::string name; float sewing = 1.1f; int sheet = 0; float x = 0, z = 0, yaw = 0, tx = 0, tz = 0, speed = 0; std::string clip = "idle", still = "idle"; double clipAt = 0; float alpha = 1, alphaTo = 1, flash = 0; float scale = 1, lift = 0, shadow = 1, roam = 0, homeX = 0, homeZ = 0, flyT = 40; double flyAt = -1; bool fly = false; double roamAt = 0; float wasX = 0, wasZ = 0, trod = 0; double held = 0; /* seconds a passer-by has lost, talking */ };
 struct Part { st::V3 p, v; float life, max, size; st::V4 col; int kind; };
 // --- off the main road (places.cpp)
 enum ThingKind { TH_THREAD, TH_BELL, TH_SLAB, TH_CRACK, TH_CURTAIN, TH_ITEM, TH_GIFT, TH_SEAM, TH_BLOOM, TH_RIVER, TH_REST, TH_LOG, TH_RIP, TH_WIRE, TH_DYE, TH_WAY, TH_SLEEPER };
@@ -22,7 +22,7 @@ struct Rule { std::vector<std::string> when; bool talk = false, in = false, fire
 enum GameKind { G_NONE, G_RACE, G_ROPE, G_STATUES, G_TARGETS };
 struct Game { int kind = G_NONE, goal = 1, score = 0, t = 0, turn = 0, wait = 60, leg = 0, mine = 1, since = 0;   // race: the point the other runs to, and hers
     std::string who; float speed = 5, time = 60, x = 0, z = 0, r = 6; bool looking = false, turning = false, hurt = false; };
-struct Stash { bool on = false; World w; std::vector<Actor> actors; std::vector<Rule> rules; std::vector<Gate> gates; std::vector<Thing> low; size_t pc = 0; float reachZ = 0, sewR = 0; int setId = 0, tune = 0; st::V3 cam; std::string left; };   // the main road, while she is away
+struct Stash { bool on = false; World w; std::vector<Actor> actors; std::vector<Rule> rules; std::vector<Gate> gates; std::vector<Thing> low; size_t pc = 0; float reachZ = 0, sewR = 0; int setId = 0, tune = 0, dress = 0; st::V3 cam; std::string left, pushed, beside; };   // the main road, while she is away
 struct Keys { Input in; bool ok = false, back = false, turnL = false, turnR = false, up = false, down = false, lang = false; };
 
 class Director {
@@ -52,7 +52,7 @@ private:
     std::vector<Cmd> cmds; size_t pc = 0; int mode = M_TITLE; int chapter = 0, menu = 0; double now = 0; float modeT = 0;
     World w; Vision vis, alt; Between B, ghosts[4];   /* what is drawn of the world, and of its futures */ Set set; int setId = -1; int meshA = -1, handMesh = -1, gearMesh = -1; std::vector<Actor> actors; std::vector<Ev> evs; std::vector<Part> parts; struct Chunk { st::V3 p, v; float a = 0, s = .1f; double at = 0; }; std::vector<Chunk> chunks;   // of the ice that held her
     bool real() const { return set.look.real && sewn > REAL_ENDS; } static constexpr float REAL_ENDS = .5f;   // the other world (chapter 7), until it comes undone: printed letters, no music, only noises
-    void noises();                               // and those are made here
+    int din = -1; void noises();                               // and those are made here
     // waiting
     float stillT = 0, barMax = 0, lastPaw = 0; double foughtAt = -9; float waitT = 0; int waitFor = 0; float reachZ = 0; int fightLeft = 0; float nearX = 0, nearZ = 0, nearR = 0; float shineX = 0, shineZ = 0, shineK = 0; bool shine = false;   /* a small light where she is expected (`shine X Z`) */ float walkX = 0, walkZ = 0; double lineAt = 0; bool lineDone = false; int curLine = -1; bool struck = false; int slips = 0, rushes = 0; double fightSince = 0;
     // picture
@@ -75,12 +75,12 @@ private:
     st::V3 lastStep; int stepSide = 0; double deathAt = 0;
 
     // the places (places.cpp)
-    std::map<std::string, int> vars; std::string place, theme, placeEn, placeFr, travelTo, slabVar; std::vector<Lane> lanes; std::vector<Prop> props; std::vector<Gate> gates; std::vector<Rule> rules; std::vector<Thing> things; std::vector<std::string> melody; std::vector<st::V3> course; std::vector<Cmd> straw; Stash stash; Game game; std::vector<Trap> traps; std::string onEn, onFr; st::V3 exitAt;   /* the machines of a dungeon (dungeon.cpp); what is written on the next way on */
+    std::map<std::string, int> vars; std::string place, theme, placeEn, placeFr, travelTo, slabVar; std::vector<Lane> lanes; std::vector<Prop> props; std::vector<Gate> gates; std::vector<Rule> rules; std::vector<Thing> things; std::vector<std::string> melody; std::vector<st::V3> course; std::vector<Cmd> straw; std::string ruleWho; Stash stash; Game game; std::vector<Trap> traps; std::string onEn, onFr; st::V3 exitAt;   /* the machines of a dungeon (dungeon.cpp); what is written on the next way on */
     float travelT = 0; double placeAt = -99, sightAt = 0; int tuneStep = -1, heard = 0, tune = 0; std::string pushed, beside, stance; double stanceAt = 0; int dress = 0; float rolled = 0, rollX = 0, rollZ = 0, jolt = 0;   // what she pushes, what she wears
     bool inRule = false, ruleTalked = false; uint8_t hers[4] = {1, 1, 1, 1};   /* what she can do, given back after a rule: sword, bombs, leap, Sight */ std::string slipEn, slipFr; size_t explorePc = 0; st::V3 ruleCam; Input botHeld; int botLeg = 0, botStill = 0; st::V3 botFrom; std::vector<std::string> botBeen, botLost;
     bool trapCmd(const Cmd& c); void drawTraps(st::Frame& f); void restTick(Thing& t); Input careful(Input in) const;   // dungeon.cpp
     int var(const std::string& n) const; bool holds(const std::vector<std::string>& w1) const; int baseHp() const; uint32_t giftsNow() const; Thing* giftNear(float r); Thing* giftInReach(); void takeGift(Thing& t); int shown = -1; int drawer() const; void hangGift(float x, float z, bool all); std::string giftName(int g) const; bool placeCmd(const Cmd& c, bool& go); void install(uint32_t seed); void leave(const std::string& to); void travel(); void fire(Rule& r); int listener() const; void solved(const std::string& v); void wander(Actor& a);
-    void exploreTick(Keys& k); void thingsTick(); void showsIt(Actor& m); void hurdle(int kind, float x0, float z0, float x1, float z1); float over(float x, float z) const; bool aloft = false; void thingEvent(const Ev& e); void startGame(const Cmd& c); void endGame(bool won); void gameTick(); void drawPlace(st::Frame& f); void placeUi(st::Frame& f); bool route(float gx, float gz, float r, Input& in, bool& dash); void placeBot(Keys& k);
+    void exploreTick(Keys& k); void thingsTick(); void showsIt(Actor& m); void hurdle(int kind, float x0, float z0, float x1, float z1); float over(float x, float z) const; bool aloft = false; void thingEvent(const Ev& e); void startGame(const Cmd& c); void endGame(bool won); void gameTick(); void drawPlace(st::Frame& f); void placeUi(st::Frame& f); void streetUi(st::Frame& f); void besideHer(); bool route(float gx, float gz, float r, Input& in, bool& dash); void placeBot(Keys& k);
 
     // the great techniques (arcana.cpp)
     st::V3 walkFrom; int walkStill = 0; bool walkLeap = false;   // W_WALK: where she last made headway, and for how long she has not
@@ -91,7 +91,7 @@ private:
     // a scene looked at from the ground (arcana.cpp), for as long as the story wants
     struct Lens { bool on = false; st::V3 at, to; float d = 4, dTo = 4, h = 1, hTo = 1, k = 0; } lens; bool slapLow = false; void lensLook(st::Frame& f); void thud(const Actor& a);
 
-    struct Page { std::string name; bool on = false; float k = 0, t = 0; } page; void pageUi(st::Frame& f);   // a drawing over the whole screen, still and silent (`page NAME`)
+    struct Page { std::string name; bool on = false, cut = false; float k = 0, t = 0; } page; void pageUi(st::Frame& f);   // a drawing over the whole screen, still and silent (`page NAME`)
 
     // the journal: how each fight went, for whoever balances the game. main.cpp keeps it on this machine, and it is sent to nobody
     struct Tally { int hurts = 0, cuts = 0, refused = 0, leaps = 0, slips = 0, bombs = 0, sights = 0, arcanas = 0; double since = 0; } tally; void note(const char* what); void tell(const Ev& e);

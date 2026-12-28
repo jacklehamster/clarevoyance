@@ -68,7 +68,7 @@ struct Panel {
     float x = 0, y = 0, w = 1280, h = 720;         // where the drawing goes
     float hx = 640, hy = 360;                      // where the power gathers, and where it leaves from
     float go = 0;                                  // 0 the gesture is held, 1 it is let go
-    float ice = 0;                                 // Desiris: 1..2, a snowflake grows over her palm; over 2, the seconds since it burst. -1: a page of the story, still and silent, where nothing is cast
+    float ice = 0;                                 // Desiris: 1..2, a snowflake grows over her palm; over 2, the seconds since it burst. -1: a page of the story, still and silent, where nothing is cast; -2: the same without snow or glow (the other world)
     int n = 0; V4 line[ARC_LINES];                 // the emblem, on the screen
 };
 struct Arcana {

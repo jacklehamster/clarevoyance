@@ -4,7 +4,7 @@
 //   chapter N title      set NAME [dream]     music NAME          card
 //   clare x z yaw        actor NAME SHEET x z yaw                 pose NAME CLIP
 //   (pose NAME CLIP YAW turns them at the same time)      low X Z DISTANCE HEIGHT (a camera on the ground, looking up at that height; low off: it rises again)
-//   page NAME (a drawing over the whole screen, arc_NAME.png, still and silent; page off: it fades)
+//   page NAME (a drawing over the whole screen, arc_NAME.png, still and silent; page off: it fades; page NAME cut: at once, shaken, no snow)     din wake|off (what one hears while waking up)
 //   unseen NAME (there, but nobody sees them)   seen NAME [s] (sewn into sight, stitch by stitch)   thud NAME (that body comes down in the snow)
 //   move NAME x z speed  gone NAME            goneboss            face yaw     walk x z
 //   camera DIST PITCH follow|boss|x z [UP: looks up, to show the sky]         bars 0|1            fade r g b a seconds
@@ -84,7 +84,7 @@ const int HOLE_CLOSE = 40;                 // ticks: the ice heals once the figh
 const int TWINS_HP = 24;                   // the two share one life
 const float EXIT_R = 1.3f;                 // how near an arch one must come to leave by it (`explore at`)
 const float STILL_TIME = 3;                // standing there this long: say where to go
-const float PUSH_GAP = .86f, PUSH_SIDE = .30f, PUSH_EASE = .30f;   // a chair with wheels, ahead of her hands
+const float PUSH_GAP = .86f, PUSH_SIDE = .30f, PUSH_EASE = .30f, CHAIR_R = .34f;   // a chair with wheels, ahead of her hands
 const float FLAKE_R = .46f, FLAKE_H = 1.50f, FLAKE_BOB = .07f, FLAKE_TURN = .6f, FLAKE_EASE = .10f, FLAKE_SNAP = 6;   // the snowflake: how far beside her shoulder, how high, how it floats and turns; further than SNAP, it is simply there
 const float FLAKE_ARM = .085f, FLAKE_THIN = .017f, FLAKE_SPECK = .022f;   // its six arms: three thin lozenges that cross; the specks of snow it sheds
 const int FLAKE_DUST = 22;                 // ticks between two specks of snow that fall from it
@@ -130,11 +130,11 @@ void Director::bark(const Cmd& c) { barkEn = c.en; barkFr = c.fr; barkWhoEn = c.
 void Director::enterWait(int k, float t) { waitFor = k; waitT = t; lineAt = now; lineDone = false; }
 void Director::startChapter(int n) {
     goesBack(n);
-    mode = M_PLAY; waitFor = 0; chapter = n; finaleT = -1; past.clear(); deathsHere = 0; fade = fadeTo = {0, 0, 0, 0}; sewn = 0; sewTo = 0; barsTo = 0; cardT = -1; ending = false; north = 0; curLine = -1; actors.clear(); lens = Lens(); page = Page(); show = Show(); lowK = 0; waveT = -1; flake = false; flakeIn = 0; fallNow.clear(); fallNext.clear(); downs.clear(); downsUsed = 0; shine = false; shineK = 0; beside.clear(); if (n == 0) { refused = 0; rec.clear(); }
+    mode = M_PLAY; waitFor = 0; chapter = n; finaleT = -1; past.clear(); deathsHere = 0; fade = fadeTo = {0, 0, 0, 0}; sewn = 0; sewTo = 0; barsTo = 0; cardT = -1; ending = false; north = 0; curLine = -1; actors.clear(); lens = Lens(); page = Page(); din = -1; show = Show(); lowK = 0; waveT = -1; flake = false; flakeIn = 0; fallNow.clear(); fallNext.clear(); downs.clear(); downsUsed = 0; shine = false; shineK = 0; beside.clear(); if (n == 0) { refused = 0; rec.clear(); }
     if (n > 0 && rec.empty()) {   // the dream was skipped: dream a plain one, so that the last night still has its answer
         recCutX = 1.3f; recCutZ = -4.5f; for (int i = 0; i < 240; i++) { float u = std::min(1.f, i / 200.f); rec.push_back({1.6f - .4f * u, 6 - 9.1f * u, PI, P_FREE, 0}); } }
     for (size_t i = 0; i < cmds.size(); i++) if (cmds[i].op == "chapter" && atoi(cmds[i].a[0].c_str()) == n) { pc = i; break; } unlocked = std::max(unlocked, n); resume = n; run(); }
-void Director::title() { useSet(SET_ROAD, false); paused = false; lens = Lens(); page = Page(); show = Show(); lowK = 0; waveT = -1; if (recording) { recording = false; rec.clear(); } finaleT = -1; rewindK = 0; for (int q = 0; q < 2; q++) { tagEn[q].clear(); tagFr[q].clear(); } hintEn.clear(); hintFr.clear(); mode = M_TITLE; modeT = 0; menu = resume; w.p.x = 0; w.p.z = 1; w.p.yaw = -.42f; sewn = 0; sewTo = 1; sewSpeed = .22f; bars = barsTo = 0; fade = {0, 0, 0, 1}; fadeTo = {0, 0, 0, 0}; fadeSpeed = .8f; camDist = camDistTo = 8.2f; camPitch = camPitchTo = .16f; camMode = 1; camFix = camAt = {-1.9f, 1.75f, .2f}; synthMusic(TUNE_KNIGHTS); }
+void Director::title() { useSet(SET_ROAD, false); paused = false; lens = Lens(); page = Page(); din = -1; show = Show(); lowK = 0; waveT = -1; if (recording) { recording = false; rec.clear(); } finaleT = -1; rewindK = 0; for (int q = 0; q < 2; q++) { tagEn[q].clear(); tagFr[q].clear(); } hintEn.clear(); hintFr.clear(); mode = M_TITLE; modeT = 0; menu = resume; w.p.x = 0; w.p.z = 1; w.p.yaw = -.42f; sewn = 0; sewTo = 1; sewSpeed = .22f; bars = barsTo = 0; fade = {0, 0, 0, 1}; fadeTo = {0, 0, 0, 0}; fadeSpeed = .8f; camDist = camDistTo = 8.2f; camPitch = camPitchTo = .16f; camMode = 1; camFix = camAt = {-1.9f, 1.75f, .2f}; synthMusic(TUNE_KNIGHTS); }
 void Director::unplugged() { device = D_KEYS; if (mode == M_PLAY) paused = true; }
 void Director::escape() { if (mode == M_TITLE) return; if (mode == M_PLAY && !paused) { paused = true; synthSfx(SFX_UI); } else title(); }
 void Director::run() { while (waitFor == W_NONE && pc < cmds.size() && mode == M_PLAY) { const Cmd& c = cmds[pc++]; if (c.cond && c.cond != north) continue; if (!c.when.empty() && c.op != "gate" && c.op != "when" && !holds(c.when)) continue; if (!exec(c)) break; } }
@@ -148,10 +148,11 @@ bool Director::exec(const Cmd& c) {
     else if (o == "clare") { w.p.x = num(c, 0); w.p.z = num(c, 1); w.p.yaw = num(c, 2) * PI / 180; w.p.dx = std::sin(w.p.yaw); w.p.dz = std::cos(w.p.yaw); w.p.vx = w.p.vz = 0; camAt = {w.p.x, 1, w.p.z}; }
     else if (o == "actor") { Actor t; t.name = a(0); t.sheet = sheetOf(a(1)); t.x = t.tx = num(c, 2); t.z = t.tz = num(c, 3); t.yaw = num(c, 4) * PI / 180; t.clipAt = now; gfxNeedSheet(t.sheet, SHEETS[t.sheet].name); if (Actor* e = actor(t.name)) *e = t; else actors.push_back(t); }
     else if (o == "pose") { if (Actor* t = actor(a(0))) { t->clip = a(1); t->clipAt = now; if (t->clip == "free") t->still = "free"; if (c.a.size() > 2) t->yaw = num(c, 2) * PI / 180; } else { int k = kindOf(a(0)); for (Enemy& e : w.e) if (e.on && e.kind == k && !e.lie) { Actor t; t.name = a(0); t.sheet = KIND_SHEET[k]; if (k == K_MOCHI) t.scale = CAT_BIG; t.x = t.tx = e.x; t.z = t.tz = e.z; t.yaw = e.yaw; t.clip = a(1); t.clipAt = now; e.on = 0; actors.push_back(t); break; } } }
-    else if (o == "move") { if (Actor* t = actor(a(0))) { t->tx = num(c, 1); t->tz = num(c, 2); t->speed = num(c, 3, 2); } }
+    else if (o == "move") { if (Actor* t = actor(a(0))) { if (a(1) == "clare") { const float dx = t->x - w.p.x, dz = t->z - w.p.z, d = std::max(.01f, std::hypot(dx, dz)), gap = num(c, 2, 1.5f); t->tx = w.p.x + dx / d * gap + num(c, 4); t->tz = w.p.z + dz / d * gap; } else { t->tx = num(c, 1); t->tz = num(c, 2); } t->speed = num(c, 3, 2); } }   /* `move NAME clare GAP SPEED ASIDE`: up to her, wherever she stands */
     else if (o == "gone") { if (Actor* t = actor(a(0))) { t->alphaTo = 0; burst({t->x, 1, t->z}, 26, {1.2f, 1.1f, 1.3f, 0}, 1.6f, 1, 1.5f); } }
-    else if (o == "page") { page.on = a(0) != "off"; if (page.on) { page.name = a(0); gfxArcana(page.name.c_str()); if (page.k <= 0) page.t = 0; } }
-    else if (o == "low") { lens.on = a(0) != "off"; if (lens.on) { lens.to = {num(c, 0), 0, num(c, 1)}; lens.dTo = num(c, 2, 4); lens.hTo = num(c, 3, 1); if (lens.k <= .001f) { lens.at = lens.to; lens.d = lens.dTo; lens.h = lens.hTo; if (fade.w > .95f) lens.k = 1; } } }   // in the dark it is there at once
+    else if (o == "page") { page.on = a(0) != "off"; if (page.on) { page.name = a(0); page.cut = a(1) == "cut"; gfxArcana(page.name.c_str()); if (page.k <= 0 || page.cut) page.t = 0; } }
+    else if (o == "din") din = a(0) == "wake" ? DIN_WAKE : -1;
+    else if (o == "low") { lens.on = a(0) != "off"; if (lens.on) { lens.to = a(0) == "clare" ? V3{w.p.x + num(c, 1), 0, w.p.z} : V3{num(c, 0), 0, num(c, 1)}; lens.dTo = num(c, 2, 4); lens.hTo = num(c, 3, 1); if (lens.k <= .001f) { lens.at = lens.to; lens.d = lens.dTo; lens.h = lens.hTo; if (fade.w > .95f) lens.k = 1; } } }   // in the dark it is there at once
     else if (o == "unseen") { if (Actor* t = actor(a(0))) t->alpha = t->alphaTo = NOBODY; }
     else if (o == "seen") { if (Actor* t = actor(a(0))) { t->alphaTo = 1; t->sewing = 1 / std::max(.1f, num(c, 1, 1)); synthSfx(SFX_SEW, .8f); for (int i = 0; i < 4; i++) burst({t->x, .4f + .5f * i, t->z}, 12, {1.3f, 1.2f, 1.1f, 0}, 1.1f, 1, .8f); } }
     else if (o == "thud") { if (Actor* t = actor(a(0))) thud(*t); }
@@ -337,7 +338,8 @@ void Director::tick(const Keys& k0) {
     if (hintT <= 0 && mode == M_PLAY && !hintEn.empty() && (waitFor == W_SLIP || waitFor == W_STRUCK || waitFor == W_FINALE || stillT > (waitFor == W_EXPLORE ? STILL_TIME : 0))) hintT = 11;   // whoever has not done it yet reads it again
     if (!w.slapT) hintT -= DT; barkT -= DT; thinkT -= DT; float dy = camQ * PI / 2 - camYaw; camYaw += dy * .10f;
     for (Part& q : parts) { q.life -= DT * (w.p.sight ? .25f : 1); q.p = q.p + q.v * (DT * (w.p.sight ? .25f : 1)); q.v.y -= (q.kind == 1 ? 3.5f : 7) * DT; q.v = q.v * (q.kind == 1 ? .955f : .985f); if (q.p.y < .03f) { q.p.y = .03f; q.v = q.v * .6f; q.v.y = 0; } } parts.erase(std::remove_if(parts.begin(), parts.end(), [](const Part& p) { return p.life <= 0; }), parts.end()); lands.erase(std::remove_if(lands.begin(), lands.end(), [&](const Land& l) { return now - l.at > .6; }), lands.end());
-    if (Actor* t = pushed.empty() ? nullptr : actor(pushed)) { float dx = w.p.x + w.p.dx * PUSH_GAP - w.p.dz * PUSH_SIDE - t->x, dz = w.p.z + w.p.dz * PUSH_GAP + w.p.dx * PUSH_SIDE - t->z; rolled += std::hypot(dx, dz) * PUSH_EASE; t->x = t->tx = t->x + dx * PUSH_EASE; t->z = t->tz = t->z + dz * PUSH_EASE; t->yaw += std::remainder(w.p.yaw - t->yaw, 2 * PI) * PUSH_EASE; }
+    if (Actor* t = pushed.empty() ? nullptr : actor(pushed)) { float dx = w.p.x + w.p.dx * PUSH_GAP - w.p.dz * PUSH_SIDE - t->x, dz = w.p.z + w.p.dz * PUSH_GAP + w.p.dx * PUSH_SIDE - t->z; rolled += std::hypot(dx, dz) * PUSH_EASE; t->x = t->tx = t->x + dx * PUSH_EASE; t->z = t->tz = t->z + dz * PUSH_EASE; t->yaw += std::remainder(w.p.yaw - t->yaw, 2 * PI) * PUSH_EASE;
+        for (const Solid& s : set.solids) { const float ox = t->x - s.x, oz = t->z - s.z, d = std::hypot(ox, oz), out = s.r + CHAIR_R; if (d < out && d > .01f) { t->x = t->tx = s.x + ox / d * out; t->z = t->tz = s.z + oz / d * out; } } t->x = t->tx = clamp(t->x, set.x0, set.x1); }   /* its wheels go through nothing */
     if (Actor* t = beside.empty() ? nullptr : actor(beside)) { float gx = w.p.x - std::cos(camYaw) * BESIDE_SIDE - std::sin(camYaw) * BESIDE_BACK, gz = w.p.z + std::sin(camYaw) * BESIDE_SIDE - std::cos(camYaw) * BESIDE_BACK; if (std::hypot(gx - t->x, gz - t->z) > BESIDE_SLACK) { t->tx = gx; t->tz = gz; t->speed = BESIDE_SPEED; } }
     if (flake) { float sway = .08f * std::sin((float)now * 1.1f); V3 to{w.p.x - w.p.dz * FLAKE_R + w.p.dx * sway, w.p.height() + FLAKE_H + FLAKE_BOB * std::sin((float)now * 1.7f), w.p.z + w.p.dx * FLAKE_R + w.p.dz * sway}; V3 d = to - flakeP; flakeP = std::hypot(d.x, d.z) > FLAKE_SNAP ? to : flakeP + d * FLAKE_EASE; flakeIn = std::min(1.f, flakeIn + DT);
         bool far = (waitFor == W_LINE && curLine >= 0 && cmds[curLine].op == "say" && cmds[curLine].a[0] == "desiris" && !actor("desiris")) || (barkT > 0 && barkWhoEn.rfind("DESIRIS", 0) == 0); flakeTalk = ease(flakeTalk, far ? 1.f : 0.f, .12f); if (mode == M_PLAY && !real() && (int)(now * HZ) % FLAKE_DUST == 0) { burst(flakeP, 1, {.8f, 1.0f, 1.4f, 0}, .18f, 0, .1f); if (!parts.empty()) parts.back().size = FLAKE_SPECK; } }
@@ -383,7 +385,8 @@ void Director::tick(const Keys& k0) {
 
 // The other world has no music. It has a din, feet, wheels, and cloth that rips.
 void Director::noises() {
-    synthDin(!set.look.real || mode != M_PLAY ? DIN_NONE : set.look.indoor ? DIN_ROOM : DIN_STREET, clamp((sewn - REAL_ENDS) / (.75f - REAL_ENDS), 0, 1)); const float STRIDE = .80f, NEAR = 3.2f, PAN = 7, LEAP = 1, JOINT = 1.2f;
+    if (din >= 0) { synthDin(din, 1); return; }
+    synthDin(!set.look.real || mode != M_PLAY ? DIN_NONE : place.empty() ? (set.look.indoor ? DIN_ROOM : DIN_STREET) : theme == "cafe" ? DIN_CAFE : theme == "photo" ? DIN_STUDIO : theme == "hifi" ? DIN_HIFI : set.look.indoor ? DIN_ROOM : DIN_STREET, clamp((sewn - REAL_ENDS) / (.75f - REAL_ENDS), 0, 1)); const float STRIDE = .80f, NEAR = 3.2f, PAN = 7, LEAP = 1, JOINT = 1.2f;
     for (Actor& a : actors) { const float d = std::hypot(a.x - a.wasX, a.z - a.wasZ); a.wasX = a.x; a.wasZ = a.z; if (!real() || a.name == pushed || d > LEAP) continue; if ((a.trod += d) < STRIDE) continue; a.trod = 0; const float off = std::hypot(a.x - w.p.x, a.z - w.p.z); synthSfx(SFX_SHOE, NEAR / (NEAR + off * off * .35f), (a.x - w.p.x) / PAN, a.name.compare(0, 4, "lady") == 0 ? 1.5f : .85f); }
     if (!real() || pushed.empty()) return; const float v = std::hypot(w.p.x - rollX, w.p.z - rollZ); rollX = w.p.x; rollZ = w.p.z; if (v < LEAP) synthRoll(v / DT); if (v < LEAP && !set.look.indoor && (jolt += v) > JOINT) { jolt = 0; synthSfx(SFX_JOINT, .8f); } }
 
@@ -488,7 +491,7 @@ void Director::drawWorld(Frame& f, const World& W, bool visions) {
 
 // Nobody tells the renderer who is who: a body is found again by its sheet and by being the nearest one to where it was.
 // How much hair and cloth swing: the machine is stiff, a veil of snow and a scarf of wind are not.
-static float looseness(int sheet) { switch (sheet) { case SH_SEAM: return 0; case SH_WHEEL: return .5f; case SH_GUARD: case SH_LANCER: case SH_ARCHER: case SH_BRUTE: case SH_CITYA: return .6f; case SH_DESIRIS: return 1.5f; case SH_SPIROLO: return 1.8f; case SH_SKIV: case SH_SHADOW: return 2; case SH_AMBLICO: case SH_MAN: return 1.5f; default: return 1; } }
+static float looseness(int sheet) { switch (sheet) { case SH_SEAM: return 0; case SH_WHEEL: return .5f; case SH_GUARD: case SH_LANCER: case SH_ARCHER: case SH_BRUTE: case SH_CITYA: case SH_CITYB: case SH_CITYC: case SH_CITYD: case SH_CITYE: return .6f; case SH_DESIRIS: return 1.5f; case SH_SPIROLO: return 1.8f; case SH_SKIV: case SH_SHADOW: return 2; case SH_AMBLICO: case SH_MAN: return 1.5f; default: return 1; } }
 const float WAKE_REACH = 1.4f, WAKE_EASE = .30f, WAKE_MAX = 14, BURST_FADE = 4.5f;
 void Director::trail(Frame& f) {
     std::vector<Wake> next; for (Sprite& s : f.sprites) { if (s.ghost > 0) continue;
@@ -558,8 +561,8 @@ void Director::ui(Frame& f) {
     if (real()) {                                  // a film of our days: white letters, no frame, no gold
         rect(0, 720, 1280, -250, {0, 0, 0, .55f * (waitFor == W_LINE ? 1 : 0)}, 5);
         if (cardT >= 0) for (const Cmd& q : cmds) if (q.op == "chapter" && atoi(q.a[0].c_str()) == chapter) { float a = clamp(cardT * .9f - .5f, 0, 1) * clamp((CARD_T - cardT) * 1.2f, 0, 1); std::string s; for (char c : tr(q.en, q.fr)) { s += c; if ((c & 0xC0) != 0xC0) s += ' '; } cardShade(a); text(f, 0, 38, 640, 366, s, A(PALE, a), 1); if (const Cmd* g = goalOf(&q)) text(f, 0, 24, 640, 424, tr(g->en, g->fr), A(PALE, a), 1); }
-        busts(f);
-        if (waitFor == W_LINE && curLine >= 0) { const Cmd& c = cmds[curLine]; const bool me = c.op == "line", two = bust[1].on && bust[0].on; int shown = (int)((now - lineAt) * TYPE_CPS); const float cx = two || bust[0].on == bust[1].on ? 640 : bust[0].on ? 840 : 440; std::vector<std::string> L = wrap(0, 31, tr(c.en, c.fr), two ? 500 : 660); float y = 652 - 38.f * (L.size() - 1); text(f, 0, 17, cx, y - 38, me ? "Clare" : "Desiris", {.80f, .82f, .84f, .85f}, 1); for (const std::string& l : L) { const float half = text(f, 0, 31, 0, 0, l, {0, 0, 0, 0}) * .5f; text(f, 0, 31, cx - half, y, l, {1, 1, 1, 1}, 0, std::max(0, shown)); shown -= (int)utf8(l).size() + 1; y += 38; } return; }
+        pageUi(f); streetUi(f); busts(f);
+        if (waitFor == W_LINE && curLine >= 0) { const Cmd& c = cmds[curLine]; const bool me = c.op == "line", two = bust[1].on && bust[0].on; const std::string who = tr(c.whoEn, c.whoFr); int shown = (int)((now - lineAt) * TYPE_CPS); const float cx = two || bust[0].on == bust[1].on ? 640 : bust[0].on ? 840 : 440; std::vector<std::string> L = wrap(0, 31, tr(c.en, c.fr), two ? 500 : 660); float y = 652 - 38.f * (L.size() - 1); text(f, 0, 17, cx, y - 38, me ? std::string("Clare") : who == "DESIRIS WINTER" || who == "DESIRIS" ? std::string("Desiris") : who, {.80f, .82f, .84f, .85f}, 1); for (const std::string& l : L) { const float half = text(f, 0, 31, 0, 0, l, {0, 0, 0, 0}) * .5f; text(f, 0, 31, cx - half, y, l, {1, 1, 1, 1}, 0, std::max(0, shown)); shown -= (int)utf8(l).size() + 1; y += 38; } return; }
         const std::string& s = hintT > 0 && w.ally ? tr(hintEn, hintFr) : tr(thinkEn, thinkFr); const float a = hintT > 0 && w.ally ? clamp(hintT, 0, 1) * clamp((11 - hintT) * 2, 0, 1) : clamp(thinkT, 0, 1); if (a > 0) { std::vector<std::string> L = wrap(0, 25, s, 900); for (size_t i = 0; i < L.size(); i++) text(f, 0, 25, 640, 660 - 32.f * (L.size() - 1 - i), L[i], {1, 1, 1, .92f * a}, 1); } return; }
     if (show.on) { arcanaUi(f); return; }
     pageUi(f);

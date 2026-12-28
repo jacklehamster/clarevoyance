@@ -867,3 +867,99 @@ say dad HER FATHER | SON PÈRE : Go on. Eat without me. | Va. Mange sans moi.
 line [smile] I will keep you a plate. | Je te garderai une assiette.
 end
 explore
+
+# ============================================================ THE OTHER WORLD (chapter 7): the shops of the street. Real, no arch, no thread, no game; `let ninth` is the ninth day
+place cafe cafe THE CAFE | LE CAFÉ
+build
+wear gown
+allow move
+clare 2.3 1.45 270
+gate 3.95 1.45 -90 back : The street | La rue
+actor desiris wheel 1.7 1.45 270
+push desiris
+actor waitress cityc -1.2 -4.28 0
+actor guest cityd -3.72 -.85 90
+actor guest2 citya -1.9 2.5 200
+camera 7.6 .27 follow
+when talk waitress
+say waitress The waitress | La serveuse : The usual, girls? | Comme d'habitude, les filles ?
+!ninth>=1 line [doubt] We have never been here. | On n'est jamais venues ici.
+!ninth>=1 say waitress The waitress | La serveuse : Every Tuesday. The table by the window, and two hot chocolates. | Tous les mardis. La table près de la fenêtre, et deux chocolats chauds.
+!ninth>=1 say desiris [surprised] DESIRIS WINTER | DESIRIS WINTER : It is hot. I am holding it, and it does not freeze. | C'est chaud. Je la tiens dans mes mains, et elle ne gèle pas.
+!ninth>=1 line [calm] What happened, before, when you held a cup? | Il se passait quoi, avant, quand vous teniez une tasse ?
+!ninth>=1 say desiris [sad] DESIRIS WINTER | DESIRIS WINTER : What happened to everything I touched. | La même chose qu'à tout ce que je touchais.
+!ninth>=1 line [smile] Then drink slowly. | Alors buvez lentement.
+?ninth>=1 say desiris [smile] DESIRIS | DESIRIS : Yes. The usual. | Oui. Comme d'habitude.
+?ninth>=1 line [worried] Desiris. It is not Tuesday. It was not Tuesday yesterday either. | Desiris. On n'est pas mardi. Hier non plus, on n'était pas mardi.
+?ninth>=1 say desiris [calm>sad] DESIRIS | DESIRIS : I know. Let me finish my cup. | Je sais. Laisse-moi finir ma tasse.
+end
+when talk guest
+say guest A customer | Un client : They always sit there, those two. They fight, and then they share a cake. | Elles s'assoient toujours là, ces deux-là. Elles se disputent, et puis elles partagent un gâteau.
+end
+when talk guest2
+say guest2 A customer | Un client : I'm waiting for someone. It's only three o'clock. | J'attends quelqu'un. Il n'est que trois heures.
+end
+explore
+
+place photo photo THE PHOTOGRAPHER | LE PHOTOGRAPHE
+build
+wear gown
+allow move
+clare 2.3 1.45 270
+gate 3.95 1.45 -90 back : The street | La rue
+actor desiris wheel 1.7 1.45 270
+push desiris
+actor photographer citye -2.6 -4.22 0
+camera 7.6 .27 follow
+when talk photographer
+say photographer The photographer | Le photographe : Ah, there you are! Your picture is ready. The one from last summer. | Ah, vous voilà ! Votre photo est prête. Celle de l'été dernier.
+!ninth>=1 bars 1
+!ninth>=1 page photo
+!ninth>=1 wait 1.4
+!ninth>=1 think It is the two of us, by the sea. We are smiling. | C'est nous deux, au bord de la mer. On sourit.
+!ninth>=1 wait 4.6
+!ninth>=1 page off
+!ninth>=1 wait .5
+!ninth>=1 line [worried] I met you yesterday. You were trying to kill me. | Je vous ai rencontrée hier. Vous essayiez de me tuer.
+!ninth>=1 say desiris [sad] DESIRIS WINTER | DESIRIS WINTER : I looked happy. | J'avais l'air heureuse.
+!ninth>=1 bars 0
+?ninth>=1 line [doubt] You gave it to us already. | Vous nous l'avez déjà donnée.
+?ninth>=1 say photographer The photographer | Le photographe : Your picture is ready. | Votre photo est prête.
+?ninth>=1 say desiris [sad] DESIRIS | DESIRIS : I kept it, you know. It is empty this morning. | Je l'ai gardée, tu sais. Ce matin, elle est vide.
+end
+explore
+
+place hifi hifi HIFI | HIFI
+build
+wear gown
+allow move
+clare 2.3 1.45 270
+gate 3.95 1.45 -90 back : The street | La rue
+actor desiris wheel 1.7 1.45 270
+push desiris
+actor clerk citya 2.5 -4.28 0
+actor tiny clare -1.2 -2.40 90
+size tiny .27
+lift tiny .80
+noshadow tiny
+!ninth>=1 pose tiny run
+!ninth>=1 fly tiny -1.70 -2.40 -.70 -2.40 .80 3.6
+?ninth>=1 pose tiny idle 0
+camera 7.2 .24 follow
+when near -1.2 -1.4 1.5
+!ninth>=1 say desiris [surprised>surprised] DESIRIS WINTER | DESIRIS WINTER : There is somebody in that box. She is very small. | Il y a quelqu'un dans cette boîte. Elle est toute petite.
+!ninth>=1 line [worried] She has my cloak. | Elle a ma cape.
+?ninth>=1 line [surprised] She is not running any more. | Elle ne court plus.
+?ninth>=1 say desiris [worried>worried] DESIRIS | DESIRIS : She is looking at us. | Elle nous regarde.
+end
+when talk clerk
+say clerk The shopkeeper | Le vendeur : That one? An old game. A girl who sees the future and tries to get home. | Celui-là ? Un vieux jeu. Une fille qui voit l'avenir et qui essaie de rentrer chez elle.
+line [doubt] And who is playing? | Et qui est-ce qui joue ?
+say clerk The shopkeeper | Le vendeur : Nobody. It plays by itself. | Personne. Il joue tout seul.
+!ninth>=1 say desiris [calm] DESIRIS WINTER | DESIRIS WINTER : Is there a witch in it? | Est-ce qu'il y a une sorcière, dedans ?
+!ninth>=1 say clerk The shopkeeper | Le vendeur : The ice witch? She's everybody's favourite. | La sorcière des glaces ? C'est la préférée de tout le monde.
+!ninth>=1 say desiris [smile] DESIRIS WINTER | DESIRIS WINTER : ...Naturally. | ...Naturellement.
+?ninth>=1 line [determined] How does it end? | Et comment ça finit ?
+?ninth>=1 say clerk The shopkeeper | Le vendeur : She wakes up. | Elle se réveille.
+end
+explore

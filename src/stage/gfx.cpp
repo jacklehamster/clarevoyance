@@ -108,7 +108,7 @@ int gfxMesh(const std::vector<Vtx>& v, const std::vector<uint32_t>& idx, int reu
 bool gfxSheetReady(int id) { return sheetLayer.count(id) > 0; }
 void gfxDropSheets() { sheetLayer.clear(); }
 static int picture(const std::string& name) {
-    static std::vector<std::pair<std::string, GLuint>> all; for (size_t i = 0; i < all.size(); i++) if (all[i].first == name) return (int)all[i].second; int w, h, n; std::string p = dir + "/" + name + ".png"; unsigned char* px = stbi_load(p.c_str(), &w, &h, &n, 4); if (!px) { fprintf(stderr, "picture missing %s\n", p.c_str()); return -1; }
+    static std::vector<std::pair<std::string, GLuint>> all; for (size_t i = 0; i < all.size(); i++) if (all[i].first == name) return (int)all[i].second; int w, h, n; std::string p = dir + "/" + name + ".png"; unsigned char* px = stbi_load(p.c_str(), &w, &h, &n, 4); if (!px) px = stbi_load((dir + "/" + name + ".jpg").c_str(), &w, &h, &n, 4);   /* what is not drawn in flat colours */ if (!px) { fprintf(stderr, "picture missing %s\n", p.c_str()); return -1; }
     for (int i = 0; i < w * h; i++) for (int k = 0; k < 3; k++) px[i * 4 + k] = (unsigned char)(px[i * 4 + k] * px[i * 4 + 3] / 255); GLuint t = tex2d(w, h, GL_RGBA8, GL_RGBA, GL_UNSIGNED_BYTE, GL_LINEAR, px); stbi_image_free(px); all.push_back({name, t}); return (int)t; }
 int gfxFace(const char* name) { return picture(std::string("face_") + name); }
 int gfxArcana(const char* name) { return picture(std::string("arc_") + name); }

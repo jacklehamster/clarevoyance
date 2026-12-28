@@ -285,11 +285,12 @@ void prop(Set& s, Builder& b, const Prop& q, const Theme& T, int sd) {
 }
 }  // namespace
 
-bool knownTheme(const std::string& t) { return theme(t) != nullptr; }
+static bool isShop(const std::string& t) { return t == "cafe" || t == "photo" || t == "hifi"; }   // inside, in the other world: modern.cpp
+bool knownTheme(const std::string& t) { return theme(t) != nullptr || isShop(t); }
 bool knownProp(const std::string& k) { for (const char* p : PROPS) if (k == p) return true; return false; }
 
 Set buildRegion(const std::string& name, const std::vector<Lane>& lanes, const std::vector<Prop>& props, int seed, int mesh) {
-    Set s; Builder b; const Theme* tp = theme(name); const Theme& T = tp ? *tp : THEMES[0]; Frame& f = s.look; s.lanes = lanes; s.snow = false;
+    Set s; Builder b; if (isShop(name)) { shop(s, b, name); s.mesh = gfxMesh(b.v, b.i, mesh); return s; } const Theme* tp = theme(name); const Theme& T = tp ? *tp : THEMES[0]; Frame& f = s.look; s.lanes = lanes; s.snow = false;
     float k = T.sky; f.skyTop = hex(T.skyTop, k); f.skyHor = hex(T.skyHor, k); f.ambUp = hex(T.amb, T.ambK); f.ambDown = hex(T.amb, T.ambK * .5f); f.moonDir = T.moonDir; f.moonCol = hex(T.moon, T.moonK); f.fogCol = hex(T.fog, T.fogK); f.fogDen = T.fogDen; f.fogH = .16f; f.shafts = T.shafts; f.air = .8f; f.snowfall = T.snowfall; f.snowCol = {1, 1, 1}; f.stars = T.stars; f.moonDisc = T.stars; f.post.exposure = T.exposure;
     if (name == "reverse" || name == "well") { f.snowUp = 1; f.snowfall = std::max(f.snowfall, .25f); }
     s.x0 = s.z0 = 1e9f; s.x1 = s.z1 = -1e9f; for (const Lane& l : lanes) { s.x0 = std::min(s.x0, std::min(l.x0, l.x1) - l.r); s.x1 = std::max(s.x1, std::max(l.x0, l.x1) + l.r); s.z0 = std::min(s.z0, std::min(l.z0, l.z1) - l.r); s.z1 = std::max(s.z1, std::max(l.z0, l.z1) + l.r); }

@@ -21,6 +21,7 @@ const float LOW_T = 1.15f, HELD_T = 1.35f, FREE_T = .95f, BROKEN_T = .55f, RIP_T
 const float ASIDE = 1.55f, ASIDE_V = 4.2f;    // how far to the side of the caster Clare stands in the picture; how fast she is pushed there, m/s
 const float LOW_EYE = .16f, LOW_AIM = 1.02f, LOW_NEAR = 2.9f, LOW_FOV = .86f, LOW_IN = 7.5f, LOW_OUT = 3.2f;    // the camera near the ground: how high it is, what height it looks at, how far, how wide; how quickly it goes down and comes back
 const float LENS_IN = .9f, LENS_OUT = 1.1f, LENS_GLIDE = 1.9f, LENS_FOV = .80f;    // the same, held by the story (`low`): how fast it goes down, comes back, glides; how wide
+const float CUT_WIDE = 1.06f, CUT_NEARER = .10f, CUT_SHAKE = 9, CUT_HAND = 2.2f;   // a page that is cut in: how near, how fast it comes, how much it shakes at first and all along
 const float PAGE_IN = 1.5f, PAGE_OUT = 1.1f, PAGE_WIDE = 1.02f, PAGE_NEARER = .008f, PAGE_TOP = -58, PAGE_GLOW_X = .5f, PAGE_GLOW_Y = .262f;    // a page: how fast it comes and goes, how wide, how much nearer each second; where its small light is (the eyes of the cat)
 const float THREE_QUARTERS = .785f;       // they turn to us for the gesture, still looking towards the fight
 const float RING_FAR = 11, RING_T = .75f;
@@ -142,8 +143,9 @@ void Director::arcanaBodies(Frame& f) {
 
 // A page of the story: somebody looks at something, and nobody speaks. It comes nearer, hardly.
 void Director::pageUi(Frame& f) {
-    page.k = clamp(page.k + (page.on ? PAGE_IN : -PAGE_OUT) * STEP, 0, 1); if (page.k <= 0) return; page.t += STEP; Arcana& A = f.arcana; A.in = page.k; A.k = 0; A.flash = 0; Panel& p = A.p[0]; p.art = gfxArcana(page.name.c_str()); p.ice = -1; p.go = 0; p.n = 0; p.deep = {.03f, .035f, .10f}; p.col = {.10f, .30f, .22f};
-    p.w = 1280 * (PAGE_WIDE + PAGE_NEARER * std::min(page.t, 12.f)); p.h = p.w * DRAWN_H / DRAWN_W; p.x = 640 - p.w * .5f; p.y = PAGE_TOP - (p.h - 1280.f * DRAWN_H / DRAWN_W) * .3f; p.hx = p.x + PAGE_GLOW_X * p.w; p.hy = p.y + PAGE_GLOW_Y * p.h; }
+    if (page.cut) page.k = page.on ? 1 : 0; else page.k = clamp(page.k + (page.on ? PAGE_IN : -PAGE_OUT) * STEP, 0, 1); if (page.k <= 0) return; page.t += STEP; Arcana& A = f.arcana; A.in = page.k; A.k = 0; A.flash = 0; Panel& p = A.p[0]; p.art = gfxArcana(page.name.c_str()); p.ice = page.cut || real() ? -2 : -1;   /* no snow, no green eyes over it */ p.go = 0; p.n = 0; p.deep = {.03f, .035f, .10f}; p.col = {.10f, .30f, .22f};
+    p.w = 1280 * (PAGE_WIDE + PAGE_NEARER * std::min(page.t, 12.f)); p.h = p.w * DRAWN_H / DRAWN_W; p.x = 640 - p.w * .5f; p.y = PAGE_TOP - (p.h - 1280.f * DRAWN_H / DRAWN_W) * .3f; p.hx = p.x + PAGE_GLOW_X * p.w; p.hy = p.y + PAGE_GLOW_Y * p.h;
+    if (page.cut) { const float z = CUT_WIDE + CUT_NEARER * page.t, q = (float)now, n = CUT_SHAKE * std::exp(-page.t * 2.2f) + CUT_HAND; p.w = 1280 * z; p.h = p.w * DRAWN_H / DRAWN_W; p.x = 640 - p.w * .5f + n * (std::sin(q * 23) + .6f * std::sin(q * 41 + 1)); p.y = 360 - p.h * .5f + n * (std::sin(q * 27 + 2) + .5f * std::sin(q * 47)); } }   // held by somebody who is running
 
 void Director::arcanaUi(Frame& f) {
     if (show.cmd < 0) return; const Cmd& c = cmds[show.cmd]; const int st0 = show.stage; const bool two = show.join == '+', broken = show.join == '>'; Arcana& A = f.arcana;

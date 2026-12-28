@@ -1,5 +1,6 @@
 // sets.h — the places of the game: geometry, lights, weather and walls.
 #pragma once
+#include <string>
 #include <vector>
 #include "../stage/build.h"
 #include "sim.h"
@@ -16,7 +17,7 @@ struct Set {
     float round = 0;                      // or a disc of this radius around the origin
     bool snow = true;                     // the ground keeps footprints
 };
-void street(Set& s, st::Builder& b); void ward(Set& s, st::Builder& b);   // modern.cpp: the other world
+void street(Set& s, st::Builder& b); void ward(Set& s, st::Builder& b); void shop(Set& s, st::Builder& b, const std::string& what);   // modern.cpp: the other world (what: cafe, photo, hifi)
 // `dream`: the plaza as Clare dreams it, the lab as the Doctor shows it. Reuses mesh slot `mesh`.
 Set buildSet(int id, bool dream, int mesh);
 }  // namespace sol

@@ -2,6 +2,55 @@
 # Text is "English | Français". Commands are explained in src/solstice/director.cpp.
 # Coordinates in metres: x right, z towards the camera at yaw 0.
 
+# The street of the other world: doors, and people who answer. The same words on the ninth day (var ninth), and that is the point.
+block street
+gate -6.75 -19.15 90 hifi : HIFI: televisions | HIFI : télévisions
+gate 10.55 -14.85 -90 cafe : The café | Le café
+gate 10.55 -20.85 -90 photo : The photographer | Le photographe
+actor seller cityc -6.2 -8.7 90
+actor old cityd -5.7 -22.3 90
+actor kid citye 9.9 -17.6 -90
+size kid .78
+when talk seller
+say seller The ice-cream seller | Le marchand de glaces : What flavour, ladies? | Quel parfum, mesdames ?
+say desiris [calm] DESIRIS WINTER | DESIRIS WINTER : Snow. | Neige.
+say seller The ice-cream seller | Le marchand de glaces : Snow isn't a flavour. | La neige, c'est pas un parfum.
+say desiris [cold] DESIRIS WINTER | DESIRIS WINTER : It was the only one, at home. | C'était le seul, chez moi.
+end
+when talk old
+say old Somebody old | Quelqu'un de très âgé : Ah, the two from the third floor! So the doctor lets you out now? | Ah, les deux du troisième étage ! Le docteur vous laisse sortir, maintenant ?
+line [doubt] You know us? | Vous nous connaissez ?
+say old Somebody old | Quelqu'un de très âgé : You always tell me about your sword. And she about her castle. It passes the time. | Vous me parlez toujours de votre épée. Et elle, de son château. Ça fait passer le temps.
+?ninth>=1 line [determined] You told us so yesterday. | Vous nous l'avez déjà dit hier.
+?ninth>=1 say old Somebody old | Quelqu'un de très âgé : Ah, the two from the third floor! | Ah, les deux du troisième étage !
+end
+when talk kid
+say kid A child | Un enfant : You're the girl from the game! | T'es la fille du jeu !
+line [surprised] What game? | Quel jeu ?
+say kid A child | Un enfant : The one on the television, in the shop across the road. Can you really see the future? | Celui de la télé, dans le magasin d'en face. Tu vois vraiment l'avenir ?
+line [sad] Not any more. | Plus maintenant.
+end
+when talk lady
+say lady The lady with the yellow bag | La dame au sac jaune : Good morning! Lovely sunshine, isn't it? | Bonjour ! Quel beau soleil, n'est-ce pas ?
+!ninth>=1 say desiris [surprised>smile] DESIRIS WINTER | DESIRIS WINTER : ...Good morning. Nobody ever says that to me. | ...Bonjour. On ne me dit jamais ça.
+?ninth>=1 line [doubt] Lovely sunshine. Yes. Again. | Quel beau soleil. Oui. Encore.
+end
+when talk man
+say man A man in a hurry | Un homme pressé : Sorry, I'm late. Is it three already? | Pardon, je suis en retard. Il est déjà trois heures ?
+end
+when talk man2
+say man2 A passer-by | Un passant : The hospital? Straight on. You can't miss it: everything leads back there. | L'hôpital ? Tout droit. Vous ne pouvez pas le rater : tout y ramène.
+end
+when talk lady2
+say lady2 A passer-by | Une passante : Nice pyjamas. Very brave. | Joli pyjama. C'est courageux.
+line [annoyed] It is not mine. | Il n'est pas à moi.
+end
+when near -6.6 -25.2 1.7
+!ninth>=1 think "Back in five minutes." | « De retour dans cinq minutes. »
+?ninth>=1 think "Back in five minutes." It said so yesterday, too. | « De retour dans cinq minutes. » Hier aussi, c'était écrit.
+end
+end
+
 # ============================================================ BETWEEN TWO CHAPTERS
 # An abstract room, drawn in chalk: the Haberdasher waits there with three things (`gift`, in places.cpp: each changes one thing,
 # for good, by a lot). She says a word about whatever Clare comes near; {strike} takes it. `use threads` ends every chapter but these (nor the fourth: the cat is not home yet):
@@ -1854,13 +1903,51 @@ line [surprised] I didn't see him coming. I see EVERYTHING coming. | Je ne l'ai 
 say mad [grin] DR. MAD | DR. MAD : One sees the future. The other freezes the present. What splendid subjects for an experiment! | L'une voit l'avenir. L'autre gèle le présent. Quels beaux sujets d'expérience !
 say desiris [angry] DESIRIS WINTER | DESIRIS WINTER : Get off my lake. | Hors de mon lac.
 say mad [mad>surprised] DR. MAD | DR. MAD : I shall take both. | Je prends les deux.
-sfx slam
-music none
-fade 1 1 1 1 .5
-wait 1.5
+camera 7.5 .22 follow
+move mad clare 1.1 1.5 1.1
+low clare .5 4.4 1.05
+wait 1.9
+line [worried] Stay where you are. | Restez où vous êtes.
+say mad [calm>surprised] DR. MAD | DR. MAD : Playtime is over, both of you. Time to come back to reality. | Fini de jouer, toutes les deux. Il est temps de revenir à la réalité.
+wait .5
+din wake
+bars 0
+page wake_a cut
+wait 1.1
+page wake_b cut
+wait 1.0
+page off
+wait .16
+page wake_c cut
+wait .85
+page off
+wait .12
+page wake_d cut
+wait .85
+page wake_a cut
+wait .28
+page wake_b cut
+wait .28
+page off
+wait .10
+page wake_c cut
+wait .22
+page wake_d cut
+wait .22
+page wake_e cut
+wait .9
+page wake_f cut
+wait 1.2
+fade 1 1 1 1 0
+low off
+wait .05
+page off
+din off
+wait 1.8
 
 chapter 7 THE WHITE CITY | LA VILLE BLANCHE
 goal The Doctor has taken Clare and Desiris. They wake up elsewhere, without their powers. | Le docteur a enlevé Clare et Desiris. Elles se réveillent ailleurs, sans leurs pouvoirs.
+let ninth 0
 set lab dream
 music none
 wear gown
@@ -1938,7 +2025,7 @@ push desiris
 actor man citya -5.5 0 0
 fly man -5.5 -46 -5.5 8 0 27
 actor lady cityb -2.7 0 180
-fly lady -2.7 9 -2.7 -46 0 24
+fly lady -3.3 9 -3.3 -46 0 24
 actor man2 citya 8.6 0 0
 fly man2 8.6 9 8.6 -50 0 31
 actor lady2 cityb 6.6 0 0
@@ -1970,9 +2057,13 @@ bars 1
 line [doubt] Why do the iron carts not move? | Pourquoi les chariots de fer n'avancent pas ?
 say desiris [calm] DESIRIS WINTER | DESIRIS WINTER : The lamp is red. I think they obey it. | La lampe est rouge. Je crois qu'ils lui obéissent.
 line [doubt] And whom does the lamp obey? | Et la lampe, elle obéit à qui ?
+say desiris [surprised>calm] DESIRIS WINTER | DESIRIS WINTER : Look at all these doors. Nobody is guarding them. | Regarde toutes ces portes. Personne ne les garde.
+line [smile] Then let us go in. | Alors entrons.
 bars 0
+use street
 allow move
-reach -20.4
+hint {walk}: cross the road, go into the shops, talk to people. When you have had enough: straight on | {walk} : traverse la rue, entre dans les magasins, parle aux gens. Quand tu en as assez : tout droit
+explore -27 -4.4
 allow
 bars 1
 say desiris [calm] DESIRIS WINTER | DESIRIS WINTER : Stop here a moment. | Arrête-toi un instant.
@@ -2010,8 +2101,10 @@ sfx sew
 sew .92 .8
 say desiris [sad] DESIRIS | DESIRIS : ...Don't look at it. Please. | ...Ne regarde pas. S'il te plaît.
 bars 0
+let ninth 1
+use street
 allow move
-reach -20.4
+explore -27 -4.4
 allow
 bars 1
 say desiris [calm] DESIRIS | DESIRIS : I had a throne and an army. I never had anyone to push a chair. | J'avais un trône et une armée. Je n'ai jamais eu personne pour pousser une chaise.
