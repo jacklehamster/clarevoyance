@@ -303,7 +303,7 @@ say kid A SMALL MOTH | UNE PETITE MITE : I ate a whole sun once. It was a drawin
 end
 !slabs when near 0 -13.6 2.6
 think Two stones that want to be stepped on. At the same time. And there is only one of me. For now. | Deux dalles qui veulent qu'on marche dessus. En même temps. Et je suis seule. Pour l'instant.
-hint A bomb also weighs something when it goes off: one second LATE | Une bombe pèse aussi, quand elle explose : une seconde EN RETARD
+hint A bomb pushes a stone down too, and it stays down for a moment. Then RUN | Une bombe aussi enfonce une dalle, et elle reste enfoncée un moment. Ensuite, COURS
 end
 ?slabs when near 0 -16.4 2
 think The ceiling is a sky. Something enormous has just gone by behind it. | Le plafond est un ciel. Quelque chose d'énorme vient de passer derrière.

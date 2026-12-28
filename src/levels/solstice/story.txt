@@ -363,7 +363,37 @@ sew 0 .8
 fade 0 0 0 1 .8
 wait .9
 
-# ------------------------------------------------------------ the lining, 2: what turns, what rolls
+# ------------------------------------------------------------ the lining, 2: what turns (alone in its room: the user wants the puzzle of the next one without any danger)
+place winder vault THE WINDER | LE DEVIDOIR
+path 0 0 0 0 6.4
+path 0 5 0 11 1.7
+path 0 -5 0 -12 1.7
+prop torch -4.6 -4.6 45
+prop torch 4.6 -4.6 -45
+prop torch -4.6 4.6 135
+prop torch 1.7 8.6 -90
+prop model 5.6 1.2 -100 1
+build
+wear bare
+trap thread 0 0 0 0 130 30 6.2
+rest 1.4 7.0
+music mirror
+clare 0 10.4 180
+allow move bomb dash
+camera 11.5 .60 follow
+onward Farther down | Plus bas
+fade 0 0 0 0 .7
+sew 1 1.6
+when near 0 6.6 1.6
+think A red thread, turning. The gold line is where it will be in one second. | Un fil rouge qui tourne. La ligne d'or, c'est là où il sera dans une seconde.
+hint Go through, and LEAP over the thread when it reaches you | Traverse, et BONDIS par-dessus le fil quand il arrive sur toi
+end
+explore -11
+sew 0 .8
+fade 0 0 0 1 .8
+wait .9
+
+# ------------------------------------------------------------ the lining, 3: two stones, and what rolls
 place reelroom vault THE BOBBIN ROOM | LA SALLE DES BOBINES
 path 0 0 0 0 6.4
 path 0 5 0 12 1.7
@@ -391,7 +421,6 @@ slab -3.7 -1.4
 slab 3.7 -1.4
 slabs stones
 river stones -1.9 -7.6 1.9 -7.6
-trap thread 0 0 0 0 190 0 6.2
 rest 1.4 6.6
 rest 1.3 -10.4
 trap spool 0 -42.4 0 -12.6 330 0 7.2
@@ -407,7 +436,7 @@ fade 0 0 0 0 .7
 sew 1 1.6
 !stones when near 0 6 1.4
 think Two stones, to be pressed at the same time. And only one of me. | Deux dalles, à enfoncer en même temps. Et je suis seule.
-hint Stand on one, {bomb} on the other. And LEAP over the thread when it turns | Reste sur l'une, {bomb} sur l'autre. Et BONDIS par-dessus le fil quand il tourne
+hint Go near one stone: {bomb}. It stays down for a moment. RUN onto the other | Va près d'une dalle : {bomb}. Elle reste enfoncée un moment. COURS sur l'autre
 end
 ?stones when near 0 -10 1.4
 think Something is rolling. Something large. | Quelque chose roule. Quelque chose de gros.
@@ -421,7 +450,7 @@ sew 0 .8
 fade 0 0 0 1 .8
 wait .9
 
-# ------------------------------------------------------------ the lining, 3: what comes undone
+# ------------------------------------------------------------ the lining, 4: what comes undone
 place hem vault THE HEM | L'OURLET
 path 0 6 0 -58 2.1
 prop torch -2.1 2 90
