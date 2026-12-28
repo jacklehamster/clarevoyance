@@ -4,8 +4,8 @@
 
 # ============================================================ BETWEEN TWO CHAPTERS
 # An abstract room, drawn in chalk: the Haberdasher waits there with three things (`gift`, in places.cpp: each changes one thing,
-# for good, by a lot). She says a word about whatever Clare comes near; {strike} takes it. `use threads` ends every chapter but two:
-# the fifth, which ends with a kidnapping, and the tenth, after which nobody fights any more.
+# for good, by a lot). She says a word about whatever Clare comes near; {strike} takes it. `use threads` ends every chapter but these (nor the fourth: the cat is not home yet):
+# the sixth, which ends with a kidnapping, and the eleventh, after which nobody fights any more.
 # THE DOOR (`way`): Clare may walk out with nothing. No text ever says so. The next three things are then sure to be others, and
 # whoever finishes the story without ever taking anything sees the last scene of this file (`?untouched`).
 block threads
@@ -1149,11 +1149,498 @@ say mochi [smug>worried] MOCHI | MOCHI : The only one who ever noticed. He said:
 say mochi [calm>tears] MOCHI | MOCHI : He talked about you all the way. It was unbearable. | Il a parlé de toi tout le long du chemin. C'était insupportable.
 line [shut] ... | ...
 line [smile] Every night, a little before four, something enormous goes over my roof. It smells of warm milk. | Toutes les nuits, un peu avant quatre heures, quelque chose d'énorme passe au-dessus de mon toit. Ça sent le lait chaud.
-say mochi [surprised>smile] MOCHI | MOCHI : ...What time is it? | ...Quelle heure est-il ?
-line [smile] One second to four. Hold on to my coat. | Quatre heures moins une seconde. Accrochez-vous à mon manteau.
+say mochi [surprised>smile] MOCHI | MOCHI : ...That is my mother's cooking. | ...C'est la cuisine de ma mère.
+say mochi [calm>doubt] MOCHI | MOCHI : She never lands. But there is a pass, behind the great plain, where she scrapes her belly on the stones. | Elle ne se pose jamais. Mais il y a un col, derrière la grande plaine, où elle se gratte le ventre contre les pierres.
+line [determined] Then we walk. I need to go north, and fast. | Alors on marche. Je dois aller au nord, et vite.
+say mochi [smug>smile] MOCHI | MOCHI : From up there, she will put you down wherever you like. | De là-haut, elle te déposera où tu veux.
 say man [smile] DARIUS | DARIUS : Off you go, kitty. The terrible sorcerer can spare you for one evening. Be back for dinner! | Va, minou. Le terrible sorcier peut se passer de toi un soir. Rentre pour le dîner !
 sew 0 1.4
+fade 0 0 0 1 1.2
 wait 1.5
+
+# ============================================================ 5. THE WAY HOME
+# The user asked for a long road with the cat: plains, a mountain, wild plants, creatures, houses where somebody opens the door.
+# It is the road her father walked with the same cat, one winter; everybody on it remembers him, by what he mended (blue thread).
+# WHO KILLED HIM is not known yet (chapter 9): nobody says a word about it here.
+# Something follows them from the last house on. It borrows voices and hums one note too late. Never shown, never explained.
+chapter 5 THE WAY HOME | LE CHEMIN DE LA MAISON
+place wayplain plain THE GREAT PLAIN | LA GRANDE PLAINE
+path 0 9 0 -34 4.2
+path 0 -34 10 -50 3.6
+path 10 -50 10 -108 4.4
+path 10 -57 22 -58 2.0
+path 23 -58.4 23 -58.4 4.4
+prop scarecrow -3.4 -3.4 30
+prop cairn 3.6 -33.4 0 .8
+prop tent 25.4 -61.2 -130 1.1
+prop fire 22.6 -59.6 0 .7
+prop cloud 27.2 -61.0 30 1
+prop cloud 24.6 -55.0 150 .8
+prop cloud 26.8 -57.4 60 1.1
+prop cloud 19.6 -61.4 -40 .7
+prop cloud 31.4 -55.4 10 1.3
+prop cairn 6.2 -98 0 .8
+build
+rest 2.7 3.4
+trap stride 34 -11 -34 -15 1220 1100
+trap stride -34 -25 34 -23.5 1120 420
+rest 1.8 -34
+trap stride -26 -71 46 -75 1240 300
+trap stride 46 -84 -26 -80 1240 860
+rest 12.6 -89
+trap stride 10 -150 10 -52 1700 200
+music home
+clare 0 7.4 180
+actor mochi cat -1 7.2 180
+size mochi 1.1
+beside mochi
+allow
+bars 1
+camera 14.5 .045 0 2.4
+fade 0 0 0 0 1.4
+sew 1 2.6
+card
+wait 3.6
+line [surprised] I did not know that there was so much of it. | Je ne savais pas qu'il y en avait autant.
+say mochi [calm] MOCHI | MOCHI : So much of what? | Autant de quoi ?
+line [smile] World. | De monde.
+say mochi [smug] MOCHI | MOCHI : On foot, there is even more. | À pied, il y en a encore plus.
+bars 0
+allow move strike bomb dash sight
+camera 14 .20 follow
+onward The tall flowers | Les grandes fleurs
+hint {walk}: north, through the grass | {walk} : au nord, à travers les herbes
+!way1 when near 0 -4.6 2.6
+let way1
+camera 15 .10 0 -12
+think Legs. The rest is up there. | Des pattes. Le reste est là-haut.
+wait 2.6
+bark mochi MOCHI | MOCHI : The Tall Ones. They have never looked down. Nobody has told them that there is a down. | Les Hautes. Elles n'ont jamais regardé en bas. Personne ne leur a dit qu'il y en avait un.
+wait 2.2
+hint A gold circle: a foot will come down there, one second later | Un cercle doré : un pied va s'y poser, une seconde plus tard
+wait 1.4
+camera 14 .20 follow
+end
+when near 10 -52 2.2
+think A fire, on the right. Somebody is keeping clouds. | Un feu, à droite. Quelqu'un garde des nuages.
+end
+actor nell villb 22 -57.2 -90
+when talk nell
+!nell say nell [calm>surprised] THE CLOUD SHEPHERDESS | LA BERGÈRE DE NUAGES : I know that cat! Last time, a man was carrying him in his coat. Only the ears showed. | Je le connais, ce chat ! La dernière fois, un homme le portait dans son manteau. On ne voyait que les oreilles.
+!nell line [surprised] A man with blue thread? | Un homme avec du fil bleu ?
+!nell say nell [calm>smile] THE CLOUD SHEPHERDESS | LA BERGÈRE DE NUAGES : One of my clouds had torn. He sewed it up again. It has never rained here since. | Un de mes nuages s'était déchiré. Il l'a recousu. Depuis, il n'a plus jamais plu, par ici.
+!nell say mochi [cold>smile] MOCHI | MOCHI : It took him four hours. My feet were cold. | Il y a passé quatre heures. J'avais froid aux pattes.
+!nell say nell [calm>worried] THE CLOUD SHEPHERDESS | LA BERGÈRE DE NUAGES : At night, stay with people. Something walks behind whoever comes last. | La nuit, reste avec des gens. Il y a quelque chose qui marche derrière les derniers.
+?nell say nell [calm] THE CLOUD SHEPHERDESS | LA BERGÈRE DE NUAGES : This one ran away as a mist. It came back in the evening. They always do. | Celui-là s'est sauvé en brouillard. Il est revenu le soir. Ils reviennent toujours.
+let nell
+end
+!way2 when near 10 -70 2.6
+let way2
+think The King's scouts. They are looking at me. They should look up. | Les éclaireurs du Roi. Ils me regardent. Ils feraient mieux de lever la tête.
+allow move strike bomb dash sight
+spawn guard 7.4 -76
+spawn guard 12.6 -76.4
+spawn lancer 10 -79
+spawn archer 6.8 -81.5
+hint The Tall Ones step on everybody. Lead the scouts into the gold circles | Les Hautes marchent sur tout le monde. Attire les éclaireurs dans les cercles dorés
+fight
+end
+when near 10 -92 2.4
+think That one is coming along the road. I shall walk between its feet. | Celle-là arrive par la route. Je passerai entre ses pattes.
+end
+explore -105.4 10
+sew 0 1.2
+fade 0 0 0 1 .9
+wait 1.1
+
+# ------------------------------------------------------------ the valley
+place wilds wilds THE VALLEY OF TALL FLOWERS | LA VALLÉE DES GRANDES FLEURS
+path 0 9 0 -10 2.4
+path 0 -10 -9 -20 2.2
+path -9 -20 -9 -34 2.4
+path -9 -26 -18 -27 1.8
+path -20.6 -27.4 -20.6 -27.4 4.0
+path -9 -34 3 -43 2.4
+path 3 -46 3 -46 5.8
+path 3 -50 3 -80 2.4
+prop hut -22.4 -30.2 20 1
+prop hut -24 -26 70 .8
+prop lamp -18.6 -29.6 40
+prop tree 3.6 -3 0 1.3
+prop tree -12.6 -22 0 1.6
+prop tree .1 -58 0 1.4
+prop tree 6 -67 0 1.7
+prop cairn -6 -34.2 0 .8
+prop cairn 5.6 -76 0 .8
+build
+rest 1.6 5.4
+leap log -2.6 -5.6 2.6 -5.2
+leap rip -11.7 -23 -6.3 -23
+leap rip -11.7 -30.6 -6.3 -30.6
+rest -7.4 -33
+sleeper stir 10.4 -48.6 -62 1
+leap log .4 -56 5.6 -55.6
+rest 1.6 -59
+let stir 0
+music garden
+clare 0 7.4 180
+actor mochi cat -1 7.2 180
+size mochi 1.1
+beside mochi
+actor stag1 stag -17 -9 60
+actor hare1 hare 4.6 -20 -90
+roam hare1 1.6 3
+actor kp villa -20.4 -28.8 40
+actor m1 moth -19 -25.6 200
+roam m1 2.0 1.2
+actor m2 moth -22.2 -27.6 90
+roam m2 1.6 1.4
+actor m3 moth -18.2 -28.2 0
+size m3 .7
+roam m3 1.8 1.6
+allow move strike bomb dash sight
+camera 12.5 .23 follow
+fade 0 0 0 0 1
+sew 1 2.4
+onward Smoke, up there | De la fumée, là-haut
+think Everything is too tall here. | Tout est trop grand, ici.
+wait 3
+bark mochi MOCHI | MOCHI : It is you who are small. I am used to it. | C'est toi qui es petite. Moi, j'ai l'habitude.
+hint {dash}: LEAP over what lies across the way | {dash} : BONDIS par-dessus ce qui barre le chemin
+when talk kp
+!kp say kp [calm>surprised] THE MOTH KEEPER | LE GARDIEN DE MITES : In, in! They eat the night. If I do not bring them home, there are holes in it. | On rentre, on rentre ! Elles mangent la nuit. Si je ne les couche pas, elle est pleine de trous.
+!kp line [doubt] Did a man come by here, with a cat? | Un homme est passé par ici, avec un chat ?
+!kp say kp [calm>smile] THE MOTH KEEPER | LE GARDIEN DE MITES : He counted the holes. He said that they were stars, and that they should be left alone. | Il a compté les trous. Il a dit que c'étaient des étoiles, et qu'il fallait les laisser.
+!kp line [tears] ...That is just like him. | ...C'est tout lui.
+?kp say kp [calm] THE MOTH KEEPER | LE GARDIEN DE MITES : Since then, I leave the door open one night in two. | Depuis, je laisse la porte ouverte une nuit sur deux.
+let kp
+end
+!way3 when near 3 -43.6 2.4
+let way3
+bark mochi MOCHI | MOCHI : Walk softly. That is not a hill. | Marche doucement. Ce n'est pas une colline.
+wait 2.6
+think The scraps have followed me. | Les chutes m'ont suivie.
+allow move strike bomb dash sight
+spawn scrap -1.4 -48
+spawn scrap 1.6 -50.6
+spawn scrap 5.4 -50.8
+spawn scrap -1.8 -44.8
+hint They fell out of the boar. One cut each, if you see them coming | Elles sont tombées du sanglier. Un seul coup chacune, si tu les vois venir
+fight 1
+spawn scrap 0 -51
+spawn scrap 3.4 -51.2
+spawn brute -.6 -47.6
+fight
+allow
+bars 1
+camera 10 .15 7 -47.4
+wait .7
+let stir
+sfx sew
+wait 2.2
+line [worried] ... | ...
+wait .8
+let stir 0
+wait 1
+line [doubt] It looked at me. Then it looked at the mountain, and shut its eye very tight. | Il m'a regardée. Puis il a regardé la montagne, et il a fermé l'œil très fort.
+say mochi [calm>worried] MOCHI | MOCHI : It is very old. It is only afraid of one thing. | Il est très vieux. Il n'a peur que d'une chose.
+bars 0
+allow move strike bomb dash sight
+camera 12.5 .23 follow
+end
+actor post snail 2 -66 -10
+size post 1.2
+when talk post
+!post say post [calm>surprised] THE POSTMAN | LE FACTEUR : Do not push. I am nearly there. | Ne poussez pas. J'y suis presque.
+!post line [smile] Where are you going? | Où allez-vous ?
+!post say post [calm>doubt] THE POSTMAN | LE FACTEUR : South. A letter, for a little girl. A man gave it to me, up at the last house. "There is no hurry", he said. | Au sud. Une lettre, pour une petite fille. Un homme me l'a donnée, à la dernière maison. « Rien ne presse », il a dit.
+!post line [doubt] When was that? | C'était quand ?
+!post say post [calm>surprised] THE POSTMAN | LE FACTEUR : Twelve winters ago. I am making good time. It says: Clare. | Il y a douze hivers. J'avance bien. C'est écrit : Clare.
+!post wait .8
+!post line [tears] ...That is me. | ...C'est moi.
+!post say post [calm>tears] THE POSTMAN | LE FACTEUR : You? You have grown. I should have run. | Toi ? Tu as grandi. J'aurais dû courir.
+!post music none
+!post sfx bell
+!post line [sad] "Little one. The cat snores. We have found a house where they keep one bowl too many, for whoever comes." | « Petite. Le chat ronfle. Nous avons trouvé une maison où l'on garde un bol de trop, pour celui qui viendra. »
+!post line [sad] "When I am late, set the table all the same." | « Quand je suis en retard, mets la table quand même. »
+!post wait 1.2
+!post line [tears] I did set it. | Je l'ai mise.
+!post wait .8
+!post say mochi [sad>smile] MOCHI | MOCHI : I do not snore. | Je ne ronfle pas.
+!post music garden
+?post say post [calm] THE POSTMAN | LE FACTEUR : I am going back up. Somebody may have an answer. | Je remonte. Quelqu'un aura peut-être une réponse.
+let post
+end
+explore -77.4 3
+sew 0 1.2
+fade 0 0 0 1 .9
+wait 1.1
+
+# ------------------------------------------------------------ the last house
+place wayhouse halt THE LAST HOUSE | LA DERNIÈRE MAISON
+path 0 12 0 -2 2.4
+path 0 -9.4 0 -9.4 6.6
+path 4.6 -12 10 -20 2.2
+path 10 -20 10 -30 2.2
+prop bonnet 0 -9.8 0 1
+prop lamp -2.9 1.6 90
+prop well -4.6 -5.8 0 .8
+prop rail 5.0 -5.0 -40 1
+prop cairn 7.6 -20.4 0 .8
+build
+music lake
+clare 0 10.4 180
+actor mochi cat -1 10.2 180
+size mochi 1.1
+beside mochi
+actor old villa .1 -6.5 0
+allow
+camera 13 .20 0 -2
+fade 0 0 0 0 1.2
+sew 1 2.4
+think A light. The last one before the mountain. | Une lumière. La dernière avant la montagne.
+allow move
+camera 11.5 .40 follow
+hint {walk}: go to the door | {walk} : va jusqu'à la porte
+near 0 -4 1.9
+allow
+bars 1
+camera 8 .32 0 -5.6
+walk 0 -4.4
+say old [calm>surprised] THE OLD MAN OF THE LAST HOUSE | LE VIEUX DE LA DERNIÈRE MAISON : Come in, it is hot. There is always one bowl too many. | Entre, c'est chaud. Il y a toujours un bol de trop.
+line [smile] There are two of us. | On est deux.
+say old [calm>smile] THE OLD MAN OF THE LAST HOUSE | LE VIEUX DE LA DERNIÈRE MAISON : The cat can have the lid. | Le chat prendra le couvercle.
+sew 0 1.2
+wait 1.2
+
+place wayroom house
+room -4.6 -3.4 4.6 3.2
+prop stove 1.4 -3.3 0 1
+prop pane -1.6 -3.42 0 .9
+prop table -.2 -.3 0 1
+prop bowl -.72 -.05 0 1
+prop bowl .32 -.55 0 1
+prop bowl .30 .02 0 1
+prop chair -1.7 -.3 90
+prop chair 1.35 -.3 -90
+prop bed -3.8 -1.6 90 .9
+prop shelf 3.5 -3.1 0 .7
+prop door 4.62 .9 -90 .85
+prop patch -2.6 1.4 12 .8
+build
+music lake
+clare -.9 1.0 160
+actor mochi cat 1.1 .95 -160
+size mochi 1.1
+actor old villa 1.9 -1.1 -70
+actor lise villc -1.9 .65 100
+allow
+bars 1
+camera 8.6 .40 0 -.2
+fade 0 0 0 0 .5
+sew 1 1.8
+wait .6
+say lise [calm>smile] A LITTLE GIRL | UNE PETITE FILLE : Does your cat talk? | Il parle, ton chat ?
+say mochi [cold] MOCHI | MOCHI : No. | Non.
+say lise [calm>smile] A LITTLE GIRL | UNE PETITE FILLE : Grandpa, he says no. | Papi, il dit que non.
+say old [calm>doubt] THE OLD MAN | LE VIEUX : A man slept here once, with that same cat. In the morning the door closed, the clock was going, and he had not told us his name. | Un homme a dormi ici, une fois, avec ce même chat. Le matin, la porte fermait, l'horloge marchait, et il n'avait pas dit son nom.
+line [smile] The hinges. Blue thread. | Les gonds. Du fil bleu.
+say old [calm>worried] THE OLD MAN | LE VIEUX : We have one rule. At night, whatever you hear, nobody opens. It knows voices. | On a une seule règle. La nuit, quoi qu'on entende, on n'ouvre pas. Ça connaît des voix.
+fade 0 0 0 1 1.6
+music none
+wait 1.8
+lamps 0
+gone old
+gone lise
+clare -2.7 .2 90
+move mochi 1.2 1.5 6
+bars 0
+camera 8 .42 0 .6
+wait 1.4
+fade 0 0 0 0 2.2
+wait 2.4
+sfx land
+wait .5
+sfx land
+wait .5
+sfx land
+wait 1.2
+bark door A VOICE, OUTSIDE | UNE VOIX, DEHORS : Clare? It is cold out here. | Clare ? Il fait froid, dehors.
+wait 1.6
+allow move
+camera 7.4 .40 follow
+hint {walk}: the door | {walk} : la porte
+near 3.4 .9 1.2
+allow
+bars 1
+camera 6.4 .30 2.6 .5
+line [tears] ...Papa? | ...Papa ?
+say voice [calm>tears] THE VOICE | LA VOIX : Open the door, little one. I have brought you something. | Ouvre, petite. Je t'ai rapporté quelque chose.
+wait 1
+say mochi [cold>doubt] MOCHI | MOCHI : Your father never knocked. He hummed. | Ton père ne frappait jamais. Il chantonnait.
+wait 1.8
+think Outside, something begins to hum. | Dehors, quelque chose se met à chantonner.
+sfx bell
+wait 2.6
+say mochi [cold>worried] MOCHI | MOCHI : One note too late. | Avec une note de retard.
+wait .6
+fade 0 0 0 1 1.4
+wait 2
+
+# the same house, at three in the morning. It has stopped snowing just long enough
+place waydoor halt THREE IN THE MORNING | TROIS HEURES DU MATIN
+path 0 12 0 -2 2.4
+path 0 -9.4 0 -9.4 6.6
+path 4.6 -12 10 -20 2.2
+path 10 -20 10 -30 2.2
+prop bonnet 0 -9.8 0 1
+prop prints 0 -9.8 0 3.1
+prop lamp -2.9 1.6 90
+prop well -4.6 -5.8 0 .8
+prop rail 5.0 -5.0 -40 1
+prop cairn 7.6 -20.4 0 .8
+build
+rest 7.0 -14.2
+clare .5 -5.9 0
+actor mochi cat -.6 -5.6 0
+size mochi 1.1
+beside mochi
+actor lise villc -1.1 -6.8 20
+actor old villa .4 -7.2 0
+onward The mountain | La montagne
+allow move strike bomb dash sight
+camera 11 .46 follow
+fade 0 0 0 0 1.6
+sew 1 2
+think It went round all night. All the toes point at the house. | Ça a tourné toute la nuit. Toutes les traces regardent la maison.
+hint The mountain is BEHIND the house | La montagne est DERRIÈRE la maison
+when talk old
+say old [calm>worried] THE OLD MAN | LE VIEUX : It went back up, towards the pass. | C'est remonté. Vers le col.
+line [determined] So are we. | Nous aussi.
+say old [calm>smile] THE OLD MAN | LE VIEUX : Leave your bowl. That is the rule: there must always be one too many. | Laisse ton bol. C'est la règle : il en faut toujours un de trop.
+end
+when talk lise
+say lise [calm>surprised] A LITTLE GIRL | UNE PETITE FILLE : It did my mother's voice. I nearly opened. I have never heard her, but I nearly opened. | Ça a fait la voix de maman. J'ai failli ouvrir. Je ne l'ai jamais entendue, mais j'ai failli ouvrir.
+end
+explore -27.6 10
+sew 0 1.2
+fade 0 0 0 1 .9
+wait 1.1
+
+# ------------------------------------------------------------ the mountain
+place waypass pass THE PASS | LE COL
+path 0 9 0 -9 2.3
+path 0 -9 12 -17 2.1
+path 12 -17 12 -34 2.4
+path 12 -34 20 -36 1.8
+path 22 -36.4 22 -36.4 3.4
+path 12 -34 -3 -42 2.1
+path -3 -42 -3 -58 3.2
+path -3 -64 -3 -64 6.0
+path -3 -68 -3 -88 2.2
+path -3 -92 -3 -92 5.2
+prop cairn -1.9 5.4 0 .8
+prop bonnet 23.6 -39 -20 .62
+prop fire 20.6 -38.2 0 .7
+prop cairn 9.9 -34.8 0 .8
+prop cairn -5.1 -57.4 0 .8
+prop cairn -6.0 -92.4 0 1.3
+build
+rest 1.5 5.6
+leap rip -2.6 -.6 2.6 -.6
+leap rip -2.6 -5.4 2.6 -5.8
+trap spool 12 -33 12 -18 250 0 6.2
+leap rip 9.3 -25 14.7 -25
+rest 13.6 -34.4
+trap spool -4.7 -57 -4.7 -43 230 0 6.8
+trap spool -2.0 -57 -2.0 -43 230 115 6.8
+rest -4.4 -59.2
+leap rip -5.5 -74 -.5 -74
+leap rip -5.5 -79 -.5 -79
+trap spool -3 -87 -3 -70 230 0 7.0
+music dream
+clare 0 7.4 180
+actor mochi cat -1 7.2 180
+size mochi 1.1
+beside mochi
+actor keep villb 21.4 -35.8 -60
+actor w0 whale 0 -60 0
+size w0 1.8
+fly w0 -90 -130 80 -150 -4 80
+allow
+bars 1
+camera 14.5 .05 0 2.4
+fade 0 0 0 0 1.4
+sew 1 2.6
+wait 1.4
+line [surprised] The clouds are underneath. | Les nuages sont en dessous.
+say mochi [sad>smile] MOCHI | MOCHI : I used to fall asleep to that sound. | Je m'endormais avec ce bruit-là.
+line [doubt] There is no sound. | Il n'y a pas de bruit.
+say mochi [calm>smile] MOCHI | MOCHI : Exactly. | Justement.
+bars 0
+allow move strike bomb dash sight
+camera 13.5 .175 follow
+onward The top | Le sommet
+hint {dash}: LEAP over the cracks | {dash} : BONDIS par-dessus les crevasses
+when near 12 -17.4 1.8
+think The mountain throws its snow at us. | La montagne nous jette sa neige.
+hint LEAP over what rolls ({dash}), or let it go by | BONDIS par-dessus ce qui roule ({dash}), ou laisse passer
+end
+when talk keep
+!keep say keep [calm>surprised] THE KEEPER OF THE PASS | LA GARDIENNE DU COL : I count those who go up. Two, tonight. And one behind. | Je compte ceux qui montent. Deux, cette nuit. Et un derrière.
+!keep line [worried] Behind us? | Derrière nous ?
+!keep say keep [calm>worried] THE KEEPER OF THE PASS | LA GARDIENNE DU COL : Always one bend below. It has never overtaken anybody. It waits until you stop. | Toujours un virage plus bas. Ça n'a jamais dépassé personne. Ça attend qu'on s'arrête.
+?keep say keep [calm>smile] THE KEEPER OF THE PASS | LA GARDIENNE DU COL : The blue thread on the stones? A man, with a cat. So that one can find the way with one's fingers. | Le fil bleu, sur les pierres ? Un homme, avec un chat. Pour qu'on trouve la route avec les doigts.
+let keep
+end
+!way4 when near -3 -61 2.4
+let way4
+think Soldiers. Up here. | Des soldats. Ici, tout en haut.
+wait 2.2
+bark mochi MOCHI | MOCHI : They are waiting for ME. So he knew the way. | C'est MOI qu'ils attendent. Donc il connaissait le chemin.
+allow move strike bomb dash sight
+spawn lancer -6.0 -66
+spawn lancer 0 -66.4
+spawn archer -3 -69
+spawn guard -4.6 -67.6
+fight 1
+spawn brute -3 -68.6
+spawn archer -7 -63.6
+spawn archer 1 -63.6
+fight
+allow
+bars 1
+camera 9 .16 -3 -63.6
+wait .6
+say mochi [sad>sad] MOCHI | MOCHI : Two kingdoms I took for him. For an address he had in his pocket. | Je lui ai pris deux royaumes. Pour une adresse qu'il avait dans sa poche.
+line [determined] Come. We are nearly there. | Venez. On y est presque.
+bars 0
+allow move strike bomb dash sight
+camera 13.5 .175 follow
+end
+explore -89.6 -3
+allow
+trap off
+bars 1
+camera 9 .12 -3 -91.4
+walk -3.4 -91.4
+say mochi [sad>worried] MOCHI | MOCHI : And what if they have moved? | Et s'ils avaient déménagé ?
+line [smile] With the whale? | Avec la baleine ?
+say mochi [calm>smile] MOCHI | MOCHI : ...True. They are far too lazy. | ...C'est vrai. Ils sont bien trop paresseux.
+wait .5
+say mochi [surprised>smile] MOCHI | MOCHI : What time is it? | Quelle heure est-il ?
+line [smile] One second to four. Hold on to my coat. | Quatre heures moins une seconde. Accrochez-vous à mon manteau.
+camera 14.5 .05 -3 -96.5
+actor w1 whale 0 -110 0
+size w1 13
+fly w1 -44 -138 36 -122 -10 14 once
+sfx bell
+shake .5
+wait 6.4
+think Down on the path, something has stopped humming. | Plus bas, sur le chemin, quelque chose a cessé de chantonner.
+wait 1.6
+sew 0 1.8
+wait 1.9
 
 # The way home. Every stitch of the ground is somebody's old blanket.
 place nest whale THE BACK OF THE PATCHWORK WHALE | LE DOS DE LA BALEINE EN PATCHWORK
@@ -1216,8 +1703,8 @@ wait 1.7
 let visit 4
 use threads
 
-# ============================================================ 5. THE LAKE
-chapter 5 THE LAKE | LE LAC
+# ============================================================ 6. THE LAKE
+chapter 6 THE LAKE | LE LAC
 set lake
 music lake
 clare 0 7.5 180
@@ -1319,7 +1806,7 @@ music none
 fade 1 1 1 1 .5
 wait 1.5
 
-chapter 6 THE WHITE CITY | LA VILLE BLANCHE
+chapter 7 THE WHITE CITY | LA VILLE BLANCHE
 set lab dream
 music none
 wear gown
@@ -1607,8 +2094,8 @@ wait 1.6
 let visit 5
 use threads
 
-# ============================================================ 6. THE BRIDGE
-chapter 7 THE BRIDGE | LE PONT
+# ============================================================ 8. THE BRIDGE
+chapter 8 THE BRIDGE | LE PONT
 set bridge
 leap rip -2.6 -12 2.6 -12
 leap rip -2.6 -27 2.6 -27
@@ -1698,8 +2185,8 @@ wait 1.6
 let visit 6
 use threads
 
-# ============================================================ 7. AMBLICO
-chapter 8 THE ONE WHO LIES | CELUI QUI MENT
+# ============================================================ 9. AMBLICO
+chapter 9 THE ONE WHO LIES | CELUI QUI MENT
 set mirrors
 music mirror
 clare 0 6.4 180
@@ -1777,8 +2264,8 @@ wait 1.8
 let visit 7
 use threads
 
-# ============================================================ 8. THE SEAMSTRESS
-chapter 9 THE ONE WHO CANNOT LIE | CELLE QUI NE PEUT PAS MENTIR
+# ============================================================ 10. THE SEAMSTRESS
+chapter 10 THE ONE WHO CANNOT LIE | CELLE QUI NE PEUT PAS MENTIR
 set hoop
 music army
 clare 0 7 180
@@ -1844,8 +2331,8 @@ wait 1.8
 let visit 8
 use threads
 
-# ============================================================ 9. SOLSTICE
-chapter 10 SOLSTICE | SOLSTICE
+# ============================================================ 11. SOLSTICE
+chapter 11 SOLSTICE | SOLSTICE
 set plaza
 music castle
 clare 0 8 180
@@ -1997,8 +2484,8 @@ wait .8
 sew 0 2.4
 wait 2.6
 
-# ============================================================ 10. NORTH
-chapter 11 NORTH | LE NORD
+# ============================================================ 12. NORTH
+chapter 12 NORTH | LE NORD
 set north
 music home
 clare 0 0 180

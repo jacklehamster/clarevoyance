@@ -129,8 +129,11 @@ void adapt(double dt) {
     before = 0;
     if (mean > 1 / 55.f && quality * fbH > MIN_LINES) { before = mean; quality = std::max(MIN_LINES / fbH, quality * std::max(.72f, std::sqrt(1 / 62.f / mean))); st::gfxResize(fbW, fbH, quality); }
 }
-const int THE_END = 11;   // the last chapter
-const int EDITION = 4, CAME_IN[EDITION - 1] = {4, 3, 3};   // which chapter each edition brought: the white city, then the man with the cat, then the garden under the city
+const int THE_END = 12;   // the last chapter
+const int EDITION = 5, CAME_IN[EDITION - 1] = {4, 3, 3, 5};   // which chapter each edition brought: the white city, then the man with the cat, then the garden under the city, then the way home
+const int WAY_HOME = 5;   // the last of them took the thread of the chapter before it along: gift4 is given at the end of chapter 5 now
+std::string shifted(const std::string& m) {   // gift<chapter>, no<chapter>: one further, from the one before the new chapter on
+    std::string out; size_t i = 0; while (i < m.size()) { const size_t q = std::min(m.find(';', i), m.size()), e = m.find('=', i); std::string k = m.substr(i, e < q ? e - i : 0); const size_t n = k.compare(0, 4, "gift") == 0 ? 4 : k.compare(0, 2, "no") == 0 ? 2 : 0; if (n && k.size() > n && k.find_first_not_of("0123456789", n) == std::string::npos && atoi(k.c_str() + n) >= WAY_HOME - 1) k = k.substr(0, n) + std::to_string(atoi(k.c_str() + n) + 1); if (!k.empty()) out += k + m.substr(e, q - e) + ";"; i = q + 1; } return out; }
 void frame() {
     poll(); resize();
 #ifdef __EMSCRIPTEN__
@@ -159,7 +162,7 @@ int main(int, char**) {
     glewExperimental = GL_TRUE; glewInit();
 #endif
     SDL_GL_SetSwapInterval(1); if (!st::gfxInit("art/solstice") || !game.load(env("SOL_STORY", "src/levels/solstice/story.txt")) || !game.load(env("SOL_WORLD", "src/levels/solstice/world.txt"))) return 1; if (!headless) game.remember(loadStr("memory")); if (*env("SOL_VARS")) game.remember(env("SOL_VARS")); game.botSide = *env("SOL_SIDE") != 0;
-    if (!headless && loadInt("edition") < EDITION) { int c = loadInt("chapter"), r = loadInt("resume"); for (int e = std::max(1, loadInt("edition")); e < EDITION; e++) { const int in = CAME_IN[e - 1]; if (c >= in) c++; if (r - 1 >= in) r++; } saveInt("chapter", c); saveInt("resume", r); saveInt("edition", EDITION); }   // chapters came between others that people had already played
+    if (!headless && loadInt("edition") < EDITION) { int c = loadInt("chapter"), r = loadInt("resume"); for (int e = std::max(1, loadInt("edition")); e < EDITION; e++) { const int in = CAME_IN[e - 1]; if (c >= in) c++; if (r - 1 >= in) r++; } saveInt("chapter", c); saveInt("resume", r); saveInt("edition", EDITION); const std::string m = shifted(game.memory()); game.remember(m); saveStr("memory", m); }   // chapters came between others that people had already played
     if (*env("SOL_KEYS")) KEYSET = atoi(env("SOL_KEYS")); game.gallery = env("SOL_FACES"); game.lowDuels = *env("SOL_LOW");
     game.unlocked = headless ? 0 : loadInt("chapter"); savedChapter = game.unlocked; const int saved = headless ? 0 : loadInt("resume"); game.resume = saved ? saved - 1 : game.unlocked >= THE_END ? 0 : game.unlocked; game.french = savedFr = headless ? false : loadInt("french") != 0; if (*env("SOL_FR")) game.french = true; if (*env("SOL_PAD")) game.device = padNamed(env("SOL_PAD")); game.bot = *env("SOL_BOT") != 0; game.masher = env("SOL_BOT")[0] == '2'; game.slowBot = env("SOL_BOT")[0] == '3'; game.title(); if (*env("SOL_CHAPTER") || (headless && game.bot)) game.startChapter(atoi(env("SOL_CHAPTER"))); if (*env("SOL_PLACE")) game.visit(env("SOL_PLACE"));
 #ifndef __EMSCRIPTEN__

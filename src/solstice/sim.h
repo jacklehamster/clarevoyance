@@ -57,7 +57,7 @@ struct Cut { float x = 0, z = 0, yaw = 0; int16_t t = 0; uint8_t on = 0, foe = 0
 struct Echo { float x = 0, z = 0, yaw = 0; int16_t t = 0; uint8_t on = 0; };   // GF_ECHO: a cut given to a ghost; it waits there for whoever comes (on 1), then lands (on 2: only drawn)
 struct Bomb { float x0 = 0, z0 = 0, x = 0, z = 0; int16_t t = 0; uint8_t on = 0; };   // from her hand (x0,z0) to (x,z); bursts at t = 0
 struct Shot { float x = 0, z = 0, vx = 0, vz = 0; int16_t life = 0; uint8_t on = 0, kind = 0, from = 0; };   // kind 0 arrow, 1 shard/needle
-enum HazKind : uint8_t { H_DISC, H_HOLE, H_HAND, H_FIST, H_NEEDLE, H_THREAD, H_SPIKE, H_FLASK, H_FIRE, H_PAW, H_FROST, H_RING, H_PUSH };   // H_FIST: where an unseen helper will strike; H_THREAD: a taut thread turning about the origin; x = first angle, z = which way, r = reach; H_SPIKE: ice that comes up; H_FLASK: thrown by the Doctor; H_FIRE: falls from the sky; H_PAW: a step of a cat too big to be seen; H_FROST: Desiris's, for the King alone; H_RING: the ground gives under a great weight, and the wave goes out from there: one leaps over it (ringAt); H_PUSH: whoever stands too near Darius is thrown on her back
+enum HazKind : uint8_t { H_DISC, H_HOLE, H_HAND, H_FIST, H_NEEDLE, H_THREAD, H_SPIKE, H_FLASK, H_FIRE, H_PAW, H_FROST, H_RING, H_PUSH, H_HOOF };   // H_FIST: where an unseen helper will strike; H_THREAD: a taut thread turning about the origin; x = first angle, z = which way, r = reach; H_SPIKE: ice that comes up; H_FLASK: thrown by the Doctor; H_FIRE: falls from the sky; H_PAW: a step of a cat too big to be seen; H_FROST: Desiris's, for the King alone; H_RING: the ground gives under a great weight, and the wave goes out from there: one leaps over it (ringAt); H_PUSH: whoever stands too near Darius is thrown on her back
 struct Haz { float x = 0, z = 0, r = 1; int16_t t = 0; uint8_t on = 0, kind = 0, from = 0; };
 struct Player {
     float x = 0, z = 0, yaw = 3.14159f, vx = 0, vz = 0, dx = 0, dz = -1, hx = 0, hz = 0;  // hx,hz: habit (smoothed velocity)
@@ -80,11 +80,13 @@ float laneDist(const Lane* l, int n, float x, float z, float* nx = nullptr, floa
 
 // What somebody has built to keep others out: machines that strike in their own time and look at nobody. Everything they do is
 // told LEAD ticks before (gold, on the ground), and it is a function of the world's clock only.
-enum TrapKind : uint8_t { TR_NEEDLES, TR_ARROW, TR_SHEARS, TR_SPOOL, TR_THREAD, TR_COUNT };   // a row of needles; an arrow from a wall; a pair of shears lying across the way; a great spool that rolls down it; a taut thread that turns about the origin
+enum TrapKind : uint8_t { TR_NEEDLES, TR_ARROW, TR_SHEARS, TR_SPOOL, TR_THREAD, TR_STRIDE, TR_COUNT };   // a row of needles; an arrow from a wall; a pair of shears lying across the way; a great spool that rolls down it; a taut thread that turns about the origin; one of the Tall Ones, who walks by without ever looking down
 struct Trap { uint8_t kind = 0; float x0 = 0, z0 = 0, x1 = 0, z1 = 0; int16_t every = 180, at = 0; float v = 0; };   // from (x0,z0) to (x1,z1); every: ticks between two blows; at: how late it is; v: a speed, or how unequally the needles fall
 const int   TRAP_LEAD = 60, SNIP_T = 7;        // the warning; how long the shears stay shut
 const float TRAP_FAR = 19, SPOOL_R = 1.0f, SNIP_R = .42f, NEEDLE_R = .60f;   // beyond this they are asleep; the spool; half the width of the blades
 int  trapClock(const Trap& t, uint32_t wtick);   // ticks since its warning began
+const float HOOF_R = 1.5f, HOOF_SIDE = 2.3f; const int HOOF_BEAT = 44, HOOFS = 4;   // the foot of a Tall One; how far apart its left and its right feet are (half); ticks between two of its steps
+void hoofAt(const Trap& t, int n, float& x, float& z);   // where its nth step falls: ticks TRAP_LEAD + n * HOOF_BEAT of its walk
 float spoolAt(const Trap& t, int clock);         // how far the spool has rolled, 0..1; under 0: not yet; over 1: it is gone
 
 struct World {

@@ -11,10 +11,10 @@
 #include "../stage/synth.h"
 namespace sol {
 struct Cmd { std::string op; std::vector<std::string> a; std::string en, fr, whoEn, whoFr, face, react; int cond = 0; std::vector<std::string> when; };   // cond: 1 north ending, 2 home ending; when: ?var !var ?var>=n
-struct Actor { std::string name; float sewing = 1.1f; int sheet = 0; float x = 0, z = 0, yaw = 0, tx = 0, tz = 0, speed = 0; std::string clip = "idle", still = "idle"; double clipAt = 0; float alpha = 1, alphaTo = 1, flash = 0; float scale = 1, lift = 0, shadow = 1, roam = 0, homeX = 0, homeZ = 0, flyT = 40; bool fly = false; double roamAt = 0; float wasX = 0, wasZ = 0, trod = 0; };
+struct Actor { std::string name; float sewing = 1.1f; int sheet = 0; float x = 0, z = 0, yaw = 0, tx = 0, tz = 0, speed = 0; std::string clip = "idle", still = "idle"; double clipAt = 0; float alpha = 1, alphaTo = 1, flash = 0; float scale = 1, lift = 0, shadow = 1, roam = 0, homeX = 0, homeZ = 0, flyT = 40; double flyAt = -1; bool fly = false; double roamAt = 0; float wasX = 0, wasZ = 0, trod = 0; };
 struct Part { st::V3 p, v; float life, max, size; st::V4 col; int kind; };
 // --- off the main road (places.cpp)
-enum ThingKind { TH_THREAD, TH_BELL, TH_SLAB, TH_CRACK, TH_CURTAIN, TH_ITEM, TH_GIFT, TH_SEAM, TH_BLOOM, TH_RIVER, TH_REST, TH_LOG, TH_RIP, TH_WIRE, TH_DYE, TH_WAY };
+enum ThingKind { TH_THREAD, TH_BELL, TH_SLAB, TH_CRACK, TH_CURTAIN, TH_ITEM, TH_GIFT, TH_SEAM, TH_BLOOM, TH_RIVER, TH_REST, TH_LOG, TH_RIP, TH_WIRE, TH_DYE, TH_WAY, TH_SLEEPER };
 struct Thing { int kind = 0; std::string name; float x = 0, z = 0, x1 = 0, z1 = 0, v = 0, lit = 0; int solid = -1, solids = 0; bool done = false; };
 struct Gate { std::vector<std::string> when; float x = 0, z = 0, yaw = 0; std::string to, en, fr; bool armed = true, secret = false; };
 struct Rule { std::vector<std::string> when; bool talk = false, in = false, fired = false; std::string who; float x = 0, z = 0, r = 2; size_t pc = 0; };
@@ -49,7 +49,7 @@ private:
     enum Mode { M_TITLE, M_PLAY, M_DYING, M_REWIND, M_CREDITS };
     std::vector<Cmd> cmds; size_t pc = 0; int mode = M_TITLE; int chapter = 0, menu = 0; double now = 0; float modeT = 0;
     World w; Vision vis, alt; Set set; int setId = -1; int meshA = -1, handMesh = -1, gearMesh = -1; std::vector<Actor> actors; std::vector<Ev> evs; std::vector<Part> parts;
-    bool real() const { return set.look.real && sewn > REAL_ENDS; } static constexpr float REAL_ENDS = .5f;   // the other world (chapter 6), until it comes undone: printed letters, no music, only noises
+    bool real() const { return set.look.real && sewn > REAL_ENDS; } static constexpr float REAL_ENDS = .5f;   // the other world (chapter 7), until it comes undone: printed letters, no music, only noises
     void noises();                               // and those are made here
     // waiting
     float stillT = 0, barMax = 0, lastPaw = 0; double foughtAt = -9; float waitT = 0; int waitFor = 0; float reachZ = 0; int fightLeft = 0; float nearX = 0, nearZ = 0, nearR = 0; float walkX = 0, walkZ = 0; double lineAt = 0; bool lineDone = false; int curLine = -1; bool struck = false; int slips = 0, rushes = 0; double fightSince = 0;

@@ -423,7 +423,8 @@ void eachThreadIsOneThing() {
 void theMachinesWarnFirst() {
     struct { const char* what; Trap t; float x, z, aside; } M[] = {
         {"needles", {TR_NEEDLES, -2, 0, 2, 0, 150, 0, 0}, 0, 0, 1.6f}, {"an arrow", {TR_ARROW, -3, 0, 3, 0, 150, 0, 13}, 0, 0, 1.6f},
-        {"shears", {TR_SHEARS, -2, 0, 2, 0, 170, 0, 0}, 0, 0, 1.6f}, {"a spool", {TR_SPOOL, 0, -9, 0, 9, 300, 0, 7}, 0, 0, 2.2f}};
+        {"shears", {TR_SHEARS, -2, 0, 2, 0, 170, 0, 0}, 0, 0, 1.6f}, {"a spool", {TR_SPOOL, 0, -9, 0, 9, 300, 0, 7}, 0, 0, 2.2f}, {"a Tall One", {TR_STRIDE, -20, 0, 20, 0, 1000, 0, 3.4f}, 0, 0, 0}};
+    for (int n = 0; n < 40; n++) { float x, z; hoofAt(M[4].t, n, x, z); if (std::fabs(x) < 4) { M[4].x = x; M[4].z = z; M[4].aside = z > 0 ? 4.f : -4.f; break; } }   // she stands where a foot will fall
     for (auto& m : M) {
         auto room = [&](float x, float z) { World w; w.b.x0 = w.b.z0 = -40; w.b.x1 = w.b.z1 = 40; w.p.x = x; w.p.z = z; w.traps = &m.t; w.nTraps = 1; w.canDash = 1; return w; };
         World w = room(m.x, m.z); int at = -1, clock = -1, told = -1; for (int i = 0; i < 2 * m.t.every && at < 0; i++) { if (told < 0) { World f = w; for (int k = 0; k < HORIZON; k++) f.stepWorld(nullptr); if (f.hurtsTaken) told = i; } w.step(Input(), nullptr); if (w.hurtsTaken) { at = i; clock = trapClock(m.t, w.wtick); } }

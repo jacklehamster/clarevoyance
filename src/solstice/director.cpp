@@ -83,8 +83,8 @@ const float FLAKE_R = .46f, FLAKE_H = 1.50f, FLAKE_BOB = .07f, FLAKE_TURN = .6f,
 const float FLAKE_ARM = .085f, FLAKE_THIN = .017f, FLAKE_SPECK = .022f;   // its six arms: three thin lozenges that cross; the specks of snow it sheds
 const int FLAKE_DUST = 22;                 // ticks between two specks of snow that fall from it
 const float BESIDE_SIDE = 1.0f, BESIDE_BACK = .2f, BESIDE_SLACK = .6f, BESIDE_SPEED = 4.1f;   // whoever walks at her side: to the left of her on the screen and a little further away, how far she may drift before she follows, how fast
-const int LAST_CHAPTER = 11;               // the epilogue: no life to lose there
-const char* ROMAN[LAST_CHAPTER + 1] = {"", "I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X", "XI"};
+const int LAST_CHAPTER = 12;               // the epilogue: no life to lose there
+const char* ROMAN[LAST_CHAPTER + 1] = {"", "I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X", "XI", "XII"};
 int kindOf(const std::string& s) { for (int i = 0; i < K_COUNT; i++) if (s == KINDS[i]) return i; return -1; }
 int sheetOf(const std::string& s) { for (int i = 0; i < SH_COUNT; i++) if (s == SHEETS[i].name) return i; return SH_CLARE; }
 std::string trim(const std::string& s) { size_t a = s.find_first_not_of(" \t\r"), b = s.find_last_not_of(" \t\r"); return a == std::string::npos ? "" : s.substr(a, b - a + 1); }
@@ -242,6 +242,8 @@ void Director::events() {
             if (e.a == K_BOAR) { synthSfx(SFX_SLAM, .8f, pan, .55f); shake = std::max(shake, .4f); } synthSfx(SFX_STRIKE, .7f, pan); break; case EV_SHOOT: if (e.a == K_BEAR) { synthSfx(SFX_STRIKE, 1.2f, pan, .4f); synthSfx(SFX_DOUSE, 1.6f, pan, 1.5f); shake = std::max(shake, .35f); break; } synthSfx(SFX_SHOOT, .8f, pan); break;
         case EV_SLAM: if (e.a == H_SPIKE) { synthSfx(SFX_ICE, .45f, pan, 1.3f); shake = std::max(shake, .25f); burst(p + V3{0, .2f, 0}, 7, {.8f, 1.6f, 2.2f, 0}, 2.2f, 0, 2.6f); break; }
             if (e.a == H_PUSH) { synthSfx(SFX_SLAM, 1.1f, pan, .7f); synthSfx(SFX_BELL, .5f, pan, .5f); shake = std::max(shake, .8f); for (int k = 0; k < 14; k++) { const float an = k * PI / 7; burst(p + V3{std::sin(an) * PUSH_R * .8f, .25f, std::cos(an) * PUSH_R * .8f}, 4, {.5f, 1.9f, 1.3f, .2f}, 3.2f, 0, 2.6f); } break; }
+            if (e.a == H_HOOF) {   // a thimble comes down: the ground says so, and the grass
+                const float near = clamp(1.25f - std::hypot(e.x - w.p.x, e.z - w.p.z) / 22, 0, 1); synthSfx(SFX_SLAM, 1.3f * near, pan, .42f); shake = std::max(shake, .95f * near * near); for (int k = 0; k < 16; k++) { const float an = k * PI / 8; burst(p + V3{std::sin(an) * HOOF_R * .8f, .15f, std::cos(an) * HOOF_R * .8f}, 3, {.62f, .54f, .40f, .7f}, 2.8f, 1, 3.2f); } break; }
             if (e.a == H_FIRE) { synthSfx(SFX_SLAM, .6f, pan, 1.3f); synthSfx(SFX_SHATTER, .35f, pan, .6f); lands.push_back({p + V3{0, .8f, 0}, 0, now, true, 0}); shake = std::max(shake, .45f); burst(p + V3{0, .2f, 0}, 30, {3.0f, 1.3f, .35f, 0}, 3.4f, 0, 3.6f); burst(p + V3{0, .4f, 0}, 14, {1.5f, .5f, .15f, .3f}, 1.8f, 1, 2.6f); break; }
             if (e.a == H_PAW) {   // it walks towards wherever its next step will be
             float yaw = 0, bd = 9; for (const Haz& h : w.h) if (h.on && h.kind == H_PAW && h.t > 0) { float d = std::hypot(h.x - e.x, h.z - e.z); if (d < bd) { bd = d; yaw = std::atan2(h.x - e.x, h.z - e.z); } } if (bd > 8) yaw = lastPaw; lastPaw = yaw; V3 fd{std::sin(yaw), 0, std::cos(yaw)}, sd{fd.z, 0, -fd.x};
