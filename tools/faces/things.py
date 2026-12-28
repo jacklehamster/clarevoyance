@@ -136,10 +136,32 @@ def marble():
     x, y, R = 490, 340, 128; o = ell(x - 26, y + 40, R + 8, R - 4, '#0c0604', 'opacity=".55" ' + soft(14)) + ell(x - 50, y + 92, 50, 20, '#a8e0f0', 'opacity=".45" ' + soft(9)) + ell(x, y, R, R, '#16465c') + ell(x - 14, y + 22, R - 20, R - 24, '#3f94b0', 'opacity=".75" ' + soft(18)) + ell(x - 34, y + 54, 62, 44, '#a8ecf4', 'opacity=".55" ' + soft(16))
     for c, q in (('#f4f0e0', 0), ('#f0a030', 16), ('#d83c34', 32)): o += brush([(x - 82 + q, y + 60), (x - 40 + q, y - 80), (x + 30 + q * .4, y + 80), (x + 78 - q * .3, y - 56)], 26, c, .12, .12, 'opacity=".9"')
     return on_wood(o + ell(x, y, R - 3, R - 3, '#ffffff', 'opacity=".07"') + ell(x + 44, y - 62, 30, 18, '#ffffff', 'opacity=".92" ' + soft(4)) + ell(x + 62, y - 26, 8, 6, '#ffffff', 'opacity=".8"') + f'<circle cx="{x}" cy="{y}" r="{R-3}" fill="none" stroke="#0a2a3a" stroke-width="6" opacity=".6"/>', dark=0.)
+def bun():
+    """a melon bun, in the baker's paper"""
+    r = random.Random(3); o = cloth('M206,470 L300,196 L690,180 L772,452 C640,520 340,530 206,470Z', '#ece4d2', '#a49878') + ''.join(line(d, '#c8bca0', 2, 'opacity=".7"') for d in ('M300,196 L372,300', 'M690,180 L620,290', 'M206,470 L330,410', 'M772,452 L650,400')) + ell(478, 366, 176, 128, '#3a200c', 'opacity=".4" ' + soft(12)) + ell(480, 340, 172, 136, '#c8862c') + ell(480, 330, 166, 126, '#e8b24c') + ell(440, 290, 104, 62, '#ffe09a', 'opacity=".7" ' + soft(18))
+    for k in range(-3, 4): a = k * 46; h = math.sqrt(max(0, 1 - (a / 166) ** 2)); o += line(f'M{480+a-20},{330-120*h:.0f} Q{480+a*1.25:.0f},330 {480+a-20},{330+120*h:.0f}', '#a8641c', 6, 'opacity=".75"') + line(f'M{480-160*h:.0f},{330+a*.74:.0f} Q480,{330+a*.95-16:.0f} {480+160*h:.0f},{330+a*.74:.0f}', '#a8641c', 6, 'opacity=".75"')
+    return on_wood(o + ''.join(ell(480 + r.gauss(0, 80), 320 + r.gauss(0, 52), 2.2, 1.8, '#fff6dc') for _ in range(150)), 4, deep=14)
+def glasses():
+    """round, thick, with a small chain"""
+    o = ''
+    for q in (-1, 1): x = 480 + q * 118; o += ell(x - 10, 356, 98, 92, '#120a06', 'opacity=".35" ' + soft(10)) + ell(x, 340, 92, 86, '#dceaf0', 'opacity=".34"') + brush([(x - 52, 380), (x - 24, 340), (x + 8, 306), (x + 40, 288)], 22, '#ffffff', .2, .2, 'opacity=".5"') + f'<ellipse cx="{x}" cy="340" rx="92" ry="86" fill="none" stroke="#4a1c22" stroke-width="16"/><ellipse cx="{x-2}" cy="337" rx="92" ry="86" fill="none" stroke="#a84a54" stroke-width="5"/>' + line(f'M{x+q*90},322 C{x+q*150},306 {x+q*178},250 {x+q*150},196', '#4a1c22', 13) + line(f'M{x+q*90},319 C{x+q*150},303 {x+q*178},247 {x+q*150},196', '#a84a54', 4)
+    return on_wood(o + line('M446,322 Q480,296 514,322', '#4a1c22', 15) + line('M446,319 Q480,293 514,319', '#a84a54', 5) + ''.join(ell(214 + i * 21, 214 + 300 * (1 - ((i - 13) / 13) ** 2) + 30, 6, 6, '#c8a450' if i % 3 else '#f4f0e6') for i in range(27)), -4, deep=7, off=(-7, 9))
+def scarf():
+    """washed by hand, folded in four; the end of it has kept its fringe"""
+    c, d = '#b8282c', '#5c0e14'; o = ''
+    for k in range(3): y = 452 - k * 62; o += cloth(f'M222,{y} C214,{y-46} 230,{y-66} 268,{y-70} H700 C738,{y-66} 748,{y-30} 738,{y} C726,{y+24} 240,{y+24} 222,{y}Z', mix(c, '#ffffff', .05 * k), d) + ''.join(line(f'M{238+i*8},{y+12-abs(i-31)*.2:.0f} q3,-40 6,-78', d, 1.5, 'opacity=".22"') for i in range(62))
+    o += cloth('M560,262 C600,270 640,330 628,420 L604,560 H520 C536,470 540,340 560,262Z', c, d) + ''.join(line(f'M{524+i*8},558 q{(-1)**i*4},30 {(-1)**(i+1)*2},52', mix(c, '#000000', .15 * (i % 2)), 5) for i in range(11)) + ''.join(line(f'M{540+i*9:.0f},{300+i*6} C{556+i*8},400 {534+i*9},480 {524+i*9},556', d, 1.5, 'opacity=".25"') for i in range(9)) + ''.join(line(f'M528,{y} H616', '#f0dcc8', 9, 'opacity=".9"') for y in (508, 528))
+    return on_wood(o + turn(8, 330, 300, '<rect x="286" y="276" width="110" height="60" rx="5" fill="#f6f2e4"/><circle cx="300" cy="306" r="5" fill="#8a7a5a"/><text x="350" y="314" font-family="Noteworthy, Helvetica" font-size="21" text-anchor="middle" fill="#26343a">Lambert</text>'), 3, deep=14)
+def plush():
+    """a white cat out of a glass box: no bones, one ear lower than the other"""
+    w, d = '#f4f2ee', '#8a90a0'; f = lambda x, y, a, b: ell(x - 6, y + 9, a, b, '#20141a', 'opacity=".25" ' + soft(9)) + ell(x, y, a, b, d) + ell(x, y - 1, a - 3, b - 3, w) + ell(x - a * .22, y - b * .3, a * .55, b * .42, '#ffffff', 'opacity=".9" ' + soft(12))
+    o = line('M600,520 C700,540 742,470 706,410', d, 38) + line('M600,519 C700,539 740,470 705,411', w, 31) + f(480, 452, 128, 126) + f(396, 548, 52, 36) + f(566, 548, 52, 36) + f(372, 452, 34, 58) + f(590, 452, 34, 58) + cloth('M372,196 L350,84 L450,146Z', w, d) + cloth('M526,150 L640,122 L604,214Z', w, d) + fill('M380,180 L368,112 L430,150Z', '#f0b0bc') + fill('M544,158 L620,138 L596,196Z', '#f0b0bc') + f(486, 248, 136, 112)
+    for x in (432, 542): o += ell(x, 246, 17, 20, '#16243c') + ell(x, 246, 13, 16, '#3a78d0') + ell(x, 248, 7, 11, '#0a1020') + ell(x - 5, 239, 5, 5, '#ffffff')
+    return on_wood(o + fill('M476,276 H498 L487,290Z', '#e88a9c') + line('M487,290 Q474,308 458,300 M487,290 Q500,308 516,300', '#6a6470', 4) + ''.join(line(f'M{486+q*50},{282+k*12} L{486+q*128},{272+k*18}', '#a0a4b0', 2.2) for q in (-1, 1) for k in range(3)) + ''.join(line(f'M{480},{390+k*16} h9', '#a0a4b0', 3) for k in range(9)) + turn(-10, 640, 470, '<rect x="604" y="470" width="66" height="44" rx="4" fill="#3a78d0"/><text x="637" y="499" font-family="Helvetica" font-weight="bold" font-size="18" text-anchor="middle" fill="#fff">100%</text>'), -3, deep=15)
 def finish(im, name, out): f = f'{out}/arc_{name}.jpg'; im.convert('RGB').save(f, quality=84, optimize=True); print(f, os.path.getsize(f))
 MAKE = dict(
     id_a=lambda: wallet('gown', 'MARTIN', 'Clarisse', '14.03.2001', 'N° 4471 0296 18', '#3c6a8c', '#5c3a28', (('#e8dcc0', 'LIBRARY'), ('#8cb4a0', 'TRAM'), ('#e0c0b0', 'CINEMA')), 3),
     id_b=lambda: wallet('wheel', 'LAMBERT', 'Deborah', '09.11.1994', 'N° 2038 7715 60', '#3c6a8c', '#2c3c54', (('#dce4ec', 'SWIMMING POOL'), ('#e8d8a0', 'PIANO SCHOOL'), ('#b8c8d8', 'TRAM')), -3),
-    key=key, flower=flower, book=book, record=record, dad=dad, hoop=hoop, us=us, bag=bag, note=note, bread=bread, coin=coin, towel=towel, marble=marble)
+    key=key, flower=flower, book=book, record=record, dad=dad, hoop=hoop, us=us, bag=bag, note=note, bread=bread, coin=coin, towel=towel, marble=marble, bun=bun, glasses=glasses, scarf=scarf, plush=plush)
 if __name__ == '__main__':
     for n in sys.argv[2:] or MAKE: finish(MAKE[n](), n, sys.argv[1])

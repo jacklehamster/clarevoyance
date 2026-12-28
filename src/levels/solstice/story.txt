@@ -7,8 +7,15 @@ block street
 gate -6.75 -19.15 90 hifi : HIFI: televisions | HIFI : télévisions
 gate 10.55 -14.85 -90 cafe : The café | Le café
 gate 10.55 -20.85 -90 photo : The photographer | Le photographe
+gate -6.75 -7.15 90 bakery : The bakery | La boulangerie
+gate -6.75 -25.15 90 optic : The optician | L'opticien
+gate -6.75 -31.15 90 dojo : The dojo | Le dojo
+gate -6.75 -43.15 90 laundry : The laundry | La laverie
+gate 10.55 -2.85 -90 toys : The toy shop | Le magasin de jouets
+gate 10.55 -26.85 -90 ramen : The ramen shop | Le restaurant de ramen
+gate 10.55 -32.85 -90 hair : The hairdresser | Le coiffeur
 gate 10.4 -11 -90 square : The square | La grande place
-actor seller cityc -6.2 -8.7 90
+actor seller cityc -6.2 -13.8 90
 actor elder cityd -5.7 -22.3 90
 actor boy citye 9.9 -17.6 -90
 size boy .78
@@ -42,9 +49,6 @@ end
 when talk lady2
 say lady2 A passer-by | Une passante : Nice pyjamas. Very brave. | Joli pyjama. C'est courageux.
 line [angry] It is not mine. | Il n'est pas à moi.
-end
-when near -6.6 -25.2 1.7
-think "Back in five minutes." | « De retour dans cinq minutes. »
 end
 end
 
@@ -2171,13 +2175,13 @@ bars 1
 camera 6.4 .17 2.6 -2.9
 say cashier The lady at the till | La caissière : There you are! I have your things here. Your bracelets, please. | Ah, vous voilà ! J'ai vos affaires ici. Vos bracelets, s'il vous plaît.
 wait .4
-say cashier The lady at the till | La caissière : [smile] So? How was the game? | Alors ? Il était comment, ce jeu ?
+say cashier [smile] The lady at the till | La caissière : So? How was the game? | Alors ? Il était comment, ce jeu ?
 line [doubt] What game? | Quel jeu ?
 say cashier The lady at the till | La caissière : Solstice. The sword, the ice witch, the King who has to be saved. You spent eleven hours in it, lying side by side. | Solstice. L'épée, la sorcière des glaces, le Roi à sauver. Vous y avez passé onze heures, allongées l'une à côté de l'autre.
 say desiris [cold] DESIRIS WINTER | DESIRIS WINTER : I am not in a game. I have a castle. | Je ne suis pas dans un jeu. J'ai un château.
-say cashier The lady at the till | La caissière : [smile] They all say that, when they come out. It is normal: the game takes up all the room. Your real memory comes back little by little. A street, a smell, a name. | Ils disent tous ça, en sortant. C'est normal : le jeu prend toute la place. Votre vraie mémoire revient petit à petit. Une rue, une odeur, un nom.
+say cashier [smile] The lady at the till | La caissière : They all say that, when they come out. It is normal: the game takes up all the room. Your real memory comes back little by little. A street, a smell, a name. | Ils disent tous ça, en sortant. C'est normal : le jeu prend toute la place. Votre vraie mémoire revient petit à petit. Une rue, une odeur, un nom.
 line [determined] My memory is very good. I remember my father. I remember the snow. | Ma mémoire va très bien. Je me souviens de mon père. Je me souviens de la neige.
-say cashier The lady at the till | La caissière : [sad] Of course. It is very well made. | Bien sûr. C'est très bien fait.
+say cashier [sad] The lady at the till | La caissière : Of course. It is very well made. | Bien sûr. C'est très bien fait.
 wait .7
 say cashier The lady at the till | La caissière : Now, your things. Two wallets. Check that nothing is missing. | Et vos affaires. Deux portefeuilles. Vérifiez qu'il ne manque rien.
 page id_a
@@ -2188,9 +2192,9 @@ page off
 take id_a
 wait .5
 line [worried] Who is Clarisse? | Qui est Clarisse ?
-say cashier The lady at the till | La caissière : [surprised] That is you, miss. | C'est vous, mademoiselle.
+say cashier [surprised] The lady at the till | La caissière : That is you, miss. | C'est vous, mademoiselle.
 line [determined] My name is Clare. | Je m'appelle Clare.
-say cashier The lady at the till | La caissière : [smile] Clare is the name you chose for the game. It is almost the same one. People often do that. | Clare, c'est le nom que vous avez choisi pour le jeu. C'est presque le même. Les gens font souvent ça.
+say cashier [smile] The lady at the till | La caissière : Clare is the name you chose for the game. It is almost the same one. People often do that. | Clare, c'est le nom que vous avez choisi pour le jeu. C'est presque le même. Les gens font souvent ça.
 page id_b
 wait 1.2
 think "Deborah Lambert." It is her. | « Deborah Lambert ». C'est elle.
@@ -2203,10 +2207,10 @@ say desiris [sad] DESIRIS WINTER | DESIRIS WINTER : Somebody used to call me tha
 say cashier The lady at the till | La caissière : You see? It is coming back already. And the key to your flat: the tower, seventh floor. | Vous voyez ? Ça revient déjà. Et la clé de votre appartement : la tour, septième étage.
 take key
 line [worried] I have never had a key. | Je n'ai jamais eu de clé.
-say cashier The lady at the till | La caissière : [worried] And you, madam, do not tire yourself. After what happened to you... | Et vous, madame, ne vous fatiguez pas trop. Après ce qui vous est arrivé...
+say cashier [worried] The lady at the till | La caissière : And you, madam, do not tire yourself. After what happened to you... | Et vous, madame, ne vous fatiguez pas trop. Après ce qui vous est arrivé...
 say desiris [surprised] DESIRIS WINTER | DESIRIS WINTER : What happened to me? | Qu'est-ce qui m'est arrivé ?
-say cashier The lady at the till | La caissière : [sad] ...It will come back. It is better when it comes by itself. | ...Ça va revenir. C'est mieux quand ça vient tout seul.
-say cashier The lady at the till | La caissière : [smile] There, you have everything. Have a good day, Clarisse. Goodbye, Deborah. | Voilà, vous avez tout. Bonne journée, Clarisse. Au revoir, Deborah.
+say cashier [sad] The lady at the till | La caissière : ...It will come back. It is better when it comes by itself. | ...Ça va revenir. C'est mieux quand ça vient tout seul.
+say cashier [smile] The lady at the till | La caissière : There, you have everything. Have a good day, Clarisse. Goodbye, Deborah. | Voilà, vous avez tout. Bonne journée, Clarisse. Au revoir, Deborah.
 bars 0
 camera 8.0 .20 follow
 let returned 1
@@ -2219,25 +2223,25 @@ walk .5 -4.4
 move doctor -1.5 -5.5 1.3
 camera 6.2 .17 -.4 -5.0
 say desiris [cold] DESIRIS WINTER | DESIRIS WINTER : You. | Vous.
-say doctor The doctor | Le docteur : [calm] Yes. Me. I frightened you, earlier. I beg your pardon. | Oui. Moi. Je vous ai fait peur, tout à l'heure. Je vous demande pardon.
+say doctor [calm] The doctor | Le docteur : Yes. Me. I frightened you, earlier. I beg your pardon. | Oui. Moi. Je vous ai fait peur, tout à l'heure. Je vous demande pardon.
 line [worried] What did you do to us? | Qu'est-ce que vous nous avez fait ?
-say doctor The doctor | Le docteur : [worried] I went in to fetch you. When somebody no longer comes back by themselves, somebody has to go. | Je suis entré vous chercher. Quand quelqu'un ne revient plus tout seul, il faut bien que quelqu'un y aille.
-say doctor The doctor | Le docteur : [sad] Last winter I waited, with a patient. One hour too long. I do not wait any more. | L'hiver dernier, avec une patiente, j'ai attendu. Une heure de trop. Je n'attends plus.
+say doctor [worried] The doctor | Le docteur : I went in to fetch you. When somebody no longer comes back by themselves, somebody has to go. | Je suis entré vous chercher. Quand quelqu'un ne revient plus tout seul, il faut bien que quelqu'un y aille.
+say doctor [sad] The doctor | Le docteur : Last winter I waited, with a patient. One hour too long. I do not wait any more. | L'hiver dernier, avec une patiente, j'ai attendu. Une heure de trop. Je n'attends plus.
 wait .7
 line [sad] The King is going to die. | Le Roi va mourir.
-say doctor The doctor | Le docteur : [sad] I know that it is not funny, from where you stand. Give it a few days. | Je sais que ce n'est pas drôle, vu de chez vous. Laissez-vous quelques jours.
-say doctor The doctor | Le docteur : [smile] Go out. Walk. Eat something warm. And if it is too hard, come back and see me. The door is always open. | Sortez. Marchez. Mangez quelque chose de chaud. Et si c'est trop dur, revenez me voir. La porte est toujours ouverte.
+say doctor [sad] The doctor | Le docteur : I know that it is not funny, from where you stand. Give it a few days. | Je sais que ce n'est pas drôle, vu de chez vous. Laissez-vous quelques jours.
+say doctor [smile] The doctor | Le docteur : Go out. Walk. Eat something warm. And if it is too hard, come back and see me. The door is always open. | Sortez. Marchez. Mangez quelque chose de chaud. Et si c'est trop dur, revenez me voir. La porte est toujours ouverte.
 bars 0
 camera 8.0 .20 follow
 end
 ?returned ?met_doc when talk doctor
-say doctor The doctor | Le docteur : [smile] It is a fine day. You should not miss it. | Il fait beau. Vous ne devriez pas rater ça.
+say doctor [smile] The doctor | Le docteur : It is a fine day. You should not miss it. | Il fait beau. Vous ne devriez pas rater ça.
 end
 ?returned when talk cashier
 say cashier The lady at the till | La caissière : Would you like me to call somebody for you? | Vous voulez que j'appelle quelqu'un ?
 line [calm] My father. | Mon père.
 wait .8
-say cashier The lady at the till | La caissière : [sad] ...I have no number for your father. I am sorry. | ...Je n'ai pas de numéro pour votre père. Je suis désolée.
+say cashier [sad] The lady at the till | La caissière : ...I have no number for your father. I am sorry. | ...Je n'ai pas de numéro pour votre père. Je suis désolée.
 end
 when talk waiting
 say waiting Somebody waiting | Quelqu'un qui attend : My son is in there. He is a knight. He is forty-three. | Mon fils est là-dedans. Il est chevalier. Il a quarante-trois ans.

@@ -21,7 +21,9 @@ void car(Builder& b, V3 p, bool away, uint32_t col);
 void tree(Builder& b, V3 p, int s, uint32_t leaves = 0);                                           // leaves: a colour of their own (a cherry tree in flower)
 enum Statue { ST_LADY, ST_LION, ST_READER };
 void statue(Builder& b, Statue what, V3 p, float yaw, float k, const Mat& m);                    // tools/statues; k: how many times larger than life
-void house(Builder& b, int kind, float half);                                                     // its front at z = 0, looking along +z
+void house(Builder& b, int kind, float half, int front = -1);                                     // its front at z = 0, looking along +z; what is on the ground floor (enum Front in shops.h; -1: people only live there)
+void homeFront(Builder& b, int kind, float half, const Mat& wall);
+void tv(Builder& b, V3 p, float w, float h, int what, int seed);
 void lampPost(Builder& b, V3 p);
 void frameOnWall(Builder& b, V3 p, float w, float h, int seed);
 void chair(Builder& b, V3 p, float yaw, const Mat& wood, const Mat& steel);

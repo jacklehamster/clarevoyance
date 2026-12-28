@@ -1,6 +1,6 @@
 // regions.cpp — see regions.h.
 #include "regions.h"
-#include "modern.h"
+#include "shops.h"
 #include <algorithm>
 #include <cmath>
 using namespace st;
@@ -286,7 +286,6 @@ void prop(Set& s, Builder& b, const Prop& q, const Theme& T, int sd) {
 }
 }  // namespace
 
-static bool isShop(const std::string& t) { return t == "cafe" || t == "photo" || t == "hifi"; }   // inside, in the other world: modern.cpp
 bool knownTheme(const std::string& t) { return theme(t) != nullptr || isShop(t) || inTown(t); }
 bool knownProp(const std::string& k) { for (const char* p : PROPS) if (k == p) return true; return false; }
 

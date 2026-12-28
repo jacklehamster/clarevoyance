@@ -56,6 +56,10 @@ static const SheetDef SHEETS[] = {
   {"carry",12,1.00f,2,{{"idle",0,4},{"run",4,8},}},
   {"afloat",4,1.00f,1,{{"idle",0,4},}},
   {"doctor",16,1.00f,4,{{"idle",0,4},{"run",4,8},{"reach",12,3},{"bow",15,1},}},
+  {"sensei",20,1.00f,5,{{"idle",0,4},{"run",4,8},{"guard",12,2},{"strike",14,5},{"bow",19,1},}},
+  {"pupil",13,1.00f,3,{{"idle",0,4},{"run",4,8},{"bow",12,1},}},
+  {"chef",12,1.00f,2,{{"idle",0,4},{"run",4,8},}},
+  {"granny",12,1.00f,2,{{"idle",0,4},{"run",4,8},}},
 };
 // the colours of each sheet, by material (0xRRGGBB)
 static const unsigned int SHEET_PAL[][42] = {
@@ -108,6 +112,10 @@ static const unsigned int SHEET_PAL[][42] = {
   {0xe6b898,0x7a3a22,0xb4645a,0xe8e2dc,0x34505e,0xaecac6,0x8fb2ae,0x9a3c1e,0xb4552c,0xf4f4ee,0x8fb0b4,0xeef0ee,0xe8cfc4,0x9a8c7c,0xb0706c,0xe8e2dc,0x4a6a80,0xdde5ee,0xe4e2ea,0xf4f2f6,},
   {0xe8cfc4,0x9a8c7c,0xb0706c,0xe8e2dc,0x4a6a80,0xdde5ee,0xe4e2ea,0xf4f2f6,},
   {0xe2c0a2,0x8a8e98,0xa86c60,0xe8e2dc,0x2a6a54,0x232838,0x343b50,0x1c2029,0x120e0d,0xa8adb9,0xd2d6de,0xeef1f5,0x8a2438,0xd0a048,},
+  {0xd8a880,0x4a4640,0x9a6050,0xe8e2dc,0x2a1c14,0xf0eee6,0xd8d6cc,0xeceae2,0x6a6864,0x1a1a1e,},
+  {0xe8c09c,0x1a1210,0x9a6050,0xe8e2dc,0x2a1c14,0xf4f2ea,0xdcdad0,0xf0eee6,0x1c1512,0xfafaf6,},
+  {0xdcae88,0x1a1210,0x9a6050,0xe8e2dc,0x2a1c14,0x2c3c66,0xe8e4d8,0x24262c,0x18120f,0xe8e4d8,0xe8e6e0,0xe8e6e0,0xf4f2ec,},
+  {0xe6c4a8,0xb8b0a8,0xb06a64,0xe8e2dc,0x2a201a,0x9a7aa8,0x3c4458,0x3a2620,0xe4e2de,0xf0e8dc,0x6a3a28,0xf6f2ea,},
 };
-enum SheetId { SH_CLARE, SH_SHADOW, SH_GUARD, SH_LANCER, SH_ARCHER, SH_BRUTE, SH_HIRI, SH_HELPER, SH_SPIROLO, SH_DESIRIS, SH_GIANTR, SH_GIANTB, SH_DOLLR, SH_DOLLB, SH_AMBLICO, SH_KING, SH_VILLA, SH_VILLB, SH_VILLC, SH_SEAM, SH_MOTH, SH_KNOT, SH_HARE, SH_STAG, SH_WHALE, SH_CAT, SH_MAN, SH_SNAIL, SH_SKIV, SH_FATHER, SH_GOWN, SH_WHEEL, SH_MAD, SH_CITYA, SH_CITYB, SH_CITYC, SH_CITYD, SH_CITYE, SH_BOAR, SH_SCRAP, SH_BARE, SH_BEAR, SH_MERCER, SH_DOG, SH_BUSKER, SH_FIDDLE, SH_CARRY, SH_AFLOAT, SH_DOCTOR, SH_COUNT };
+enum SheetId { SH_CLARE, SH_SHADOW, SH_GUARD, SH_LANCER, SH_ARCHER, SH_BRUTE, SH_HIRI, SH_HELPER, SH_SPIROLO, SH_DESIRIS, SH_GIANTR, SH_GIANTB, SH_DOLLR, SH_DOLLB, SH_AMBLICO, SH_KING, SH_VILLA, SH_VILLB, SH_VILLC, SH_SEAM, SH_MOTH, SH_KNOT, SH_HARE, SH_STAG, SH_WHALE, SH_CAT, SH_MAN, SH_SNAIL, SH_SKIV, SH_FATHER, SH_GOWN, SH_WHEEL, SH_MAD, SH_CITYA, SH_CITYB, SH_CITYC, SH_CITYD, SH_CITYE, SH_BOAR, SH_SCRAP, SH_BARE, SH_BEAR, SH_MERCER, SH_DOG, SH_BUSKER, SH_FIDDLE, SH_CARRY, SH_AFLOAT, SH_DOCTOR, SH_SENSEI, SH_PUPIL, SH_CHEF, SH_GRANNY, SH_COUNT };
 }

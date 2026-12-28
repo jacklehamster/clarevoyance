@@ -10,6 +10,7 @@ struct Piece { int solid = -1, wire = -1; st::V3 at, spin; float when = 0; };   
 struct Solid { float x, z, r; bool low = false; };   // low: a leap goes over it, and so do blows, arrows and everybody else
 struct Car { float at, v; uint8_t lane, col; };   // of the street: where its middle is, how fast it goes, which way, what colour (city.cpp)
 struct Set {
+    float ceil = 0;                                       // the height of a ceiling that is really there (0: none is drawn)
     int mesh = -1;
     st::Frame look;                       // sky, ambient, moon, fog, snow, grade: copied into every frame
     std::vector<st::Light> lights;
@@ -21,7 +22,7 @@ struct Set {
     int cars = -1;                        // the street: its first solid of a car, three for each
     int wire = -1; std::vector<Piece> pieces;   // edges only; what is still standing (city.cpp)
 };
-void street(Set& s, st::Builder& b); void ward(Set& s, st::Builder& b); void shop(Set& s, st::Builder& b, const std::string& what);   // modern.cpp: the other world (what: cafe, photo, hifi)
+void street(Set& s, st::Builder& b); void ward(Set& s, st::Builder& b);   // modern.cpp (the shops: shops.h): the other world (what: cafe, photo, hifi)
 // `dream`: the plaza as Clare dreams it, the lab as the Doctor shows it. Reuses mesh slot `mesh`.
 Set buildSet(int id, bool dream, int mesh);
 }  // namespace sol

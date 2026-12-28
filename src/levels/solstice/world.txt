@@ -892,6 +892,14 @@ item towel A beach towel | Une serviette de plage
 about towel There is still sand in it. | Il y a encore du sable dedans.
 item marble Tom's marble | La bille de Tom
 about marble His best one. When I look through it, the street is upside down. | Sa plus belle. Quand je regarde à travers, la rue est à l'envers.
+item bun A melon bun | Un pain melon
+about bun There is no melon in it. She kept it for me. I have never been here. | Il n'y a pas de melon dedans. Elle l'avait gardé pour moi. Je ne suis jamais venue ici.
+item glasses Mrs Rose's glasses | Les lunettes de madame Rose
+about glasses Through them, everything is close and nothing is clear. She is waiting for them at the tea room, on the square. | À travers, tout est proche et rien n'est net. Elle les attend au salon de thé, sur la grande place.
+item scarf A red scarf | Une écharpe rouge
+about scarf "It is not mine", says Desiris. She has not let go of it since. | « Elle n'est pas à moi », dit Desiris. Elle ne l'a pas lâchée depuis.
+item plush A white cat | Un chat blanc
+about plush He has no bones, and one ear lower than the other. She says that he is ridiculous. He is on her knees. | Il n'a pas d'os, et une oreille plus basse que l'autre. Elle dit qu'il est ridicule. Il est sur ses genoux.
 item book A detective story | Un roman policier
 about book I have never opened it. I know who did it. | Je ne l'ai jamais ouvert. Je sais qui est le coupable.
 
@@ -980,6 +988,447 @@ say desiris [smile] DESIRIS WINTER | DESIRIS WINTER : ...Naturally. | ...Naturel
 end
 explore
 
+# ------------------------------------------------------------ the other shops (shops.cpp). The user's: "y'a certains magasins où on peut pas rentrer... invente". Whatever has a sign over it has a door that opens
+place bakery bakery THE BAKERY | LA BOULANGERIE
+build
+wear gown
+allow move
+clare 2.3 1.45 270
+gate 3.95 1.45 -90 back : The street | La rue
+actor desiris wheel 1.7 1.45 270
+push desiris
+actor crumb cityc -1.5 -4.12 0
+actor early cityd -2.2 .55 250
+camera 7.6 .27 follow
+!has_bun when talk crumb
+say crumb The baker | La boulangère : Good morning, Clarisse! Your melon bun. I always keep one for you. | Bonjour, Clarisse ! Votre pain melon. Je vous en garde toujours un.
+line [doubt] Why me? | Pourquoi moi ?
+say crumb The baker | La boulangère : Because you come at five to seven, when there are none left, and you make such a sad face. | Parce que vous arrivez à sept heures moins cinq, quand il n'y en a plus, et que vous faites une tête si triste.
+take bun
+say desiris [calm] DESIRIS WINTER | DESIRIS WINTER : It has no melon in it. | Il n'y a pas de melon dedans.
+say crumb The baker | La boulangère : There never was. It only looks like one. | Il n'y en a jamais eu. Il a juste la forme.
+end
+?has_bun when talk crumb
+say crumb The baker | La boulangère : I get up at three. The whole town is asleep, and it smells of bread. It is the best hour. | Je me lève à trois heures. Toute la ville dort, et ça sent le pain. C'est la meilleure heure.
+line [calm] I know somebody who sat up all night by a fire, too. | Je connais quelqu'un qui passait aussi ses nuits près d'un feu.
+end
+when talk early
+say early Somebody old | Quelqu'un d'âgé : I buy two croissants every day. One for me, and one for the pigeons. Don't tell the baker. | J'achète deux croissants tous les jours. Un pour moi, un pour les pigeons. Ne le dites pas à la boulangère.
+say crumb The baker | La boulangère : I can hear you, Marcel. | Je vous entends, Marcel.
+end
+explore
+
+place optic optic THE OPTICIAN | L'OPTICIEN
+build
+wear gown
+allow move
+clare 2.3 1.45 270
+gate 3.95 1.45 -90 back : The street | La rue
+actor desiris wheel 1.7 1.45 270
+push desiris
+actor lens citya -.2 -4.05 0
+actor squint citye -2.2 -2.35 0
+camera 7.6 .27 follow
+!specs when talk lens
+say lens The optician | L'opticien : Sorry, I was out for five minutes. Sit down, we'll look at those eyes. What do you read on the last line? | Pardon, je m'étais absenté cinq minutes. Asseyez-vous, on va regarder ces yeux. Vous lisez quoi, sur la dernière ligne ?
+line [calm] E, D, F, C, Z, P. | E, D, F, C, Z, P.
+say lens The optician | L'opticien : Perfect. You see everything. | Parfait. Vous voyez tout.
+line [sad] No. I only see what is there. | Non. Je ne vois que ce qui est là.
+say lens The optician | L'opticien : That is all one asks of eyes! ...Are you going to the square? Mrs Rose left her glasses here. She is at the tea room, and she must be holding her newspaper upside down. | C'est tout ce qu'on demande à des yeux ! ...Vous allez vers la grande place ? Madame Rose a oublié ses lunettes ici. Elle est au salon de thé, et elle doit tenir son journal à l'envers.
+take glasses
+let specs 1
+end
+?specs when talk lens
+say lens The optician | L'opticien : The tea room is on the square, on the left. Pink awning. | Le salon de thé est sur la grande place, à gauche. Un store rose.
+end
+when talk squint
+say squint A boy who tries glasses | Un garçon qui essaie des lunettes : Do I look clever? | J'ai l'air intelligent ?
+say desiris [cold] DESIRIS WINTER | DESIRIS WINTER : You look like an owl. | Tu as l'air d'un hibou.
+say squint A boy who tries glasses | Un garçon qui essaie des lunettes : Owls are clever! I'll take them! | C'est intelligent, un hibou ! Je les prends !
+say desiris [surprised>smile] DESIRIS WINTER | DESIRIS WINTER : ...He is not wrong. | ...Il n'a pas tort.
+end
+explore
+
+place toys toys THE TOY SHOP | LE MAGASIN DE JOUETS
+build
+wear gown
+allow move
+clare 2.3 1.45 270
+gate 3.95 1.45 -90 back : The street | La rue
+actor desiris wheel 1.7 1.45 270
+push desiris
+actor whistle cityd 2.8 -4.1 0
+actor wants citye .5 -1.2 230
+size wants .74
+camera 7.6 .27 follow
+when near -1.4 -.6 1.6
+!toysaw bars 1
+!toysaw line [surprised] A boar. And a bear. | Un sanglier. Et une ourse.
+!toysaw say desiris [calm] DESIRIS WINTER | DESIRIS WINTER : They are toys. | Ce sont des jouets.
+!toysaw line [worried] I know. I have already met them. They were bigger. | Je sais. Je les ai déjà rencontrés. Ils étaient plus grands.
+!toysaw bars 0
+let toysaw 1
+end
+when talk whistle
+say whistle The toy seller | Le marchand de jouets : The boar, the bear... That is an old series. They are not made any more. | Le sanglier, l'ourse... C'est une vieille série. On n'en fabrique plus.
+line [doubt] Who bought them? | Qui les achetait ?
+say whistle The toy seller | Le marchand de jouets : A lady, long ago. For her little girl, who could not sleep. She said that a big animal at the end of the bed keeps the others away. | Une dame, il y a longtemps. Pour sa petite fille, qui n'arrivait pas à dormir. Elle disait qu'une grosse bête au pied du lit, ça tient les autres à distance.
+wait .8
+say desiris [sad] DESIRIS WINTER | DESIRIS WINTER : ...It is true. It does. | ...C'est vrai. Ça marche.
+end
+when talk wants
+say wants A child | Un enfant : If I am good for a year, I get the horse. | Si je suis sage un an, j'ai le cheval.
+line [smile] And how long is left? | Et il reste combien de temps ?
+say wants A child | Un enfant : A year. I start again every Monday. | Un an. Je recommence tous les lundis.
+end
+explore
+
+place dojo dojo THE DOJO | LE DOJO
+build
+wear gown
+allow move
+clare 2.3 1.45 270
+gate 3.95 1.45 -90 back : The street | La rue
+actor desiris wheel 1.7 1.45 270
+push desiris
+actor sensei sensei .3 -2.9 0
+actor pupil pupil -2.2 -1.7 70
+size pupil .76
+actor pupil2 pupil -2.6 -.1 90
+size pupil2 .72
+actor parent cityb -3.6 1.6 80
+camera 7.6 .27 follow
+!lesson when talk sensei
+bars 1
+say sensei The teacher | Le maître : Clarisse. You missed two Thursdays. Show me your guard. | Clarisse. Tu as manqué deux jeudis. Montre-moi ta garde.
+camera 5.4 .16 follow 1.3
+wait .6
+say sensei The teacher | Le maître : Feet: good. Back: good. Who taught you? | Les pieds : bien. Le dos : bien. Qui t'a appris ça ?
+line [calm] My father. | Mon père.
+say sensei The teacher | Le maître : Then he was a good teacher. Ready? | Alors c'était un bon maître. Prête ?
+pose sensei strike
+wait .5
+line [worried] Ah! | Aïe !
+pose sensei idle
+say sensei The teacher | Le maître : I went slowly, and you did not move. You were waiting for something. | J'y suis allé doucement, et tu n'as pas bougé. Tu attendais quelque chose.
+line [sad] I was waiting to see it before you did it. | J'attendais de le voir avant que tu le fasses.
+say sensei The teacher | Le maître : Nobody can do that. Look at my shoulders, not at tomorrow. Again. | Personne ne sait faire ça. Regarde mes épaules, pas demain. Encore.
+pose sensei strike
+wait .5
+pose sensei idle
+wait .4
+line [surprised] ...I moved. | ...J'ai bougé.
+say sensei The teacher | Le maître : You see? See you on Thursday. | Tu vois ? À jeudi.
+let lesson 1
+camera 7.6 .27 follow
+bars 0
+end
+?lesson when talk sensei
+say sensei The teacher | Le maître : The shoulders. They always say it first. | Les épaules. Elles le disent toujours en premier.
+end
+when talk pupil
+say pupil A pupil | Un élève : I have the white belt. It is the one that gets dirty the fastest. | J'ai la ceinture blanche. C'est celle qui se salit le plus vite.
+end
+when talk parent
+say parent A mother | Une maman : He used to fight at school. Since he learned how, he doesn't any more. | Il se battait à l'école. Depuis qu'il a appris, il ne se bat plus.
+say desiris [calm] DESIRIS WINTER | DESIRIS WINTER : I should have been sent here at seven. | On aurait dû m'envoyer ici à sept ans.
+end
+explore
+
+place laundry laundry THE LAUNDRY | LA LAVERIE
+build
+wear gown
+allow move
+clare 2.3 1.45 270
+gate 3.95 1.45 -90 back : The street | La rue
+actor desiris wheel 1.7 1.45 270
+push desiris
+actor sock citya .7 -2.6 200
+actor folds cityc -3.3 -1.1 270
+camera 7.6 .27 follow
+!redscarf when talk folds
+say folds The lady of the laundry | La dame de la laverie : Mrs Lambert! Your scarf has been here since the winter. I washed it by hand. The stain is gone. | Madame Lambert ! Votre écharpe est là depuis l'hiver. Je l'ai lavée à la main. La tache est partie.
+line [doubt] What stain? | Quelle tache ?
+say folds The lady of the laundry | La dame de la laverie : Oh... Well. It was the winter of the accident. | Oh... Eh bien. C'était l'hiver de l'accident.
+wait .8
+take scarf
+say desiris [cold] DESIRIS WINTER | DESIRIS WINTER : It is not mine. ...Give it to me. | Elle n'est pas à moi. ...Donne.
+let redscarf 1
+end
+?redscarf when talk folds
+say folds The lady of the laundry | La dame de la laverie : Sheets, in fours. Shirts, the sleeves first. It is restful, you know. Everything comes out right. | Les draps, en quatre. Les chemises, les manches d'abord. C'est reposant, vous savez. Tout finit par tomber juste.
+end
+when talk sock
+say sock A man with one sock | Un homme avec une seule chaussette : I put two in. One comes out. Every week! Where do they go? | J'en mets deux. Il en sort une. Toutes les semaines ! Elles vont où ?
+line [calm] Perhaps there is a place where they are all together. | Il y a peut-être un endroit où elles sont toutes ensemble.
+say sock A man with one sock | Un homme avec une seule chaussette : I hope they are happy there. | J'espère qu'elles y sont heureuses.
+end
+explore
+
+place ramen ramen THE RAMEN SHOP | LE RESTAURANT DE RAMEN
+build
+wear gown
+allow move
+clare 2.3 1.45 270
+gate 3.95 1.45 -90 back : The street | La rue
+actor desiris wheel 1.7 1.45 270
+push desiris
+actor broth chef .95 -3.02 0
+actor slurp citye -4.1 -.7 80
+actor alone cityd -1.9 .9 270
+camera 7.6 .27 follow
+when talk broth
+say broth The cook | Le cuisinier : Two of the usual! Extra egg for one, and no onions for the other. | Deux comme d'habitude ! Un œuf en plus pour l'une, et pas d'oignons pour l'autre.
+say desiris [surprised] DESIRIS WINTER | DESIRIS WINTER : I do not like onions. How does he know? | Je n'aime pas les oignons. Comment il le sait ?
+line [doubt] Did you like them before? | Vous les aimiez, avant ?
+say desiris [calm] DESIRIS WINTER | DESIRIS WINTER : Before, I did not eat. | Avant, je ne mangeais pas.
+wait .7
+say desiris [surprised>smile] DESIRIS WINTER | DESIRIS WINTER : ...One must make noise with it. Listen. It is allowed. | ...Il faut faire du bruit en mangeant. Écoute. C'est permis.
+end
+when talk slurp
+say slurp A customer | Un client : The broth takes two days. TWO DAYS. And I finish it in four minutes. | Le bouillon, il lui faut deux jours. DEUX JOURS. Et moi je le finis en quatre minutes.
+end
+when talk alone
+say alone A customer | Un client : I come here because nobody asks me whether I'm alone. | Je viens ici parce que personne ne me demande si je suis seul.
+line [calm] Are you? | Vous l'êtes ?
+say alone A customer | Un client : Not since you asked. | Plus depuis que vous me l'avez demandé.
+end
+explore
+
+place hair hair THE HAIRDRESSER | LE COIFFEUR
+build
+wear gown
+allow move
+clare 2.3 1.45 270
+gate 3.95 1.45 -90 back : The street | La rue
+actor desiris wheel 1.7 1.45 270
+push desiris
+actor scissors cityb .2 -2.7 200
+actor curls cityc 2.55 -1.9 240
+camera 7.6 .27 follow
+when near -.9 -2.4 1.3
+!mirror think In the mirror I look tired. I did not know that one could be tired in a dream. | Dans le miroir, j'ai l'air fatiguée. Je ne savais pas qu'on pouvait être fatiguée dans un rêve.
+let mirror 1
+end
+when talk scissors
+say scissors The hairdresser | La coiffeuse : Clarisse! Shall we do something with that red mane, or do I lose again? | Clarisse ! On fait quelque chose de cette crinière, ou je perds encore ?
+line [smile] You lose again. | Vous perdez encore.
+say scissors The hairdresser | La coiffeuse : And Mrs Lambert? White like that, at thirty! People pay me a fortune for it. | Et madame Lambert ? Blancs comme ça, à trente ans ! Les gens me paient une fortune pour avoir ça.
+say desiris [calm] DESIRIS WINTER | DESIRIS WINTER : It came in one night. I do not recommend it. | C'est venu en une nuit. Je ne le conseille pas.
+end
+when talk curls
+say curls A customer | Une cliente : I asked for the same as in the magazine. She told me that the one in the magazine has another head. | J'ai demandé la même coupe que dans le magazine. Elle m'a dit que celle du magazine a une autre tête.
+end
+explore
+
+place tearoom tearoom THE TEA ROOM | LE SALON DE THÉ
+build
+wear gown
+allow move
+clare 2.3 1.45 270
+gate 3.95 1.45 -90 square : The square | La grande place
+actor desiris wheel 1.7 1.45 270
+push desiris
+actor steeps cityc -2.2 -4.3 0
+actor rose granny .25 -.35 200
+actor writes cityb -3.5 .2 70
+camera 7.6 .27 follow
+?has_glasses when talk rose
+line [calm] Mrs Rose? You left these at the optician's. | Madame Rose ? Vous avez oublié ça chez l'opticien.
+let has_glasses 0
+let rosy 1
+say rose Mrs Rose | Madame Rose : My eyes! Let me look at you... Oh. You are the two who quarrel in the square. | Mes yeux ! Laissez-moi vous regarder... Oh. Vous êtes les deux qui se disputent sur la grande place.
+say desiris [cold] DESIRIS WINTER | DESIRIS WINTER : We do not quarrel. She is wrong, and I say so. | Nous ne nous disputons pas. Elle se trompe, et je le lui dis.
+say rose Mrs Rose | Madame Rose : My husband and I did it for fifty-one years. Keep it up. It is a good sign. | Mon mari et moi, on a fait ça pendant cinquante et un ans. Continuez. C'est bon signe.
+end
+!has_glasses !rosy when talk rose
+say rose Mrs Rose | Madame Rose : The news is very strange today. Everything seems to be upside down. | Les nouvelles sont bien étranges, aujourd'hui. Tout a l'air à l'envers.
+line [doubt] Your newspaper is upside down. | C'est votre journal qui est à l'envers.
+say rose Mrs Rose | Madame Rose : Ah! I must have left my glasses at the optician's. In the street, just after the bakery. | Ah ! J'ai dû oublier mes lunettes chez l'opticien. Dans la rue, un peu après la boulangerie.
+end
+!has_glasses ?rosy when talk rose
+say rose Mrs Rose | Madame Rose : I can read again! It is all bad news. But what pretty letters. | Je peux lire de nouveau ! Rien que des mauvaises nouvelles. Mais quelles jolies lettres.
+end
+when talk steeps
+say steeps The tea lady | La dame du thé : This one is for sleeping, this one is for waking up, and this one is for when one does not know which. | Celui-ci, c'est pour dormir. Celui-là, pour se réveiller. Et celui-là, c'est pour quand on ne sait plus.
+line [calm] That one. | Celui-là.
+say steeps The tea lady | La dame du thé : Everybody takes that one. | Tout le monde prend celui-là.
+end
+when talk writes
+say writes Somebody who writes | Quelqu'un qui écrit : I am looking for an ending. Do you know one? | Je cherche une fin. Vous en connaissez une ?
+line [determined] They go home. | Elles rentrent chez elles.
+say desiris [calm] DESIRIS WINTER | DESIRIS WINTER : They are at home already, and one of them has not noticed. | Elles y sont déjà, et l'une des deux ne l'a pas remarqué.
+say writes Somebody who writes | Quelqu'un qui écrit : Oh, that's good. Can I keep both? | Oh, c'est bien, ça. Je peux garder les deux ?
+end
+explore
+
+# What Deborah does after having waited behind Clarisse; the table with two seats.
+block sulks
+?waited>=30 !sulk let sulkn 1
+?sulkn !sulk let left_her 1
+?left_her !sulk push nothing
+?left_her !sulk move desiris 1.75 -3.2 1.1
+?left_her !sulk wait .6
+?left_her !sulk line [smile] Did you see? I... | Vous avez vu ? J'ai...
+?left_her !sulk wait .9
+?left_her !sulk line [surprised] ...Desiris? | ...Desiris ?
+?left_her !sulk let sulk 1
+!waited>=30 say desiris [tired] DESIRIS WINTER | DESIRIS WINTER : Have you finished? | Tu as fini ?
+?sulk>=2 ?waited>=30 say desiris [calm] DESIRIS WINTER | DESIRIS WINTER : And who won? The insects? | Et qui a gagné ? Les insectes ?
+end
+block table
+!played bars 1
+!played line [doubt] This one has two seats. | Celle-ci a deux places.
+!played say desiris [cold] DESIRIS WINTER | DESIRIS WINTER : I do not play. | Je ne joue pas.
+!played line [smile] It is called ice. | Ça s'appelle « glace ».
+!played wait .7
+!played say desiris [calm] DESIRIS WINTER | DESIRIS WINTER : ...Move over. | ...Pousse-toi.
+!played bars 0
+let played 1
+arcade ice
+?won say desiris [surprised] DESIRIS WINTER | DESIRIS WINTER : You cheated. | Tu as triché.
+?won line [smile] You can't see the future here, either. | Ici, vous non plus, vous ne voyez pas venir.
+!won !beaten say desiris [smile] DESIRIS WINTER | DESIRIS WINTER : I have won. Against somebody. And nobody is hurt. | J'ai gagné. Contre quelqu'un. Et personne n'a mal.
+!won ?beaten line [tired] Shall we go, now? | On s'en va, maintenant ?
+!won ?beaten say desiris [smile] DESIRIS WINTER | DESIRIS WINTER : One more. | Encore une.
+!won let beaten 1
+end
+
+# The arcade. Clarisse plays; Deborah waits behind her, and it shows. She goes away to look at a white cat, in a glass box.
+place arcade arcade THE ARCADE | LA SALLE D'ARCADE
+build
+wear gown
+allow move
+clare 2.3 1.45 270
+gate 3.95 1.45 -90 square : The square | La grande place
+let waited 0
+actor desiris wheel 1.7 1.45 270
+push desiris
+actor token citya 3.8 -2.75 0
+actor champ citye -3.35 -1.7 -90
+actor moths gown -2.72 -4.2 0
+unseen moths
+actor roofs gown -.76 -4.2 0
+unseen roofs
+actor claw gown 1.95 -3.9 0
+unseen claw
+actor ice gown -.7 -1.45 0
+unseen ice
+camera 7.6 .25 follow
+murmur 12 [tired] Is it nearly over? | C'est bientôt fini ?
+murmur 24 [tired] I have counted the bulbs. Forty-two. | J'ai compté les ampoules. Quarante-deux.
+murmur 36 [cold] I have counted them again. | Je les ai recomptées.
+murmur 50 [cold] Don't mind me. | Ne t'occupe pas de moi.
+murmur 66 [sad] I used to have a castle. People were afraid of me. | J'avais un château. Les gens avaient peur de moi.
+murmur 86 [sad] ... | ...
+murmur 110 [tired] A little boy has just asked me whether I was in the queue. | Un petit garçon vient de me demander si je faisais la queue.
+murmur 140 [cold] There. You have died again. I say it with no pleasure at all. | Voilà. Tu es encore morte. Je le dis sans aucun plaisir.
+murmur 180 [sad] When you are eighty, I shall still be here, behind you. | Quand tu auras quatre-vingts ans, je serai toujours là, derrière toi.
+!arc bars 1
+!arc wait 1.6
+!arc say desiris [pain] DESIRIS WINTER | DESIRIS WINTER : What a noise! | Quel vacarme !
+!arc line [surprised] You put a coin in, and it plays with you. | On met une pièce, et ça joue avec vous.
+!arc say desiris [calm] DESIRIS WINTER | DESIRIS WINTER : One. You play one. And then we go. | Une. Tu en fais une. Et après on s'en va.
+!arc bars 0
+!arc hint {strike} in front of a machine: play | {strike} devant une machine : jouer
+let arc 1
+when talk moths
+arcade moths
+use sulks
+end
+when talk roofs
+arcade roofs
+use sulks
+end
+?sulk>=1 !sulk>=2 when talk desiris
+bars 1
+line [worried] Here you are! I turned round, and you were gone. | Vous êtes là ! Je me suis retournée, et vous n'étiez plus là.
+say desiris [cold] DESIRIS WINTER | DESIRIS WINTER : You noticed. How long did it take you? | Tu as remarqué. Au bout de combien de temps ?
+line [sad] ...I am sorry. What are you looking at? | ...Pardon. Vous regardez quoi ?
+say desiris [shy] DESIRIS WINTER | DESIRIS WINTER : Nothing. | Rien.
+wait .8
+say desiris [shy] DESIRIS WINTER | DESIRIS WINTER : There is a white cat, at the front. It looks as if it had been waiting for a long time, too. | Il y a un chat blanc, devant. Lui aussi, il a l'air d'attendre depuis longtemps.
+push desiris
+let sulk 2
+bars 0
+hint The claw: when it hangs still above the white cat, {strike} | La pince : quand elle est immobile au-dessus du chat blanc, {strike}
+end
+!plush when talk claw
+arcade claw
+?won>=2 bars 1
+?won>=2 line [smile] There. He was waiting for you. | Voilà. C'est vous qu'il attendait.
+?won>=2 say desiris [surprised] DESIRIS WINTER | DESIRIS WINTER : It is ridiculous. A cat with no bones. | C'est ridicule. Un chat sans os.
+?won>=2 wait .7
+?won>=2 say desiris [shy] DESIRIS WINTER | DESIRIS WINTER : ...Give it to me. | ...Donne.
+?won>=2 take plush
+?won>=2 let plush 1
+?won>=2 bars 0
+?won !won>=2 line [doubt] It is not the right one. | Ce n'est pas le bon.
+?won !won>=2 say desiris [calm] DESIRIS WINTER | DESIRIS WINTER : Give it to the little boy. I can wait. I have got used to it. | Donne-le au petit garçon. Je peux attendre. J'ai pris l'habitude.
+!won say desiris [calm] DESIRIS WINTER | DESIRIS WINTER : It opened its hand. I saw it. It did it on purpose. | Elle a ouvert la main. Je l'ai vue. Elle l'a fait exprès.
+end
+?plush when talk claw
+think Somebody else is waiting, in there. | Il y en a d'autres qui attendent, là-dedans.
+end
+?sulk>=1 !sulk>=2 when talk ice
+think Two seats. And I am alone. | Deux places. Et je suis toute seule.
+end
+!sulk when talk ice
+use table
+end
+?sulk>=2 when talk ice
+use table
+end
+when talk token
+say token The man with the tokens | L'homme aux jetons : Clarisse! I have put some on your account. You'll pay me on Friday, as usual. | Clarisse ! Je les mets sur votre compte. Vous me paierez vendredi, comme d'habitude.
+say token The man with the tokens | L'homme aux jetons : The table over there has two seats. Hardly anybody plays on it. People come alone. | La table, là-bas, elle a deux places. Presque personne n'y joue. Les gens viennent seuls.
+end
+when talk champ
+say champ A champion | Un champion : I have been on the same coin since this morning. My mother thinks I'm at the library. | Je suis sur la même pièce depuis ce matin. Ma mère croit que je suis à la bibliothèque.
+line [doubt] And what happens when you win? | Et qu'est-ce qui se passe, quand tu gagnes ?
+say champ A champion | Un champion : It starts again, but faster. | Ça recommence, mais plus vite.
+end
+explore
+
+place cinema cinema THE CINEMA | LE CINÉMA
+build
+wear gown
+allow move
+clare 2.3 1.45 270
+gate 3.95 1.45 -90 square : The square | La grande place
+actor desiris wheel 1.7 1.45 270
+push desiris
+actor torch cityb 3.6 -.2 250
+actor filma citya -2.6 -4.98 90
+actor filmb cityb -2.0 -4.98 90
+size filma .62
+size filmb .58
+lift filma .98
+lift filmb .98
+noshadow filma
+noshadow filmb
+pose filma run
+pose filmb run
+fly filma -3.2 -4.98 1.5 -4.98 .98 19
+fly filmb -2.75 -4.98 1.95 -4.98 .98 19
+camera 7.4 .23 follow
+when near 1.9 -1.2 1.3
+!film bars 1
+!film say desiris [surprised] DESIRIS WINTER | DESIRIS WINTER : They are enormous. And flat. | Ils sont immenses. Et plats.
+!film line [doubt] They do not see us. | Ils ne nous voient pas.
+!film say desiris [calm] DESIRIS WINTER | DESIRIS WINTER : No. They walk by the sea, and everybody is silent. | Non. Ils marchent au bord de la mer, et tout le monde se tait.
+!film wait 1.2
+!film say desiris [smile] DESIRIS WINTER | DESIRIS WINTER : I could stay here until the end. | Je pourrais rester ici jusqu'à la fin.
+!film bars 0
+let film 1
+end
+when talk torch
+say torch The usher | L'ouvreuse : Shh! It has begun. The two of you, that is the last row, as usual. | Chut ! C'est commencé. Vous deux, c'est le dernier rang, comme d'habitude.
+line [calm] What is it about? | Ça parle de quoi ?
+say torch The usher | L'ouvreuse : Two people who walk along the sea. That is all. People come back ten times. | De deux personnes qui marchent au bord de la mer. C'est tout. Les gens reviennent dix fois.
+end
+explore
+
 # ------------------------------------------------------------ the rest of the town (city.cpp). One goes: street, square, market, park, the road out of town. The tower and the sea are for whoever is curious
 place square square THE SQUARE | LA GRANDE PLACE
 build
@@ -988,6 +1437,10 @@ allow move
 clare 0 5.4 180
 gate 0 7.6 180 back : The street | La rue
 gate 15.3 -20 -90 stalls : The market | Le marché
+gate -16.6 -4.15 90 tearoom : The tea room | Le salon de thé
+gate -16.6 -16.15 90 arcade : The arcade | La salle d'arcade
+gate 16.6 .15 -90 cinema : The cinema | Le cinéma
+?bones gate 0 -44.35 0 museum : The museum | Le musée
 actor desiris wheel 0 4.6 180
 push desiris
 actor guide cityb 4.6 -8.6 -30
@@ -1069,11 +1522,11 @@ say fiddler A violinist | Un violoniste : A coin, or a smile. I take both. | Une
 line [smile] I have no coins. | Je n'ai pas de pièces.
 say fiddler A violinist | Un violoniste : I've been paid. | Je suis payé.
 end
-# up the ramp, to the glass: the great hall, and what hangs there
-!bones when near 0 -44.2 .8
-let bones
+# up the ramp, to the glass: the great hall, and what hangs there; then one goes in
+!bones when near 0 -43.3 .9
+let bones 1
 bars 1
-think The museum. "Closed on Tuesdays." | Le musée. « Fermé le mardi. »
+think The museum. "Free on Wednesdays." | Le musée. « Entrée libre le mercredi. »
 camera 4.6 .02 0 -44.4 1.5 2.7
 wait 1.6
 line [surprised] Look. Inside. | Regardez. À l'intérieur.
@@ -1085,14 +1538,184 @@ line [sad] I have seen one. It was flying. | J'en ai vu une. Elle volait.
 say desiris [calm] DESIRIS WINTER | DESIRIS WINTER : You see? It comes from here. One day you stood in front of this glass, like me. | Tu vois ? Elle vient d'ici. Un jour, tu t'es mise devant cette vitre, comme moi.
 wait .8
 line [determined] Mine was warm. | La mienne était chaude.
-wait 1.4
+wait 1.2
+say desiris [calm] DESIRIS WINTER | DESIRIS WINTER : ...I would like to go in. | ...J'aimerais entrer.
 bars 0
 camera 10.5 .10 follow 1.9
 end
-?bones when near 0 -44.2 .8
-camera 6.2 .0 0 -51.7 1.75 3.35
-wait 4.5
-camera 10.5 .10 follow 1.9
+explore
+
+# all six have been looked at
+block sixworks
+?sawjar ?sawvase ?sawtiger ?sawscraps ?sawrock ?sawbell !six let sixn 1
+?sixn !six wait .8
+?sixn !six bars 1
+?sixn !six say han Mrs Han | Madame Han : There, you have seen everything. If you could take one home, which one would it be? | Voilà, vous avez tout vu. Si vous pouviez en emporter une, ce serait laquelle ?
+?sixn !six say desiris [calm] DESIRIS WINTER | DESIRIS WINTER : The jar. | La jarre.
+?sixn !six wait .9
+?sixn !six say desiris [smile] DESIRIS WINTER | DESIRIS WINTER : We shall come back on Wednesday. | On reviendra mercredi.
+?sixn !six line [sad] ... | ...
+?sixn !six bars 0
+?sixn let six 1
+end
+
+# The museum, inside: six works and what is told of each. What Mrs Han says of them is true of such works (see src/solstice/museum.cpp)
+place museum museum THE MUSEUM | LE MUSÉE
+build
+wear gown
+allow move
+clare 0 1.9 180
+gate 0 3.3 180 square : The square | La grande place
+actor desiris wheel 0 1.2 180
+push desiris
+actor han granny 1.3 -.9 200
+actor draws citye -3.75 -.35 0
+size draws .78
+pose draws idle
+actor wjar gown -2.9 1.5 0
+unseen wjar
+actor wvase gown 2.9 1.5 0
+unseen wvase
+actor wtiger gown -4.9 -1.3 0
+unseen wtiger
+actor wscraps gown 4.8 -1.3 0
+unseen wscraps
+actor wrock gown -3.3 -5.6 0
+unseen wrock
+actor wbell gown 3.2 -5.2 0
+unseen wbell
+actor reader gown 0 -8.4 0
+unseen reader
+camera 8.2 .13 follow 1.0
+!mus bars 1
+!mus wait 1.4
+!mus say desiris [surprised] DESIRIS WINTER | DESIRIS WINTER : It is much larger, from underneath. | Elle est bien plus grande, vue d'en dessous.
+!mus say han Mrs Han | Madame Han : Clarisse! Deborah! You come on the right day: the Korean room has just opened. | Clarisse ! Deborah ! Vous tombez bien : la salle coréenne vient d'ouvrir.
+!mus say han Mrs Han | Madame Han : There are only six things in it. Take your time. Each one has something to tell. | Il n'y a que six choses. Prenez votre temps. Chacune a quelque chose à raconter.
+!mus bars 0
+!mus hint {strike} in front of a work: look at it | {strike} devant une œuvre : la regarder
+let mus 1
+when talk wjar
+bars 1
+camera 2.5 .06 -2.9 1.4 0 1.22
+wait .7
+think "Moon jar. White porcelain. Korea, eighteenth century." | « Jarre de lune. Porcelaine blanche. Corée, XVIIIe siècle. »
+wait 1.6
+say han Mrs Han | Madame Han : It was too large to be made in one go. So the potter made two bowls, and put one on top of the other. Look, in the middle: one can see where they meet. | Elle était trop grande pour être faite d'un seul coup. Alors le potier a fait deux bols, et il a posé l'un sur l'autre. Regardez, au milieu : on voit où ils se rejoignent.
+say desiris [surprised] DESIRIS WINTER | DESIRIS WINTER : It is not round. | Elle n'est pas ronde.
+say han Mrs Han | Madame Han : No, none of them is. It sank a little in the fire. That is why people love it: the moon is not quite round either, most evenings. | Non, aucune ne l'est. Elle s'est un peu affaissée dans le feu. C'est pour ça qu'on l'aime : la lune non plus n'est pas tout à fait ronde, la plupart des soirs.
+say desiris [calm] DESIRIS WINTER | DESIRIS WINTER : Two halves that do not really fit. | Deux moitiés qui ne vont pas vraiment ensemble.
+wait .8
+line [smile] They have been holding for three hundred years. | Elles tiennent depuis trois cents ans.
+wait .8
+let sawjar 1
+bars 0
+camera 8.2 .13 follow 1.0
+use sixworks
+end
+when talk wvase
+bars 1
+camera 2.4 .04 2.9 1.4 0 1.40
+wait .7
+think "Bottle for plum branches. Celadon. Korea, around the twelfth century." | « Bouteille pour branches de prunier. Céladon. Corée, vers le XIIe siècle. »
+wait 1.6
+say han Mrs Han | Madame Han : The cranes are not painted. He cut them into the clay, filled the hollows with white clay, and then covered everything with this green. The fire did the rest. | Les grues ne sont pas peintes. Il les a creusées dans l'argile, il a rempli les creux d'argile blanche, puis il a tout recouvert de ce vert. Le feu a fait le reste.
+line [surprised] Those in the circles are going up. The others are coming down. | Celles des cercles montent. Les autres descendent.
+say han Mrs Han | Madame Han : You have good eyes. I had been here for ten years before I saw it. | Vous avez de bons yeux. Moi, j'ai mis dix ans à m'en apercevoir.
+say desiris [calm] DESIRIS WINTER | DESIRIS WINTER : They are looking for each other. | Elles se cherchent.
+wait .8
+let sawvase 1
+bars 0
+camera 8.2 .13 follow 1.0
+use sixworks
+end
+when talk wtiger
+bars 1
+think "Tiger and magpie. Ink and colours on paper. Korea, nineteenth century." | « Tigre et pie. Encre et couleurs sur papier. Corée, XIXe siècle. »
+wait 1.4
+page tiger
+wait 2.6
+line [smile] He squints. | Il louche.
+say han Mrs Han | Madame Han : Of course he does! The tiger is the great lord, who wants everybody to be afraid. The magpie is us. She tells him what she thinks of him, from a branch that he cannot reach. | Bien sûr qu'il louche ! Le tigre, c'est le grand seigneur, qui veut que tout le monde ait peur. La pie, c'est nous. Elle lui dit ce qu'elle pense de lui, depuis une branche qu'il ne peut pas atteindre.
+say han Mrs Han | Madame Han : She also brings good news. People hung this on their door for the new year. | Elle apporte aussi les bonnes nouvelles. On l'accrochait à sa porte, pour la nouvelle année.
+say desiris [cold] DESIRIS WINTER | DESIRIS WINTER : I find him very impressive. | Je le trouve très impressionnant.
+line [smile] Him? | Lui ?
+say desiris [shy] DESIRIS WINTER | DESIRIS WINTER : Don't laugh. He is doing his best. | Ne ris pas. Il fait de son mieux.
+wait .7
+page off
+let sawtiger 1
+bars 0
+use sixworks
+end
+when talk wscraps
+bars 1
+think "Wrapping cloth. Silk. Korea, nineteenth century. Made by: we do not know." | « Toile à emballer. Soie. Corée, XIXe siècle. Faite par : on ne sait pas. »
+wait 1.4
+page scraps
+wait 2.6
+say han Mrs Han | Madame Han : When one cuts a garment, there is always something left. The women of a house kept everything, down to the smallest piece, and sewed them together. One wrapped the presents in it, the bedding, the dinner. | Quand on coupe un vêtement, il reste toujours des bouts. Les femmes de la maison gardaient tout, même les plus petits, et les cousaient ensemble. On y emballait les cadeaux, la literie, le dîner.
+say han Mrs Han | Madame Han : We have hundreds of them. And not one single name. | On en a des centaines. Et pas un seul nom.
+line [sad] There is a blue thread, there. Only round one piece. | Il y a un fil bleu, là. Autour d'un seul morceau.
+say han Mrs Han | Madame Han : It was torn. Somebody mended it, later, with what they had. | C'était déchiré. Quelqu'un l'a réparé, plus tard, avec ce qu'il avait.
+wait .8
+say desiris [calm] DESIRIS WINTER | DESIRIS WINTER : You see? It is here that you found it, your father's blue thread. | Tu vois ? C'est ici que tu l'as trouvé, le fil bleu de ton père.
+line [determined] He taught me the knot. | Il m'a appris le nœud.
+wait 1.2
+page off
+let sawscraps 1
+bars 0
+use sixworks
+end
+when talk wrock
+bars 1
+think "Whales, cut into a cliff. Copy. The cliff is beside a river, near Ulsan, in Korea. Several thousand years old." | « Baleines, gravées dans une falaise. Copie. La falaise est au bord d'une rivière, près d'Ulsan, en Corée. Plusieurs milliers d'années. »
+wait 1.8
+page rock
+wait 2.6
+say han Mrs Han | Madame Han : Nobody could write yet. They went out to sea in boats made of wood, came home, and told it to the stone. | Personne ne savait encore écrire. Ils partaient en mer sur des bateaux de bois, ils rentraient, et ils le racontaient à la pierre.
+say desiris [surprised] DESIRIS WINTER | DESIRIS WINTER : The big one, in the middle. There is a small one on her back. | La grande, au milieu. Il y en a une petite sur son dos.
+say han Mrs Han | Madame Han : It is her child. She carries it up to the surface so that it can breathe. They had looked at them for a long time, you know, before they drew that. | C'est son petit. Elle le porte jusqu'à la surface pour qu'il respire. Ils les avaient regardées longtemps, vous savez, avant de dessiner ça.
+say han Mrs Han | Madame Han : When the river is high, it covers the cliff. Then they are in the water again. | Quand la rivière monte, elle recouvre la falaise. Alors elles sont de nouveau dans l'eau.
+wait .8
+say desiris [sad] DESIRIS WINTER | DESIRIS WINTER : ...I should have liked my mother to see that one. | ...J'aurais aimé que ma mère voie celle-là.
+wait .8
+page off
+let sawrock 1
+bars 0
+use sixworks
+end
+when talk wbell
+bars 1
+camera 4.0 .03 3.5 -5.8 0 1.45
+wait .7
+think "Bell. Bronze. A smaller copy of the bell of King Seongdeok, Korea, year 771." | « Cloche. Bronze. Copie réduite de la cloche du roi Seongdeok, Corée, an 771. »
+wait 1.8
+say han Mrs Han | Madame Han : A king had it begun, in memory of his father. He died before it was finished. It was his own son who heard it. | Un roi l'a fait commencer, en souvenir de son père. Il est mort avant qu'elle soit finie. C'est son fils à lui qui l'a entendue.
+sfx bell
+wait 2.6
+say han Mrs Han | Madame Han : People tell that a child was thrown into the bronze, and that the bell calls for its mother. | On raconte qu'un enfant a été jeté dans le bronze, et que la cloche appelle sa mère.
+line [worried] Is it true? | C'est vrai ?
+say han Mrs Han | Madame Han : No. Somebody looked, in the metal: there is nothing. But listen to it. It is so sad that people needed a reason. | Non. On a cherché, dans le métal : il n'y a rien. Mais écoutez-la. C'est si triste qu'il a fallu trouver une raison.
+sfx bell
+wait 3.0
+let sawbell 1
+bars 0
+camera 8.2 .13 follow 1.0
+use sixworks
+end
+when talk reader
+think She is reading. The book is of stone, and she has never turned the page. | Elle lit. Le livre est en pierre, et elle n'a jamais tourné la page.
+wait 2.6
+say desiris [smile] DESIRIS WINTER | DESIRIS WINTER : Perhaps it is a very good page. | C'est peut-être une très bonne page.
+end
+when talk draws
+say draws A child | Un enfant : I'm copying the tiger. Mine squints even more. | Je recopie le tigre. Le mien, il louche encore plus.
+end
+!six when talk han
+say han Mrs Han | Madame Han : I have had these six things in my care for thirty years. Sometimes I say good evening to them. | Je m'occupe de ces six choses depuis trente ans. Des fois, je leur dis bonsoir.
+end
+?six when talk han
+say han Mrs Han | Madame Han : Come back whenever you like. The jar is never quite the same, it depends on the light. | Revenez quand vous voulez. La jarre n'est jamais tout à fait pareille, ça dépend de la lumière.
 end
 explore
 
@@ -1229,6 +1852,7 @@ clare -2.1 .4 0
 gate -2.1 -1.35 0 lobby : Lift: ground floor | Ascenseur : rez-de-chaussée
 gate 2.1 -1.35 0 buffet : Lift: 12th floor, the buffet | Ascenseur : 12e étage, le buffet
 ?door7 gate 10.6 -1.45 0 flat : Home | Chez moi
+gate 6.36 -1.45 0 party : An open door, voices | Une porte ouverte, des voix
 music none
 actor desiris wheel -2.1 1.2 0
 push desiris
@@ -1258,6 +1882,93 @@ wait .7
 say desiris [sad] DESIRIS WINTER | DESIRIS WINTER : ...I am coming in with you. | ...J'entre avec toi.
 bars 0
 hint {walk}: go in | {walk} : entre
+end
+!heard when near 6.36 -.6 1.8
+let heard 1
+think People are laughing behind that door. Something growls. They laugh even more. | On rit, derrière cette porte. Quelque chose grogne. On rit encore plus.
+end
+explore
+
+# A party at a neighbour's (the user's idea): the door is open, everybody is welcome, and they watch an old film with dinosaurs (src/solstice/party.cpp)
+place party party A PARTY, SEVENTH FLOOR | UNE FÊTE, AU SEPTIÈME
+build
+wear gown
+allow move
+clare 3.4 2.6 180
+gate 4.6 3.6 180 corridor : The corridor | Le couloir
+actor desiris wheel 3.4 1.9 180
+push desiris
+actor hosts citya 1.0 2.3 90
+actor popcorn cityb 4.15 .9 250
+actor dino citye -3.3 -1.3 180
+size dino .74
+actor knows cityd -4.5 2.0 150
+actor quiet citya -4.9 -.5 120
+actor film gown -1.4 -.1 180
+unseen film
+camera 7.2 .17 follow 1.0
+!pty bars 1
+!pty wait 1.0
+!pty say hosts [smile] Paul | Paul : Clarisse! Deborah! You came! | Clarisse ! Deborah ! Vous êtes venues !
+!pty line [worried] Do we know you? | On se connaît ?
+!pty say hosts [smile] Paul | Paul : Fourth door on the left, for six years. Come in, it doesn't matter, everybody comes in here. It has just begun: it's the one with the dinosaurs. | Quatrième porte à gauche, depuis six ans. Entrez, ça ne fait rien, ici tout le monde entre. Ça vient de commencer : c'est celui avec les dinosaures.
+!pty say desiris [surprised] DESIRIS WINTER | DESIRIS WINTER : The one with the dinosaurs! | Celui avec les dinosaures !
+!pty bars 0
+!pty hint {strike} behind the sofa: watch the film | {strike} derrière le canapé : regarder le film
+let pty 1
+when talk film
+bars 1
+clare -1.25 .1 180
+camera 7.7 .02 -.35 -5.1 0 1.86
+reel 9
+wait 3.4
+say desiris [smile] DESIRIS WINTER | DESIRIS WINTER : Look at the small one, at the back. It runs. | Regarde le petit, derrière. Il court.
+wait 1.6
+line [worried] They are all running. Something is coming, from the left. | Ils courent tous. Quelque chose arrive, par la gauche.
+reel 13.6
+say dino A child | Un enfant : Shhh! Don't tell! | Chut ! Faut pas le dire !
+reel 14
+wait 9.4
+line [determined] He opens his mouth too wide. One could go in underneath. | Il ouvre trop la gueule. On pourrait passer en dessous.
+say desiris [cold] DESIRIS WINTER | DESIRIS WINTER : And his arms are ridiculous. | Et ses bras sont ridicules.
+reel 27
+wait 5.2
+say dino A child | Un enfant : He's looking for his mum. | Il cherche sa maman.
+reel 32.4
+wait 7.6
+wait 1.4
+say desiris [calm] DESIRIS WINTER | DESIRIS WINTER : My mother used to put her hand over my eyes, for the monster. Never for this. | Ma mère me mettait la main sur les yeux, pour le monstre. Jamais pour ça.
+wait 1.0
+line [sad] ...Mine, I do not remember. | ...La mienne, je ne m'en souviens pas.
+say desiris [smile] DESIRIS WINTER | DESIRIS WINTER : Then watch it again. It starts over. | Alors regarde encore. Ça recommence.
+reel 0
+bars 0
+camera 7.2 .17 follow 1.0
+let sawfilm 1
+end
+when talk hosts
+say hosts [smile] Paul | Paul : Every Sunday, the same film. We tried others. The children cried. | Tous les dimanches, le même film. On a essayé avec d'autres. Les enfants ont pleuré.
+?sawfilm say hosts [smile] Paul | Paul : Stay for the cake, at least! | Restez au moins pour le gâteau !
+end
+!corn when talk popcorn
+say popcorn [smile] Ines | Inès : Salted or sweet? I put both in the same bowl. It was an accident, and now everybody asks for it. | Salé ou sucré ? J'ai mis les deux dans le même saladier. C'était un accident, et maintenant tout le monde en réclame.
+say desiris [surprised] DESIRIS WINTER | DESIRIS WINTER : ...Give me the bowl. | ...Donne-moi le saladier.
+let corn 1
+end
+?corn when talk popcorn
+say popcorn Ines | Inès : The cake is supposed to be a diplodocus. The oven had other ideas. | Le gâteau, c'est censé être un diplodocus. Le four avait d'autres idées.
+end
+when talk dino
+say dino A child | Un enfant : I've seen it thirty-one times. He always comes in from the left, and I'm always scared. | Je l'ai vu trente et une fois. Il arrive toujours par la gauche, et j'ai toujours peur.
+line [smile] It is worse when one knows. | C'est pire quand on sait.
+end
+when talk knows
+say knows Mr Achard | Monsieur Achard : A diplodocus, and THAT one? There are eighty million years between the two! They could never have met! | Un diplodocus, et CELUI-LÀ ? Il y a quatre-vingts millions d'années entre les deux ! Ils n'ont jamais pu se croiser !
+say desiris [calm] DESIRIS WINTER | DESIRIS WINTER : And you come every Sunday? | Et vous venez tous les dimanches ?
+say knows [smile] Mr Achard | Monsieur Achard : Of course. I bring the lemonade. | Évidemment. C'est moi qui apporte la limonade.
+end
+when talk quiet
+say quiet A guest | Un invité : I don't know anybody here. I had the wrong floor, last winter. They gave me a plate. | Je ne connais personne, ici. Je m'étais trompé d'étage, l'hiver dernier. On m'a donné une assiette.
 end
 explore
 

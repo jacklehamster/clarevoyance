@@ -13,8 +13,12 @@ BODY = dict(
     f=dict(skin='#a4704a', sk2='#865636', sk3='#4c2818', hair=('#0a0605', '#1c1410', '#362822', '#6c564a'), brow='#1a100c', lip='#8e4c40', iris=('#160c08', '#42281a', '#865c3c')),
     h=dict(skin='#e6c6a8', sk2='#c8a284', sk3='#8a5c48', hair=('#565a68', '#9298a6', '#c6cad4', '#f6f8fc'), brow='#6e727e', lip='#a86c60', iris=('#173a30', '#3c8468', '#a8d8c0')),
     g=dict(skin='#eec8ac', sk2='#d6a488', sk3='#9a6450', hair=('#5a3c12', '#a87c34', '#d4ac5c', '#f8e0a4'), brow='#7c5a26', lip='#c06464', iris=('#1c3448', '#4c84a4', '#b4dcec')))
-MEN = 'adefh'
-INSIDE = dict(a='#e8ecf0', b='#efe6cf', c='#f2f0ea', d='#d8d4c4', e='#e0ddd4', f='#e6e2da', g='#dcd4c0', h='#eef1f5')      # the inside of a collar
+BODY['i'] = dict(BODY['a'], skin='#d8a880', sk2='#bc8862', sk3='#7c4c34')                      # the coat folded over (tools/bake: sensei, pupil)
+BODY['j'] = dict(BODY['c'], skin='#e6c4a8', sk2='#caa084', sk3='#8e6250', hair=BODY['d']['hair'], brow='#b8b0a8', iris=BODY['d']['iris'])      # the old lady (granny)
+BODY['l'] = dict(BODY['j'], skin='#dcae86', sk2='#be8a64', sk3='#7a4a34', hair=BODY['d']['hair'], brow='#8a837c', iris=BODY['b']['iris'], lip='#a85a50')                       # the lady of the museum
+BODY['k'] = dict(BODY['a'], skin='#dcae88', hair=BODY['b']['hair'], brow='#1a1210', iris=BODY['b']['iris'])                                       # the same coat in indigo (chef)
+MEN = 'adefhik'
+INSIDE = dict(a='#e8ecf0', b='#efe6cf', c='#f2f0ea', d='#d8d4c4', e='#e0ddd4', f='#e6e2da', g='#dcd4c0', h='#eef1f5', i='#e4e2da', j='#f0e8dc', l='#f4f0e6', k='#1c2848')      # the inside of a collar
 # body; old 0..1; jaw, down, tip: the skull; what is theirs
 WHO = dict(
     waiting=dict(b='a', old=.75, jaw=6, tip=5, glasses='square', tie=0, grey=.4), guest2=dict(b='a', jaw=0, down=4, tie=0, stubble=.5, tilt=-1), photographer=dict(b='a', old=.35, jaw=2, down=8, glasses='round', tache=1, tie=0, scarf='#b8863c'), porter=dict(b='a', old=.6, jaw=12, down=4, tip=8, tache=1.4, grey=.3),
@@ -26,6 +30,17 @@ WHO = dict(
     child=dict(b='e', kid=1), boy=dict(b='e', kid=1, gap=1, jaw=4), ballgame=dict(b='e', kid=1, plaster=1), castle=dict(b='e', kid=1, freckles=26), icekid=dict(b='e', kid=1, gap=1, freckles=18, jaw=-3), glacier=dict(b='a', old=.25, jaw=5, tache=.8, scarf='#e88ca6'),
     fiddler=dict(b='f', old=.5, jaw=-2, down=8, goatee=1.3), guitarist=dict(b='g', jaw=-2, down=2, freckles=30),
     seller=dict(b='c', jaw=9, down=3, tip=7, old=.25, band='#3c86b4'), elder=dict(b='d', old=1, jaw=1, down=6, glasses='round', beard=.7), lady=dict(b='b', jaw=3, down=2, scarf='#e0b83c', pearls=1), hurried=dict(b='a', jaw=5, down=6, stubble=.8, tilt=2), man2=dict(b='a', jaw=8, down=3, old=.3, tache=.8, tie=0), lady2=dict(b='b', jaw=-1, down=0, glasses='square'), sleeper=dict(b='d', jaw=6, down=2, old=.6, grey=.2))
+# the shops (shops.cpp)
+WHO.update(
+    crumb=dict(b='c', jaw=9, down=1, tip=5, old=.3, flour=1, band='#e8e2d2', apron=0), early=dict(b='d', old=1, jaw=3, down=8), lens=dict(b='a', old=.4, jaw=-1, down=7, glasses='square', tache=.6), squint=dict(b='e', jaw=-3, down=2, glasses='round'),
+    whistle=dict(b='d', old=.9, jaw=12, down=1, tip=9, beard=1, glasses='round'), wants=dict(b='e', kid=1, freckles=30, jaw=5), sensei=dict(b='i', old=.6, jaw=4, down=3, tip=4, grey=.6, tache=.4), pupil=dict(b='i', kid=1, plaster=1), parent=dict(b='b', jaw=1, down=3, old=.1),
+    sock=dict(b='a', old=.2, jaw=8, down=0, tip=8, tie=0, stubble=.6, tilt=2), folds=dict(b='c', jaw=11, down=0, tip=6, old=.55, grey=.2, apron=0), broth=dict(b='k', old=.35, jaw=10, down=2, tip=6, band='#f0eee8', stubble=.5), slurp=dict(b='e', jaw=6, down=1, tip=4), alone=dict(b='d', old=.8, jaw=-3, down=9, glasses='square'),
+    scissors=dict(b='b', jaw=-3, down=4, scarf='#d8507a'), curls=dict(b='c', jaw=3, down=0, loose=1, old=.15), steeps=dict(b='c', jaw=-2, down=5, glasses='round', freckles=20), rose=dict(b='j', old=.95, jaw=4, down=1, pearls=1), writes=dict(b='b', jaw=2, down=6, glasses='round', old=.15),
+    token=dict(b='a', old=.3, jaw=2, down=6, goatee=1, tie=0, scarf='#4a2c6a'), champ=dict(b='e', jaw=-5, down=3, band='#c84a30'), torch=dict(b='b', jaw=4, down=0, badge=1, flower='#e04a4a'))
+# the museum, and the party on the seventh floor
+WHO.update(
+    han=dict(b='l', old=.35, jaw=5, down=0, tip=2, glasses='round', scarf='#3f7a6c', slant=5), draws=dict(b='e', kid=1, glasses='round', jaw=-2), hosts=dict(b='a', old=.3, jaw=13, down=2, tip=8, beard=1, tie=0, scarf='#e0743c'), dino=dict(b='e', kid=1, freckles=34, jaw=5, band='#5a9a4c'),
+    popcorn=dict(b='b', jaw=7, down=1, flower='#f0d048', loose=1), knows=dict(b='d', old=.9, jaw=2, down=5, glasses='square', beard=.5), quiet=dict(b='a', jaw=-4, down=6, tie=0, freckles=18, scarf='#5c7a9c'))
 # Dr. Mad as he wants to be seen (end of chapter 6, chapter 7): the same man, the same tie, the same gold and the same green eyes, but combed, trimmed, grave
 WHO['doctor'] = dict(b='h', old=.55, jaw=-2, down=9, tip=-2, glasses='round', tache=.75)
 ASK = dict(doctor=['calm', 'worried', 'sad', 'smile', 'surprised'], cashier=['calm', 'smile', 'worried', 'sad', 'surprised'])      # the others: calm, smile
@@ -63,6 +78,9 @@ def clothes(n, w, r):
     if b == 'd': o = shirt('#d8d4c4', '#a09a86') + coat('', '', '#a08c68', '#62543a', 6) + folds('#a08c68') + collar('#d8d4c4', '#a09a86') + lapels('#a08c68', '#62543a')
     if b == 'e':
         c, d = '#527460', '#2a4034'; o = shirt('#e0ddd4', '#a8a498') + coat('', '', c, d) + folds(c) + cloth('M214,456 C180,470 172,500 184,524 C220,572 276,600 322,604 L324,566 C284,548 244,510 214,456Z', mix(c, '#ffffff', .10), d) + cloth('M384,456 C420,470 430,498 420,522 C396,566 360,594 322,604 L324,566 C352,548 372,510 384,456Z', c, d) + line('M286,586 C284,620 288,640 284,668', '#e4e1d8', 4) + line('M352,584 C356,618 350,640 354,660', '#e4e1d8', 4)
+    if b in 'ik':      # folded over, the left side on the right one
+        c, d, l = ('#f2f0e8', '#a8a498', '#dcd9ce') if b == 'i' else ('#33446e', '#161e38', '#e6e2d6'); o = coat('', '', c, d) + folds(mix(c, '#000000', .12)) + cloth('M392,470 C420,476 436,494 432,520 C392,590 330,650 268,700 H212 C290,630 350,560 392,470Z', l, mix(l, '#000000', .35)) + cloth('M230,464 C200,472 178,494 180,522 C226,590 300,650 372,700 H430 C340,630 270,560 230,464Z', l, mix(l, '#000000', .35))
+    if b in 'jl': o = shirt('#f0e8dc', '#c0b4a4') + collar('#f0e8dc', '#b8ac9c') + coat('', '', '#9a7aa8', '#5c4468') + folds('#9a7aa8') + ''.join(ell(322 + (i - 4) * 17, 556 - abs(i - 4) ** 2 * 2.6, 8, 8, '#cfc6ba') + ell(320 + (i - 4) * 17, 553 - abs(i - 4) ** 2 * 2.6, 3, 3, '#ffffff') for i in range(9))
     if b == 'f': o = shirt('#e6e2da', '#b0aca2') + coat('', '', '#343842', '#15171d', 6) + folds('#343842') + collar('#e6e2da', '#b0aca2') + lapels('#343842', '#15171d')
     if b == 'h':
         c, d = '#262c3c', '#0e111a'; o = cloth('M240,480 C256,516 300,540 324,548 C346,532 362,512 370,482 L410,700 H208Z', '#eef1f5', '#aeb8c6', 'M330,548 L374,474 L404,700 H336Z') + cloth('M308,556 L340,556 L334,584 L348,680 L325,700 L302,680 L314,584Z', '#8a2438', '#4a1020') + cloth('M303,548 L345,548 L337,582 L311,582Z', '#9a3044', '#4a1020') + coat('', '', c, d, 8) + folds(c) + lapels(c, d) + cloth('M240,462 C222,466 208,482 204,502 C236,542 274,566 312,574 L322,548 C284,528 256,500 240,462Z', '#fafbfd', '#b4bcca') + cloth('M368,466 C388,470 402,484 405,502 C384,542 360,562 334,574 L322,548 C346,530 360,504 368,466Z', '#eef1f6', '#a8b2c2') + cloth('M432,600 L478,592 L474,612 L436,618Z', '#eef1f5', '#b0bac8')
@@ -93,7 +111,7 @@ def whiskers(m, pal, w, r):
     return under, over
 def locks(n, w, m, pal, r):
     """(what is behind the head, what is over it)"""
-    b = w['b']; back = mixed = tuple(mix(c, '#000000', .28) for c in pal); o = h = ''; band = w.get('band')
+    b = dict(i='a', j='c', l='c', k='a').get(w['b'], w['b']); back = mixed = tuple(mix(c, '#000000', .28) for c in pal); o = h = ''; band = w.get('band')
     if b == 'a':
         h += fan([(238, 152), (190, 184), (188, 246), (204, 316)], [(262, 158), (222, 204), (214, 256), (217, 306)], 6, 24, pal, r) + fan([(388, 140), (412, 176), (412, 230), (398, 288)], [(372, 156), (394, 192), (397, 230), (395, 268)], 4, 20, pal, r)
         h += fan([(236, 178), (244, 86), (384, 84), (416, 212)], [(240, 200), (276, 158), (356, 158), (398, 226)], 12, 27, pal, r)
@@ -135,7 +153,7 @@ def locks(n, w, m, pal, r):
 def somebody(n, w, e, talk):
     b, k, kid = w['b'], w.get('old', 0), w.get('kid', 0); r = random.Random(sum(map(ord, n))); B0 = BODY[b]; man = b in MEN and not kid; w = dict(w)
     m = dict(MAN if man else WOMAN, face=CHILD if kid else skull(w.get('jaw', 0) + (5 if man else 0), w.get('down', 0) + (5 if man else 0), w.get('tip', 0) + (4 if man else 0))); m.update(PLAIN); m.pop('man', 0)
-    m.update(skin=B0['skin'], sk2=B0['sk2'], sk3=B0['sk3'], lip=B0['lip'], lipi=mix(B0['lip'], '#200808', .6), iris=B0['iris'], brow=B0['brow'], lash=mix(B0['sk3'], '#0a0606', .8), blush=mix(B0['skin'], '#d04838', .55), white=mix('#ece6e0', B0['skin'], .10), slant=3 - 4 * k, freckles=w.get('freckles', 0), under='M196,150 H404 V206 C350,196 270,206 226,262 L196,330Z', undero=.30)
+    m.update(skin=B0['skin'], sk2=B0['sk2'], sk3=B0['sk3'], lip=B0['lip'], lipi=mix(B0['lip'], '#200808', .6), iris=B0['iris'], brow=B0['brow'], lash=mix(B0['sk3'], '#0a0606', .8), blush=mix(B0['skin'], '#d04838', .55), white=mix('#ece6e0', B0['skin'], .10), slant=w.get('slant', 3 - 4 * k), freckles=w.get('freckles', 0), under='M196,150 H404 V206 C350,196 270,206 226,262 L196,330Z', undero=.30)
     if man: m.update(ew=27, eh=14.5, ir=12, bw=9, bu=12, lipo=.45, mw=21, my=402)
     if b == 'h': m.update(bw=13)
     if kid: m.update(ew=33, eh=22, ir=17, nx=254, fx=361, ey=336, bu=15, bw=5, my=402, mx=316, mw=14, lipo=.6)

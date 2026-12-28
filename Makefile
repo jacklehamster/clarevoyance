@@ -173,7 +173,7 @@ solstice: $(SOL_BIN)
 # The bot plays every chapter, without a window. Each chapter is its own test, so
 # `make -j4 test-solstice` runs them side by side. Fails if one cannot be finished.
 SOL_CHAPTERS := 0 1 2 3 4 5 6 7 8 9 10 11 12
-SOL_PLACES := woods glade camp library fair attic under market whale well home reverse woods+ fair+ attic+ whale+ well+ home+ reverse+ cafe photo hifi square stalls lobby corridor flat buffet roof park beach pier outskirts   # +: later in the story
+SOL_PLACES := woods glade camp library fair attic under market whale well home reverse woods+ fair+ attic+ whale+ well+ home+ reverse+ cafe photo hifi bakery optic toys dojo laundry ramen hair tearoom arcade cinema square museum stalls lobby corridor party flat buffet roof park beach pier outskirts   # +: later in the story
 SOL_SIDES := 1 2 7 8 9 10
 SOL_LATER := threads=8;twins=1;truth=1;mochi=2;skiv=1;raced=1;bells=1;hiri=1;slabs=1;flake=1;voice=1;
 test-solstice: $(SOL_CHAPTERS:%=test-solstice-%) test-end-solstice-1 test-end-solstice-2 test-end-solstice-3 test-places-solstice test-side-solstice test-door-solstice test-memory-solstice test-sound-solstice test-marks-solstice
@@ -225,17 +225,18 @@ test-place-solstice-%: $(SOL_BIN)
 	@grep "^PLACE\|^GAME\|story:\|world:" $(TEST_DIR)/solstice/place-$*.log; tail -1 $(TEST_DIR)/solstice/place-$*.log
 	@grep -q "finished=1 gl=0" $(TEST_DIR)/solstice/place-$*.log && ! grep -q "cannot reach\|GAME lost\|story:\|world:" $(TEST_DIR)/solstice/place-$*.log
 
+SOL_SIDE_LONG_7 := 800   # there are many doors in the White City
 # Through every gate of a chapter, back again, and on to the end of it.
 SOL_GATES_1 := 2
 SOL_GATES_2 := 2
-SOL_GATES_7 := 7   # the square twice: once to look, once on her way out of the town
+SOL_GATES_7 := 14   # ten shops, the square twice (once to look, once on her way out of the town), and the two of the lake, before the end
 SOL_GATES_8 := 1
 SOL_GATES_9 := 2
 SOL_GATES_10 := 1
 test-side-solstice: $(SOL_SIDES:%=test-side-solstice-%)
 test-side-solstice-%: $(SOL_BIN)
 	@mkdir -p $(TEST_DIR)/solstice/side$*
-	@SOL_BOT=1 SOL_SIDE=1 SOL_ONE=1 SOL_CHAPTER=$* SOL_SHOTS=$(TEST_DIR)/solstice/side$* SOL_TIME=400 SOL_EVERY=20 ./$(SOL_BIN) > $(TEST_DIR)/solstice/side$*.log 2>&1
+	@SOL_BOT=1 SOL_SIDE=1 SOL_ONE=1 SOL_CHAPTER=$* SOL_SHOTS=$(TEST_DIR)/solstice/side$* SOL_TIME=$(or $(firstword $(SOL_SIDE_LONG_$*)),400) SOL_EVERY=20 ./$(SOL_BIN) > $(TEST_DIR)/solstice/side$*.log 2>&1
 	@grep "^SIDE" $(TEST_DIR)/solstice/side$*.log; tail -1 $(TEST_DIR)/solstice/side$*.log
 	@grep -q "finished=1 gl=0" $(TEST_DIR)/solstice/side$*.log && test `grep -c "^SIDE" $(TEST_DIR)/solstice/side$*.log` = $(SOL_GATES_$*)
 
