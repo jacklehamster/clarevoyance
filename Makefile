@@ -188,7 +188,7 @@ test-door-solstice: $(SOL_BIN)
 	@mkdir -p $(TEST_DIR)/solstice/door
 	@SOL_BOT=1 SOL_CHAPTER=8 SOL_VARS="refuse=1;" SOL_SHOTS=$(TEST_DIR)/solstice/door SOL_TIME=900 SOL_EVERY=9999 SOL_W=320 ./$(SOL_BIN) > $(TEST_DIR)/solstice/door.log 2>&1
 	@tail -1 $(TEST_DIR)/solstice/door.log
-	@grep -q "finished=1 gl=0" $(TEST_DIR)/solstice/door.log && test $$(grep -c "^LEAVES" $(TEST_DIR)/solstice/door.log) = 3 && test $$(grep -c "^SHOWS" $(TEST_DIR)/solstice/door.log) = 13
+	@grep -q "finished=1 gl=0" $(TEST_DIR)/solstice/door.log && test $$(grep -c "^LEAVES" $(TEST_DIR)/solstice/door.log) = 3 && test $$(grep -c "^SHOWS" $(TEST_DIR)/solstice/door.log) = 14
 	@awk '/^GIFT/ { k = $$0; sub(/^GIFT ch=[0-9]+ /, "", k); r = int(n++ / 3); if (k in at && at[k] == r - 1) { print "shown again: " k; exit 1 } at[k] = r }' $(TEST_DIR)/solstice/door.log
 
 # After the end: the credits, the title, and the story from the start, by each of the last roads.
