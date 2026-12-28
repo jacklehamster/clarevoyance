@@ -41,7 +41,7 @@ say man2 A passer-by | Un passant : The square? The little street, opposite the 
 end
 when talk lady2
 say lady2 A passer-by | Une passante : Nice pyjamas. Very brave. | Joli pyjama. C'est courageux.
-line [annoyed] It is not mine. | Il n'est pas à moi.
+line [angry] It is not mine. | Il n'est pas à moi.
 end
 when near -6.6 -25.2 1.7
 think "Back in five minutes." | « De retour dans cinq minutes. »
@@ -1726,7 +1726,6 @@ actor w1 whale 0 -110 0
 size w1 13
 fly w1 -44 -138 36 -122 -10 14 once
 sfx bell
-shake .5
 wait 6.4
 think Down on the path, something has stopped humming. | Plus bas, sur le chemin, quelque chose a cessé de chantonner.
 wait 1.6
@@ -1890,22 +1889,29 @@ say desiris [tired>tired] DESIRIS WINTER | DESIRIS WINTER : Nobody has ever... s
 line [tired] You're out of breath. | Vous êtes essoufflée.
 say desiris [tired] DESIRIS WINTER | DESIRIS WINTER : So are you. | Toi aussi.
 wait .7
-actor mad mad 0 -7.5 0
-move mad 0 -4.2 1.3
-camera 10 .36 0 -2
+# he seems to want to help them, and the player must believe it. He is not sewn: he is not from here.
+# They know nothing of a game: nobody says that word before the lady at the till. His name is said in the lab, and nowhere before
+actor doctor doctor 0 -7.5 0
+move doctor 0 -4.2 1.0
+camera 10 .30 0 -2
 say desiris [surprised>surprised] DESIRIS WINTER | DESIRIS WINTER : ...Who is that? | ...Qui est-ce ?
-wait .8
-say mad [calm] DR. MAD | DR. MAD : Fascinating. | Fascinant.
+wait 1.4
+say doctor [calm] A MAN | UN HOMME : There you are, both of you. I have been looking for you for a long time. | Vous voilà, toutes les deux. Je vous cherche depuis longtemps.
 line [surprised] I didn't see him coming. I see EVERYTHING coming. | Je ne l'ai pas vu venir. Je vois TOUT venir.
-say mad [grin] DR. MAD | DR. MAD : One sees the future. The other freezes the present. What splendid subjects for an experiment! | L'une voit l'avenir. L'autre gèle le présent. Quels beaux sujets d'expérience !
+say doctor [sad>doubt] A MAN | UN HOMME : You could not have. I am not from here. | Vous ne pouviez pas. Je ne suis pas d'ici.
 say desiris [angry] DESIRIS WINTER | DESIRIS WINTER : Get off my lake. | Hors de mon lac.
-say mad [mad>surprised] DR. MAD | DR. MAD : I shall take both. | Je prends les deux.
+say doctor [worried] A MAN | UN HOMME : In a moment, madam. With you. You have both gone too far. People call you, and you no longer hear them. So I came myself. | Dans un instant, madame. Avec vous. Vous êtes allées trop loin, toutes les deux. On vous appelle, et vous n'entendez plus. Alors je suis venu moi-même.
+line [determined] I am going nowhere. Somebody is going to kill the King. I have to be there first. | Je ne vais nulle part. Quelqu'un va tuer le Roi. Je dois arriver avant.
+say doctor [sad>worried] A MAN | UN HOMME : I know. Everybody has somebody to save, here. That is why nobody wants to go home. | Je sais. Tout le monde a quelqu'un à sauver, ici. C'est pour ça que personne ne veut rentrer.
+say desiris [cold] DESIRIS WINTER | DESIRIS WINTER : I AM at home. | Je SUIS chez moi.
+say doctor [sad] A MAN | UN HOMME : Yes. That is what worries me. | Oui. C'est bien ce qui m'inquiète.
 camera 7.5 .22 follow
-move mad clare 1.1 1.5 1.1
+move doctor clare 1.2 1.2 1.5
 low clare .5 4.4 1.05
-wait 1.9
+wait 2.3
 line [worried] Stay where you are. | Restez où vous êtes.
-say mad [calm>surprised] DR. MAD | DR. MAD : Playtime is over, both of you. Time to come back to reality. | Fini de jouer, toutes les deux. Il est temps de revenir à la réalité.
+pose doctor reach
+say doctor [sad>surprised] A MAN | UN HOMME : Forgive me. It will be unpleasant, and then it will be over. Breathe. | Pardonnez-moi. Ça va être désagréable, et puis ce sera fini. Respirez.
 wait .5
 din wake
 bars 0
@@ -2043,6 +2049,7 @@ clare 0 3.6 180
 actor desiris wheel 0 2.8 180
 push desiris
 actor cashier cityb 4.3 -4.6 -40
+actor doctor doctor -2.3 -7.2 60
 actor waiting citya -5.6 -5.5 90
 actor waiting2 citye -3.6 -1.6 -100
 camera 8.0 .20 follow
@@ -2057,6 +2064,7 @@ bars 0
 allow move
 hint {walk}: the way out is straight ahead | {walk} : la sortie est tout droit
 let returned 0
+let met_doc 0
 let called 0
 let bagknown 0
 let has_id_a 0
@@ -2133,6 +2141,28 @@ say cashier The lady at the till | La caissière : [smile] There, you have every
 bars 0
 let returned 1
 end
+# he comes once, kind and tired. Nothing in him may look wrong: it is in the lab that he takes his good suit off
+?returned !met_doc when near 0 -5.2 2.0
+let met_doc 1
+bars 1
+walk .5 -4.4
+move doctor -1.5 -5.5 1.3
+camera 6.2 .17 -.4 -5.0
+say desiris [cold] DESIRIS WINTER | DESIRIS WINTER : You. | Vous.
+say doctor The doctor | Le docteur : [calm] Yes. Me. I frightened you, earlier. I beg your pardon. | Oui. Moi. Je vous ai fait peur, tout à l'heure. Je vous demande pardon.
+line [worried] What did you do to us? | Qu'est-ce que vous nous avez fait ?
+say doctor The doctor | Le docteur : [worried] I went in to fetch you. When somebody no longer comes back by themselves, somebody has to go. | Je suis entré vous chercher. Quand quelqu'un ne revient plus tout seul, il faut bien que quelqu'un y aille.
+say doctor The doctor | Le docteur : [sad] Last winter I waited, with a patient. One hour too long. I do not wait any more. | L'hiver dernier, avec une patiente, j'ai attendu. Une heure de trop. Je n'attends plus.
+wait .7
+line [sad] The King is going to die. | Le Roi va mourir.
+say doctor The doctor | Le docteur : [sad] I know that it is not funny, from where you stand. Give it a few days. | Je sais que ce n'est pas drôle, vu de chez vous. Laissez-vous quelques jours.
+say doctor The doctor | Le docteur : [smile] Go out. Walk. Eat something warm. And if it is too hard, come back and see me. The door is always open. | Sortez. Marchez. Mangez quelque chose de chaud. Et si c'est trop dur, revenez me voir. La porte est toujours ouverte.
+bars 0
+camera 8.0 .20 follow
+end
+?returned ?met_doc when talk doctor
+say doctor The doctor | Le docteur : [smile] It is a fine day. You should not miss it. | Il fait beau. Vous ne devriez pas rater ça.
+end
 ?returned when talk cashier
 say cashier The lady at the till | La caissière : Would you like me to call somebody for you? | Vous voulez que j'appelle quelqu'un ?
 line [calm] My father. | Mon père.
@@ -2201,8 +2231,8 @@ hint {walk}: cross the road, on the white lines | {walk} : traverse la route, su
 near 6.4 -11 1.8
 allow
 bars 1
-turn 1
-camera 6.2 .10 follow 2.2
+turn 3
+camera 6.8 .10 follow 1.35
 wait 1.8
 say desiris [surprised] DESIRIS WINTER | DESIRIS WINTER : Look. At the end of the little street. | Regarde. Au bout de la petite rue.
 line [surprised] A lady with wings. | Une dame avec des ailes.
@@ -2281,6 +2311,8 @@ sew 1 1.8
 wait 1.6
 say mad [surprised] DR. MAD | DR. MAD : Awake? Nobody wakes! It was PERFECT! | Réveillées ? Personne ne se réveille ! C'était PARFAIT !
 line [determined] Yes. That was the mistake. | Oui. C'était ça, l'erreur.
+line [surprised] That voice... The man on the lake. You said that you wanted to help us. | Cette voix... L'homme du lac. Vous disiez que vous vouliez nous aider.
+say mad [grin>angry] DR. MAD | DR. MAD : The good suit! The sad eyes! "Forgive me"! I practise in front of a mirror! | Le beau costume ! Les yeux tristes ! « Pardonnez-moi » ! Je m'entraîne devant un miroir !
 say mad [calm] DR. MAD | DR. MAD : But she was happy in there! I have the figures! | Mais elle était heureuse, là-dedans ! J'ai les chiffres !
 wait .5
 say desiris [sad] DESIRIS | DESIRIS : I was at home. | J'étais chez moi.
@@ -2693,8 +2725,8 @@ line [determined] Then look one second ahead, Dev. | Alors regarde une seconde p
 arcana clare>king THE SECOND AHEAD / ALREADY READ | LA SECONDE D'AVANCE / DÉJÀ LU
 stance hurt
 wait .5
-line [pain] Between two fingers. He caught it between two fingers. | Entre deux doigts. Il l'a arrêtée entre deux doigts.
-say king [calm>pain] KING DEV | LE ROI DEV : You look one second ahead. I read you for ten years. | Toi, tu regardes une seconde plus loin. Moi, je t'ai lue pendant dix ans.
+line [surprised] Between two fingers. He caught it between two fingers. | Entre deux doigts. Il l'a arrêtée entre deux doigts.
+say king [calm>worried] KING DEV | LE ROI DEV : You look one second ahead. I read you for ten years. | Toi, tu regardes une seconde plus loin. Moi, je t'ai lue pendant dix ans.
 say king [cold>sad] KING DEV | LE ROI DEV : Nobody is coming to help you, Clare. I planned that, too. | Personne ne viendra t'aider, Clare. Ça aussi, je l'ai prévu.
 wait .5
 sfx ice

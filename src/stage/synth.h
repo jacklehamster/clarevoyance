@@ -19,6 +19,7 @@ void synthBusk(int who, float gain, float pan);        // somebody plays in the 
 void synthDread(float level);                         // the night around her: a low thread of sound, wood that creaks, and the music farther away; 0..1
 void synthRoll(float speed);                           // a wheelchair, in units a second; to be said again at each tick
 void synthMute(bool m);
+void synthPause(bool p);                              // everything goes on, but low; to be said again at each tick
 bool synthMuted();
 void synthRender(float* out, int frames);              // interleaved stereo; also used by the audio callback
 }  // namespace st

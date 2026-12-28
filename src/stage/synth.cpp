@@ -18,7 +18,8 @@ const int SR = 44100; const float TAU = 6.2831853f;
 uint32_t rs = 7; float rnd() { rs ^= rs << 13; rs ^= rs >> 17; rs ^= rs << 5; return (rs & 0xffffff) / 8388608.f - 1; }
 enum Inst { I_PLUCK, I_BELL, I_PAD, I_BASS, I_DRUM, I_NOISE, I_CHOIR, I_TONE, I_TICK, I_BOW, I_KEYS };
 struct Voice { bool on = false; int inst = 0; float f = 220, g = .3f, pan = 0, len = 1, a = 0, b = 0, c = 0; float t = 0, ph[4] = {0, 0, 0, 0}, lp = 0, lp2 = 0; std::vector<float> ks; int kp = 0; float send = .4f; };
-Voice voices[72]; SDL_AudioDeviceID dev = 0; bool muted = false;
+Voice voices[72]; SDL_AudioDeviceID dev = 0; bool muted = false; bool paused = false; float aside = 1;   // aside: how loud everything is, less in a pause
+const float PAUSED = .22f, PAUSE_EASE = .00012f;
 float farther = 1;   // the music, when the night takes it away (night(), below)
 Voice* play(int inst, float f, float g, float pan, float len, float a = 0, float b = 0, float send = .4f) { g *= farther; pan = std::max(-1.f, std::min(1.f, pan));   // beyond the edge the root of a negative number is not a sound, and the hall would keep it for ever
     Voice* v = nullptr; float old = -1e9f; for (Voice& x : voices) { if (!x.on) { v = &x; break; } if (x.t / x.len > old) { old = x.t / x.len; v = &x; } }
@@ -219,8 +220,8 @@ void synthRender(float* out, int frames) {
         { busker(1.f / SR); float d[2]; ambience(d); l += d[0]; r += d[1]; }
         if (!std::isfinite(l + r + sl + sr)) { for (Voice& v : voices) v.on = false; l = r = sl = sr = 0; }   // whatever the cause: one click, never the silence
         if (tune >= TUNE_TAKES) { float d[2]; reel(tune - TUNE_TAKES, d); if (din == DIN_HOME) { const float m = needle.run((d[0] + d[1]) * .5f, 140, 4200) * .62f; d[0] = m * .75f; d[1] = m; }   /* two small boxes in a corner */ const float g = std::max(0.f, tuneGain) * (1 - DREAD_AWAY * dread); l += d[0] * g; r += d[1] * g; }
-        float o[2] = {l + hall.run(0, sl) * .85f, r + hall.run(1, sr) * .85f}; if (!std::isfinite(o[0] + o[1] + mlp2[0] + mlp2[1])) { hall = Hall(); o[0] = l; o[1] = r; mlp[0] = mlp[1] = mlp2[0] = mlp2[1] = 0; } float c = 1 - muffle * .965f; for (int s = 0; s < 2; s++) { mlp[s] += (o[s] - mlp[s]) * c; mlp2[s] += (mlp[s] - mlp2[s]) * std::min(1.f, c * 1.4f); float y = muffle > .01f ? mlp2[s] * (1 + muffle * .5f) : o[s]; out[i * 2 + s] = muted ? 0 : std::tanh(y * 1.15f) * .82f; }
-        now += 1.0 / SR; } }
+        float o[2] = {l + hall.run(0, sl) * .85f, r + hall.run(1, sr) * .85f}; if (!std::isfinite(o[0] + o[1] + mlp2[0] + mlp2[1])) { hall = Hall(); o[0] = l; o[1] = r; mlp[0] = mlp[1] = mlp2[0] = mlp2[1] = 0; } float c = 1 - muffle * .965f; for (int s = 0; s < 2; s++) { mlp[s] += (o[s] - mlp[s]) * c; mlp2[s] += (mlp[s] - mlp2[s]) * std::min(1.f, c * 1.4f); float y = muffle > .01f ? mlp2[s] * (1 + muffle * .5f) : o[s]; out[i * 2 + s] = muted ? 0 : std::tanh(y * 1.15f) * .82f * aside; }
+        aside += ((paused ? PAUSED : 1) - aside) * PAUSE_EASE; now += 1.0 / SR; } }
 bool slurp(const char* path, std::vector<unsigned char>& d) { FILE* f = std::fopen(path, "rb"); if (!f) return false; unsigned char b[4096]; size_t n; while ((n = std::fread(b, 1, sizeof b, f)) > 0) d.insert(d.end(), b, b + n); std::fclose(f); return !d.empty(); }
 bool synthSongs() {
     bool all = true; Lock l;
@@ -236,6 +237,7 @@ void synthDin(int d, float level) { Lock l; dinTo = d; dinLevel = level; }
 void synthBusk(int who, float gain, float pan) { Lock l; Busk& q = busks[std::max(0, std::min(2, who))]; q.to = std::max(q.to, gain); q.pan = pan; }
 void synthRoll(float speed) { Lock l; rollTo = std::max(rollTo, std::min(5.f, speed)); }
 void synthMute(bool m) { muted = m; }
+void synthPause(bool p) { paused = p; }
 bool synthMuted() { return muted; }
 void synthSfx(int s, float g, float pan, float p) {
     Lock l; pan = std::max(-.8f, std::min(.8f, pan));

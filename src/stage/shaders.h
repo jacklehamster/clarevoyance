@@ -233,7 +233,9 @@ float pick(vec2 t,float l,out float far){ ivec2 c=cellOf(t); far=9.; if(sheet(iv
 static const char* FS_SPRITE = SHEET_PICK R"(
 in vec2 vUV; in vec3 vP; flat in vec3 vBase; flat in vec3 vR,vT; flat in vec4 vTint,vA,vB; in vec2 vQ; layout(location=0) out vec4 o;
 uniform highp sampler2DArray uNrm; uniform sampler2D uPal; uniform vec2 uTexel; uniform float uPitch,uFlip; uniform vec4 uCell; uniform vec4 uSew,uGauze; uniform float uReal,uWater;
-vec4 dye(float k){ if(k<.5||k>127.5) return vec4(0); float m=floor((k-1.)/3.),ink=k-1.-m*3.; return vec4(texelFetch(uPal,ivec2(int(m+.5),int(vA.x+.5)),0).rgb*(uReal>.5?1.:ink>1.5?.70:ink>.5?.90:1.),1.); }
+bool lifelike(){ return uReal>.5||vA.w>1.5; }   // of the other world: no thread in him, even on a sewn lake
+const float HIS_FOG=.25;   // how much of the night of the lake lies on him: he stands in a daylight that is not of this place
+vec4 dye(float k){ if(k<.5||k>127.5) return vec4(0); float m=floor((k-1.)/3.),ink=k-1.-m*3.; return vec4(texelFetch(uPal,ivec2(int(m+.5),int(vA.x+.5)),0).rgb*(lifelike()?1.:ink>1.5?.70:ink>.5?.90:1.),1.); }
 vec4 near(vec2 t){ return dye(sheet(ivec2(floor(t)),cellOf(vUV/uTexel*uFine),vA.x)); }
 flat in vec4 vGo,vHow; uniform vec4 uGrid;   // vGo: how fast it goes to the right and away (m/s), struck, mirrored; vHow: alive, how loose hair and cloth are, its own time
 // No picture is ever quite still: the figure breathes and turns its head, what hangs at its edges swings and stays behind when it runs, a blow
@@ -248,8 +250,8 @@ void main(){ vec2 mq=vB.z>0.?vQ:moved(vQ),dq=(mq-vQ)*vec2(vGo.w,-1.)*uGrid.yz; v
  float lap=vP.y-uWater-.025*sin(uTime*1.7+vP.x*9.)-.012*sin(uTime*2.9-vP.x*23.); if(lap<0.) discard;   // the sea stops a body where it stands in it
  if(vHow.w>.5&&uGauze.w>.5&&uFlip<.5&&vB.z<=0.){ vec3 d=uGauze.xyz+vec3(0.,1.,0.)-uEye; float L=length(d); d/=L; if(dot(vBase-uGauze.xyz,d)<-.1&&length(vP-uEye-d*dot(vP-uEye,d))<HOLE+.22*h21(floor(sp*.5))) discard; }   // she is always visible, even behind something this big
  // the couched cord around every figure: 1.2 cells outside the silhouette
- if(uReal>.5&&vB.z<=0.){ if(c.a<.5||h21(floor(gl_FragCoord.xy)+3.)>vTint.a*1.02) discard; vec3 v=nn.xyz*2.-1.,U=vec3(0.,cos(uPitch),0.)-vT*sin(uPitch),K=vec3(0.,sin(uPitch),0.)+vT*cos(uPitch); vec3 n=normalize(vR*v.x+U*v.y+K*v.z),N=n; vec3 a=c.rgb*c.rgb*vTint.rgb*(.90+.16*vn(sp*2.3)); float sh=vA.w<-.5?1.:moonShadow(vP+n*.12+uMoonDir*.55); float dl=max(0.,dot(N,uMoonDir)*.88+.12),up=n.y*.5+.5; float low=mix(.55,1.,smoothstep(0.,.5,vP.y-vBase.y)); vec3 V=normalize(uEye-vP);
-  vec3 col=a*(uMoonCol*dl*sh+mix(uAmbDown,uAmbUp,up)*low+pointLights(vP,n,.35)); col+=(uAmbUp*.5+uMoonCol*sh*.35)*pow(1.-max(0.,dot(n,V)),3.)*.16*(.3+a); col+=c.rgb*c.rgb*nn.a*min(vA.z,1.5)*.9; col=mix(col,vec3(2.2,2.3,2.6),vA.y); o=vec4(fogged(col,vP),1.); return; }
+ if(lifelike()&&vB.z<=0.){ if(c.a<.5||h21(floor(gl_FragCoord.xy)+3.)>vTint.a*1.02) discard; vec3 v=nn.xyz*2.-1.,U=vec3(0.,cos(uPitch),0.)-vT*sin(uPitch),K=vec3(0.,sin(uPitch),0.)+vT*cos(uPitch); vec3 n=normalize(vR*v.x+U*v.y+K*v.z),N=n; vec3 a=c.rgb*c.rgb*vTint.rgb*(.90+.16*vn(sp*2.3)); float sh=vA.w<-.5?1.:moonShadow(vP+n*.12+uMoonDir*.55); float dl=max(0.,dot(N,uMoonDir)*.88+.12),up=n.y*.5+.5; float low=mix(.55,1.,smoothstep(0.,.5,vP.y-vBase.y)); vec3 V=normalize(uEye-vP);
+  vec3 col=a*(uMoonCol*dl*sh+mix(uAmbDown,uAmbUp,up)*low+pointLights(vP,n,.35)); col+=(uAmbUp*.5+uMoonCol*sh*.35)*pow(1.-max(0.,dot(n,V)),3.)*.16*(.3+a); col+=c.rgb*c.rgb*nn.a*min(vA.z,1.5)*.9; if(uReal<.5) col=a*vec3(1.55,1.48,1.38)*(.30+.70*max(0.,dot(n,normalize(V+vec3(.5,.7,0.))))); col=mix(col,vec3(2.2,2.3,2.6),vA.y); o=vec4(uReal>.5?fogged(col,vP):mix(col,fogged(col,vP),HIS_FOG),1.); return; }
  const float R=1.25,CORD=.95; if(c.a<.5&&(far>R*uFine||vQ.x<.01||vQ.x>.99||vQ.y<.01||vQ.y>.99)) discard;
  vec3 U=vec3(0.,cos(uPitch),0.)-vT*sin(uPitch),K=vec3(0.,sin(uPitch),0.)+vT*cos(uPitch); vec3 V=normalize(uEye-vP);
  if(vB.z<=0.){ float sh=moonShadow(vBase+vec3(0.,.7,0.)+uMoonDir*.75);

@@ -134,6 +134,10 @@ terrible intelligence who operates entirely outside the fantasy world's logic â€
 anachronistic, mysterious, connected to no one. He collects what interests him.
 He takes them both.
 
+*(In Solstice, Vincent's later idea: he comes as an elegant, sensitive, very serious man
+who seems to want to help them out of a world they have gone too far into. The player
+must believe him. His true face is seen only once they are out of the modern world.)*
+
 ---
 
 ### The Modern World

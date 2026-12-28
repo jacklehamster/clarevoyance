@@ -28,6 +28,7 @@ Asked for by the user. Their words, in short: "I want to try to make it an enorm
 
 ## Added after the first playtest (all asked for by the user)
 
+- Before it, on the lake, the man who takes them out is elegant, sad and polite (he is Dr. Mad; nobody can know it). He never says "game", nor do they. He is at the doors of the clinic once they have their wallets, and he is kind.
 - The doors of the clinic open for anybody; the cashier calls the two of them back as long as they have not taken their things. She explains only when spoken to. She gives back two wallets: Clarisse Martin, Deborah Lambert.
 - Everybody who speaks has a portrait, in the style of the modern world.
 - One crosses the road on foot, when the cars have stopped, to reach the square.

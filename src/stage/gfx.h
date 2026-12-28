@@ -32,7 +32,7 @@ struct Sprite {
     float glow = 1;                 // scales the sheet's emission
     float scale = 1;
     float ghost = 0;                // 0 = flesh; else a vision, drawn with tint colour
-    float certain = 0;              // vision only: 0 shimmering, 1 locked
+    float certain = 0;              // a vision: 0 shimmering, 1 locked; flesh: 2 = somebody of the other world, with no thread in them
     float shadow = 1;               // 0 = casts none (a lie)
     float lift = 0;                 // height above its shadow
     V3 vel;                         // metres per second: hair and cloak stay behind
