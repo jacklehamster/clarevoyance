@@ -223,8 +223,8 @@ void nobodyTouchesHiri() {
 // Desiris wears ice and the Doctor is always behind another machine: both are open only while they catch their breath, or after a bomb.
 void theWitchAndTheDoctor() {
     for (int kind : {(int)K_DESIRIS, (int)K_MAD}) { int won[2] = {0, 0}, hurts[2] = {0, 0}; float secs[2] = {0, 0};
-        for (int reads = 0; reads < 2; reads++) for (int seed = 1; seed <= 12; seed++) { World w; w.rng = seed * 7919; w.b.round = 9; w.p.z = 4; w.mercy = kind == K_DESIRIS; w.spawn(kind, 0, -4); Vision v; int i = 0;
-            for (; i < 120 * HZ && w.foes() && !w.truce && w.p.st != P_DEAD; i++) { std::vector<Ev> ev; int hp = w.e[0].hp, st = w.e[0].st; foresee(w, v, false); w.step(reads ? botPlay(w, v) : mashPlay(w), &ev); if (!reads && w.e[0].hp < hp && !w.p.edge) CHECK(st == E_RECOVER || st == E_STUN || st == E_HURT || st == E_STRIKE); }
+        for (int reads = 0; reads < 2; reads++) for (int seed = 1; seed <= 12; seed++) { World w; w.rng = seed * 7919; w.b.round = 9; w.p.z = 3 + seed * .15f; w.p.x = (seed * 7 % 12 - 6) * .16f; /* neither rolls a die before the first blow: without this, twelve times the same duel */ w.mercy = kind == K_DESIRIS; w.spawn(kind, 0, -4); Vision v; int i = 0;
+            for (; i < 240 * HZ && w.foes() && !w.truce && w.p.st != P_DEAD; i++) { std::vector<Ev> ev; int hp = w.e[0].hp, st = w.e[0].st; foresee(w, v, false); w.step(reads ? botPlay(w, v) : mashPlay(w), &ev); if (!reads && w.e[0].hp < hp && !w.p.edge) CHECK(st == E_RECOVER || st == E_STUN || st == E_HURT || st == E_STRIKE); }
             won[reads] += !w.foes() || w.truce; if (kind == K_DESIRIS && w.truce) CHECK(w.e[0].hp == 1 && w.e[0].st == E_STUN); hurts[reads] += w.hurtsTaken; secs[reads] += i / (float)HZ / 12; }
         std::printf("solstice: 12 duels with %s: hammering wins %d (%.0f s), reading wins %d (%.0f s, %d blows taken)\n", kind == K_MAD ? "Dr. Mad" : "Desiris", won[0], secs[0], won[1], secs[1], hurts[1]);
         CHECK(won[0] <= 4); CHECK(won[1] >= 11); }
