@@ -385,7 +385,7 @@ onward Farther down | Plus bas
 fade 0 0 0 0 .7
 sew 1 1.6
 when near 0 6.6 1.6
-think A red thread, turning. The gold line is where it will be in one second. | Un fil rouge qui tourne. La ligne d'or, c'est là où il sera dans une seconde.
+think A red thread, turning. Like the hand of a clock. | Un fil rouge qui tourne. Comme l'aiguille d'une horloge.
 hint Go through, and LEAP over the thread when it reaches you | Traverse, et BONDIS par-dessus le fil quand il arrive sur toi
 end
 explore -11
