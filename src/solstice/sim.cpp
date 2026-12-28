@@ -24,7 +24,7 @@ const int   KING_SMIRK = 74;                    // how long the King admires his
 
 const float HIRI_FAR = 5.2f; const int HIRI_BLUR = 16;   // Hiri is never touched: how far she leaps from Clare; how long the blur of it lasts
 const float FIST_R = 1.0f, FIST_BIG = 1.4f, FIST_STOP = .7f, FIST_LEAD = .35f * HZ;   // the two helpers' blows; how short of the impact he stops; the big one aims where she is going
-const int FIST_ACTIVE = 4, HELPER_SEEN = 40;    // once struck, he is seen for this long, and then he slips away
+const int FIST_ACTIVE = 4, HELPER_SEEN = 40, HELPER_WEDGED = 240;    // once struck, he is seen for this long, and then he slips away
 const float HELPER_FLEE = 4.4f;
 const float FLEE = 7.5f, FAN = .25f; const int FLEE_T = 30, SPIKES = 8, RING = 10, FROZEN = 104, SHOCK_WARN = 34, SHOCK_LATE = 20, ALLY_CD = 130; const float MAD_LEAP = 4.6f, SHOCK_R = 1.9f;   // Desiris leaves once she is hurt; her shards, her rows of ice, her cage; how long the Doctor stays frozen
 const int CLASH_STUN = 100, CLASH_CUT = 34;  // the twins ran into each other; and how much sooner each cut wakes them
@@ -111,7 +111,7 @@ float cutFwd(const Player& p) { return CUT_FWD * (p.has(GF_REACH) ? REACH_K : 1)
 float cutR(const Player& p) { return CUT_R * (p.has(GF_REACH) ? REACH_K : 1); }
 bool hurtPlayer(World& w, float fx, float fz, std::vector<Ev>* ev, int dmg = 1) {
     Player& p = w.p; if (p.st == P_DEAD || w.truce) return false;
-    if (p.st == P_DASH) { if (!p.slipT) { p.slipT = 24; p.edge = EDGE_T; p.combo = 0; gain(p, .28f); emit(ev, EV_SLIP, p.x, p.z); } return false; }
+    if (p.st == P_DASH) { if (!p.slipT && !p.hasty) { p.slipT = 24; p.edge = EDGE_T; p.combo = 0; gain(p, .28f); emit(ev, EV_SLIP, p.x, p.z); } return false; }
     if (p.inv > 0 || p.slipT > 0) return false;          // slipT: the blow she rushed through is spent
     if (p.st == P_ICE) emit(ev, EV_THAW, p.x, p.z, 1); p.hp = (int16_t)(p.hp > dmg ? p.hp - dmg : 0); w.hurtsTaken++; p.inv = (int16_t)(p.has(GF_VEIL) ? VEIL_T : INV_T); p.st = P_HURT; p.t = 0; p.fell = 0; float dx = p.x - fx, dz = p.z - fz, d = hyp(dx, dz); if (d < 1e-3f) { dx = 0; dz = 1; d = 1; } p.vx = dx / d * 5.2f / HZ; p.vz = dz / d * 5.2f / HZ; p.sight = 0;
     emit(ev, EV_HURT, p.x, p.z, p.hp); if (p.hp <= 0) { p.st = P_DEAD; p.t = 0; emit(ev, EV_DEATH, p.x, p.z); } return true; }
@@ -150,7 +150,7 @@ void hurtEnemy(World& w, Enemy& e, int dmg, float fx, float fz, bool byFriend, s
     if (e.kind == K_MAD && !sharp && e.st != E_STUN) { if (e.st != E_HURT) blink(w, e, ev); return; }   // he is never there when a blade comes: only the cold holds him
     if (giant(e.kind) && !sharp && e.st != E_STUN && e.st != E_RECOVER) { if (!byFriend) emit(ev, EV_CLINK, e.x, e.z, e.kind); return; }   // a hide of patchwork: wait until it is dazed
     if (e.kind >= K_HIRI && e.kind != K_SEAM && e.kind != K_SPIROLO && e.st == E_HURT && !dazed && !sharp && !byFriend) { emit(ev, EV_CLINK, e.x, e.z, e.kind); return; }   // one plain cut per opening: the great ones guard at once. A rush or a bomb goes through
-    if ((great && w.p.gifts) || half || e.part) { int held = 0; if (great) for (uint32_t g = w.p.gifts; g; g &= g - 1) held++; const int need = 100 + TOUGH * std::max(0, held - TOUGH_FROM); e.part += (int16_t)(dmg * (half ? 50 : 100)); dmg = e.part / need; e.part = (int16_t)(e.part % need); }
+    if ((great && w.p.gifts) || half || e.part) { int held = 0; if (great) for (uint32_t g = w.p.gifts & MIGHT; g; g &= g - 1) held++; const int need = 100 + TOUGH * std::max(0, held - TOUGH_FROM); e.part += (int16_t)(dmg * (half ? 50 : 100)); dmg = e.part / need; e.part = (int16_t)(e.part % need); }
     e.hp -= (int16_t)dmg; if (doll) { w.bossHp -= (int16_t)dmg; e.hp = w.bossHp > 0 ? 1 : 0; } e.flash = 10; e.seen = HELPER_SEEN; if (e.kind == K_MOCHI) e.fear = FEAR_T; if (!byFriend) { w.cutsHit++; if (!w.p.sight) gain(w.p, .07f); }
     float dx = e.x - fx, dz = e.z - fz, d = hyp(dx, dz); if (d < .05f) { dx = -e.dx; dz = -e.dz; d = 1; } float push = e.kind == K_SEAM || giant(e.kind) ? 0.f : e.kind == K_BRUTE ? .08f : .30f; e.x += dx / d * push; e.z += dz / d * push; keepIn(w.b, e.x, e.z, E_R);
     if ((e.kind == K_KING || e.kind == K_DESIRIS || e.kind == K_MOCHI || e.kind == K_SEAM || e.kind == K_BEAR) && w.mercy && e.hp <= w.mercy) { e.hp = w.mercy; w.truce = 1; e.st = E_STUN; e.t = 0; emit(ev, EV_KILL, e.x, e.z, 250); return; }
@@ -221,6 +221,7 @@ void brain(World& w, int i, std::vector<Ev>* ev) {
     if (e.st == E_MOVE) {
         face(e, p.x, p.z); if (idleAll) return;
         bool ready = e.cd <= 0 && d < t.range && (e.lie || attackers(w) < MAX_ATTACKERS);
+        if (e.kind == K_HELPER && d >= t.range && e.t > HELPER_WEDGED) { leap(w, e, HELPER_FLEE); return; }   // caught behind a stone: he goes round it
         switch (e.kind) {
         case K_ARCHER: if (d < 4.2f) go(w, e, -dx, -dz, t.speed); else if (d > 7.4f) go(w, e, dx, dz, t.speed); else go(w, e, dz * (i & 1 ? 1.f : -1.f), -dx * (i & 1 ? 1.f : -1.f), t.speed * .45f); break;
         case K_HIRI: go(w, e, dz * .6f * ((w.wtick / 240) & 1 ? 1.f : -1.f), 0, t.speed); if (w.foes() <= 1) { if (d < 6) go(w, e, -dx, -dz, 3.1f); return; } for (const Enemy& o : w.e) if (o.on && o.kind == K_HELPER && o.st == E_WIND && o.t < 3) { set(e, E_WIND); break; } return;   // she waves her hands when they strike: it looks like her doing
@@ -634,7 +635,7 @@ void World::step(const Input& in, std::vector<Ev>* ev) {
     if (!sightOk || p.st == P_DEAD || (!foes() && !p.sight)) gem = 0; /* only where there is somebody to fight */ else if (!p.sight) { if (gem && hyp(p.x - gemX, p.z - gemZ) > GEM_LOST) gem = 0;   /* left behind on the road: it comes back beside her */ if (!gem && p.meter >= 1) dropGem(*this); if (gem && p.st != P_HURT && hyp(p.x - gemX, p.z - gemZ) < GEM_R) { gem = 0; p.sight = 1; emit(ev, EV_SIGHT_ON, p.x, p.z); } }
     if (p.sight) { p.meter -= 1.f / (SIGHT_SECS * (p.has(GF_LONG) ? LONG_K : 1) * HZ); if (p.meter <= 0 || p.st == P_DEAD) { p.sight = 0; p.meter = 0; emit(ev, EV_SIGHT_OFF, p.x, p.z); } }
     if (p.tug > 0) p.tug--; if (p.wish > 0) p.wish--;
-    auto dash = [&] { if ((!in.dash && !p.wish) || !canDash || p.dashCd > 0) return false; p.wish = 0; p.st = P_DASH; p.t = 0; p.dashCd = DASH_T + (p.has(GF_AGAIN) ? 0 : DASH_CD); if (m > .1f) { p.dx = mx / std::fmax(m, .001f) * (m > 1 ? m : 1); p.dz = mz / std::fmax(m, .001f) * (m > 1 ? m : 1); float q = hyp(p.dx, p.dz); p.dx /= q; p.dz /= q; } p.yaw = std::atan2(p.dx, p.dz); takeOff(b, p); emit(ev, EV_DASH, p.x, p.z); return true; };
+    auto dash = [&] { if ((!in.dash && !p.wish) || !canDash || p.dashCd > (p.has(GF_AGAIN) ? DASH_CD : 0)) return false; p.hasty = p.dashCd > 0; p.wish = 0; p.st = P_DASH; p.t = 0; p.dashCd = DASH_T + DASH_CD; if (m > .1f) { p.dx = mx / std::fmax(m, .001f) * (m > 1 ? m : 1); p.dz = mz / std::fmax(m, .001f) * (m > 1 ? m : 1); float q = hyp(p.dx, p.dz); p.dx /= q; p.dz /= q; } p.yaw = std::atan2(p.dx, p.dz); takeOff(b, p); emit(ev, EV_DASH, p.x, p.z); return true; };
     switch (p.st) {
     case P_FREE: { float sp = P_SPEED * (p.has(GF_STRIDE) ? STRIDE_K : 1) * (p.sight ? (p.has(GF_QUICK) ? 1 : SIGHT_WALK) : !chase && foes() == 0 ? TRAVEL : 1); float hole = 1; for (Haz& q : h) if (q.on && q.kind == H_HOLE && hyp(p.x - q.x, p.z - q.z) < q.r) hole = .45f; p.vx += (mx * sp * hole - p.vx) * .28f; p.vz += (mz * sp * hole - p.vz) * .28f; p.x += p.vx; p.z += p.vz; if (m > .1f) { p.dx = mx / hyp(mx, mz); p.dz = mz / hyp(mx, mz); p.yaw = std::atan2(p.dx, p.dz); } if (dash()) break;
         if (p.buffer > 0) { p.buffer = 0; p.st = P_STRIKE; p.t = 0; p.swing ^= 1; p.combo = (int16_t)(p.combo >= COMBO ? 1 : p.combo + 1); p.comboT = COMBO_T; if (p.sight) { p.meter -= p.has(GF_LONG) ? SIGHT_CUT * LONG_CUT : SIGHT_CUT; p.combo = 1; } float yaw = std::atan2(p.dx, p.dz); /* turn to whoever is near, best in front */ float best = 9; for (const Enemy& x : e) if (x.on && x.st != E_DEAD && !x.nobody() && !(x.unseen() && x.st != E_RECOVER)) { float ax = x.x - p.x, az = x.z - p.z, a = hyp(ax, az); if (a > (p.has(GF_ECHO) ? LEAN_ECHO : LEAN) * (p.has(GF_REACH) ? REACH_K : 1)) continue;   /* a blow that is to wait goes where she faces */

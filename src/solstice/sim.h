@@ -32,7 +32,8 @@ const int   EDGE_T = 150;                      // after a rush through a blow, t
 // in story.txt). Each changes one thing only, once, and by a lot: there are no levels. Player::gifts holds them, a bit each.
 enum Gift { GF_STRIDE, GF_FAR, GF_AGAIN, GF_REACH, GF_FORCE, GF_BLAST, GF_VOLLEY, GF_ECHO, GF_HEART, GF_VEIL, GF_LONG, GF_SOON, GF_EYE, GF_QUICK, GIFTS };
 const float STRIDE_K = 2, FAR_K = 1.6f, REACH_K = 1.5f, BLAST_K = 1.7f, LONG_K = 2, SOON_K = 2;
-const int   TOUGH = 18, TOUGH_FROM = 2;   // the great ones of the later chapters are ready for her: each thread she holds past the second makes them this much (%) harder to wear down. Common soldiers are not
+const int   TOUGH = 18, TOUGH_FROM = 2;   // the great ones of the later chapters are ready for her: each thread of MIGHT she holds past the second makes them this much (%) harder to wear down. Common soldiers are not
+const uint32_t MIGHT = 1u << GF_STRIDE | 1u << GF_AGAIN | 1u << GF_REACH | 1u << GF_FORCE | 1u << GF_VOLLEY | 1u << GF_ECHO;   // those that make her stronger; the others never make a duel longer
 const float CIRCLE_R = 2.1f, PUSH_R = 3.0f;    // round Darius nothing reaches the cat; how far he throws back whoever comes too near
 const int   PUSH_SHOWN = 50;                   // from the finger he lifts to the end of the blow
 const int   HURT_T = 18, FALL_T = 48;          // a blow, and one that throws her on her back
@@ -63,7 +64,7 @@ enum HazKind : uint8_t { H_DISC, H_HOLE, H_HAND, H_FIST, H_NEEDLE, H_THREAD, H_S
 struct Haz { float x = 0, z = 0, r = 1; int16_t t = 0; uint8_t on = 0, kind = 0, from = 0; };
 struct Player {
     float x = 0, z = 0, yaw = 3.14159f, vx = 0, vz = 0, dx = 0, dz = -1, hx = 0, hz = 0;  // hx,hz: habit (smoothed velocity)
-    uint8_t st = P_FREE, swing = 0, sight = 0; uint8_t air = 0, fell = 0; int16_t t = 0, hp = PLAYER_HP, inv = 0, dashCd = 0, buffer = 0, slipT = 0, edge = 0, combo = 0, comboT = 0, bombCd = 0;
+    uint8_t st = P_FREE, swing = 0, sight = 0; uint8_t air = 0, fell = 0, hasty = 0;   /* hasty: this leap came with no pause after the last one (GF_AGAIN): it saves her, but sharpens nothing */ int16_t t = 0, hp = PLAYER_HP, inv = 0, dashCd = 0, buffer = 0, slipT = 0, edge = 0, combo = 0, comboT = 0, bombCd = 0;
     float meter = 0;                            // the Sight, 0..1
     uint32_t gifts = 0; bool has(int g) const { return gifts >> g & 1; }
     float blast() const { return BOMB_R * (has(GF_BLAST) ? BLAST_K : 1); }   // how wide her bombs burst

@@ -83,7 +83,7 @@ const char* const GIFT_TEXT[GIFTS][6] = {   // name, what it does in one line, a
         "Let the world drag its feet. Not yours.", "Le monde peut traîner les pieds. Pas toi."}};
 const int GIFT_MESH[GIFTS] = {TM_BOOTS, TM_BOOTS, TM_BOOTS, TM_SWORD, TM_SWORD, TM_BOMBS, TM_BOMBS, TM_HAND, TM_HEART, TM_HEART, -1, -1, TM_EYE, TM_BOOTS};   // -1: the blue ball of thread
 const float SLAB_HOLD = .8f;                  // how long a burst keeps a slab down
-const int   DRAWER_ENDS = 4; const uint32_t RARE = 1u << GF_ECHO | 1u << GF_QUICK | 1u << GF_EYE | 1u << GF_FORCE | 1u << GF_AGAIN | 1u << GF_VEIL;   // what is kept in the drawer: the things that change the way one fights
+const int   DRAWER_ENDS = 4; const uint32_t RARE = 1u << GF_ECHO | 1u << GF_QUICK | 1u << GF_EYE | 1u << GF_FORCE | 1u << GF_AGAIN | 1u << GF_REACH;   // what is kept in the drawer: the things that change the way one fights
 const int   THREADS = 20, KNOT = 6, KNOTS = 2;   // loose ends in the whole world; how many make one more knot of life; at most
 const float GONE = 9999;                      // where the obstacles of an opened way go: one of no width would still stop her
 const float SHOW_R = 3.4f, SHOW_SIDE = 1.0f, TAKE_R = 1.6f, SPEAK_R = 2.2f, SPEAK_T = 5.f, BOT_LISTENS = 1.6f, WAY_R = 1.0f;    // from how near she shows a thing; how far to the side it must be for one hand only

@@ -509,6 +509,20 @@ void threadsAreNoShortcut() {
         std::printf("solstice: 12 duels with %s, every thread taken: hammering wins %d (%.0f s), reading wins %d (%.0f s)\n", d.who, won[0], secs[0], won[1], secs[1]); CHECK(won[1] >= 9); CHECK(won[0] <= (d.set == D[1].set ? 1 : 0)); }
 }
 
+// THE FLEA leaps with no pause. Leaping blindly at them and cutting whenever the blade happens to be sharp must not win; it did.
+void theFleaMustStillRead() {
+    struct { const char* who; void (*set)(World&); } D[] = {
+        {"the King", [](World& w) { w.spawn(K_KING, 0, -4); }}, {"Desiris", [](World& w) { w.mercy = 1; w.spawn(K_DESIRIS, 0, -4); }},
+        {"the twins", [](World& w) { w.spawn(K_DOLLR, -1.1f, -3); w.spawn(K_DOLLB, 1.1f, -3); w.bossHp = w.bossMax = 24; }}, {"the bear", [](World& w) { w.mercy = 1; w.spawn(K_BEAR, 0, -4); }}};
+    for (auto& d : D) { int won[2] = {0, 0}; for (int flea = 0; flea < 2; flea++) for (int seed = 1; seed <= 12; seed++) { World w; w.rng = seed * 7919; w.p.z = 4; w.b.round = 9; w.canBomb = w.canDash = 1; w.p.gifts = flea ? 1u << GF_AGAIN : 0; d.set(w); int i = 0;
+            for (; i < 150 * HZ && w.foes() && !w.truce && w.p.st != P_DEAD; i++) { Input in = mashPlay(w); in.strike = w.p.edge > 0; in.dash = !in.strike && i % 8 == 0; w.step(in, nullptr); } won[flea] += w.p.st != P_DEAD && i < 150 * HZ; }
+        std::printf("solstice: 12 duels with %s, leaping blindly: wins %d, with THE FLEA %d\n", d.who, won[0], won[1]); CHECK(won[1] <= 3); } }
+
+// A servant of Hiri caught behind a brazier goes round it: he struck no more, and the duel never ended.
+void noServantStaysWedged() {
+    World w; w.b.round = 0; w.b.x0 = -9; w.b.x1 = 9; w.b.z0 = -9; w.b.z1 = 9; static const Solid fire[1] = {{7.9f, 7.4f, .62f}}; w.b.solids = fire; w.b.n = 1; w.p.x = -4; w.p.z = -4; w.spawn(K_HIRI, 0, -7); Enemy* e = w.spawn(K_HELPER, 8.4f, 8.1f); bool struck = false;
+    for (int i = 0; i < 20 * HZ && !struck; i++) { w.p.hp = PLAYER_HP; w.step(Input(), nullptr); struck = e->st == E_WIND; } CHECK(struck); }
+
 void test_solstice() {
     sheLeaps();
     theSongsAreTheComposers();
@@ -527,7 +541,7 @@ void test_solstice() {
     theMachineNeverChangesHerMind(); theGreatPatternsAreCertain(); onlyOneSwordIsTrue(); theTwoOfThemAgainstTheKing();
     onlyReadingBeatsTheMachine();
     theMachinesWarnFirst(); theBlowThatWaits();
-    eachThreadIsOneThing(); theSlowWorldIsSmooth(); threadsAreNoShortcut();
+    eachThreadIsOneThing(); theSlowWorldIsSmooth(); threadsAreNoShortcut(); theFleaMustStillRead(); noServantStaysWedged();
     replay();
     visionsComeTrue();
 }
