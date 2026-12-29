@@ -1200,7 +1200,7 @@ say captain [smirk>determined] THE CAPTAIN | LE CAPITAINE : As long as I hold th
 dragon looks off
 gone captain
 dragon round 0 4.7 -9.5 8
-boss captain 0 -3.6 14
+boss captain 0 -3.6 18
 hold 0
 bars 0
 camera 13 .33 follow 1.5
@@ -1214,8 +1214,8 @@ hint2 When he flies off on his chain, his ghost shows where he will land. A BOMB
 hint2 The chain sweeps the whole circle: leap over it ({dash}) | La chaîne balaie tout le cercle : bondis par-dessus ({dash})
 hint2 The golden discs in a line: that is where the dragon will breathe | Les disques dorés, en ligne : c'est là que le dragon va cracher
 hinthp 9 captain He strikes three times now. Wait for the third | Il frappe trois fois, maintenant. Attends la troisième
-barkhp 10 captain THE CAPTAIN | LE CAPITAINE : Burn her! What are you waiting for? | Brûle-la ! Qu'est-ce que tu attends ?
-barkhp 5 captain THE CAPTAIN | LE CAPITAINE : Pull! PULL, you stupid beast! | Tire ! Mais TIRE, stupide bête !
+barkhp 13 captain THE CAPTAIN | LE CAPITAINE : Burn her! What are you waiting for? | Brûle-la ! Qu'est-ce que tu attends ?
+barkhp 6 captain THE CAPTAIN | LE CAPITAINE : Pull! PULL, you stupid beast! | Tire ! Mais TIRE, stupide bête !
 mercy 1
 fight
 # --- the chain
@@ -2385,7 +2385,7 @@ say desiris [cold>surprised] DESIRIS WINTER | DESIRIS WINTER : We? I said that I
 line [worried] I don't want to fight you. | Je ne veux pas me battre avec vous.
 say desiris [angry>determined] DESIRIS WINTER | DESIRIS WINTER : Nobody ever does. | Personne ne le veut jamais.
 gone desiris
-boss desiris -2.4 -1.9
+boss desiris -2.4 -1.9 26
 bars 0
 camera 13 .60 follow
 allow move strike bomb dash sight
@@ -2397,12 +2397,12 @@ hint She wears her ice like armour, and it is thin just AFTER she has cast. Dodg
 hint2 Your blade slides on the ice. Wait until her hands come down, then {strike} | Ta lame glisse sur la glace. Attends que ses mains retombent, puis {strike}
 hint2 A bomb breaks her ice and stuns her: {bomb} at her ghost, then {strike} | Une bombe brise sa glace et l'étourdit : {bomb} sur son fantôme, puis {strike}
 hint2 {dash} over a spell, then strike: a cut after a leap goes through the ice too | {dash} par-dessus un sort, puis frappe : un coup après l'élan traverse aussi la glace
-arcanahp 17 desiris desiris THE FIRST WINTER | LE PREMIER HIVER
+arcanahp 22 desiris desiris THE FIRST WINTER | LE PREMIER HIVER
 hinthp 16 desiris The small pieces hold you for a moment, the big ones too long. Free in time? {dash} over her blow, then {strike} | Les petits morceaux te tiennent un instant, les gros trop longtemps. Libre à temps ? {dash} par-dessus son coup, puis {strike}
-barkhp 14 desiris DESIRIS WINTER | DESIRIS WINTER : You do not scream. The others all screamed. | Tu ne cries pas. Les autres criaient tous.
-arcanahp 12 desiris desiris:1 THE FIRST WINTER | LE PREMIER HIVER
-arcanahp 8 desiris desiris:1 THE FIRST WINTER | LE PREMIER HIVER
-arcanahp 4 desiris desiris:2 THE FIRST WINTER | LE PREMIER HIVER
+barkhp 18 desiris DESIRIS WINTER | DESIRIS WINTER : You do not scream. The others all screamed. | Tu ne cries pas. Les autres criaient tous.
+arcanahp 16 desiris desiris:1 THE FIRST WINTER | LE PREMIER HIVER
+arcanahp 10 desiris desiris:1 THE FIRST WINTER | LE PREMIER HIVER
+arcanahp 5 desiris desiris:2 THE FIRST WINTER | LE PREMIER HIVER
 barkhp 3 desiris DESIRIS WINTER | DESIRIS WINTER : Why... won't you... FALL? | Pourquoi... tu ne... TOMBES pas ?
 fight
 music none
@@ -3100,13 +3100,13 @@ allow move strike bomb dash sight
 meter .5
 music duel_dolls
 bossbar THE TWINS | LES JUMELLES
-arcanahp 24 dollr twins THE BRIDGE CLOSES | LE PONT SE REFERME
-arcanahp 18 dollr twins:1 LITTLE DOLL, LITTLE DOLL | PETITE POUPÉE, PETITE POUPÉE
-barkhp 17 dollb THE BLACK TWIN | LA JUMELLE NOIRE : Again! Again! | Encore ! Encore !
-arcanahp 11 dollr twins:2 THE LAST GAME | LE DERNIER JEU
-barkhp 9 dollr THE RED TWIN | LA JUMELLE ROUGE : We never get tired. Do you? | On n'est jamais fatiguées, nous. Et toi ?
-arcanahp 5 dollr twins:2 THE LAST GAME | LE DERNIER JEU
-hint A WHITE ring at their feet: your cut goes in. No ring: they parry | Un cercle BLANC à leurs pieds : ton coup passe. Pas de cercle : elles parent
+arcanahp 33 dollr twins THE BRIDGE CLOSES | LE PONT SE REFERME
+arcanahp 25 dollr twins:1 LITTLE DOLL, LITTLE DOLL | PETITE POUPÉE, PETITE POUPÉE
+barkhp 23 dollb THE BLACK TWIN | LA JUMELLE NOIRE : Again! Again! | Encore ! Encore !
+arcanahp 16 dollr twins:2 THE LAST GAME | LE DERNIER JEU
+barkhp 12 dollr THE RED TWIN | LA JUMELLE ROUGE : We never get tired. Do you? | On n'est jamais fatiguées, nous. Et toi ?
+arcanahp 8 dollr twins:2 THE LAST GAME | LE DERNIER JEU
+hint A WHITE ring at their feet: your cut goes in. Otherwise they parry, and each parry wears their guard (the diamonds) | Un cercle BLANC à leurs pieds : ton coup passe. Sinon elles parent, et chaque parade use leur garde (les losanges)
 hint2 The ring comes just AFTER their blow, after a BOMB, and after a leap THROUGH a blow | Le cercle vient juste APRÈS leur coup, après une BOMBE, ou après un bond À TRAVERS un coup
 barkdoll desiris DESIRIS | DESIRIS : The doll again! Strike the one who holds it, before she does it! | Encore la poupée ! Frappe celle qui la tient, avant qu'elle le fasse !
 barkdoll dollb THE BLACK TWIN | LA JUMELLE NOIRE : Where shall I put the needle? | Je la plante où, l'aiguille ?
@@ -3215,7 +3215,7 @@ say amb [smile>sad] AMBLICO | AMBLICO : We used to play here. You always won at 
 line [determined] Let me pass. The King is going to die. | Laisse-moi passer. Le Roi va mourir.
 say amb [smirk>angry] AMBLICO | AMBLICO : You "have never been wrong". Is that still what you tell people? | Tu « ne t'es jamais trompée ». C'est toujours ce que tu racontes ?
 gone amb
-boss amblico 0 -4.4
+boss amblico 0 -4.4 18
 lies 3
 hold 1
 wait .4
@@ -3229,10 +3229,10 @@ allow move strike bomb dash sight
 meter .6
 hint A lie casts no SHADOW: hit the one who has one | Un mensonge n'a pas d'OMBRE : frappe celui qui en a une
 hint2 He parries, except just AFTER he strikes. LEAP over his blow, or stun him: a bomb at his ghost. And look for the SHADOW | Il pare tout, sauf juste APRÈS son attaque. BONDIS par-dessus, ou étourdis-le : une bombe sur son fantôme. Et cherche l'OMBRE
-barkhp 10 amblico AMBLICO | AMBLICO : Ask yourself why you cannot remember ever being wrong. | Demande-toi pourquoi tu ne te souviens d'aucune erreur.
-arcanahp 8 amblico amblico THE GARDEN OF LIES | LE JARDIN DES MENSONGES
-barkhp 8 desiris DESIRIS | DESIRIS : Ten swords, and one shadow. That one is real. | Dix épées, une seule ombre. C'est celle-là, la vraie.
-barkhp 5 amblico AMBLICO | AMBLICO : I did it for you, Clare! | Je l'ai fait pour toi, Clare !
+barkhp 15 amblico AMBLICO | AMBLICO : Ask yourself why you cannot remember ever being wrong. | Demande-toi pourquoi tu ne te souviens d'aucune erreur.
+arcanahp 12 amblico amblico THE GARDEN OF LIES | LE JARDIN DES MENSONGES
+barkhp 12 amblico DESIRIS | DESIRIS : Ten swords, and one shadow. That one is real. | Dix épées, une seule ombre. C'est celle-là, la vraie.
+barkhp 7 amblico AMBLICO | AMBLICO : I did it for you, Clare! | Je l'ai fait pour toi, Clare !
 barkfall desiris DESIRIS | DESIRIS : I see four of him, too. Snow does not lie: look at the ground under them. | J'en vois quatre, moi aussi. La neige ne ment pas : regarde le sol, sous eux.
 barkfall desiris DESIRIS | DESIRIS : He is not trying to kill you. He is trying to be right. That is worse. Get up. | Il ne cherche pas à te tuer. Il cherche à avoir raison. C'est pire. Relève-toi.
 barkfall desiris DESIRIS | DESIRIS : Only one of them has a shadow, little seer. | Un seul d'entre eux a une ombre, petite voyante.
@@ -3302,16 +3302,16 @@ line [smile] And now? | Et maintenant ?
 say desiris [cold>smile] DESIRIS | DESIRIS : Now mind the thread. | Maintenant, regarde le fil.
 walk 0 2.6
 gone sm
-boss seam 0 -5.6
+boss seam 0 -5.6 16
 bars 0
 camera 15 .64 follow
 allow move strike bomb dash sight
 meter 1
 bossbar THE SEAMSTRESS | LA COUSEUSE
 hint LEAP over the turning thread. Hit her only when her HEART is open | SAUTE par-dessus le fil qui tourne. Frappe-la seulement quand son CŒUR est ouvert
-hint2 Her brass feels nothing. As soon as her GHOST's heart opens, throw your bomb: it gets there in time | Le laiton ne sent rien. Dès que le cœur de son FANTÔME s'ouvre, lance ta bombe : elle arrivera à temps
-arcanahp 4 seam seam THE SPRING BREAKS | LE RESSORT CASSE
-barkhp 2 seam THE SEAMSTRESS | LA COUSEUSE : Tickticktickticktick. | Tictictictictictic.
+hint2 Her brass wears out too: each blow it stops puts out one diamond under her name. At the last one it cracks: STRIKE | Son laiton s'use aussi : chaque coup bloqué éteint un losange sous son nom. Au dernier, il se fend : FRAPPE
+arcanahp 8 seam seam THE SPRING BREAKS | LE RESSORT CASSE
+barkhp 4 seam THE SEAMSTRESS | LA COUSEUSE : Tickticktickticktick. | Tictictictictictic.
 barkfall desiris DESIRIS | DESIRIS : I cannot slow her. Brass has no blood to chill. This one is yours. | Je ne peux pas la ralentir. Le laiton n'a pas de sang à glacer. Celle-là est pour toi.
 barkfall desiris DESIRIS | DESIRIS : She does the same thing every time. Count with her. Tick. Tick. | Elle refait toujours la même chose. Compte avec elle. Tic. Tic.
 barkfall desiris DESIRIS | DESIRIS : Do not hurry. She never does. Wait for the heart. | Ne te presse pas. Elle ne se presse jamais. Attends le cœur.
@@ -3417,7 +3417,7 @@ say king [smirk>angry] KING DEV | LE ROI DEV : There she is. Strike, then. I kno
 say king [calm>worried] KING DEV | LE ROI DEV : And you came alone. I saw to that, too. The friend lies. The witch hates everyone. | Et tu es venue seule. À cela aussi, j'ai veillé. L'ami ment. La sorcière déteste tout le monde.
 line [calm] The snowflake on my sleeve says nothing. Good. | Le flocon, sur ma manche, ne dit rien. Tant mieux.
 gone king
-boss king 0 -4.8 44
+boss king 0 -4.8 52
 bars 0
 camera 12 .55 follow
 allow move strike bomb dash sight
@@ -3426,8 +3426,8 @@ music duel_king
 bossbar KING DEV | LE ROI DEV
 hint He sidesteps, then gloats: hit him THEN | Il esquive, puis il fait le malin : frappe-le À CE MOMENT-LÀ
 hint2 He parries, except just AFTER he strikes or gloats. He never sees BOMBS coming: stun him, then {strike} | Il pare tout, sauf juste APRÈS avoir frappé ou fait le malin. Il ne voit jamais venir les BOMBES : étourdis-le, puis {strike}
-barkhp 36 king KING DEV | LE ROI DEV : Left. You always go left when you are angry. | À gauche. Tu vas toujours à gauche quand tu es en colère.
-barkhp 29 king KING DEV | LE ROI DEV : Your father stepped back, too. Just like that. | Ton père a reculé, lui aussi. Exactement comme ça.
+barkhp 44 king KING DEV | LE ROI DEV : Left. You always go left when you are angry. | À gauche. Tu vas toujours à gauche quand tu es en colère.
+barkhp 33 king KING DEV | LE ROI DEV : Your father stepped back, too. Just like that. | Ton père a reculé, lui aussi. Exactement comme ça.
 barkfall desiris DESIRIS | DESIRIS : He knows where you will step. He does not know that I am counting his steps. | Il sait où tu vas poser le pied. Il ne sait pas que je compte ses pas, à lui.
 barkfall desiris DESIRIS | DESIRIS : He steps aside, then he talks. A man who talks stands still. Hit him then. | Il s'écarte, puis il parle. Un homme qui parle ne bouge pas. Frappe à ce moment-là.
 barkfall desiris DESIRIS | DESIRIS : He has studied you for years. He has had no time to study the two of us. | Il t'étudie depuis des années. Nous deux, il n'a pas eu le temps.

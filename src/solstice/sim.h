@@ -35,6 +35,8 @@ const int   EDGE_T = 150;                      // after a rush through a blow, t
 // in story.txt). Each changes one thing only, once, and by a lot: there are no levels. Player::gifts holds them, a bit each.
 enum Gift { GF_STRIDE, GF_FAR, GF_AGAIN, GF_REACH, GF_FORCE, GF_BLAST, GF_VOLLEY, GF_ECHO, GF_HEART, GF_VEIL, GF_LONG, GF_SOON, GF_EYE, GF_QUICK, GIFTS };
 const float STRIDE_K = 2, FAR_K = 1.6f, REACH_K = 1.5f, BLAST_K = 1.7f, LONG_K = 2, SOON_K = 2;
+// A guard wears out (the user: "si on attaque suffisamment, les blocages ne marchent plus, ou de moins en moins"): every plain cut it stops uses it; then it breaks, and for a while any cut goes in. Each time it has broken it holds less.
+const int   GUARD_HOLDS = 7, GUARD_LEAST = 3, GUARD_AJAR = 120, GUARD_CUT = 14;   // the last: each cut that goes in shortens it by so much, so that four go in, not ten
 const int   TOUGH = 18, TOUGH_FROM = 2;   // the great ones of the later chapters are ready for her: each thread of MIGHT she holds past the second makes them this much (%) harder to wear down. Common soldiers are not
 const uint32_t MIGHT = 1u << GF_STRIDE | 1u << GF_AGAIN | 1u << GF_REACH | 1u << GF_FORCE | 1u << GF_VOLLEY | 1u << GF_ECHO;   // those that make her stronger; the others never make a duel longer
 const float CIRCLE_R = 2.1f, PUSH_R = 3.0f;    // round Darius nothing reaches the cat; how far he throws back whoever comes too near
@@ -50,7 +52,7 @@ enum PSt : uint8_t { P_FREE, P_STRIKE, P_DASH, P_HURT, P_DEAD, P_ICE };   // P_D
 
 struct Enemy {
     uint8_t kind = 0, st = E_IDLE, on = 0, hidden = 0, lie = 0, atk = 0, seen = 0, var = 0;
-    int16_t t = 0, hp = 1, hpMax = 1, part = 0, cd = 0, flash = 0, evade = 0, combo = 0, cdSide = 0, x0 = 0, wary = 0, fear = 0;   // x0: where a straw man is in his swing; fear: how long the cat will remember that somebody struck at him
+    int16_t t = 0, hp = 1, hpMax = 1, part = 0, cd = 0, flash = 0, evade = 0, combo = 0, cdSide = 0, x0 = 0, wary = 0, fear = 0, worn = 0, broke = 0, ajar = 0; /* the guard: cuts stopped since it last broke, how often it broke, ticks for which it stays down */   // x0: where a straw man is in his swing; fear: how long the cat will remember that somebody struck at him
     float x = 0, z = 0, yaw = 0, dx = 0, dz = 1, tx = 0, tz = 0, ox = 0, oz = 0;   // ox, oz: where the Captain left the ground
     bool carried() const { return kind == K_MOCHI && var; }                    // in the arms of the man: nothing reaches him there
     bool friendly() const { return kind == K_DESIRIS && var; }                 // Desiris, on the last night: she fights beside Clare
@@ -81,7 +83,7 @@ struct Player {
 };
 struct Input { float mx = 0, mz = 0; bool strike = false, dash = false, bomb = false; };   // strike/dash/bomb are presses
 
-enum EvKind : uint8_t { EV_SWING, EV_LAND, EV_HIT, EV_KILL, EV_HURT, EV_DEATH, EV_DASH, EV_SLIP, EV_WIND, EV_STRIKE, EV_SHOOT, EV_SLAM, EV_STEP, EV_SHATTER, EV_HOLE, EV_TRIP, EV_EVADE, EV_CLANG, EV_SIGHT_ON, EV_SIGHT_OFF, EV_CLASH, EV_CLINK, EV_TICK, EV_THROW, EV_BURST, EV_ICE, EV_TUG, EV_THAW, EV_SLAP, EV_GLIDE, EV_DOWN, EV_SPAR, EV_POPPET, EV_PINNED };   // EV_POPPET: the doll is taken out (a: pin + 4 * who), or dropped (a: 0); EV_PINNED: it is done, and Clare falls
+enum EvKind : uint8_t { EV_SWING, EV_LAND, EV_HIT, EV_KILL, EV_HURT, EV_DEATH, EV_DASH, EV_SLIP, EV_WIND, EV_STRIKE, EV_SHOOT, EV_SLAM, EV_STEP, EV_SHATTER, EV_HOLE, EV_TRIP, EV_EVADE, EV_CLANG, EV_SIGHT_ON, EV_SIGHT_OFF, EV_CLASH, EV_CLINK, EV_TICK, EV_THROW, EV_BURST, EV_ICE, EV_TUG, EV_THAW, EV_SLAP, EV_GLIDE, EV_DOWN, EV_SPAR, EV_POPPET, EV_PINNED, EV_BREAK };   // EV_POPPET: the doll is taken out (a: pin + 4 * who), or dropped (a: 0); EV_PINNED: it is done, and Clare falls; EV_BREAK: a guard gives way
    // EV_SPAR: Desiris and the Doctor, at each other (a: 0 he parries, 1 her ice breaks on him, 2 her hand on the ice that holds him)
 struct Ev { uint8_t k; float x, z; int a; };
 
@@ -129,6 +131,7 @@ struct World {
 struct Blow { float x, z, r, yaw; int in; uint8_t kind; float len; int who = -1; };   // kind 0 disc, 1 lane; +8 a lie; +16 certain, whatever Clare does; who strikes it
 struct Vision { World at[4]; int when[4]; int n = 0; std::vector<Blow> blows; };
 bool stopsCuts(const Enemy& e);                    // one of those who stop a plain cut
+bool guarded(int kind); int guardHolds(const World& w, const Enemy& e);   // who has a guard that wears out; how many plain cuts it still has to stop, whole, before it breaks
 float opening(const World& w, const Enemy& e);   // 0: her cut would be stopped; else how much is left of the moment in which it goes in, 1..0
 int phaseLen(const Enemy& e);                    // ticks the current wind-up / strike / recovery lasts
 Input botPlay(World& w, const Vision& v);         // a decent player, for tests and the attract mode

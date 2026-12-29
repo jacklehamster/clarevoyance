@@ -8,7 +8,7 @@
 //   omen shade                the shadow of something enormous goes over the ground       omen off
 //   doom SECONDS | off        so much time, and nothing on the screen says it but the colour of what she sees. When it is up, the story goes on
 //                             from the `near` where she is waited for, with `late` = 1 (0 if she got there)
-//   blaze X Z SIZE            a flame, only to be seen (beyond the walls)          smoke K   how thick the smoke of a room is; 0: none
+//   blaze X Z SIZE [1]        a flame, only to be seen (beyond the walls); 1: she only sees it coming          smoke K   how thick the smoke of a room is; 0: none
 // SOL_LATE=n (tests): the bot lets the first n dooms go by.
 #include <algorithm>
 #include <cmath>
@@ -34,7 +34,7 @@ bool Director::omenCmd(const Cmd& c) {
     const std::string& o = c.op; const std::string a = c.a.empty() ? "" : c.a[0];
     if (o == "doom") { doomT = saveDoom = 0; doomFor = a == "off" ? 0 : num(c, 0); if (doomFor > 0) { vars["late"] = 0; omen.ripe = 0; } return true; }
     if (o == "smoke") { smokeTo = num(c, 0); return true; }
-    if (o == "blaze") { if (a == "off") blazes.clear(); else blazes.push_back({num(c, 0), num(c, 1), num(c, 2, 1)}); return true; }
+    if (o == "blaze") { if (a == "off") blazes.clear(); else blazes.push_back({num(c, 0), num(c, 1), num(c, 2, 1), num(c, 3) > 0}); return true; }
     if (o != "omen") return false;
     if (a == "off") omen = Omen(); else if (a == "birds" || a == "fall") { omen.birds = true; omen.real = a == "fall"; omen.down = false; omen.birdsAt = now; omen.heard = 0; } else if (a == "wrecks") { omen.birds = omen.real = omen.down = true; omen.birdsAt = now - 6; omen.heard = FLOCK; }
     else if (a == "house") { omen.house = true; omen.burns = omen.ruin = false; omen.k = 0; omen.x = num(c, 1); omen.z = num(c, 2); omen.yaw = num(c, 3) * PI / 180; omen.s = num(c, 4, 1); }
@@ -63,6 +63,6 @@ void Director::omenDraw(Frame& f) {
         if (only) { quad(at(0, 1.7f, D + .4f), right * 2.7f, up * 2.4f, FX_GLOW, V4{col.x, col.y, col.z, 0} * (.16f * k)); f.lights.push_back({at(0, 1.4f, D + 1.2f), V3{col.x, col.y, col.z} * (1.1f * k), 5.5f, 0, false}); }
         else { for (int j = 0; j < 5; j++) { const float u = std::fmod(t * .16f + j * .2f, 1.f); quad(at(-.4f + .5f * std::sin(j * 2.f), H + 1.8f + 5.5f * u, 0) + V3{1.6f * u, 0, 0}, right * (1.0f + 2.0f * u), up * (1.0f + 1.7f * u), FX_SMOKE, V4{.030f, .024f, .030f, .75f} * (k * std::sin(PI * u)), {j * 3.f, 0, 0, 0}); } f.lights.push_back({at(0, H + .4f, D + .8f), V3{5.2f, 2.0f, .55f} * k, 10.5f, .10f, false}); f.lights.push_back({at(0, 1.4f, D + 1.0f), V3{3.4f, 1.3f, .4f} * k, 5.5f, .14f, false}); if ((int)(t * HZ) % 5 == 0 && mode == M_PLAY) { const float r = hash2((int)(t * 60), 3); burst(at(W * (r - .5f), H + .8f, 0), 1, {2.6f, 1.0f, .25f, 0}, .7f, 0, 2.4f); } } }
     if (const float u = (float)(now - omen.shadeAt) / SHADE_T; u >= 0 && u < 1) { const float x = 11 - 22 * u, z = -2 - 6 * u; for (int j = 0; j < 9; j++) { const float r = (j == 0 ? .8f : 1.35f - .11f * j); quad({x + j * 1.05f, .05f, z + j * .30f + .5f * std::sin(j * .7f + t * 3)}, {r, 0, 0}, {0, 0, r}, FX_BLOB, {.002f, .002f, .006f, .85f}); } const float fl = 1 + .25f * std::sin(t * 6); for (int q = -1; q <= 1; q += 2) for (int j = 1; j <= 3; j++) quad({x + 2.8f + .3f * j, .05f, z + .8f + q * 1.35f * j * fl}, {1.0f, 0, 0}, {0, 0, 1.1f}, FX_BLOB, {.002f, .002f, .006f, .8f}); }   // it goes over the square: a long body, two wings
-    for (const Blaze& b : blazes) { const float s = b.s * (.9f + .1f * std::sin(t * 2.3f + b.x)); flame({b.x, -.05f, b.z}, s, FIRE, b.x * 3 + b.z, false); flame({b.x + right.x * .35f * s, -.05f, b.z + right.z * .35f * s}, s * .7f, FIRE, b.x * 5 + 1, false); if (s > .6f) f.lights.push_back({{b.x, .9f * s, b.z + .3f}, V3{3.4f, 1.3f, .38f} * std::min(1.f, s), 3.2f + 1.6f * s, .10f, false}); }
+    for (const Blaze& b : blazes) { if (b.seen) { const float s = b.s * (.9f + .1f * std::sin(t * 2.3f + b.x)); flame({b.x, -.05f, b.z}, s, V4{.35f, 1.0f, 2.6f, 0}, b.x * 3 + b.z, true); f.lights.push_back({{b.x, .9f * s, b.z + .3f}, V3{.4f, 1.1f, 2.4f}, 3.2f, .05f, false}); continue; } const float s = b.s * (.9f + .1f * std::sin(t * 2.3f + b.x)); flame({b.x, -.05f, b.z}, s, FIRE, b.x * 3 + b.z, false); flame({b.x + right.x * .35f * s, -.05f, b.z + right.z * .35f * s}, s * .7f, FIRE, b.x * 5 + 1, false); if (s > .6f) f.lights.push_back({{b.x, .9f * s, b.z + .3f}, V3{3.4f, 1.3f, .38f} * std::min(1.f, s), 3.2f + 1.6f * s, .10f, false}); }
     if (smokeK > .02f) { const V3 o{w.p.x, 0, w.p.z}; for (int j = 0; j < 12; j++) { const float a = j * 2.4f, r = 1.2f + 3.2f * hash2(j, 4), u = std::fmod(t * .05f + hash2(j, 6), 1.f); quad(o + V3{std::sin(a) * r + 1.4f * (u - .5f), 2.0f + .9f * hash2(j, 8) + .5f * u, std::cos(a) * r}, right * 1.9f, up * 1.1f, FX_SMOKE, V4{.035f, .026f, .028f, .80f} * (smokeK * std::sin(PI * u)), {a, 0, 0, 0}); } if ((int)(t * HZ) % 7 == 0 && mode == M_PLAY) { const float a = hash2((int)(t * 60), 7) * 6.28f; burst(o + V3{std::sin(a) * 3, .3f, std::cos(a) * 3}, 1, {2.4f, .9f, .22f, 0}, .6f, 0, 2.2f); } } }
 }  // namespace sol

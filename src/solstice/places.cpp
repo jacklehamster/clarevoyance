@@ -31,7 +31,7 @@
 //   heckle NAME WHO : EN | FR    (place party) what somebody says when she stands in front of the film: each in turn, and again
 //   dummy x z dx dz reach speed  a straw man on a rail (before game targets); he is stood up again when he falls
 //   explore [Z [X | secret]]     Clare walks where she likes (until she is north of Z; X: where the arch stands). secret: nothing says that the way goes on there
-//   explore at X Z YAW           the same, but the way on is an arch at (X, Z), wherever that is
+//   explore at X Z YAW [secret]  the same, but the way on is an arch at (X, Z), wherever that is
 //   item NAME EN | FR            something that they can carry in the other world (bag.cpp): its name; its picture is arc_NAME
 //   about NAME EN | FR           what Clare thinks of it, when she looks at it in the bag
 //   meal NAME ... end            it can be eaten, from the bag; what is said then, wherever they are
@@ -201,7 +201,7 @@ bool Director::placeCmd(const Cmd& c, bool& go) {   // true: it was one of ours.
     else if (o == "course") { course.clear(); for (size_t i = 0; i + 1 < c.a.size(); i += 2) course.push_back({num(c, i), 0, num(c, i + 1)}); }
     else if (o == "dummy") { gfxNeedSheet(SH_GUARD, "guard"); straw.push_back(c); }
     else if (o == "game") { startGame(c); go = false; } else if (o == "arcade") { startArcade(a(0)); go = false; } else if (o == "reel") reelAt = now - num(c, 0); else if (o == "murmur") {}   /* read by arcade.cpp */
-    else if (o == "explore") { exitAt = {}; if (a(0) == "at") { exitAt = {num(c, 1), 1, num(c, 2)}; gates.push_back({{}, num(c, 1), num(c, 2), num(c, 3) * PI / 180, ONWARD, onEn.empty() ? "The road goes on" : onEn, onFr.empty() ? "La route continue" : onFr, true, false}); }
+    else if (o == "explore") { exitAt = {}; if (a(0) == "at") { exitAt = {num(c, 1), 1, num(c, 2)}; gates.push_back({{}, num(c, 1), num(c, 2), num(c, 3) * PI / 180, ONWARD, onEn.empty() ? "The road goes on" : onEn, onFr.empty() ? "La route continue" : onFr, true, a(4) == "secret"}); }
         reachZ = a(0) == "at" ? -1e9f : c.a.empty() ? -1e9f : num(c, 0); if (setId == SET_ROAD) reachZ = std::max(std::min(reachZ, w.p.z - 3.f), set.z0 + EXIT_ROOM);   // wherever the fight ended, there is a moment to look around
         if (!c.a.empty() && a(0) != "at") gates.push_back({{}, a(1) == "secret" ? 0 : num(c, 1), reachZ - ONWARD_GAP, 0, ONWARD, onEn.empty() ? "The road goes on" : onEn, onFr.empty() ? "La route continue" : onFr, true, a(1) == "secret"});   // the way out is seen like the others
         explorePc = pc; w.b.solids = set.solids.data(); w.b.n = (int)set.solids.size(); w.b.lanes = set.lanes.data(); w.b.nl = (int)set.lanes.size(); w.ally = 1; enterWait(W_EXPLORE); go = false; }
