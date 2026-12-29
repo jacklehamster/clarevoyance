@@ -2918,11 +2918,8 @@ say mad [surprised>determined] DR. MAD | DR. MAD : My button! It does not work a
 pose mad idle -70
 move desiris -1.25 -2.8 1.15
 wait 2.4
-# he puts the good face on once more
-actor doctor doctor .35 -2.7 -70
-unseen doctor
-say doctor [sad>angry] DR. MAD | DR. MAD : Madam. Let us be reasonable. I only wanted to help you. | Madame. Soyons raisonnables. Je voulais seulement vous aider.
-gone doctor
+# the soft voice of the kind man, but with his own face: the other face here looked like a bug (the user)
+say mad [calm>angry] DR. MAD | DR. MAD : Madam. Let us be reasonable. I only wanted to help you. | Madame. Soyons raisonnables. Je voulais seulement vous aider.
 wait .5
 say desiris [cold>surprised] DESIRIS | DESIRIS : Forgive me. It will be unpleasant, and then it will be over. | Pardonnez-moi. Ça va être désagréable, et puis ce sera fini.
 say mad [pain] DR. MAD | DR. MAD : That is MY line! | C'est MA phrase, ça !
