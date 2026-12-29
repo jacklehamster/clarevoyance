@@ -35,9 +35,9 @@ const int   EDGE_T = 150;                      // after a rush through a blow, t
 // in story.txt). Each changes one thing only, once, and by a lot: there are no levels. Player::gifts holds them, a bit each.
 enum Gift { GF_STRIDE, GF_FAR, GF_AGAIN, GF_REACH, GF_FORCE, GF_BLAST, GF_VOLLEY, GF_ECHO, GF_HEART, GF_VEIL, GF_LONG, GF_SOON, GF_EYE, GF_QUICK, GIFTS };
 const float STRIDE_K = 2, FAR_K = 1.6f, REACH_K = 1.5f, BLAST_K = 1.7f, LONG_K = 2, SOON_K = 2;
-// HASTE (the user's rule: "en général, un coup porte, mais y'a beaucoup de vie à mettre. Lorsqu'on bourrine, certains coups sont bloqués. Si on fait moins de coups, précis, ça bloque moins"; "bourriner ça aide à abréger le combat, mais y'a quand même
-// un risque à continuer d'attaquer quand le danger arrive"). Each plain cut at a great one heats World::rush, and it cools by one a tick. Cool, a cut always goes in; hot, the guard comes up and stops some of them: at most RUSH_MOST in a hundred, so that hammering stays quicker.
-const int   RUSH_CUT = 40, RUSH_FREE = 30, RUSH_TOP = 150, RUSH_MOST = 40;
+// HASTE (the user: "pourquoi des coups passaient et d'autres bloquaient"): one rule, that one can see before pressing. Every plain cut at a great one goes in and lights a diamond; when all of them are lit the next cut is ALWAYS parried, and they go out; they also go out as soon as she
+// breathes for a moment. No dice, no hidden count (World::row, World::breath). Common soldiers never parry.
+const int   ROW_MOST = 3, BREATH = 48;   // BREATH: longer than what her third cut costs her anyway (35), or hammering would never be parried
 const int   TOUGH = 18, TOUGH_FROM = 2;   // the great ones of the later chapters are ready for her: each thread of MIGHT she holds past the second makes them this much (%) harder to wear down. Common soldiers are not
 const uint32_t MIGHT = 1u << GF_STRIDE | 1u << GF_AGAIN | 1u << GF_REACH | 1u << GF_FORCE | 1u << GF_VOLLEY | 1u << GF_ECHO;   // those that make her stronger; the others never make a duel longer
 const float CIRCLE_R = 2.1f, PUSH_R = 3.0f;    // round Darius nothing reaches the cat; how far he throws back whoever comes too near
@@ -116,7 +116,7 @@ struct World {
     uint8_t ice = 0, sightOk = 0, canStrike = 1, canDash = 1, canBomb = 1, mercy = 0, ally = 0, lies = 0, chase = 0, truce = 0, help = 0;   // help: Desiris breaks the ice for her, or freezes the Doctor, after too many defeats; truce: nobody attacks; ally: Clare is the player's to move; mercy: the King, Desiris, Mochi or the Seamstress stops there, at that many knots; lies: false Amblicos to keep up
     uint8_t gem = 0, gemN = 0; float gemX = 0, gemZ = 0;   // the Sight is a thing on the ground (a blue ball of thread): it lies there once her meter is full and there is somebody to fight, and walking over it slows the world. No button
     uint8_t grand = 0, grandVar = 0; int16_t grandT = 0; int16_t slapT = 0; float slapV = 0;   uint8_t bitten = 0;   /* how many times her ice has bitten his machine since he struck his button */ float iceX = 0, iceZ = 0;   /* where the flake burst: the pieces come from there */   /* a big piece holds Clare: Desiris walks up to her, slowly, and slaps her; ticks since, and how fast she walks */ float grandX = 0, grandZ = 0;   // a great technique is under way: the kind of whoever casts it, since when, from where
-    float chaseZ = 0; /* chase 1: the bridge of the twins, hands that fall; 2: the ground only, but it runs; 3: they clap; 4: hands, and the ground runs */ int16_t chaseT = 0, claps = 0; uint8_t pin = 0, pinBy = 0; int16_t pinT = 0, pinEvery = 0;   /* the doll of Clare in the hands of the twins. pin: 1 a needle, 2 she is squeezed; by the red one or the black one; ticks before it is done; on the bridge, ticks between two of them */ int16_t bossHp = 0, bossMax = 0; int16_t hurtsTaken = 0, cutsHit = 0; int16_t rush = 0, due = 0;   /* haste: how hot; what is owed to the guard, in hundredths of a cut */
+    float chaseZ = 0; /* chase 1: the bridge of the twins, hands that fall; 2: the ground only, but it runs; 3: they clap; 4: hands, and the ground runs */ int16_t chaseT = 0, claps = 0; uint8_t pin = 0, pinBy = 0; int16_t pinT = 0, pinEvery = 0;   /* the doll of Clare in the hands of the twins. pin: 1 a needle, 2 she is squeezed; by the red one or the black one; ticks before it is done; on the bridge, ticks between two of them */ int16_t bossHp = 0, bossMax = 0; int16_t hurtsTaken = 0, cutsHit = 0; int16_t row = 0, breath = 0;   /* haste: cuts in a row; ticks before they are forgotten */
 
     Enemy* spawn(int kind, float x, float z, int hp = 0);
     Enemy* dummy(float x, float z, float dx, float dz, float reach, float speed);   // a straw man on a rail: slides about (x,z), never strikes
@@ -138,7 +138,8 @@ struct World {
 struct Blow { float x, z, r, yaw; int in; uint8_t kind; float len; int who = -1; };   // kind 0 disc, 1 lane; +8 a lie; +16 certain, whatever Clare does; +32 a piece of a bend; who strikes it
 struct Vision { World at[4]; int when[4]; int n = 0; std::vector<Blow> blows; };
 bool stopsCuts(const Enemy& e);                    // one of those who stop a plain cut
-bool guarded(int kind); float raised(const World& w);   // who parries whoever is in a hurry; how far the guard is up, 0..1
+void train(Enemy& e, int drill);   // a soldier who has just come: how well trained
+bool guarded(int kind);   // who parries whoever is in a hurry
 float opening(const World& w, const Enemy& e);   // 0: her cut would be stopped; else how much is left of the moment in which it goes in, 1..0
 int phaseLen(const Enemy& e);                    // ticks the current wind-up / strike / recovery lasts
 Input botPlay(World& w, const Vision& v);         // a decent player, for tests and the attract mode

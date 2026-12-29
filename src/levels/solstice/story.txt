@@ -964,7 +964,7 @@ drill 2
 spawn brute 0 -12
 spawn guard -2 -11
 spawn archer 2.4 -11.4
-hint These two parry. Strike just AFTER their blow; or stun them first: {bomb} | Ces deux-là parent. Frappe juste APRÈS leur coup ; ou étourdis-les d'abord : {bomb}
+hint The guard strikes TWICE in a row now. Wait for the second blow; or stun him first: {bomb} | Le garde frappe DEUX fois de suite, maintenant. Attends le second coup ; ou étourdis-le d'abord : {bomb}
 fight
 drill 1
 # ------------------------------------------------------------ what she sees is not always a blow (the user's idea): GOLD is certain, BLUE can still change
@@ -1228,7 +1228,7 @@ meter .6
 music duel_chain
 bossbar THE CAPTAIN | LE CAPITAINE
 bark captain THE CAPTAIN | LE CAPITAINE : In line! | Dans le rang !
-hint A calm cut goes in ({strike}). Too fast, his guard comes up. After his last blow, a WHITE ring: then everything goes in | Un coup posé passe ({strike}). Trop vite, sa garde se lève. Après son dernier coup, un cercle BLANC : là, tout passe
+hint Three cuts in a row go in ({strike}), the fourth is parried: breathe. A WHITE ring at his feet: everything goes in | Trois coups de suite passent ({strike}), le quatrième est paré : souffle. Un cercle BLANC à ses pieds : tout passe
 hint2 When he flies off on his chain, his ghost shows where he will land. A BOMB there ({bomb}) | Quand il s'envole au bout de sa chaîne, son fantôme montre où il va retomber. Une BOMBE à cet endroit ({bomb})
 hint2 The chain sweeps the whole circle: leap over it ({dash}) | La chaîne balaie tout le cercle : bondis par-dessus ({dash})
 hint2 The golden discs in a line: that is where the dragon will breathe | Les disques dorés, en ligne : c'est là que le dragon va cracher
@@ -3125,7 +3125,7 @@ barkhp 31 dollb THE BLACK TWIN | LA JUMELLE NOIRE : Again! Again! | Encore ! Enc
 arcanahp 22 dollr twins:2 THE LAST GAME | LE DERNIER JEU
 barkhp 16 dollr THE RED TWIN | LA JUMELLE ROUGE : We never get tired. Do you? | On n'est jamais fatiguées, nous. Et toi ?
 arcanahp 11 dollr twins:2 THE LAST GAME | LE DERNIER JEU
-hint A calm cut goes in. Strike too fast and their guard comes up (the diamonds). A WHITE ring at their feet: go on, everything goes in | Un coup posé passe. Trop vite, leur garde se lève (les losanges). Un cercle BLANC à leurs pieds : vas-y, tout passe
+hint Three cuts go in, the fourth is parried: watch the diamonds, and breathe. A WHITE ring at their feet: everything goes in | Trois coups passent, le quatrième est paré : regarde les losanges, et souffle. Un cercle BLANC à leurs pieds : tout passe
 hint2 The ring comes just AFTER their blow, after a BOMB, and after a leap THROUGH a blow | Le cercle vient juste APRÈS leur coup, après une BOMBE, ou après un bond À TRAVERS un coup
 barkdoll desiris DESIRIS | DESIRIS : The doll again! Strike the one who holds it, before she does it! | Encore la poupée ! Frappe celle qui la tient, avant qu'elle le fasse !
 barkdoll dollb THE BLACK TWIN | LA JUMELLE NOIRE : Where shall I put the needle? | Je la plante où, l'aiguille ?
@@ -3399,7 +3399,7 @@ drill 2
 spawn brute 0 -64.4
 spawn guard -4.6 -62
 spawn guard 4.6 -62
-hint They parry until they have struck. A bomb first: {bomb}. Then the sword: {strike} | Ils parent jusqu'à ce qu'ils aient frappé. Une bombe d'abord : {bomb}. Puis l'épée : {strike}
+hint The guards strike TWICE in a row. A bomb first: {bomb}. Then the sword: {strike} | Les gardes frappent DEUX fois de suite. Une bombe d'abord : {bomb}. Puis l'épée : {strike}
 fight 1
 spawn lancer -5.4 -56
 spawn lancer 5.4 -56
@@ -3600,7 +3600,7 @@ camera 12 .54 follow
 allow move strike bomb dash sight
 meter .6
 hint A lie casts no SHADOW: hit the one who has one | Un mensonge n'a pas d'OMBRE : frappe celui qui en a une
-hint2 A calm cut goes in; hammer, and he parries. LEAP over his blow, or stun him: a bomb at his ghost. And look for the SHADOW | Un coup posé passe ; si tu bourrines, il pare. BONDIS par-dessus son attaque, ou étourdis-le : une bombe sur son fantôme. Et cherche l'OMBRE
+hint2 Three cuts in a row, then breathe. LEAP over his blow, or stun him: a bomb at his ghost. And look for the SHADOW | Trois coups de suite, puis souffle. BONDIS par-dessus son attaque, ou étourdis-le : une bombe sur son fantôme. Et cherche l'OMBRE
 barkhp 30 amblico AMBLICO | AMBLICO : Ask yourself why you cannot remember ever being wrong. | Demande-toi pourquoi tu ne te souviens d'aucune erreur.
 arcanahp 24 amblico amblico THE GARDEN OF LIES | LE JARDIN DES MENSONGES
 barkhp 24 amblico DESIRIS | DESIRIS : Ten swords, and one shadow. That one is real. | Dix épées, une seule ombre. C'est celle-là, la vraie.
@@ -3681,7 +3681,7 @@ allow move strike bomb dash sight
 meter 1
 bossbar THE SEAMSTRESS | LA COUSEUSE
 hint LEAP over the turning thread. When her HEART is open, strike as fast as you can | SAUTE par-dessus le fil qui tourne. Quand son CŒUR est ouvert, frappe aussi vite que tu peux
-hint2 Any calm cut wounds her. If you hammer, her brass stops some of them (the diamonds under her name) | Un coup posé la blesse toujours. Si tu bourrines, son laiton en arrête une partie (les losanges sous son nom)
+hint2 Three cuts wound her, the fourth rings on her brass: when the diamonds are red, breathe | Trois coups la blessent, le quatrième sonne sur son laiton : quand les losanges sont rouges, souffle
 arcanahp 16 seam seam THE SPRING BREAKS | LE RESSORT CASSE
 barkhp 7 seam THE SEAMSTRESS | LA COUSEUSE : Tickticktickticktick. | Tictictictictictic.
 barkfall desiris DESIRIS | DESIRIS : I cannot slow her. Brass has no blood to chill. This one is yours. | Je ne peux pas la ralentir. Le laiton n'a pas de sang à glacer. Celle-là est pour toi.
@@ -3796,7 +3796,7 @@ allow move strike bomb dash sight
 meter 1
 music duel_king
 bossbar KING DEV | LE ROI DEV
-hint A calm cut goes in. If you hammer, he reads you: he steps aside, or he answers | Un coup posé passe. Si tu bourrines, il te lit : il s'écarte, ou il répond
+hint Three cuts in a row go in. On the fourth he steps aside, or he answers: breathe | Trois coups de suite passent. Au quatrième, il s'écarte, ou il répond : souffle
 hint2 Some of his blows BEND: look at the whole ghost, the inside of the bend is safe. He never sees BOMBS coming | Certains de ses coups partent EN COURBE : regarde tout le fantôme, l'intérieur est sûr. Il ne voit jamais venir les BOMBES
 barkhp 78 king KING DEV | LE ROI DEV : Left. You always go left when you are angry. | À gauche. Tu vas toujours à gauche quand tu es en colère.
 barkhp 58 king KING DEV | LE ROI DEV : Your father stepped back, too. Just like that. | Ton père a reculé, lui aussi. Exactement comme ça.

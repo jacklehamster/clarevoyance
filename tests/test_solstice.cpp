@@ -194,7 +194,7 @@ void hammeringCosts() {
     Score hs = fights(12, false, soldiers), rs = fights(12, true, soldiers), hb = fights(12, false, brute), rb = fights(12, true, brute);
     std::printf("solstice: 12 fights, hammering / reading. soldiers: %d / %d won, %d / %d blows taken. brute and archers: %d / %d won\n", hs.won, rs.won, hs.hurts, rs.hurts, hb.won, rb.won);
     // The same five, better trained as the story goes: hammering costs more and more, reading still wins.
-    Score hd[3], rd[3]; for (int k = 0; k < 3; k++) { auto troop = [&](World& w) { soldiers(w); for (Enemy& e : w.e) e.var = (uint8_t)k; }; hd[k] = fights(12, false, troop); rd[k] = fights(12, true, troop); std::printf("solstice: soldiers drilled %d, hammering / reading: %d / %d won, %d / %d blows taken\n", k, hd[k].won, rd[k].won, hd[k].hurts, rd[k].hurts); }
+    Score hd[3], rd[3]; for (int k = 0; k < 3; k++) { auto troop = [&](World& w) { soldiers(w); for (Enemy& e : w.e) if (e.on) train(e, k); }; hd[k] = fights(12, false, troop); rd[k] = fights(12, true, troop); std::printf("solstice: soldiers drilled %d, hammering / reading: %d / %d won, %d / %d blows taken\n", k, hd[k].won, rd[k].won, hd[k].hurts, rd[k].hurts); }
     CHECK(rd[1].won >= 11 && rd[2].won >= 11); CHECK(hd[2].hurts > hd[0].hurts && hd[2].won < 12);
     CHECK(rs.won == 12);
     CHECK(hs.hurts >= 12 && rs.hurts * 4 <= hs.hurts);
@@ -216,10 +216,10 @@ void theGreatOnesAreRead() {
 void hasteIsParried() {
     enum { CALM, HASTY }; for (int kind : {(int)K_AMBLICO, (int)K_KING, (int)K_DESIRIS, (int)K_CAPT, (int)K_DOLLR, (int)K_SEAM}) { int lost[2] = {0, 0}, stopped[2] = {0, 0}; const int LIFE = 900;
         for (int how = 0; how < 2; how++) { World w; w.b.round = 9; w.p.z = 4; w.spawn(kind, 0, kind == K_SEAM ? -5.6f : -3, LIFE); if (kind == K_DOLLR) { w.spawn(K_DOLLB, 1.5f, -3); w.bossHp = w.bossMax = LIFE; }
-            for (int i = 0; i < 60 * HZ; i++) { w.p.hp = PLAYER_HP; w.p.inv = 9; const Enemy& e = w.e[0]; w.p.x = e.x; w.p.z = e.z + .9f; w.p.dx = 0; w.p.dz = -1; if (w.p.st != P_STRIKE) w.p.st = P_FREE; w.p.meter = 0; Input q; q.strike = how == HASTY ? i % 4 == 0 : i % 42 == 0; std::vector<Ev> ev; w.step(q, &ev); for (const Ev& v : ev) stopped[how] += (v.k == EV_CLINK || v.k == EV_CLANG) && v.a != 99; }
+            for (int i = 0; i < 60 * HZ; i++) { w.p.hp = PLAYER_HP; w.p.inv = 9; const Enemy& e = w.e[0]; w.p.x = e.x; w.p.z = e.z + .9f; w.p.dx = 0; w.p.dz = -1; if (w.p.st != P_STRIKE) w.p.st = P_FREE; w.p.meter = 0; Input q; q.strike = how == HASTY ? i % 4 == 0 : i % 50 == 0; std::vector<Ev> ev; w.step(q, &ev); for (const Ev& v : ev) stopped[how] += (v.k == EV_CLINK || v.k == EV_CLANG) && v.a != 99; }
             lost[how] = LIFE - (kind == K_DOLLR ? w.bossHp : w.e[0].hp); }
         std::printf("solstice: one minute of cuts at %d: calm %d go in, %d stopped; in a hurry %d go in, %d stopped\n", kind, lost[CALM], stopped[CALM], lost[HASTY], stopped[HASTY]);
-        CHECK(stopped[CALM] == 0 && lost[CALM] > 30); CHECK(kind == K_KING || stopped[HASTY] > 10);   /* he steps aside instead, KING_READS */ CHECK(lost[HASTY] > lost[CALM] * 11 / 10 && lost[HASTY] < lost[CALM] * 2); } }
+        CHECK(stopped[CALM] == 0 && lost[CALM] > 30); CHECK(kind == K_KING || stopped[HASTY] > 10);   /* he steps aside instead */ CHECK(lost[HASTY] > lost[CALM] * 11 / 10 && lost[HASTY] < lost[CALM] * 9 / 4); } }
 
 // One blow of the King in three bends. It must end where the ghost of its lane ends, and somebody in the way of the bend is hit, somebody inside it is not.
 void theKingsBlowBends() {
