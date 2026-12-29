@@ -3,7 +3,7 @@
 # play on for a few more: nobody may be stuck where they left the game. The landmarks are those that the bot printed as it
 # played the chapters (make test-solstice-N). Usage: test_marks.sh PROGRAM FOLDER JOBS LOG...
 if [ "$1" = one ]; then
-    prog=$2; dir=$3; mark=${4%%|*}; vars=${4#*|}; name=$(echo "$mark" | cut -d' ' -f1-4 | tr ' ' _); chapter=${mark%% *}; long=300; [ "$chapter" = 7 ] && long=1500
+    prog=$2; dir=$3; mark=${4%%|*}; vars=${4#*|}; name=$(echo "$mark" | cut -d' ' -f1-4 | tr ' ' _); chapter=${mark%% *}; long=450; [ "$chapter" = 7 ] && long=1500
     SOL_MARK="$mark" SOL_VARS="$vars" SOL_CHAPTER=$chapter SOL_ONE=1 SOL_NEXT=3 SOL_BOT=1 SOL_SHOTS="$dir" SOL_TIME=$long SOL_EVERY=99999 SOL_W=320 "$prog" > "$dir/$name.log" 2>&1
     echo "$name $(tail -1 "$dir/$name.log" | cut -c1-190)"; exit 0
 fi

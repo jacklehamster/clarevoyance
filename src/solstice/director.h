@@ -81,10 +81,10 @@ private:
     struct Mark { float x, z, yaw; }; std::vector<Mark> marks;
     struct Wake { int sheet; st::V3 p, v; float burst; double at; }; std::vector<Wake> wakes; void trail(st::Frame& f); void busts(st::Frame& f);   // how each body was moving: its hair and cloak follow
     // time
-    std::vector<World> past; World save; size_t savePc = 0; bool canRewind = false; float rewindPos = 0; int deathsHere = 0; int wounds[MAX_E] = {0}, twinsLeft = 0, guardLeft = 0;   /* how often the guard of the great one has broken: it stays worn after a defeat */ int hpMax = PLAYER_HP; std::vector<HpBark> saveBarks; std::string saveHint[2]; std::vector<std::pair<std::string, std::string>> saveNext;   /* the lesson of a fight starts again with the fight */
+    std::vector<World> past; World save; size_t savePc = 0; bool canRewind = false; float rewindPos = 0; int deathsHere = 0; int wounds[MAX_E] = {0}, twinsLeft = 0; int hpMax = PLAYER_HP; std::vector<HpBark> saveBarks; std::string saveHint[2]; std::vector<std::pair<std::string, std::string>> saveNext;   /* the lesson of a fight starts again with the fight */
     // the dream, recorded, and the last cut
     struct Rec { float x, z, yaw; uint8_t st; int16_t t; }; std::vector<Rec> rec; bool recording = false; float recCutX = 0, recCutZ = 0; int finaleT = -1; bool giants = false, unlit = false, fork = false, holdFoes = false, ending = false; int north = 0; struct Colossus { float z = 0, from = 0, to = 0, hand = 999, over = 0; int beat = -1; bool landed = true; } colossus[2]; double peepTill[4] = {-9, -9, -9, -9}, peepAt = 0; int peepNext = 0; void liesTick(); void liesDraw(st::Frame& f); int liesAt = -1;   // the ten swords of Amblico: lies.cpp
-    void giantsCome(); void giantsTick(); void giantsDraw(st::Frame& f); void giantsLaugh(st::Frame& f); void laugh(int q, float secs, bool sly = false); struct Poppet { double at = -99, in = -99, off = -99; int by = 0, kind = 0; } doll; std::vector<int> pins; size_t pinsUsed = 0; void poppetEv(const Ev& e, st::V3 at); void poppetDraw(st::Frame& f); void openings(st::Frame& f); void guardUi(st::Frame& f); double brokeAt = -9;   /* guard.cpp */  bool dolled() const, laughs() const; int grinOf(int id) const;   /* the doll of Clare; what is said when it is taken out (barkdoll, each once) */    // the bridge: giants.cpp
+    void giantsCome(); void giantsTick(); void giantsDraw(st::Frame& f); void giantsLaugh(st::Frame& f); void laugh(int q, float secs, bool sly = false); struct Poppet { double at = -99, in = -99, off = -99; int by = 0, kind = 0; } doll; std::vector<int> pins; size_t pinsUsed = 0; void poppetEv(const Ev& e, st::V3 at); void poppetDraw(st::Frame& f); void openings(st::Frame& f); void guardUi(st::Frame& f); double hastyAt = -9;   /* guard.cpp */  bool dolled() const, laughs() const; int grinOf(int id) const;   /* the doll of Clare; what is said when it is taken out (barkdoll, each once) */    // the bridge: giants.cpp
     st::V3 lastStep; int stepSide = 0; double deathAt = 0;
 
     // the places (places.cpp)
@@ -116,7 +116,7 @@ private:
     struct Page { std::string name; bool on = false, cut = false; float k = 0, t = 0; } page; void pageUi(st::Frame& f);   // a drawing over the whole screen, still and silent (`page NAME`)
 
     // the journal: how each fight went, for whoever balances the game. main.cpp keeps it on this machine, and it is sent to nobody
-    struct Tally { int hurts = 0, cuts = 0, refused = 0, breaks = 0, leaps = 0, slips = 0, bombs = 0, sights = 0, arcanas = 0; double since = 0; } tally; void note(const char* what); void tell(const Ev& e); void theyStay(); std::string vigil; float vigilT = 0, vigilSecs = 0; size_t vigilPc = 0; bool stared() const { return !vigil.empty() && vigilT < vigilSecs; }   // soldiers who only look (`vigil`)
+    struct Tally { int hurts = 0, cuts = 0, refused = 0, leaps = 0, slips = 0, bombs = 0, sights = 0, arcanas = 0; double since = 0; } tally; void note(const char* what); void tell(const Ev& e); void theyStay(); std::string vigil; float vigilT = 0, vigilSecs = 0; size_t vigilPc = 0; bool stared() const { return !vigil.empty() && vigilT < vigilSecs; }   // soldiers who only look (`vigil`)
     int drill = 0;   // how well the soldiers of this chapter are trained (Enemy::var)
 
     // what the night hides (dread.cpp): only the picture and the sound

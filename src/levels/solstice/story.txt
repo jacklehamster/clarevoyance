@@ -81,6 +81,25 @@ let wickdoor 0
 crack wickdoor -2.0 -4.2
 end
 
+block soup
+let sat
+allow
+bars 1
+camera 8 .27 -.9 -4.2 .7
+line [sad] The table is laid. His chair, and mine. | La table est mise. Sa chaise, et la mienne.
+wait .6
+line [tears] The soup is still warm. | La soupe est encore chaude.
+say desiris [calm>sad] DESIRIS | DESIRIS : Clare. In the white city, I was the one who believed. You held my hand, and you let me cry. | Clare. Dans la ville blanche, c'est moi qui y croyais. Tu m'as tenu la main, et tu m'as laissée pleurer.
+say desiris [sad>tears] DESIRIS | DESIRIS : So it is my turn. Look at the ground, under their feet. | Alors c'est à moi. Regarde par terre, sous leurs pieds.
+line [tears] ...They have no shadows. | ... Ils n'ont pas d'ombre.
+line [shut] Let me have one more minute. | Laisse-moi encore une minute.
+wait 2.2
+say desiris [calm>determined] DESIRIS | DESIRIS : There is a loose thread, to the north. It shines. When you are ready. | Il y a un fil qui dépasse, au nord. Il brille. Quand tu seras prête.
+bars 0
+camera 11 .34 follow .8
+allow move strike bomb dash sight
+hint To the north, a thread is loose: {strike} | Au nord, un fil dépasse : {strike}
+end
 block threads
 place between between
 path -2.6 3.4 2.6 3.4 3.6
@@ -1200,7 +1219,7 @@ say captain [smirk>determined] THE CAPTAIN | LE CAPITAINE : As long as I hold th
 dragon looks off
 gone captain
 dragon round 0 4.7 -9.5 8
-boss captain 0 -3.6 18
+boss captain 0 -3.6 34
 hold 0
 bars 0
 camera 13 .33 follow 1.5
@@ -1209,13 +1228,13 @@ meter .6
 music duel_chain
 bossbar THE CAPTAIN | LE CAPITAINE
 bark captain THE CAPTAIN | LE CAPITAINE : In line! | Dans le rang !
-hint He strikes two or three times in a row, then a WHITE ring opens at his feet: now your cut goes in ({strike}) | Il frappe deux ou trois fois de suite, puis un cercle BLANC s'ouvre à ses pieds : là, ton coup passe ({strike})
+hint A calm cut goes in ({strike}). Too fast, his guard comes up. After his last blow, a WHITE ring: then everything goes in | Un coup posé passe ({strike}). Trop vite, sa garde se lève. Après son dernier coup, un cercle BLANC : là, tout passe
 hint2 When he flies off on his chain, his ghost shows where he will land. A BOMB there ({bomb}) | Quand il s'envole au bout de sa chaîne, son fantôme montre où il va retomber. Une BOMBE à cet endroit ({bomb})
 hint2 The chain sweeps the whole circle: leap over it ({dash}) | La chaîne balaie tout le cercle : bondis par-dessus ({dash})
 hint2 The golden discs in a line: that is where the dragon will breathe | Les disques dorés, en ligne : c'est là que le dragon va cracher
-hinthp 9 captain He strikes three times now. Wait for the third | Il frappe trois fois, maintenant. Attends la troisième
-barkhp 13 captain THE CAPTAIN | LE CAPITAINE : Burn her! What are you waiting for? | Brûle-la ! Qu'est-ce que tu attends ?
-barkhp 6 captain THE CAPTAIN | LE CAPITAINE : Pull! PULL, you stupid beast! | Tire ! Mais TIRE, stupide bête !
+hinthp 17 captain He strikes three times now. Wait for the third | Il frappe trois fois, maintenant. Attends la troisième
+barkhp 25 captain THE CAPTAIN | LE CAPITAINE : Burn her! What are you waiting for? | Brûle-la ! Qu'est-ce que tu attends ?
+barkhp 11 captain THE CAPTAIN | LE CAPITAINE : Pull! PULL, you stupid beast! | Tire ! Mais TIRE, stupide bête !
 mercy 1
 fight
 # --- the chain
@@ -2385,7 +2404,7 @@ say desiris [cold>surprised] DESIRIS WINTER | DESIRIS WINTER : We? I said that I
 line [worried] I don't want to fight you. | Je ne veux pas me battre avec vous.
 say desiris [angry>determined] DESIRIS WINTER | DESIRIS WINTER : Nobody ever does. | Personne ne le veut jamais.
 gone desiris
-boss desiris -2.4 -1.9 26
+boss desiris -2.4 -1.9 36
 bars 0
 camera 13 .60 follow
 allow move strike bomb dash sight
@@ -2397,13 +2416,13 @@ hint She wears her ice like armour, and it is thin just AFTER she has cast. Dodg
 hint2 Your blade slides on the ice. Wait until her hands come down, then {strike} | Ta lame glisse sur la glace. Attends que ses mains retombent, puis {strike}
 hint2 A bomb breaks her ice and stuns her: {bomb} at her ghost, then {strike} | Une bombe brise sa glace et l'étourdit : {bomb} sur son fantôme, puis {strike}
 hint2 {dash} over a spell, then strike: a cut after a leap goes through the ice too | {dash} par-dessus un sort, puis frappe : un coup après l'élan traverse aussi la glace
-arcanahp 22 desiris desiris THE FIRST WINTER | LE PREMIER HIVER
-hinthp 16 desiris The small pieces hold you for a moment, the big ones too long. Free in time? {dash} over her blow, then {strike} | Les petits morceaux te tiennent un instant, les gros trop longtemps. Libre à temps ? {dash} par-dessus son coup, puis {strike}
-barkhp 18 desiris DESIRIS WINTER | DESIRIS WINTER : You do not scream. The others all screamed. | Tu ne cries pas. Les autres criaient tous.
-arcanahp 16 desiris desiris:1 THE FIRST WINTER | LE PREMIER HIVER
-arcanahp 10 desiris desiris:1 THE FIRST WINTER | LE PREMIER HIVER
-arcanahp 5 desiris desiris:2 THE FIRST WINTER | LE PREMIER HIVER
-barkhp 3 desiris DESIRIS WINTER | DESIRIS WINTER : Why... won't you... FALL? | Pourquoi... tu ne... TOMBES pas ?
+arcanahp 31 desiris desiris THE FIRST WINTER | LE PREMIER HIVER
+hinthp 23 desiris The small pieces hold you for a moment, the big ones too long. Free in time? {dash} over her blow, then {strike} | Les petits morceaux te tiennent un instant, les gros trop longtemps. Libre à temps ? {dash} par-dessus son coup, puis {strike}
+barkhp 26 desiris DESIRIS WINTER | DESIRIS WINTER : You do not scream. The others all screamed. | Tu ne cries pas. Les autres criaient tous.
+arcanahp 22 desiris desiris:1 THE FIRST WINTER | LE PREMIER HIVER
+arcanahp 14 desiris desiris:1 THE FIRST WINTER | LE PREMIER HIVER
+arcanahp 7 desiris desiris:2 THE FIRST WINTER | LE PREMIER HIVER
+barkhp 4 desiris DESIRIS WINTER | DESIRIS WINTER : Why... won't you... FALL? | Pourquoi... tu ne... TOMBES pas ?
 fight
 music none
 allow
@@ -3100,13 +3119,13 @@ allow move strike bomb dash sight
 meter .5
 music duel_dolls
 bossbar THE TWINS | LES JUMELLES
-arcanahp 33 dollr twins THE BRIDGE CLOSES | LE PONT SE REFERME
-arcanahp 25 dollr twins:1 LITTLE DOLL, LITTLE DOLL | PETITE POUPÉE, PETITE POUPÉE
-barkhp 23 dollb THE BLACK TWIN | LA JUMELLE NOIRE : Again! Again! | Encore ! Encore !
-arcanahp 16 dollr twins:2 THE LAST GAME | LE DERNIER JEU
-barkhp 12 dollr THE RED TWIN | LA JUMELLE ROUGE : We never get tired. Do you? | On n'est jamais fatiguées, nous. Et toi ?
-arcanahp 8 dollr twins:2 THE LAST GAME | LE DERNIER JEU
-hint A WHITE ring at their feet: your cut goes in. Otherwise they parry, and each parry wears their guard (the diamonds) | Un cercle BLANC à leurs pieds : ton coup passe. Sinon elles parent, et chaque parade use leur garde (les losanges)
+arcanahp 46 dollr twins THE BRIDGE CLOSES | LE PONT SE REFERME
+arcanahp 35 dollr twins:1 LITTLE DOLL, LITTLE DOLL | PETITE POUPÉE, PETITE POUPÉE
+barkhp 31 dollb THE BLACK TWIN | LA JUMELLE NOIRE : Again! Again! | Encore ! Encore !
+arcanahp 22 dollr twins:2 THE LAST GAME | LE DERNIER JEU
+barkhp 16 dollr THE RED TWIN | LA JUMELLE ROUGE : We never get tired. Do you? | On n'est jamais fatiguées, nous. Et toi ?
+arcanahp 11 dollr twins:2 THE LAST GAME | LE DERNIER JEU
+hint A calm cut goes in. Strike too fast and their guard comes up (the diamonds). A WHITE ring at their feet: go on, everything goes in | Un coup posé passe. Trop vite, leur garde se lève (les losanges). Un cercle BLANC à leurs pieds : vas-y, tout passe
 hint2 The ring comes just AFTER their blow, after a BOMB, and after a leap THROUGH a blow | Le cercle vient juste APRÈS leur coup, après une BOMBE, ou après un bond À TRAVERS un coup
 barkdoll desiris DESIRIS | DESIRIS : The doll again! Strike the one who holds it, before she does it! | Encore la poupée ! Frappe celle qui la tient, avant qu'elle le fasse !
 barkdoll dollb THE BLACK TWIN | LA JUMELLE NOIRE : Where shall I put the needle? | Je la plante où, l'aiguille ?
@@ -3192,8 +3211,361 @@ let visit 7
 use threads
 
 # ============================================================ 10. AMBLICO
+# The user found that Amblico came too soon after the twins. Three places first, each with its own idea:
+# the ROAD OF THE SOLSTICE (she runs before a wheel of fire, then a fair where one meets people again), the BIRCHES where one goes round in circles
+# (no danger: he always hid BEHIND whoever was counting), and the VILLAGE BEFORE THE FIRE, too warm, where nobody has a shadow.
+# What Amblico took from her is only told after his fight: nobody says a word of it here. The little girl at the swing is not explained.
 chapter 10 THE ONE WHO LIES | CELUI QUI MENT
-goal It is the day of the solstice. Clare goes through the village where she grew up. | C'est le jour du solstice. Clare traverse le village où elle a grandi.
+goal It is the day of the solstice. The road to the palace goes through the village where Clare grew up. | C'est le jour du solstice. La route du palais traverse le village où Clare a grandi.
+place feastway feast THE ROAD OF THE SOLSTICE | LA ROUTE DU SOLSTICE
+path 0 11 0 5 3.4
+path 0 5 0 -48 2.5
+path 0 -58 0 -58 7.6
+path 0 -66 0 -84 2.3
+prop scarecrow -4.6 4.4 30
+prop sign 3.0 1.6 -30
+prop cairn -3.6 -21 0 .7
+prop bales -2.3 -50.2 10
+prop bales 0 -50.9 0
+prop bales 2.3 -50.2 -10
+prop stall -5.2 -58.4 70
+prop stall 5.3 -60.2 -70
+prop tent 7.8 -54.4 -120 1
+prop cart -7.4 -53.4 40
+prop fire 0 -58.4 0 1
+prop bunting 0 -65.6 0
+prop lamp -2.9 -68 90
+prop lamp 2.9 -74 -90
+build
+leap log -2.8 -9 2.8 -9.6
+leap log -2.8 -22.6 2.8 -22
+leap log -2.8 -35 2.8 -35.6
+rest 1.8 8.4
+music fall
+clare 0 9.6 180
+flake 1
+actor olda villb -1.7 6.2 40
+actor oldb villc 1.9 5.8 -40
+allow
+bars 1
+camera 14.5 .10 0 2
+fade 0 0 0 0 1.4
+sew 1 2.6
+card
+wait 4.9
+line [tired] Solstice morning. The shortest day begins. | Le matin du solstice. Le jour le plus court commence.
+say desiris [calm>smile] DESIRIS | DESIRIS : And those people down there are having a party. | Et ces gens, en bas, font la fête.
+walk 0 7.6
+camera 8.5 .20 0 5.2
+say olda AN OLD WOMAN | UNE VIEILLE DAME : You are just in time, my girl! Every year we light the wheel, and we roll it down to the fair. It brings the sun back. | Tu tombes bien, ma fille ! Chaque année, on allume la roue, et on la fait rouler jusqu'à la foire. Ça fait revenir le soleil.
+line [smile] And it stops by itself? | Et elle s'arrête toute seule ?
+say oldb AN OLD MAN | UN VIEUX MONSIEUR : There is a wall of straw at the bottom. It has always stopped it. | En bas, il y a un mur de paille. Il l'a toujours arrêtée.
+fade .3 .5 1 .7 .3
+wait .35
+clare 0 -53 180
+camera 14 .27 0 -57
+blaze -5.2 -57.2 1.6 1
+blaze 5.3 -59 1.8 1
+blaze 7.6 -53 2 1
+blaze 0 -58.4 1.5 1
+blaze -7.4 -53.6 1.5 1
+fade .3 .5 1 0 .5
+sfx rewind
+wait 2.2
+line [surprised] The tents. The stalls. All of it is burning. | Les tentes. Les étals. Tout brûle.
+line [determined] In BLUE. It can still be changed. The straw is badly tied: the wheel will go through. | En BLEU. Ça peut encore changer. La paille est mal attachée : la roue va passer au travers.
+blaze off
+fade 0 0 0 1 .3
+wait .35
+clare 0 4.6 180
+camera 9 .20 0 5
+fade 0 0 0 0 .4
+sfx flame
+wait .5
+say oldb [surprised] AN OLD MAN | UN VIEUX MONSIEUR : ...We have just let it go. | ... On vient de la lâcher.
+bars 0
+turn 2
+camera 13 .34 follow
+allow move strike bomb dash sight
+hint RUN down the road, before the wheel! {dash}: over the logs | COURS sur la route, devant la roue ! {dash} : par-dessus les troncs
+trap spool 0 10.4 0 -50 32000 1 5.1
+doom 19
+near 0 -46.6 2.6
+doom off
+let feastlate 0
+?late let feastlate 1
+turn 0
+allow
+bars 1
+?late fade 0 0 0 1 .3
+?late wait .4
+?late clare 0 -45.4 180
+camera 10 .22 0 -48.6 .8
+?late fade 0 0 0 0 .5
+!late clare 1.7 -47.6 180
+!late line [determined] Everybody, get back! | Tout le monde, reculez !
+!late sfx sew
+!late wait .3
+!late sfx strike
+!late line [determined] The strap. If I tie it here... | La sangle. Si je l'attache là...
+trap off
+sfx slam
+shake .8
+!late blaze 0 -50.2 1.7
+!late blaze -1.6 -50 1.2
+!late blaze 1.6 -50 1.2
+!late sfx flame
+!late wait 1.4
+!late actor voice villa -3 -55.4 30
+!late say voice A MAN FROM THE FAIR | UN HOMME DE LA FOIRE : It holds! The wall holds! | Il tient ! Le mur tient !
+!late wait .4
+!late line [smile] There. It is only a fire to keep warm by, now. | Voilà. Maintenant, c'est juste un feu pour se réchauffer.
+?late blaze -5.2 -57.2 1.2
+?late blaze 5.3 -59 1.0
+?late sfx flame
+?late wait 1.4
+?late actor voice villa -3 -55.4 30
+?late say voice A MAN FROM THE FAIR | UN HOMME DE LA FOIRE : Water! Bring water! Is everybody out? | De l'eau ! Apportez de l'eau ! Tout le monde est sorti ?
+?late wait .8
+?late line [worried] Everybody is out. But two stalls are gone. | Tout le monde est sorti. Mais deux étals ont brûlé.
+fade 0 0 0 1 .7
+wait .8
+gone voice
+blaze off
+blaze 0 -50.2 1.0
+clare 0 -53.4 180
+turn 0
+actor man man -4.0 -57.2 110
+size man 1
+?wick actor wick wick 4.0 -58.6 -110
+actor shep villb 6.2 -56 -120
+actor moth villc -2.2 -62.6 30
+?homecoming actor hc guard 2.6 -62.8 -20
+music garden
+fade 0 0 0 0 .9
+bars 0
+camera 11 .30 follow
+allow move strike bomb dash sight
+rest 2.4 -54.6
+onward North, along the fields | Au nord, le long des champs
+hint The fair of the solstice. They would like to thank you | La foire du solstice. Ils aimeraient te remercier
+when talk man
+let combs
+say man [surprised>surprised] DARIUS | DARIUS : You! Do not run away. I only sell combs, now. | Toi ! Ne te sauve pas. Je ne vends plus que des peignes, maintenant.
+?feastlate say man [doubt] DARIUS | DARIUS : Half of them have burnt. It does not matter. I will carve others. | La moitié ont brûlé. Ça ne fait rien. J'en taillerai d'autres.
+say man [doubt>smile] DARIUS | DARIUS : Did he get home? Kitty? | Il est bien rentré ? Minou ?
+line [smile] His whole family was waiting for him. He pretended not to cry. | Toute sa famille l'attendait. Il a fait semblant de ne pas pleurer.
+say man [smile] DARIUS | DARIUS : ...Good. I still warm the milk, every evening. A habit. | ... Tant mieux. Je fais encore chauffer le lait, tous les soirs. L'habitude.
+end
+?wick when talk wick
+say wick [calm>smile] THE LANTERNMAN'S WIFE | LA FEMME DU LANTERNIER : I have walked for days with this lamp. Everybody who sees it stops, and tells me where they come from. | Je marche depuis des jours avec cette lampe. Tous ceux qui la voient s'arrêtent, et me disent d'où ils viennent.
+say wick [sad>sad] THE LANTERNMAN'S WIFE | LA FEMME DU LANTERNIER : Many of them had forgotten. Soldiers, mostly. | Beaucoup l'avaient oublié. Des soldats, surtout.
+end
+when talk shep
+say shep A SHEPHERDESS | UNE BERGÈRE : Where are you going? North? Everybody goes round that village. | Tu vas où ? Au nord ? Ce village-là, tout le monde en fait le tour.
+line [doubt] It burned down years ago. There is nothing left there. | Il a brûlé il y a des années. Il n'y a plus rien.
+say shep A SHEPHERDESS | UNE BERGÈRE : That is what I thought. But at night, there is light in the windows. | C'est ce que je croyais. Mais la nuit, il y a de la lumière aux fenêtres.
+end
+when talk moth
+say moth A PEDLAR | UN COLPORTEUR : I went into the birches yesterday, straight on. I came out by the same side. | Hier, je suis entré dans les bouleaux, tout droit. Je suis ressorti du même côté.
+end
+?homecoming when talk hc
+say hc A SOLDIER | UN SOLDAT : You do not recognise me? The square, the thirty lamps. I went home that night. | Tu ne me reconnais pas ? La place, les trente lampes. Je suis rentré chez moi, ce soir-là.
+say hc A SOLDIER | UN SOLDAT : The others are still wearing the King's coat. They will be here soon. | Les autres portent encore le manteau du Roi. Ils ne vont pas tarder.
+end
+explore -65.4
+allow
+bars 1
+music none
+camera 10 .26 0 -66 .8
+gone man
+gone wick
+gone shep
+gone moth
+gone hc
+actor serg brute 0 -72.6 0
+sfx step
+wait .5
+say serg [angry>worried] THE SERGEANT | LE SERGENT : Put out these fires! Tonight there is to be one light, and one only: the King's! | Éteignez-moi ces feux ! Ce soir, il n'y aura qu'une lumière, une seule : celle du Roi !
+line [angry>angry] It is the longest night of the year. You are not taking their fire. | C'est la nuit la plus longue de l'année. Vous ne prendrez pas leur feu.
+gone serg
+clare 0 -60 180
+bars 0
+arena 0 -58.4 7
+camera 12.5 .54 follow
+allow move strike bomb dash sight
+music road
+drill 2
+spawn brute 0 -64.4
+spawn guard -4.6 -62
+spawn guard 4.6 -62
+hint They parry until they have struck. A bomb first: {bomb}. Then the sword: {strike} | Ils parent jusqu'à ce qu'ils aient frappé. Une bombe d'abord : {bomb}. Puis l'épée : {strike}
+fight 1
+spawn lancer -5.4 -56
+spawn lancer 5.4 -56
+spawn guard 0 -64.6
+fight
+wait .7
+music fall
+bark desiris DESIRIS | DESIRIS : They have already lit it again. Stubborn people. I like them. | Ils l'ont déjà rallumé. Des têtus. Je les aime bien.
+onward The birches | Les bouleaux
+hint North: the birches | Au nord : les bouleaux
+explore -83
+sew 0 1.4
+fade 0 0 0 1 1
+wait 1.5
+
+# ------------------------------------------------------------ the birches: walking north brings her back. Nothing hurts here
+place echoway echo THE BIRCHES | LES BOULEAUX
+path 0 12 0 -20 1.9
+prop sign 2.5 3.4 -30
+prop cairn -2.4 -11 0 .6
+build
+music none
+clare 0 5.4 180
+allow
+camera 10.5 .20 follow
+fade 0 0 0 0 1.4
+sew 1 2.2
+allow move strike bomb dash sight
+think Birches. My village is on the other side. | Des bouleaux. Mon village est de l'autre côté.
+hint {walk}: north | {walk} : au nord
+explore -18 0
+fade .5 .55 .6 1 .35
+wait .4
+clare 0 5.4 180
+fade .5 .55 .6 0 .5
+sfx bell
+think ...Eleven. Twelve. Thirteen... | ... Onze. Douze. Treize...
+wait 2.4
+line [doubt] That is a child's voice. And this sign... I have already gone past it. | C'est une voix d'enfant. Et ce panneau... je suis déjà passée devant.
+hint {walk}: north | {walk} : au nord
+explore -18 0
+fade .5 .55 .6 1 .35
+wait .4
+clare 0 5.4 180
+fade .5 .55 .6 0 .5
+sfx bell
+think ...Sixteen. Seventeen. Eighteen... | ... Seize. Dix-sept. Dix-huit...
+wait 2.4
+allow
+bars 1
+camera 7 .26 0 4 .6
+line [surprised] The same sign. | Le même panneau.
+say desiris [cold>doubt] DESIRIS | DESIRIS : The voice is not in front of you. It is behind you, and it has been since the first step. | La voix n'est pas devant toi. Elle est derrière, depuis le premier pas.
+line [doubt] We used to play hide and seek here. I counted, against this tree. I never found him. | On jouait à cache-cache, ici. Je comptais, contre cet arbre. Je ne le trouvais jamais.
+say desiris [calm] DESIRIS | DESIRIS : Where was he hiding? | Où se cachait-il ?
+line [surprised] ...Right behind me. The whole time. | ... Juste derrière moi. Tout le temps.
+bars 0
+camera 10.5 .20 follow .6
+allow move strike bomb dash sight
+hint He always hid behind whoever was counting | Il se cachait toujours derrière celle qui comptait
+!round1 when near 0 -17 1.8
+clare 0 1 180
+think ...Nineteen. | ... Dix-neuf.
+end
+explore at 0 11.4 180 secret
+sfx bell
+think Twenty. I'm coming! | Vingt. J'arrive !
+sew 0 1.2
+fade 1 .92 .74 1 1.2
+wait 1.6
+
+# ------------------------------------------------------------ the village as it was. Everybody is kind, and says the same thing. Nobody has a shadow
+place beforeway before THE VILLAGE, BEFORE | LE VILLAGE, AVANT
+path 0 12 0 4 2.2
+path 0 -2 0 -2 6.8
+path 0 -2 10 -5 2.0
+path 10 -5 10 -5 3.4
+path 0 -9 0 -20 2.0
+prop house -7.8 3.2 70 1.1
+prop house 7.8 4.6 -76 1
+prop house -8.6 -5.8 86 1.1
+prop house -4.8 -13.6 60 1
+prop house 5.0 -14.6 -70 1
+prop well 3.4 .6 0 .9
+prop table -1.6 -3.4 0 1
+prop chair -3.4 -3.4 90
+prop chair .2 -3.4 -90
+prop swing 11.6 -6.6 -20 1
+prop lamp -2.8 8.4 90
+prop bunting 0 5.4 0
+build
+music home
+clare 0 11 180
+actor v1 villa -4.8 -.4 100
+actor v2 villb 3.4 -3.6 -80
+actor v3 villc 1.5 5.0 -30
+actor v4 granny -2.6 -5.8 20
+actor sk skiv 10.4 -5.0 -80
+noshadow v1
+noshadow v2
+noshadow v3
+noshadow v4
+size sk .86
+allow
+bars 1
+camera 11 .24 0 6
+fade 1 .92 .74 0 1.8
+sew 1 2.6
+wait 2.4
+line [surprised] The roofs. The well. The swing. | Les toits. Le puits. La balançoire.
+line [tears] Nothing has burned. | Rien n'a brûlé.
+bars 0
+camera 11 .34 follow .8
+allow move strike bomb dash sight
+seam loose -1.9 -18.4 1.9 -18.4
+hint Everybody is at home | Tout le monde est là
+when talk v3
+let met3
+say v3 A NEIGHBOUR | UNE VOISINE : Clare! He is coming home tonight. Sit down. | Clare ! Il rentre ce soir. Assieds-toi.
+line [doubt] Who is coming home? | Qui rentre ?
+say v3 A NEIGHBOUR | UNE VOISINE : He is coming home tonight. Sit down. | Il rentre ce soir. Assieds-toi.
+end
+when talk v1
+let met1
+say v1 THE BAKER | LE BOULANGER : Clare! He is coming home tonight. Sit down. | Clare ! Il rentre ce soir. Assieds-toi.
+line [worried] You said that with the same voice as the others. | Vous l'avez dit avec la même voix que les autres.
+end
+when talk v2
+let met2
+say v2 A GIRL WITH A BASKET | UNE FILLE AU PANIER : He is coming home tonight. Sit down. | Il rentre ce soir. Assieds-toi.
+end
+when talk v4
+say v4 AN OLD WOMAN | UNE VIEILLE DAME : He is coming home tonight. Sit down, my little one. | Il rentre ce soir. Assieds-toi, ma petite.
+line [sad] You used to smell of lavender. Here, nothing smells of anything. | Vous sentiez la lavande. Ici, rien ne sent rien.
+end
+when talk sk
+pose sk idle -80
+line [surprised] This one has a shadow. | Celle-là a une ombre.
+think She puts a finger on her lips. | Elle pose un doigt sur ses lèvres.
+wait 2.4
+move sk 14.6 -7.4 3.4
+wait 1.2
+gone sk
+sfx laugh
+line [worried] I know that little girl. I have forgotten from where. | Je connais cette petite fille. J'ai oublié d'où.
+end
+# the table: whoever walks past it hears it too, or what Clare says to Amblico would mean nothing
+!sat when near -1.6 -1.6 1.3
+use soup
+end
+!sat when near 0 -9.6 2.3
+use soup
+end
+explore -19
+allow
+bars 1
+music none
+camera 11 .24 0 -14 .6
+sfx sew
+wait .6
+line [sad] Good night, everybody. | Bonne nuit, tout le monde.
+sew 0 3
+wait 2.6
+fade 0 0 0 1 .8
+wait 1
+
 set mirrors
 music mirror
 clare 0 6.4 180
@@ -3202,20 +3574,20 @@ camera 14 .34 0 0
 allow
 bars 1
 sew 1 3.5
-card
-wait 4.9
-line [tired] Solstice morning. I know this place. The well. The swing. | Le matin du solstice. Je connais cet endroit. Le puits. La balançoire.
-line [sad] I grew up here, before it burned. | J'ai grandi ici, avant l'incendie.
+fade 0 0 0 0 1.2
+wait 2.4
+line [sad] The well. The swing. That is all there is left of it. | Le puits. La balançoire. Voilà tout ce qu'il en reste.
 actor amb amblico 1.1 -3.2 -25
 camera 7.5 .32 0 -2
 walk -1.4 -1
 say amb [smirk>surprised] AMBLICO | AMBLICO : You still walk ahead of your own feet. | Tu marches toujours plus vite que tes pieds.
-line [sad] Amblico. | Amblico.
+line [sad>angry] Amblico. It was you. The village, the table, the soup. | Amblico. C'était toi. Le village, la table, la soupe.
+say amb [sad>angry] AMBLICO | AMBLICO : I had left it whole for you. You could have stayed. You would have been happy. | Je te l'avais laissé entier. Tu pouvais rester. Tu y aurais été heureuse.
 say amb [smile>sad] AMBLICO | AMBLICO : We used to play here. You always won at hide and seek. It was very annoying. | On jouait ici. Tu gagnais toujours à cache-cache. C'était très agaçant.
 line [determined] Let me pass. The King is going to die. | Laisse-moi passer. Le Roi va mourir.
 say amb [smirk>angry] AMBLICO | AMBLICO : You "have never been wrong". Is that still what you tell people? | Tu « ne t'es jamais trompée ». C'est toujours ce que tu racontes ?
 gone amb
-boss amblico 0 -4.4 18
+boss amblico 0 -4.4 36
 lies 3
 hold 1
 wait .4
@@ -3228,11 +3600,11 @@ camera 12 .54 follow
 allow move strike bomb dash sight
 meter .6
 hint A lie casts no SHADOW: hit the one who has one | Un mensonge n'a pas d'OMBRE : frappe celui qui en a une
-hint2 He parries, except just AFTER he strikes. LEAP over his blow, or stun him: a bomb at his ghost. And look for the SHADOW | Il pare tout, sauf juste APRÈS son attaque. BONDIS par-dessus, ou étourdis-le : une bombe sur son fantôme. Et cherche l'OMBRE
-barkhp 15 amblico AMBLICO | AMBLICO : Ask yourself why you cannot remember ever being wrong. | Demande-toi pourquoi tu ne te souviens d'aucune erreur.
-arcanahp 12 amblico amblico THE GARDEN OF LIES | LE JARDIN DES MENSONGES
-barkhp 12 amblico DESIRIS | DESIRIS : Ten swords, and one shadow. That one is real. | Dix épées, une seule ombre. C'est celle-là, la vraie.
-barkhp 7 amblico AMBLICO | AMBLICO : I did it for you, Clare! | Je l'ai fait pour toi, Clare !
+hint2 A calm cut goes in; hammer, and he parries. LEAP over his blow, or stun him: a bomb at his ghost. And look for the SHADOW | Un coup posé passe ; si tu bourrines, il pare. BONDIS par-dessus son attaque, ou étourdis-le : une bombe sur son fantôme. Et cherche l'OMBRE
+barkhp 30 amblico AMBLICO | AMBLICO : Ask yourself why you cannot remember ever being wrong. | Demande-toi pourquoi tu ne te souviens d'aucune erreur.
+arcanahp 24 amblico amblico THE GARDEN OF LIES | LE JARDIN DES MENSONGES
+barkhp 24 amblico DESIRIS | DESIRIS : Ten swords, and one shadow. That one is real. | Dix épées, une seule ombre. C'est celle-là, la vraie.
+barkhp 13 amblico AMBLICO | AMBLICO : I did it for you, Clare! | Je l'ai fait pour toi, Clare !
 barkfall desiris DESIRIS | DESIRIS : I see four of him, too. Snow does not lie: look at the ground under them. | J'en vois quatre, moi aussi. La neige ne ment pas : regarde le sol, sous eux.
 barkfall desiris DESIRIS | DESIRIS : He is not trying to kill you. He is trying to be right. That is worse. Get up. | Il ne cherche pas à te tuer. Il cherche à avoir raison. C'est pire. Relève-toi.
 barkfall desiris DESIRIS | DESIRIS : Only one of them has a shadow, little seer. | Un seul d'entre eux a une ombre, petite voyante.
@@ -3302,19 +3674,19 @@ line [smile] And now? | Et maintenant ?
 say desiris [cold>smile] DESIRIS | DESIRIS : Now mind the thread. | Maintenant, regarde le fil.
 walk 0 2.6
 gone sm
-boss seam 0 -5.6 16
+boss seam 0 -5.6 32
 bars 0
 camera 15 .64 follow
 allow move strike bomb dash sight
 meter 1
 bossbar THE SEAMSTRESS | LA COUSEUSE
-hint LEAP over the turning thread. Hit her only when her HEART is open | SAUTE par-dessus le fil qui tourne. Frappe-la seulement quand son CŒUR est ouvert
-hint2 Her brass wears out too: each blow it stops puts out one diamond under her name. At the last one it cracks: STRIKE | Son laiton s'use aussi : chaque coup bloqué éteint un losange sous son nom. Au dernier, il se fend : FRAPPE
-arcanahp 8 seam seam THE SPRING BREAKS | LE RESSORT CASSE
-barkhp 4 seam THE SEAMSTRESS | LA COUSEUSE : Tickticktickticktick. | Tictictictictictic.
+hint LEAP over the turning thread. When her HEART is open, strike as fast as you can | SAUTE par-dessus le fil qui tourne. Quand son CŒUR est ouvert, frappe aussi vite que tu peux
+hint2 Any calm cut wounds her. If you hammer, her brass stops some of them (the diamonds under her name) | Un coup posé la blesse toujours. Si tu bourrines, son laiton en arrête une partie (les losanges sous son nom)
+arcanahp 16 seam seam THE SPRING BREAKS | LE RESSORT CASSE
+barkhp 7 seam THE SEAMSTRESS | LA COUSEUSE : Tickticktickticktick. | Tictictictictictic.
 barkfall desiris DESIRIS | DESIRIS : I cannot slow her. Brass has no blood to chill. This one is yours. | Je ne peux pas la ralentir. Le laiton n'a pas de sang à glacer. Celle-là est pour toi.
 barkfall desiris DESIRIS | DESIRIS : She does the same thing every time. Count with her. Tick. Tick. | Elle refait toujours la même chose. Compte avec elle. Tic. Tic.
-barkfall desiris DESIRIS | DESIRIS : Do not hurry. She never does. Wait for the heart. | Ne te presse pas. Elle ne se presse jamais. Attends le cœur.
+barkfall desiris DESIRIS | DESIRIS : Do not hurry. She never does. One cut, then breathe. | Ne te presse pas. Elle ne se presse jamais. Un coup, puis respire.
 barkfall desiris DESIRIS | DESIRIS : You crossed my lake. This is a clock with a needle. Again. | Tu as traversé mon lac. Ça, c'est une horloge avec une aiguille. Encore.
 fight
 # --- she has always done what her gold ghost had done one second before; this once there is no ghost after it
@@ -3417,22 +3789,22 @@ say king [smirk>angry] KING DEV | LE ROI DEV : There she is. Strike, then. I kno
 say king [calm>worried] KING DEV | LE ROI DEV : And you came alone. I saw to that, too. The friend lies. The witch hates everyone. | Et tu es venue seule. À cela aussi, j'ai veillé. L'ami ment. La sorcière déteste tout le monde.
 line [calm] The snowflake on my sleeve says nothing. Good. | Le flocon, sur ma manche, ne dit rien. Tant mieux.
 gone king
-boss king 0 -4.8 52
+boss king 0 -4.8 92
 bars 0
 camera 12 .55 follow
 allow move strike bomb dash sight
 meter 1
 music duel_king
 bossbar KING DEV | LE ROI DEV
-hint He sidesteps, then gloats: hit him THEN | Il esquive, puis il fait le malin : frappe-le À CE MOMENT-LÀ
-hint2 He parries, except just AFTER he strikes or gloats. He never sees BOMBS coming: stun him, then {strike} | Il pare tout, sauf juste APRÈS avoir frappé ou fait le malin. Il ne voit jamais venir les BOMBES : étourdis-le, puis {strike}
-barkhp 44 king KING DEV | LE ROI DEV : Left. You always go left when you are angry. | À gauche. Tu vas toujours à gauche quand tu es en colère.
-barkhp 33 king KING DEV | LE ROI DEV : Your father stepped back, too. Just like that. | Ton père a reculé, lui aussi. Exactement comme ça.
+hint A calm cut goes in. If you hammer, he reads you: he steps aside, or he answers | Un coup posé passe. Si tu bourrines, il te lit : il s'écarte, ou il répond
+hint2 Some of his blows BEND: look at the whole ghost, the inside of the bend is safe. He never sees BOMBS coming | Certains de ses coups partent EN COURBE : regarde tout le fantôme, l'intérieur est sûr. Il ne voit jamais venir les BOMBES
+barkhp 78 king KING DEV | LE ROI DEV : Left. You always go left when you are angry. | À gauche. Tu vas toujours à gauche quand tu es en colère.
+barkhp 58 king KING DEV | LE ROI DEV : Your father stepped back, too. Just like that. | Ton père a reculé, lui aussi. Exactement comme ça.
 barkfall desiris DESIRIS | DESIRIS : He knows where you will step. He does not know that I am counting his steps. | Il sait où tu vas poser le pied. Il ne sait pas que je compte ses pas, à lui.
 barkfall desiris DESIRIS | DESIRIS : He steps aside, then he talks. A man who talks stands still. Hit him then. | Il s'écarte, puis il parle. Un homme qui parle ne bouge pas. Frappe à ce moment-là.
 barkfall desiris DESIRIS | DESIRIS : He has studied you for years. He has had no time to study the two of us. | Il t'étudie depuis des années. Nous deux, il n'a pas eu le temps.
 barkfall desiris DESIRIS | DESIRIS : Get up, Clare. I did not give that snowflake to someone who stays down. | Relève-toi, Clare. Je n'ai pas donné ce flocon à quelqu'un qui reste par terre.
-mercy 22
+mercy 38
 fight
 music none
 allow
@@ -3478,9 +3850,9 @@ bark desiris DESIRIS | DESIRIS : Stand behind my frost. Try to look afraid. | Re
 barkdown clare CLARE | CLARE : Get up! | Relève-toi !
 barkdown desiris DESIRIS | DESIRIS : He turned his back to you. Did you at least use it? | Il te tournait le dos. Tu en as profité, au moins ?
 barkdown desiris DESIRIS | DESIRIS : I am only resting. On the floor. | Je me repose. Par terre.
-barkhp 17 king KING DEV | LE ROI DEV : Which of you... am I supposed to read? | Laquelle de vous deux... suis-je censé lire ?
-barkhp 11 king DESIRIS | DESIRIS : He is looking at me. Now, Clare. | C'est moi qu'il regarde. Maintenant, Clare.
-barkhp 5 king KING DEV | LE ROI DEV : ...I did not foresee that. | ...Ça, je ne l'avais pas prévu.
+barkhp 30 king KING DEV | LE ROI DEV : Which of you... am I supposed to read? | Laquelle de vous deux... suis-je censé lire ?
+barkhp 19 king DESIRIS | DESIRIS : He is looking at me. Now, Clare. | C'est moi qu'il regarde. Maintenant, Clare.
+barkhp 9 king KING DEV | LE ROI DEV : ...I did not foresee that. | ...Ça, je ne l'avais pas prévu.
 barkfall desiris DESIRIS | DESIRIS : I did not cross a kingdom to watch you lie down. | Je n'ai pas traversé un royaume pour te regarder t'allonger.
 barkfall desiris DESIRIS | DESIRIS : Behind the frost, Clare. BEHIND. It is a simple word. | Derrière le givre, Clare. DERRIÈRE. C'est un mot simple.
 barkfall desiris DESIRIS | DESIRIS : He has studied you for years. He has had one minute to study the two of us. | Il t'étudie depuis des années. Nous deux, il n'a eu qu'une minute.
