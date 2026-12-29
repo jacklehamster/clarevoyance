@@ -2,12 +2,13 @@
 //
 // Headless test hooks (environment, or ?NAME=value on the web):
 //   SOL_CHAPTER=n   start there            SOL_FR=1    in French
-//   SOL_BOT=1       the bot plays (2: it only hammers the sword; 3: slow to react; 4: stands still in a fight)      SOL_MUTE=1  silent
+//   SOL_BOT=1       the bot plays (2: it only hammers the sword; 3: slow to react; 4: stands still in a fight; 5: hammers, and leaps at the last moment)      SOL_MUTE=1  silent
 //   SOL_AFTER=1     with SOL_SHOTS: go on after the credits, pressing SPACE every second (2: by the other
 //                   ending, 3: straight on between the two roads), until the story has begun again (again=1)
 //   SOL_PAUSE=s     with SOL_SHOTS: ESC after s seconds    SOL_LEAVE=1  then leave for the title (2: and ask for another chapter; 3: and go on; 4: start the chapter again)
 //   SOL_MARK="7 explore 2 0 0 0 0 0"  go on from there (bookmark.cpp; the bot prints them as it goes: MARK …)
 //   SOL_PAD=name    the screen names the buttons of that pad (xbox, ps5, switch) until something else is touched
+//   SOL_SEED=n      other luck, for the enemies and for the bot (scripts/balance.py)
 //   SOL_ONE=1       with SOL_SHOTS: stop as soon as that chapter is over (finished=1)
 //   SOL_PLACE=name  straight into a side place; with SOL_BOT the bot tries everything there (finished=1)
 //   SOL_SIDE=1      the bot looks behind every gate of the main road       SOL_VARS=a=1;b=2;  what is remembered
@@ -215,7 +216,7 @@ int main(int, char**) {
         m = reordered(m); saveStr("mark", ed < EDITION - 1 ? "" : remarked(loadStr("mark"))); saveInt("chapter", openTo(c)); saveInt("resume", r ? nowAt(r - 1) + 1 : 0); saveInt("edition", EDITION); game.forgetAll(); game.remember(m); saveStr("memory", m); }
     if (*env("SOL_KEYS")) KEYSET = atoi(env("SOL_KEYS")); game.gallery = env("SOL_FACES"); game.botEats = *env("SOL_EAT"); game.lowDuels = *env("SOL_LOW"); game.turned = atoi(env("SOL_TURN", "0"));
     game.build = __DATE__ ", " __TIME__; if (!headless) keep("open " + game.build);
-    game.unlocked = headless ? 0 : loadInt("chapter"); savedChapter = game.unlocked; const int saved = headless ? 0 : loadInt("resume"); game.resume = saved ? saved - 1 : game.unlocked >= THE_END ? 0 : game.unlocked; game.french = savedFr = headless ? false : loadInt("french") != 0; if (*env("SOL_FR")) game.french = true; if (*env("SOL_PAD")) game.device = padNamed(env("SOL_PAD")); game.bot = *env("SOL_BOT") != 0; game.masher = env("SOL_BOT")[0] == '2'; game.slowBot = env("SOL_BOT")[0] == '3'; game.stillBot = env("SOL_BOT")[0] == '4'; game.bookmark(*env("SOL_MARK") ? env("SOL_MARK") : headless ? "" : loadStr("mark").c_str()); if (!headless) game.photo = loadPhoto(); if (*env("SOL_MARK")) game.unlocked = std::max(game.unlocked, atoi(env("SOL_MARK"))); game.title(); if (*env("SOL_MARK")) { if (!game.canGoOn()) { printf("MARK not found\n"); return 1; } game.goOn(); } else if (*env("SOL_CHAPTER") || (headless && game.bot)) game.startChapter(atoi(env("SOL_CHAPTER"))); if (*env("SOL_PLACE")) game.visit(env("SOL_PLACE"));
+    game.unlocked = headless ? 0 : loadInt("chapter"); savedChapter = game.unlocked; const int saved = headless ? 0 : loadInt("resume"); game.resume = saved ? saved - 1 : game.unlocked >= THE_END ? 0 : game.unlocked; game.french = savedFr = headless ? false : loadInt("french") != 0; if (*env("SOL_FR")) game.french = true; if (*env("SOL_PAD")) game.device = padNamed(env("SOL_PAD")); game.bot = *env("SOL_BOT") != 0; game.masher = env("SOL_BOT")[0] == '2'; game.slowBot = env("SOL_BOT")[0] == '3'; game.stillBot = env("SOL_BOT")[0] == '4'; game.hastyBot = atoi(env("SOL_BOT")) == 5; game.luck = (uint32_t)atoi(env("SOL_SEED")); game.bookmark(*env("SOL_MARK") ? env("SOL_MARK") : headless ? "" : loadStr("mark").c_str()); if (!headless) game.photo = loadPhoto(); if (*env("SOL_MARK")) game.unlocked = std::max(game.unlocked, atoi(env("SOL_MARK"))); game.title(); if (*env("SOL_MARK")) { if (!game.canGoOn()) { printf("MARK not found\n"); return 1; } game.goOn(); } else if (*env("SOL_CHAPTER") || (headless && game.bot)) game.startChapter(atoi(env("SOL_CHAPTER"))); if (*env("SOL_PLACE")) game.visit(env("SOL_PLACE"));
 #ifndef __EMSCRIPTEN__
     if (headless) {
         const int W = atoi(env("SOL_W", "1280")), H = W * 9 / 16; st::gfxResize(W, H); GLuint tex, fbo; glGenTextures(1, &tex); glBindTexture(GL_TEXTURE_2D, tex); glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA8, W, H, 0, GL_RGBA, GL_UNSIGNED_BYTE, nullptr); glGenFramebuffers(1, &fbo); glBindFramebuffer(GL_FRAMEBUFFER, fbo); glFramebufferTexture2D(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_2D, tex, 0);

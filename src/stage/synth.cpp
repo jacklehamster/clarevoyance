@@ -70,7 +70,7 @@ void drum(char what, float g) {
     if (what == 'h') play(I_TICK, 5200, g * .12f, .4f, .06f, 0, 0, .15f); }
 void seqSong(const Band& b) {
     static const float PAN[V_COUNT] = {-.15f, .10f, .40f, -.35f, .30f, .05f}; const Song& song = SONGS[b.song]; const Score2& s = songs[b.song]; const int steps = song.beats * BEAT_STEPS, at = songStep(b, step), bar = at / steps, st = at % steps; const float tick = 60 / b.bpm / s.ticks;
-    const float m = std::max(mood, .5f), g = b.drum * m * (1 + rnd() * .10f);
+    const float m = mood < .2f ? mood : std::max(mood, .5f), g = b.drum * m * (1 + rnd() * .10f);
     if (at < (int)s.at.size()) for (const MidiNote& n : s.at[at]) {
         if (n.track == song.drums) { if (b.drum > 0) for (const Hit& h : song.kit) if (h.what && h.key == n.key) drum(h.what, g); continue; }
         if (n.track >= 1 && n.track <= V_COUNT) { const int v = n.track - 1; part(b.part[v], n.key - 57.f, b.mirror && v != V_BASS ? (bar % 2 ? .5f : -.5f) : PAN[v], n.len * tick, (st ? 1 : 1.08f) * (1 + rnd() * .05f)); } }   // hz() counts from A3, key 57

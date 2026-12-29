@@ -208,6 +208,9 @@ side place, and goes through every gate of the road) and `tests/test_solstice.cp
 | S62c | Each of your steps | Duel of the King: throw him to the ground. | He shuts his eyes, opens them; swords fall along the way she goes: turn round. |
 | S62d | The one who has a shadow | Amblico's garden of lies: strike the real one. | He is wounded, the nine others break, the ring is over. |
 | S62e | The burning wheel | Start of chapter 10. | One sees a wheel of straw, lit, then in blue going through the wall of straw; then one runs before it. |
+| S63 | The last chance, and the game over | Lose five times against somebody great (not the King). `SOL_MARK="1 fight 8 0 0 0 0 0" SOL_CHAPTER=1 SOL_BOT=4`. | After four defeats: "This is the last time"; he keeps his wounds, she has one life less. Then the thread breaks, the world comes undone, GAME OVER, fight again or leave. |
+| S63b | Calm music after the fights | After the boar, Hiri, the Seamstress; after any soldiers. | A slow Knights, no drums; the drums are silent for 24 seconds after soldiers. |
+| S63c | Balance without gifts | `make balance`, or `scripts/balance.py 7 12`. | A table: defeats and lives lost for four kinds of players. |
 | S63 | Desiris against Dr. Mad | End of chapter 7. | It is her fight: she runs at him, leaps at him even when he is out of reach, throws her ice, lays her frost, and most of what he casts is for her. Only Clare's blows count. |
 | S64 | Clare's own hands | End of chapter 11, after Desiris says "I asked you. On the lake." | Through her own eyes: the King at the end of her blade; then her own face in it. |
 | S65 | They have legs | Chapter 7, the street. | The passers-by walk; Clare pushes the chair with both arms. |

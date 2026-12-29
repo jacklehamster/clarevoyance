@@ -51,7 +51,7 @@ public:
     int  device = D_KEYS; bool silent = false;   // what the player holds (prompts.h); the browser still holds the sound back
     void tick(const Keys& k);                    // 1/60 s
     void compose(st::Frame& f, int w, int h);
-    bool french = false; bool bot = false, masher = false, slowBot = false, stillBot = false, botHome = false, botStraight = false; Input slowIn; int unlocked = 0, resume = 0;   // resume: the chapter the title offers first
+    bool french = false; bool bot = false, masher = false, slowBot = false, stillBot = false, hastyBot = false, botHome = false, botStraight = false; Input slowIn; uint32_t luck = 0; bool hastyWas = false, hastySees = false; int unlocked = 0, resume = 0;   // resume: the chapter the title offers first
     int  chapterNow() const { return chapter; }
     bool onTitle() const { return mode == M_TITLE; }
     std::string where() const { return onTitle() ? "title" : (place.empty() ? std::string("road") : place) + " ch=" + std::to_string(chapter); }   // for the journal
@@ -64,7 +64,7 @@ public:
     void visit(const std::string& place);        // tests: straight into a place
     bool botSide = false;                        // the bot looks behind every gate of the road, and comes back
 private:
-    enum Mode { M_TITLE, M_PLAY, M_DYING, M_REWIND, M_CREDITS };
+    enum Mode { M_TITLE, M_PLAY, M_DYING, M_REWIND, M_OVER, M_CREDITS };
     std::vector<Cmd> cmds; size_t pc = 0; int mode = M_TITLE; int chapter = 0, menu = 0; float modeT = 0;
     World w; Vision vis, alt; Between B, ghosts[4];   /* what is drawn of the world, and of its futures */ Set set; int setId = -1; int meshA = -1, handMesh = -1, gearMesh = -1; std::vector<Actor> actors; std::vector<Ev> evs; std::vector<Part> parts; struct Chunk { st::V3 p, v; float a = 0, s = .1f; double at = 0; }; std::vector<Chunk> chunks;   // of the ice that held her
     bool real() const { return set.look.real && sewn > REAL_ENDS; } static constexpr float REAL_ENDS = .5f;   // the other world (chapter 8), until it comes undone: printed letters, no music, only noises
@@ -91,6 +91,7 @@ private:
     // the dream, recorded, and the last cut
     struct Rec { float x, z, yaw; uint8_t st; int16_t t; }; std::vector<Rec> rec; bool recording = false; float recCutX = 0, recCutZ = 0; int finaleT = -1; bool giants = false, unlit = false, fork = false, holdFoes = false, ending = false; int north = 0; struct Colossus { float z = 0, from = 0, to = 0, hand = 999, over = 0; int beat = -1; bool landed = true; } colossus[2]; double peepTill[4] = {-9, -9, -9, -9}, peepAt = 0; int peepNext = 0; void liesTick(); void liesDraw(st::Frame& f); int liesAt = -1;   // the ten swords of Amblico: lies.cpp
     std::vector<int> fells; size_t fellsUsed = 0; Bust yell; double yellAt = -99; bool yelled = false; bool shouts(); void shoutUi(st::Frame& f);   // shout.cpp: what is said by whoever is thrown to the ground and has no great technique (barkfell)
+    int overs = 0, overPick = 0; bool overNow = false; bool greatFight() const; int lastAt() const; bool lastChance() const; int livesLeft() const; float dyingFor(float usual) const; float goesBackTo() const; bool snaps(); void overTick(const Keys& k); void overLook(st::Frame& f); void overAlone(st::Frame& f); void overUi(st::Frame& f); bool overWords(st::Frame& f);   // over.cpp: the last chance, and the game over
     float skyK = 0; bool skipping() const; void skipTick(); void ropeEv(const Ev& e, st::V3 p); void ropeDraw(st::Frame& f); void skipLook(st::Frame& f); void skipUi(st::Frame& f);   // skip.cpp: the skipping rope
     void giantsCome(); void giantsTick(); void giantsDraw(st::Frame& f); void giantsLaugh(st::Frame& f); void laugh(int q, float secs, bool sly = false); struct Poppet { double at = -99, in = -99, off = -99; int by = 0, kind = 0; } doll; std::vector<int> pins; size_t pinsUsed = 0; void poppetEv(const Ev& e, st::V3 at); void poppetDraw(st::Frame& f); void openings(st::Frame& f); void guardUi(st::Frame& f); double fullAt = -9; bool fellCasts();   /* guard.cpp */  bool dolled() const, laughs() const; int grinOf(int id) const;   /* the doll of Clare; what is said when it is taken out (barkdoll, each once) */    // the bridge: giants.cpp
     st::V3 lastStep; int stepSide = 0; double deathAt = 0;

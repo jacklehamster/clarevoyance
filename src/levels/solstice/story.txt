@@ -742,7 +742,7 @@ wait .5
 lamps 1
 wait 1.6
 low off
-music road
+music after
 walk -.6 -43.9
 line [doubt] Nothing inside. Only thread, and a child's mitten. | Rien dedans. Du fil, et une moufle d'enfant.
 line [worried] It was still warm. | Elle était encore tiède.
@@ -2452,7 +2452,7 @@ wait 1
 low 0 -4.3 4.3 .85
 pose hiri cower
 wait 1
-music city
+music after
 say hiri [fear] HIRI | HIRI : ...Get up. Get up, both of you. People are watching. | ...Levez-vous. Levez-vous, tous les deux. On nous regarde.
 low off
 line [doubt] Two invisible servants. They were the ones who struck, all along. | Deux serviteurs invisibles. C'étaient eux qui frappaient, depuis le début.
@@ -4684,7 +4684,7 @@ sfx tick .5
 wait 2.6
 line [sad] There is nothing in front of her any more. | Il n'y a plus rien devant elle.
 wait .5
-music army
+music after
 low off
 walk 0 -1.6
 line [tired] She never missed a stitch. She never changed her mind, either. | Elle n'a jamais raté un point. Ni changé d'avis.
