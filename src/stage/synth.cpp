@@ -87,6 +87,8 @@ void reel(int k, float* o) {     // the next moment of recording k; from its beg
     if (pcmAt >= pcmN) return; const int i = (int)pcmAt; const float u = (float)(pcmAt - i);
     for (int c = 0; c < 2; c++) { const int q = pcmCh > 1 ? c : 0; const float a = i ? pcm[(i - 1) * pcmCh + q] / 32768.f : reelLast[c], b = pcm[i * pcmCh + q] / 32768.f; o[c] = (a + (b - a) * u) * TAKES[k].gain; }
     pcmAt += TAKES[k].speed * pcmHz / (double)SR; }
+struct Said { std::vector<float> pcm; double at = 0; int hz = SR; float gl = 0, gr = 0, k = 1; bool leaves = false; } said; const float VOICE_GAIN = 1.6f, VOICE_ROOM = .10f, VOICE_OFF = .06f;   // VOICE_OFF: seconds to fall silent
+float saying() { if (said.at + 1 >= said.pcm.size()) return 0; if (said.leaves && (said.k -= 1 / (VOICE_OFF * SR)) <= 0) { said.pcm.clear(); return 0; } const size_t i = (size_t)said.at; const float u = (float)(said.at - i), y = said.pcm[i] + (said.pcm[i + 1] - said.pcm[i]) * u; said.at += said.hz / (double)SR; return y * said.k; }
 void seq() {
     if (tune >= TUNE_TAKES) return; if (tune >= TUNE_KNIGHTS) return seqSong(BANDS[tune - TUNE_KNIGHTS]);
     const Score& s = SCORES[tune]; if (!tune || !*s.mel) return; int st = step % 8, bar = step / 8; int nb = ((int)strlen(s.chords) + 1) / 2; int ch = s.chords[(bar % nb) * 2] - '0'; float beat = 60 / s.bpm / 2; float hum = 1 + rnd() * .12f;
@@ -229,11 +231,19 @@ void synthRender(float* out, int frames) {
         if (tune && now >= stepAt) { farther = 1 - DREAD_AWAY * dread; seq(); farther = 1; if (tune >= TUNE_TAKES) stepAt += 1; else if (tune >= TUNE_KNIGHTS) stepAt += 60 / BANDS[tune - TUNE_KNIGHTS].bpm / BEAT_STEPS; else { const Score& s = SCORES[tune]; stepAt += 60 / s.bpm / 2 * (step % 2 ? 1 - s.swing : 1 + s.swing); } step++; }
         float l = 0, r = 0, sl = 0, sr = 0; int k = 0; for (Voice& v : voices) { if (!v.on) { k++; continue; } float y = voice(v); float gl = std::sqrt(.5f * (1 - v.pan)), gr = std::sqrt(.5f * (1 + v.pan)); l += y * gl; r += y * gr; sl += y * gl * v.send; sr += y * gr * v.send; k++; } { float d[2]; night(d); l += d[0]; r += d[1]; }
         { busker(1.f / SR); float d[2]; ambience(d); l += d[0]; r += d[1]; }
+        { const float y = saying(); l += y * said.gl; r += y * said.gr; sl += y * said.gl * VOICE_ROOM; sr += y * said.gr * VOICE_ROOM; }
         if (!std::isfinite(l + r + sl + sr)) { for (Voice& v : voices) v.on = false; l = r = sl = sr = 0; }   // whatever the cause: one click, never the silence
         if (tune >= TUNE_TAKES) { float d[2]; reel(tune - TUNE_TAKES, d); if (din == DIN_HOME) { const float m = needle.run((d[0] + d[1]) * .5f, 140, 4200) * .62f; d[0] = m * .75f; d[1] = m; }   /* two small boxes in a corner */ const float g = std::max(0.f, tuneGain) * (1 - DREAD_AWAY * dread); l += d[0] * g; r += d[1] * g; }
         float o[2] = {l + hall.run(0, sl) * .85f, r + hall.run(1, sr) * .85f}; if (!std::isfinite(o[0] + o[1] + mlp2[0] + mlp2[1])) { hall = Hall(); o[0] = l; o[1] = r; mlp[0] = mlp[1] = mlp2[0] = mlp2[1] = 0; } float c = 1 - muffle * .965f; for (int s = 0; s < 2; s++) { mlp[s] += (o[s] - mlp[s]) * c; mlp2[s] += (mlp[s] - mlp2[s]) * std::min(1.f, c * 1.4f); float y = muffle > .01f ? mlp2[s] * (1 + muffle * .5f) : o[s]; out[i * 2 + s] = muted ? 0 : std::tanh(y * 1.15f) * .82f * aside; }
         aside += ((paused ? PAUSED : 1) - aside) * PAUSE_EASE; now += 1.0 / SR; } }
 bool slurp(const char* path, std::vector<unsigned char>& d) { FILE* f = std::fopen(path, "rb"); if (!f) return false; unsigned char b[4096]; size_t n; while ((n = std::fread(b, 1, sizeof b, f)) > 0) d.insert(d.end(), b, b + n); std::fclose(f); return !d.empty(); }
+static bool deaf = false;
+// ---- a few words, said by somebody: the whole file is small enough to be decoded at once
+bool synthVoice(const char* path, float gain, float pan) {
+    std::vector<unsigned char> d; if (deaf || !slurp(path, d)) return false; Said q; q.gl = VOICE_GAIN * gain * std::sqrt(.5f * (1 - pan)); q.gr = VOICE_GAIN * gain * std::sqrt(.5f * (1 + pan)); mp3dec_t m; mp3dec_init(&m); static mp3d_sample_t out[MINIMP3_MAX_SAMPLES_PER_FRAME];
+    for (size_t at = 0; at < d.size();) { mp3dec_frame_info_t f{}; const int n = mp3dec_decode_frame(&m, d.data() + at, (int)(d.size() - at), out, &f); if (!f.frame_bytes) break; at += f.frame_bytes; if (n > 0) q.hz = f.hz; for (int i = 0; i < n; i++) q.pcm.push_back(out[i * f.channels] / 32768.f); }
+    if (q.pcm.empty()) return false; Lock l; std::swap(said, q); return true; }
+void synthHush() { Lock l; said.leaves = true; }
 bool synthSongs() {
     bool all = true; Lock l;
     for (int k = 0; k < SONG_COUNT; k++) { std::vector<unsigned char> d; std::vector<MidiNote> notes; Score2& s = songs[k]; s = Score2(); if (!slurp(SONGS[k].file, d) || !readMidi(d.data(), d.size(), notes, s.ticks) || s.ticks <= 0) { std::fprintf(stderr, "no song in %s\n", SONGS[k].file); all = false; continue; }
@@ -250,7 +260,7 @@ void synthRoll(float speed) { Lock l; rollTo = std::max(rollTo, std::min(5.f, sp
 void synthMute(bool m) { muted = m; }
 void synthPause(bool p) { paused = p; }
 bool synthMuted() { return muted; }
-static bool deaf = false; void synthDeaf(bool d) { deaf = d; }
+void synthDeaf(bool d) { deaf = d; }
 void synthSfx(int s, float g, float pan, float p) {
     if (deaf) return;
     Lock l; pan = std::max(-.8f, std::min(.8f, pan));

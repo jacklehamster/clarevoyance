@@ -34,7 +34,7 @@ SOL_WOBJ := $(SOL_SRC:src/%.cpp=build/obj-wasm/%.o)
 SOL_WCXX := -std=c++17 -O2 -ffp-contract=off -sUSE_SDL=2
 SOL_WASM := $(SOL_WCXX) -sMIN_WEBGL_VERSION=2 -sMAX_WEBGL_VERSION=2 \
             -sINITIAL_MEMORY=268435456 -sALLOW_MEMORY_GROWTH=1 -sSTACK_SIZE=1048576 \
-            --preload-file art/solstice --exclude-file '*/face_*' --exclude-file '*/arc_*' --preload-file src/levels/solstice \
+            --preload-file art/solstice --exclude-file '*/face_*' --exclude-file '*/arc_*' --exclude-file '*/vo_*' --preload-file src/levels/solstice \
             --shell-file web/solstice.html --pre-js web/pre.js --pre-js build/obj-wasm/drawings.js
 # Cloudflare Pages refuses a file of more than 25 MiB (the whole deployment then fails, silently): the portraits and the
 # pages of the great techniques go in a package of their own. `make build-solstice-wasm` stops if one grows too big again.
@@ -288,6 +288,11 @@ statues: tools/statues/statues.cpp
 	$(CXX) -std=c++17 -O3 -ffast-math -o build/statues $< && ./build/statues art/solstice/statues.bin
 
 # Repaint every character sheet from its 3D model (tools/bake).
+# the voices of the White City; MODELS is the folder of the two Piper models (see make_voices.py), VPY a python that has piper-tts and numpy
+VPY ?= python3
+voices:
+	$(VPY) tools/voices/make_voices.py $(MODELS) art/solstice
+
 bake: tools/bake/bake.cpp
 	@mkdir -p build
 	$(CXX) -std=c++17 -O3 -ffast-math -Wno-deprecated -o build/bake $< && ./build/bake art/solstice
@@ -307,7 +312,7 @@ build/obj-wasm/%.o: src/%.cpp $(SOL_HDR)
 
 $(WASM_OUT)/solstice.html: $(SOL_WOBJ) web/solstice.html web/pre.js $(wildcard art/solstice/*) $(wildcard src/levels/solstice/*)
 	@mkdir -p $(WASM_OUT)
-	bash -c '$(EMSDK_ENV) && $${EMSDK_PYTHON:-python3} $$(dirname $$(which emcc))/tools/file_packager.py $(WASM_OUT)/solstice.drawings.data --preload art/solstice/face_* art/solstice/arc_* --js-output=build/obj-wasm/drawings.js'
+	bash -c '$(EMSDK_ENV) && $${EMSDK_PYTHON:-python3} $$(dirname $$(which emcc))/tools/file_packager.py $(WASM_OUT)/solstice.drawings.data --preload art/solstice/face_* art/solstice/arc_* $(wildcard art/solstice/vo_*) --js-output=build/obj-wasm/drawings.js'
 	bash -c '$(EMSDK_ENV) && emcc $(SOL_WASM) $(SOL_WOBJ) -o $@'
 
 build-solstice-wasm: $(WASM_OUT)/solstice.html
