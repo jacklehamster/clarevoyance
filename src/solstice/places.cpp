@@ -192,7 +192,7 @@ bool Director::placeCmd(const Cmd& c, bool& go) {   // true: it was one of ours.
     else if (o == "take") { vars["has_" + a(0)] = 1; synthSfx(SFX_UI, .7f, 0, .8f); if (!var("bagknown")) { vars["bagknown"] = 1; hintEn = "{dash} or {bomb}: look at what you carry"; hintFr = "{dash} ou {bomb} : regarder ce que tu portes"; hintT = 11; } }
     else if (o == "item" || o == "about" || o == "meal") {}   /* read by bag.cpp */
     else if (o == "let") { vars[a(0)] = (int)num(c, 1, 1); if (a(0) == "sees") for (Actor& t : actors) if (t.sheet == SH_WHEEL || t.sheet == SH_WHEELG) { t.sheet = var("sees") ? SH_WHEELG : SH_WHEEL; gfxNeedSheet(t.sheet, SHEETS[t.sheet].name); } }   /* her glasses: on, or off */
-    else if (o == "turn") camQ = (int)num(c, 0);
+    else if (o == "turn") camQ = 2 * (int)num(c, 0);   // the story counts in quarters
     else if (o == "collapse") { fallAt = now; fallen = 0; }
     else if (o == "cross") {   // the main road goes on from here: whatever was waiting there is over
         if (!stash.on || chapter == 1) { printf("PLACE %s crossed\n", place.c_str()); finished = true; return true; } pc = stash.pc; stash.on = false; place.clear(); inRule = false; pushed.clear(); gates.clear(); rules.clear(); hintEn.clear(); hintFr.clear(); hintT = 0; }

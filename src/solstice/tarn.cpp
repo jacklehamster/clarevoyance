@@ -93,7 +93,7 @@ bool Director::tarnCmd(const Cmd& c) { if (c.op != "gaze") return false; gaze = 
 void Director::tarnTick() {
     if (!gaze.on) { w.peace = 0; return; }
     const float a = std::fabs(std::remainder(std::atan2(gaze.x - w.p.x, gaze.z - w.p.z) - std::atan2(w.p.dx, w.p.dz), 2 * PI)); const bool looks = mode == M_PLAY && w.ally && waitFor == W_EXPLORE && w.p.st == P_FREE && a < gaze.cone + (w.peace ? GAZE_SLACK : 0);
-    if (looks && !w.peace) gaze.note = now + .5; w.peace = looks; if (looks && gaze.k > .85f) vars["gazed"] = 1; gaze.k = clamp(gaze.k + (looks ? GAZE_IN : -GAZE_OUT), 0, 1); gaze.lost += (1 - SLOW) * sm(gaze.k) / HZ;
+    if (looks && !w.peace) gaze.note = now + .5; w.peace = looks; if (looks && gaze.k > .85f && !var("gazed")) { vars["gazed"] = 1; for (Rule& r : rules) if (!r.talk) r.in = false; }   /* what waits for that look (`?gazed when near`) starts now, although she has been there all along */ gaze.k = clamp(gaze.k + (looks ? GAZE_IN : -GAZE_OUT), 0, 1); gaze.lost += (1 - SLOW) * sm(gaze.k) / HZ;
     if (looks && now > gaze.note) { gaze.note = now + NOTE_EVERY * (1 + (int)(hash2(gaze.n, 5) * 2.4f) * .5f); gaze.at = clamp(gaze.at + (int)std::floor(hash2(++gaze.n, 3) * 5) - 2, 0, 6); synthSfx(SFX_HARP, .50f, .5f * hash2(gaze.n, 7) - .1f, NOTES[(int)gaze.at]); if (gaze.n % 5 == 1) synthSfx(SFX_BELL, .16f, .3f, .5f); }
     if (din == DIN_PARK) synthDin(din, 1 - .6f * gaze.k);
     for (Actor& q : actors) if (q.sheet == SH_MONK && tarnLand(q.x, q.z) < 0) { q.clip = q.still = "sit"; q.lift = -.10f; q.shadow = 0; }   // the one in the boat

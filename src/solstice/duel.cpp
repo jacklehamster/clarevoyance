@@ -1,7 +1,7 @@
 // duel.cpp — the fights seen from near the ground, looking up at whoever is in front of Clare.
 //
 // Only the picture changes: the fight itself (sim.cpp) is the same to the last tick.
-//   - the camera keeps its quarter turn, goes down to the height of a belt and stands behind the nearest fighter;
+//   - the camera keeps the way it is turned, goes down to the height of a belt and stands behind the nearest fighter;
 //   - when a spell is laid on the ground it draws back and rises, until its whole pattern can be read;
 //   - a great one who begins a spell is seen closer for a moment; then the camera draws back, and there is time to answer;
 //   - a blow that Clare lands throws the body backwards, it bounces, and the camera rises above her;

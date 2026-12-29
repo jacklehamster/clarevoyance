@@ -12,6 +12,7 @@
 //   SOL_PLACE=name  straight into a side place; with SOL_BOT the bot tries everything there (finished=1)
 //   SOL_SIDE=1      the bot looks behind every gate of the main road       SOL_VARS=a=1;b=2;  what is remembered
 //   SOL_LOW=1       the fights are seen from near the ground (duel.cpp)
+//   SOL_TURN=n      every place opens with the camera turned by n eighths
 //   SOL_NEXT=n      with SOL_MARK and SOL_SHOTS: stop once she is n landmarks farther (finished=1)
 //   SOL_EAT=1       the bot opens the bag and eats whatever can be eaten (bag.cpp)
 //   SOL_KEYS=0|1    which set of keys the screen names (prompts.h)
@@ -212,7 +213,7 @@ int main(int, char**) {
     if (!headless && loadInt("edition") < EDITION) {   // chapters came between others that people had already played, then changed places
         int c = loadInt("chapter"), r = loadInt("resume"); const int ed = std::max(1, loadInt("edition")); for (int e = ed; e < EDITION - 1; e++) { const int in = CAME_IN[e - 1]; if (c >= in) c++; if (r - 1 >= in) r++; } std::string m = game.memory(); if (ed < EDITION - 1) m = shifted(m);
         m = reordered(m); saveStr("mark", ed < EDITION - 1 ? "" : remarked(loadStr("mark"))); saveInt("chapter", openTo(c)); saveInt("resume", r ? nowAt(r - 1) + 1 : 0); saveInt("edition", EDITION); game.forgetAll(); game.remember(m); saveStr("memory", m); }
-    if (*env("SOL_KEYS")) KEYSET = atoi(env("SOL_KEYS")); game.gallery = env("SOL_FACES"); game.botEats = *env("SOL_EAT"); game.lowDuels = *env("SOL_LOW");
+    if (*env("SOL_KEYS")) KEYSET = atoi(env("SOL_KEYS")); game.gallery = env("SOL_FACES"); game.botEats = *env("SOL_EAT"); game.lowDuels = *env("SOL_LOW"); game.turned = atoi(env("SOL_TURN", "0"));
     game.build = __DATE__ ", " __TIME__; if (!headless) keep("open " + game.build);
     game.unlocked = headless ? 0 : loadInt("chapter"); savedChapter = game.unlocked; const int saved = headless ? 0 : loadInt("resume"); game.resume = saved ? saved - 1 : game.unlocked >= THE_END ? 0 : game.unlocked; game.french = savedFr = headless ? false : loadInt("french") != 0; if (*env("SOL_FR")) game.french = true; if (*env("SOL_PAD")) game.device = padNamed(env("SOL_PAD")); game.bot = *env("SOL_BOT") != 0; game.masher = env("SOL_BOT")[0] == '2'; game.slowBot = env("SOL_BOT")[0] == '3'; game.stillBot = env("SOL_BOT")[0] == '4'; game.bookmark(*env("SOL_MARK") ? env("SOL_MARK") : headless ? "" : loadStr("mark").c_str()); if (!headless) game.photo = loadPhoto(); if (*env("SOL_MARK")) game.unlocked = std::max(game.unlocked, atoi(env("SOL_MARK"))); game.title(); if (*env("SOL_MARK")) { if (!game.canGoOn()) { printf("MARK not found\n"); return 1; } game.goOn(); } else if (*env("SOL_CHAPTER") || (headless && game.bot)) game.startChapter(atoi(env("SOL_CHAPTER"))); if (*env("SOL_PLACE")) game.visit(env("SOL_PLACE"));
 #ifndef __EMSCRIPTEN__

@@ -3,7 +3,7 @@
 wallets, with their other names), arc_key.jpg, arc_flower.jpg, arc_book.jpg, arc_bread.jpg... (`item` in world.txt). arc_record, arc_dad and arc_hoop are seen in the flat. arc_photo.jpg is made by wake.py.
 
 The cards are nobody's: no country, no arms, nothing that exists."""
-import os, sys
+import math, os, random, sys
 from wake import *
 from faces import *
 from PIL import ImageFont, ImageChops
@@ -87,6 +87,17 @@ def dad():
     for k in range(9): x = 24 + k * 78; d.rectangle((x, 296, x + 26, 330), fill=r.choice(((63, 104, 200), (200, 190, 160), (160, 52, 44), (216, 168, 60)))); d.rectangle((x - 3, 292, x + 29, 298), fill=(110, 74, 44))
     im = im.filter(ImageFilter.GaussianBlur(5)); im.alpha_composite(f.crop((BIG // 2 - 350, BIG // 2 - 262, BIG // 2 + 350, BIG // 2 + 238))); a = np.asarray(im.convert('RGB'), float); yy, xx = np.mgrid[0:PH2, 0:PW2].astype(float); a = a * (1.10 - .45 * (((xx - 350) / 420) ** 2 + ((yy - 230) / 340) ** 2))[..., None] * np.array([1.07, .99, .84]) + np.array([16, 11, 4]); a += np.random.RandomState(2).normal(0, 4, (PH2, PW2, 1)); im = Image.fromarray(np.uint8(np.clip(a, 0, 255))).convert('RGBA')
     c = Image.new('RGBA', (PW2 + 44, PH2 + 44), (244, 238, 224, 255)); c.paste(im, (22, 22)); bg = wood(); lay(bg, c, (PW_ // 2, PH_ // 2), -3, 13, .7, (-11, 15)); return bg
+def dadback(lines, name):
+    """the same picture turned over: old paper, and what he wrote on it with a carpenter's pen"""
+    PW2, PH2 = 744, 544; c = grain((PW2, PH2), '#ece0c4', 21, .012, 7); yy, xx = np.mgrid[0:PH2, 0:PW2].astype(float); a = np.asarray(c.convert('RGB'), float); edge = np.minimum(np.minimum(xx, PW2 - xx), np.minimum(yy, PH2 - yy)); a = a * (1 - .20 * np.exp(-edge / 26))[..., None] * (1 - np.array([.0, .05, .16]) * (.5 * np.exp(-(((xx - 640) / 150) ** 2 + ((yy - 440) / 110) ** 2)))[..., None]); c = Image.fromarray(np.uint8(np.clip(a, 0, 255))).convert('RGBA')
+    ink = Image.new('L', (PW2 * 3, PH2 * 3)); d = ImageDraw.Draw(ink); r = random.Random(5); PEN = '/System/Library/Fonts/Supplemental/Bradley Hand Bold.ttf'
+    def write(t, x, y, n):
+        q = ImageFont.truetype(PEN, n * 3)
+        for ch in t: d.text((x * 3, (y + r.uniform(-1.6, 1.6)) * 3), ch, font=q, fill=235, anchor='ls'); x += q.getlength(ch) / 3 + r.uniform(-.5, .6)
+        return x
+    for t, x, y in lines: write(t, x, y, 62)
+    x1 = write(name, 470, 474, 70); d.line([((470 + k * (x1 - 470) / 20) * 3, (492 + 5 * math.sin(k * .5) - k * .6) * 3) for k in range(21)], fill=225, width=9)
+    ink = ink.rotate(1.6, Image.BICUBIC).resize((PW2, PH2), Image.LANCZOS); c.paste(Image.new('RGBA', c.size, (38, 52, 104, 255)), (0, 0), ink); bg = wood(); lay(bg, c, (PW_ // 2, PH_ // 2), 3, 13, .7, (-11, 15)); return bg
 def knit(who, c, d, stripe):
     """what they wore that winter, over the gown: a thick pullover with a rolled collar"""
     o = cloth('M-20,1100 C-30,820 -30,620 34,552 C100,512 200,516 244,500 C280,532 332,532 368,500 C412,516 512,512 578,552 C642,620 642,820 632,1100Z', c, d) + ''.join(line(f'M{70+k*12},{640+abs(k-20)*1.6:.0f} V1090', d, 1.6, 'opacity=".28"') for k in range(40)) + ''.join(line(f'M52,{y} C200,{y+34} 412,{y+34} 560,{y}', stripe, 15, 'opacity=".95"') for y in (716, 772))
@@ -202,6 +213,6 @@ def finish(im, name, out): f = f'{out}/arc_{name}.jpg'; im.convert('RGB').save(f
 MAKE = dict(
     id_a=lambda: wallet('gown', 'MARTIN', 'Clarisse', '14.03.2001', 'N° 4471 0296 18', '#3c6a8c', '#5c3a28', (('#e8dcc0', 'LIBRARY'), ('#8cb4a0', 'TRAM'), ('#e0c0b0', 'CINEMA')), 3),
     id_b=lambda: wallet('wheel', 'LAMBERT', 'Deborah', '09.11.1994', 'N° 2038 7715 60', '#3c6a8c', '#2c3c54', (('#dce4ec', 'SWIMMING POOL'), ('#e8d8a0', 'PIANO SCHOOL'), ('#b8c8d8', 'TRAM')), -3),
-    key=key, flower=flower, book=book, record=record, dad=dad, hoop=hoop, us=us, bag=bag, note=note, bread=bread, coin=coin, towel=towel, marble=marble, bun=bun, glasses=glasses, scarf=scarf, plush=plush, biscuit=biscuit, noodles=noodles, popcorn=popcorn, teabag=teabag, comb=comb, top=top, sock=sock)
+    key=key, flower=flower, book=book, record=record, dad=dad, dadback_fr=lambda: dadback((('Pour Clarisse,', 78, 130), ('qui sait toujours', 78, 226), ('comment ça finit.', 78, 322)), 'Papa'), dadback_en=lambda: dadback((('For Clarisse,', 78, 130), ('who always knows', 78, 226), ('how it ends.', 78, 322)), 'Dad'), hoop=hoop, us=us, bag=bag, note=note, bread=bread, coin=coin, towel=towel, marble=marble, bun=bun, glasses=glasses, scarf=scarf, plush=plush, biscuit=biscuit, noodles=noodles, popcorn=popcorn, teabag=teabag, comb=comb, top=top, sock=sock)
 if __name__ == '__main__':
     for n in sys.argv[2:] or MAKE: finish(MAKE[n](), n, sys.argv[1])

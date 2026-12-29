@@ -3,7 +3,7 @@
 // A place is a list of ribbons of ground (Lane) and a list of props; its theme says
 // the light, the stitch of the ground and what grows beside the path. Whatever grows
 // is lower the nearer it stands to the path, so that Clare is seen from all four
-// quarter turns of the camera.
+// directions, whichever way the camera is turned.
 #pragma once
 #include <string>
 #include "sets.h"

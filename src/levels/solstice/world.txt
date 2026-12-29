@@ -882,15 +882,15 @@ item photo The picture from last summer | La photo de l'été dernier
 about photo The two of us, by the sea. I have never seen the sea with her. | Nous deux, au bord de la mer. Je n'ai jamais vu la mer avec elle.
 item flower The flower from the market | La fleur du marché
 about flower Desiris looks at it every five minutes. It is still alive. | Desiris la regarde toutes les cinq minutes. Elle est toujours vivante.
-item bag A red school bag | Un cartable rouge
-about bag "TOM 4B." There is half a sandwich in it. He must be looking for it everywhere. | « TOM 4B ». Il y a un demi-sandwich dedans. Il doit le chercher partout.
+item bag A red bag | Un sac rouge
+about bag "TOM 4B." There are books in it, and a piece of bread with a bite out of it. Who is Tom? | « TOM 4B ». Il y a des livres dedans, et un morceau de pain mordu. Qui est Tom ?
 item note A folded note | Un mot plié
 about note For somebody on the roof of the tower. I have not read it. Desiris has. | Pour quelqu'un, sur le toit de la tour. Je ne l'ai pas lu. Desiris, si.
 item bread Some bread from home | Du pain de la maison
 about bread One does not steal from oneself. I think. | On ne se vole pas soi-même. Je crois.
 item coin Small change | De la petite monnaie
 about coin Enough for a musician. Or for two, if they are not difficult. | De quoi payer un musicien. Ou deux, s'ils ne sont pas difficiles.
-item towel A beach towel | Une serviette de plage
+item towel A big towel | Une grande serviette
 about towel There is still sand in it. | Il y a encore du sable dedans.
 item marble Tom's marble | La bille de Tom
 about marble His best one. When I look through it, the street is upside down. | Sa plus belle. Quand je regarde à travers, la rue est à l'envers.
@@ -902,8 +902,8 @@ item scarf A red scarf | Une écharpe rouge
 about scarf "It is not mine", says Desiris. She has not let go of it since. | « Elle n'est pas à moi », dit Desiris. Elle ne l'a pas lâchée depuis.
 item plush A white cat | Un chat blanc
 about plush He has no bones, and one ear lower than the other. She says that he is ridiculous. He is on her knees. | Il n'a pas d'os, et une oreille plus basse que l'autre. Elle dit qu'il est ridicule. Il est sur ses genoux.
-item book A detective story | Un roman policier
-about book I have never opened it. I know who did it. | Je ne l'ai jamais ouvert. Je sais qui est le coupable.
+item book The book from the market | Le livre du marché
+about book Somebody is dead on the first page. I have never opened it, and I know who did it. | Quelqu'un est mort dès la première page. Je ne l'ai jamais ouvert, et je sais qui l'a tué.
 item biscuit Two biscuits from the cafe | Deux biscuits du café
 about biscuit One always leaves them on the saucer, it seems. | On les oublie toujours dans la soucoupe, il paraît.
 item noodles Noodles to take away | Des nouilles à emporter
@@ -1008,7 +1008,7 @@ say photographer The photographer | Le photographe : Ah, there you are! Your pic
 bars 1
 page photo
 wait 1.4
-think It is the two of us, by the sea. We are smiling. | C'est nous deux, au bord de la mer. On sourit.
+think Nobody painted this: one would say a mirror. It is the two of us, by the sea. We are smiling. | Personne n'a peint ça : on dirait un miroir. C'est nous deux, au bord de la mer. On sourit.
 wait 4.6
 page off
 take photo
@@ -1629,7 +1629,7 @@ actor ice gown -.7 -1.45 0
 unseen ice
 camera 7.6 .25 follow
 murmur 12 [tired] Is it nearly over? | C'est bientôt fini ?
-murmur 24 [tired] I have counted the bulbs. Forty-two. | J'ai compté les ampoules. Quarante-deux.
+murmur 24 [tired] I have counted the little lights. Forty-two. | J'ai compté les petites lumières. Quarante-deux.
 murmur 36 [cold] I have counted them again. | Je les ai recomptées.
 murmur 50 [cold] Don't mind me. | Ne t'occupe pas de moi.
 murmur 66 [sad] I used to have a castle. People were afraid of me. | J'avais un château. Les gens avaient peur de moi.
@@ -1640,7 +1640,7 @@ murmur 180 [sad] When you are eighty, I shall still be here, behind you. | Quand
 !arc bars 1
 !arc wait 1.6
 !arc say desiris [pain] DESIRIS WINTER | DESIRIS WINTER : What a noise! | Quel vacarme !
-!arc line [surprised] You put a coin in, and it plays with you. | On met une pièce, et ça joue avec vous.
+!arc line [surprised] There is a slot in it, for a coin. I think that it wants to play. | Il y a une fente, pour une pièce. Je crois que ça veut jouer.
 !arc say desiris [calm] DESIRIS WINTER | DESIRIS WINTER : One. You play one. And then we go. | Une. Tu en fais une. Et après on s'en va.
 !arc bars 0
 !arc hint {strike} in front of a machine: play | {strike} devant une machine : jouer
@@ -1820,10 +1820,10 @@ say child A child | Un enfant : Shh. If you don't move, the pigeons come on your
 say desiris [smile] DESIRIS WINTER | DESIRIS WINTER : I am very good at not moving. | Je suis très forte pour ne pas bouger.
 end
 when talk bag
-think A school bag, all alone. "TOM 4B." | Un cartable, tout seul. « TOM 4B ».
+think A red bag, all alone. "TOM 4B." | Un sac rouge, tout seul. « TOM 4B ».
 wait 2.8
 say desiris [calm] DESIRIS WINTER | DESIRIS WINTER : We were in a hurry, I believe. | Nous étions pressées, je crois.
-line [determined] He is going to be scolded. | Il va se faire gronder.
+line [determined] Somebody must be looking for it everywhere. | Quelqu'un doit le chercher partout.
 take bag
 gone bag
 let tombag 1
@@ -2239,7 +2239,10 @@ heckle hosts Paul | Paul : Leave them. It's better than the film. | Laissez-les.
 !pty say hosts [smile] Paul | Paul : Clarisse! Deborah! You came! | Clarisse ! Deborah ! Vous êtes venues !
 !pty line [worried] Do we know you? | On se connaît ?
 !pty say hosts [smile] Paul | Paul : Fourth door on the left, for six years. Come in, it doesn't matter, everybody comes in here. It has just begun: it's the one with the dinosaurs. | Quatrième porte à gauche, depuis six ans. Entrez, ça ne fait rien, ici tout le monde entre. Ça vient de commencer : c'est celui avec les dinosaures.
-!pty say desiris [surprised] DESIRIS WINTER | DESIRIS WINTER : The one with the dinosaurs! | Celui avec les dinosaures !
+!pty say desiris [surprised] DESIRIS WINTER | DESIRIS WINTER : The one with the WHAT? | Celui avec les QUOI ?
+!pty say hosts [smile] Paul | Paul : The dinosaurs! Very big lizards, with very big teeth. It is your favourite, Deborah. | Les dinosaures ! De très gros lézards, avec de très grandes dents. C'est votre préféré, Deborah.
+!pty wait .6
+!pty say desiris [calm>smile] DESIRIS WINTER | DESIRIS WINTER : ...That does sound like me. | ...Ça me ressemble, en effet.
 !pty bars 0
 !pty hint {strike} behind the sofa: watch the film | {strike} derrière le canapé : regarder le film
 let pty 1
@@ -2337,7 +2340,8 @@ unseen towels
 camera 7.8 .24 follow
 !home bars 1
 !home wait 3.4
-!home line [surprised] You have found a piano. | Vous avez trouvé un piano.
+!home ?piano line [surprised] Is that a piano? | C'est ça, un piano ?
+!home !piano line [surprised] You have found some music. | Vous avez trouvé de la musique.
 !home say desiris [smile] DESIRIS WINTER | DESIRIS WINTER : It was waiting for me. Go and look around your home. I am not moving from here. | Il m'attendait. Va voir chez toi. Moi, je ne bouge plus d'ici.
 !home line [surprised] It smells of tea. The one I make. | Ça sent le thé. Celui que je fais, moi.
 !home bars 0
@@ -2347,7 +2351,7 @@ let home 1
 !disc bars 1
 !disc page record
 !disc wait 1.2
-!disc think "Falling from the sky." The corners of the sleeve are worn. | « Falling from the sky ». Les coins de la pochette sont usés.
+!disc think A picture, and a black plate inside. "Falling from the sky." The corners are worn. | Une image, et une assiette noire dedans. « Falling from the sky ». Les coins sont usés.
 !disc wait 4.2
 !disc page off
 !disc wait .4
@@ -2370,7 +2374,7 @@ pose desiris play
 end
 when talk shelf
 bars 1
-think Detective stories. Whole walls of them. | Des romans policiers. Des murs entiers.
+think Books. Whole walls of them. In each one, somebody is dead, and somebody else asks who did it. | Des livres. Des murs entiers. Dans chacun, quelqu'un est mort, et quelqu'un d'autre cherche qui l'a tué.
 wait 3.0
 think On page ten of every one, somebody has written the name of the culprit, in pencil. It is my handwriting. | À la page dix de chacun, quelqu'un a écrit le nom du coupable, au crayon. C'est mon écriture.
 wait 5.0
@@ -2387,9 +2391,14 @@ page off
 wait .5
 !dad line [surprised] He existed. | Il a existé.
 !dad say desiris [calm] DESIRIS WINTER | DESIRIS WINTER : Turn it over. People write on the back. | Retourne-la. Les gens écrivent derrière.
-think "For Clarisse, who always knows how it ends. Dad." | « Pour Clarisse, qui sait toujours comment ça finit. Papa. »
-wait 4.4
-!dad line [sad] He is dead here too. One does not put a picture in the middle of the room for somebody who can come to dinner. | Il est mort ici aussi. On ne met pas une photo au milieu de la pièce pour quelqu'un qui peut venir dîner.
+page dad
+wait .7
+sfx slip
+page dadback_
+wait 6.0
+page off
+wait .6
+!dad line [sad] He is dead here too. One does not put a portrait in the middle of the room for somebody who can come to dinner. | Il est mort ici aussi. On ne met pas un portrait au milieu de la pièce pour quelqu'un qui peut venir dîner.
 !dad wait .9
 !dad say desiris [sad] DESIRIS WINTER | DESIRIS WINTER : ...No. | ...Non.
 bars 0
@@ -2410,7 +2419,7 @@ let hoop 1
 end
 when talk fridge
 bars 1
-think There is a picture, under a red magnet. | Il y a une photo, sous un aimant rouge.
+think There is a small picture on this white cupboard, under a red button. | Il y a une petite image sur cette armoire blanche, sous un bouton rouge.
 wait 1.8
 page us
 wait 1.8
@@ -2426,7 +2435,7 @@ end
 ?us !asked9 when talk desiris
 bars 1
 say desiris [calm] DESIRIS WINTER | DESIRIS WINTER : What were you looking at, on that cupboard? | Que regardais-tu, sur cette armoire ?
-line [smile] A picture. The two of us. | Une photo. Nous deux.
+line [smile] A picture. The two of us. | Une image. Nous deux.
 say desiris [surprised] DESIRIS WINTER | DESIRIS WINTER : What do I look like? | De quoi ai-je l'air ?
 line [sad] Happy. | Heureuse.
 wait 1.2
@@ -2483,7 +2492,7 @@ take coin
 let jar 1
 end
 !towels when talk towels
-think Beach towels. There is still sand in them. | Des serviettes de plage. Il y a encore du sable dedans.
+think Big towels, in every colour. There is sand in them. | De grandes serviettes, de toutes les couleurs. Il y a du sable dedans.
 wait 2.8
 take towel
 let towels 1
@@ -2547,7 +2556,7 @@ wait 1.0
 say desiris [surprised] DESIRIS WINTER | DESIRIS WINTER : Stairs made of light. They go all the way up to the sky. | Un escalier de lumière. Il monte jusqu'au ciel.
 wait .9
 say desiris [cold] DESIRIS WINTER | DESIRIS WINTER : You go up on foot. I will take the cupboard. | Monte à pied, toi. Moi, je prendrai l'armoire.
-line [calm] We take the lift. Both of us. | On prend l'ascenseur. Toutes les deux.
+line [calm] We take the cupboard. Both of us. | On prend l'armoire. Toutes les deux.
 say desiris [shy] DESIRIS WINTER | DESIRIS WINTER : ...As you like. | ...Comme tu veux.
 bars 0
 camera 8.6 .20 follow
@@ -2931,7 +2940,7 @@ line [surprised] There. In the air. A green line. | Là. En l'air. Un trait vert
 say desiris [calm] DESIRIS | DESIRIS : I see a road. And fields. | Je vois une route. Et des champs.
 line [worried] It comes down to the ground. And behind it, there is nothing. | Ça descend jusqu'au sol. Et derrière, il n'y a rien.
 say desiris [calm] DESIRIS | DESIRIS : Clare. There is no line. | Clare. Il n'y a pas de trait.
-line [determined] This town is not real. I have felt it since the clinic. | Cette ville n'est pas vraie. Je le sens depuis la clinique.
+line [determined] This town is not real. I have felt it since I woke up. | Cette ville n'est pas vraie. Je le sens depuis que je me suis réveillée.
 say desiris [calm] DESIRIS | DESIRIS : It is. I grew up here. The yellow kitchen, the piano, the road, the accident. Every hour, something more comes back. | Si. J'ai grandi ici. La cuisine jaune, le piano, la route, l'accident. Toutes les heures, il me revient quelque chose.
 line [sad] To me, nothing comes back. I have my father, and the snow. And you, on your lake. | Moi, il ne me revient rien. J'ai mon père, et la neige. Et toi, sur ton lac.
 say desiris [sad] DESIRIS | DESIRIS : There never was a lake. It was a game. The lady told us so. | Il n'y a jamais eu de lac. C'était un jeu. La dame nous l'a dit.

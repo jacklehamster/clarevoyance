@@ -53,7 +53,8 @@ public:
     int  chapterNow() const { return chapter; }
     bool onTitle() const { return mode == M_TITLE; }
     std::string where() const { return onTitle() ? "title" : (place.empty() ? std::string("road") : place) + " ch=" + std::to_string(chapter); }   // for the journal
-    bool paused = false; bool lowDuels = false;   // the fights seen from near the ground: a trial
+    bool paused = false; int turned = 0;   // in eighths: how each place opens, to film it aslant (SOL_TURN)
+    bool lowDuels = false;   // the fights seen from near the ground: a trial
     int  refused = 0; bool finished = false;
     double now = 0, keysAt = -99;                // TAB: when the keys were changed, so that the screen says so
     std::string status() const;
@@ -70,7 +71,7 @@ private:
     // waiting
     float stillT = 0, barMax = 0, lastPaw = 0; double foughtAt = -9; float waitT = 0; int waitFor = 0; float reachZ = 0; int fightLeft = 0; float nearX = 0, nearZ = 0, nearR = 0; float shineX = 0, shineZ = 0, shineK = 0; bool shine = false;   /* a small light where she is expected (`shine X Z`) */ float walkX = 0, walkZ = 0; double lineAt = 0; bool lineDone = false; int curLine = -1; bool struck = false; int slips = 0, rushes = 0; double fightSince = 0;
     // picture
-    float camDist = 12, camDistTo = 12, camPitch = .5f, camPitchTo = .5f, camYaw = 0, camUp = 0, camUpTo = 0; int camQ = 0; int camMode = 0; st::V3 camAt, camFix; float bars = 0, barsTo = 0, sewn = 1, sewTo = 1, sewSpeed = 1; st::V4 fade, fadeTo; float fadeSpeed = 1; float shake = 0, sightK = 0, rewindK = 0, hitstop = 0; float boundsBack[4] = {0, 0, 0, 0}; float cardT = -1; float aberr = 0;
+    float camDist = 12, camDistTo = 12, camPitch = .5f, camPitchTo = .5f, camYaw = 0, camUp = 0, camUpTo = 0; int camQ = 0;   /* camQ: in eighths of a turn (CAM_STEP); turned: how each place opens, to film it aslant (SOL_TURN) */ int camMode = 0; st::V3 camAt, camFix; float bars = 0, barsTo = 0, sewn = 1, sewTo = 1, sewSpeed = 1; st::V4 fade, fadeTo; float fadeSpeed = 1; float shake = 0, sightK = 0, rewindK = 0, hitstop = 0; float boundsBack[4] = {0, 0, 0, 0}; float cardT = -1; float aberr = 0;
     std::string hintEn, hintFr, barkEn, barkFr, barkWhoEn, barkWhoFr, bossEn, bossFr, thinkEn, thinkFr; float hintT = 0, barkT = 0, thinkT = 0; double lastBlip = 0; std::string tagEn[2], tagFr[2];   // 0 over the nearest foe, 1 over his ghost
     struct Bust { int id = -1, expr = 0, tex = -1, back = -1, map = -1, cell = 0, was = 0; float in = 0, lit = 0, talk = 0; double turned = -9; float turn = .1f; bool on = false; }; Bust bust[2], peep[4]; void showBust(int side, const std::string& who, const std::string& expr);   // 0 Clare, 1 whoever she talks to
     std::vector<std::pair<std::string, std::string>> nextHints; int missed = 0;   // each mistake shows the next one; cuts wasted on Hiri

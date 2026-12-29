@@ -32,7 +32,7 @@ say elder Somebody old | Quelqu'un de très âgé : You always tell me about you
 end
 when talk boy
 say boy A child | Un enfant : You're the girl from the game! | T'es la fille du jeu !
-line [surprised] What game? | Quel jeu ?
+line [surprised] You know me? | Tu me connais ?
 say boy A child | Un enfant : The one on the television, in the shop across the road. Can you really see the future? | Celui de la télé, dans le magasin d'en face. Tu vois vraiment l'avenir ?
 line [sad] Not any more. | Plus maintenant.
 end
@@ -3345,8 +3345,8 @@ sew 1 2.5
 wait 1.8
 line [calm] The same night. The snow hasn't even covered our footsteps. | La même nuit. La neige n'a même pas recouvert nos pas.
 say desiris [sad>sad] DESIRIS | DESIRIS : The man I loved crossed this lake to reach me. His name was Aiden. | L'homme que j'aimais a traversé ce lac pour me rejoindre. Il s'appelait Aiden.
-line [doubt] Aiden. The one who was driving? | Aiden. Celui qui conduisait ?
-say desiris [cold] DESIRIS | DESIRIS : There was no road. There was a lake. | Il n'y avait pas de route. Il y avait un lac.
+?crash line [doubt] Aiden. The one on the frozen road? | Aiden. Celui de la route gelée ?
+?crash say desiris [cold] DESIRIS | DESIRIS : There was no road. There was a lake. | Il n'y avait pas de route. Il y avait un lac.
 say desiris [sad] DESIRIS | DESIRIS : I froze the water so that he would not fall in. I lost him all the same. Since then, I have not known how to stop. | J'ai gelé l'eau pour qu'il ne tombe pas. Je l'ai perdu quand même. Depuis, je ne sais plus m'arrêter.
 line [determined] I dream that someone kills the King at the solstice. I run to stop it. | Je rêve que quelqu'un tue le Roi au solstice. Je cours pour l'empêcher.
 say desiris [calm] DESIRIS | DESIRIS : So you know how the King dies. | Donc tu sais comment le Roi meurt.
