@@ -49,8 +49,8 @@ const Band BANDS[] = {    // the order of the tunes, from TUNE_KNIGHTS on (synth
     {SONG_DRAMA, 0, 0, 80, 74, {{PL_NONE, 0}, {PL_BELL, .062f}, {PL_STRING, .280f}, {PL_NONE, 0}, {PL_NONE, 0}, {PL_NONE, 0}}, 0, "", "", false},
     // the Captain and his dragon: low strings that march, a horn of voices above
     {SONG_KNIGHTS, 100, 16, 216, 160, {{PL_CHOIR, .044f}, {PL_VIOLIN, .092f}, {PL_NONE, 0}, {PL_STRING, .470f}, {PL_PAD, .056f}, {PL_BASS, .098f}}, .21f, "x..x..o..x..", "h.....h.h...", false},
-    // the bridge of the twins: "Cheeky Rain" on a toy piano, at the speed it was written
-    {SONG_RAIN, 0, 0, 32, 206, {{PL_BELL, .062f}, {PL_NONE, 0}, {PL_STRING, .420f}, {PL_NONE, 0}, {PL_NONE, 0}, {PL_NONE, 0}}, .15f, "", "", false},
+    // the bridge of the twins: "Cheeky Rain" on a toy piano, at the speed it was written; the high voice well in front of the low one (the user)
+    {SONG_RAIN, 0, 0, 32, 206, {{PL_BELL, .110f}, {PL_NONE, 0}, {PL_STRING, .235f}, {PL_NONE, 0}, {PL_NONE, 0}, {PL_NONE, 0}}, .15f, "", "", false},
     // the two of them in the sea: what Deborah played at Clarisse's, slow and low: her keys, a harp, and a bow that sings the tune with her
     {SONG_CORNER, 0, 0, 40, 84, {{PL_KEYS, .058f}, {PL_STRING, .085f}, {PL_PAD, .046f}, {PL_NONE, 0}, {PL_NONE, 0}, {PL_NONE, 0}}, 0, "", "", false, {PL_VIOLIN, .013f}, 0, 0}};
 const int BAND_COUNT = sizeof BANDS / sizeof *BANDS;
