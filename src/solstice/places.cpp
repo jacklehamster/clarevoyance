@@ -94,7 +94,7 @@ const char* const GIFT_TEXT[GIFTS][6] = {   // name, what it does in one line, a
         "Let the world drag its feet. Not yours.", "Le monde peut traîner les pieds. Pas toi."},
     {"THE FIRST WORD", "LE PREMIER MOT", "The cut that draws your sword hits more than twice as hard", "Le coup qui sort ton épée frappe plus de deux fois plus fort",
         "Say it once. Say it well.", "Dis-le une fois. Dis-le bien."},
-    {"THE SHEATH", "LE FOURREAU", "Stand still for 3 seconds in a fight: the sword goes back in, and the next cut is a first one", "Reste immobile 3 secondes en plein combat : l'épée rentre, et le coup suivant redevient le premier",
+    {"THE SHEATH", "LE FOURREAU", "Stand still for 2 seconds in a fight: the sword goes back in, and the next cut is a first one", "Reste immobile 2 secondes en plein combat : l'épée rentre, et le coup suivant redevient le premier",
         "They will all run at you. Do not move.", "Ils vont tous courir vers toi. Ne bouge pas."}};
 const int GIFT_MESH[GIFTS] = {TM_BOOTS, TM_BOOTS, TM_BOOTS, TM_SWORD, TM_SWORD, TM_BOMBS, TM_BOMBS, TM_HAND, TM_HEART, TM_HEART, -1, -1, TM_EYE, TM_BOOTS, TM_SWORD, TM_SWORD};   // -1: the blue ball of thread
 const float SLAB_HOLD = 4;                    // how long a burst keeps a slab down: enough to run to the other one without hurrying (the user found it complicated). Its ring closes meanwhile

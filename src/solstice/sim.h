@@ -42,7 +42,7 @@ const int   ROW_MOST = 3, BREATH = 48, FULL_T = 150, BIG_K = 7;   // BREATH: lon
 const int   FELL_T = 46, FELL_FLY = 16, FELL_UP = 35, RAGE = 3; const float FELL_FAR = 2.3f;   // thrown to the ground: until they stand again, in the air, before they begin to get up; how many blows without a rest the King answers with; how far they fly
 // THE FIRST CUT (the user: "le premier coup doit être vraiment plus fort"): most of the time her sword is in its sheath. The cut that draws it is worth FIRST_K plain ones and goes through any guard (GF_FIRST: FIRST_MORE);
 // then it stays out for the rest of the fight. It goes back when the place changes, when she talks to somebody, when nobody is left (Director::sheathe), or (GF_SHEATH) once she has stood quite still for STILL_T ticks in the middle of a fight.
-const int   FIRST_K = 5, FIRST_MORE = 12, STILL_T = 180;
+const int   FIRST_K = 5, FIRST_MORE = 12, STILL_T = 120;
 const int   TOUGH = 18, TOUGH_FROM = 2;   // the great ones of the later chapters are ready for her: each thread of MIGHT she holds past the second makes them this much (%) harder to wear down. Common soldiers are not
 const uint32_t MIGHT = 1u << GF_STRIDE | 1u << GF_AGAIN | 1u << GF_REACH | 1u << GF_FORCE | 1u << GF_VOLLEY | 1u << GF_ECHO | 1u << GF_FIRST | 1u << GF_SHEATH;   // those that make her stronger; the others never make a duel longer
 const float CIRCLE_R = 2.1f, PUSH_R = 3.0f;    // round Darius nothing reaches the cat; how far he throws back whoever comes too near
