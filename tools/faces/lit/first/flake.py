@@ -29,31 +29,31 @@ def mane(u, ph):
     return o
 SCALP = fill('M200,330 C174,190 212,110 306,106 C402,106 438,190 408,318 C402,262 396,226 380,196 C366,176 358,166 350,158 C300,176 232,222 212,300 C208,316 204,324 200,330Z', '#262878', f'stroke="{INKC}" stroke-width="2.2"')
 COMBED = [([(350, 140), (300, 150), (246, 186), (206, 258)], 26), ([(350, 132), (290, 128), (226, 160), (196, 226)], 28), ([(350, 126), (290, 108), (222, 130), (196, 186)], 28), ([(352, 134), (376, 150), (396, 190), (406, 262)], 22), ([(352, 126), (390, 128), (414, 168), (416, 226)], 24)]     # the hair that lies on her head and stays there
-def fringe(hd, u, ph):
-    """what falls on her brow, in the axes of the head (it is mirrored: x goes to the left of the picture)"""
+def fringe(hd, u, ph, other=False):
+    """what falls on her brow, in the axes of the head (it is mirrored: x goes to the left of the picture). other: the wave comes from her other side"""
     r = random.Random(4); o = hd.svg(SCALP) + ''.join(strand(p, w, ('#262878', '#5468cc', '#b8d0ff', '#8b9cf4'), FLAKE, 'leaf', 460, hd.tf, 1.1, back=(1000, 0), hairs=.6, r=r, ink=1.2) for p, w in COMBED)
     L = (([(352, 130), (420, 118), (446, 190), (452, 330)], [(352, 130), (416, 100), (380, 66), (262, 84)], 36, 'taper'), ([(350, 130), (404, 140), (424, 230), (430, 450)], [(350, 130), (404, 118), (340, 88), (190, 110)], 30, 'taper'),
          ([(340, 128), (222, 96), (176, 190), (166, 330)], [(340, 128), (240, 92), (130, 116), (-6, 96)], 44, 'taper'), ([(340, 130), (236, 118), (190, 230), (176, 460)], [(340, 130), (236, 112), (130, 160), (-20, 190)], 36, 'taper'),
          ([(352, 134), (300, 150), (236, 212), (208, 322)], [(352, 134), (290, 134), (200, 160), (90, 236)], 40, 'spike'), ([(352, 134), (324, 164), (276, 212), (232, 272)], [(352, 134), (306, 142), (240, 168), (170, 226)], 28, 'spike'), ([(354, 134), (372, 166), (398, 210), (414, 290)], [(354, 134), (386, 150), (352, 128), (240, 132)], 27, 'spike'))
-    for i, (a, b, w, k) in enumerate(L): o += strand(between(a, b, u, ph, i, 12), w * 1.12, ('#262878', '#5468cc', '#d6eeff', '#8b9cf4'), FLAKE, k, 460, hd.tf, 1.25, back=(1000, 0), hairs=.6, r=r)
+    for i, (a, b, w, k) in enumerate(L): b = [(2 * a[0][0] - x, y) for x, y in b] if other else b; o += strand(between(a, b, u, ph, i, 12), w * 1.12, ('#262878', '#5468cc', '#d6eeff', '#8b9cf4'), FLAKE, k, 460, hd.tf, 1.25, back=(1000, 0), hairs=.6, r=r)
     all_ = desiris_locks(hd, FLAKE, random.Random(4)); return o + all_[all_.rindex('<g transform="matrix'):]                                   # and her crown, which does not move
 def frame3(y, z): y = unit(A(*y)); z = A(*z); z = unit(z - y * (z @ y)); return np.stack([np.cross(y, z), y, z], 1)
 OPEN = [0, .5, .9, 1.04, 1, 1, 1]         # how far her hand has opened, in each picture: round the flake, then all the way as it bursts
-ROUND = dict(y=(-.80, .30, .34), z=(.26, .76, .60), f=[(6, 24, 26, 15), (1, 28, 30, 17), (-5, 34, 33, 18), (-13, 40, 38, 22)], t=[(.78, .50, .38), (.62, .66, .42), (.40, .84, .36), (-.55, .1, .84)])
-WIDE = dict(y=(-.70, .68, .20), z=(.30, .20, .93), f=[(19, 1, 3, 2), (5, -2, 3, 2), (-10, 1, 4, 3), (-27, 5, 7, 4)], t=[(.95, .28, .14), (.96, .27, .04), (.94, .34, -.04), (-.25, -.05, .97)])
-def palm(o=0):
+ROUND = dict(y=(-.62, .52, .42), z=(.10, .66, .74), f=[(6, 24, 26, 15), (1, 28, 30, 17), (-5, 34, 33, 18), (-13, 40, 38, 22)], t=[(.78, .50, .38), (.62, .66, .42), (.40, .84, .36), (-.55, .1, .84)])
+WIDE = dict(y=(-.52, .82, .16), z=(.22, .14, .95), f=[(19, 1, 3, 2), (5, -2, 3, 2), (-10, 1, 4, 3), (-27, 5, 7, 4)], t=[(.95, .28, .14), (.96, .27, .04), (.94, .34, -.04), (-.25, -.05, .97)])
+def palm(o=0, wrist=(366, 522, 456), elbow_=(474, 800, 600), wide=84):      # her elbow hangs at her right side, under her shoulder, not before her chest; and her wrist is hardly bent (under 35 degrees)
     """her right hand; nothing in it is tense. o: from 0, round the flake, to 1, every finger spread and the palm bare"""
-    mix_ = lambda a, b: tuple(p + (q - p) * o for p, q in zip(a, b)); F_, C = 760, (480, 344); S = Solid(); M = frame3(mix_(ROUND['y'], WIDE['y']), mix_(ROUND['z'], WIDE['z'])); at = spot(380, 524, 456, F_); elbow = (EYE @ M).T @ (spot(590, 850, 640, F_) - at)
+    mix_ = lambda a, b: tuple(p + (q - p) * o for p, q in zip(a, b)); F_, C = 760, (480, 344); S = Solid(); M = frame3(mix_(ROUND['y'], WIDE['y']), mix_(ROUND['z'], WIDE['z'])); at = spot(*wrist, F_); elbow = (EYE @ M).T @ (spot(*elbow_, F_) - at)
     ha = hand(S, [mix_(a, b) for a, b in zip(ROUND['f'], WIDE['f'])], [mix_(a, b) for a, b in zip(ROUND['t'], WIDE['t'])], slim=.86, long=1.18, nail=1.45, arm=elbow); w = place(S, 0, M, at)
-    a = w(unit(elbow) * 48); b = w(elbow * 1.25); sleeve(S, a, b, 47, 88, folds=2.2, n=7, deep=6); cuff(S, w(unit(elbow) * 36), b - a, 46, 24); side('desiris, open palm', w, ha, F_, C, False)
+    a = w(unit(elbow) * 48); b = w(elbow * 1.25); sleeve(S, a, b, 47, wide, folds=2.2, n=7, deep=6); cuff(S, w(unit(elbow) * 36), b - a, 46, 24); side('desiris, open palm', w, ha, F_, C, False)
     l = [w((0, 74, 104)), A(*spot(FLAKE[0], FLAKE[1], 430, F_))]; d = render(S, l, F_, C); v = glow(d, S, l, power=[1.15, 1.1], reach=[92, 170], wrap=.10, sew=.12, thread=.5, amb=.05)
     im = shade(d, S, v, D['tones'], (.15, .40, .92), rimc=D['rim'], away=(.5, .6), ink=(1.6, 2.0), **RIM); return im, creases(ha['marks'], w, d, F_, C, '#5a5fc0', .7)
-def still(e):
+def still(e, lamp=(330, 330), cloak_=True):
     """everything that never moves. e: her face, before or after the burst"""
-    r = random.Random(4); hd = Head(Z.DESIRIS, e, HX, HY, HS, -4, True, .0004); rel = blur(hd.relief((330, 330, 290), power=2.1, reach=420, sew=0, wrap=.12), 2 * K)
-    B_ = Solid(); bust(B_, HX + 6, 480, 1.02, 146, True, 36); bt = body_of(B_, flatcam(330, 330, 260), 1.9, 360, D['tones'], (.16, .43, 1.05), D['rim'], away=(.7, .7), more=lambda b: region(b, f'M{HX-240},480 L{HX-62},450 C{HX-54},524 {HX-34},570 {HX-8},598 C{HX+16},570 {HX+44},524 {HX+52},450 L{HX+220},480 V700 H{HX-240}Z', 1, 5))
+    r = random.Random(4); hd = Head(Z.DESIRIS, e, HX, HY, HS, -4, True, .0004); rel = blur(hd.relief((*lamp, 290), power=2.1, reach=420, sew=0, wrap=.12), 2 * K)
+    B_ = Solid(); bust(B_, HX + 6, 480, 1.02, 146, True, 36); bt = body_of(B_, flatcam(*lamp, 260), 1.9, 360, D['tones'], (.16, .43, 1.05), D['rim'], away=(.7, .7), more=lambda b: region(b, f'M{HX-240},480 L{HX-62},450 C{HX-54},524 {HX-34},570 {HX-8},598 C{HX+16},570 {HX+44},524 {HX+52},450 L{HX+220},480 V700 H{HX-240}Z', 1, 5))
     cloak = fill('M560,500 C430,520 330,590 280,700 H980 C960,600 860,540 730,500Z', '#0f0a34') + ''.join(strand(p, k, ('#0f0a34', '#231f6c', '#4a62c8', '#3a3f9c'), FLAKE, 'leaf', back=(1000, 100), hairs=0, r=r, ink=0) for p, k in (([(540, 510), (440, 550), (360, 610), (300, 700)], 56), ([(760, 500), (850, 540), (920, 620), (950, 710)], 56)))
-    P_ = Page(); P_.draw(cloak).put(bt).face(hd, D['looks'], rel, (.13, .34)).draw(line(f'M{HX+6},596 V690', '#9fe0ff', 4) + fur([([(HX - 58, 424), (HX - 122, 474), (HX - 74, 556), (HX + 4, 596)], 1), ([(HX + 72, 424), (HX + 134, 472), (HX + 82, 556), (HX + 8, 596)], -1)], FLAKE, r)); mid = P_.finish()
+    P_ = Page(); P_.draw(cloak if cloak_ else '').put(bt).face(hd, D['looks'], rel, (.13, .34)).draw(line(f'M{HX+6},596 V690', '#9fe0ff', 4) + fur([([(HX - 58, 424), (HX - 122, 474), (HX - 74, 556), (HX + 4, 596)], 1), ([(HX + 72, 424), (HX + 134, 472), (HX + 82, 556), (HX + 8, 596)], -1)], FLAKE, r)); mid = P_.finish()
     return hd, mid
 def front(o): hand_, cr = palm(o); return etch(hand_, pixels([cr])[0], (.6, .66, .88))
 NAMES = 'abcdefg'

@@ -11,8 +11,8 @@ P7 = dict(
     coward=dict(skin=('#f2dccc', '#d2b09c', '#8e6a60'), hair=('#605c50', '#9a9484', '#c8c2b0', '#f4f0e2'), coat=('#b8902e', '#5e4616'), ground='#332608', jaw=-8, down=15, tip=-5, iris=('#28342c', '#6c8a70', '#c8dcc4'), old=.6, cut='h', tache=.5),
     spouse=dict(skin=('#e2a680', '#bc7a56', '#783c26'), hair=('#5a1c08', '#a8481c', '#d8743a', '#f8b880'), coat=('#5c4426', '#2a1c0e'), ground='#0c2c1e', jaw=13, down=8, tip=10, iris=('#142c14', '#4c8838', '#b8e090'), old=.3, cut='a', beard=1.5, tache=1.3, blush='#d8503c'),
     consort=dict(skin=('#f0c8aa', '#d49c7c', '#925440'), hair=('#381404', '#7c3a16', '#b4642e', '#eca868'), coat=('#c05628', '#64220c'), ground='#3a1408', jaw=9, down=1, tip=8, iris=('#2c1604', '#85501c', '#e0ac60'), old=.25, cut='c', woman=1, freckles=26),
-    pip=dict(skin=('#f6d8be', '#dcac90', '#a06a54'), hair=('#1e100a', '#4a2c18', '#7a5030', '#b48c64'), coat=('#5a8ed0', '#26467c'), ground='#101e3c', iris=('#1c1008', '#5c3818', '#c09058'), old=0, cut='a', kid=1),
-    iron=dict(skin=('#e6c2a8', '#c0927a', '#7c5044'), hair=('#7c7670', '#b4aea6', '#dcd8d0', '#ffffff'), coat=('#7c1622', '#3a0810'), ground='#1c222e', jaw=3, down=7, tip=1, iris=('#1c2838', '#5c7898', '#c4dcf0'), old=.45, cut='b', woman=1, steel=1))
+    pip=dict(skin=('#c08a62', '#985e3e', '#5a2c1c'), hair=('#0e0806', '#2c1a10', '#54361f', '#94704c'), coat=('#5a8ed0', '#26467c'), ground='#101e3c', iris=('#1c1008', '#5c3818', '#c09058'), old=0, cut='curls', kid=1, full=.5, nose=.4),
+    iron=dict(skin=('#83553a', '#623a28', '#32170f'), hair=('#605c66', '#a09ca6', '#d0ccd4', '#ffffff'), coat=('#7c1622', '#3a0810'), ground='#1c222e', jaw=3, down=7, tip=1, iris=('#1c0c06', '#6a3c1c', '#d09858'), old=.35, full=1, nose=.8, cut='locs', woman=1, steel=1))
 ASK = dict(glut=['calm', 'smile', 'sad', 'angry'], waltz=['calm', 'smile', 'sad', 'cold'], coward=['worried', 'surprised', 'calm', 'sad'], spouse=['angry', 'calm', 'sad'], consort=['angry', 'calm', 'smile'], pip=['calm', 'sad', 'smile'], iron=['cold', 'calm', 'angry', 'sad'])
 def enrol(g):
     globals().update({k: v for k, v in g.items() if not k.startswith('__')}); assert not set(P7) & set(CAST)
@@ -63,7 +63,7 @@ def robe(n, c, r):
     return o
 def sovereign(n, e, talk):
     c = P7[n]; r = random.Random(sum(map(ord, n))); woman, kid, k = c.get('woman'), c.get('kid'), c['old']; s1, s2, s3 = c['skin']; pal = c['hair']
-    m = dict(WOMAN if woman or kid else MAN, face=CHILD if kid else skull(c['jaw'], c['down'], c['tip'])); m.update(skin=s1, sk2=s2, sk3=s3, blush=c.get('blush', mix(s1, '#d04838', .5)), iris=c['iris'], lash=mix(s3, '#0a0606', .75), brow=mix(pal[1], '#101018', .1), lip=mix(s2, '#b02c38', .55), lipi=mix(s3, '#200808', .6), freckles=c.get('freckles', 0), undero=.32, slant=dict(glut=-3, coward=-7, waltz=8, iron=6, pip=0).get(n, 3))
+    m = dict(WOMAN if woman or kid else MAN, face=CHILD if kid else skull(c['jaw'], c['down'], c['tip'])); m.update(skin=s1, sk2=s2, sk3=s3, blush=c.get('blush', mix(s1, '#d04838', .5)), iris=c['iris'], lash=mix(s3, '#0a0606', .75), brow=mix(pal[1], '#101018', .1), lip=mix(s2, '#b02c38', .55), lipi=mix(s3, '#200808', .6), freckles=c.get('freckles', 0), undero=.32, full=c.get('full', 0), slant=dict(glut=-3, coward=-7, waltz=8, iron=6, pip=0).get(n, 3))
     if kid: m.update(ew=33, eh=24, ir=18, nx=254, fx=361, ey=336, bu=15, bw=5, my=402, mx=316, mw=14)
     if n == 'glut': m.update(ew=24, eh=14, ir=12)
     if n == 'iron': m.update(eh=19, ir=15, bw=8)

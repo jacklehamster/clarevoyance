@@ -16,7 +16,7 @@
 
 namespace st {
 namespace {
-const int SHADOW = 2048, SNOWTEX = 1024, SHEET_LAYERS = 10, LAYER_W = 2048, LAYER_H = 1344, PAL_W = 42, PAL_UNIT = 8;
+const int SHADOW = 2048, SNOWTEX = 1024, SHEET_LAYERS = 10, LAYER_W = 2048, LAYER_H = 1344, PAL_W = 42, PAL_UNIT = 8, DYES = 96;
 const float SNOW_SPAN = 44.f, SHADOW_HALF = 21.f, BAKE_PITCH = .42f;
 const int BLOOM_LEVELS = 6;
 
@@ -89,7 +89,7 @@ bool gfxInit(const char* assetDir) {
     glGenFramebuffers(1, &shadowFbo); glBindFramebuffer(GL_FRAMEBUFFER, shadowFbo); glFramebufferTexture2D(GL_FRAMEBUFFER, GL_DEPTH_ATTACHMENT, GL_TEXTURE_2D, shadowTex, 0); GLenum none = GL_NONE; glDrawBuffers(1, &none); glReadBuffer(GL_NONE);
     snowTex = tex2d(SNOWTEX, SNOWTEX, GL_RGBA8, GL_RGBA, GL_UNSIGNED_BYTE, GL_LINEAR); glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_REPEAT); glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_REPEAT); glGenFramebuffers(1, &snowFbo); glBindFramebuffer(GL_FRAMEBUFFER, snowFbo); glFramebufferTexture2D(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_2D, snowTex, 0); gfxClearSnow();
     for (int k = 0; k < 2; k++) { GLuint t; glGenTextures(1, &t); glBindTexture(GL_TEXTURE_2D_ARRAY, t); int z = k ? 1 : sol::CELL_FINE; glTexImage3D(GL_TEXTURE_2D_ARRAY, 0, k ? GL_RGBA4 : GL_R8, LAYER_W * z, LAYER_H * z, SHEET_LAYERS, 0, k ? GL_RGBA : GL_RED, GL_UNSIGNED_BYTE, nullptr); int q = k ? GL_LINEAR : GL_NEAREST; glTexParameteri(GL_TEXTURE_2D_ARRAY, GL_TEXTURE_MIN_FILTER, q); glTexParameteri(GL_TEXTURE_2D_ARRAY, GL_TEXTURE_MAG_FILTER, q); glTexParameteri(GL_TEXTURE_2D_ARRAY, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE); glTexParameteri(GL_TEXTURE_2D_ARRAY, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE); (k ? nrmArr : colArr) = t; }
-    palTex = tex2d(PAL_W, SHEET_LAYERS, GL_RGBA8, GL_RGBA, GL_UNSIGNED_BYTE, GL_NEAREST, nullptr);
+    palTex = tex2d(PAL_W, SHEET_LAYERS + DYES, GL_RGBA8, GL_RGBA, GL_UNSIGNED_BYTE, GL_NEAREST, nullptr);
     loadFont(); return true;
 }
 
@@ -136,7 +136,9 @@ void lightUniforms(Prog& p, const Frame& f, const std::vector<Light>& L, const M
     p.i("uLN", n); if (n) { glUniform4fv(p.loc("uLP"), n, a); glUniform4fv(p.loc("uLC"), n, c); } p.i("uShadow", 1);
 }
 void drawMeshes(Prog& p, const Frame& f) { for (const Draw& d : f.draws) { const MeshGl& m = meshes[d.mesh]; if (!m.n || (d.lines && p.id == pMeshD.id)) continue; p.m("uM", d.model); if (p.id == pMesh.id) p.v("uTint", d.tint); glBindVertexArray(m.vao); glDrawElements(d.lines ? GL_LINES : GL_TRIANGLES, m.n, GL_UNSIGNED_INT, nullptr); } }
-SprI pack(const Sprite& s) { auto it = sheetLayer.find(s.sheet); float layer = it == sheetLayer.end() ? 0.f : (float)it->second; return {{s.pos.x, s.pos.y, s.pos.z, s.yaw}, {s.anim.x, s.anim.y, s.anim.z, s.anim.w}, {s.tint.x, s.tint.y, s.tint.z, s.tint.w}, {layer, s.flash, s.glow, s.certain}, {s.scale, s.loop, s.ghost, s.lift}, {s.vel.x, s.vel.y, s.vel.z, s.burst}, {0, s.ghost > 0 ? 0 : s.live, s.loose, s.hole}}; }
+void palette(int row, int id, const Dye* d) { std::vector<unsigned char> pal(PAL_W * 4, 255); for (int k = 0; k < PAL_W; k++) for (int c = 0; c < 3; c++) pal[k * 4 + c] = (unsigned char)((d && k < 10 && d->c[k] ? d->c[k] : sol::SHEET_PAL[id][k]) >> (16 - 8 * c)); bindTex(0, GL_TEXTURE_2D, palTex); glTexSubImage2D(GL_TEXTURE_2D, 0, 0, row, PAL_W, 1, GL_RGBA, GL_UNSIGNED_BYTE, pal.data()); }
+float dyeRow(const Sprite& s) { static std::map<std::pair<const Dye*, int>, int> rows; if (!s.dye) return 0; auto it = rows.find({s.dye, s.sheet}); if (it != rows.end()) return (float)it->second; if ((int)rows.size() >= DYES) return 0; const int row = SHEET_LAYERS + (int)rows.size(); rows[{s.dye, s.sheet}] = row; palette(row, s.sheet, s.dye); return (float)row; }
+SprI pack(const Sprite& s) { auto it = sheetLayer.find(s.sheet); float layer = it == sheetLayer.end() ? 0.f : (float)it->second; return {{s.pos.x, s.pos.y, s.pos.z, s.yaw}, {s.anim.x, s.anim.y, s.anim.z, s.anim.w}, {s.tint.x, s.tint.y, s.tint.z, s.tint.w}, {layer, s.flash, s.glow, s.certain}, {s.scale, s.loop, s.ghost, s.lift}, {s.vel.x, s.vel.y, s.vel.z, s.burst}, {dyeRow(s), s.ghost > 0 ? 0 : s.live, s.loose, s.hole}}; }
 const float BEND_FLAT = 8;                              // metres round Clare where the ground never bends: what is fought on stays flat
 float sunk(const Frame& f, V3 p) { const float d = std::max(0.f, std::hypot(p.x - f.focus.x, p.z - f.focus.z) - BEND_FLAT); return f.bend * d * d / (1 + d / 90); }   // as `bent` in shaders.h
 void sprUniforms(Prog& p, const Frame& f, const M4& vp) { using namespace sol; p.m("uVP", vp); p.f("uCamYaw", f.camYaw); p.f("uT", f.time); p.v("uCell", V4{CELL_W * CELL_PX, CELL_H * CELL_PX, CELL_FOOT * CELL_PX, 0}); p.v("uGrid", V4{(float)SHEET_COLS, CELL_W / (float)LAYER_W, CELL_H / (float)LAYER_H, 0}); p.i("uCol", 2); p.i("uNrm", 3); p.i("uPal", PAL_UNIT); p.f("uDist", CELL_DIST); p.f("uFine", (float)CELL_FINE); p.v("uLightDir", norm(f.moonDir)); }

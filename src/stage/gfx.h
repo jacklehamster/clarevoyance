@@ -22,6 +22,9 @@ enum Material : uint8_t { M_PLAIN, M_STONE, M_WOOD, M_LEAF, M_CLOTH, M_SNOW, M_I
 
 struct Light { V3 pos, col; float radius = 6; float flicker = 0; bool casts = false; };
 
+// The first materials of a sheet in other colours (skin, brow, lips, ..., coat, ..., hair, ...); 0: as painted. It must live as long as the game: rows are found by address.
+struct Dye { unsigned c[10]; };
+
 struct Sprite {
     V3 pos; float yaw = 0;          // direction the actor faces, world radians (0 = +z)
     int sheet = 0;
@@ -40,6 +43,7 @@ struct Sprite {
     float burst = 0;                // 0..1, a blow presses it together
     float live = 1;                 // how much it moves between its pictures (`moved` in FS_SPRITE); -1: held fast by the ice, only the head turns (by `loose` radians) and the blade gives (by `burst`)
     float loose = 1;                // how much its hair and cloth swing
+    const Dye* dye = nullptr;       // somebody with colours of their own
 };
 
 enum FxKind { FX_GLOW, FX_ARC, FX_RING, FX_DISC, FX_BEAM, FX_BLOB, FX_SHARD, FX_LINE, FX_SMOKE, FX_CRACK, FX_THREAD, FX_BALL, FX_STONE, FX_FLAME };   // FX_BALL: a solid ball of wound thread; FX_STONE: a cut stone in satin facets. par.x = the spin. FX_FLAME: a tongue of fire; par = seed, 1 when it is only a vision, speed

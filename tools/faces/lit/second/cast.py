@@ -128,14 +128,14 @@ def twins(b):
     r = random.Random(5); S = Solid(); hs = []; name = 'twins_b' if b else 'twins_a'
     if b:
         Fo, C = 640, (480, 344); f = [(15, -2, 8, 6), (4, 0, 6, 4), (-7, 3, 9, 6), (-19, 2, 12, 9)]; th = [(.80, .50, .42), (.70, .70, .05), (.56, .83, -.05), (-.55, .1, .82)]
-        for q, X, z in ((1, 578, 470), (-1, 382, 505)):                       # q=1: the doll on our left, her left hand, which goes to the right
-            w0 = spot(X - 10 * q, 500, z, Fo, C); el = spot(480 - 190 * q, 790, z + 110, Fo, C); n = len(S.g); M = rot('z', -5 * q) @ rot('y', -10 * q) @ rot('x', -10); Q = np.diag([-1., 1, 1]) if q > 0 else np.eye(3); D = A([1,0,0],[0,1,0],[0,0,-1]) @ M @ Q
+        for q, X, z in ((1, 372, 470), (-1, 588, 505)):                       # q=1: the doll on our left, her left hand: each arm stays on its own side, and its elbow is under its own shoulder
+            w0 = spot(X - 10 * q, 500, z, Fo, C); el = spot(480 - 158 * q, 800, z + 110, Fo, C); n = len(S.g); M = rot('z', -9 * q) @ rot('y', 8 * q) @ rot('x', -10); Q = np.diag([-1., 1, 1]) if q > 0 else np.eye(3); D = A([1,0,0],[0,1,0],[0,0,-1]) @ M @ Q
             h = hand(S, f, th, slim=.86, long=1.22, nail=1.6, arm=D.T @ (el - w0)); w = place(S, n, M, w0, 1, q > 0); hs.append((w, h, q > 0)); u = unit(el - w0); sleeve(S, w0 + u * 62, el + u * 60, 58, 96, 5 if q > 0 else 15, 6 if q > 0 else 16, folds=9, n=5, hem=3, hemw=20)
         lamps = [spot(480, 330, 430, Fo, C) + A(0, 0, -20), spot(480, 380, 380, Fo, C)]; FOC[name] = (480, 330); pw = dict(power=[1.75, .62], reach=[82, 130]); e = dict(E['smile'], open=.86, low=.40, iris=.78, inner=-3, outer=7); P1, P2 = (160, 256, .96, 6), (800, 256, .96, -6); T1, T2 = (150, 462), (810, 462)
     else:
         Fo, C = 900, (480, 344); T = rot('x', 9) @ rot('y', -20); at = spot(480, 628, 560, Fo, C); D0 = A([1,0,0],[0,1,0],[0,0,-1]); f = [(-1, 2, 3, 2), (0, 0, 3, 2), (1, 2, 4, 3), (3, 4, 5, 4)]; th = [(.62, .70, .30), (.34, .94, .06), (.16, .98, -.04), (-.35, 0, .93)]
         for q in (1, -1):
-            n = len(S.g); M = T @ rot('y', 90 * q) @ rot('z', 0) @ rot('x', 4); w0 = at + D0 @ T @ A(-21 * q, 0, 0); Q = np.diag([-1., 1, 1]) if q > 0 else np.eye(3); D = D0 @ M @ Q; el = spot(480 - 250 * q, 730, 700, Fo, C)
+            n = len(S.g); M = T @ rot('y', 90 * q) @ rot('z', 0) @ rot('x', 4); w0 = at + D0 @ T @ A(-21 * q, 0, 0); Q = np.diag([-1., 1, 1]) if q > 0 else np.eye(3); D = D0 @ M @ Q; el = spot(480 - 138 * q, 800, 660, Fo, C)
             h = hand(S, f, th, slim=.86, long=1.22, nail=1.6, arm=D.T @ (el - w0)); w = place(S, n, M, w0, 1, q > 0); hs.append((w, h, q > 0)); u = unit(el - w0); sleeve(S, w0 + u * 44, el + u * 60, 50, 74, 5 if q > 0 else 15, 6 if q > 0 else 16, folds=8, n=5, hem=3, hemw=18)
         inside = lambda x, y, z: at + D0 @ T @ A(x, y, z); lamps = [inside(0, 120, 30), inside(0, 150, 120)]; FOC[name] = seen(inside(0, 130, 20), Fo, C); pw = dict(power=[2.2, 1.15], reach=[70, 150]); e = dict(E['calm'], open=0, curl=.55); P1, P2 = (226, 262, .96, 7), (734, 262, .96, -7); T1, T2 = (212, 468), (748, 468)
     d = render(S, lamps, 'th', Fo, C); v = glow(d, S, lamps, wrap=.05, sew=.10, thread=.5, amb=.04, **pw); L2 = FOC[name]; A1, A2 = ROBES

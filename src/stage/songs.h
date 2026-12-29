@@ -13,7 +13,7 @@ const Song SONGS[SONG_COUNT] = {
     {"src/levels/solstice/city.mid", "Magnificent City", 4, 5, {{36, 'x'}, {41, 'x'}, {39, 'o'}, {40, 'o'}, {49, 'h'}, {54, 'h'}}},
     {"src/levels/solstice/castle.mid", "Abandoned Castle", 4, 5, {{45, 'x'}, {40, 'h'}, {39, 'o'}, {49, 'h'}, {69, 'h'}}},
     {"src/levels/solstice/garden.mid", "Sewer Garden", 4, 6, {{0, 'x'}, {84, 'o'}, {36, 'h'}}},
-    {"src/levels/solstice/drama.mid", "Drama Q", 4, 4, {{24, 'x'}, {72, 'x'}, {96, 'o'}, {127, 'h'}}},
+    {"src/levels/solstice/drama.mid", "Drama Queen", 4, 4, {{24, 'x'}, {72, 'x'}, {96, 'o'}, {127, 'h'}}},
     {"src/levels/solstice/corner.mid", "Your Corner of the Galaxy", 6, 4, {{36, 'x'}, {127, 'h'}}},   // Deborah plays it alone on her synthesizer (piano in synth.cpp); and, slowly, in the sea
     {"src/levels/solstice/rain.mid", "Cheeky Rain", 4, 4, {{48, 'x'}, {39, 'o'}, {54, 'h'}, {49, 'h'}, {69, 'h'}}}};
 const int BEAT_STEPS = 4;                                      // sixteenths
@@ -43,7 +43,7 @@ const Band BANDS[] = {    // the order of the tunes, from TUNE_KNIGHTS on (synth
     {SONG_GARDEN, 0, 0, 56, 118, {{PL_STRING, .340f}, {PL_BELL, .052f}, {PL_STRING, .430f}, {PL_CHOIR, .046f}, {PL_PAD, .046f}, {PL_NONE, 0}}, .07f, "", "", false},
     // the castle: viols and a choir in empty rooms
     {SONG_CASTLE, 0, 8, 56, 112, {{PL_VIOLIN, .060f}, {PL_STRING, .210f}, {PL_BASS, .070f}, {PL_CHOIR, .040f}, {PL_NONE, 0}, {PL_NONE, 0}}, .10f, "", "", false},
-    // a creature: "Drama Q", a little faster than it was written (150), not too much: the user asked for it
+    // a creature: "Drama Queen", a little faster than it was written (150), not too much: the user asked for it
     {SONG_DRAMA, 0, 8, 80, 170, {{PL_NONE, 0}, {PL_VIOLIN, .170f}, {PL_BASS, .185f}, {PL_NONE, 0}, {PL_NONE, 0}, {PL_NONE, 0}}, .30f, "", "", false},
     // the same creature, asleep: the same tune, as a music box
     {SONG_DRAMA, 0, 0, 80, 74, {{PL_NONE, 0}, {PL_BELL, .062f}, {PL_STRING, .280f}, {PL_NONE, 0}, {PL_NONE, 0}, {PL_NONE, 0}}, 0, "", "", false},

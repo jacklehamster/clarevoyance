@@ -210,12 +210,12 @@ static const char* VS_SPRITE = BENT R"(
 layout(location=0) in vec2 aQ;
 layout(location=4) in vec4 iPos; layout(location=5) in vec4 iAnim; layout(location=6) in vec4 iTint; layout(location=7) in vec4 iA; layout(location=8) in vec4 iB;
 uniform mat4 uVP; uniform vec3 uEyeV; uniform float uCamYaw,uT,uFlip,uShadowPass; uniform vec4 uCell; uniform vec4 uGrid; uniform vec3 uLightDir;
-out vec2 vUV; out vec3 vP; flat out vec3 vBase; flat out vec3 vR,vT; flat out vec4 vTint,vA,vB; out vec2 vQ; layout(location=9) in vec4 iC; layout(location=10) in vec4 iD; flat out vec4 vGo,vHow;
-void main(){ float cam=iA.w>2.5?0.:uCamYaw,face=uShadowPass>0.?atan(uLightDir.x,uLightDir.z):cam; vec3 T=vec3(sin(face),0.,cos(face)),R=vec3(cos(face),0.,-sin(face)); 
+out vec2 vUV; out vec3 vP; flat out vec3 vBase; flat out vec3 vR,vT; flat out vec4 vTint,vA,vB; out vec2 vQ; layout(location=9) in vec4 iC; layout(location=10) in vec4 iD; flat out vec4 vGo,vHow; flat out float vDye;
+void main(){ vDye=iD.x>.5?iD.x:iA.x; float cam=iA.w>2.5?0.:uCamYaw,face=uShadowPass>0.?atan(uLightDir.x,uLightDir.z):cam; vec3 T=vec3(sin(face),0.,cos(face)),R=vec3(cos(face),0.,-sin(face)); 
  float rel=iPos.w-cam; float o=floor(rel/(PI/4.)+.5); o=mod(o,8.); float flip=1.; if(o>4.5){o=8.-o;flip=-1.;}
  float dt=max(0.,uT-iAnim.w); float fr=floor(dt*iAnim.z); fr=iB.y>0.?mod(fr,iAnim.y):min(fr,iAnim.y-1.); float cell=(iAnim.x+fr)*5.+o;
  float col=mod(cell,uGrid.x),row=floor(cell/uGrid.x); vec2 q=aQ; vec2 cq=vec2(flip>0.?q.x:1.-q.x,1.-q.y); vUV=(vec2(col,row)+mix(vec2(.002),vec2(.998),cq))*uGrid.yz;
- float s=iB.x; vec3 w=iPos.xyz+vec3(0.,iB.w,0.)+R*((q.x-.5)*uCell.x*s)+vec3(0.,(q.y*uCell.y-uCell.z)*s,0.); vP=w; vBase=iPos.xyz; vR=R*flip; vT=T; vGo=vec4(dot(iC.xyz,R),-dot(iC.xyz,T),iC.w,flip); vHow=vec4(iD.y,iD.z,iA.x*2.3+iD.x,iD.w); vTint=iTint; vA=iA; vB=iB; vQ=q;
+ float s=iB.x; vec3 w=iPos.xyz+vec3(0.,iB.w,0.)+R*((q.x-.5)*uCell.x*s)+vec3(0.,(q.y*uCell.y-uCell.z)*s,0.); vP=w; vBase=iPos.xyz; vR=R*flip; vT=T; vGo=vec4(dot(iC.xyz,R),-dot(iC.xyz,T),iC.w,flip); vHow=vec4(iD.y,iD.z,iA.x*2.3,iD.w); vTint=iTint; vA=iA; vB=iB; vQ=q;
  if(uFlip>0.) w.y=-w.y; w=bent(vec4(w,1.)).xyz; gl_Position=uVP*vec4(w,1.);
  if(uShadowPass<=0.&&uFlip<=0.&&iA.w<2.5){ vec4 n=uVP*vec4(w+normalize(uEyeV-w)*.55*s,1.); gl_Position.z=n.z/n.w*gl_Position.w; } }
 )";
@@ -231,11 +231,11 @@ float pick(vec2 t,float l,out float far){ ivec2 c=cellOf(t); far=9.; if(sheet(iv
  float m=max(max(n.x,n.y),max(n.z,n.w)); return n.x>=m?who.x:n.y>=m?who.y:n.z>=m?who.z:who.w; }
 )"
 static const char* FS_SPRITE = SHEET_PICK R"(
-in vec2 vUV; in vec3 vP; flat in vec3 vBase; flat in vec3 vR,vT; flat in vec4 vTint,vA,vB; in vec2 vQ; layout(location=0) out vec4 o;
+in vec2 vUV; in vec3 vP; flat in vec3 vBase; flat in vec3 vR,vT; flat in vec4 vTint,vA,vB; flat in float vDye; in vec2 vQ; layout(location=0) out vec4 o;
 uniform highp sampler2DArray uNrm; uniform sampler2D uPal; uniform vec2 uTexel; uniform float uPitch,uFlip; uniform vec4 uCell; uniform vec4 uSew,uGauze; uniform float uReal,uWater;
 bool lifelike(){ return uReal>.5||vA.w>1.5; }   // of the other world: no thread in him, even on a sewn lake
 const float HIS_FOG=.25;   // how much of the night of the lake lies on him: he stands in a daylight that is not of this place
-vec4 dye(float k){ if(k<.5||k>127.5) return vec4(0); float m=floor((k-1.)/3.),ink=k-1.-m*3.; return vec4(texelFetch(uPal,ivec2(int(m+.5),int(vA.x+.5)),0).rgb*(lifelike()?1.:ink>1.5?.70:ink>.5?.90:1.),1.); }
+vec4 dye(float k){ if(k<.5||k>127.5) return vec4(0); float m=floor((k-1.)/3.),ink=k-1.-m*3.; return vec4(texelFetch(uPal,ivec2(int(m+.5),int(vDye+.5)),0).rgb*(lifelike()?1.:ink>1.5?.70:ink>.5?.90:1.),1.); }
 vec4 near(vec2 t){ return dye(sheet(ivec2(floor(t)),cellOf(vUV/uTexel*uFine),vA.x)); }
 flat in vec4 vGo,vHow; uniform vec4 uGrid;   // vGo: how fast it goes to the right and away (m/s), struck, mirrored; vHow: alive, how loose hair and cloth are, its own time
 // No picture is ever quite still: the figure breathes and turns its head, what hangs at its edges swings and stays behind when it runs, a blow

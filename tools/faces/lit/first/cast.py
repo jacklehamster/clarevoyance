@@ -47,9 +47,10 @@ def beads(S, x, y, w=92, deep=122, n=15):
     for i in range(n): t = i / (n - 1); S.add('E', A(*flatcam(x - w * math.cos(math.pi * t), y + deep * math.sin(math.pi * t) ** .85, 26 + 62 * math.sin(math.pi * t) ** .7)), np.eye(3), (15, 15, 15), 0)
 
 # ------------------------------------------------------------------ the King
-KG = dict(skin=('#2c1230', '#80383c', '#f0b078', '#fff4d8'), gold=('#4a2020', '#b06a1c', '#ffd050', '#fffbe0'), nails=('#5a2c44', '#b8706a', '#ffdcb8', '#ffffff'), crim=('#2a0820', '#7a1028', '#dc2c38', '#ff9a80'), steel=('#28244c', '#6a78b0', '#cfe0ff', '#ffffff'), erm=('#3a2c54', '#8a78a0', '#fff0dc', '#ffffff'), rim={1: '#8a5cb0', 2: '#c8a0e0', 4: '#e0a060', 5: '#8a3478', 7: '#8fa4ff', 6: '#9a88d0'})
+# (his skin is brown, as in the dialogues: a face is the same everywhere)
+KG = dict(skin=('#220e26', '#642c30', '#bf7a4e', '#f8cf9c'), gold=('#4a2020', '#b06a1c', '#ffd050', '#fffbe0'), nails=('#48243a', '#955850', '#e6b088', '#fff0dc'), crim=('#2a0820', '#7a1028', '#dc2c38', '#ff9a80'), steel=('#28244c', '#6a78b0', '#cfe0ff', '#ffffff'), erm=('#3a2c54', '#8a78a0', '#fff0dc', '#ffffff'), rim={1: '#8a5cb0', 2: '#c8a0e0', 4: '#e0a060', 5: '#8a3478', 7: '#8fa4ff', 6: '#9a88d0'})
 KG['tones'] = {1: KG['skin'], 2: KG['nails'], 4: KG['gold'], 5: KG['crim'], 6: KG['erm'], 7: KG['steel']}; KE = ('#8a4a10', '#ffb020', '#fff0a0')
-KG['looks'] = (dict(skin='#3a1a3a', sk2='#301432', sk3='#28102c', blush='#3a1a3a', white='#a89ac0', lash='#0f0414', brow='#1c1430', lip='#6a2434', lipi='#1c0814', iris=KE), dict(skin='#94504c', sk2='#7e3e44', sk3='#6a303c', blush='#94504c', white='#f0dcd0', lash='#0f0414', brow='#2c2440', lip='#8a3a3a', lipi='#3a0c1c', iris=KE), dict(skin='#f4bc88', sk2='#e09c70', sk3='#b06c54', blush='#f4bc88', white='#fffaf0', lash='#1c0814', brow='#4a3c58', lip='#c05a48', lipi='#5a1420', iris=KE))
+KG['looks'] = (dict(skin='#3a1a3a', sk2='#301432', sk3='#28102c', blush='#3a1a3a', white='#a89ac0', lash='#0f0414', brow='#1c1430', lip='#6a2434', lipi='#1c0814', iris=KE), dict(skin='#74403a', sk2='#623236', sk3='#502630', blush='#74403a', white='#f0dcd0', lash='#0f0414', brow='#2c2440', lip='#8a3a3a', lipi='#3a0c1c', iris=KE), dict(skin='#c4835a', sk2='#ad6c4a', sk3='#87503c', blush='#c4835a', white='#fffaf0', lash='#1c0814', brow='#4a3c58', lip='#9c4638', lipi='#5a1420', iris=KE))
 GREY = ('#241c3c', '#5c5478', '#ffe8cc', '#8a80c0')
 def king_hair(hd, L, r, back=(1000, 100)):
     """-> behind the face, before it"""

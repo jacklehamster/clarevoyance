@@ -60,6 +60,7 @@ GLOBE = dict(guard=(300, 300, 150))     # he is a lantern: the light is his own 
 DARK = dict(captain=(.48, .46, .64), wick=(.66, .52, .56), mercer=(.52, .46, .68), clare=(.66, .58, .74), desiris=(.58, .61, .86), king=(.47, .37, .48), cat=(.54, .52, .78), hiri=(.60, .48, .56), spirolo=(.46, .60, .70), dollr=(.64, .54, .72), dollb=(.64, .54, .72),
             amblico=(.50, .44, .70), seam=(.62, .50, .60), mad=(.52, .58, .62), man=(.55, .44, .60), guard=(.42, .38, .60))
 BACK_LIGHT = dict(captain=(1., .42, .12), wick=(1., .62, .22), mercer=(.55, .65, 1.), clare=(.25, .55, 1.), desiris=(.4, .8, 1.1), king=(.9, .28, .12), cat=(.2, .8, .6), hiri=(1., .5, .15), spirolo=(.2, .9, .7), dollr=(.9, .2, .3), dollb=(.9, .2, .3), amblico=(.6, .25, 1.), seam=(.9, .5, .2), mad=(.3, .9, .5), man=(.9, .15, .2), guard=(0, 0, 0))
+for d_ in (GAZE, TURN, LAMP, DARK, BACK_LIGHT): d_['kingbare'] = d_['king']      # the same man, once his crown has fallen
 for n_, g_ in base.kings.P7.items():      # the portraits of the long gallery: one chandelier for all of them, and their own colour behind
     LAMP[n_] = (.62, -.62, .50); DARK[n_] = (.52, .44, .56); q_ = [int(g_['coat'][0][i:i + 2], 16) / 255 for i in (1, 3, 5)]; BACK_LIGHT[n_] = tuple(1.1 * v / max(q_) * (.35 + .65 * v / max(q_)) for v in q_)
 _G = lambda **k: dict(dict(tall=1, slant=0, open=.88, low=.10, lid=-.05, brow=3, iris=.95), **k)
@@ -101,7 +102,7 @@ def swell(m, k=4):
     u = np.zeros(s.shape); u[s] = spsolve(sparse.csc_matrix((np.concatenate(v), (np.concatenate(r), np.concatenate(c))), (n, n)), np.full(n, 4.)); u = u[:-60]
     u = N.zoom(u, (h / u.shape[0], w / u.shape[1]), order=1) * k * k; return np.sqrt(np.maximum(N.gaussian_filter(u, k * .8), 0)) * m
 def bump(x, y, a, b, t=0): c, s = math.cos(t), math.sin(t); X, Y = XX - x, YY - y; return np.exp(-(((X * c + Y * s) / a) ** 2 + ((Y * c - X * s) / b) ** 2))
-KIDS = ('dollr', 'dollb', 'slyr', 'slyb'); MEN = ('glut', 'coward', 'spouse', 'king', 'hiri', 'spirolo', 'amblico', 'mad', 'man', 'captain')
+KIDS = ('dollr', 'dollb', 'slyr', 'slyb'); MEN = ('glut', 'coward', 'spouse', 'king', 'kingbare', 'hiri', 'spirolo', 'amblico', 'mad', 'man', 'captain')
 def features(name):
     P_ = lambda x, y: px(name, *((x, y) if name == 'cat' else turned(name, x, y))); z = 0
     if name == 'cat':
@@ -155,9 +156,9 @@ def light(name, im):
     P_ = lambda x, y: px(name, *turned(name, x, y)); nx, fx, ey = (236, 368, 318) if name == 'cat' else (254, 361, 334) if name in KIDS else (254, 363, 318) if name == 'mad' else (264, 356, 322); e = np.maximum(blob(*P_(nx, ey), 60 if name == 'cat' else 42, 40 if name == 'cat' else 27, .5), blob(*P_(fx, ey), 60 if name == 'cat' else 38, 40 if name == 'cat' else 27, .5))
     mx, mn = c.max(-1), c.min(-1); pale = smooth((mn - .80) / .1); hue = c[..., 2] - c[..., 0] if name in ('clare', 'desiris') else c[..., 1] - c[..., 0] if name == 'cat' else (mx - mn - .42) * (c[..., 0] > .5)
     rgb1 = lambda k: np.array(rgb(IRIS[name][k])) / 255; near = lambda q: 1 - smooth((np.sqrt(((c - q) ** 2).sum(-1)) - .10) / .12)
-    if name not in ('clare', 'desiris', 'king', 'cat'): hue = 0 if name not in IRIS else .2 * np.maximum.reduce([near(rgb1(1) * (1 - t) + rgb1(2) * t) for t in (0, .25, .5, .75, 1)])
+    if name not in ('clare', 'desiris', 'king', 'kingbare', 'cat'): hue = 0 if name not in IRIS else .2 * np.maximum.reduce([near(rgb1(1) * (1 - t) + rgb1(2) * t) for t in (0, .25, .5, .75, 1)])
     keep = e * parts['face'] * np.clip(N.gaussian_filter(np.maximum(smooth((hue - .05) / .1) + 0 * mx, pale * (name == 'cat')), .8), 0, 1); dark = np.array(DARK[name])
-    k = (s * (1 - keep * (.85 if name in ('king', 'cat', 'spirolo', 'seam', 'man', 'amblico', 'captain') else .5)))[..., None]; out = c * (1 - k * (1 - dark)); skin = parts['face'][..., None] * (4 * s * (1 - s))[..., None]; out = out * (1 - skin * .35) + c * np.array([.86, .42, .38]) * skin * .35     # light that has gone through the skin
+    k = (s * (1 - keep * (.85 if name in ('king', 'cat', 'spirolo', 'seam', 'man', 'amblico', 'captain', 'kingbare') else .5)))[..., None]; out = c * (1 - k * (1 - dark)); skin = parts['face'][..., None] * (4 * s * (1 - s))[..., None]; out = out * (1 - skin * .35) + c * np.array([.86, .42, .38]) * skin * .35     # light that has gone through the skin
     back = rim(al, 5, 1, 1.6) * s; out = out + back[..., None] * np.array(BACK_LIGHT[name]) * .9
     if name == 'king': out = out + (keep * s)[..., None] * np.array([.55, .34, .02])
     if name == 'desiris': f = (.8 * FROST[:, ::-1] * s * (1 - parts['face']) * (al > .5))[..., None]; out = out * (1 - f) + f * np.array([.80, .95, 1])

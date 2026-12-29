@@ -2245,10 +2245,10 @@ actor monk3 monk 0 8.5 180
 stroll monk3 3000 1800  0 8.5 0 -  0 -17 0 -  3 -23 0 -  3 -29.2 80 pick  3 -40.4 90 yawn  3 -46 0 -  0 -49 0 -  -1 -52 0 -  1 -57 0 -  -1 -62 0 -  0 -66 0 -  0 -87 0 -
 actor monk4 monk 0 8.5 180
 stroll monk4 3000 2400  0 8.5 0 -  0 -17 0 -  3 -23 0 -  3 -29.2 80 pick  3 -40.4 90 yawn  3 -46 0 -  0 -49 0 -  -1 -52 0 -  1 -57 0 -  -1 -62 0 -  0 -66 0 -  0 -87 0 -
-actor sitter monk 1.5 -54.7 -90
-stroll sitter 600 0  1.5 -54.7 0 sit
-actor elder monk 1.7 -82.6 20
-stroll elder 600 0  1.7 -82.6 0 sweep
+actor monks monk 1.5 -54.7 -90
+stroll monks 600 0  1.5 -54.7 0 sit
+actor monkold monk 1.7 -82.6 20
+stroll monkold 600 0  1.7 -82.6 0 sweep
 allow
 bars 1
 camera 13 .20 0 1
@@ -2275,11 +2275,11 @@ end
 let zen3
 think He yawned. | Il a bâillé.
 end
-when talk sitter
-!zen4 say sitter [calm] A MONK | UN MOINE : It is snowing. | Il neige.
+when talk monks
+!zen4 say monks [calm] A MONK | UN MOINE : It is snowing. | Il neige.
 !zen4 line [worried] On you, yes. | Sur vous, oui.
-!zen4 say sitter [calm] A MONK | UN MOINE : On me, yes. | Sur moi, oui.
-?zen4 say sitter [calm] A MONK | UN MOINE : ... | ...
+!zen4 say monks [calm] A MONK | UN MOINE : On me, yes. | Sur moi, oui.
+?zen4 say monks [calm] A MONK | UN MOINE : ... | ...
 let zen4
 end
 !zen5 when near 0 -82.4 2.2
@@ -2288,14 +2288,14 @@ allow
 hold 1
 bars 1
 camera 8 .26 .8 -82.6
-?ran say elder [calm] THE OLD MONK | LE VIEUX MOINE : You ran. | Tu as couru.
-!ran say elder [calm] THE OLD MONK | LE VIEUX MOINE : You did not run. | Tu n'as pas couru.
+?ran say monkold [calm] THE OLD MONK | LE VIEUX MOINE : You ran. | Tu as couru.
+!ran say monkold [calm] THE OLD MONK | LE VIEUX MOINE : You did not run. | Tu n'as pas couru.
 line [surprised] Nothing ever touches you. How do you do it? | Rien ne vous touche. Comment faites-vous ?
-say elder [calm] THE OLD MONK | LE VIEUX MOINE : We go for a walk. | On se promène.
+say monkold [calm] THE OLD MONK | LE VIEUX MOINE : We go for a walk. | On se promène.
 line [doubt] They say the champion at the gates has never been touched either. | On dit que la championne des portes n'a jamais été touchée non plus.
-say elder [calm] THE OLD MONK | LE VIEUX MOINE : Her? | Elle ?
+say monkold [calm] THE OLD MONK | LE VIEUX MOINE : Her? | Elle ?
 wait .9
-say elder [calm] THE OLD MONK | LE VIEUX MOINE : Look at the snow. | Regarde la neige.
+say monkold [calm] THE OLD MONK | LE VIEUX MOINE : Look at the snow. | Regarde la neige.
 hold 0
 bars 0
 allow move strike bomb dash sight
@@ -5007,6 +5007,8 @@ say king [surprised>determined] KING DONOVAN | LE ROI DONOVAN : You were not par
 say desiris [cold>determined] DESIRIS | DESIRIS : No. Nobody asked me. It is rather the story of my life. | Non. Personne ne m'a demandé mon avis. C'est un peu l'histoire de ma vie.
 say king [calm>worried] KING DONOVAN | LE ROI DONOVAN : Two against one, then. The old guard sleeps under these stones. They swore to serve the crown. | Deux contre un, donc. La vieille garde dort sous ces dalles. Ils ont juré de servir la couronne.
 say king [smirk>surprised] KING DONOVAN | LE ROI DONOVAN : Nobody ever told them that they could stop. | Personne ne leur a jamais dit qu'ils pouvaient arrêter.
+say king [cold>worried] KING DONOVAN | LE ROI DONOVAN : And until now, Clare, I was only reading you. Now I fight. | Et jusqu'ici, Clare, je ne faisais que te lire. Maintenant, je me bats.
+mend king
 sfx slam
 shake .8
 wait .5
@@ -5027,9 +5029,11 @@ bark desiris DESIRIS | DESIRIS : Stand behind my frost. Try to look afraid. | Re
 barkdown clare CLARE | CLARE : Get up! | Relevez-vous !
 barkdown desiris DESIRIS | DESIRIS : He turned his back to you. Did you at least use it? | Il te tournait le dos. Tu en as profité, au moins ?
 barkdown desiris DESIRIS | DESIRIS : I am only resting. On the floor. | Je me repose. Par terre.
-arcanahp 30 king read:1 EACH OF YOUR STEPS | CHACUN DE TES PAS
-barkhp 34 king KING DONOVAN | LE ROI DONOVAN : Which of you... am I supposed to read? | Laquelle de vous deux... suis-je censé lire ?
-barkhp 27 king DESIRIS | DESIRIS : He is looking at me. Now, Clare. | C'est moi qu'il regarde. Maintenant, Clare.
+arcanahp 72 king read EACH OF YOUR STEPS | CHACUN DE TES PAS
+arcanahp 50 king read:1 EACH OF YOUR STEPS | CHACUN DE TES PAS
+arcanahp 32 king read:1 EACH OF YOUR STEPS | CHACUN DE TES PAS
+barkhp 60 king KING DONOVAN | LE ROI DONOVAN : Which of you... am I supposed to read? | Laquelle de vous deux... suis-je censé lire ?
+barkhp 40 king DESIRIS | DESIRIS : He is looking at me. Now, Clare. | C'est moi qu'il regarde. Maintenant, Clare.
 barkfall desiris DESIRIS | DESIRIS : He wakes more of them each time you lie down. I suggest that you stop lying down. | Il en réveille davantage chaque fois que tu t'allonges. Je te suggère d'arrêter de t'allonger.
 barkfall desiris DESIRIS | DESIRIS : My frost does nothing to them. They have nothing left to be cold with. | Mon givre ne leur fait rien. Ils n'ont plus rien pour avoir froid.
 barkfall desiris DESIRIS | DESIRIS : There are so many that I cannot see what they will do. Neither can you. Watch their arms. | Ils sont si nombreux que je ne vois plus ce qu'ils vont faire. Toi non plus. Regarde leurs bras.
@@ -5138,8 +5142,15 @@ pose desiris lift
 sfx ice
 wait 1.3
 camera 8.5 .34 boss
-arcana desiris+clare SOLSTICE | SOLSTICE
-wait .6
+arcana laid+clare SOLSTICE | SOLSTICE
+# he is beaten: his crown falls, and the old guards are dismissed. He has one blow left (finale), and gives it bareheaded
+wait .5
+camera 5.2 .22 boss
+crown
+wait .55
+dismiss
+wait 4.6
+camera 7.5 .30 boss
 sword out
 line [determined] My blade stops on his collar. There is frost on it. | Ma lame s'arrête sur son col. Elle est couverte de givre.
 wait .3
@@ -5184,10 +5195,7 @@ line [smile] My father's bombs always go off late. | Les bombes de mon père exp
 say king [smile>sad] KING DONOVAN | LE ROI DONOVAN : ...That is very good, Clare. | ...C'est très bien joué, Clare.
 wait .5
 camera 5.2 .22 boss
-crown
-wait .55
-dismiss
-wait 5.0
+wait 1.6
 crown gone
 sfx bell
 wait 2.2

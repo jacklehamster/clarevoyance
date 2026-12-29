@@ -268,8 +268,9 @@ arcana: build/carve
 	cd build/arcana && $(LIT)/first/poses.py hiri_a hiri_b king_a king_b king_c amblico_a amblico_b
 	cd build/arcana && $(LIT)/second/cast.py clare_a clare_b twins_a twins_b man_a man_b man_c man_d
 	cd build/arcana && K=2 $(LIT)/first/flake.py
+	cd build/arcana && K=2 $(LIT)/first/laid.py
 	cd build/arcana && K=2 FURY=1 $(LIT)/first/flake.py && K=2 $(LIT)/first/mad.py mad_a mad_b
-	for s in a b c d e f g; do for n in desiris fury; do cp build/arcana/$${n}_$$s.png art/solstice/arc_$${n}_$$s.png; done; done
+	for s in a b c d e f g; do for n in desiris fury laid; do cp build/arcana/$${n}_$$s.png art/solstice/arc_$${n}_$$s.png; done; done
 	for n in hiri king amblico clare twins man mad; do for s in a b; do cp build/arcana/$${n}_$$s.png art/solstice/arc_$${n}_$$s.png; done; done
 	cd build/arcana && $(LIT)/first/poses.py king_d && cp king_d.png ../../art/solstice/arc_read_b.png && cp king_a.png ../../art/solstice/arc_read_a.png
 	for s in c d; do for n in man; do cp build/arcana/$${n}_$$s.png art/solstice/arc_$${n}_$$s.png; done; done

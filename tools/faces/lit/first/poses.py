@@ -12,18 +12,19 @@ def star4(x, y, s, a='#9ff0ff', b='#ffffff'): f = lambda s, k=.13: P([(x + math.
 RIM = dict(rim=(.7, .5, .5), rimw=.62)
 TAKE = {'two': [(4, 4, 6, 4), (-3, 0, 5, 4), (-4, 74, 96, 48), (-8, 72, 92, 46)]}      # two fingers up, two folded
 
+HC = S_['rim']
 def hiri_a():
     """palms joined on a light that leaks out between the fingers; seen from below"""
     r = random.Random(3); S = Solid(); F_, C = 900, (480, 344); T = rot('x', 16) @ rot('y', -40); at = spot(396, 672, 440, F_); hs = []
     f = [(-1, 3, 4, 2), (0, 2, 4, 2), (1, 3, 5, 3), (3, 6, 6, 4)]; th = [(.62, .74, .22), (.30, .95, .05), (.10, .99, -.04), (-.35, 0, .93)]
     for q in (1, -1):
-        n = len(S.g); M = T @ rot('y', 90 * q) @ rot('x', 3); arm = A(-40, -230, -210); h = hand(S, f, th, slim=.96, long=1.14, nail=1.15, arm=arm); w = place(S, n, M, at + EYE @ T @ A(-19 * q, 0, 0), flip=q < 0); hs.append((w, h)); a, b = w(arm * .24), w(arm * .36); S.group(4); S.add('S', a, frame(b - a, A(0, 1, 0)), (33, 36, np.linalg.norm(b - a), 3, .3, 3, 0, 0))
+        n = len(S.g); M = T @ rot('y', 90 * q) @ rot('x', 3); me = at + EYE @ T @ A(-19 * q, 0, 0); arm = (EYE @ M @ np.diag([q, 1, 1])).T @ (spot(*((262, 770, 500) if q > 0 else (742, 744, 600)), F_) - me); arm = arm * 330 / np.linalg.norm(arm); h = hand(S, f, th, slim=.96, long=1.14, nail=1.15, arm=arm); w = place(S, n, M, at + EYE @ T @ A(-19 * q, 0, 0), flip=q < 0); hs.append((w, h)); a, b = w(arm * .24), w(arm * .36); S.group(4); S.add('S', a, frame(b - a, A(0, 1, 0)), (33, 36, np.linalg.norm(b - a), 3, .3, 3, 0, 0))
     inside = lambda *p: at + EYE @ T @ A(*p); lamps = [inside(0, 95, 6), inside(-4, 125, 88), inside(210, 235, 130)]; L2 = seen(inside(0, 120, 30), F_)
     d = render(S, lamps, F_, C); v = glow(d, S, lamps, power=[3.0, 1.9, .42], reach=[60, 105, 900], wrap=.05, sew=.10, thread=.5, amb=.04)
     front = shade(d, S, v, S_['tones'], (.15, .335, .95), rim=(-.8, .35, .5), rimc=HC, away=(-.5, .8), ink=(1.6, 2.0))
     for (w, h), l in zip(hs, (False, True)): side('hiri a', w, h, F_, C, l)
     hd = Head(Z.HIRI, dict(E['smug'], curl=.35, mw=1), 566, 186, 1.0, 5, True, .0007); rel = blur(hd.relief((400, 430, 330), power=2.1, reach=330, sew=0, wrap=.16), 3 * K); B_ = Solid(); bust(B_, 568, 420, 1.02, 172, False, 42, -4)
-    for q, X in ((-1, 388), (1, 752)): B_.bone(A(*flatcam(X, 456, -10)), A(*flatcam(X + q * 40, 780, 10)), 48, 40, (0, 0, -1), 1, 34); B_.add('E', A(*flatcam(X + q * 8, 530, 8)), EYE @ rot('z', 6 * q), (50, 78, 48), 26)
+    for q, X in ((-1, 388), (1, 752)): B_.bone(A(*flatcam(X, 456, -10)), A(*flatcam(X + q * 62, 700, 40)), 48, 42, (0, 0, -1), 1, 34); B_.bone(A(*flatcam(X + q * 62, 700, 40)), A(*flatcam(X - q * 120, 748, 90)), 42, 34, (0, 0, -1), 1, 34); B_.add('E', A(*flatcam(X + q * 8, 530, 8)), EYE @ rot('z', 6 * q), (50, 78, 48), 26)
     beads(B_, 568, 388); lb = flatcam(430, 480, 230)
     def dress(b): region(b, 'M352,470 C446,574 596,664 816,694 H300Z', 1, 5)
     bt = body_of(B_, lb, 1.2, 270, S_['tones'], (.13, .36, .92), HC, rim=(.8, .35, .5), away=(.4, .8), more=dress, amb=.03)
@@ -53,16 +54,19 @@ KC = KG['rim']; jag = lambda p, n, r: ' '.join(f'L{x + r.uniform(-3, 3):.1f},{y 
 def CAPE(x, y):
     """what is not ermine: the red robe under it, down the middle and below"""
     r = random.Random(2); return f'M{x},{y+66} L{x+20},{y+104} L{x+26},{y+100} L{x+48},{y+152} L{x+55},{y+148} L{x+74},{y+186} ' + jag([(x + 80, y + 190), (x + 170, y + 206), (x + 260, y + 176), (x + 330, y + 90)], 36, r) + f' L{x+420},{y+90} V760 H{x-420} V{y+90} ' + jag([(x - 330, y + 90), (x - 260, y + 176), (x - 170, y + 206), (x - 80, y + 190)], 36, r) + f' L{x-74},{y+186} L{x-55},{y+148} L{x-48},{y+152} L{x-26},{y+100} L{x-20},{y+104}Z'
-def king_body(x, y, lamp, s=1.0):
-    return body_of(robe(x, y, s), lamp, 1.7, 330, KG['tones'], (.13, .38, 1.0), KC, away=(.6, .8), amb=.03, more=lambda b: (region(b, f'M0,{y+40} H{x-80} C{x-70},{y-10} {x-64},{y-30} {x-60},{y-60} V{y-200} H0Z M960,{y+40} H{x+80} C{x+70},{y-10} {x+64},{y-30} {x+60},{y-60} V{y-200} H960Z M{x-80},{y+30} L{x},{y+130} L{x+80},{y+30} L960,{y} V760 H0 V{y}Z', 1, 6), region(b, CAPE(x, y), 6, 5)))
+def king_body(x, y, lamp, s=1.0, arm=None):
+    """arm: from his shoulder to his elbow, on the page, when a hand is lifted: it must be seen to be his"""
+    B_ = robe(x, y, s)
+    if arm: B_.group(5); B_.bone(A(*flatcam(*arm[0], -60)), A(*flatcam(*arm[1], -20)), 74, 78, (0, 0, -1), 1, 0)
+    return body_of(B_, lamp, 1.7, 330, KG['tones'], (.13, .38, 1.0), KC, away=(.6, .8), amb=.03, more=lambda b: (region(b, f'M0,{y+40} H{x-80} C{x-70},{y-10} {x-64},{y-30} {x-60},{y-60} V{y-200} H0Z M960,{y+40} H{x+80} C{x+70},{y-10} {x+64},{y-30} {x+60},{y-60} V{y-200} H960Z M{x-80},{y+30} L{x},{y+130} L{x+80},{y+30} L960,{y} V760 H0 V{y}Z', 1, 6), region(b, CAPE(x, y), 6, 5)))
 def king_a(eyes=0, sly=0):
     """he already knows: eyes shut, one finger at the temple"""
-    r = random.Random(8); hx, hy = 420, 290; hd = Head(Z.KING, dict(E['smirk'], open=eyes, low=sly), hx, hy, 1.06, -4, False, .0006); T_ = hd.tf(404, 250); F_, C = 900, (480, 344); S = Solid(); M = rot('z', 44) @ rot('y', -26) @ rot('x', 4); at = spot(816, 418, 500, F_); el = spot(884, 800, 520, F_); arm = (EYE @ M @ np.diag([-1, 1, 1])).T @ (el - at)
+    r = random.Random(8); hx, hy = 420, 290; hd = Head(Z.KING, dict(E['smirk'], open=eyes, low=sly), hx, hy, 1.06, -4, False, .0006); T_ = hd.tf(404, 250); F_, C = 900, (480, 344); S = Solid(); M = rot('z', 44) @ rot('y', -26) @ rot('x', 4); at = spot(816, 418, 500, F_); el = spot(832, 800, 530, F_); arm = (EYE @ M @ np.diag([-1, 1, 1])).T @ (el - at)
     h = hand(S, [(6, 6, 12, 8), (-2, 74, 94, 46), (-4, 78, 95, 48), (-8, 76, 92, 46)], [(.60, .62, .50), (-.30, .80, .52), (-.66, .62, .42), (-.40, -.50, -.75)], slim=1.10, long=1.03, nail=1.0, arm=arm); w = place(S, 0, M, at, flip=True); tip = h['tips'][0]; side('king a', w, h, F_, C, True); L2 = seen(w(tip), F_); print('temple', T_, 'finger tip', L2)
     u = unit(arm); a, b = w(u * 50), w(u * 330); sleeve(S, a, b, 46, 82, folds=1.6); S.group(4); a = w(u * 36); S.add('S', a, frame(b - a, A(0, 1, 0)), (42, 47, 30, 4, .4, 4, 0, 0))
     lamps = [w(tip + A(14, 2, 34)), w((10, 88, 92))]; d = render(S, lamps, F_, C); v = glow(d, S, lamps, power=[1.7, .85], reach=[90, 105], wrap=.08, sew=.12, thread=.45, amb=.05); front = shade(d, S, v, KG['tones'], (.13, .36, .92), rim=(.8, .4, .5), rimc=KC, away=(.7, .7), ink=(1.6, 2.2))
     rel = blur(hd.relief((L2[0] + 40, L2[1] + 60, 230), power=2.2, reach=300, sew=0, wrap=.14), 3 * K); bh, bf = king_hair(hd, L2, r)
-    body = king_body(432, 512, flatcam(610, 330, 280)); P_ = Page(); P_.draw(bh).put(body).draw(line(CAPE(432, 512), INKC, 4) + ermine(432, 512), lambda l: np.concatenate([l[..., :3], np.minimum(l[..., 3:], body[..., 3:])], -1)).face(hd, KG['looks'], rel).over_face(hd, bf + crown(hd)).draw(creases(h['marks'], w, d, F_, C, '#6a2c3c', .9), lambda l: etch(front, l, (.62, .46, .46))).draw(star4(L2[0], L2[1] - 4, 30, '#ffcf4a', '#fffbe0')); return P_.finish(), L2
+    body = king_body(432, 512, flatcam(610, 330, 280), arm=((646, 580), (822, 742))); P_ = Page(); P_.draw(bh).put(body).draw(line(CAPE(432, 512), INKC, 4) + ermine(432, 512), lambda l: np.concatenate([l[..., :3], np.minimum(l[..., 3:], body[..., 3:])], -1)).face(hd, KG['looks'], rel).over_face(hd, bf + crown(hd)).draw(creases(h['marks'], w, d, F_, C, '#6a2c3c', .9), lambda l: etch(front, l, (.62, .46, .46))).draw(star4(L2[0], L2[1] - 4, 30, '#ffcf4a', '#fffbe0')); return P_.finish(), L2
 def king_d():
     """and he opens them: he has read all her steps (EACH OF YOUR STEPS). The same picture as king_a, to the stitch"""
     return king_a(.74, .22)

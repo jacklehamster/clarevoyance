@@ -18,6 +18,24 @@ BODY['j'] = dict(BODY['c'], skin='#e6c4a8', sk2='#caa084', sk3='#8e6250', hair=B
 BODY['l'] = dict(BODY['j'], skin='#dcae86', sk2='#be8a64', sk3='#7a4a34', hair=BODY['d']['hair'], brow='#8a837c', iris=BODY['b']['iris'], lip='#a85a50')                       # the lady of the museum
 BODY['k'] = dict(BODY['a'], skin='#dcae88', hair=BODY['b']['hair'], brow='#1a1210', iris=BODY['b']['iris'])                                       # the same coat in indigo (chef)
 MEN = 'adefhik'
+import re, pathlib
+# whose colours are not those of the sheet: src/solstice/people.h, read by the game too
+PEOPLE = {n: [('#%06x' % int(v, 16)) if v != '0' else None for v in q.split(', ')] for n, q in re.findall(r'\{"(\w+)", (0x\w+, \w+, \w+, \w+)\}', (pathlib.Path(__file__).resolve().parents[2] / 'src/solstice/people.h').read_text())}
+ASIAN = dict(fold=1, nose=.35); BLACK = dict(full=1, nose=1.0); MIXED = dict(full=.5, nose=.5)
+# what is theirs in a face, besides colours: features; cut: another way to wear their hair than the body they share
+TRAITS = dict(
+    han=(ASIAN, None), sensei=(dict(ASIAN, mono=1), 'crop'), pupil=(dict(ASIAN, mono=1), 'fringe'), parent=(ASIAN, None), broth=(dict(ASIAN, mono=.6), 'crop'), waitress=(ASIAN, 'bang'), folds=(dict(ASIAN, mono=.5), None), steeps=(dict(ASIAN, mono=.4), 'bang'), lens=(ASIAN, 'swept'), token=(dict(ASIAN, mono=1), 'swept'), writes=(dict(ASIAN, mono=.3), 'bob'), eater=(dict(ASIAN, mono=.6), 'crop'), eater3=(dict(ASIAN, mono=1), None), icekid=(dict(ASIAN, mono=1), 'fringe'), draws=(ASIAN, 'bob'),
+    guide=(dict(nose=.3), None), glacier=(dict(nose=.4), None), fruit=(dict(nose=.4), 'swept'), ducks=(dict(nose=.4), None), lovers=(dict(nose=.3), 'swept'), dino=(dict(nose=.2), 'bob'), cashier=(MIXED, None), flowers=(MIXED, None),
+    child=(BLACK, None), champ=(BLACK, None), clerk=(BLACK, None), waiting2=(BLACK, 'curls'), slurp=(BLACK, 'close'), ballgame=(BLACK, 'curls'), mum=(BLACK, 'puff'), wants=(BLACK, 'puffs'), hosts=(BLACK, 'close'), early=(BLACK, None), torch=(BLACK, 'puff'), scissors=(BLACK, 'locs'), fiddler=(BLACK, None),
+    squint=(MIXED, 'curls'), popcorn=(MIXED, None), wheelman=(dict(nose=.3), None), boy=({}, 'fringe'), castle=({}, 'bob'))
+def hues(n, B0):
+    """the body they share, in their own colours"""
+    p = PEOPLE.get(n)
+    if not p: return dict(B0)
+    s, h = p[0], p[1]; B0 = dict(B0, skin=mix(s, '#fff0e0', .06), sk2=mix(s, '#7a3a20', .24), sk3=mix(s, '#2c0e08', .58), lip=mix(mix(s, '#7a3a20', .20), '#b03c44', .42)); dark = sum(int(s[i:i + 2], 16) for i in (1, 3, 5)) < 480
+    if h: B0.update(hair=(mix(h, '#000000', .45), h, mix(h, '#b0a098', .20), mix(h, '#d8ccc4', .46)), brow=mix(h, '#0a0808', .3))
+    if TRAITS.get(n, ({},))[0].get('fold') or dark or n in ('squint', 'popcorn', 'cook', 'wheelman', 'owner'): B0['iris'] = ('#120a08', '#3a2216', '#7c5236')
+    return B0
 INSIDE = dict(a='#e8ecf0', b='#efe6cf', c='#f2f0ea', d='#d8d4c4', e='#e0ddd4', f='#e6e2da', g='#dcd4c0', h='#eef1f5', i='#e4e2da', j='#f0e8dc', l='#f4f0e6', k='#1c2848')      # the inside of a collar
 # body; old 0..1; jaw, down, tip: the skull; what is theirs
 WHO = dict(
@@ -33,13 +51,13 @@ WHO = dict(
 # the shops (shops.cpp)
 WHO.update(
     crumb=dict(b='c', jaw=9, down=1, tip=5, old=.3, flour=1, band='#e8e2d2', apron=0), early=dict(b='d', old=1, jaw=3, down=8), lens=dict(b='a', old=.4, jaw=-1, down=7, glasses='square', tache=.6), squint=dict(b='e', jaw=-3, down=2, glasses='round'),
-    whistle=dict(b='d', old=.9, jaw=12, down=1, tip=9, beard=1, glasses='round'), wants=dict(b='e', kid=1, freckles=30, jaw=5), sensei=dict(b='i', old=.6, jaw=4, down=3, tip=4, grey=.6, tache=.4), pupil=dict(b='i', kid=1, plaster=1), parent=dict(b='b', jaw=1, down=3, old=.1),
+    whistle=dict(b='d', old=.9, jaw=12, down=1, tip=9, beard=1, glasses='round'), wants=dict(b='e', kid=1, freckles=30, jaw=5), sensei=dict(b='i', old=.6, jaw=4, down=3, tip=4, grey=.35, tache=.4), pupil=dict(b='i', kid=1, plaster=1), parent=dict(b='b', jaw=1, down=3, old=.1),
     sock=dict(b='a', old=.2, jaw=8, down=0, tip=8, tie=0, stubble=.6, tilt=2), folds=dict(b='c', jaw=11, down=0, tip=6, old=.55, grey=.2, apron=0), broth=dict(b='k', old=.35, jaw=10, down=2, tip=6, band='#f0eee8', stubble=.5), slurp=dict(b='e', jaw=6, down=1, tip=4), alone=dict(b='d', old=.8, jaw=-3, down=9, glasses='square'),
     scissors=dict(b='b', jaw=-3, down=4, scarf='#d8507a'), curls=dict(b='c', jaw=3, down=0, loose=1, old=.15), steeps=dict(b='c', jaw=-2, down=5, glasses='round', freckles=20), rose=dict(b='j', old=.95, jaw=4, down=1, pearls=1), writes=dict(b='b', jaw=2, down=6, glasses='round', old=.15),
     token=dict(b='a', old=.3, jaw=2, down=6, goatee=1, tie=0, scarf='#4a2c6a'), champ=dict(b='e', jaw=-5, down=3, band='#c84a30'), torch=dict(b='b', jaw=4, down=0, badge=1, flower='#e04a4a'))
 # the museum, and the party on the seventh floor
 WHO.update(
-    han=dict(b='l', old=.35, jaw=5, down=0, tip=2, glasses='round', scarf='#3f7a6c', slant=5), draws=dict(b='e', kid=1, glasses='round', jaw=-2), hosts=dict(b='a', old=.3, jaw=13, down=2, tip=8, beard=1, tie=0, scarf='#e0743c'), dino=dict(b='e', kid=1, freckles=34, jaw=5, band='#5a9a4c'),
+    han=dict(b='l', old=.35, jaw=5, down=0, tip=2, glasses='round', scarf='#3f7a6c', grey=.15), draws=dict(b='e', kid=1, glasses='round', jaw=-2), hosts=dict(b='a', old=.3, jaw=13, down=2, tip=8, beard=1, tie=0, scarf='#e0743c'), dino=dict(b='e', kid=1, freckles=34, jaw=5, band='#5a9a4c'),
     popcorn=dict(b='b', jaw=7, down=1, flower='#f0d048', loose=1), knows=dict(b='d', old=.9, jaw=2, down=5, glasses='square', beard=.5), quiet=dict(b='a', jaw=-4, down=6, tie=0, freckles=18, scarf='#5c7a9c'))
 # Dr. Mad as he wants to be seen (end of chapter 7, chapter 8): the same man, the same tie, the same gold and the same green eyes, but combed, trimmed, grave
 WHO['doctor'] = dict(b='h', old=.55, jaw=-2, down=9, tip=-2, glasses='round', tache=.75)
@@ -70,14 +88,14 @@ def clothes(n, w, r):
     if b == 'a':
         o = shirt('#e8ecf0', '#aab4c0') + (cloth('M306,556 L342,556 L336,584 L352,680 L326,700 L298,680 L312,584Z', '#7a2c38', '#3c1018') + cloth('M302,548 L346,548 L338,582 L310,582Z', '#8a3442', '#3c1018') if tie else fill('M268,512 C290,540 312,556 324,566 C340,552 356,530 366,504 L326,596Z', w['m']['sk2'])) + coat('', '', '#3c4452', '#181c26', 10) + folds('#3c4452') + lapels('#3c4452', '#181c26')
         return (o + collar('#e8ecf0', '#aab4c0') if not w.get('scarf') else o + muffler(w['scarf']))
-    if b == 'b': o = shirt('#efe6cf', '#c8b894') + collar('#efe6cf', '#c4b592') + coat('', '', '#a34e3a', '#6c2c20') + folds('#a34e3a') + lapels('#a34e3a', '#6c2c20')
+    if b == 'b': c, d = ('#a34e3a', '#6c2c20') if not w['wear'] else (w['wear'], mix(w['wear'], '#0a0c14', .45)); o = shirt('#efe6cf', '#c8b894') + collar('#efe6cf', '#c4b592') + coat('', '', c, d) + folds(c) + lapels(c, d)
     if b == 'c':
         o = shirt('#f2f0ea', '#c4c2ba') + coat('', '', '#eeece6', '#aeaca6') + folds('#c8c6c0') + line('M322,560 L318,700', '#aeaca6', 2.4) + ''.join(ell(324 - i, 600 + i * 40, 3.6, 3.6, '#c0beb6') for i in range(3)) + collar('#f2f0ea', '#b8b6ae')
         if w.get('apron', 1): o += cloth('M196,640 C260,628 380,628 420,640 L432,700 H186Z', '#26282e', '#101114') + line('M214,640 C206,590 214,530 236,490', '#26282e', 15) + line('M404,640 C414,590 408,530 392,490', '#1e2026', 15)
         else: o += coat('M200,490 C160,512 108,526 82,566 C62,600 58,650 54,700 H262 C250,640 236,560 200,490Z', 'M406,490 C444,510 494,526 516,566 C536,600 540,650 544,700 H366 C380,640 392,560 406,490Z', '#6e8a9c', '#3a4e5c')
-    if b == 'd': o = shirt('#d8d4c4', '#a09a86') + coat('', '', '#a08c68', '#62543a', 6) + folds('#a08c68') + collar('#d8d4c4', '#a09a86') + lapels('#a08c68', '#62543a')
+    if b == 'd': c, d = ('#a08c68', '#62543a') if not w['wear'] else (w['wear'], mix(w['wear'], '#0a0c14', .45)); o = shirt('#d8d4c4', '#a09a86') + coat('', '', c, d, 6) + folds(c) + collar('#d8d4c4', '#a09a86') + lapels(c, d)
     if b == 'e':
-        c, d = '#527460', '#2a4034'; o = shirt('#e0ddd4', '#a8a498') + coat('', '', c, d) + folds(c) + cloth('M214,456 C180,470 172,500 184,524 C220,572 276,600 322,604 L324,566 C284,548 244,510 214,456Z', mix(c, '#ffffff', .10), d) + cloth('M384,456 C420,470 430,498 420,522 C396,566 360,594 322,604 L324,566 C352,548 372,510 384,456Z', c, d) + line('M286,586 C284,620 288,640 284,668', '#e4e1d8', 4) + line('M352,584 C356,618 350,640 354,660', '#e4e1d8', 4)
+        c, d = ('#527460', '#2a4034') if not w['wear'] else (w['wear'], mix(w['wear'], '#0a0c14', .52)); o = shirt('#e0ddd4', '#a8a498') + coat('', '', c, d) + folds(c) + cloth('M214,456 C180,470 172,500 184,524 C220,572 276,600 322,604 L324,566 C284,548 244,510 214,456Z', mix(c, '#ffffff', .10), d) + cloth('M384,456 C420,470 430,498 420,522 C396,566 360,594 322,604 L324,566 C352,548 372,510 384,456Z', c, d) + line('M286,586 C284,620 288,640 284,668', '#e4e1d8', 4) + line('M352,584 C356,618 350,640 354,660', '#e4e1d8', 4)
     if b in 'ik':      # folded over, the left side on the right one
         c, d, l = ('#f2f0e8', '#a8a498', '#dcd9ce') if b == 'i' else ('#33446e', '#161e38', '#e6e2d6'); o = coat('', '', c, d) + folds(mix(c, '#000000', .12)) + cloth('M392,470 C420,476 436,494 432,520 C392,590 330,650 268,700 H212 C290,630 350,560 392,470Z', l, mix(l, '#000000', .35)) + cloth('M230,464 C200,472 178,494 180,522 C226,590 300,650 372,700 H430 C340,630 270,560 230,464Z', l, mix(l, '#000000', .35))
     if b in 'jl': o = shirt('#f0e8dc', '#c0b4a4') + collar('#f0e8dc', '#b8ac9c') + coat('', '', '#9a7aa8', '#5c4468') + folds('#9a7aa8') + ''.join(ell(322 + (i - 4) * 17, 556 - abs(i - 4) ** 2 * 2.6, 8, 8, '#cfc6ba') + ell(320 + (i - 4) * 17, 553 - abs(i - 4) ** 2 * 2.6, 3, 3, '#ffffff') for i in range(9))
@@ -109,9 +127,16 @@ def whiskers(m, pal, w, r):
         for q in (-1, 1):
             for i in range(9): t = i / 8; over += rib([(x0 + q * 2, m['my'] - 19 + t * 5), (x0 + q * (10 + 5 * t), m['my'] - 21 + t * 7), (x0 + q * (20 + 7 * T), m['my'] - 15 + t * 7), (x0 + q * (25 + 11 * T) * (1 - .22 * t), m['my'] - 3 + t * 5 + 3 * T)], 7 + 3 * T, pal, r, 'leaf')
     return under, over
+def cut_(A, C, n, w, pal, r, slack=7):
+    """a fringe: close together, none quite as long as the next"""
+    o = ''
+    for q in range(2):
+        for i in range(n):
+            t = min(1, max(0, (i + .5 * q + r.uniform(-.25, .25)) / (n - 1))); p = [(a[0] + (c[0] - a[0]) * t, a[1] + (c[1] - a[1]) * t) for a, c in zip(A, C)]; p[-1] = (p[-1][0] + r.uniform(-4, 4), p[-1][1] + r.uniform(-slack, slack) - 5 * (1 - q)); o += rib(p, w * r.uniform(.9, 1.15), pal, r)
+    return o
 def locks(n, w, m, pal, r):
     """(what is behind the head, what is over it)"""
-    b = dict(i='a', j='c', l='c', k='a').get(w['b'], w['b']); back = mixed = tuple(mix(c, '#000000', .28) for c in pal); o = h = ''; band = w.get('band')
+    b = w.get('cut') or dict(i='a', j='c', l='c', k='a').get(w['b'], w['b']); back = mixed = tuple(mix(c, '#000000', .28) for c in pal); o = h = ''; band = w.get('band')
     if b == 'a':
         h += fan([(238, 152), (190, 184), (188, 246), (204, 316)], [(262, 158), (222, 204), (214, 256), (217, 306)], 6, 24, pal, r) + fan([(388, 140), (412, 176), (412, 230), (398, 288)], [(372, 156), (394, 192), (397, 230), (395, 268)], 4, 20, pal, r)
         h += fan([(236, 178), (244, 86), (384, 84), (416, 212)], [(240, 200), (276, 158), (356, 158), (398, 226)], 12, 27, pal, r)
@@ -136,6 +161,43 @@ def locks(n, w, m, pal, r):
         h += fan([(214, 216), (186, 240), (184, 290), (204, 330)], [(232, 214), (212, 240), (210, 276), (216, 312)], 5, 22, pal, r) + fan([(396, 214), (408, 240), (406, 264), (396, 292)], [(388, 214), (398, 236), (399, 258), (394, 280)], 2, 16, pal, r)
         c, d = '#665a44', '#352d20'; h += cloth('M190,226 C160,176 190,112 270,96 C350,82 424,112 430,176 C432,200 424,214 414,222 C340,196 260,200 190,226Z', c, d, 'M340,100 C420,110 440,170 414,222 C390,212 370,150 340,100Z') + ''.join(line(q, d, 3, 'opacity=".5" ' + soft(3)) for q in ('M296,98 C250,130 220,180 212,216', 'M300,98 C312,130 320,170 320,202', 'M304,98 C356,120 390,160 404,214')) + ell(300, 97, 8, 5, c)
         h += cloth('M236,214 C286,188 380,186 420,214 C434,226 436,240 424,246 C370,216 290,218 240,240 C230,232 230,222 236,214Z', mix(c, '#000000', .12), d) + line('M236,214 C286,188 380,186 420,214', mix(c, '#ffffff', .3), 1.4, 'opacity=".6"')      # a flat cap
+    if b == 'crop':      # cut short, close to the head
+        h += fan([(212, 214), (190, 236), (190, 280), (207, 318)], [(230, 200), (212, 230), (211, 268), (217, 304)], 7, 13, pal, r) + fan([(396, 206), (409, 226), (409, 256), (399, 290)], [(384, 200), (397, 220), (398, 248), (394, 272)], 5, 12, pal, r)
+        for k in range(3): h += fan([(206 + k * 8, 226 - k * 14), (208, 122 + k * 14), (398, 116 + k * 14), (404 - k * 6, 222 - k * 12)], [(214 + k * 8, 232 - k * 8), (240, 178 + k * 6), (368, 174 + k * 6), (398 - k * 4, 232 - k * 8)], 6, 17, pal, r)
+        h += cut_([(222, 176), (216, 190), (212, 204), (214, 222)], [(388, 168), (392, 184), (395, 202), (394, 216)], 34, 11, pal, r, 5)
+    if b == 'swept':      # to one side, over the brow
+        h += fan([(214, 206), (188, 232), (187, 276), (206, 316)], [(236, 196), (212, 226), (211, 264), (217, 304)], 6, 18, pal, r) + fan([(390, 190), (412, 216), (411, 254), (399, 290)], [(380, 188), (397, 214), (398, 244), (394, 272)], 4, 15, pal, r)
+        h += fan([(372, 116), (420, 132), (420, 186), (404, 232)], [(362, 150), (386, 160), (398, 192), (398, 226)], 5, 20, pal, r) + fan([(374, 118), (296, 70), (190, 112), (196, 236)], [(370, 176), (324, 178), (270, 204), (238, 254)], 15, 24, pal, r)
+    if b == 'fringe':      # a boy's: straight, and always too long in front
+        h += fan([(222, 190), (184, 220), (182, 276), (200, 330)], [(244, 180), (214, 220), (210, 262), (218, 312)], 6, 24, pal, r) + fan([(388, 180), (416, 210), (416, 260), (404, 308)], [(376, 180), (396, 216), (400, 250), (394, 290)], 4, 20, pal, r)
+        h += fan([(318, 104), (216, 92), (188, 176), (206, 262)], [(330, 104), (384, 92), (416, 150), (404, 254)], 15, 28, pal, r) + cut_([(306, 122), (240, 130), (214, 196), (222, 272)], [(330, 122), (380, 132), (394, 188), (392, 262)], 24, 17, pal, r, 11)
+    if b in ('bob', 'bang'):      # a straight fringe; and cut at the chin, or tied behind
+        if b == 'bob': o = fan([(216, 220), (168, 260), (172, 360), (190, 446)], [(250, 220), (214, 280), (214, 370), (240, 448)], 6, 36, back, r) + fan([(384, 220), (424, 260), (422, 360), (404, 440)], [(368, 220), (398, 280), (396, 360), (376, 440)], 4, 30, back, r)
+        else:
+            for i in range(13): a = i / 13 * 2 * math.pi; o += rib([(200, 158), (200 + 38 * math.cos(a), 158 + 36 * math.sin(a)), (200 + 52 * math.cos(a + .9), 158 + 48 * math.sin(a + .9)), (200 + 30 * math.cos(a + 1.9), 158 + 28 * math.sin(a + 1.9))], 25, pal, r, 'leaf')
+        low = 414 if b == 'bob' else 330
+        h += fan([(300, 112), (204, 92), (166, 200), (192, low)], [(300, 132), (236, 136), (206, 216), (214, low - 6)], 8, 27, pal, r) + fan([(306, 112), (398, 92), (430, 196), (408, low - 8)], [(306, 132), (376, 136), (400, 210), (399, low - 22)], 5, 24, pal, r)
+        h += cut_([(296, 118), (230, 126), (210, 200), (220, 282)], [(316, 118), (380, 126), (402, 196), (393, 272)], 30, 15, pal, r, 4)
+    if b == 'locs':      # twisted, long, gathered behind
+        def twist(p, k): q = bez(p, 26); return line(P(q, False), pal[0], k + 2.5) + line(P(q, False), pal[1], k) + ''.join(line(f'M{x-k*.42:.1f},{y+k*.20:.1f} L{x+k*.42:.1f},{y-k*.28:.1f}', pal[2] if i % 2 else pal[3], 1.6, 'opacity=".75"') for i, (x, y) in enumerate(q[1:-1]))
+        for i in range(7): o += twist([(214 + i * 6, 236), (156 + i * 8, 300), (150 + i * 9, 440), (132 + i * 15 + r.uniform(-5, 5), 610 - i * 6)], 15)
+        h += fan([(214, 206), (192, 232), (192, 270), (207, 310)], [(230, 198), (212, 226), (211, 262), (217, 300)], 5, 15, pal, r)
+        h += fill('M216,226 C200,150 240,106 304,104 C368,106 404,150 396,222 C360,196 262,196 216,226Z', pal[0])
+        for i in range(12): t = i / 11; h += twist([(222 + 172 * t, 232 - 20 * math.sin(t * 3.1)), (228 + 158 * t, 178 - 36 * math.sin(t * 3.1)), (226 + 90 * t, 142 - 26 * math.sin(t * 3.1)), (206 + 8 * t, 176 - 8 * t)], 14)
+        o += ell(196, 178, 26, 30, pal[0]) + twist([(214, 160), (170, 150), (160, 210), (206, 206)], 15)
+        h += twist([(398, 214), (412, 250), (410, 330), (402, 420)], 13)
+    if b in ('curls', 'puff', 'puffs', 'close'):
+        def cloud(cx, cy, a_, b_, k, keep=lambda x, y: True, front=False):
+            q = [(cx + a_ * math.sqrt(r.random()) * math.cos(t), cy + b_ * math.sqrt(r.random()) * math.sin(t)) for _ in range(k) for t in [r.uniform(0, 6.3)]]; q = [p for p in q if keep(*p)]; z = ''.join(ell(x, y, 12, 11, pal[0]) for x, y in q)
+            for x, y in q: t = r.uniform(0, 6.3); j = r.uniform(5, 10); z += line(f'M{x+j*math.cos(t):.1f},{y+j*math.sin(t):.1f} A{j:.1f},{j:.1f} 0 1,1 {x+j*math.cos(t+4.2):.1f},{y+j*math.sin(t+4.2):.1f}', r.choice(pal[1:3]), 2.1, 'opacity=".9"') + line(f'M{x+j*math.cos(3.6):.1f},{y+j*math.sin(3.6):.1f} A{j:.1f},{j:.1f} 0 0,1 {x+j*math.cos(5.2):.1f},{y+j*math.sin(5.2):.1f}', pal[3], 1.0, 'opacity=".55"')
+            return z
+        over = lambda x, y: y < 200 + 24 * abs((x - 304) / 100) ** 2 or (x < 217 and y < 300) or (x > 394 and y < 262)
+        if b == 'curls': h += cloud(303, 200, 116, 112, 1300, over)
+        elif b == 'close': h += cloud(303, 212, 103, 92, 900, over)
+        else:      # drawn back smooth, and then it does as it likes
+            for x, y, a_ in (((190, 150, 74),) if b == 'puff' else ((186, 158, 58), (412, 146, 54))): o += cloud(x, y, a_, a_ * .94, 420)
+            h += fan([(230, 226), (206, 206), (190, 190), (190, 176)], [(398, 232), (384, 160), (290, 126), (216, 146)], 15, 20, pal, r) + fan([(208, 312), (196, 270), (196, 230), (204, 190)], [(222, 262), (216, 236), (212, 210), (214, 186)], 5, 16, pal, r) + fan([(400, 282), (408, 250), (404, 210), (384, 172)], [(394, 250), (398, 226), (388, 196), (370, 170)], 4, 14, pal, r)
+            if b == 'puffs': h += ell(214, 178, 13, 13, '#e06a8a') + ell(210, 174, 5, 5, '#ffc0d0') + ell(390, 164, 12, 12, '#e06a8a') + ell(387, 160, 4, 4, '#ffc0d0')
     if b == 'e':
         spots = [(r.uniform(186, 418), r.uniform(92, 300)) for _ in range(900)]; pts = [(x, y) for x, y in spots if ((x - 302) / 112) ** 2 + ((y - 204) / 112) ** 2 < 1 and (y < 196 + 26 * abs((x - 302) / 100) ** 2 or x < 216 + 6 * (y < 290) or x > 392) and not (x < 216 and y > 296) and not (x > 392 and y > 262)]
         h += ''.join(ell(x, y, 13, 12, pal[0]) for x, y in pts)
@@ -151,13 +213,15 @@ def locks(n, w, m, pal, r):
     if band: h += cloth('M190,250 C196,160 260,120 316,122 C376,126 410,170 412,236 L402,214 C388,172 356,152 314,152 C262,152 222,192 208,262Z', band, mix(band, '#200808', .5)) + ''.join(ell(x, y, 3, 3, '#ffffff', 'opacity=".85"') for x, y in ((206, 214), (222, 184), (246, 158), (276, 142), (310, 137), (344, 142), (374, 158), (394, 182)))
     return o, h
 def somebody(n, w, e, talk):
-    b, k, kid = w['b'], w.get('old', 0), w.get('kid', 0); r = random.Random(sum(map(ord, n))); B0 = BODY[b]; man = b in MEN and not kid; w = dict(w)
+    b, k, kid = w['b'], w.get('old', 0), w.get('kid', 0); r = random.Random(sum(map(ord, n))); B0 = hues(n, BODY[b]); trait, cut = TRAITS.get(n, ({}, None)); man = b in MEN and not kid; w = dict(w, cut=w.get('cut') or cut, wear=(PEOPLE.get(n) or [None] * 4)[2])
     m = dict(MAN if man else WOMAN, face=CHILD if kid else skull(w.get('jaw', 0) + (5 if man else 0), w.get('down', 0) + (5 if man else 0), w.get('tip', 0) + (4 if man else 0))); m.update(PLAIN); m.pop('man', 0)
     m.update(skin=B0['skin'], sk2=B0['sk2'], sk3=B0['sk3'], lip=B0['lip'], lipi=mix(B0['lip'], '#200808', .6), iris=B0['iris'], brow=B0['brow'], lash=mix(B0['sk3'], '#0a0606', .8), blush=mix(B0['skin'], '#d04838', .55), white=mix('#ece6e0', B0['skin'], .10), slant=w.get('slant', 3 - 4 * k), freckles=w.get('freckles', 0), under='M196,150 H404 V206 C350,196 270,206 226,262 L196,330Z', undero=.30)
     if man: m.update(ew=27, eh=14.5, ir=12, bw=9, bu=12, lipo=.45, mw=21, my=402)
     if b == 'h': m.update(bw=13)
     if kid: m.update(ew=33, eh=22, ir=17, nx=254, fx=361, ey=336, bu=15, bw=5, my=402, mx=316, mw=14, lipo=.6)
     elif not man: m.update(ew=29, eh=17, lipo=.86 - .2 * k, mw=19, my=399)
+    m.update(trait)
+    if trait.get('fold'): m.update(eh=m['eh'] * .90, freckles=w.get('freckles', 0) * 0)
     pal = grey(B0['hair'], w.get('grey', 0)); m['brow'] = mix(m['brow'], '#b0aca4', w.get('grey', 0)); m['eh'] *= 1 - .16 * k; e = dict(e, lid=e['lid'] + .10 * k, dark=max(e['dark'], .28 * k), mw=e['mw'] * w.get('mouth', 1)); w['m'] = m
     beard, tache = whiskers(m, pal, w, r) if not kid else ('', ''); m['marks'] = (age(m, k) if k else '') + beard; m['lip_over'] = tache
     if w.get('flour'): m['marks'] += ell(252, 372, 20, 9, '#ffffff', 'opacity=".55" ' + soft(5)) + ell(262, 366, 9, 4, '#ffffff', 'opacity=".5" ' + soft(3))

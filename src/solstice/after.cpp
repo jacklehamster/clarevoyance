@@ -13,7 +13,7 @@
 //   toss NAME X Z HEIGHT s   that actor is thrown there, in an arc, and comes down
 //   lastflake X Z [s]        one single snowflake falls there, very slowly; lastflake off
 //   crown                    the King's crown falls from his head, rings on the stones, rolls towards Clare and turns until it lies still (the user's
-//                            idea). He is an actor from there on, `king`, bareheaded; after a while he feels for it with his hand
+//                            idea). He stays where he is, bareheaded from there on (bodies: Director::draw; face: showBust), and has one blow left
 //   crown gone               he comes undone; the crown stays
 //   puppets up|cut 0|cut 1|off   the two giants of the bridge, hanging from the hands of the twins; the threads of one are let go
 #include <algorithm>
@@ -56,8 +56,8 @@ bool Director::afterCmd(const Cmd& c) {
     if (o == "ride") { if (a) a->rides = true; return true; }
     if (o == "toss") { if (a) { a->rides = false; a->fromX = a->x; a->fromZ = a->z; a->fromY = a->lift; a->tossX = at(c, 1); a->tossZ = at(c, 2); a->tossH = at(c, 3, 1); a->tossT = std::max(.1f, at(c, 4, .7f)); a->tossed = 0; } return true; }
     if (o == "crown") {
-        if (who == "gone") { bust[1].on = false; if (Actor* k = actor("king")) { k->alphaTo = 0; burst({k->x, 1, k->z}, 50, {1.8f, 1.2f, .5f, 0}, 2, 1, 2); } return true; }
-        for (Enemy& e : w.e) if (e.on && e.kind == K_KING && !e.lie) { Actor k; k.name = "king"; k.sheet = SH_KING; k.x = k.tx = e.x; k.z = k.tz = e.z; k.yaw = e.yaw; k.clip = "bare"; k.clipAt = now; actors.push_back(k); e.on = 0; const float s = w.p.x < e.x ? -1.f : 1.f; crown = Crown(); crown.on = true; crown.from = {e.x + s * .12f, 0, e.z + .05f}; crown.to = {(e.x + w.p.x) * .5f, 0, std::max(e.z, w.p.z) + ASIDE}; synthSfx(SFX_SWING, .3f, 0, 1.6f); camMode = 1; camFix = {(e.x + w.p.x) * .5f, .75f, (e.z + w.p.z) * .5f}; break; }
+        if (who == "gone") { bust[1].on = false; for (Enemy& e : w.e) if (e.on && e.kind == K_KING && !e.lie) { Actor k; k.name = "king"; k.sheet = SH_KING; k.x = k.tx = e.x; k.z = k.tz = e.z; k.yaw = e.yaw; k.clip = "bare"; k.clipAt = now; k.alphaTo = 0; actors.push_back(k); burst({e.x, 1, e.z}, 50, {1.8f, 1.2f, .5f, 0}, 2, 1, 2); e.on = 0; } return true; }
+        for (const Enemy& e : w.e) if (e.on && e.kind == K_KING && !e.lie) { const float s = w.p.x < e.x ? -1.f : 1.f; crown = Crown(); crown.on = true; crown.from = {e.x + s * .12f, 0, e.z + .05f}; crown.to = {(e.x + w.p.x) * .5f, 0, std::max(e.z, w.p.z) + ASIDE}; synthSfx(SFX_SWING, .3f, 0, 1.6f); camMode = 1; camFix = {(e.x + w.p.x) * .5f, .75f, (e.z + w.p.z) * .5f}; break; }   // he stays: he has one blow left, and gives it bareheaded (bareClip)
         return true; }
     if (o == "lastflake") { fell = who == "off" ? -1 : 0; if (fell == 0) { fellAt = {at(c, 0), 0, at(c, 1)}; fellFor = std::max(.5f, at(c, 2, 5)); } return true; }
     if (o == "puppets") {

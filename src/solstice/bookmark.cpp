@@ -51,6 +51,7 @@ void Director::seek(size_t to) {
         else if (waitFor == W_EXPLORE) { if (reachZ > NO_LINE) w.p.z = reachZ; else if (exitAt.y > 0) { w.p.x = exitAt.x; w.p.z = exitAt.z; } exitAt = {}; stayFor.clear(); gates.clear(); rules.clear(); unsay(); } else if (waitFor == W_SLIP) unsay();
         waitFor = W_NONE; }
     pc = to; actors.erase(std::remove_if(actors.begin(), actors.end(), [](const Actor& a) { return a.alphaTo == 0; }), actors.end()); for (Actor& a : actors) { a.x = a.wasX = a.tx; a.z = a.wasZ = a.tz; a.alpha = a.alphaTo; if (a.clip == "run" || a.clip == "walk") a.clip = a.still; a.ice = a.iceTo; a.sink = a.sinkTo; if (a.tossed >= 0) { a.x = a.tx = a.tossX; a.z = a.tz = a.tossZ; a.lift = 0; a.tossed = -1; } }
+    crown.t = 99;   // it has rolled already
     parts.clear(); chunks.clear(); bust[0].on = bust[1].on = false; sewn = sewTo; bars = barsTo; fade = {0, 0, 0, 1}; fadeSpeed = (float)(1 / DARK); camDist = camDistTo; camPitch = camPitchTo; camUp = camUpTo; }
 bool Director::canGoOn() const {   // not if the chapter has only just begun: there is nothing to lose
     if (mark.op.empty() || mark.op == "chapter" || mark.chapter > unlocked) return false; for (size_t i = chapterAt(mark.chapter) + 1; i < mark.pc; i++) if (landmark(cmds[i].op)) return true; return mark.done || mark.placed; }

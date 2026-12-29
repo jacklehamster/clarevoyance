@@ -52,7 +52,7 @@ def room(w, h, blur, warm):
 def page(name):
     W_, H_ = PW_ * K, PH_ * K; near = name != 'a'; y, x = np.mgrid[0:H_, 0:W_].astype(float); r = np.random.RandomState(3)
     out = room(W_, H_, 70 * K if near else 44 * K, .8)
-    king = dict(E['cold'], gy=.55, open=.74); z = (2.9 if near else 1.15) * K; p, _, _ = portrait('king', king, z, W_, H_, mid=(316, 445) if near else (214, 326)); p[..., :3] *= p[..., 3:]; q = 15 * K if near else 1.9 * K; p = np.dstack([N.gaussian_filter(p[..., i], q) for i in range(4)])
+    king = dict(E['cold'], gy=.55, open=.74); z = (2.9 if near else 1.15) * K; p, _, _ = portrait('kingbare', king, z, W_, H_, mid=(316, 445) if near else (214, 326)); p[..., :3] *= p[..., 3:]; q = 15 * K if near else 1.9 * K; p = np.dstack([N.gaussian_filter(p[..., i], q) for i in range(4)])
     out = out * (1 - p[..., 3:]) + p[..., :3]; out = out * (.50 if near else .92)
     # the blade: `u` along it, `v` across it, from one edge (-1) to the other (1)
     ang, mid, half = (math.radians(-7), (480 * K, 366 * K), 214 * K) if near else (math.radians(-11), (400 * K, 502 * K), 104 * K); dx, dy = x - mid[0], y - mid[1]; u, v0 = dx * math.cos(ang) + dy * math.sin(ang), -dx * math.sin(ang) + dy * math.cos(ang)
