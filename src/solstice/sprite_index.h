@@ -38,6 +38,7 @@ static const SheetDef SHEETS[] = {
   {"skiv",4,1.00f,1,{{"idle",0,4},}},
   {"father",12,1.00f,2,{{"idle",0,4},{"run",4,8},}},
   {"kid",19,0.80f,7,{{"idle",0,4},{"run",4,8},{"sit",12,2},{"doze",14,2},{"blind",16,1},{"look",17,1},{"give",18,1},}},
+  {"monk",23,1.00f,7,{{"idle",0,4},{"run",4,8},{"pick",12,2},{"leaf",14,1},{"yawn",15,2},{"sit",17,2},{"sweep",19,4},}},
   {"lad",16,0.80f,5,{{"idle",0,4},{"run",4,8},{"hide",12,1},{"cry",13,2},{"up",15,1},}},
   {"gown",38,1.00f,10,{{"idle",0,4},{"run",4,8},{"hold",12,4},{"push",16,8},{"abed",24,1},{"situp",25,4},{"edge",29,2},{"slip",31,3},{"rise",34,2},{"look",36,2},}},
   {"wheel",22,1.00f,6,{{"idle",0,4},{"floor",4,2},{"empty",6,1},{"eat",7,4},{"look",11,7},{"play",18,4},}},
@@ -102,6 +103,7 @@ static const unsigned int SHEET_PAL[][42] = {
   {0xdcc4cc,0x7a1e4a,0x3c1030,0xe8dcf0,0xc8bcd8,0x701848,0x9a2850,0xffffff,},
   {0xe8bc98,0x24407e,0x1a2c58,0xe8dcc4,0xe8b04a,0x4a2f2a,0xa83020,0xc8604a,0x2a2a66,0xffffff,},
   {0xf6cfae,0x3a62b0,0xf2ead8,0xe8b04a,0xb8a890,0x5a3830,0xc8361f,0xe4572a,0x2a2a66,0xffffff,0xb8483e,0xf0a48c,0x5a3488,0x8a5cc8,0xd8dcf0,},
+  {0x747a92,0x4e5268,0x96402a,0x6c2a1e,0xe4b690,0xb8a29a,0x3a2420,0x4a2a1c,0xe4dccc,0x8a6a44,0xc09a58,0xd0342c,0x5a2028,},
   {0x8a5cc8,0xe4d0d0,0x5a3488,0x34204c,0xd8dcf0,0xb8b0d0,0xccc4e0,0x3a1c58,0x241a24,0xffffff,},
   {0xe6b898,0x7a3a22,0xb4645a,0xe8e2dc,0x34505e,0xaecac6,0x8fb2ae,0x9a3c1e,0xb4552c,0xf4f4ee,0x8fb0b4,0xeef0ee,},
   {0xe8cfc4,0x9a8c7c,0xb0706c,0xe8e2dc,0x4a6a80,0xb8c4d0,0xd9d2c4,0xece7dc,0x7c4048,0xb89a78,0x9aa2a8,0x222326,0x24303c,0xe4e4e0,0xb02e26,0xd8a860,0x6a3c1e,0xf0d890,},
@@ -133,5 +135,5 @@ static const unsigned int SHEET_PAL[][42] = {
   {0xe6b898,0x7a3a22,0xb4645a,0xe8e2dc,0x34505e,0xf4f2ea,0xd4d2c8,0xeeece4,0xfcfcf8,0x9a3c1e,0xb4552c,},
   {0xe9dfc6,0xc4b594,0x241a22,0x716c74,0x7a4a30,0x9a2430,0x6a1622,0x9a948c,0xa8763c,0xf4ecd4,0xfdf8ea,0xe86a8a,0x4a7a48,0x160e16,},
 };
-enum SheetId { SH_CLARE, SH_SHADOW, SH_GUARD, SH_LANCER, SH_ARCHER, SH_BRUTE, SH_HIRI, SH_HELPER, SH_SPIROLO, SH_DESIRIS, SH_GIANTR, SH_GIANTB, SH_DOLLR, SH_DOLLB, SH_AMBLICO, SH_KING, SH_VILLA, SH_VILLB, SH_VILLC, SH_SEAM, SH_MOTH, SH_KNOT, SH_HARE, SH_STAG, SH_WHALE, SH_CAT, SH_MAN, SH_SNAIL, SH_SKIV, SH_FATHER, SH_KID, SH_LAD, SH_GOWN, SH_WHEEL, SH_MAD, SH_CITYA, SH_CITYB, SH_CITYC, SH_CITYD, SH_CITYE, SH_BOAR, SH_SCRAP, SH_BARE, SH_BEAR, SH_MERCER, SH_DOG, SH_BUSKER, SH_FIDDLE, SH_CARRY, SH_AFLOAT, SH_DOCTOR, SH_SENSEI, SH_PUPIL, SH_CHEF, SH_GRANNY, SH_CAPTAIN, SH_WICK, SH_WHEELG, SH_EATS, SH_GI, SH_BONES, SH_COUNT };
+enum SheetId { SH_CLARE, SH_SHADOW, SH_GUARD, SH_LANCER, SH_ARCHER, SH_BRUTE, SH_HIRI, SH_HELPER, SH_SPIROLO, SH_DESIRIS, SH_GIANTR, SH_GIANTB, SH_DOLLR, SH_DOLLB, SH_AMBLICO, SH_KING, SH_VILLA, SH_VILLB, SH_VILLC, SH_SEAM, SH_MOTH, SH_KNOT, SH_HARE, SH_STAG, SH_WHALE, SH_CAT, SH_MAN, SH_SNAIL, SH_SKIV, SH_FATHER, SH_KID, SH_MONK, SH_LAD, SH_GOWN, SH_WHEEL, SH_MAD, SH_CITYA, SH_CITYB, SH_CITYC, SH_CITYD, SH_CITYE, SH_BOAR, SH_SCRAP, SH_BARE, SH_BEAR, SH_MERCER, SH_DOG, SH_BUSKER, SH_FIDDLE, SH_CARRY, SH_AFLOAT, SH_DOCTOR, SH_SENSEI, SH_PUPIL, SH_CHEF, SH_GRANNY, SH_CAPTAIN, SH_WICK, SH_WHEELG, SH_EATS, SH_GI, SH_BONES, SH_COUNT };
 }
