@@ -77,7 +77,7 @@ Panel panelOf(const Craft& c, bool free, float k, float cx, float size, float t)
 bool Director::caster(int who, V3& p) const {
     if (who < 0) return false; const Craft& c = CRAFTS[who]; if (c.sheet == SH_CLARE) { p = {w.p.x, 0, w.p.z}; return true; }
     for (const Enemy& e : w.e) if (e.on && !e.lie && e.st != E_DEAD && (e.kind == c.kind || (c.sheet == SH_MAN && e.kind == K_MAN))) { p = {e.x, 0, e.z}; if (e.kind != K_MOCHI) return true; }
-    for (const Actor& a : actors) if (a.sheet == c.sheet) { p = {a.x, 0, a.z}; return true; }
+    for (const Actor& a : actors) if (a.sheet == c.sheet || (a.sheet == SH_FALLEN && c.sheet == SH_DESIRIS)) { p = {a.x, 0, a.z}; return true; }
     for (const Enemy& e : w.e) if (e.on && !e.lie && e.kind == c.kind) { p = {e.x, 0, e.z}; return true; }
     return false; }
 

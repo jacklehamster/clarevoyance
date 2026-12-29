@@ -58,11 +58,11 @@ enum PSt : uint8_t { P_FREE, P_STRIKE, P_DASH, P_HURT, P_DEAD, P_ICE };   // P_D
 
 struct Enemy {
     uint8_t kind = 0, st = E_IDLE, on = 0, hidden = 0, lie = 0, atk = 0, seen = 0, var = 0;
-    int16_t t = 0, hp = 1, hpMax = 1, part = 0, cd = 0, flash = 0, evade = 0, combo = 0, cdSide = 0, x0 = 0, wary = 0, fear = 0; int8_t arc = 0; uint8_t nth = 0; float arcYaw = 0;   /* the King: his blow bends, to one side or the other; how many he has struck; the way it was meant */   // x0: where a straw man is in his swing; fear: how long the cat will remember that somebody struck at him
+    int16_t t = 0, hp = 1, hpMax = 1, part = 0, cd = 0, flash = 0, evade = 0, combo = 0, cdSide = 0, x0 = 0, wary = 0, fear = 0; int8_t arc = 0; uint8_t nth = 0, fork = 0; float arcYaw = 0;   /* fork: 1 he shows three blows (FORK_A apart, round arcYaw), 2 he has chosen */   /* the King: his blow bends, to one side or the other; how many he has struck; the way it was meant */   // x0: where a straw man is in his swing; fear: how long the cat will remember that somebody struck at him
     float x = 0, z = 0, yaw = 0, dx = 0, dz = 1, tx = 0, tz = 0, ox = 0, oz = 0;   // ox, oz: where the Captain left the ground
     bool carried() const { return kind == K_MOCHI && var; }                    // in the arms of the man: nothing reaches him there
     bool friendly() const { return kind == K_DESIRIS && var; }                 // Desiris, on the last night: she fights beside Clare
-    bool nobody() const { return kind == K_MAN || carried() || friendly(); }   // not somebody one can fight
+    bool nobody() const { return kind == K_MAN || carried() || friendly() || watches(); } bool watches() const { return kind == K_BONE && var; } bool alone() const { return kind == K_KING && var; }   // not somebody one can fight
     bool swings() const { return kind == K_CAPT && atk == 1 && st == E_WIND && t > CAPT_UP; }   // the Captain, at the end of the chain that his dragon carries off
     bool aloft() const { return swings() || (kind == K_MAD && st != E_STUN && evade > STAND_T / 2); }   // the Doctor on the long legs of his machine: nothing on the ground reaches him. He has to sit down to cast
     bool pricks() const { return (kind == K_DOLLR || kind == K_DOLLB) && atk == 4 && st == E_WIND; }   /* she holds the doll of Clare: her hands are full */ bool ropes() const { return (kind == K_DOLLR || kind == K_DOLLB) && atk == 5 && (st == E_WIND || st == E_STRIKE); } bool unseen() const { return hidden && seen <= 0 && st != E_DEAD; }   // nobody can tell he is there
@@ -115,7 +115,8 @@ float spoolAt(const Trap& t, float clock);         // how far the spool has roll
 // The old guards under the flagstones (chapter 12). One of them if the player has never lost to the King, then more after every defeat. The more
 // there are, the less it is an army: only BONES_FIGHT of them fight at a time, some lose their way or quarrel, and the last ones have better things to do.
 enum BoneRole : uint8_t { B_FIGHT, B_LOST, B_QUARREL, B_DICE, B_HARP, B_COURT, B_COY, B_SLEEP };
-const int BONES_MOST = 18, BONES_FIGHT = 4, BONES_BLIND = 5;   // from BONES_BLIND on, nothing is foreseen of them any more (the user: too much on the screen; it is a handicap, and that is all right)
+const float FORK_A = .52f; const int LAST_SEES = 36, WATCHERS = 10;   // ticks: a little more than half a second; how many of the old guards look on, at least   // between the three blows that the King shows
+const int BONES_MOST = 18, BONES_FIGHT = 3;   // "et plus de 3, ils font n'importe quoi" (the user).   // nothing is ever foreseen of them (the user: "les squelettes on les fait sans prédictions, sinon y'a trop d'UI"): one looks at their swords
 int bonesFor(int defeats); BoneRole boneRole(int nth); inline bool fiery(int kind) { return kind >= K_MATCH && kind <= K_LAMP; } inline bool small(int kind) { return kind == K_SCRAP || kind == K_BONE || fiery(kind); }   // numbered above the great ones, but only soldiers
 // The burnt wood, before Darius (chapter 3; all three are the user's idea, `embers.cpp` draws them). MATCH MEN keep away and throw balls of fire; the first
 // touch does not wound them, it LIGHTS them (Enemy::fear: ticks left to burn), and then they throw themselves at Clare until they have burnt out.
@@ -144,6 +145,8 @@ struct World {
     int16_t herT = 0; uint8_t herN = 0, blowN = 0;   // a blow meant for Desiris, not for Clare: ticks before it lands; how many there have been; how many blows since the last
     float wormX[WORM] = {0}, wormZ[WORM] = {0}, wormHX = 0, wormHZ = 0;   // the rings of the caterpillar, each behind the last; where it lives (it never goes far from there)
     uint8_t bones = 0, bonesUp = 0; int16_t boneT = 0;   // the old guards that the King wakes when Desiris comes: how many are to stand (it depends on how often one has lost: BONES), how many have been woken, ticks before the next
+    uint8_t last = 0;      // the last quarter of the King (the user's idea): Desiris lies on the ground, the old guards have lowered their swords and look on; he is quicker, and Clare sees less far (LAST_SEES)
+    void hush();            // it begins: the old guards leave the middle and stand in a ring
     bool broken = false;   // the Seamstress has gone wrong: she keeps her last and quickest pattern to the end
     float lieX = 0, lieZ = 0, lieCX = 0, lieCZ = 0, lieA = 0; uint8_t lieTrue = 0;   // the garden of lies: where the ten swords cross, the middle of the ring, its first angle, which of the ten is him
     void getUp(std::vector<Ev>* ev);             // the one who was thrown to the ground stands again, and answers
@@ -157,8 +160,8 @@ struct World {
 };
 
 // What Clare sees: the world HORIZON ticks from now, and every blow on the way.
-struct Blow { float x, z, r, yaw; int in; uint8_t kind; float len; int who = -1; };   // kind 0 disc, 1 lane; +8 a lie; +16 certain, whatever Clare does; +32 a piece of a bend; who strikes it
-struct Vision { World at[4]; int when[4]; int n = 0; std::vector<Blow> blows; };
+struct Blow { float x, z, r, yaw; int in; uint8_t kind; float len; int who = -1; };   // kind 0 disc, 1 lane; +8 a lie; +16 certain, whatever Clare does; +32 a piece of a bend; +64 one of three, he has not chosen yet; who strikes it
+struct Vision { World at[4]; int when[4]; int n = 0, far = HORIZON; /* how far she sees */ std::vector<Blow> blows; };
 bool stopsCuts(const Enemy& e);                    // one of those who stop a plain cut
 void train(Enemy& e, int drill);   // a soldier who has just come: how well trained
 bool guarded(int kind);   // the great ones: whoever has the three diamonds

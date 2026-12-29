@@ -75,7 +75,7 @@ def clare_b():
     dd = render(S, lamps, 'ca', Fo, C); v = glow(dd, S, lamps, power=[1.5, 1.5], reach=[130, 130], wrap=.05, sew=.10, thread=.5, amb=.05); st = dd[..., 7] == 7; pz = np.linalg.norm(np.stack([dd[..., 4], dd[..., 5], dd[..., 0]], -1) - (G + u * 150), axis=-1); v[st] = (1.25 - pz[st] / 210) * np.where(dd[..., 1:4][st] @ np.cross(u, unit(A(-.10, -.25, -1))) > 0, 1.0, .42)
     front = shade(dd, S, v, {1: C_SKIN, 2: C_NAIL, 4: GOLD_, 5: CLOTH, 7: STEEL, 8: GRIP}, (.16, .40, .92), rim=(.8, .4, .5), rimc=C_COLD, away=(.5, .8), ink=(1.5, 2.1))
     for w, h, q in hs: say('clare b', w, h, Fo, C, q)
-    hd = Head(Z.CLARE, dict(E['angry'], mouth='open', mo=9, low=.22, iris=.80, crease=.6, open=.66), 588, 222, 1.06, 5); tf = hd.tf; LB = (420, 330, 270); rel = blur(hd.relief(LB, power=2.0, reach=360, sew=0, wrap=.10), 2 * K)
+    hd = Head(Z.CLARE, dict(E['angry'], mouth='line', mw=.86, curl=-.75, low=.22, iris=.80, crease=.6, open=.66), 588, 222, 1.06, 5); tf = hd.tf; LB = (420, 330, 270); rel = blur(hd.relief(LB, power=2.0, reach=360, sew=0, wrap=.10), 2 * K)
     B_ = Solid(); bust(B_, CX, 456, 1.02, 150, True, 36); bd, vb = body(B_, [flatcam(400, 440, 230)], 'cb', 1.3, 260)
     hair = ''
     for pal, n, w, k in ((RED2, 13, 104, 1.1), (RED, 13, 84, .92)):

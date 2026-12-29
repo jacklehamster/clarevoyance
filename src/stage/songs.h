@@ -54,7 +54,9 @@ const Band BANDS[] = {    // the order of the tunes, from TUNE_KNIGHTS on (synth
     // the two of them in the sea: what Deborah played at Clarisse's, slow and low: her keys, a harp, and a bow that sings the tune with her
     {SONG_CORNER, 0, 0, 40, 84, {{PL_KEYS, .058f}, {PL_STRING, .085f}, {PL_PAD, .046f}, {PL_NONE, 0}, {PL_NONE, 0}, {PL_NONE, 0}}, 0, "", "", false, {PL_VIOLIN, .013f}, 0, 0},
     // after a great duel (the user: "la musique après le combat, ça devrait être plus calme"): the tune of the duels, out of breath: a harp, a bell, long voices far away, nobody beats anything
-    {SONG_KNIGHTS, 0, 0, 224, 76, {{PL_BELL, .024f}, {PL_STRING, .150f}, {PL_CHOIR, .016f}, {PL_STRING, .250f}, {PL_PAD, .040f}, {PL_NONE, 0}}, 0, "", "", false}};
+    {SONG_KNIGHTS, 0, 0, 224, 76, {{PL_BELL, .024f}, {PL_STRING, .150f}, {PL_CHOIR, .016f}, {PL_STRING, .250f}, {PL_PAD, .040f}, {PL_NONE, 0}}, 0, "", "", false},
+    // the King and Clare, nobody else: the same tune, faster, and bare: one bow, the bass, and a heart that beats. Those who look on hum
+    {SONG_KNIGHTS, 176, 16, 216, 186, {{PL_VIOLIN, .096f}, {PL_NONE, 0}, {PL_CHOIR, .062f}, {PL_STRING, .300f}, {PL_NONE, 0}, {PL_BASS, .125f}}, .22f, "x..x........", "............", false}};
 const int BAND_COUNT = sizeof BANDS / sizeof *BANDS;
 // ---- recordings: the songs whose notes we do not have. Played as they are; only their speed (hence their pitch) and their loudness change.
 struct Take { const char *file, *title; float speed, gain; };

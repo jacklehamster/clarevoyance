@@ -4477,7 +4477,7 @@ sew 1 .1
 fade 1 1 1 0 1.2
 wait 1.6
 line [tears] I had seen him come home. | Je l'avais vu rentrer.
-say amb [sad>tears] AMBLICO | AMBLICO : King Dev killed him on the road, to see if you could be wrong. You can. He has studied you ever since. | Le Roi Dev l'a tué sur la route, pour voir si tu pouvais te tromper. Tu peux. Depuis, il t'étudie.
+say amb [sad>tears] AMBLICO | AMBLICO : King Donovan killed him on the road, to see if you could be wrong. You can. He has studied you ever since. | Le Roi Donovan l'a tué sur la route, pour voir si tu pouvais te tromper. Tu peux. Depuis, il t'étudie.
 line [angry] And I was running to save him. | Et moi qui courais le sauver.
 say amb [sad>determined] AMBLICO | AMBLICO : There never was a traitor. There is only him. He will die tonight, as in your dream. Look closely at who kills him. | Il n'y a jamais eu de traître. Il n'y a que lui. Il mourra ce soir, comme dans ton rêve. Regarde bien qui le tue.
 let truth
@@ -4620,7 +4620,7 @@ line [worried] Every machine has stopped. Something is still keeping time. | Tou
 camera 8 .32 0 -3
 walk 0 -1.2
 say sm [still] THE SEAMSTRESS | LA COUSEUSE : Tick. | Tic.
-line [doubt] Did Dev build you? | C'est Dev qui t'a construite ?
+line [doubt] Did Donovan build you? | C'est Donovan qui t'a construite ?
 say sm [still>worried] THE SEAMSTRESS | LA COUSEUSE : Tick. Tick. | Tic. Tic.
 line [doubt] She isn't listening. She isn't even looking at me. | Elle n'écoute pas. Elle ne me regarde même pas.
 line And she never changes her mind. She cannot change anything that she is about to do. | Et elle ne change jamais d'avis. Elle ne peut rien changer à ce qu'elle va faire.
@@ -4691,7 +4691,7 @@ line [tired] She never missed a stitch. She never changed her mind, either. | El
 walk 0 -5.4
 line [worried] There is a drawing on her table. It shows tonight: the plaza, the carpet, the King. | Il y a un dessin sur sa table. Il montre ce soir : la place, le tapis, le Roi.
 line [surprised] Where the killer should stand, there is a hole. It is my size. | À la place de l'assassin, il y a un trou. Il est à ma taille.
-line [angry] Dev has planned everything. Even me. | Dev a tout prévu. Même moi.
+line [angry] Donovan has planned everything. Even me. | Donovan a tout prévu. Même moi.
 wait .6
 line [smile] Good thing I am not a machine. | Heureusement que je ne suis pas une machine.
 say desiris [calm>calm] DESIRIS | DESIRIS : She never changed her mind. I was like that, for a long time. It is very restful, and nobody comes to see you. | Elle n'a jamais changé d'avis. J'ai été comme ça, longtemps. C'est très reposant, et personne ne vient te voir.
@@ -4732,17 +4732,17 @@ line [worried] Nobody is standing behind the King. | Personne ne se tient derri�
 say desiris [calm>worried] DESIRIS | DESIRIS : I am here. Do not answer: he must not know it. | Je suis là. Ne réponds pas : il ne doit pas le savoir.
 walk -1.7 -2.4
 camera 7.5 .33 -.4 -3.6
-say king [calm>determined] KING DEV | LE ROI DEV : You are late, Clare. I had the carpet cleaned at noon. | Tu es en retard, Clare. J'ai fait nettoyer le tapis à midi.
+say king [calm>determined] KING DONOVAN | LE ROI DONOVAN : You are late, Clare. I had the carpet cleaned at noon. | Tu es en retard, Clare. J'ai fait nettoyer le tapis à midi.
 line [calm] I was coming to save you. | Je venais vous sauver.
-say king [smile>surprised] KING DEV | LE ROI DEV : I know. I sent you the dream. | Je sais. C'est moi qui t'ai envoyé le rêve.
-say king [calm>worried] KING DEV | LE ROI DEV : Not by magic. I just made sure that you were afraid for me, every night. | Pas par magie. J'ai seulement veillé à ce que tu aies peur pour moi, chaque soir.
+say king [smile>surprised] KING DONOVAN | LE ROI DONOVAN : I know. I sent you the dream. | Je sais. C'est moi qui t'ai envoyé le rêve.
+say king [calm>worried] KING DONOVAN | LE ROI DONOVAN : Not by magic. I just made sure that you were afraid for me, every night. | Pas par magie. J'ai seulement veillé à ce que tu aies peur pour moi, chaque soir.
 line [worried] Why? | Pourquoi ?
-say king [cold>worried] KING DEV | LE ROI DEV : A seer who fears for her King watches his enemies. Never him. | Une voyante inquiète pour son Roi surveille ses ennemis. Jamais lui.
+say king [cold>worried] KING DONOVAN | LE ROI DONOVAN : A seer who fears for her King watches his enemies. Never him. | Une voyante inquiète pour son Roi surveille ses ennemis. Jamais lui.
 line [angry] You killed my father. | Vous avez tué mon père.
-say king [smirk>angry] KING DEV | LE ROI DEV : There she is. Strike, then. I know exactly where. | La voilà. Frappe, alors. Je sais exactement où.
-?father line [determined] There is a hole in your plan, Dev. My father cut it. To my size. | Il y a un trou dans votre plan, Dev. C'est mon père qui l'a découpé. À ma taille.
-?father say king [cold>determined] KING DEV | LE ROI DEV : ...So that is where the scissors went. | ...Voilà donc où étaient passés les ciseaux.
-say king [calm>worried] KING DEV | LE ROI DEV : And you came alone. I saw to that, too. The friend lies. The witch hates everyone. | Et tu es venue seule. À cela aussi, j'ai veillé. L'ami ment. La sorcière déteste tout le monde.
+say king [smirk>angry] KING DONOVAN | LE ROI DONOVAN : There she is. Strike, then. I know exactly where. | La voilà. Frappe, alors. Je sais exactement où.
+?father line [determined] There is a hole in your plan, Donovan. My father cut it. To my size. | Il y a un trou dans votre plan, Donovan. C'est mon père qui l'a découpé. À ma taille.
+?father say king [cold>determined] KING DONOVAN | LE ROI DONOVAN : ...So that is where the scissors went. | ...Voilà donc où étaient passés les ciseaux.
+say king [calm>worried] KING DONOVAN | LE ROI DONOVAN : And you came alone. I saw to that, too. The friend lies. The witch hates everyone. | Et tu es venue seule. À cela aussi, j'ai veillé. L'ami ment. La sorcière déteste tout le monde.
 line [calm] The snowflake on my sleeve says nothing. Good. | Le flocon, sur ma manche, ne dit rien. Tant mieux.
 gone king
 boss king 0 -4.8 92
@@ -4751,13 +4751,13 @@ camera 12 .55 follow
 allow move strike bomb dash sight
 meter 1
 music duel_king
-bossbar KING DEV | LE ROI DEV
+bossbar KING DONOVAN | LE ROI DONOVAN
 hint Three diamonds, then THE BIG ONE: he falls, you get a life back, and he answers with an incantation | Trois losanges, puis LE GRAND COUP : il tombe, tu reprends une vie, et il répond par une incantation
 hint2 Some of his blows BEND: look at the whole ghost, the inside of the bend is safe. He never sees BOMBS coming | Certains de ses coups partent EN COURBE : regarde tout le fantôme, l'intérieur est sûr. Il ne voit jamais venir les BOMBES
 arcanahp 74 king read EACH OF YOUR STEPS | CHACUN DE TES PAS
 arcanahp 55 king read EACH OF YOUR STEPS | CHACUN DE TES PAS
-barkhp 80 king KING DEV | LE ROI DEV : Left. You always go left when you are angry. | À gauche. Tu vas toujours à gauche quand tu es en colère.
-barkhp 62 king KING DEV | LE ROI DEV : Your father stepped back, too. Just like that. | Ton père a reculé, lui aussi. Exactement comme ça.
+barkhp 80 king KING DONOVAN | LE ROI DONOVAN : Left. You always go left when you are angry. | À gauche. Tu vas toujours à gauche quand tu es en colère.
+barkhp 62 king KING DONOVAN | LE ROI DONOVAN : Your father stepped back, too. Just like that. | Ton père a reculé, lui aussi. Exactement comme ça.
 barkfall desiris DESIRIS | DESIRIS : He knows where you will step. He does not know that I am counting his steps. | Il sait où tu vas poser le pied. Il ne sait pas que je compte ses pas, à lui.
 barkfall desiris DESIRIS | DESIRIS : He reads where you are going. So go somewhere else. | Il lit où tu vas. Alors va ailleurs.
 barkfall desiris DESIRIS | DESIRIS : He has studied you for years. He has had no time to study the two of us. | Il t'étudie depuis des années. Nous deux, il n'a pas eu le temps.
@@ -4770,19 +4770,19 @@ bars 1
 camera 8 .34 boss
 stand 2.6
 wait .3
-say king [smirk>determined] KING DEV | LE ROI DEV : Enough. Show me your best blow. | Assez. Montre-moi ton meilleur coup.
-line [determined] Then look one second ahead, Dev. | Alors regarde une seconde plus loin, Dev.
+say king [smirk>determined] KING DONOVAN | LE ROI DONOVAN : Enough. Show me your best blow. | Assez. Montre-moi ton meilleur coup.
+line [determined] Then look one second ahead, Donovan. | Alors regarde une seconde plus loin, Donovan.
 arcana clare>king THE SECOND AHEAD / ALREADY READ | LA SECONDE D'AVANCE / DÉJÀ LU
 stance hurt
 wait .5
 line [surprised] Between two fingers. He caught it between two fingers. | Entre deux doigts. Il l'a arrêtée entre deux doigts.
-say king [calm>worried] KING DEV | LE ROI DEV : You look one second ahead. I read you for ten years. | Toi, tu regardes une seconde plus loin. Moi, je t'ai lue pendant dix ans.
-say king [cold>sad] KING DEV | LE ROI DEV : Nobody is coming to help you, Clare. I planned that, too. | Personne ne viendra t'aider, Clare. Ça aussi, je l'ai prévu.
+say king [calm>worried] KING DONOVAN | LE ROI DONOVAN : You look one second ahead. I read you for ten years. | Toi, tu regardes une seconde plus loin. Moi, je t'ai lue pendant dix ans.
+say king [cold>sad] KING DONOVAN | LE ROI DONOVAN : Nobody is coming to help you, Clare. I planned that, too. | Personne ne viendra t'aider, Clare. Ça aussi, je l'ai prévu.
 wait .5
 sfx ice
 flake 2
 wait .9
-say king [surprised>surprised] KING DEV | LE ROI DEV : ...It is snowing. Indoors. | ...Il neige. À l'intérieur.
+say king [surprised>surprised] KING DONOVAN | LE ROI DONOVAN : ...It is snowing. Indoors. | ...Il neige. À l'intérieur.
 sfx ice
 flake 0
 actor desiris desiris 3.2 -1.2 -120
@@ -4790,10 +4790,10 @@ wait .8
 say desiris [cold>surprised] DESIRIS WINTER | DESIRIS WINTER : Equally. I hate everyone EQUALLY. You never listen. | Autant. Je déteste tout le monde AUTANT. Vous n'écoutez jamais.
 line [surprised] You left your lake! | Vous avez quitté votre lac !
 say desiris [calm>smile] DESIRIS | DESIRIS : That snowflake is a door. You have carried it on your sleeve for days. Did you think that it was jewellery? | Ce flocon est une porte. Tu le portes sur ta manche depuis des jours. Tu croyais que c'était un bijou ?
-say king [surprised>determined] KING DEV | LE ROI DEV : You were not part of the plan. | Vous n'étiez pas prévue.
+say king [surprised>determined] KING DONOVAN | LE ROI DONOVAN : You were not part of the plan. | Vous n'étiez pas prévue.
 say desiris [cold>determined] DESIRIS | DESIRIS : No. Nobody asked me. It is rather the story of my life. | Non. Personne ne m'a demandé mon avis. C'est un peu l'histoire de ma vie.
-say king [calm>worried] KING DEV | LE ROI DEV : Two against one, then. The old guard sleeps under these stones. They swore to serve the crown. | Deux contre un, donc. La vieille garde dort sous ces dalles. Ils ont juré de servir la couronne.
-say king [smirk>surprised] KING DEV | LE ROI DEV : Nobody ever told them that they could stop. | Personne ne leur a jamais dit qu'ils pouvaient arrêter.
+say king [calm>worried] KING DONOVAN | LE ROI DONOVAN : Two against one, then. The old guard sleeps under these stones. They swore to serve the crown. | Deux contre un, donc. La vieille garde dort sous ces dalles. Ils ont juré de servir la couronne.
+say king [smirk>surprised] KING DONOVAN | LE ROI DONOVAN : Nobody ever told them that they could stop. | Personne ne leur a jamais dit qu'ils pouvaient arrêter.
 sfx slam
 shake .8
 wait .5
@@ -4806,19 +4806,17 @@ camera 12.5 .55 follow
 allow move strike bomb dash sight
 meter 1
 music duel_king
-bossbar KING DEV | LE ROI DEV
+bossbar KING DONOVAN | LE ROI DONOVAN
 hint Desiris lays FROST between you and him. Stand behind it: when he crosses it, he freezes. Then {strike}! | Desiris pose du GIVRE entre lui et toi. Reste derrière : s'il le traverse, il gèle. Alors {strike} !
 hint2 Do not run around the frost. Let him come THROUGH it, then strike as much as you can | Ne contourne pas le givre. Laisse-le venir AU TRAVERS, puis frappe autant que tu peux
 hint2 He never sees BOMBS coming either: {bomb} at his ghost, then {strike} | Il ne voit pas venir les BOMBES non plus : {bomb} sur son fantôme, puis {strike}
 bark desiris DESIRIS | DESIRIS : Stand behind my frost. Try to look afraid. | Reste derrière mon givre. Essaie d'avoir l'air effrayée.
-barkdown clare CLARE | CLARE : Get up! | Relève-toi !
+barkdown clare CLARE | CLARE : Get up! | Relevez-vous !
 barkdown desiris DESIRIS | DESIRIS : He turned his back to you. Did you at least use it? | Il te tournait le dos. Tu en as profité, au moins ?
 barkdown desiris DESIRIS | DESIRIS : I am only resting. On the floor. | Je me repose. Par terre.
-arcanahp 26 king read:1 EACH OF YOUR STEPS | CHACUN DE TES PAS
-arcanahp 13 king read:1 EACH OF YOUR STEPS | CHACUN DE TES PAS
-barkhp 32 king KING DEV | LE ROI DEV : Which of you... am I supposed to read? | Laquelle de vous deux... suis-je censé lire ?
-barkhp 19 king DESIRIS | DESIRIS : He is looking at me. Now, Clare. | C'est moi qu'il regarde. Maintenant, Clare.
-barkhp 9 king KING DEV | LE ROI DEV : ...I did not foresee that. | ...Ça, je ne l'avais pas prévu.
+arcanahp 30 king read:1 EACH OF YOUR STEPS | CHACUN DE TES PAS
+barkhp 34 king KING DONOVAN | LE ROI DONOVAN : Which of you... am I supposed to read? | Laquelle de vous deux... suis-je censé lire ?
+barkhp 27 king DESIRIS | DESIRIS : He is looking at me. Now, Clare. | C'est moi qu'il regarde. Maintenant, Clare.
 barkfall desiris DESIRIS | DESIRIS : He wakes more of them each time you lie down. I suggest that you stop lying down. | Il en réveille davantage chaque fois que tu t'allonges. Je te suggère d'arrêter de t'allonger.
 barkfall desiris DESIRIS | DESIRIS : My frost does nothing to them. They have nothing left to be cold with. | Mon givre ne leur fait rien. Ils n'ont plus rien pour avoir froid.
 barkfall desiris DESIRIS | DESIRIS : There are so many that I cannot see what they will do. Neither can you. Watch their arms. | Ils sont si nombreux que je ne vois plus ce qu'ils vont faire. Toi non plus. Regarde leurs bras.
@@ -4826,24 +4824,117 @@ barkfall desiris DESIRIS | DESIRIS : I did not cross a kingdom to watch you lie 
 barkfall desiris DESIRIS | DESIRIS : One of them is playing the harp. Badly. I would like to finish this before he starts again. | L'un d'eux joue de la harpe. Mal. J'aimerais qu'on en finisse avant qu'il recommence.
 barkfall desiris DESIRIS | DESIRIS : Behind the frost, Clare. BEHIND. It is a simple word. | Derrière le givre, Clare. DERRIÈRE. C'est un mot simple.
 barkfall desiris DESIRIS | DESIRIS : He has studied you for years. He has had one minute to study the two of us. | Il t'étudie depuis des années. Nous deux, il n'a eu qu'une minute.
-mercy 1
+mercy 23
 truce 0
+fight
+music none
+allow
+bars 1
+# --- THE LAST QUARTER (the user's idea): Desiris falls and does not get up, the old guards lower their swords, and nobody is left but the two of them
+fade 1 1 1 1 .08
+sfx slam
+wait .25
+cleared guests
+friendgone stays
+actor king king -3.0 -1.6 90
+actor desiris desiris 3.6 -3.4 -70
+clare 1.5 -1.2 -90
+camera 7.2 .26 -.5 -1.7
+fade 0 0 0 0 .6
+wait .9
+say king [pain>determined] KING DONOVAN | LE ROI DONOVAN : I understand, now. I cannot read two people at once. | J'ai compris. Je ne peux pas lire deux personnes à la fois.
+say king [cold>worried] KING DONOVAN | LE ROI DONOVAN : But I know what SHE will do, if I strike YOU. | Mais je sais ce qu'ELLE fera, si je te frappe, TOI.
+pose king windup
+wait .35
+move king .35 -1.25 17
+sfx slip
+move desiris .95 -1.3 14
+wait .16
+page fallen_a cut
+sfx hit
+sfx slam
+shake 1
+wait 1.1
+page fallen_b cut
+sfx heart
+wait 1.7
+fade 0 0 0 1 .1
+wait .15
+page off
+gone desiris
+actor desiris fallen .95 -1.0 90
+actor king king -1.5 -1.7 80
+clare 1.9 -1.9 -60
+low .75 -1.0 3.1 .50
+wait .5
+fade 0 0 0 0 .5
+wait .9
+line [surprised] Desiris! | Desiris !
+wait .3
+pose desiris look
+say desiris [tired>worried] DESIRIS | DESIRIS : I am only resting. On the floor. | Je me repose. Par terre.
+line [worried] Get up. Please. | Relève-toi. S'il te plaît.
+say desiris [sad>tears] DESIRIS | DESIRIS : Not this time. | Pas cette fois.
+pose desiris shut
+sfx ice
+wait 1.4
+low off
+camera 10.5 .36 0 -1.4
+move king -3.4 -1.6 1.6
+wait 1.2
+say king [cold>angry] KING DONOVAN | LE ROI DONOVAN : Now the girl. All of you! | La fille, maintenant. Tous !
+hush
+wait 1.7
+low 0 -8.3 4.4 1.05
+wait 2.0
+line [surprised] They have lowered their swords. | Ils ont baissé leurs épées.
+low off
+line [determined] They are looking at him. Not at me. | C'est lui qu'ils regardent. Pas moi.
+say king [surprised>determined] KING DONOVAN | LE ROI DONOVAN : You SWORE! | Vous avez JURÉ !
+wait 1.2
+say king [cold>determined] KING DONOVAN | LE ROI DONOVAN : Alone, then. I am faster alone. | Seul, alors. Seul, je vais plus vite.
+line [worried] I cannot see a whole second ahead any more. Barely half of one. | Je ne vois plus une seconde entière devant moi. À peine la moitié.
+line [determined] Half will do. | La moitié suffira.
+gone king
+boss king -3.4 -1.6 23 92
+truce 0
+bars 0
+camera 12 .50 follow
+allow move strike bomb dash sight
+music duel_alone
+bossbar KING DONOVAN | LE ROI DONOVAN
+hint He is faster, and you see less far. Keep away, let him strike, THEN {strike} | Il est plus rapide, et tu vois moins loin. Garde tes distances, laisse-le frapper, PUIS {strike}
+arcanahp 12 king read:1 EACH OF YOUR STEPS | CHACUN DE TES PAS
+barkhp 17 king KING DONOVAN | LE ROI DONOVAN : Why are they looking at me like that? | Qu'est-ce qu'ils ont à me regarder comme ça ?
+barkhp 7 king KING DONOVAN | LE ROI DONOVAN : ...I did not foresee that. | ...Ça, je ne l'avais pas prévu.
+barkfall desiris DESIRIS | DESIRIS : Get up, Clare. One of us has to. | Relève-toi, Clare. Il en faut bien une.
+barkfall desiris DESIRIS | DESIRIS : I can see you from here. He strikes, he breathes, and THEN you go. | Je te vois, d'ici. Il frappe, il souffle, et LÀ, tu y vas.
+barkfall desiris DESIRIS | DESIRIS : I am not cold. I am never cold. Look at him, not at me. | Je n'ai pas froid. Je n'ai jamais froid. Regarde-le, lui, pas moi.
+mercy 1
 fight
 music none
 allow
 bars 1
 camera 8.5 .34 boss
 stand 2
-say desiris [cold>determined] DESIRIS | DESIRIS : Together. On your second. | Ensemble. À ta seconde.
-arcana clare+desiris SOLSTICE | SOLSTICE
+low .75 -1.0 3.1 .50
+wait .7
+pose desiris look
+say desiris [tired>worried] DESIRIS | DESIRIS : Clare. Your sword. | Clare. Ton épée.
+pose desiris lift
+sfx ice
+wait 1.1
+low off
+arcana desiris+clare SOLSTICE | SOLSTICE
 wait .6
 sword out
 line [determined] My blade stops on his collar. There is frost on it. | Ma lame s'arrête sur son col. Elle est couverte de givre.
 wait .3
-say king [pain>angry] KING DEV | LE ROI DEV : Well? You have seen it a thousand times. Finish it. | Eh bien ? Tu l'as vu mille fois. Finis-en.
+say king [pain>angry] KING DONOVAN | LE ROI DONOVAN : Well? You have seen it a thousand times. Finish it. | Eh bien ? Tu l'as vu mille fois. Finis-en.
 line [worried] He is right. This is my dream. The raised hand. The King falls. | Il a raison. C'est mon rêve. La main levée. Le Roi tombe.
 line [worried] The killer wore a hood. I never saw a face under it. | L'assassin portait une capuche. Dessous, je n'ai jamais vu de visage.
 line [sad] I never asked who it was. | Je ne me suis jamais demandé qui c'était.
+pose desiris look
 say desiris [sad>surprised] DESIRIS | DESIRIS : I asked you. On the lake. | Moi, je te l'ai demandé. Sur le lac.
 page mirror_a cut
 wait 3.2
@@ -4860,7 +4951,7 @@ page off
 wait .8
 line [surprised] It was me. The killer in my dream is me. | C'était moi. L'assassin de mon rêve, c'est moi.
 line [determined] No. I will not kill you. | Non. Je ne vous tuerai pas.
-say king [smirk>determined] KING DEV | LE ROI DEV : And you lower your sword. That, too, I expected. | Et tu baisses ton épée. Ça aussi, je m'y attendais.
+say king [smirk>determined] KING DONOVAN | LE ROI DONOVAN : And you lower your sword. That, too, I expected. | Et tu baisses ton épée. Ça aussi, je m'y attendais.
 bars 0
 allow move dash
 camera 12 .55 follow
@@ -4874,23 +4965,36 @@ camera 7.5 .34 boss
 music none
 wait 1.0
 stand 1.9
-say king [surprised>calm] KING DEV | LE ROI DEV : You... did not throw anything. | Tu... n'as rien lancé.
+say king [surprised>calm] KING DONOVAN | LE ROI DONOVAN : You... did not throw anything. | Tu... n'as rien lancé.
 line [determined] I did. In my dream, the first night. | Si. Dans mon rêve, la première nuit.
 line [smile] My father's bombs always go off late. | Les bombes de mon père explosent toujours en retard.
-say king [smile>sad] KING DEV | LE ROI DEV : ...That is very good, Clare. | ...C'est très bien joué, Clare.
+say king [smile>sad] KING DONOVAN | LE ROI DONOVAN : ...That is very good, Clare. | ...C'est très bien joué, Clare.
 wait .5
 camera 5.2 .22 boss
 crown
-wait 5.6
+wait .55
+dismiss
+wait 5.0
 crown gone
 sfx bell
 wait 2.2
 camera 7.5 .30 boss
 line [calm] The dream was true. | Le rêve disait vrai.
 line [tired] I was the one who was wrong. I had not recognised myself. | C'est moi qui me trompais. Je ne m'y étais pas reconnue.
+camera 6.4 .26 1.4 -1.2
+walk 2.1 -1.3
+wait .3
+line [smile] It is over. Give me your hand. | C'est fini. Donne-moi ta main.
+say desiris [tired>smile] DESIRIS | DESIRIS : The floor is cold. And I am the one saying it. | Le sol est froid. Et c'est moi qui le dis.
+actor desiris desiris 1.0 -1.2 80
+pose desiris kneel
+sfx ice
+wait .9
+pose desiris idle
+wait .5
 say desiris [calm>tired] DESIRIS | DESIRIS : You lowered your sword. I would not have. | Tu as baissé ton épée. Moi, je ne l'aurais pas fait.
-line [smile] I know. You would have aimed well, too. | Je sais. Et vous auriez bien visé.
-say desiris [sad>sad] DESIRIS | DESIRIS : When Aiden died I froze everything, so that nothing would ever happen again. Tonight something happened. I was standing in the middle of it. | Quand Aiden est mort, j'ai tout gelé, pour que plus rien n'arrive. Ce soir, il est arrivé quelque chose. Et j'étais au milieu.
+line [smile] I know. You would have aimed well, too. | Je sais. Et tu aurais bien visé.
+say desiris [sad>sad] DESIRIS | DESIRIS : When Aiden died I froze everything, so that nothing would ever happen again. Tonight something happened. I was lying in the middle of it. | Quand Aiden est mort, j'ai tout gelé, pour que plus rien n'arrive. Ce soir, il est arrivé quelque chose. Et j'étais allongée au milieu.
 line [smile] And? | Et alors ?
 say desiris [cold>smile] DESIRIS | DESIRIS : Loud. Badly lit. ...Keep the snowflake. Doors are useful. | Bruyant. Mal éclairé. ...Garde le flocon. Une porte, ça sert.
 friendgone

@@ -274,11 +274,11 @@ and even finding them requires focus under sensory chaos.*
 
 ---
 
-### Final Boss: King Dev
+### Final Boss: King Donovan
 The King's castle is exactly as Clare saw it in her dream. The winter solstice banners.
 The cobblestones. The torches.
 
-King Dev has no magical power whatsoever. What he has is rarer and more dangerous —
+King Donovan has no magical power whatsoever. What he has is rarer and more dangerous —
 a complete understanding of how Clare thinks. He has studied her, perhaps for years.
 He fakes attacks with perfect precision, drawing her shims toward ghosts. He speaks
 to her quietly and deliberately during combat, finding the places where doubt lives
@@ -419,4 +419,4 @@ He does not need to be explained. His inexplicability is the point.
 | Twin Dolls | Precision | Perfect mirroring — dodging one leads into the other |
 | Amblico | Trust | Shims are corrupted — some false, some missing |
 | Skivana | Focus | All senses are unreliable — only the gift can be trusted |
-| King Dev | Certainty | No magic — just a man who has studied Clare deeply |
+| King Donovan | Certainty | No magic — just a man who has studied Clare deeply |

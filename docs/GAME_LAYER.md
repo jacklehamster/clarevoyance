@@ -224,7 +224,7 @@ Exact values TBD during tuning.
 - All AI must be **deterministic**: state transitions are functions of sim time and
   observable game events only. No `rand()` without a seeded RNG.
 - AI is defined in data files where possible (see Event System below).
-- Complex bosses (Hiri, King Dev) may have hand-coded C++ AI modules in `src/game/ai/`.
+- Complex bosses (Hiri, King Donovan) may have hand-coded C++ AI modules in `src/game/ai/`.
 
 ### State Machine Pattern
 
@@ -249,7 +249,7 @@ See [STORY.md](STORY.md) for character details. AI notes:
   Implemented as two AI agents sharing a mirrored state machine.
 - **Amblico** — corrupts Clare's clairvoyance. His presence causes shims to show *false*
   positions. Implemented by injecting noise into the lookahead output, not the sim itself.
-- **King Dev** — no magic; psychologically manipulates Clare's shims. Fakes wind-ups,
+- **King Donovan** — no magic; psychologically manipulates Clare's shims. Fakes wind-ups,
   speaks during combat. AI reads Clare's dodge history to find exploitable patterns.
 
 ---

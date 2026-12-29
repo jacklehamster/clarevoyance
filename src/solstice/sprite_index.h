@@ -76,6 +76,14 @@ static const SheetDef SHEETS[] = {
   {"sheath",37,1.00f,9,{{"idle",0,6},{"run",6,8},{"slash",14,5},{"slash2",19,5},{"dash",24,2},{"hurt",26,2},{"kneel",28,3},{"vow",31,2},{"fall",33,4},}},
   {"wolf",24,1.20f,8,{{"idle",0,4},{"run",4,6},{"windup",10,3},{"strike",13,2},{"recover",15,2},{"hurt",17,1},{"die",18,3},{"grin",21,3},}},
   {"maw",27,1.50f,10,{{"idle",0,4},{"run",4,6},{"windup",10,3},{"strike",13,2},{"recover",15,2},{"hurt",17,1},{"die",18,3},{"grin",21,3},{"rear",24,2},{"slam",26,1},}},
+  {"glut",24,1.12f,10,{{"idle",0,3},{"run",3,6},{"windup",9,2},{"strike",11,2},{"recover",13,2},{"hurt",15,1},{"die",16,3},{"rear",19,2},{"flop",21,1},{"stuck",22,2},}},
+  {"waltz",23,1.06f,9,{{"idle",0,3},{"run",3,6},{"windup",9,2},{"strike",11,2},{"recover",13,2},{"hurt",15,1},{"die",16,3},{"spin",19,3},{"curtsy",22,1},}},
+  {"coward",22,1.04f,9,{{"idle",0,3},{"run",3,6},{"windup",9,2},{"strike",11,2},{"recover",13,2},{"hurt",15,1},{"die",16,3},{"cower",19,2},{"trip",21,1},}},
+  {"spouse",21,1.08f,8,{{"idle",0,3},{"run",3,6},{"windup",9,2},{"strike",11,2},{"recover",13,2},{"hurt",15,1},{"die",16,3},{"shout",19,2},}},
+  {"consort",21,1.04f,8,{{"idle",0,3},{"run",3,6},{"windup",9,2},{"strike",11,2},{"recover",13,2},{"hurt",15,1},{"die",16,3},{"shout",19,2},}},
+  {"pip",12,1.00f,5,{{"idle",0,3},{"run",3,6},{"push",9,1},{"sit",10,1},{"bare",11,1},}},
+  {"iron",22,1.12f,10,{{"idle",0,3},{"run",3,6},{"windup",9,2},{"strike",11,2},{"recover",13,2},{"hurt",15,1},{"die",16,3},{"leap",19,1},{"land",20,1},{"kneel",21,1},}},
+  {"fallen",7,1.02f,4,{{"idle",0,1},{"shut",1,1},{"look",2,2},{"lift",4,3},}},
 };
 // the colours of each sheet, by material (0xRRGGBB)
 static const unsigned int SHEET_PAL[][42] = {
@@ -148,6 +156,14 @@ static const unsigned int SHEET_PAL[][42] = {
   {0xf6cfae,0xf2ead8,0xe8b04a,0x4a2f2a,0x24407e,0xe8b04a,0xc8361f,0xe4572a,0x2a2a66,0x2b3f74,0xcfc6d6,0xdff4ff,0xffffff,0xb8483e,0xf0a48c,0x5a2036,0x2a1c34,},
   {0x1b1a26,0x34323f,0x55525f,0x5e1a34,0x6a1626,0x2e060e,0xa83046,0xf4ecd8,0x060408,0xd8f070,0x0b080e,0xcfc4b4,0x9c2a44,},
   {0x14121c,0x2a2636,0x47415a,0x5e1a34,0x6a1626,0x2e060e,0xa83046,0xf4ecd8,0x060408,0xffc848,0x0b080e,0xcfc4b4,0x9c2a44,},
+  {0x5a2a6a,0x2c1438,0xf4c8b0,0xd8ac50,0xf0e6d8,0xd8a440,0x16121a,0xdfe6f0,0x6a4228,0xd02a3a,0xa84a42,0xc8a0d8,0xffffff,},
+  {0x1e4a7a,0x0e2848,0xe8c4aa,0x2a1814,0xa8d4f0,0xd8a440,0x16121a,0xdfe6f0,0x6a4228,0x60b8f0,0xa84a42,0xece4d8,0xffffff,},
+  {0xb08a2c,0x5c4414,0xf0d8c4,0x9a9484,0xf4eee0,0xd8a440,0x16121a,0xdfe6f0,0x6a4228,0xd02a3a,0xa84a42,0xece4d8,0xffffff,},
+  {0x4a6a3a,0x2a1c10,0xdc9e78,0xa8481c,0xe8dcc8,0xd8a440,0x16121a,0xdfe6f0,0x6a4228,0xd02a3a,0xa84a42,0x5a3e26,0xffffff,0xc4a47c,},
+  {0xb04e24,0x5c220e,0xecc0a0,0x7a3a16,0xf4e4cc,0xd8a440,0x16121a,0xdfe6f0,0x6a4228,0xd02a3a,0xa84a42,0xece4d8,0xffffff,0x2a2c34,},
+  {0x5a8ac8,0x26406c,0xf4d0b4,0x4a2c18,0xf4ecdc,0xd8a440,0x16121a,0xdfe6f0,0x6a4228,0xd02a3a,0xa84a42,0xece4d8,0xffffff,},
+  {0x4a5468,0x232a38,0xe0bca2,0xd2ccc4,0x7a1420,0xd8a440,0x16121a,0xdfe6f0,0x6a4228,0x9aa4b4,0xa84a42,0xece4d8,0xffffff,},
+  {0xe6e4f4,0x7fb8e0,0xcfeaff,0xeaf4ff,0xa8cdf0,0xb8f0ff,0x2458a8,0x2a4a86,0xffffff,},
 };
-enum SheetId { SH_CLARE, SH_SHADOW, SH_GUARD, SH_LANCER, SH_ARCHER, SH_BRUTE, SH_HIRI, SH_HELPER, SH_SPIROLO, SH_DESIRIS, SH_GIANTR, SH_GIANTB, SH_DOLLR, SH_DOLLB, SH_AMBLICO, SH_KING, SH_VILLA, SH_VILLB, SH_VILLC, SH_SEAM, SH_MOTH, SH_KNOT, SH_HARE, SH_STAG, SH_WHALE, SH_CAT, SH_MAN, SH_SNAIL, SH_SKIV, SH_FATHER, SH_KID, SH_MONK, SH_LAD, SH_GOWN, SH_WHEEL, SH_MAD, SH_CITYA, SH_CITYB, SH_CITYC, SH_CITYD, SH_CITYE, SH_BOAR, SH_SCRAP, SH_BARE, SH_BEAR, SH_MERCER, SH_DOG, SH_BUSKER, SH_FIDDLE, SH_CARRY, SH_AFLOAT, SH_DOCTOR, SH_SENSEI, SH_PUPIL, SH_CHEF, SH_GRANNY, SH_CAPTAIN, SH_WICK, SH_WHEELG, SH_EATS, SH_GI, SH_BONES, SH_MATCH, SH_GRUB, SH_LAMPION, SH_BENCH, SH_SHEATH, SH_WOLF, SH_MAW, SH_COUNT };
+enum SheetId { SH_CLARE, SH_SHADOW, SH_GUARD, SH_LANCER, SH_ARCHER, SH_BRUTE, SH_HIRI, SH_HELPER, SH_SPIROLO, SH_DESIRIS, SH_GIANTR, SH_GIANTB, SH_DOLLR, SH_DOLLB, SH_AMBLICO, SH_KING, SH_VILLA, SH_VILLB, SH_VILLC, SH_SEAM, SH_MOTH, SH_KNOT, SH_HARE, SH_STAG, SH_WHALE, SH_CAT, SH_MAN, SH_SNAIL, SH_SKIV, SH_FATHER, SH_KID, SH_MONK, SH_LAD, SH_GOWN, SH_WHEEL, SH_MAD, SH_CITYA, SH_CITYB, SH_CITYC, SH_CITYD, SH_CITYE, SH_BOAR, SH_SCRAP, SH_BARE, SH_BEAR, SH_MERCER, SH_DOG, SH_BUSKER, SH_FIDDLE, SH_CARRY, SH_AFLOAT, SH_DOCTOR, SH_SENSEI, SH_PUPIL, SH_CHEF, SH_GRANNY, SH_CAPTAIN, SH_WICK, SH_WHEELG, SH_EATS, SH_GI, SH_BONES, SH_MATCH, SH_GRUB, SH_LAMPION, SH_BENCH, SH_SHEATH, SH_WOLF, SH_MAW, SH_GLUT, SH_WALTZ, SH_COWARD, SH_SPOUSE, SH_CONSORT, SH_PIP, SH_IRON, SH_FALLEN, SH_COUNT };
 }

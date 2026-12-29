@@ -232,6 +232,16 @@ void theKingsBlowBends() {
         if (st == E_STRIKE && e.st == E_RECOVER && e.arc && !lane.empty()) { const Blow& b = lane.back(); const float L = b.len - .6f; off = std::fmax(off, std::hypot(b.x + std::sin(b.yaw) * L - e.x, b.z + std::cos(b.yaw) * L - e.z)); bow = std::fmax(bow, far); seen++; lane.clear(); } }
     std::printf("solstice: %d blows of the King bent (%d to one side, %d to the other), %.2f m out of the straight line, ending %.2f m from the ghost at most\n", seen, sides[0], sides[1], bow, off); CHECK(seen > 5 && sides[0] && sides[1]); CHECK(bow > 1.2f && off < .35f); }
 
+// Three ways are shown; he takes the one she is in when he chooses, and once he has chosen he does not change his mind.
+void theKingShowsThreeBlows() {
+    int seen = 0, lured = 0, side[3] = {0, 0, 0}, hurt = 0;
+    for (int seed = 1; seed <= 6; seed++) { World w; w.rng = seed * 7919; w.b.round = 12; w.p.z = 3; w.spawn(K_KING, 0, 0, 200); Vision v; float to = 0; bool open = false, chosen = false;
+        for (int i = 0; i < 60 * HZ; i++) { Enemy& e = w.e[0]; w.p.hp = PLAYER_HP; if (e.st != E_WIND || !e.fork) { e.x = e.z = 0; w.p.x = 0; w.p.z = 3; } foresee(w, v, false); int three = 0; for (const Blow& b : v.blows) three += (b.kind & 64) != 0;
+            if (e.fork == 1 && e.st == E_WIND) { const int q = seen % 3 - 1; const float a = e.arcYaw + q * FORK_A; w.p.x = e.x + std::sin(a) * 3; w.p.z = e.z + std::cos(a) * 3; open |= three == 3; CHECK(three == 0 || three == 3); }
+            if (e.fork == 2 && e.st == E_WIND) { if (!chosen) { chosen = true; to = e.yaw; const int q = seen % 3 - 1; lured += std::fabs(std::remainder(to - e.arcYaw - q * FORK_A, 6.2831853f)) < .01f; side[q + 1]++; } CHECK(three == 0 && e.yaw == to); w.p.x = e.x + std::cos(to) * 2.2f; w.p.z = e.z - std::sin(to) * 2.2f; }
+            const int had = w.hurtsTaken; w.step(Input(), nullptr); if (chosen && w.e[0].st == E_STRIKE) hurt += w.hurtsTaken - had; if (chosen && w.e[0].st == E_RECOVER) { CHECK(open); seen++; chosen = open = false; } } }
+    std::printf("solstice: the King showed three blows %d times, and took the one she was in %d times (%d, %d, %d); beside it she was touched %d times\n", seen, lured, side[0], side[1], side[2], hurt); CHECK(seen >= 9 && lured == seen && side[0] && side[1] && side[2] && !hurt); }
+
 // The Captain (chapter 2): carried off by his dragon he comes down exactly where the ghost said, whatever Clare does, and a bomb thrown there finds him.
 void theCaptainComesDownWhereSheSaw() {
     auto capt = [](World& w) { w.b.round = 7.4f; w.canBomb = w.canDash = 1; w.p.z = 3.5f; w.spawn(K_CAPT, 0, -3, 42); }; Score h = fights(12, false, capt), r = fights(12, true, capt, 150);
@@ -407,12 +417,23 @@ void theBurntWoodIsRead() {      // reading wins every time; whoever only hammer
         std::printf("solstice: 12 times %s: reading wins %d (%d wounds, %d s), hammering %d (%d wounds, %d s)\n", m.what, won[0], hurts[0], secs[0] / 12, won[1], hurts[1], secs[1] / 12); CHECK(won[0] >= 10); } }
 
 void theOldGuardIsNoArmy() {
-    CHECK(bonesFor(0) == 1); for (int n = 1; n < 12; n++) CHECK(bonesFor(n) >= bonesFor(n - 1) && bonesFor(n) <= BONES_MOST); CHECK(bonesFor(50) == BONES_MOST && K_DUMMY + 1 == K_COUNT && MAX_E >= BONES_MOST + 2);
+    CHECK(bonesFor(0) == 1); for (int n = 1; n < 12; n++) CHECK(bonesFor(n) >= bonesFor(n - 1) && bonesFor(n) <= BONES_MOST); CHECK(bonesFor(50) == BONES_MOST && K_DUMMY + 1 == K_COUNT && MAX_E >= BONES_MOST + 2); for (int n = 0; n < BONES_MOST; n++) CHECK((boneRole(n) == B_FIGHT) == (n < BONES_FIGHT));
     int won[3] = {0, 0, 0}, most = 0; const int LOST[3] = {0, 4, 7};
     for (int k = 0; k < 3; k++) for (int seed = 1; seed <= 12; seed++) { World w; w.rng = seed * 7919; w.b.round = 10; w.p.z = 4; w.mercy = 1; w.spawn(K_KING, 0, -4, 38); w.join(3, 0); w.bones = (uint8_t)bonesFor(LOST[k]); w.boneT = 90; Vision v; int i = 0;
-        for (; i < 120 * HZ && !w.truce && w.p.st != P_DEAD; i++) { foresee(w, v, false); if (w.bones >= BONES_BLIND) for (const Blow& b : v.blows) CHECK(b.who < 0 || w.e[b.who].kind != K_BONE); w.step(botPlay(w, v), nullptr); int n = 0, at = 0; for (const Enemy& e : w.e) if (e.on && e.kind == K_BONE) { n++; at += boneRole(e.nth) == B_FIGHT && (e.st == E_WIND || e.st == E_STRIKE); if (e.st == E_ENTER && e.t == 0) CHECK(std::hypot(e.x - w.p.x, e.z - w.p.z) > 1); } CHECK(n <= w.bones && at <= 3); most = std::max(most, n); }
+        for (; i < 120 * HZ && !w.truce && w.p.st != P_DEAD; i++) { foresee(w, v, false); for (const Blow& b : v.blows) CHECK(b.who < 0 || w.e[b.who].kind != K_BONE); w.step(botPlay(w, v), nullptr); int n = 0, at = 0; for (const Enemy& e : w.e) if (e.on && e.kind == K_BONE) { n++; at += boneRole(e.nth) == B_FIGHT && (e.st == E_WIND || e.st == E_STRIKE); if (e.st == E_ENTER && e.t == 0) CHECK(std::hypot(e.x - w.p.x, e.z - w.p.z) > 1); } CHECK(n <= w.bones && at <= 3); most = std::max(most, n); }
         won[k] += w.truce; if (w.truce) { for (int j = 0; j < 100; j++) w.step(Input(), nullptr); for (const Enemy& e : w.e) CHECK(!(e.on && e.kind == K_BONE)); } }
     std::printf("solstice: 12 duels with the King and his old guards, by reading: %d won against one, %d against seven, %d against eighteen (at most %d stood together)\n", won[0], won[1], won[2], most); CHECK(won[0] >= 10 && won[1] >= 8 && won[2] >= 8 && most > 10);
+}
+
+// The last quarter: the old guards stand in a ring and only look on, nobody can touch them; the King is quicker, and what Clare sees of him is nearer. Whoever reads wins all the same.
+void theLastQuarterIsTheirs() {
+    int won[2] = {0, 0}, hurt = 0, plain = 0; const float R = 10;
+    for (int mode = 0; mode < 2; mode++) for (int seed = 1; seed <= 12; seed++) { World w; w.rng = seed * 104729; w.b.round = R; w.p.z = 4; w.mercy = 1; for (int k = 0; k < 4; k++) w.spawn(K_BONE, k * 1.5f - 2, 2); w.hush(); Enemy* king = w.spawn(K_KING, 0, -4, 23); king->var = 1; Vision v; int i = 0;
+        for (; i < 90 * HZ && !w.truce && w.p.st != P_DEAD; i++) { foresee(w, v, false); CHECK(v.far == LAST_SEES); for (const Blow& b : v.blows) { CHECK((b.kind & 32) || b.in <= LAST_SEES); CHECK(b.who < 0 || w.e[b.who].kind == K_KING); } const int hp = w.p.hp; w.step(mode ? mashPlay(w) : botPlay(w, v), nullptr); if (!mode) hurt += w.p.hp < hp; CHECK(!king->fork);
+            int n = 0; for (const Enemy& e : w.e) if (e.on && e.kind == K_BONE) { n++; CHECK(e.watches() && e.st != E_WIND && e.st != E_STRIKE && e.st != E_DEAD); if (i > 12 * HZ) CHECK(std::hypot(e.x, e.z) > R * .85f); } CHECK(n >= WATCHERS); }
+        won[mode] += w.truce; }
+    { World a; a.spawn(K_KING, 0, 0)->var = 1; World b; b.spawn(K_KING, 0, 0); a.e[0].st = b.e[0].st = E_WIND; plain = phaseLen(b.e[0]) - phaseLen(a.e[0]); }
+    std::printf("solstice: 12 times alone with the King: reading wins %d (%d wounds), hammering %d; his blow comes %d ticks sooner\n", won[0], hurt, won[1], plain); CHECK(won[0] >= 9 && won[1] < won[0] && plain > 0);
 }
 
 // The Seamstress is a machine: nothing Clare does changes what she will do.
@@ -673,7 +694,7 @@ void test_solstice() {
         {"hammeringCosts", hammeringCosts},
         {"theGreatOnesAreRead", theGreatOnesAreRead},
         {"theBigOneFellsThem", theBigOneFellsThem},
-        {"theKingsBlowBends", theKingsBlowBends},
+        {"theKingsBlowBends", theKingsBlowBends}, {"theKingShowsThreeBlows", theKingShowsThreeBlows},
         {"nobodyTouchesHiri", nobodyTouchesHiri},
         {"theWitchAndTheDoctor", theWitchAndTheDoctor},
         {"theDoctorIsDrivenIntoTheCold", theDoctorIsDrivenIntoTheCold},
@@ -686,7 +707,7 @@ void test_solstice() {
         {"theRopeIsLeaptOver", theRopeIsLeaptOver},
         {"onlyOneSwordIsTrue", onlyOneSwordIsTrue},
         {"theTwoOfThemAgainstTheKing", theTwoOfThemAgainstTheKing},
-        {"theOldGuardIsNoArmy", theOldGuardIsNoArmy}, {"aMatchBurnsAtTheFirstTouch", aMatchBurnsAtTheFirstTouch}, {"theCaterpillarLeavesFire", theCaterpillarLeavesFire}, {"theHeadsStopAndGoOn", theHeadsStopAndGoOn}, {"theBurntWoodIsRead", theBurntWoodIsRead},
+        {"theOldGuardIsNoArmy", theOldGuardIsNoArmy}, {"theLastQuarterIsTheirs", theLastQuarterIsTheirs}, {"aMatchBurnsAtTheFirstTouch", aMatchBurnsAtTheFirstTouch}, {"theCaterpillarLeavesFire", theCaterpillarLeavesFire}, {"theHeadsStopAndGoOn", theHeadsStopAndGoOn}, {"theBurntWoodIsRead", theBurntWoodIsRead},
         {"onlyReadingBeatsTheMachine", onlyReadingBeatsTheMachine},
         {"theMachinesWarnFirst", theMachinesWarnFirst},
         {"theFloorCarriesHer", theFloorCarriesHer},

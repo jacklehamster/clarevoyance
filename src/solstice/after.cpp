@@ -1,7 +1,10 @@
 // after.cpp — what becomes of those she has beaten (the user asked for it: some of them only vanished).
 //
 // Picture and sound only, for the scenes of story.txt that follow a fight:
-//   cleared                  the bodies of the fight are gone (while the picture is black): actors play what follows
+//   cleared [guests]         the bodies of the fight are gone (while the picture is black): actors play what follows; `guests`: the old guards of the King stay
+//   hush                     the old guards lower their swords, leave the middle and stand in a ring: they only look on, until the crown falls (World::hush).
+//   dismiss                  they fall to pieces, all of them: the crown is on the ground
+//                            From `hush` on the King (`boss king`) is quicker, and Clare sees half as far
 //   iced NAME HEIGHT [s]     the ice of Desiris climbs round that actor, up to HEIGHT metres, in so many seconds (0: it lets go).
 //                            From STILL metres on, the body no longer moves
 //   sunk NAME DEPTH [s]      that actor goes down through a hole in the ice, so many metres
@@ -44,14 +47,16 @@ float at(const Cmd& c, size_t i, float d = 0) { return i < c.a.size() ? (float)a
 
 bool Director::afterCmd(const Cmd& c) {
     const std::string& o = c.op; const std::string who = c.a.empty() ? "" : c.a[0]; Actor* a = actor(who);
-    if (o == "cleared") { for (Enemy& e : w.e) if (e.on && !e.friendly()) e.on = 0; return true; }
+    if (o == "cleared") { for (Enemy& e : w.e) if (e.on && !e.friendly() && !(who == "guests" && e.kind == K_BONE)) e.on = 0; return true; }
+    if (o == "dismiss") { w.last = 0; int n = 0; for (Enemy& e : w.e) if (e.on && e.kind == K_BONE) { e.var = 0; e.st = E_DEAD; e.t = 0; burst({e.x, .5f, e.z}, 12, {1.3f, 1.2f, 1.0f, 0}, 1.4f, 1, 1.6f); if (n < 7) synthSfx(SFX_JOINT, 1, (n - 3) * .25f, .7f + .16f * n); n++; } return true; }   // their oath was to the crown, and it is on the ground
+    if (o == "hush") { w.hush(); for (int k = 0; k < 5; k++) synthSfx(SFX_JOINT, .8f, (k - 2) * .35f, .8f + .13f * k); return true; }
     if (o == "iced") { if (a) { a->iceTo = at(c, 1); a->iceV = std::max(.01f, std::fabs(a->iceTo - a->ice)) / std::max(.05f, at(c, 2, 1)); if (a->iceTo > a->ice) synthSfx(SFX_ICE, .9f, 0, .7f); else { synthSfx(SFX_SHATTER, .8f); burst({a->x, 1, a->z}, 40, {.8f, 1.5f, 2.2f, 0}, 3.2f, 0, 2.6f); } } return true; }
     if (o == "sunk") { if (a) { a->sinkTo = at(c, 1); a->sinkV = std::max(.01f, std::fabs(a->sinkTo - a->sink)) / std::max(.05f, at(c, 2, .3f)); if (a->sink <= 0) { synthSfx(SFX_SHATTER, 1, 0, .7f); synthSfx(SFX_DOUSE, .8f, 0, .8f); shake = std::max(shake, .6f); burst({a->x, .2f, a->z}, 46, {.8f, 1.4f, 2.0f, 0}, 3.4f, 0, 3.6f); } } return true; }
     if (o == "vision") { if (a) { a->vision = true; a->alphaTo = at(c, 1, 1); } return true; }
     if (o == "ride") { if (a) a->rides = true; return true; }
     if (o == "toss") { if (a) { a->rides = false; a->fromX = a->x; a->fromZ = a->z; a->fromY = a->lift; a->tossX = at(c, 1); a->tossZ = at(c, 2); a->tossH = at(c, 3, 1); a->tossT = std::max(.1f, at(c, 4, .7f)); a->tossed = 0; } return true; }
     if (o == "crown") {
-        if (who == "gone") { if (Actor* k = actor("king")) { k->alphaTo = 0; burst({k->x, 1, k->z}, 50, {1.8f, 1.2f, .5f, 0}, 2, 1, 2); } return true; }
+        if (who == "gone") { bust[1].on = false; if (Actor* k = actor("king")) { k->alphaTo = 0; burst({k->x, 1, k->z}, 50, {1.8f, 1.2f, .5f, 0}, 2, 1, 2); } return true; }
         for (Enemy& e : w.e) if (e.on && e.kind == K_KING && !e.lie) { Actor k; k.name = "king"; k.sheet = SH_KING; k.x = k.tx = e.x; k.z = k.tz = e.z; k.yaw = e.yaw; k.clip = "bare"; k.clipAt = now; actors.push_back(k); e.on = 0; const float s = w.p.x < e.x ? -1.f : 1.f; crown = Crown(); crown.on = true; crown.from = {e.x + s * .12f, 0, e.z + .05f}; crown.to = {(e.x + w.p.x) * .5f, 0, std::max(e.z, w.p.z) + ASIDE}; synthSfx(SFX_SWING, .3f, 0, 1.6f); camMode = 1; camFix = {(e.x + w.p.x) * .5f, .75f, (e.z + w.p.z) * .5f}; break; }
         return true; }
     if (o == "lastflake") { fell = who == "off" ? -1 : 0; if (fell == 0) { fellAt = {at(c, 0), 0, at(c, 1)}; fellFor = std::max(.5f, at(c, 2, 5)); } return true; }

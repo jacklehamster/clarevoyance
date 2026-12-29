@@ -601,7 +601,7 @@ def slyr(e, talk): return dollr(e, talk)
 def slyb(e, talk): return dollb(e, talk)
 
 import folk                             # everybody one can talk to in the white city
-folk.enrol(globals()); MODERN += list(folk.WHO); HEAD.update({n: -16 for n, w in folk.WHO.items() if w['b'] in 'efgh'}); cast('slyr', ['sly'])(slyr); cast('slyb', ['sly'])(slyb)
+folk.enrol(globals()); MODERN += list(folk.WHO); import kings; kings.enrol(globals()); HEAD.update({n: -16 for n, w in folk.WHO.items() if w['b'] in 'efgh'}); cast('slyr', ['sly'])(slyr); cast('slyb', ['sly'])(slyb)
 
 # ------------------------------------------------------------------ SVG -> pixels -> sheet
 CSS = dict(bust='.med{display:none}', back='svg *{visibility:hidden} .med,.med *{visibility:visible}', map='.med,[opacity],image{display:none} path[fill]:not([fill="none"]),ellipse[fill]:not([fill="none"]),circle[fill]:not([fill="none"]),rect{fill:#000} [stroke]{stroke:#000}')

@@ -275,6 +275,7 @@ arcana: build/carve
 	for s in c d; do for n in man; do cp build/arcana/$${n}_$$s.png art/solstice/arc_$${n}_$$s.png; done; done
 	python3 tools/faces/wake.py art/solstice
 	python3 tools/faces/mirror.py art/solstice
+	python3 tools/faces/fallen.py art/solstice
 	cd tools/faces && python3 poppet.py ../../art/solstice
 	python3 tools/faces/breaks.py build/arcana && for s in a b c d; do cp build/arcana/seam_$$s.png art/solstice/arc_seam_$$s.png; done
 

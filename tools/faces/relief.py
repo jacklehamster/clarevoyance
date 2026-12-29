@@ -60,6 +60,10 @@ GLOBE = dict(guard=(300, 300, 150))     # he is a lantern: the light is his own 
 DARK = dict(captain=(.48, .46, .64), wick=(.66, .52, .56), mercer=(.52, .46, .68), clare=(.66, .58, .74), desiris=(.58, .61, .86), king=(.47, .37, .48), cat=(.54, .52, .78), hiri=(.60, .48, .56), spirolo=(.46, .60, .70), dollr=(.64, .54, .72), dollb=(.64, .54, .72),
             amblico=(.50, .44, .70), seam=(.62, .50, .60), mad=(.52, .58, .62), man=(.55, .44, .60), guard=(.42, .38, .60))
 BACK_LIGHT = dict(captain=(1., .42, .12), wick=(1., .62, .22), mercer=(.55, .65, 1.), clare=(.25, .55, 1.), desiris=(.4, .8, 1.1), king=(.9, .28, .12), cat=(.2, .8, .6), hiri=(1., .5, .15), spirolo=(.2, .9, .7), dollr=(.9, .2, .3), dollb=(.9, .2, .3), amblico=(.6, .25, 1.), seam=(.9, .5, .2), mad=(.3, .9, .5), man=(.9, .15, .2), guard=(0, 0, 0))
+for n_, g_ in base.kings.P7.items():      # the portraits of the long gallery: one chandelier for all of them, and their own colour behind
+    LAMP[n_] = (.62, -.62, .50); DARK[n_] = (.52, .44, .56); q_ = [int(g_['coat'][0][i:i + 2], 16) / 255 for i in (1, 3, 5)]; BACK_LIGHT[n_] = tuple(1.1 * v / max(q_) * (.35 + .65 * v / max(q_)) for v in q_)
+_G = lambda **k: dict(dict(tall=1, slant=0, open=.88, low=.10, lid=-.05, brow=3, iris=.95), **k)
+GAZE.update(glut=_G(slant=-3, open=.80, brow=0), waltz=_G(tall=.88, slant=4, open=.80, low=.14), coward=_G(tall=1.06, slant=-5, open=1, low=0, lid=.12, brow=-5), spouse=_G(tall=.92, slant=3, brow=8), consort=_G(tall=.90, slant=4, brow=7), pip=_G(open=1, low=0, lid=.05, brow=-2), iron=_G(tall=.82, slant=4, open=.76, low=.20, lid=-.20, brow=8))
 for d_ in (TURN, LAMP, DARK, BACK_LIGHT): d_.update(slyr=d_['dollr'], slyb=d_['dollb'])
 EDGE_FORM, EDGE_CAST, EDGE_FAR = .34, 2.2, .11      # how soft the edge of a shadow is: on what turns, on what is hidden, and more so far from what hides it
 C = dict(face='#ff0000', front='#00ff00', back='#0000ff', neck='#ffff00', cloth='#ff00ff')
@@ -97,7 +101,7 @@ def swell(m, k=4):
     u = np.zeros(s.shape); u[s] = spsolve(sparse.csc_matrix((np.concatenate(v), (np.concatenate(r), np.concatenate(c))), (n, n)), np.full(n, 4.)); u = u[:-60]
     u = N.zoom(u, (h / u.shape[0], w / u.shape[1]), order=1) * k * k; return np.sqrt(np.maximum(N.gaussian_filter(u, k * .8), 0)) * m
 def bump(x, y, a, b, t=0): c, s = math.cos(t), math.sin(t); X, Y = XX - x, YY - y; return np.exp(-(((X * c + Y * s) / a) ** 2 + ((Y * c - X * s) / b) ** 2))
-KIDS = ('dollr', 'dollb', 'slyr', 'slyb'); MEN = ('king', 'hiri', 'spirolo', 'amblico', 'mad', 'man', 'captain')
+KIDS = ('dollr', 'dollb', 'slyr', 'slyb'); MEN = ('glut', 'coward', 'spouse', 'king', 'hiri', 'spirolo', 'amblico', 'mad', 'man', 'captain')
 def features(name):
     P_ = lambda x, y: px(name, *((x, y) if name == 'cat' else turned(name, x, y))); z = 0
     if name == 'cat':
@@ -112,7 +116,7 @@ def relief(name, ident, al):
     a = np.asarray(ident.convert('RGBA'), int); r, g, b, o = [a[..., i] > 127 for i in range(4)]; front, back, neck_, cl = g & ~r & o, b & ~r & ~g & o, r & g & o, r & b & ~g & o; low = YY > px(name, 0, 496)[1]; cl, neck_ = (cl | neck_ & low, neck_ & ~low) if name == 'hiri' else (cl, neck_); black = o & ~r & ~g & ~b; thin = lambda m: N.binary_dilation(N.binary_opening(m, iterations=3), iterations=2) & m; cl, black = thin(cl), black if name == 'desiris' else thin(black)
     im = Image.new('L', (W, H)); ImageDraw.Draw(im).polygon([px(name, *p) for p in poly(name)], fill=255); face = np.asarray(im) > 127; front = front | back & face; back = back & ~face; brow_y = px(name, 0, 226 if name == 'king' else 215)[1]; top_ = (YY < brow_y) & (name == 'king'); seen = face & (r & ~g & ~b | black & ~top_)
     crown = (cl | black) & (YY < brow_y) & ~seen if name == 'king' else np.zeros_like(face); ears = cl & (YY < px(name, 0, 300)[1]) if name == 'cat' else np.zeros_like(face)
-    body = (cl | black | neck_ | back) & ~crown & ~ears & ~seen & (YY > px(name, 0, 440)[1]); torso = N.binary_fill_holes(N.binary_closing(np.pad((cl | black | front | (back & (name == 'cat'))) & ~crown & ~ears & ~seen & (YY > px(name, 0, 436)[1]), 12, mode='edge'), iterations=9)[12:-12, 12:-12] | neck_ & (YY > px(name, 0, 470)[1])) & al; torso = N.binary_opening(np.pad(torso, 9, mode='edge'), iterations=7)[9:-9, 9:-9]; neck_ |= N.binary_dilation(neck_, iterations=30) & face
+    body = (cl | black | neck_ | back) & ~crown & ~ears & ~seen & (YY > px(name, 0, 440)[1]); torso = N.binary_fill_holes(N.binary_closing(np.pad((cl | black | (front & (name not in base.kings.P7)) | (back & (name == 'cat'))) & ~crown & ~ears & ~seen & (YY > px(name, 0, 436)[1]), 12, mode='edge'), iterations=9)[12:-12, 12:-12] | neck_ & (YY > px(name, 0, 470)[1])) & al; torso = N.binary_opening(np.pad(torso, 9, mode='edge'), iterations=7)[9:-9, 9:-9]; neck_ |= N.binary_dilation(neck_, iterations=30) & face
     Z = np.full((H, W), -160.); near = lambda m: N.binary_dilation(m, iterations=2)
     zb = swell(back | face | front) * .35 - 70; zt = swell(torso) * .34 - 30; zn = swell(N.binary_closing(neck_, iterations=4)) * .9 - 34; zf = swell(face) * (.55 if name == 'cat' else .82) + 34
     Z = np.where(near(back), zb, Z); Z = np.where(neck_, np.maximum(zn, -60), Z); Z = np.where(torso & ~neck_ & ~(back & ~cl & ~black & (name != 'cat')), np.maximum(zt, np.where(neck_, zn + 5, -99)), Z); zf0 = zf; zf = zf + features(name) + 12 * N.gaussian_filter((black & face) * 1., 1) * (name == 'mad')
