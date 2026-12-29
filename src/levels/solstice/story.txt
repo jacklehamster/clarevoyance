@@ -3834,8 +3834,14 @@ line [surprised] You left your lake! | Vous avez quitté votre lac !
 say desiris [calm>smile] DESIRIS | DESIRIS : That snowflake is a door. You have carried it on your sleeve for days. Did you think that it was jewellery? | Ce flocon est une porte. Tu le portes sur ta manche depuis des jours. Tu croyais que c'était un bijou ?
 say king [surprised>determined] KING DEV | LE ROI DEV : You were not part of the plan. | Vous n'étiez pas prévue.
 say desiris [cold>determined] DESIRIS | DESIRIS : No. Nobody asked me. It is rather the story of my life. | Non. Personne ne m'a demandé mon avis. C'est un peu l'histoire de ma vie.
+say king [calm>worried] KING DEV | LE ROI DEV : Two against one, then. The old guard sleeps under these stones. They swore to serve the crown. | Deux contre un, donc. La vieille garde dort sous ces dalles. Ils ont juré de servir la couronne.
+say king [smirk>surprised] KING DEV | LE ROI DEV : Nobody ever told them that they could stop. | Personne ne leur a jamais dit qu'ils pouvaient arrêter.
+sfx slam
+shake .8
+wait .5
 arcana desiris THE FIRST WINTER | LE PREMIER HIVER
 friend 3.2 -1.2
+bones 1.5
 stance
 bars 0
 camera 12.5 .55 follow
@@ -3853,7 +3859,11 @@ barkdown desiris DESIRIS | DESIRIS : I am only resting. On the floor. | Je me re
 barkhp 30 king KING DEV | LE ROI DEV : Which of you... am I supposed to read? | Laquelle de vous deux... suis-je censé lire ?
 barkhp 19 king DESIRIS | DESIRIS : He is looking at me. Now, Clare. | C'est moi qu'il regarde. Maintenant, Clare.
 barkhp 9 king KING DEV | LE ROI DEV : ...I did not foresee that. | ...Ça, je ne l'avais pas prévu.
+barkfall desiris DESIRIS | DESIRIS : He wakes more of them each time you lie down. I suggest that you stop lying down. | Il en réveille davantage chaque fois que tu t'allonges. Je te suggère d'arrêter de t'allonger.
+barkfall desiris DESIRIS | DESIRIS : My frost does nothing to them. They have nothing left to be cold with. | Mon givre ne leur fait rien. Ils n'ont plus rien pour avoir froid.
+barkfall desiris DESIRIS | DESIRIS : There are so many that I cannot see what they will do. Neither can you. Watch their arms. | Ils sont si nombreux que je ne vois plus ce qu'ils vont faire. Toi non plus. Regarde leurs bras.
 barkfall desiris DESIRIS | DESIRIS : I did not cross a kingdom to watch you lie down. | Je n'ai pas traversé un royaume pour te regarder t'allonger.
+barkfall desiris DESIRIS | DESIRIS : One of them is playing the harp. Badly. I would like to finish this before he starts again. | L'un d'eux joue de la harpe. Mal. J'aimerais qu'on en finisse avant qu'il recommence.
 barkfall desiris DESIRIS | DESIRIS : Behind the frost, Clare. BEHIND. It is a simple word. | Derrière le givre, Clare. DERRIÈRE. C'est un mot simple.
 barkfall desiris DESIRIS | DESIRIS : He has studied you for years. He has had one minute to study the two of us. | Il t'étudie depuis des années. Nous deux, il n'a eu qu'une minute.
 mercy 1
@@ -3874,12 +3884,17 @@ line [worried] He is right. This is my dream. The raised hand. The King falls. |
 line [worried] The killer wore a hood. I never saw a face under it. | L'assassin portait une capuche. Dessous, je n'ai jamais vu de visage.
 line [sad] I never asked who it was. | Je ne me suis jamais demandé qui c'était.
 say desiris [sad>surprised] DESIRIS | DESIRIS : I asked you. On the lake. | Moi, je te l'ai demandé. Sur le lac.
-page clare_c
-wait 3
-sfx heart
-page clare_d
-sfx heart
+page mirror_a cut
 wait 3.2
+sfx heart
+page mirror_b cut
+wait 1.5
+sfx heart
+page mirror_c cut
+wait 1.5
+sfx heart
+page mirror_d cut
+wait 3.4
 page off
 wait .8
 line [surprised] It was me. The killer in my dream is me. | C'était moi. L'assassin de mon rêve, c'est moi.
@@ -3902,9 +3917,14 @@ say king [surprised>calm] KING DEV | LE ROI DEV : You... did not throw anything.
 line [determined] I did. In my dream, the first night. | Si. Dans mon rêve, la première nuit.
 line [smile] My father's bombs always go off late. | Les bombes de mon père explosent toujours en retard.
 say king [smile>sad] KING DEV | LE ROI DEV : ...That is very good, Clare. | ...C'est très bien joué, Clare.
-goneboss
+wait .5
+camera 5.2 .22 boss
+crown
+wait 5.6
+crown gone
 sfx bell
 wait 2.2
+camera 7.5 .30 boss
 line [calm] The dream was true. | Le rêve disait vrai.
 line [tired] I was the one who was wrong. I had not recognised myself. | C'est moi qui me trompais. Je ne m'y étais pas reconnue.
 say desiris [calm>tired] DESIRIS | DESIRIS : You lowered your sword. I would not have. | Tu as baissé ton épée. Moi, je ne l'aurais pas fait.

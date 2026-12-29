@@ -359,6 +359,16 @@ void theTwoOfThemAgainstTheKing() {
     CHECK(won[1] >= 11); CHECK(frozen[1] >= 8); CHECK(aside >= 5); CHECK(down >= 3);
 }
 
+// The old guards that the King wakes: one if she has never lost, then more; few of them fight, nobody comes out of the ground under her feet, and once he is beaten they are dismissed.
+void theOldGuardIsNoArmy() {
+    CHECK(bonesFor(0) == 1); for (int n = 1; n < 12; n++) CHECK(bonesFor(n) >= bonesFor(n - 1) && bonesFor(n) <= BONES_MOST); CHECK(bonesFor(50) == BONES_MOST && K_DUMMY + 1 == K_COUNT && MAX_E >= BONES_MOST + 2);
+    int won[3] = {0, 0, 0}, most = 0; const int LOST[3] = {0, 4, 7};
+    for (int k = 0; k < 3; k++) for (int seed = 1; seed <= 12; seed++) { World w; w.rng = seed * 7919; w.b.round = 10; w.p.z = 4; w.mercy = 1; w.spawn(K_KING, 0, -4, 38); w.join(3, 0); w.bones = (uint8_t)bonesFor(LOST[k]); w.boneT = 90; Vision v; int i = 0;
+        for (; i < 120 * HZ && !w.truce && w.p.st != P_DEAD; i++) { foresee(w, v, false); if (w.bones >= BONES_BLIND) for (const Blow& b : v.blows) CHECK(b.who < 0 || w.e[b.who].kind != K_BONE); w.step(botPlay(w, v), nullptr); int n = 0, at = 0; for (const Enemy& e : w.e) if (e.on && e.kind == K_BONE) { n++; at += boneRole(e.nth) == B_FIGHT && (e.st == E_WIND || e.st == E_STRIKE); if (e.st == E_ENTER && e.t == 0) CHECK(std::hypot(e.x - w.p.x, e.z - w.p.z) > 1); } CHECK(n <= w.bones && at <= 3); most = std::max(most, n); }
+        won[k] += w.truce; if (w.truce) { for (int j = 0; j < 100; j++) w.step(Input(), nullptr); for (const Enemy& e : w.e) CHECK(!(e.on && e.kind == K_BONE)); } }
+    std::printf("solstice: 12 duels with the King and his old guards, by reading: %d won against one, %d against seven, %d against eighteen (at most %d stood together)\n", won[0], won[1], won[2], most); CHECK(won[0] >= 10 && won[1] >= 8 && won[2] >= 8 && most > 10);
+}
+
 // The Seamstress is a machine: nothing Clare does changes what she will do.
 void theMachineNeverChangesHerMind() {
     World a; a.b.round = 8; a.p.z = 4; a.spawn(K_SEAM, 0, -5.6f);
@@ -611,6 +621,7 @@ void test_solstice() {
         {"theGreatPatternsAreCertain", theGreatPatternsAreCertain},
         {"onlyOneSwordIsTrue", onlyOneSwordIsTrue},
         {"theTwoOfThemAgainstTheKing", theTwoOfThemAgainstTheKing},
+        {"theOldGuardIsNoArmy", theOldGuardIsNoArmy},
         {"onlyReadingBeatsTheMachine", onlyReadingBeatsTheMachine},
         {"theMachinesWarnFirst", theMachinesWarnFirst},
         {"theBlowThatWaits", theBlowThatWaits},
