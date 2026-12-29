@@ -436,7 +436,7 @@ void main(){ q=aQ; uv=mix(iUV.xy,iUV.zw,aQ); c=iC; p=iP; sz=iR.zw; vec2 s=iR.xy+
 static const char* FS_UI = R"(
 in vec2 uv,q; flat in vec4 c,p; flat in vec2 sz; layout(location=0) out vec4 o; uniform sampler2D uFont; uniform float uTime;
 void main(){ float a=1.; int k=int(p.x+.5); vec3 col=c.rgb;
- if(k==8){ vec2 e=abs(q-.5)*sz-(sz*.5-10.); float r=length(max(e,0.))+min(max(e.x,e.y),0.)-10.; vec4 t=texture(uFont,uv); o=vec4(t.rgb*c.rgb,1.)*(c.a*(1.-smoothstep(-1.,.6,r))); return; }
+ if(k==8){ vec2 e=abs(q-.5)*sz-(sz*.5-10.); float r=length(max(e,0.))+min(max(e.x,e.y),0.)-10.; vec4 t=texture(uFont,uv); o=vec4(t.rgb*c.rgb,1.)*(c.a*t.a*(1.-smoothstep(-1.,.6,r))); return; }
  if(k==0) a=texture(uFont,uv).r; else if(k==2){ float d=length(q-.5)*2.; float w=fwidth(d); a=smoothstep(1.,1.-w*1.5,d); if(p.y>0.) a*=smoothstep(1.-p.y-w,1.-p.y+w,d); } else if(k==3){ a=1.-abs(q.y-.5)*2.; a*=smoothstep(0.,.35,q.x)*smoothstep(1.,.65,q.x); } else if(k==4){ vec2 d=abs(q-.5)*2.; float m=d.x+d.y; float w=fwidth(m); a=smoothstep(1.,1.-w*1.5,m); if(p.y>0.) a*=max(smoothstep(1.-p.y-w,1.-p.y+w,m),step(1.-q.y,p.z)*.95); } else if(k==5){ a=smoothstep(0.,1.,1.-q.y);} else if(k==6){ vec2 d=abs(q-.5)*sz-(sz*.5-8.); float r=length(max(d,0.))+min(max(d.x,d.y),0.)-8.; a=smoothstep(1.,-.5,r); if(p.y>0.) a*=smoothstep(-p.y-1.,-p.y,r); }
  a*=c.a; o=vec4(col*a,a); }
 )";

@@ -5,7 +5,7 @@
 #pragma once
 namespace st {
 enum SongVoice { V_LEAD, V_THEME, V_HIGH, V_ARP, V_CHORD, V_BASS, V_COUNT };   // tracks 1 to 6 of the file (these are their names in "Knights")
-enum SongId { SONG_KNIGHTS, SONG_CITY, SONG_CASTLE, SONG_GARDEN, SONG_DRAMA, SONG_CORNER, SONG_COUNT };
+enum SongId { SONG_KNIGHTS, SONG_CITY, SONG_CASTLE, SONG_GARDEN, SONG_DRAMA, SONG_CORNER, SONG_RAIN, SONG_COUNT };
 struct Hit { int key; char what; };                            // what a key of the drum track is: x a skin, o a higher one, h a tick
 struct Song { const char *file, *title; int beats, drums; Hit kit[6]; };   // quarters in a bar; the track of its drums, 0 if it has none (then the band has lines of its own)
 const Song SONGS[SONG_COUNT] = {
@@ -14,11 +14,12 @@ const Song SONGS[SONG_COUNT] = {
     {"src/levels/solstice/castle.mid", "Abandoned Castle", 4, 5, {{45, 'x'}, {40, 'h'}, {39, 'o'}, {49, 'h'}, {69, 'h'}}},
     {"src/levels/solstice/garden.mid", "Sewer Garden", 4, 6, {{0, 'x'}, {84, 'o'}, {36, 'h'}}},
     {"src/levels/solstice/drama.mid", "Drama Q", 4, 4, {{24, 'x'}, {72, 'x'}, {96, 'o'}, {127, 'h'}}},
-    {"src/levels/solstice/corner.mid", "Your Corner of the Galaxy", 6, 4, {{36, 'x'}, {127, 'h'}}}};   // no band: Deborah plays it alone on her synthesizer (piano in synth.cpp)
+    {"src/levels/solstice/corner.mid", "Your Corner of the Galaxy", 6, 4, {{36, 'x'}, {127, 'h'}}},   // no band: Deborah plays it alone on her synthesizer (piano in synth.cpp)
+    {"src/levels/solstice/rain.mid", "Cheeky Rain", 4, 4, {{48, 'x'}, {39, 'o'}, {54, 'h'}, {49, 'h'}, {69, 'h'}}}};
 const int BEAT_STEPS = 4;                                      // sixteenths
 enum Player { PL_NONE, PL_STRING, PL_BELL, PL_CHOIR, PL_VIOLIN, PL_PAD, PL_BASS };
 struct Part { Player who; float gain; };
-struct Band { SongId song; int start, from, to; float bpm; Part part[V_COUNT]; float drum; const char *skin, *tick; bool mirror; };   // bars: where it begins, then the part that goes round
+struct Band { SongId song; int start, from, to; float bpm; Part part[V_COUNT]; float drum; const char *skin, *tick; bool mirror; Part twin = {PL_NONE, 0}; int late = 0, up = 0; };   // bars: where it begins, then the part that goes round. twin: somebody who says the first voice again on the other side, so many sixteenths late, so many semitones higher
 const Band BANDS[] = {    // the order of the tunes, from TUNE_KNIGHTS on (synth.h)
     // the title: slow, almost a lullaby
     {SONG_KNIGHTS, 0, 0, 224, 108, {{PL_BELL, .026f}, {PL_STRING, .179f}, {PL_CHOIR, .022f}, {PL_STRING, .357f}, {PL_PAD, .045f}, {PL_STRING, .057f}}, 0, "", "", false},
@@ -28,8 +29,8 @@ const Band BANDS[] = {    // the order of the tunes, from TUNE_KNIGHTS on (synth
     {SONG_KNIGHTS, 36, 16, 216, 158, {{PL_STRING, .190f}, {PL_BELL, .052f}, {PL_NONE, 0}, {PL_STRING, .560f}, {PL_PAD, .030f}, {PL_STRING, .120f}}, .13f, "x.....o.....", "h..h..h.hh..", false},
     // Spirolo: bells, on ice
     {SONG_KNIGHTS, 84, 16, 216, 170, {{PL_BELL, .050f}, {PL_BELL, .071f}, {PL_VIOLIN, .046f}, {PL_STRING, .547f}, {PL_PAD, .061f}, {PL_BASS, .073f}}, .15f, "x.....x...o.", "h.h.hhh.hhh.", false},
-    // the twins: a toy waltz, left, right
-    {SONG_KNIGHTS, 68, 16, 216, 152, {{PL_BELL, .040f}, {PL_STRING, .300f}, {PL_BELL, .040f}, {PL_STRING, .515f}, {PL_PAD, .037f}, {PL_BASS, .077f}}, .17f, "x.o.o.x.o.o.", "..h.h...h.h.", true},
+    // the twins: "Cheeky Rain", the tune of their bridge, faster, and in two voices: what one plays, the other says again, higher, on the other side
+    {SONG_RAIN, 8, 8, 32, 228, {{PL_VIOLIN, .080f}, {PL_NONE, 0}, {PL_BASS, .150f}, {PL_NONE, 0}, {PL_NONE, 0}, {PL_NONE, 0}}, .24f, "", "", true, {PL_BELL, .046f}, 8, 12},
     // Amblico: slower, more shadow
     {SONG_KNIGHTS, 132, 16, 216, 150, {{PL_VIOLIN, .055f}, {PL_STRING, .270f}, {PL_CHOIR, .046f}, {PL_STRING, .483f}, {PL_PAD, .077f}, {PL_BASS, .088f}}, .17f, "x..o..x..oo.", "h.....h.....", false},
     // the King: everyone
@@ -47,12 +48,14 @@ const Band BANDS[] = {    // the order of the tunes, from TUNE_KNIGHTS on (synth
     // the same creature, asleep: the same tune, as a music box
     {SONG_DRAMA, 0, 0, 80, 74, {{PL_NONE, 0}, {PL_BELL, .062f}, {PL_STRING, .280f}, {PL_NONE, 0}, {PL_NONE, 0}, {PL_NONE, 0}}, 0, "", "", false},
     // the Captain and his dragon: low strings that march, a horn of voices above
-    {SONG_KNIGHTS, 100, 16, 216, 160, {{PL_CHOIR, .044f}, {PL_VIOLIN, .092f}, {PL_NONE, 0}, {PL_STRING, .470f}, {PL_PAD, .056f}, {PL_BASS, .098f}}, .21f, "x..x..o..x..", "h.....h.h...", false}};
+    {SONG_KNIGHTS, 100, 16, 216, 160, {{PL_CHOIR, .044f}, {PL_VIOLIN, .092f}, {PL_NONE, 0}, {PL_STRING, .470f}, {PL_PAD, .056f}, {PL_BASS, .098f}}, .21f, "x..x..o..x..", "h.....h.h...", false},
+    // the bridge of the twins: "Cheeky Rain" on a toy piano, at the speed it was written
+    {SONG_RAIN, 0, 0, 32, 206, {{PL_BELL, .062f}, {PL_NONE, 0}, {PL_STRING, .420f}, {PL_NONE, 0}, {PL_NONE, 0}, {PL_NONE, 0}}, .15f, "", "", false}};
 const int BAND_COUNT = sizeof BANDS / sizeof *BANDS;
 // ---- recordings: the songs whose notes we do not have. Played as they are; only their speed (hence their pitch) and their loudness change.
 struct Take { const char *file, *title; float speed, gain; };
 const Take TAKES[] = {
     {"src/levels/solstice/army.mp3", "Army of Titanium", 1.06f, 1.50f},      // the Seamstress: a machine
-    {"src/levels/solstice/fall.mp3", "Falling from the sky", 1.f, .66f}};   // the bridge that comes undone
+    {"src/levels/solstice/fall.mp3", "Falling from the sky", 1.f, .66f}};   // what is left of the bridge, after the twins; and the record at Clarisse's
 const int TAKE_COUNT = sizeof TAKES / sizeof *TAKES;
 }  // namespace st

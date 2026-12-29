@@ -247,7 +247,7 @@ test-end-solstice-%: $(SOL_BIN)
 	@grep -q "again=1 finished=1 gl=0" $(TEST_DIR)/solstice/after$*.log
 
 # Redraw the faces of the dialogues, lit (needs Chrome, Pillow, numpy and scipy), and the index of their expressions.
-faces:
+faces: build/carve
 	python3 tools/faces/relief.py
 
 # Draw the great techniques again (arc_<name>_a.png, _b.png).
@@ -267,6 +267,7 @@ arcana: build/carve
 	for n in hiri king amblico clare twins man mad; do for s in a b; do cp build/arcana/$${n}_$$s.png art/solstice/arc_$${n}_$$s.png; done; done
 	for s in c d; do for n in man clare; do cp build/arcana/$${n}_$$s.png art/solstice/arc_$${n}_$$s.png; done; done
 	python3 tools/faces/wake.py art/solstice
+	cd tools/faces && python3 poppet.py ../../art/solstice
 	python3 tools/faces/breaks.py build/arcana && for s in a b c d; do cp build/arcana/seam_$$s.png art/solstice/arc_seam_$$s.png; done
 
 # Carve the statues of the White City again (tools/statues).

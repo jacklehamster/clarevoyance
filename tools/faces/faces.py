@@ -33,7 +33,7 @@ RIGHT = ('clare', 'gown')            # who looks to the right; the others are mi
 VX, VY, ZOOM = 60, 88, 1.25          # what of the 600 x 690 drawing is in the picture, and how much larger
 PX, PW, PH = 168, 264, 262           # the part of it that moves, in pixels
 FACE_TOP = 234                       # where that part starts, in the drawing
-HEAD = dict(captain=-20, wick=-36, mercer=-78, man=-46, mad=-34, spirolo=-28, hiri=-24, desiris=-22, seam=-36, king=-20, dollr=-14, dollb=-14)   # who needs head room, for a crown or a top-knot
+HEAD = dict(captain=-20, wick=-36, mercer=-78, man=-46, mad=-34, spirolo=-28, hiri=-24, desiris=-22, seam=-36, king=-20, dollr=-14, dollb=-14, slyr=-14, slyb=-14)   # who needs head room, for a crown or a top-knot
 def top(name): return round((FACE_TOP - VY - HEAD.get(name, 0)) * ZOOM)
 INK, GOLD, NIGHT = '#120820', '#e2b04e', '#1c1740'
 
@@ -153,6 +153,7 @@ E = dict(
     pain=ex(open=.45, low=.45, lid=-.2, inner=-7, outer=-2, arch=.4, drop=5, mouth='grit', mw=1.05, mo=7, sweat=1, crease=1),
     mad=ex(open=1.16, low=.22, lid=-.16, tilt=.4, inner=-9, outer=11, arch=1.3, iris=.62, mouth='teeth', mw=1.75, curl=1.15, mo=12),
     laugh=ex(open=.86, low=.70, lid=-.30, tilt=.6, inner=-13, outer=15, arch=1.5, iris=.60, gy=.35, mouth='laugh', mw=3.5, curl=2.3, mo=27, crease=1),      # the twins, when somebody runs for her life
+    sly=dict(ex(open=.62, low=.95, lid=-.34, tilt=.7, inner=-9, outer=17, arch=1.5, iris=.72, gx=.55, gy=.35, mw=1.3, curl=1.2, blush=1.5), joy=1),      # the twins again, behind their hand (sly.py)
     still=ex(open=1.06, mw=.62, curl=.1), fast=ex(open=1.24, iris=.70, lid=-.12, inner=-6, outer=6, mw=.62, curl=-.1),
 )
 FACE = [(212, 250), (206, 300), (210, 340), (224, 364), (240, 392), (276, 420), (302, 431), (313, 435), (326, 434), (335, 427), (357, 411), (379, 386), (387, 352), (392, 334), (390, 322), (387, 308), (386, 292), (394, 276), (392, 250), (390, 180), (350, 140), (300, 140), (240, 140), (216, 190), (212, 250)]
@@ -186,7 +187,9 @@ def eye(m, far, e):
     s = 1 if far else -1; cx = m['fx'] if far else m['nx']; y = m['ey'] - 2 * far; w = m['ew'] * (.80 if far else 1); h = m['eh']; X = lambda u: cx + s * u * w; sl = m['slant'] + e['tilt'] * 7; dark = m['lash']
     up = h * e['open'] * (1 - far * e['asym']); ui, uo = up * (1 + e['lid']), up * (1 - e['lid']); lo = h * (.70 - .62 * e['low']); yi, yo = y + 5 + sl * .5, y - 1 - sl * .5
     if e['open'] < .06:                                 # shut: a curve that rests, with its lashes
-        c = [(X(-1), yi + h * .10), (X(-.5), yi + h * .52), (X(.45), yo + h * .60), (X(1.06), yo + h * .08)]; o = brush(c, m['lw'] * .8, dark, .62, .25) + brush([(X(-.7), yi - h * .42), (X(-.25), yi - h * .66), (X(.4), yo - h * .62), (X(.95), yo - h * .28)], 2, m['sk3'], .5, .1, 'opacity=".7"')
+        c = [(X(-1), yi + h * .10), (X(-.5), yi + h * .52), (X(.45), yo + h * .60), (X(1.06), yo + h * .08)]
+        if e.get('joy'): c = [(X(-1.02), yi + h * .46), (X(-.52), yi - h * .16), (X(.42), yo - h * .30), (X(1.10), yo + h * .26)]; return brush(c, m['lw'] * .95, dark, .62, .25) + brush([(X(-.72), yi + h * .52), (X(-.2), yi + h * .30), (X(.4), yo + h * .30), (X(.86), yo + h * .46)], 2, m['sk3'], .5, .1, 'opacity=".6"') + ''.join(brush([(X(k), yo + h * (.02 + (k - .7) * .5)), (X(k + .10), yo - h * .02), (X(k + .20), yo - h * .10), (X(k + .30), yo - h * .22)], 3, dark, .1) for k in (.72, .98))      # shut with laughter
+        o = brush(c, m['lw'] * .8, dark, .62, .25) + brush([(X(-.7), yi - h * .42), (X(-.25), yi - h * .66), (X(.4), yo - h * .62), (X(.95), yo - h * .28)], 2, m['sk3'], .5, .1, 'opacity=".7"')
         return o + (''.join(brush([(X(k), yo + h * (.50 - k * .30)), (X(k + .07), yo + h * (.56 - k * .30)), (X(k + .14), yo + h * (.62 - k * .32)), (X(k + .24), yo + h * (.62 - k * .34))], 3, dark, .1) for k in (.5, .78, 1.0)) if m['wing'] else '')
     U = [(X(-1), yi), (X(-.72), yi - ui * 1.18), (X(.28), yo - uo * 1.42), (X(1), yo)]; D = [(X(1), yo), (X(.66), yo + lo * 1.12), (X(-.42), yi + lo * .95), (X(-1), yi)]; T = bez(U); q = P(T + bez(D)); u = new(); g = grad('x1="0" y1="0" x2="0" y2="1"', [(0, m['iris'][0]), (.45, m['iris'][1]), (1, m['iris'][2])]); c = m['iris'][2]
     o = f'<clipPath id="{u}"><path d="{q}"/></clipPath>' + fill(q, m['white']) + f'<g clip-path="url(#{u})">'
@@ -593,8 +596,12 @@ def wick(e, talk):
     for p, w in (([(226, 236), (202, 280), (200, 336), (216, 384)], 8), ([(236, 226), (212, 266), (208, 310), (204, 352)], 6), ([(390, 236), (412, 288), (406, 334), (412, 376)], 7)): h += rib(p, w, hair, r, 'leaf')      # what never stays in a bun
     return look_left(o + turn(4, 300, 430, h))
 
+# the same two, who laugh behind one hand (sly.py): last, so that nobody else changes place
+def slyr(e, talk): return dollr(e, talk)
+def slyb(e, talk): return dollb(e, talk)
+
 import folk                             # everybody one can talk to in the white city
-folk.enrol(globals()); MODERN += list(folk.WHO); HEAD.update({n: -16 for n, w in folk.WHO.items() if w['b'] in 'efgh'})
+folk.enrol(globals()); MODERN += list(folk.WHO); HEAD.update({n: -16 for n, w in folk.WHO.items() if w['b'] in 'efgh'}); cast('slyr', ['sly'])(slyr); cast('slyb', ['sly'])(slyb)
 
 # ------------------------------------------------------------------ SVG -> pixels -> sheet
 CSS = dict(bust='.med{display:none}', back='svg *{visibility:hidden} .med,.med *{visibility:visible}', map='.med,[opacity],image{display:none} path[fill]:not([fill="none"]),ellipse[fill]:not([fill="none"]),circle[fill]:not([fill="none"]),rect{fill:#000} [stroke]{stroke:#000}')

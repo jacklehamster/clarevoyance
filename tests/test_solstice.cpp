@@ -313,10 +313,10 @@ void theBearSleepsByHalves() {
 
 // The great techniques fall where they were going to fall, whatever she does; they can be walked through, and whoever cast one is out of breath afterwards.
 void theGreatPatternsAreCertain() {
-    for (int pick : {(int)K_HIRI, (int)K_HIRI + 100, (int)K_HIRI + 200, (int)K_DESIRIS, (int)K_DESIRIS + 200, (int)K_DOLLR, (int)K_MOCHI, (int)K_SEAM, (int)K_MAD}) { const int kind = pick % 100, var = pick / 100;   // Hiri has three
+    for (int pick : {(int)K_HIRI, (int)K_HIRI + 100, (int)K_HIRI + 200, (int)K_DESIRIS, (int)K_DESIRIS + 200, (int)K_DOLLR, (int)K_DOLLR + 100, (int)K_DOLLR + 200, (int)K_MOCHI, (int)K_SEAM, (int)K_MAD}) { const int kind = pick % 100, var = pick / 100;   // Hiri has three
         auto make = [&](int seed) { World w; w.rng = seed; if (kind == K_DOLLR) { w.b.x0 = -5.6f; w.b.x1 = 5.6f; w.b.z0 = -5.6f; w.b.z1 = 5.6f; } else w.b.round = 10; w.p.z = 4; w.spawn(kind, 0, -4); if (kind == K_DOLLR) w.spawn(K_DOLLB, 1, -4); if (kind == K_HIRI) { w.spawn(K_HELPER, -3, -3); w.spawn(K_HELPER, 3, -3); } if (kind == K_MAD) w.join(-4, 2); w.startGrand(kind, var); return w; };
         { World a = make(1), b = make(2); for (int i = 0; i < 20 * HZ && a.grand; i++) { a.p.hp = b.p.hp = PLAYER_HP; if (kind == K_DESIRIS) a.p.inv = b.p.inv = 2; Input ia, ib; ib.mx = std::sin(i * .05f); ib.mz = std::cos(i * .05f); ib.strike = i % 20 == 0; a.step(ia, nullptr); b.step(ib, nullptr); bool same = a.grand == b.grand && a.grandT == b.grandT; for (int k = 0; k < MAX_HAZ; k++) if (a.h[k].kind != H_PUSH && b.h[k].kind != H_PUSH && a.h[k].from != FOR_HER && b.h[k].from != FOR_HER) /* her own blow, and the big pieces that are for Clare, are the only things that look at Clare */ same = same && a.h[k].on == b.h[k].on && a.h[k].x == b.h[k].x && a.h[k].z == b.h[k].z && a.h[k].t == b.h[k].t; if (!same) { CHECK(same); break; } }
-          CHECK(!a.grand); if (kind != K_HIRI) { if (kind == K_SEAM) CHECK(a.broken && a.e[0].var == 2 && a.e[0].st != E_STUN); else CHECK(a.e[0].st == (kind == K_DESIRIS ? E_RECOVER : E_STUN)); } }   // Desiris is hardly out of breath
+          CHECK(!a.grand); if (kind != K_HIRI) { if (kind == K_SEAM) CHECK(a.broken && a.e[0].var == 2 && a.e[0].st != E_STUN); else CHECK(a.e[0].st == (kind == K_DESIRIS || kind == K_DOLLR ? E_RECOVER : E_STUN)); } }   // Desiris is hardly out of breath
         if (kind == K_MAD) { World w = make(3); w.p.x = 9; w.p.z = 0; int at = 0, thrown = 0, iced = 0; bool bolt = false, ice = false, both = true; for (int i = 0; i < 20 * HZ && w.grand; i++) { w.p.hp = PLAYER_HP; w.step(Input(), nullptr); at++; int b = 0, c = 0; for (const Haz& h : w.h) if (h.on) { b += h.kind == H_FLASK; c += h.kind == H_ICE; } if (b && !bolt) both &= c > 0; bolt |= b > 0; ice |= c > 0; if (!thrown && w.e[1].st == E_HURT) thrown = at; if (!iced && w.e[0].st == E_STUN) iced = at; } CHECK(bolt && ice && both && thrown && iced && thrown == iced); }   // each of them is struck by what the other one has done, at the same moment
         int hurts = 0, dead = 0, most = 0; for (int seed = 1; seed <= 12; seed++) { World w = make(seed); w.p.x = std::sin(seed * 1.f) * 4; w.p.z = std::cos(seed * 1.f) * 4; Vision v; for (int i = 0; i < 20 * HZ && w.grand && w.p.st != P_DEAD; i++) { foresee(w, v, false); w.step(botPlay(w, v), nullptr); int n = 0; for (const Haz& q : w.h) n += q.on; most = std::max(most, n); } dead += w.p.st == P_DEAD; hurts += w.hurtsTaken; }
         std::printf("solstice: great pattern %d.%d: read 12 times, %d blows taken, %d deaths, %d circles at most\n", kind, var, hurts, dead, most); CHECK(dead == 0); CHECK(hurts <= 14); CHECK(most < MAX_HAZ); }
@@ -443,7 +443,7 @@ void theScreenNamesTheRightButton() {
 
 // The songs are the composer's own files: every note on the sixteenth, every band has something to play, and every drum is known.
 void theSongsAreTheComposers() {
-    const size_t NOTES[st::SONG_COUNT] = {2162, 1307, 1588, 782, 768, 1265};
+    const size_t NOTES[st::SONG_COUNT] = {2162, 1307, 1588, 782, 768, 1265, 287};
     for (int q = 0; q < st::SONG_COUNT; q++) { const st::Song& song = st::SONGS[q];
         std::ifstream f(song.file, std::ios::binary); CHECK(f.good()); std::vector<unsigned char> d((std::istreambuf_iterator<char>(f)), std::istreambuf_iterator<char>());
         std::vector<st::MidiNote> n; int ticks = 0; CHECK(st::readMidi(d.data(), d.size(), n, ticks)); CHECK(ticks == 96); CHECK(n.size() == NOTES[q]);
@@ -553,7 +553,7 @@ void threadsAreNoShortcut() {
 void theFleaMustStillRead() {
     struct { const char* who; void (*set)(World&); } D[] = {
         {"the King", [](World& w) { w.spawn(K_KING, 0, -4); }}, {"Desiris", [](World& w) { w.mercy = 1; w.spawn(K_DESIRIS, 0, -4); }},
-        {"the twins", [](World& w) { w.spawn(K_DOLLR, -1.1f, -3); w.spawn(K_DOLLB, 1.1f, -3); w.bossHp = w.bossMax = 24; }}, {"the bear", [](World& w) { w.mercy = 1; w.spawn(K_BEAR, 0, -4); }}};
+        {"the twins", [](World& w) { w.spawn(K_DOLLR, -1.1f, -3); w.spawn(K_DOLLB, 1.1f, -3); w.bossHp = w.bossMax = 30; }}, {"the bear", [](World& w) { w.mercy = 1; w.spawn(K_BEAR, 0, -4); }}};
     for (auto& d : D) { int won[2] = {0, 0}; for (int flea = 0; flea < 2; flea++) for (int seed = 1; seed <= 12; seed++) { World w; w.rng = seed * 7919; w.p.z = 4; w.b.round = 9; w.canBomb = w.canDash = 1; w.p.gifts = flea ? 1u << GF_AGAIN : 0; d.set(w); int i = 0;
             for (; i < 150 * HZ && w.foes() && !w.truce && w.p.st != P_DEAD; i++) { Input in = mashPlay(w); in.strike = w.p.edge > 0; in.dash = !in.strike && i % 8 == 0; w.step(in, nullptr); } won[flea] += w.p.st != P_DEAD && i < 150 * HZ; }
         std::printf("solstice: 12 duels with %s, leaping blindly: wins %d, with THE FLEA %d\n", d.who, won[0], won[1]); CHECK(won[1] <= 3); } }

@@ -97,6 +97,8 @@ static const FaceDef FACES[] = {
   {"knows",1398,680,3,2,182,{"calm","smile"}},
   {"quiet",1398,680,3,2,182,{"calm","smile"}},
   {"doctor",1930,792,5,5,202,{"calm","worried","sad","smile","surprised"}},
+  {"slyr",1398,680,3,1,200,{"sly"}},
+  {"slyb",1398,680,3,1,200,{"sly"}},
 };
-static const int FACE_COUNT=93;
+static const int FACE_COUNT=95;
 }

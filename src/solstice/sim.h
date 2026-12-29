@@ -39,6 +39,7 @@ const int   TOUGH = 18, TOUGH_FROM = 2;   // the great ones of the later chapter
 const uint32_t MIGHT = 1u << GF_STRIDE | 1u << GF_AGAIN | 1u << GF_REACH | 1u << GF_FORCE | 1u << GF_VOLLEY | 1u << GF_ECHO;   // those that make her stronger; the others never make a duel longer
 const float CIRCLE_R = 2.1f, PUSH_R = 3.0f;    // round Darius nothing reaches the cat; how far he throws back whoever comes too near
 const int   PUSH_SHOWN = 50;                   // from the finger he lifts to the end of the blow
+const int   PIN_WARN = 84, PIN_LIES = 16;   // the doll of Clare: seen so long before it is done; how much longer than after a blow she then lies there (one second and a little in all)
 const int   HURT_T = 18, FALL_T = 48;          // a blow, and one that throws her on her back
 const int   FORCE_K = 2, VOLLEY_K = 2, ECHO_T = HORIZON + 20, MAX_ECHO = 3, HEART_HP = 3, VEIL_T = 132, EYE_K = 2;
 
@@ -56,7 +57,7 @@ struct Enemy {
     bool nobody() const { return kind == K_MAN || carried() || friendly(); }   // not somebody one can fight
     bool swings() const { return kind == K_CAPT && atk == 1 && st == E_WIND && t > CAPT_UP; }   // the Captain, at the end of the chain that his dragon carries off
     bool aloft() const { return swings() || (kind == K_MAD && st != E_STUN && evade > STAND_T / 2); }   // the Doctor on the long legs of his machine: nothing on the ground reaches him. He has to sit down to cast
-    bool unseen() const { return hidden && seen <= 0 && st != E_DEAD; }   // nobody can tell he is there
+    bool pricks() const { return (kind == K_DOLLR || kind == K_DOLLB) && atk == 4 && st == E_WIND; }   /* she holds the doll of Clare: her hands are full */ bool unseen() const { return hidden && seen <= 0 && st != E_DEAD; }   // nobody can tell he is there
     bool dazed() const { return st == E_HURT && t < 0; }                       // by a bomb: he stands there and sees nothing, until t = 0
     bool committed() const { return st == E_WIND || st == E_STRIKE || st == E_RECOVER || st == E_HURT || st == E_STUN; }
 };
@@ -69,7 +70,7 @@ enum HazKind : uint8_t { H_DISC, H_HOLE, H_HAND, H_FIST, H_NEEDLE, H_THREAD, H_S
 struct Haz { float x = 0, z = 0, r = 1; int16_t t = 0; uint8_t on = 0, kind = 0, from = 0; };
 struct Player {
     float x = 0, z = 0, yaw = 3.14159f, vx = 0, vz = 0, dx = 0, dz = -1, hx = 0, hz = 0;  // hx,hz: habit (smoothed velocity)
-    uint8_t st = P_FREE, swing = 0, sight = 0; uint8_t air = 0, fell = 0, hasty = 0;   /* hasty: this leap came with no pause after the last one (GF_AGAIN): it saves her, but sharpens nothing */ int16_t t = 0, hp = PLAYER_HP, inv = 0, dashCd = 0, buffer = 0, slipT = 0, edge = 0, combo = 0, comboT = 0, bombCd = 0;
+    uint8_t st = P_FREE, swing = 0, sight = 0; uint8_t air = 0, fell = 0, hasty = 0, pinned = 0;   /* pinned: so many ticks more on her back (the doll of the twins) */   /* hasty: this leap came with no pause after the last one (GF_AGAIN): it saves her, but sharpens nothing */ int16_t t = 0, hp = PLAYER_HP, inv = 0, dashCd = 0, buffer = 0, slipT = 0, edge = 0, combo = 0, comboT = 0, bombCd = 0;
     float meter = 0;                            // the Sight, 0..1
     uint32_t gifts = 0; bool has(int g) const { return gifts >> g & 1; }
     float blast() const { return BOMB_R * (has(GF_BLAST) ? BLAST_K : 1); }   // how wide her bombs burst
@@ -80,7 +81,8 @@ struct Player {
 };
 struct Input { float mx = 0, mz = 0; bool strike = false, dash = false, bomb = false; };   // strike/dash/bomb are presses
 
-enum EvKind : uint8_t { EV_SWING, EV_LAND, EV_HIT, EV_KILL, EV_HURT, EV_DEATH, EV_DASH, EV_SLIP, EV_WIND, EV_STRIKE, EV_SHOOT, EV_SLAM, EV_STEP, EV_SHATTER, EV_HOLE, EV_TRIP, EV_EVADE, EV_CLANG, EV_SIGHT_ON, EV_SIGHT_OFF, EV_CLASH, EV_CLINK, EV_TICK, EV_THROW, EV_BURST, EV_ICE, EV_TUG, EV_THAW, EV_SLAP, EV_GLIDE, EV_DOWN, EV_SPAR };   // EV_SPAR: Desiris and the Doctor, at each other (a: 0 he parries, 1 her ice breaks on him, 2 her hand on the ice that holds him)
+enum EvKind : uint8_t { EV_SWING, EV_LAND, EV_HIT, EV_KILL, EV_HURT, EV_DEATH, EV_DASH, EV_SLIP, EV_WIND, EV_STRIKE, EV_SHOOT, EV_SLAM, EV_STEP, EV_SHATTER, EV_HOLE, EV_TRIP, EV_EVADE, EV_CLANG, EV_SIGHT_ON, EV_SIGHT_OFF, EV_CLASH, EV_CLINK, EV_TICK, EV_THROW, EV_BURST, EV_ICE, EV_TUG, EV_THAW, EV_SLAP, EV_GLIDE, EV_DOWN, EV_SPAR, EV_POPPET, EV_PINNED };   // EV_POPPET: the doll is taken out (a: pin + 4 * who), or dropped (a: 0); EV_PINNED: it is done, and Clare falls
+   // EV_SPAR: Desiris and the Doctor, at each other (a: 0 he parries, 1 her ice breaks on him, 2 her hand on the ice that holds him)
 struct Ev { uint8_t k; float x, z; int a; };
 
 struct Lane { float x0 = 0, z0 = 0, x1 = 0, z1 = 0, r = 2; };   // a ribbon of ground one can walk on: everything within r of a segment
@@ -106,7 +108,7 @@ struct World {
     uint8_t ice = 0, sightOk = 0, canStrike = 1, canDash = 1, canBomb = 1, mercy = 0, ally = 0, lies = 0, chase = 0, truce = 0, help = 0;   // help: Desiris breaks the ice for her, or freezes the Doctor, after too many defeats; truce: nobody attacks; ally: Clare is the player's to move; mercy: the King, Desiris, Mochi or the Seamstress stops there, at that many knots; lies: false Amblicos to keep up
     uint8_t gem = 0, gemN = 0; float gemX = 0, gemZ = 0;   // the Sight is a thing on the ground (a blue ball of thread): it lies there once her meter is full and there is somebody to fight, and walking over it slows the world. No button
     uint8_t grand = 0, grandVar = 0; int16_t grandT = 0; int16_t slapT = 0; float slapV = 0;   uint8_t bitten = 0;   /* how many times her ice has bitten his machine since he struck his button */ float iceX = 0, iceZ = 0;   /* where the flake burst: the pieces come from there */   /* a big piece holds Clare: Desiris walks up to her, slowly, and slaps her; ticks since, and how fast she walks */ float grandX = 0, grandZ = 0;   // a great technique is under way: the kind of whoever casts it, since when, from where
-    float chaseZ = 0; /* chase 1: the bridge of the twins; 2: the ground only, but it runs */ int16_t chaseT = 0; int16_t bossHp = 0, bossMax = 0; int16_t hurtsTaken = 0, cutsHit = 0;
+    float chaseZ = 0; /* chase 1: the bridge of the twins, hands that fall; 2: the ground only, but it runs; 3: they clap; 4: hands, and the ground runs */ int16_t chaseT = 0, claps = 0; uint8_t pin = 0, pinBy = 0; int16_t pinT = 0, pinEvery = 0;   /* the doll of Clare in the hands of the twins. pin: 1 a needle, 2 she is squeezed; by the red one or the black one; ticks before it is done; on the bridge, ticks between two of them */ int16_t bossHp = 0, bossMax = 0; int16_t hurtsTaken = 0, cutsHit = 0;
 
     Enemy* spawn(int kind, float x, float z, int hp = 0);
     Enemy* dummy(float x, float z, float dx, float dz, float reach, float speed);   // a straw man on a rail: slides about (x,z), never strikes
@@ -126,6 +128,8 @@ struct World {
 // What Clare sees: the world HORIZON ticks from now, and every blow on the way.
 struct Blow { float x, z, r, yaw; int in; uint8_t kind; float len; int who = -1; };   // kind 0 disc, 1 lane; +8 a lie; +16 certain, whatever Clare does; who strikes it
 struct Vision { World at[4]; int when[4]; int n = 0; std::vector<Blow> blows; };
+bool stopsCuts(const Enemy& e);                    // one of those who stop a plain cut
+float opening(const World& w, const Enemy& e);   // 0: her cut would be stopped; else how much is left of the moment in which it goes in, 1..0
 int phaseLen(const Enemy& e);                    // ticks the current wind-up / strike / recovery lasts
 Input botPlay(World& w, const Vision& v);         // a decent player, for tests and the attract mode
 Input mashPlay(World& w);                         // runs at the nearest foe and hammers the sword: the player the fights must refuse

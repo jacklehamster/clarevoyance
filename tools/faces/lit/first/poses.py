@@ -89,20 +89,17 @@ def amblico_a():
     rel = blur(hd.relief((ey[0] - 30, ey[1] + 60, 190), power=2.2, reach=260, sew=0, wrap=.16), 3 * K); X, Y = 548, 484
     P_ = Page(); P_.draw(wings(X, Y, ey, r) + flame(hx, hy - 10, ey, (LIL2, LIL), r, n=(15, 13), high=(250, 185), wide=(52, 46), lean=(-.5, -1), curl=.24, blow=.72, spread=1.45)).put(amblico_body(X, Y, flatcam(500, 330, 260))).draw(collar(X, Y - 6, ey, r)).face(hd, AM['looks'], rel).over_face(hd, strand([(302, 126), (252, 170), (252, 262), (276, 376)], 74, LIL, ey, 'taper', 400, hd.tf, 1.2, back=(1000, 40), hairs=.6, r=r) + amblico_locks(hd, ey, r)).draw(creases(h['marks'], w, d, F_, C, '#5a2c80', .9, ('hard',)), lambda l: etch(front, l, (.62, .50, .74))); return P_.finish(), L2
 def amblico_b():
-    """ten false threads, all crossing before him in one knot of light"""
-    r = random.Random(20); F_, C = 760, (480, 344); S = Solid(); hs = []; hx, hy = 480, 236; knot = spot(480, 500, 470, F_); K2 = (480, 500)
-    for q in (1, -1):
-        n = len(S.g); M = rot('z', 4 * q) @ rot('y', 34 * q) @ rot('x', -8); at = spot(480 - 316 * q, 560, 440, F_); el = spot(480 - 300 * q, 860, 560, F_); arm = (EYE @ M @ np.diag([q, 1, 1])).T @ (el - at)
-        h = hand(S, [(12, 2, 52, 30), (3, 6, 44, 28), (-8, 4, 52, 30), (-22, 4, 48, 28)], [(.84, .44, .40), (.62, .66, .44), (.24, .80, .55), (-.6, .1, .8)], slim=.94, long=1.18, nail=1.35, arm=arm); w = place(S, n, M, at, flip=q < 0); hs.append((w, h)); u = unit(arm); a, b = w(u * 42), w(u * 330); sleeve(S, a, b, 46, 84, folds=1.8 * q); cuff(S, w(u * 30), b - a, 44, 30)
-    for (w, h), l in zip(hs, (False, True)): side('amblico b', w, h, F_, C, l)
-    lamps = [knot, hs[0][0]((20, 80, 70)), hs[1][0]((20, 80, 70))]; d = render(S, lamps, F_, C); v = glow(d, S, lamps, power=[1.7, 1.2, 1.2], reach=[260, 85, 85], wrap=.06, sew=.12, thread=.5, amb=.05); front = shade(d, S, v, AM['tones'], (.16, .56, 1.08), rim=(0, .5, .5), rimc=AC, away=(0, .9), ink=(1.6, 2.0))
-    hd = Head(Z.AMBLICO, dict(E['smirk'], open=.98, iris=.92), hx, hy, 1.0, -4, False, .0009); rel = blur(hd.relief((470, 520, 260), power=2.1, reach=300, sew=0, wrap=.12), 3 * K); X, Y = 482, 450; th = o2 = ''
-    for q, (w, h) in zip((1, -1), hs):
-        for i, t in enumerate(h['tips'] + [h['thumb'][3]]):
-            x, y = seen(w(t), F_); e = A(*K2) - A(x, y); far = A(*K2) + unit(e) * 700; z = A(-e[1], e[0]) * .03 * (i - 2); o2 += ell(x, y, 6, 4.5, 'none', 'stroke="#ffd8ff" stroke-width="2.4"'); th += f'M{x:.1f},{y:.1f} Q{(x+K2[0])/2+z[0]:.1f},{(y+K2[1])/2+z[1]+12:.1f} {K2[0]},{K2[1]} L{far[0]:.0f},{far[1]:.0f} '
-    P_ = Page(); P_.draw(wings(X, Y, K2, r) + flame(hx, hy - 10, K2, (LIL2, LIL), r, n=(11, 10), hairs=0, high=(235, 175), wide=(52, 46), lean=(0, -1), curl=.26, blow=.62, spread=1.4, reach=460)).put(amblico_body(X, Y, flatcam(480, 540, 240))).draw(collar(X, Y - 6, K2, r)).face(hd, AM['looks'], rel).over_face(hd, amblico_locks(hd, K2, r, 20)).draw(creases(hs[0][1]['marks'], hs[0][0], d, F_, C, '#8a5cb8', .75) + creases(hs[1][1]['marks'], hs[1][0], d, F_, C, '#8a5cb8', .75), lambda l: etch(front, l, (.66, .54, .80)))
-    P_.draw(line(th, '#2a0c60', 5.6) + line(th, '#f09cff', 3) + o2 + star4(*K2, 60, '#e070ff', '#fff4ff')); return P_.finish(), K2
-COLOURS = dict(hiri_a=46, hiri_b=32, king_a=46, king_b=46, king_c=64, amblico_a=46, amblico_b=21)      # as many as 60 KB allow
+    """the user's idea: his right arm goes straight out, and his finger points at whoever looks; ten threads start from its tip"""
+    r = random.Random(20); F_, C = 760, (480, 344); S = Solid(); hx, hy = 566, 236; wr, tp = spot(296, 498, 400, F_), spot(352, 452, 196, F_); y = unit((tp - wr) * A(1, 1, -1)); z = A(.62, -.78, .0); z = unit(z - y * (z @ y)); M = frame(y, z); el = spot(170, 700, 640, F_); arm = (EYE @ M).T @ (el - wr)
+    h = hand(S, [(4, -2, 5, 3), (-2, 78, 98, 50), (-4, 80, 98, 50), (-8, 80, 96, 48)], [(.47, .62, .63), (-.15, .80, .58), (-.92, .30, .12), (-.1, -.35, -.93)], slim=.96, long=1.20, nail=1.25, arm=arm); w = place(S, 0, M, wr, 1.12); side('amblico b', w, h, F_, C, False)
+    u = unit(arm); a, b = w(u * 40), w(u * 330); sleeve(S, a, b, 45, 84, folds=1.8); cuff(S, w(u * 30), b - a, 39, 30); tip = w(h['tips'][0]); K2 = seen(tip, F_)
+    lamps = [tip + A(24, 34, -44), spot(300, 170, 215, F_)]; d = render(S, lamps, F_, C); v = glow(d, S, lamps, power=[1.5, 1.5], reach=[100, 260], wrap=.06, sew=.12, thread=.5, amb=.05); front = shade(d, S, v, AM['tones'], (.15, .40, .98), rim=(.8, .3, .4), rimc=AC, away=(.6, .7), ink=(1.7, 2.2), rimw=.6)
+    hd = Head(Z.AMBLICO, dict(E['smirk'], open=1.02, iris=.94), hx, hy, 1.04, 5, False, .0009); rel = blur(hd.relief((K2[0], K2[1], 240), power=2.2, reach=300, sew=0, wrap=.14), 3 * K); X, Y = 572, 456; th = ''
+    for i in range(10):
+        q = i * math.tau / 10 + .22 + .10 * math.sin(i * 2.1); x, y_ = K2; f = A(math.cos(q), math.sin(q)); m = A(-f[1], f[0]) * 26 * math.sin(i * 1.7); th += f'M{x:.1f},{y_:.1f} Q{x+f[0]*300+m[0]:.0f},{y_+f[1]*300+m[1]:.0f} {x+f[0]*980:.0f},{y_+f[1]*980:.0f} '
+    P_ = Page(); P_.draw(wings(X, Y, K2, r) + flame(hx, hy - 10, K2, (LIL2, LIL), r, n=(11, 10), hairs=0, high=(235, 175), wide=(52, 46), lean=(.5, -1), curl=.26, blow=.62, spread=1.4, reach=460)).put(amblico_body(X, Y, flatcam(K2[0], K2[1] + 40, 240))).draw(collar(X, Y - 6, K2, r)).face(hd, AM['looks'], rel).over_face(hd, amblico_locks(hd, K2, r, -10)).draw(line(th, '#2a0c60', 5.2) + line(th, '#f09cff', 2.6)).draw(creases(h['marks'], w, d, F_, C, '#5a2c80', .9, ('hard',)), lambda l: etch(front, l, (.62, .50, .74)))
+    P_.draw(ell(*K2, 30, 30, 'none', 'stroke="#ffd8ff" stroke-width="2.4"') + star4(*K2, 34, '#e070ff', '#fff4ff')); return P_.finish(), K2
+COLOURS = dict(hiri_a=46, hiri_b=32, king_a=46, king_b=46, king_c=64, amblico_a=46, amblico_b=40)      # as many as 60 KB allow
 SEE = dict(desiris=(40, 60, 170), hiri=(120, 50, 20), king=(120, 30, 40), amblico=(70, 30, 130))
 if __name__ == '__main__':
     for n in sys.argv[1:]:

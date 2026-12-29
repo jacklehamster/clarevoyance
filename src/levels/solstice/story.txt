@@ -1209,7 +1209,7 @@ meter .6
 music duel_chain
 bossbar THE CAPTAIN | LE CAPITAINE
 bark captain THE CAPTAIN | LE CAPITAINE : In line! | Dans le rang !
-hint He strikes two or three times in a row, then he is open: strike ({strike}) after the LAST blow | Il frappe deux ou trois fois de suite, puis il est à découvert : frappe ({strike}) après le DERNIER coup
+hint He strikes two or three times in a row, then a WHITE ring opens at his feet: now your cut goes in ({strike}) | Il frappe deux ou trois fois de suite, puis un cercle BLANC s'ouvre à ses pieds : là, ton coup passe ({strike})
 hint2 When he flies off on his chain, his ghost shows where he will land. A BOMB there ({bomb}) | Quand il s'envole au bout de sa chaîne, son fantôme montre où il va retomber. Une BOMBE à cet endroit ({bomb})
 hint2 The chain sweeps the whole circle: leap over it ({dash}) | La chaîne balaie tout le cercle : bondis par-dessus ({dash})
 hint2 The golden discs in a line: that is where the dragon will breathe | Les disques dorés, en ligne : c'est là que le dragon va cracher
@@ -3002,7 +3002,11 @@ set bridge
 leap rip -2.6 -12 2.6 -12
 leap rip -2.6 -27 2.6 -27
 leap rip -2.6 -40.5 2.6 -40.5
-music fall
+leap rip -2.6 -75 2.6 -75
+leap rip -2.6 -125 2.6 -125
+leap rip -2.6 -131.5 2.6 -131.5
+leap rip -2.6 -139 2.6 -139
+music rain
 clare 0 3.6 180
 flake 1
 camera 13 .30 follow
@@ -3029,20 +3033,59 @@ barkfall desiris DESIRIS | DESIRIS : Those are not giants. I have made giants. G
 barkfall desiris DESIRIS | DESIRIS : Look where they WILL fall. You are the one who sees, are you not? | Regarde où elles VONT tomber. C'est toi qui vois, non ?
 chase 1
 reach -20
+barkdoll desiris DESIRIS | DESIRIS : That doll is YOU. Whatever they do to it, you feel. | Cette poupée, c'est TOI. Ce qu'elles lui font, tu le sens.
+barkdoll dollr THE RED TWIN | LA JUMELLE ROUGE : Down you go! | Et hop, par terre !
+barkdoll dollb THE BLACK TWIN | LA JUMELLE NOIRE : I squeeze. You fall. | Je serre. Tu tombes.
+poppet 7
 chase 1
 reach -34
 chase 1
 reach -47.6
+# their second game: they clap, both at once
+think Little doll, little doll, clap with us! | Petite poupée, petite poupée, tape dans nos mains !
+hint They clap together: both sides, the middle, both sides, the middle | Elles tapent ensemble : les côtés, le milieu, les côtés, le milieu
+poppet 0
+chase 3
+reach -66
+chase 3
+reach -83.6
+# the third: the lamps go out, and one only hears them
+chase 0
+giants 2
+lamps 0
+sfx sew
+think Little doll, little doll, where are we? | Petite poupée, petite poupée, où est-on ?
+bark desiris DESIRIS | DESIRIS : They have blown out the lamps. I can still hear them laugh. | Elles ont soufflé les lampes. Je les entends encore rire.
+trap spool -1.2 -118 -1.2 -82 405 0 6.8
+trap spool 1.2 -118 1.2 -82 405 135 6.8
+trap spool 0 -118 0 -82 405 270 6.8
+reach -90
+think Little doll, little doll, catch our ball! | Petite poupée, petite poupée, attrape notre ballon !
+hint They are rolling balls at you. Step aside, or {dash} over them | Elles font rouler des ballons vers toi. Écarte-toi, ou saute par-dessus : {dash}
+reach -117.5
+# the last: she runs
+trap off
+lamps 1
+giants 1
+sfx slam
+think Little doll, little doll, run for us! | Petite poupée, petite poupée, cours pour nous !
+hint RUN. Look where the hands will fall. {dash}: leap over the holes | COURS. Regarde où les mains vont tomber. {dash} : saute par-dessus les trous
+bark desiris DESIRIS | DESIRIS : The bridge is coming undone. Run! | Le pont se défait. Cours !
+chase 4
+poppet 6
+reach -133
+chase 4
+reach -147.6
 chase 0
 giants 0
 sfx sew
 allow
 bars 1
 wait .8
-camera 6.3 .27 0 -53.6
-walk 1.7 -52.2
-boss dollr -1.1 -56
-boss dollb 1.1 -56
+camera 6.3 .27 0 -153.6
+walk 1.7 -152.2
+boss dollr -1.1 -156
+boss dollb 1.1 -156
 hold 1
 line [doubt] You are... small. | Vous êtes... petites.
 say dollr [grin] THE RED TWIN | LA JUMELLE ROUGE : The giants were only puppets. | Les géantes, ce n'étaient que des marionnettes.
@@ -3051,15 +3094,22 @@ say dollr [smile>worried] THE RED TWIN | LA JUMELLE ROUGE : The man from the pal
 say dollb [mad>determined] THE BLACK TWIN | LA JUMELLE NOIRE : We practised on it. | On s'est entraînées dessus.
 hold 0
 bars 0
-arena 0 -54 7.4
+arena 0 -154 7.4
 camera 11.5 .56 follow
 allow move strike bomb dash sight
 meter .5
 music duel_dolls
 bossbar THE TWINS | LES JUMELLES
-arcanahp 12 dollr twins THE BRIDGE CLOSES | LE PONT SE REFERME
-hint Hit them just AFTER they strike | Frappe-les juste APRÈS leur coup
-hint2 They parry. One cut after each of their blows, no more. A BOMB stuns them both | Elles parent. Un seul coup d'épée après chaque attaque. Une BOMBE les étourdit toutes les deux
+arcanahp 24 dollr twins THE BRIDGE CLOSES | LE PONT SE REFERME
+arcanahp 18 dollr twins:1 LITTLE DOLL, LITTLE DOLL | PETITE POUPÉE, PETITE POUPÉE
+barkhp 17 dollb THE BLACK TWIN | LA JUMELLE NOIRE : Again! Again! | Encore ! Encore !
+arcanahp 11 dollr twins:2 THE LAST GAME | LE DERNIER JEU
+barkhp 9 dollr THE RED TWIN | LA JUMELLE ROUGE : We never get tired. Do you? | On n'est jamais fatiguées, nous. Et toi ?
+arcanahp 5 dollr twins:2 THE LAST GAME | LE DERNIER JEU
+hint A WHITE ring at their feet: your cut goes in. No ring: they parry | Un cercle BLANC à leurs pieds : ton coup passe. Pas de cercle : elles parent
+hint2 The ring comes just AFTER their blow, after a BOMB, and after a leap THROUGH a blow | Le cercle vient juste APRÈS leur coup, après une BOMBE, ou après un bond À TRAVERS un coup
+barkdoll desiris DESIRIS | DESIRIS : The doll again! Strike the one who holds it, before she does it! | Encore la poupée ! Frappe celle qui la tient, avant qu'elle le fasse !
+barkdoll dollb THE BLACK TWIN | LA JUMELLE NOIRE : Where shall I put the needle? | Je la plante où, l'aiguille ?
 barkfall desiris DESIRIS | DESIRIS : Get up. They are children. Loud ones. | Relève-toi. Ce sont des enfants. Bruyantes, en plus.
 barkfall desiris DESIRIS | DESIRIS : They mirror each other. When you dodge one, look at the OTHER. | Elles se reflètent. Quand tu en esquives une, regarde l'AUTRE.
 barkfall desiris DESIRIS | DESIRIS : Again. I held a lake still. You can stay on your feet. | Encore. J'ai tenu un lac immobile. Tu peux bien tenir debout.
@@ -3071,11 +3121,11 @@ bars 1
 fade 0 0 0 1 .3
 wait .5
 cleared
-actor dollr dollr -.95 -55.6 20
-actor dollb dollb .95 -55.6 -20
-clare -3.0 -55.2 100
-low 0 -55.4 5.8 1.9
-camera 8.5 .34 0 -55
+actor dollr dollr -.95 -155.6 20
+actor dollb dollb .95 -155.6 -20
+clare -3.0 -155.2 100
+low 0 -155.4 5.8 1.9
+camera 8.5 .34 0 -155
 puppets up
 pose dollr cast 20
 pose dollb cast -20
@@ -3092,7 +3142,7 @@ puppets cut 1
 wait .4
 pose dollb hurt -20
 wait 1.3
-low 0 -55.5 3.5 .85
+low 0 -155.5 3.5 .85
 pose dollr die -90
 wait .45
 thud dollr
@@ -3110,30 +3160,32 @@ low off
 music fall
 pose dollr idle -40
 pose dollb idle -50
-camera 7.5 .33 -.4 -54.6
+camera 7.5 .33 -.4 -154.6
 line [angry] The doll of me. Show me. | La poupée de moi. Montrez-la-moi.
 say dollr [grin>surprised] THE RED TWIN | LA JUMELLE ROUGE : Keep it. We will make another one. | Garde-la. On en fera une autre.
 say dollb [grin>worried] THE BLACK TWIN | LA JUMELLE NOIRE : We always make another one. | On en fait toujours une autre.
 sfx laugh
-move dollr 4.3 -54.3 4
-move dollb 4.3 -53.7 4
+move dollr 4.3 -154.3 4
+move dollb 4.3 -153.7 4
 wait 1.3
 gone dollr
 gone dollb
-walk 0 -52.6
+walk 0 -152.6
+page poppet
 line [surprised] It is me. The coat, the braid. Even the scar I got last winter. | C'est moi. Le manteau, la tresse. Même la cicatrice de l'hiver dernier.
 line [worried] That man has been spying on me for years. And I have never seen his face. | Cet homme m'espionne depuis des années. Et moi, je n'ai jamais vu son visage.
+page off
 say desiris [angry>worried] DESIRIS | DESIRIS : Years. He had you sewn stitch by stitch, and you felt nothing? | Des années. Il t'a fait coudre point par point, et tu n'as rien senti ?
 line [sad] I only ever look ahead. | Je ne regarde jamais que devant.
 say desiris [calm>calm] DESIRIS | DESIRIS : Then I will look behind you. I have looked behind me for longer than you have been alive. I am good at it. | Alors je regarderai derrière toi. Je regarde derrière moi depuis plus longtemps que tu n'es née. Je suis douée.
 let twins
-arena 0 -54 7.4
+arena 0 -154 7.4
 bars 0
 allow move strike bomb dash sight
 camera 12.5 .50 follow
-gate 4.6 -54 -90 attic : A very small door | Une toute petite porte
+gate 4.6 -154 -90 attic : A very small door | Une toute petite porte
 hint North: the road goes on. The slits in the cloth lead elsewhere | Au nord, la route continue. Les fentes dans l'étoffe mènent ailleurs
-explore -58.4
+explore -158.4
 sew 0 1.6
 wait 1.6
 let visit 7

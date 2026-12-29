@@ -60,6 +60,7 @@ GLOBE = dict(guard=(300, 300, 150))     # he is a lantern: the light is his own 
 DARK = dict(captain=(.48, .46, .64), wick=(.66, .52, .56), mercer=(.52, .46, .68), clare=(.66, .58, .74), desiris=(.58, .61, .86), king=(.47, .37, .48), cat=(.54, .52, .78), hiri=(.60, .48, .56), spirolo=(.46, .60, .70), dollr=(.64, .54, .72), dollb=(.64, .54, .72),
             amblico=(.50, .44, .70), seam=(.62, .50, .60), mad=(.52, .58, .62), man=(.55, .44, .60), guard=(.42, .38, .60))
 BACK_LIGHT = dict(captain=(1., .42, .12), wick=(1., .62, .22), mercer=(.55, .65, 1.), clare=(.25, .55, 1.), desiris=(.4, .8, 1.1), king=(.9, .28, .12), cat=(.2, .8, .6), hiri=(1., .5, .15), spirolo=(.2, .9, .7), dollr=(.9, .2, .3), dollb=(.9, .2, .3), amblico=(.6, .25, 1.), seam=(.9, .5, .2), mad=(.3, .9, .5), man=(.9, .15, .2), guard=(0, 0, 0))
+for d_ in (TURN, LAMP, DARK, BACK_LIGHT): d_.update(slyr=d_['dollr'], slyb=d_['dollb'])
 EDGE_FORM, EDGE_CAST, EDGE_FAR = .34, 2.2, .11      # how soft the edge of a shadow is: on what turns, on what is hidden, and more so far from what hides it
 C = dict(face='#ff0000', front='#00ff00', back='#0000ff', neck='#ffff00', cloth='#ff00ff')
 o_cloth, o_head, o_neck, o_rib, o_eye, o_fill, o_paint = base.cloth, base.head, base.neck, base.rib, base.eye, base.fill, base.paint
@@ -96,7 +97,7 @@ def swell(m, k=4):
     u = np.zeros(s.shape); u[s] = spsolve(sparse.csc_matrix((np.concatenate(v), (np.concatenate(r), np.concatenate(c))), (n, n)), np.full(n, 4.)); u = u[:-60]
     u = N.zoom(u, (h / u.shape[0], w / u.shape[1]), order=1) * k * k; return np.sqrt(np.maximum(N.gaussian_filter(u, k * .8), 0)) * m
 def bump(x, y, a, b, t=0): c, s = math.cos(t), math.sin(t); X, Y = XX - x, YY - y; return np.exp(-(((X * c + Y * s) / a) ** 2 + ((Y * c - X * s) / b) ** 2))
-KIDS = ('dollr', 'dollb'); MEN = ('king', 'hiri', 'spirolo', 'amblico', 'mad', 'man', 'captain')
+KIDS = ('dollr', 'dollb', 'slyr', 'slyb'); MEN = ('king', 'hiri', 'spirolo', 'amblico', 'mad', 'man', 'captain')
 def features(name):
     P_ = lambda x, y: px(name, *((x, y) if name == 'cat' else turned(name, x, y))); z = 0
     if name == 'cat':
@@ -167,6 +168,9 @@ def light(name, im):
     if under is not None: A = al + under[..., 3] * (1 - al); out = np.dstack([np.clip((out[..., :3] * al[..., None] + np.clip(under[..., :3], 0, 1) * (under[..., 3] * (1 - al))[..., None]) / np.maximum(A, 1e-4)[..., None], 0, 1), A])
     out = Image.fromarray((out * 255 + .5).astype(np.uint8)); return out.transpose(Image.FLIP_LEFT_RIGHT) if flip else out
 def paint(name, layer='bust'):
+    if name in ('slyr', 'slyb') and layer != 'back': import sly; x, ims = paint_(name, layer); return x, [(sly.bare if layer == 'map' else sly.cover)(name, i) for i in ims]
+    return paint_(name, layer)
+def paint_(name, layer='bust'):
     if name in base.MODERN or layer != 'bust': return o_paint(name, layer)
     if name not in GLOW: GLOW[name] = build(name)
     keep = {k: dict(v) for k, v in E.items()}; NOW[0] = name
