@@ -40,6 +40,7 @@
 //   bossbar NAME         barkhp HP NAME WHO : TEXT
 //   waits: wait s, reach z, near x z r, struck (she has thrown a bomb; struck X Z: she has struck that place three times), fight [survivors], finale, ending, credits
 //   A TEXT never names a key: {strike} {bomb} {dash} {walk} {turn} {start} {back} (prompts.h)
+//   unsay                the hint of the moment before goes away: a duel that begins with no advice at all
 //   hint2 TEXT : replaces the hint after a mistake (a refused cut, a death); several in a row: one more each time
 //   hintslip TEXT : shown the first time she leaps over a blow in this fight (a lesson never takes the controls away: she is doing it right)
 //   hinthp HP KIND TEXT : replaces them all, once a foe of that kind has HP knots left
@@ -75,7 +76,7 @@ const float RING_BACK = 3.6f;   // metres: the ten of Amblico must all be in the
 const float SCRAP_BIG = 1.7f, BOAR_BIG = 1.5f, BOAR_GHOST = 1.3f; const V3 BOAR_EMBER{1.9f, .42f, .26f};   // the size of a cart; its ghost is drawn only that far from it; what smoulders in its open seam
 const float STROLLS = 1.7f;                // Desiris, slower than this: she walks, and takes her time
 const float TICK_SOFT = .30f, TICK_HIGH = 1.7f;   // the works of the Seamstress (`sfx tick PITCH`)
-const float SHEATHE_SOFT = .16f, SHEATHE_HIGH = 2.6f; const int CALM_T = 240, FIRST_STOP = 11; const float FIRST_ARC = 1.35f, FIRST_RINGS = 2.3f;   // the click of the sheath; ticks after the last of them has fallen
+const float SHEATHE_SOFT = .16f, SHEATHE_HIGH = 2.6f; const int CALM_T = 240, FIRST_STOP = 11; const float FIRST_ARC = 1.35f, FIRST_RINGS = 2.3f; int firstStop(float big) { return 4 + (int)((FIRST_STOP - 4) * big); }   // the click of the sheath; ticks after the last of them has fallen
 const char* const AWAY = "away";          // `stance away`: she is not drawn, an actor stands for her
 const float BEHIND = 2.2f, HEAD_STEP = .36f, HEAD_EASE = .10f, HEAD_SEEN = .55f; const int HEADS = 3;   // somebody speaks to them: the chair turns only if they are behind it; otherwise Desiris turns her head, so much from one drawing to the next, HEADS of them on each side
 const float EATS = 2.4f;                  // of the four moments of a mouthful, so many a second
@@ -89,6 +90,7 @@ const float BOT_JAM_R = 1.6f; const int BOT_JAM = 8 * HZ;   // the bot in a figh
 const float AFTER_FIGHT = 24;             // seconds without drums once the last of them has fallen
 const int HELP_AFTER = 4;                 // defeats in one fight before the wounds stay, and Desiris helps
 const float CAM_STEP = PI / 4;                        // the camera turns by eighths (the user: "on peut voir les choses d'un angle un peu biais")
+const float HINT_PX = 20, HINT_ROW = 25, HINT_W = 640, HINT_RIGHT = 1256, HINT_FOOT = 710;   // a hint: in the corner on the right, on the line of her lives
 const int TURN_HOLD = 13;                             // ticks before a key that is still pressed goes on turning
 const float TURN_EASE = .10f, TURN_AHEAD = CAM_STEP * .5f, TURN_PACE = TURN_AHEAD * TURN_EASE, TURN_NEAR = .15f;   // held: it turns at one even pace (a whole turn in less than three seconds), and always comes to rest on an eighth
 const float DT = 1.f / HZ, TYPE_CPS = 46, REWIND_TIME = 1.7f, DYING_TIME = 1.15f; const size_t PAST_MAX = 2600; const int PAST_EVERY = 2;
@@ -218,6 +220,7 @@ bool Director::exec(const Cmd& c) {
     else if (o == "think") { thinkEn = c.en; thinkFr = c.fr; thinkT = 3.2f + .04f * c.en.size(); }
     else if (o == "hint") { hintEn = c.en; hintFr = c.fr; hintT = 11; nextHints.clear(); missed = 0; }
     else if (o == "hintslip") { slipEn = c.en; slipFr = c.fr; }
+    else if (o == "unsay") unsay();
     else if (o == "hint2") nextHints.push_back({c.en, c.fr});
     else if (o == "bark") bark(c);
     else if (o == "barkfall") fallNext.push_back((int)pc - 1); else if (o == "barkfell") { fells.push_back((int)pc - 1); for (const char* k : {"", "_b", "_h"}) gfxFace((a(0) + k).c_str()); }
@@ -295,15 +298,15 @@ void Director::tell(const Ev& e) {
 void Director::events() {
     for (const Ev& e : evs) { thingEvent(e); tombEvent(e); tell(e); V3 p{e.x, 0, e.z}; float cs = std::cos(camYaw), sn = std::sin(camYaw); float pan = ((e.x - camAt.x) * cs - (e.z - camAt.z) * sn) / 9; float slow = w.p.sight ? .55f : 1;
         switch (e.k) {
-        case EV_DRAW: synthSfx(SFX_SLIP, .8f, pan, 1.5f); synthSfx(SFX_CLANG, .35f, pan, 1.9f); firstAt = now; burst(p + V3{0, 1.0f, 0}, 14, {1.6f, 2.0f, 2.8f, 0}, 3.4f, 0, 2.0f); break;   // out of the sheath
+        case EV_DRAW: synthSfx(SFX_SLIP, .8f, pan, 1.5f); synthSfx(SFX_CLANG, .35f, pan, 1.9f); firstAt = now; firstGreat = e.a > 1; burst(p + V3{0, 1.0f, 0}, 14, {1.6f, 2.0f, 2.8f, 0}, 3.4f, 0, 2.0f); break;   // out of the sheath
         case EV_SHEATHE: synthSfx(SFX_CLANG, .30f, pan, SHEATHE_HIGH); burst(p + V3{0, .8f, 0}, 10, {.8f, 1.5f, 2.6f, 0}, 1.4f, 0, 1.4f); break;
         case EV_SWING: synthSfx(SFX_SWING, .8f, pan, e.a ? 1.12f : 1); if (waitFor == W_STRUCK && links_ > 0 && std::hypot(w.p.x - nearX, w.p.z - nearZ) < CHAIN_REACH) { synthSfx(SFX_CLANG, .7f, pan, .8f + .15f * links_); burst({nearX, .5f, nearZ}, 18, {2.4f, 1.6f, .6f, 0}, 3.2f, 0, 2.4f); shake = std::max(shake, .3f); if (!--links_) struck = true; } break;
         case EV_THROW: synthSfx(SFX_SWING, .7f, pan, .7f); struck = true; if (recording) { recCutX = e.x; recCutZ = e.z; } break;
         case EV_BURST: synthSfx(SFX_SLAM, 1, pan, slow * 1.25f); synthSfx(SFX_LAND, .6f, pan, .7f); lands.push_back({p + V3{0, .8f, 0}, 0, now, true, 0}); shake = std::max(shake, .7f); burst(p + V3{0, .5f, 0}, 34, {2.6f, 1.5f, .5f, 0}, 5.5f, 0, 3); burst(p + V3{0, .5f, 0}, 44, {.5f, .8f, 1.5f, .8f}, 5, 1, 3); break;
         case EV_LAND: synthSfx(e.a ? SFX_STRIKE : SFX_LAND, .75f, pan, slow); lands.push_back({p + V3{0, .95f, 0}, 0, now, e.a != 0, 0}); shake = std::max(shake, .12f); break;
-        case EV_HIT: { const bool first = critical(p); if (first) synthSfx(SFX_CLANG, .5f, pan, FIRST_RINGS); synthSfx(SFX_HIT, 1, pan, first ? .7f : slow); if (first) synthSfx(SFX_SLAM, .5f, pan, 1.5f); hitstop = first ? FIRST_STOP : 4; shake = std::max(shake, first ? .7f : .35f); if (first) burst(p + V3{0, 1.1f, 0}, 34, {2.4f, 2.8f, 3.6f, 0}, 6.0f, 0, 2.6f); } burst(p + V3{0, 1.1f, 0}, 16, {2.2f, 1.7f, .8f, 0}, 3.5f, 0); burst(p + V3{0, 1.1f, 0}, 8, {1.2f, .3f, .3f, .6f}, 2.6f, 1); break;
+        case EV_HIT: { const float first = critical(p); if (first > 0) synthSfx(SFX_CLANG, .5f * first, pan, FIRST_RINGS); synthSfx(SFX_HIT, 1, pan, first ? .7f : slow); if (first > 0) synthSfx(SFX_SLAM, .5f * first, pan, 1.5f); hitstop = first > 0 ? firstStop(first) : 4; shake = std::max(shake, .35f + .35f * first); if (first > 0) burst(p + V3{0, 1.1f, 0}, (int)(34 * first), {2.4f, 2.8f, 3.6f, 0}, 6.0f, 0, 2.6f); } burst(p + V3{0, 1.1f, 0}, 16, {2.2f, 1.7f, .8f, 0}, 3.5f, 0); burst(p + V3{0, 1.1f, 0}, 8, {1.2f, .3f, .3f, .6f}, 2.6f, 1); break;
         case EV_RISE: synthSfx(SFX_SLAM, .22f, pan, 1.9f); synthSfx(SFX_JOINT, 1.2f, pan, 1.6f); burst(p + V3{0, .1f, 0}, 16, {.62f, .58f, .54f, .7f}, 2.0f, 1, 2.2f); break;   // a flagstone moves
-        case EV_KILL: if (critical(p)) { synthSfx(SFX_CLANG, .5f, pan, FIRST_RINGS); synthSfx(SFX_SLAM, .5f, pan, 1.5f); hitstop = FIRST_STOP; shake = std::max(shake, .7f); }   /* and whoever dies of it */
+        case EV_KILL: if (const float first = critical(p)) { synthSfx(SFX_CLANG, .5f * first, pan, FIRST_RINGS); synthSfx(SFX_SLAM, .5f * first, pan, 1.5f); hitstop = firstStop(first); shake = std::max(shake, .35f + .35f * first); }   /* and whoever dies of it */
                       if (e.a == K_BONE) { const float near = clamp(1.4f - std::hypot(e.x - w.p.x, e.z - w.p.z) / 9, .15f, 1); for (int k = 0; k < 4; k++) synthSfx(SFX_JOINT, 1.5f * near, pan, 1.5f + .45f * k); synthSfx(SFX_CLANG, .25f * near, pan, 2.9f); burst(p + V3{0, .9f, 0}, 22, {1.05f, .98f, .84f, .9f}, 2.9f, 1, 3); hitstop = hitstop > 3 ? hitstop : 3; break; }   // he falls to pieces
                       if (e.a == K_BOAR) { synthSfx(SFX_TEAR, 1.2f, pan, .6f); synthSfx(SFX_SLAM, 1.2f, pan, .45f); shake = 1.6f; burst(p + V3{0, .9f, 0}, 90, {.80f, .74f, .66f, .5f}, 4.5f, 1, 5); burst(p + V3{0, .9f, 0}, 40, {1.6f, .18f, .16f, .4f}, 4, 1, 4); } synthSfx(SFX_KILL, 1, pan, slow); hitstop = 8; shake = std::max(shake, .6f); burst(p + V3{0, 1.1f, 0}, 34, {2.4f, 1.5f, .5f, 0}, 4.5f, 0, 3); burst(p + V3{0, 1.1f, 0}, 26, {.9f, .5f, .35f, .8f}, 2.8f, 1, 2.5f); break;
         case EV_HURT: if (giants) { laugh(0, 2.2f, unlit); laugh(1, 2.2f, unlit); } synthSfx(SFX_HURT, 1, pan); hitstop = 7; shake = 1; aberr = 1; burst(p + V3{0, 1.1f, 0}, 20, {2, .3f, .3f, 0}, 3.4f, 1); break;
@@ -683,9 +686,11 @@ void Director::ui(Frame& f) {
     if (waitFor == W_LINE && curLine >= 0) { const Cmd& c = cmds[curLine]; bool me = c.op == "line"; int shown = (int)((now - lineAt) * TYPE_CPS); const std::string& s = tr(c.en, c.fr); bool two = bust[1].on && bust[0].on, alone = bust[0].on != bust[1].on; float cx = alone ? (bust[0].on ? 830 : 450) : 640, wd = two ? 600 : alone ? 740 : 880; std::vector<std::string> L = wrap(0, 29, s, wd - 70); float h = L.size() * 37 + 44, y0 = 634 - h; rect(0, 658, 1280, -230, {.004f, .007f, .03f, .80f}, 5); rect(cx - wd / 2, y0, wd, h, {.012f, .020f, .065f, .88f}, 6); rect(cx - wd / 2 + 5, y0 + 5, wd - 10, h - 10, {.80f, .60f, .30f, .8f}, 6, 1.4f);
         const std::string who = me ? "CLARE" : tr(c.whoEn, c.whoFr); float nw = text(f, 2, 20, 0, 0, who, {0, 0, 0, 0}) + 34, nx = two && !me ? cx + wd / 2 - 24 - nw : cx - wd / 2 + 24; rect(nx, y0 - 15, nw, 30, {.012f, .020f, .065f, 1}, 6); rect(nx + 2, y0 - 13, nw - 4, 26, me ? V4{.55f, .80f, 1, .9f} : GOLDT, 6, 1.4f); text(f, 2, 20, nx + 17, y0 + 7, who, me ? V4{.55f, .80f, 1, 1} : GOLDT);
         float y = y0 + 48; for (const std::string& l : L) { text(f, 0, 29, cx - wd / 2 + 35, y, l, PALE, 0, std::max(0, shown)); shown -= (int)utf8(l).size() + 1; y += 37; } if (shown > 2) rect(cx + wd / 2 - 30, y0 + h - 27 + 2 * std::sin((float)now * 5), 11, 11, GOLDT, 4); return; }
-    if (barkT > 0) { float a = clamp(barkT * 2, 0, 1), y = 606 - (hintT > 0 ? 92 : 0) - (thinkT > 0 ? 44 : 0);   /* low: up there it would hide whoever is speaking, and her hands */ const float bx = now - yellAt < 1.4 ? 400.f : 640.f;   /* beside a face, not on it (shout.cpp) */ text(f, 2, 17, bx, y - 32, tr(barkWhoEn, barkWhoFr), A(GOLDT, a), 1); text(f, 1, 28, bx, y, tr(barkEn, barkFr), A(PALE, a), 1); }
-    if (thinkT > 0) { std::vector<std::string> L = wrap(1, 29, tr(thinkEn, thinkFr), 900); for (size_t i = 0; i < L.size(); i++) text(f, 1, 29, 640, (hintT > 0 ? 530 : 620) - 36.f * (L.size() - 1 - i), L[i], A(PALE, clamp(thinkT, 0, 1)), 1); }
-    if (hintT > 0 && w.ally && !w.slapT) { float a = clamp(hintT, 0, 1) * clamp((11 - hintT) * 2, 0, 1); std::vector<std::string> L = wrap(0, 24, tr(hintEn, hintFr), 860); float wd = 0; for (auto& l : L) wd = std::max(wd, text(f, 0, 24, 0, 0, l, {0, 0, 0, 0})); float h = L.size() * 32 + 22, y = 636 - h; rect(640 - wd / 2 - 26, y, wd + 52, h, {.012f, .020f, .065f, .82f * a}, 6); rect(640 - wd / 2 - 21, y + 5, wd + 42, h - 10, A({.80f, .60f, .30f, .8f}, a), 6, 1.4f); for (size_t i = 0; i < L.size(); i++) text(f, 0, 24, 640, y + 34 + i * 32, L[i], A(PALE, a), 1); }
+    if (barkT > 0) { float a = clamp(barkT * 2, 0, 1), y = 606 - (thinkT > 0 ? 44 : 0);   /* low: up there it would hide whoever is speaking, and her hands */ const float bx = now - yellAt < 1.4 ? 400.f : 640.f;   /* beside a face, not on it (shout.cpp) */ text(f, 2, 17, bx, y - 32, tr(barkWhoEn, barkWhoFr), A(GOLDT, a), 1); text(f, 1, 28, bx, y, tr(barkEn, barkFr), A(PALE, a), 1); }
+    if (thinkT > 0) { std::vector<std::string> L = wrap(1, 29, tr(thinkEn, thinkFr), 900); for (size_t i = 0; i < L.size(); i++) text(f, 1, 29, 640, 620 - 36.f * (L.size() - 1 - i), L[i], A(PALE, clamp(thinkT, 0, 1)), 1); }
+    if (hintT > 0 && w.ally && !w.slapT) {   // small, beside her lives: never over what one is looking at (the user: "évite les notices qui cachent l'écran")
+        const float a = clamp(hintT, 0, 1) * clamp((11 - hintT) * 2, 0, 1); const std::vector<std::string> L = wrap(0, HINT_PX, tr(hintEn, hintFr), HINT_W); float wd = 0; for (const auto& l : L) wd = std::max(wd, text(f, 0, HINT_PX, 0, 0, l, {0, 0, 0, 0}));
+        const float h = L.size() * HINT_ROW + 14, x = HINT_RIGHT - wd - 28, y = HINT_FOOT - h; rect(x, y, wd + 28, h, {.012f, .020f, .065f, .66f * a}, 6); for (size_t i = 0; i < L.size(); i++) text(f, 0, HINT_PX, x + 14, y + 23 + i * HINT_ROW, L[i], A(PALE, a)); }
 }
 // the faces
 void Director::busts(Frame& f) {

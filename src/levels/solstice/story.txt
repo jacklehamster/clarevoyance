@@ -633,7 +633,7 @@ spawn guard 0 -3.5 1
 tag foe {strike}: hit him | {strike} : frappe-le
 hint {strike}: the SWORD. Get close, and hit the Lanternman | {strike} : l'ÉPÉE. Approche, et frappe le Lanternier
 fight
-think Father used to say: the first cut is worth five. The one that leaves the sheath. | Père disait : le premier coup en vaut cinq. Celui qui sort du fourreau.
+think Father used to say: the first cut is worth two. The one that leaves the sheath. | Père disait : le premier coup en vaut deux. Celui qui sort du fourreau.
 reach -5
 spawn guard 0 -11.5
 think The pale shape: that is him, in one second. I see it before it happens. | La forme pâle : c'est lui, dans une seconde. Je le vois avant que ça arrive.
@@ -1255,9 +1255,9 @@ camera 13 .33 follow 1.5
 allow move strike bomb dash sight
 meter .6
 music duel_chain
+unsay
 bossbar THE CAPTAIN | LE CAPITAINE
 bark captain THE CAPTAIN | LE CAPITAINE : In line! | Dans le rang !
-hint Three cuts in a row ({strike}) light three diamonds. The NEXT one throws him to the ground and gives you a life back, but he gets up in a rage | Trois coups de suite ({strike}) allument trois losanges. Le SUIVANT le jette par terre et te rend une vie, mais il se relève furieux
 hint2 When he flies off on his chain, his ghost shows where he will land. A BOMB there ({bomb}) | Quand il s'envole au bout de sa chaîne, son fantôme montre où il va retomber. Une BOMBE à cet endroit ({bomb})
 hint2 The chain sweeps the whole circle: leap over it ({dash}) | La chaîne balaie tout le cercle : bondis par-dessus ({dash})
 hint2 The discs in a line on the ground: that is where the dragon will breathe | Les disques en ligne, par terre : c'est là que le dragon va cracher
@@ -2972,8 +2972,8 @@ allow move strike bomb dash sight
 meter .6
 mercy 1
 music duel_ice
+unsay
 bossbar DESIRIS WINTER | DESIRIS WINTER
-hint Three diamonds, then THE BIG ONE: she falls, and she gets up casting. Keep room behind you | Trois losanges, puis LE GRAND COUP : elle tombe, et se relève avec une incantation. Garde de la place derrière toi
 hint2 Just AFTER a spell she needs a moment: a WHITE ring at her feet. That is when to come close | Juste APRÈS un sort, il lui faut un instant : un cercle BLANC à ses pieds. C'est là qu'il faut approcher
 hint2 A bomb stuns her: {bomb} at her ghost, then {strike} | Une bombe l'étourdit : {bomb} sur son fantôme, puis {strike}
 hint2 {dash} over a spell, then strike: a cut after a leap is stronger | {dash} par-dessus un sort, puis frappe : un coup après l'élan est plus fort
@@ -3679,6 +3679,7 @@ camera 11.5 .56 follow
 allow move strike bomb dash sight
 meter .5
 music duel_dolls
+unsay
 bossbar THE TWINS | LES JUMELLES
 arcanahp 46 dollr twins THE BRIDGE CLOSES | LE PONT SE REFERME
 arcanahp 37 dollr twins:1 LITTLE DOLL, LITTLE DOLL | PETITE POUPÉE, PETITE POUPÉE
@@ -3687,7 +3688,6 @@ arcanahp 28 dollr twins:3 THE SKIPPING ROPE | LA CORDE À SAUTER
 arcanahp 19 dollr twins:2 THE LAST GAME | LE DERNIER JEU
 barkhp 16 dollr THE RED TWIN | LA JUMELLE ROUGE : We never get tired. Do you? | On n'est jamais fatiguées, nous. Et toi ?
 arcanahp 10 dollr twins:2 THE LAST GAME | LE DERNIER JEU
-hint Three diamonds, then THE BIG ONE: they fall, and they get up casting. A WHITE ring at their feet: no risk at all | Trois losanges, puis LE GRAND COUP : elles tombent, et se relèvent avec une incantation. Un cercle BLANC à leurs pieds : aucun risque
 hint2 The ring comes just AFTER their blow, after a BOMB, and after a leap THROUGH a blow | Le cercle vient juste APRÈS leur coup, après une BOMBE, ou après un bond À TRAVERS un coup
 barkdoll desiris DESIRIS | DESIRIS : The doll again! Strike the one who holds it, before she does it! | Encore la poupée ! Frappe celle qui la tient, avant qu'elle le fasse !
 barkdoll dollb THE BLACK TWIN | LA JUMELLE NOIRE : Where shall I put the needle? | Je la plante où, l'aiguille ?
@@ -4637,7 +4637,6 @@ allow move strike bomb dash sight
 meter 1
 bossbar THE SEAMSTRESS | LA COUSEUSE
 hint LEAP over the turning thread. When her HEART is open, strike as fast as you can | SAUTE par-dessus le fil qui tourne. Quand son CŒUR est ouvert, frappe aussi vite que tu peux
-hint2 Three diamonds, then THE BIG ONE. She does not even fall: nothing changes her steps | Trois losanges, puis LE GRAND COUP. Elle ne tombe même pas : rien ne change ses pas
 arcanahp 16 seam seam THE SPRING BREAKS | LE RESSORT CASSE
 barkhp 7 seam THE SEAMSTRESS | LA COUSEUSE : Tickticktickticktick. | Tictictictictictic.
 barkfall desiris DESIRIS | DESIRIS : I cannot slow her. Brass has no blood to chill. This one is yours. | Je ne peux pas la ralentir. Le laiton n'a pas de sang à glacer. Celle-là est pour toi.
@@ -4964,8 +4963,8 @@ camera 12 .55 follow
 allow move strike bomb dash sight
 meter 1
 music duel_king
+unsay
 bossbar KING DONOVAN | LE ROI DONOVAN
-hint Three diamonds, then THE BIG ONE: he falls, you get a life back, and he answers with an incantation | Trois losanges, puis LE GRAND COUP : il tombe, tu reprends une vie, et il répond par une incantation
 hint2 Some of his blows BEND: look at the whole ghost, the inside of the bend is safe. He never sees BOMBS coming | Certains de ses coups partent EN COURBE : regarde tout le fantôme, l'intérieur est sûr. Il ne voit jamais venir les BOMBES
 arcanahp 74 king read EACH OF YOUR STEPS | CHACUN DE TES PAS
 arcanahp 55 king read EACH OF YOUR STEPS | CHACUN DE TES PAS

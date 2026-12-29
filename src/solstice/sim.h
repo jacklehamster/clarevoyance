@@ -40,9 +40,9 @@ const float STRIDE_K = 2, FAR_K = 1.6f, REACH_K = 1.5f, BLAST_K = 1.7f, LONG_K =
 // the three are lit they wait for FULL_T, and the next plain cut in that time is THE BIG ONE: BIG_K times as much, the great one is thrown on the ground (World::fellT), nobody can touch them there, and they get up casting: their next great technique, or, for those who have none, a rage (King, Captain). The Seamstress does not fall: she is a machine, and nothing may change her pattern.
 const int   ROW_MOST = 3, BREATH = 48, FULL_T = 150, BIG_K = 7;   // BREATH: longer than what her third cut costs her anyway (35), or nobody would ever light them all
 const int   FELL_T = 46, FELL_FLY = 16, FELL_UP = 35, RAGE = 3; const float FELL_FAR = 2.3f;   // thrown to the ground: until they stand again, in the air, before they begin to get up; how many blows without a rest the King answers with; how far they fly
-// THE FIRST CUT (the user: "le premier coup doit être vraiment plus fort"): most of the time her sword is in its sheath. The cut that draws it is worth FIRST_K plain ones and goes through any guard (GF_FIRST: FIRST_MORE);
+// THE FIRST CUT (the user: "le premier coup doit être vraiment plus fort"): most of the time her sword is in its sheath. The cut that draws it is worth FIRST_K plain ones and goes through any guard (GF_FIRST: FIRST_MORE; so is the one that follows such a rest, below);
 // then it stays out for the rest of the fight. It goes back when the place changes, when she talks to somebody, when nobody is left (Director::sheathe), or (GF_SHEATH) once she has stood quite still for STILL_T ticks in the middle of a fight.
-const int   FIRST_K = 5, FIRST_MORE = 12, STILL_T = 120;
+const int   FIRST_K = 2, FIRST_MORE = 5, STILL_T = 120;
 const int   TOUGH = 18, TOUGH_FROM = 2;   // the great ones of the later chapters are ready for her: each thread of MIGHT she holds past the second makes them this much (%) harder to wear down. Common soldiers are not
 const uint32_t MIGHT = 1u << GF_STRIDE | 1u << GF_AGAIN | 1u << GF_REACH | 1u << GF_FORCE | 1u << GF_VOLLEY | 1u << GF_ECHO | 1u << GF_FIRST | 1u << GF_SHEATH;   // those that make her stronger; the others never make a duel longer
 const float CIRCLE_R = 2.1f, PUSH_R = 3.0f;    // round Darius nothing reaches the cat; how far he throws back whoever comes too near
@@ -69,7 +69,7 @@ struct Enemy {
     bool dazed() const { return st == E_HURT && t < 0; }                       // by a bomb: he stands there and sees nothing, until t = 0
     bool committed() const { return st == E_WIND || st == E_STRIKE || st == E_RECOVER || st == E_HURT || st == E_STUN; }
 };
-struct Cut { float x = 0, z = 0, yaw = 0; int16_t t = 0; uint8_t on = 0, foe = 0, side = 0, sharp = 0, first = 0; uint32_t hit = 0; };   // t counts down; ≤0 = landing; hit: whom it has touched
+struct Cut { float x = 0, z = 0, yaw = 0; int16_t t = 0; uint8_t on = 0, foe = 0, side = 0, sharp = 0, first = 0; uint32_t hit = 0; };   // t counts down; ≤0 = landing; hit: whom it has touched; first: 1, it draws the sword, 2, and it is worth FIRST_MORE
 struct Echo { float x = 0, z = 0, yaw = 0; int16_t t = 0; uint8_t on = 0; };   // GF_ECHO: a cut given to a ghost; it waits there for whoever comes (on 1), then lands (on 2: only drawn)
 struct Bomb { float x0 = 0, z0 = 0, x = 0, z = 0; int16_t t = 0; uint8_t on = 0; };   // from her hand (x0,z0) to (x,z); bursts at t = 0
 struct Shot { float x = 0, z = 0, vx = 0, vz = 0; int16_t life = 0; uint8_t on = 0, kind = 0, from = 0; };   // kind 0 arrow, 1 shard/needle, 3 the ice of Desiris, for the Doctor alone, 4 a ball of fire (it lights the other matches), 5 a dish, 6 a crown that comes back (the long gallery)
@@ -83,7 +83,7 @@ struct Player {
     uint32_t gifts = 0; bool has(int g) const { return gifts >> g & 1; }
     float blast() const { return BOMB_R * (has(GF_BLAST) ? BLAST_K : 1); }   // how wide her bombs burst
     int16_t iced = 0, tug = 0, wish = 0; uint8_t tries = 0; bool held() const { return st == P_ICE; }   // how long the ice holds her; tug: she pulls at it (tries: 0 to walk, 1 to strike, 2 to leap, 3 to throw), and the picture must show it; wish: a leap asked for just before it gives
-    uint8_t drawn = 1; int16_t still = 0;       // is the sword in her hand? still: how long she has not moved (GF_SHEATH)
+    uint8_t drawn = 1, rested = 0; int16_t still = 0;       // is the sword in her hand? rested: GF_SHEATH put it back, the next cut is worth FIRST_MORE; still: how long she has not moved (GF_SHEATH)
     // fell: that blow has thrown her on her back, and it takes her a while to get up
     float leap = 1;                             // how long this leap is, against the usual one. air: something is under her, she lands on the other side
     float height() const;                       // of her feet, in metres

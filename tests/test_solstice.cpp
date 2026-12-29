@@ -630,7 +630,7 @@ void theFirstCutIsTheOne() {
     { World w = world(0, K_KING); w.row = ROW_MOST; w.breath = 60; CHECK(cut(w) == FIRST_K * BIG_K); }                     // and with the three diamonds lit
     for (int has = 0; has < 2; has++) { World w = world(has ? 1u << GF_SHEATH : 0, K_BRUTE); w.p.drawn = 1; auto wait = [&](int n, bool move) { for (int i = 0; i < n; i++) { w.e[0].st = E_MOVE; w.e[0].t = 0; w.e[0].x = 0; w.e[0].z = -9; w.p.hp = 5; Input in; in.mx = move ? .5f : 0; w.step(in, nullptr); } };
         wait(STILL_T - 5, false); CHECK(w.p.drawn == 1); wait(1, true); wait(STILL_T - 5, false); CHECK(w.p.drawn == 1);   // one step, and she has to begin again
-        wait(10, false); CHECK(w.p.drawn == !has); }
+        wait(10, false); CHECK(w.p.drawn == !has); CHECK(cut(w) == (has ? FIRST_MORE : 1)); CHECK(!w.p.rested && w.p.drawn); }   // and that rest is worth one great cut
     { World w = world(1u << GF_SHEATH, K_GUARD); w.e[0].on = 0; w.p.drawn = 1; for (int i = 0; i < STILL_T * 2; i++) w.step(Input(), nullptr); CHECK(w.p.drawn == 1); }   // nobody to fight: it is not the thread that puts it back
 }
 
