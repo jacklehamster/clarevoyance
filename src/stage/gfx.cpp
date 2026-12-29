@@ -16,7 +16,7 @@
 
 namespace st {
 namespace {
-const int SHADOW = 2048, SNOWTEX = 1024, SHEET_LAYERS = 9, LAYER_W = 2048, LAYER_H = 1344, PAL_W = 42, PAL_UNIT = 8;
+const int SHADOW = 2048, SNOWTEX = 1024, SHEET_LAYERS = 10, LAYER_W = 2048, LAYER_H = 1344, PAL_W = 42, PAL_UNIT = 8;
 const float SNOW_SPAN = 44.f, SHADOW_HALF = 21.f, BAKE_PITCH = .42f;
 const int BLOOM_LEVELS = 6;
 

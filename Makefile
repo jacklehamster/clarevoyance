@@ -181,6 +181,8 @@ test-solstice: $(SOL_CHAPTERS:%=test-solstice-%) test-end-solstice-1 test-end-so
 
 # The duel with Desiris is meant to be lost a few times: what is tested is that it ends.
 SOL_LONG_7 := 1200
+SOL_LONG_9 := 700
+SOL_SIDE_LONG_9 := 700
 test-solstice-%: $(SOL_BIN)
 	@mkdir -p $(TEST_DIR)/solstice/$*
 	@SOL_BOT=1 SOL_ONE=1 SOL_CHAPTER=$* SOL_SHOTS=$(TEST_DIR)/solstice/$* SOL_TIME=$(or $(SOL_LONG_$*),400) SOL_EVERY=20 ./$(SOL_BIN) > $(TEST_DIR)/solstice/$*.log 2>&1
@@ -204,7 +206,7 @@ test-door-solstice: $(SOL_BIN)
 	@mkdir -p $(TEST_DIR)/solstice/door
 	@SOL_BOT=1 SOL_CHAPTER=9 SOL_VARS="refuse=1;" SOL_SHOTS=$(TEST_DIR)/solstice/door SOL_TIME=1500 SOL_EVERY=9999 SOL_W=320 ./$(SOL_BIN) > $(TEST_DIR)/solstice/door.log 2>&1
 	@tail -1 $(TEST_DIR)/solstice/door.log
-	@grep -q "finished=1 gl=0" $(TEST_DIR)/solstice/door.log && test $$(grep -c "^LEAVES" $(TEST_DIR)/solstice/door.log) = 3 && test $$(grep -c "^SHOWS" $(TEST_DIR)/solstice/door.log) = 14
+	@grep -q "finished=1 gl=0" $(TEST_DIR)/solstice/door.log && test $$(grep -c "^LEAVES" $(TEST_DIR)/solstice/door.log) = 3 && test $$(grep -c "^SHOWS" $(TEST_DIR)/solstice/door.log) = 16
 	@awk '/^GIFT/ { k = $$0; sub(/^GIFT ch=[0-9]+ /, "", k); r = int(n++ / 3); if (k in at && at[k] == r - 1) { print "shown again: " k; exit 1 } at[k] = r }' $(TEST_DIR)/solstice/door.log
 
 # A chapter played again goes back to before it: what was learnt since is forgotten, what was learnt before and what is hers is not.

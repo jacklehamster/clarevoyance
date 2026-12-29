@@ -633,6 +633,7 @@ spawn guard 0 -3.5 1
 tag foe {strike}: hit him | {strike} : frappe-le
 hint {strike}: the SWORD. Get close, and hit the Lanternman | {strike} : l'ÉPÉE. Approche, et frappe le Lanternier
 fight
+think Father used to say: the first cut is worth five. The one that leaves the sheath. | Père disait : le premier coup en vaut cinq. Celui qui sort du fourreau.
 reach -5
 spawn guard 0 -11.5
 think The pale shape: him, in one second. Gold: it is certain. | La forme pâle : lui, dans une seconde. Dorée : c'est certain.
@@ -4554,6 +4555,7 @@ stand 2
 say desiris [cold>determined] DESIRIS | DESIRIS : Together. On your second. | Ensemble. À ta seconde.
 arcana clare+desiris SOLSTICE | SOLSTICE
 wait .6
+sword out
 line [determined] My blade stops on his collar. There is frost on it. | Ma lame s'arrête sur son col. Elle est couverte de givre.
 wait .3
 say king [pain>angry] KING DEV | LE ROI DEV : Well? You have seen it a thousand times. Finish it. | Eh bien ? Tu l'as vu mille fois. Finis-en.
@@ -4720,6 +4722,8 @@ wait 1.5
 ?untouched prop reel 1.5 -3.5
 ?untouched prop reel 3.1 -3.5
 ?untouched prop reel -0.2 -3.5
+?untouched prop reel -5.2 6.0
+?untouched prop reel 5.6 6.0
 ?untouched build
 ?untouched actor mercer mercer 1.0 -1.5 -20
 ?untouched gift -5.2 -2.6 1
@@ -4736,6 +4740,8 @@ wait 1.5
 ?untouched gift 1.5 -3.5 1
 ?untouched gift 3.1 -3.5 1
 ?untouched gift -0.2 -3.5 1
+?untouched gift -5.2 6.0 1
+?untouched gift 5.6 6.0 1
 ?untouched wear bare
 ?untouched clare 0 6 180
 ?untouched allow
@@ -4746,7 +4752,7 @@ wait 1.5
 ?untouched walk -1.3 .5
 ?untouched line [surprised] This room, again. | Encore cette pièce.
 ?untouched say mercer [calm>doubt] THE HABERDASHER | LA MERCIÈRE : The last day is over. I have nothing left to cut. | Le dernier jour est passé. Je n'ai plus rien à couper.
-?untouched say mercer [calm>calm] THE HABERDASHER | LA MERCIÈRE : Fourteen things. You took none of them. | Quatorze objets. Tu n'en as pris aucun.
+?untouched say mercer [calm>calm] THE HABERDASHER | LA MERCIÈRE : Sixteen things. You took none of them. | Seize objets. Tu n'en as pris aucun.
 ?untouched line [smile] I was not missing anything. | Il ne me manquait rien.
 ?untouched say mercer [smile>doubt] THE HABERDASHER | LA MERCIÈRE : I said that too, the first time. Then I took one. One is never enough. | J'ai dit ça aussi, la première fois. Puis j'en ai pris un. Un, ça ne suffit jamais.
 ?untouched line [doubt] How many did you take? | Vous en avez pris combien ?

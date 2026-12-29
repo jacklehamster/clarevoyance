@@ -554,6 +554,19 @@ void eachThreadIsOneThing() {
     for (int g = 0; g < 13; g++) { measure(1u << OF[g], m); for (int k = 0; k < 13; k++) { const float r = m[k] / plain[k]; if (k == g) { std::printf("solstice: thread %-6s x%.2f\n", WHAT[k], r); CHECK(r >= 1.35f); } else { if (std::fabs(r - 1) > .02f) std::printf("solstice: %s also changes %s: %.2f\n", WHAT[g], WHAT[k], r); CHECK(std::fabs(r - 1) <= .02f); } } }
 }
 
+// The cut that draws her sword is worth many, and goes through a guard; those that follow are the usual ones. THE SHEATH puts it back once she has stood still long enough, in a fight only.
+void theFirstCutIsTheOne() {
+    auto cut = [](World& w) { const int was = w.e[0].hp; Input in; in.strike = true; for (int i = 0; i < 60; i++) { w.e[0].st = E_MOVE; w.e[0].t = 0; w.e[0].x = 0; w.e[0].z = -1.3f; w.p.x = w.p.z = 0; w.p.hp = 5; w.step(i ? Input() : in, nullptr); } return was - w.e[0].hp; };
+    auto world = [](uint32_t gifts, int kind) { World w; w.b.x0 = w.b.z0 = -20; w.b.x1 = w.b.z1 = 20; w.p.x = w.p.z = 0; w.p.dx = 0; w.p.dz = -1; w.p.gifts = gifts; w.p.drawn = 0; w.spawn(kind, 0, -1.3f, 90); return w; };
+    { World w = world(0, K_GUARD); CHECK(cut(w) == FIRST_K); CHECK(w.p.drawn == 1); CHECK(cut(w) == 1); }
+    { World w = world(1u << GF_FIRST, K_GUARD); CHECK(cut(w) == FIRST_MORE); CHECK(cut(w) == 1); }
+    { World w = world(0, K_KING); w.row = ROW_MOST; w.breath = 60; CHECK(cut(w) == FIRST_K); }                             // even when his guard is up
+    for (int has = 0; has < 2; has++) { World w = world(has ? 1u << GF_SHEATH : 0, K_BRUTE); w.p.drawn = 1; auto wait = [&](int n, bool move) { for (int i = 0; i < n; i++) { w.e[0].st = E_MOVE; w.e[0].t = 0; w.e[0].x = 0; w.e[0].z = -9; w.p.hp = 5; Input in; in.mx = move ? .5f : 0; w.step(in, nullptr); } };
+        wait(STILL_T - 5, false); CHECK(w.p.drawn == 1); wait(1, true); wait(STILL_T - 5, false); CHECK(w.p.drawn == 1);   // one step, and she has to begin again
+        wait(10, false); CHECK(w.p.drawn == !has); }
+    { World w = world(1u << GF_SHEATH, K_GUARD); w.e[0].on = 0; w.p.drawn = 1; for (int i = 0; i < STILL_T * 2; i++) w.step(Input(), nullptr); CHECK(w.p.drawn == 1); }   // nobody to fight: it is not the thread that puts it back
+}
+
 // The Sight slows the world, never the picture: whoever walks is drawn a little further in every one of them, and no clock ever jumps.
 void theSlowWorldIsSmooth() {
     World w; w.b.x0 = w.b.z0 = -20; w.b.x1 = w.b.z1 = 20; w.p.z = 9; w.canStrike = w.canDash = w.canBomb = 1; w.sightOk = 1; w.spawn(K_GUARD, -3, -8); w.spawn(K_LANCER, 3, -8); for (int i = 0; i < 70; i++) w.step(Input(), nullptr); w.p.sight = 1; w.p.meter = 1;
@@ -654,6 +667,7 @@ void test_solstice() {
         {"theFloorCarriesHer", theFloorCarriesHer},
         {"theBlowThatWaits", theBlowThatWaits},
         {"eachThreadIsOneThing", eachThreadIsOneThing},
+        {"theFirstCutIsTheOne", theFirstCutIsTheOne},
         {"theSlowWorldIsSmooth", theSlowWorldIsSmooth},
         {"threadsAreNoShortcut", threadsAreNoShortcut},
         {"theFleaMustStillRead", theFleaMustStillRead},

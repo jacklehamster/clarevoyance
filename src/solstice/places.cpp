@@ -90,10 +90,14 @@ const char* const GIFT_TEXT[GIFTS][6] = {   // name, what it does in one line, a
     {"THE SECOND SIGHT", "LA SECONDE VUE", "You see blows two seconds ahead", "Tu vois les coups deux secondes avant",
         "That is the one I began with.", "C'est par celui-là que j'ai commencé."},
     {"QUICKSILVER", "LE VIF-ARGENT", "The world slows down, and you do not", "Le monde ralentit, et toi non",
-        "Let the world drag its feet. Not yours.", "Le monde peut traîner les pieds. Pas toi."}};
-const int GIFT_MESH[GIFTS] = {TM_BOOTS, TM_BOOTS, TM_BOOTS, TM_SWORD, TM_SWORD, TM_BOMBS, TM_BOMBS, TM_HAND, TM_HEART, TM_HEART, -1, -1, TM_EYE, TM_BOOTS};   // -1: the blue ball of thread
+        "Let the world drag its feet. Not yours.", "Le monde peut traîner les pieds. Pas toi."},
+    {"THE FIRST WORD", "LE PREMIER MOT", "The cut that draws your sword hits more than twice as hard", "Le coup qui sort ton épée frappe plus de deux fois plus fort",
+        "Say it once. Say it well.", "Dis-le une fois. Dis-le bien."},
+    {"THE SHEATH", "LE FOURREAU", "Stand still for 3 seconds in a fight: the sword goes back in, and the next cut is a first one", "Reste immobile 3 secondes en plein combat : l'épée rentre, et le coup suivant redevient le premier",
+        "They will all run at you. Do not move.", "Ils vont tous courir vers toi. Ne bouge pas."}};
+const int GIFT_MESH[GIFTS] = {TM_BOOTS, TM_BOOTS, TM_BOOTS, TM_SWORD, TM_SWORD, TM_BOMBS, TM_BOMBS, TM_HAND, TM_HEART, TM_HEART, -1, -1, TM_EYE, TM_BOOTS, TM_SWORD, TM_SWORD};   // -1: the blue ball of thread
 const float SLAB_HOLD = 4;                    // how long a burst keeps a slab down: enough to run to the other one without hurrying (the user found it complicated). Its ring closes meanwhile
-const int   DRAWER_ENDS = 4; const uint32_t RARE = 1u << GF_ECHO | 1u << GF_QUICK | 1u << GF_EYE | 1u << GF_FORCE | 1u << GF_AGAIN | 1u << GF_REACH;   // what is kept in the drawer: the things that change the way one fights
+const int   DRAWER_ENDS = 4; const uint32_t RARE = 1u << GF_ECHO | 1u << GF_QUICK | 1u << GF_EYE | 1u << GF_FORCE | 1u << GF_AGAIN | 1u << GF_REACH | 1u << GF_SHEATH;   // what is kept in the drawer: the things that change the way one fights
 const int   THREADS = 20, KNOT = 6, KNOTS = 2;   // loose ends in the whole world; how many make one more knot of life; at most
 const float GONE = 9999;                      // where the obstacles of an opened way go: one of no width would still stop her
 const float SHOW_R = 3.4f, SHOW_SIDE = 1.0f, TAKE_R = 1.6f, SPEAK_R = 2.2f, SPEAK_T = 5.f, BOT_LISTENS = 1.6f, WAY_R = 1.0f;    // from how near she shows a thing; how far to the side it must be for one hand only

@@ -33,13 +33,16 @@ const int   EDGE_T = 150;                      // after a rush through a blow, t
 
 // What Clare may become: at the end of a chapter three threads hang in the dark, and she takes one (block `threads`
 // in story.txt). Each changes one thing only, once, and by a lot: there are no levels. Player::gifts holds them, a bit each.
-enum Gift { GF_STRIDE, GF_FAR, GF_AGAIN, GF_REACH, GF_FORCE, GF_BLAST, GF_VOLLEY, GF_ECHO, GF_HEART, GF_VEIL, GF_LONG, GF_SOON, GF_EYE, GF_QUICK, GIFTS };
+enum Gift { GF_STRIDE, GF_FAR, GF_AGAIN, GF_REACH, GF_FORCE, GF_BLAST, GF_VOLLEY, GF_ECHO, GF_HEART, GF_VEIL, GF_LONG, GF_SOON, GF_EYE, GF_QUICK, GF_FIRST, GF_SHEATH, GIFTS };
 const float STRIDE_K = 2, FAR_K = 1.6f, REACH_K = 1.5f, BLAST_K = 1.7f, LONG_K = 2, SOON_K = 2;
 // HASTE (the user: "pourquoi des coups passaient et d'autres bloquaient"): one rule, that one can see before pressing. Every plain cut at a great one goes in and lights a diamond; when all of them are lit the next cut is ALWAYS parried, and they go out; they also go out as soon as she
 // breathes for a moment. No dice, no hidden count (World::row, World::breath). Common soldiers never parry.
 const int   ROW_MOST = 3, BREATH = 48;   // BREATH: longer than what her third cut costs her anyway (35), or hammering would never be parried
+// THE FIRST CUT (the user: "le premier coup doit être vraiment plus fort"): most of the time her sword is in its sheath. The cut that draws it is worth FIRST_K plain ones and goes through any guard (GF_FIRST: FIRST_MORE);
+// then it stays out for the rest of the fight. It goes back when the place changes, when she talks to somebody, when nobody is left (Director::sheathe), or (GF_SHEATH) once she has stood quite still for STILL_T ticks in the middle of a fight.
+const int   FIRST_K = 5, FIRST_MORE = 12, STILL_T = 180;
 const int   TOUGH = 18, TOUGH_FROM = 2;   // the great ones of the later chapters are ready for her: each thread of MIGHT she holds past the second makes them this much (%) harder to wear down. Common soldiers are not
-const uint32_t MIGHT = 1u << GF_STRIDE | 1u << GF_AGAIN | 1u << GF_REACH | 1u << GF_FORCE | 1u << GF_VOLLEY | 1u << GF_ECHO;   // those that make her stronger; the others never make a duel longer
+const uint32_t MIGHT = 1u << GF_STRIDE | 1u << GF_AGAIN | 1u << GF_REACH | 1u << GF_FORCE | 1u << GF_VOLLEY | 1u << GF_ECHO | 1u << GF_FIRST | 1u << GF_SHEATH;   // those that make her stronger; the others never make a duel longer
 const float CIRCLE_R = 2.1f, PUSH_R = 3.0f;    // round Darius nothing reaches the cat; how far he throws back whoever comes too near
 const int   PUSH_SHOWN = 50;                   // from the finger he lifts to the end of the blow
 const int   PIN_WARN = 84, PIN_LIES = 16;   // the doll of Clare: seen so long before it is done; how much longer than after a blow she then lies there (one second and a little in all)
@@ -64,7 +67,7 @@ struct Enemy {
     bool dazed() const { return st == E_HURT && t < 0; }                       // by a bomb: he stands there and sees nothing, until t = 0
     bool committed() const { return st == E_WIND || st == E_STRIKE || st == E_RECOVER || st == E_HURT || st == E_STUN; }
 };
-struct Cut { float x = 0, z = 0, yaw = 0; int16_t t = 0; uint8_t on = 0, foe = 0, side = 0, sharp = 0; uint32_t hit = 0; };   // t counts down; ≤0 = landing; hit: whom it has touched
+struct Cut { float x = 0, z = 0, yaw = 0; int16_t t = 0; uint8_t on = 0, foe = 0, side = 0, sharp = 0, first = 0; uint32_t hit = 0; };   // t counts down; ≤0 = landing; hit: whom it has touched
 struct Echo { float x = 0, z = 0, yaw = 0; int16_t t = 0; uint8_t on = 0; };   // GF_ECHO: a cut given to a ghost; it waits there for whoever comes (on 1), then lands (on 2: only drawn)
 struct Bomb { float x0 = 0, z0 = 0, x = 0, z = 0; int16_t t = 0; uint8_t on = 0; };   // from her hand (x0,z0) to (x,z); bursts at t = 0
 struct Shot { float x = 0, z = 0, vx = 0, vz = 0; int16_t life = 0; uint8_t on = 0, kind = 0, from = 0; };   // kind 0 arrow, 1 shard/needle, 3 the ice of Desiris, for the Doctor alone, 4 a ball of fire (it lights the other matches)
@@ -78,13 +81,14 @@ struct Player {
     uint32_t gifts = 0; bool has(int g) const { return gifts >> g & 1; }
     float blast() const { return BOMB_R * (has(GF_BLAST) ? BLAST_K : 1); }   // how wide her bombs burst
     int16_t iced = 0, tug = 0, wish = 0; uint8_t tries = 0; bool held() const { return st == P_ICE; }   // how long the ice holds her; tug: she pulls at it (tries: 0 to walk, 1 to strike, 2 to leap, 3 to throw), and the picture must show it; wish: a leap asked for just before it gives
+    uint8_t drawn = 1; int16_t still = 0;       // is the sword in her hand? still: how long she has not moved (GF_SHEATH)
     // fell: that blow has thrown her on her back, and it takes her a while to get up
     float leap = 1;                             // how long this leap is, against the usual one. air: something is under her, she lands on the other side
     float height() const;                       // of her feet, in metres
 };
 struct Input { float mx = 0, mz = 0; bool strike = false, dash = false, bomb = false; };   // strike/dash/bomb are presses
 
-enum EvKind : uint8_t { EV_SWING, EV_LAND, EV_HIT, EV_KILL, EV_HURT, EV_DEATH, EV_DASH, EV_SLIP, EV_WIND, EV_STRIKE, EV_SHOOT, EV_SLAM, EV_STEP, EV_SHATTER, EV_HOLE, EV_TRIP, EV_EVADE, EV_CLANG, EV_SIGHT_ON, EV_SIGHT_OFF, EV_CLASH, EV_CLINK, EV_TICK, EV_THROW, EV_FLARE /* a match man has caught fire */, EV_HATCH, EV_BURST, EV_ICE, EV_TUG, EV_THAW, EV_SLAP, EV_GLIDE, EV_DOWN, EV_SPAR, EV_POPPET, EV_PINNED, EV_RISE };   // EV_POPPET: the doll is taken out (a: pin + 4 * who), or dropped (a: 0); EV_PINNED: it is done, and Clare falls
+enum EvKind : uint8_t { EV_SWING, EV_LAND, EV_HIT, EV_KILL, EV_HURT, EV_DEATH, EV_DASH, EV_SLIP, EV_WIND, EV_STRIKE, EV_SHOOT, EV_SLAM, EV_STEP, EV_SHATTER, EV_HOLE, EV_TRIP, EV_EVADE, EV_CLANG, EV_SIGHT_ON, EV_SIGHT_OFF, EV_CLASH, EV_CLINK, EV_TICK, EV_THROW, EV_FLARE /* a match man has caught fire */, EV_HATCH, EV_BURST, EV_ICE, EV_TUG, EV_THAW, EV_SLAP, EV_GLIDE, EV_DOWN, EV_SPAR, EV_POPPET, EV_PINNED, EV_RISE, EV_DRAW, EV_SHEATHE };   // EV_POPPET: the doll is taken out (a: pin + 4 * who), or dropped (a: 0); EV_PINNED: it is done, and Clare falls
    // EV_SPAR: Desiris and the Doctor, at each other (a: 0 he parries, 1 her ice breaks on him, 2 her hand on the ice that holds him)
 struct Ev { uint8_t k; float x, z; int a; };
 

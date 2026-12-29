@@ -130,7 +130,8 @@ static void sword(Model&m,V h,V d,float L,int blade,int guard,float w=.026f){
 // ---------------------------------------------------------------- characters
 typedef std::function<void(Model&,const Pose&)> Dress;
 
-static void clareWith(Model&m,const Pose&p,bool armed){ Build bd; Body b=solve(p,bd);
+enum { NO_SWORD, SWORD_OUT, SWORD_IN };   // SWORD_IN: in its sheath, at her left hip
+static void clareWith(Model&m,const Pose&p,int armed){ Build bd; Body b=solve(p,bd);
   int skin=m.mat(0xf6cfae,0,true),dress=m.mat(0xf2ead8),gold=m.mat(0xe8b04a),boot=m.mat(0x4a2f2a),cloak=m.mat(0x24407e),trim=m.mat(0xe8b04a),hair=m.mat(0xc8361f),hair2=m.mat(0xe4572a),eye=m.mat(0x2a2a66,0,true),glove=m.mat(0x2b3f74),legm=m.mat(0xcfc6d6),blade=m.mat(0xdff4ff,p.glow*.85f);
   legs(m,b,legm,boot,.058f);
   m.group(.05f); m.cap(b.pelvis+V{0,.10f,0},b.chest,.095f,.125f,dress); if(p.tL.x>.5f){ for(int q=0;q<2;q++){ V h=q?b.hipL:b.hipR,n=q?b.knL:b.knR; m.cap(h+V{0,.01f,-.02f},n+V{0,.0f,.03f},.105f,.090f,dress); m.cap(n+V{0,.0f,.03f},n+V{0,-.17f,.055f},.088f,.098f,dress); } m.cap(b.pelvis,(b.knR+b.knL)*.5f+V{0,-.02f,.01f},.10f,.085f,dress); }      /* seated: the skirt lies on her knees */ else m.skirt(b.pelvis+V{0,.06f,0},mix((b.hipR+b.hipL)*.5f,(b.knR+b.knL)*.5f,.72f)-b.cz*.02f,.10f,.205f,dress);
@@ -146,10 +147,13 @@ static void clareWith(Model&m,const Pose&p,bool armed){ Build bd; Body b=solve(p
   for(int s=-1;s<=1;s+=2) m.cap(b.head+b.hx*(s*.15f)+b.hy*.03f+b.hz*.05f,b.head+b.hx*(s*.155f)-b.hy*.17f+b.hz*.03f,.04f,.02f,hair2);
   { Pose q=p; Body c=b; c.cx=b.hx;c.cz=b.hz; m.group(.05f); strands(m,c,q,b.head-b.hz*.15f+b.hy*.06f,.07f,3,.80f,.08f,.028f,p.hair,.16f,hair,hair2,.12f,.02f);} 
   m.group(0); m.ell(b.head+b.hy*.075f-b.hz*.17f,{.06f,.04f,.05f},gold,b.hx,b.hy,b.hz);
-  if(armed) sword(m,b.haR,b.wd,.82f,blade,gold);
+  if(armed==SWORD_OUT) sword(m,b.haR,b.wd,.82f,blade,gold);
+  if(armed){ int sh=m.mat(0x5a2036),grip=m.mat(0x2a1c34); V o=b.pelvis+V{0,.10f,0}+b.cx*.185f+b.cz*.13f,d=norm(V{0,-.36f,0}-b.cz*.92f+b.cx*.26f),t=o+d*.84f; m.group(0); m.cap(o,t,.036f,.026f,sh); m.cap(o,o+d*.035f,.044f,.044f,gold); m.cap(t-d*.05f,t,.034f,.030f,gold); m.cap(o+d*.22f,o+d*.25f,.041f,.041f,gold);
+    if(armed==SWORD_IN){ m.box(o-d*.025f,{.018f,.075f,.026f},.008f,gold,d,norm(cross(b.cx,d)),b.cx); m.cap(o-d*.04f,o-d*.19f,.024f,.021f,grip); m.ell(o-d*.21f,{.032f,.032f,.032f},gold); } }
 }
-static void clare(Model&m,const Pose&p){ clareWith(m,p,true); }
-static void bare(Model&m,const Pose&p){ clareWith(m,p,false); }   // the first evening: she has not found the sword
+static void clare(Model&m,const Pose&p){ clareWith(m,p,SWORD_OUT); }
+static void sheathed(Model&m,const Pose&p){ clareWith(m,p,SWORD_IN); }   // most of the time
+static void bare(Model&m,const Pose&p){ clareWith(m,p,NO_SWORD); }   // the first evening: she has not found the sword
 // The King's Lanternmen: a black coat with a paper lantern for a head.
 static void lanternBase(Model&m,const Pose&p,const Body&b,int coat,int coat2,int metal,float bulk){
   int glow=m.mat(0xff9a38,.10f+p.glow*.80f),rib=m.mat(0xa8481c,p.glow*.35f),cap=m.mat(0x1c1a22),slit=m.mat(0x2a0e08,0);
@@ -305,7 +309,7 @@ static void mercer(Model&m,const Pose&p){ Build bd; bd.hs=.94f; bd.hip=.98f;bd.s
   m.group(.03f); m.ell(b.head+b.hy*.045f-b.hz*.045f,{.146f,.150f,.136f},hair,b.hx,b.hy,b.hz); for(int s=-1;s<=1;s+=2) m.cap(b.head+b.hx*(s*.128f)+b.hy*.06f+b.hz*.055f,b.head+b.hx*(s*.142f)-b.hy*.44f+b.hz*.070f,.030f,.016f,hair2);
   { Body c=b;c.cx=b.hx;c.cz=b.hz; m.group(.05f); strands(m,c,p,b.head-b.hz*.10f,.10f,4,1.20f,.072f,.036f,p.hair,.05f,hair,hair2,.12f,.03f);} 
   { const V fy=b.hy,fz=b.hz; const float T=.30f; b.hy=fy*cosf(T)-fz*sinf(T); b.hz=fz*cosf(T)+fy*sinf(T); V c=b.head+fy*.125f-fz*.045f; m.group(.03f); m.ell(c,{.41f,.022f,.39f},hat,b.hx,b.hy,b.hz); m.cap(c,c+b.hy*.12f,.128f,.110f,hat); m.group(0); m.cap(c+b.hy*.030f,c+b.hy*.050f,.137f,.135f,band); V k=c+b.hx*.13f+b.hy*.045f+b.hz*.02f; m.cap(k,k+b.hx*.13f+b.hy*.26f-b.hz*.05f,.008f,.005f,steel); m.ell(k+b.hx*.13f+b.hy*.26f-b.hz*.05f,{.012f,.030f,.012f},steel);
-    for(int i=0;i<14;i++){ float a=PI*.62f+i*(PI*.76f/13); V q=c+b.hx*(sinf(a)*.385f)+b.hz*(cosf(a)*.365f); m.cap(q,q-V{0,.18f+.05f*(i%3),0},.005f,.005f,in); m.ell(q-V{0,.19f+.05f*(i%3),0},{.012f,.016f,.012f},band);} } }
+    for(int i=0;i<16;i++){ float a=PI*.62f+i*(PI*.76f/15); V q=c+b.hx*(sinf(a)*.385f)+b.hz*(cosf(a)*.365f); m.cap(q,q-V{0,.18f+.05f*(i%3),0},.005f,.005f,in); m.ell(q-V{0,.19f+.05f*(i%3),0},{.012f,.016f,.012f},band);} } }
 static void seam(Model&m,const Pose&p){ Build bd; bd.hip=.86f;bd.spine=.40f;bd.shW=.17f;bd.arm=.32f; Body b=solve(p,bd);
   int brass=m.mat(0xc08a3a,.06f),dark=m.mat(0x4a3020),wood=m.mat(0x7a4c2a),thread=m.mat(0x24407e),thread2=m.mat(0x3a62b4),porc=m.mat(0xf6efe4,.05f,true),pin=m.mat(0xb8202e),steel=m.mat(0xe6eefc,.25f),heart=m.mat(0xff5a3a,p.open>.05f?1.f:.0f),ink=m.mat(0x14101a),gold=m.mat(0xffd070,.35f);
   V o{p.root.x*.4f,0,p.root.z*.4f}; m.group(0); m.ell(o+V{0,.10f,0},{.36f,.055f,.36f},wood); m.ell(o+V{0,.17f,0},{.31f,.03f,.31f},brass);
@@ -742,7 +746,7 @@ static void waiting(Model&m,const Pose&p){
   int stone=m.mat(0x7c84a8),stone2=m.mat(0x5c648c),plank=m.mat(0x8a6a4c),plank2=m.mat(0x745840),blue=m.mat(0x4aa0f0,.75f); const V X{1,0,0},Y{0,1,0},Z{0,0,1};
   m.group(0); for(int s=-1;s<=1;s+=2){ m.box({s*.56f,.20f,-.02f},{.12f,.20f,.19f},.03f,s>0?stone:stone2,X,Y,Z); m.box({s*.58f,.05f,-.02f},{.17f,.05f,.23f},.02f,stone2,X,Y,Z); } for(int k=0;k<3;k++) m.box({0,.435f,-.16f+.145f*k},{.86f,.028f,.066f},.008f,k&1?plank2:plank,X,Y,Z);
   for(int k=0;k<4;k++){ float x=.30f+.035f*k; m.cap({x,.47f,-.24f},{x,.47f,.21f},.013f,.013f,blue); m.cap({x,.47f,.21f},{x+.01f,.40f,.215f},.013f,.013f,blue); m.cap({x,.47f,-.24f},{x+.01f,.40f,-.245f},.013f,.013f,blue); }
-  if(p.open>.5f) return; clareWith(m,p,false);
+  if(p.open>.5f) return; clareWith(m,p,NO_SWORD);
   Pose q; q.ph=p.ph; q.headP=p.tR.x; q.glow=.10f; Model c; c.mats=m.mats; cat(c,q); m.mats=c.mats; Fr f=frame({.45f,.465f,-.02f},0,0,.10f); f.s=1.16f; put(m,c,f); }
 // ---------------------------------------------------------------- the burnt wood (embers.cpp): what the fire has woken
 // A match man: a stick with a red head, and on his back the box he strikes his fire on. `open`: how much of him is burnt (0 new, 1 a black twig); glow: his eyes; hair: the ball of fire in his hand
@@ -1066,7 +1070,7 @@ static vector<Actor> cast(){
   { auto turn=[](const char*n,int k,Pose b){ Clip c{n,{}}; for(int i=0;i<k;i++){ b.ph=i/(float)k; c.f.push_back(b); } return c; }; Pose q=hoofed(); q.glow=.75f; Pose w0=q;w0.wd.x=.5f;w0.lean=-.12f;w0.glow=.9f; Pose w1=q;w1.wd.x=1;w1.lean=-.26f;w1.root={0,.05f,-.05f};w1.glow=1; Pose a0=q;a0.open=1;a0.lean=.16f;a0.root={0,0,.05f};a0.glow=1; Pose a1=a0;a1.open=.8f;a1.root={0,.02f,.02f};a1.ph=.3f;
     Pose x0=q;x0.root={0,-.36f,0};x0.glow=.22f;x0.hair=.22f;x0.lean=.24f;x0.open=.25f; Pose x1=x0;x1.root={0,-.42f,0};x1.roll=.12f;x1.ph=.5f; Pose h=q;h.lean=-.55f;h.roll=.30f;h.open=.5f;h.root={0,-.1f,-.12f}; Pose d0=h;d0.hair=.4f;d0.root={0,-.35f,0};d0.glow=.6f; Pose d1=d0;d1.hair=.8f;d1.root={0,-.78f,0};d1.glow=.2f;d1.open=.1f; Pose d2=d1;d2.hair=1;d2.root={0,-.95f,0};d2.glow=0;
     out.push_back({"lampion",lampion,{turn("idle",4,q),keys("windup",{w0,w1},{1,1}),keys("strike",{a0,a1},{1,1}),keys("recover",{x0,x1},{1,1}),keys("hurt",{h},{1}),keys("die",{d0,d1,d2},{1,1,1})},1.1f}); }
-  out.push_back(bench);
+  out.push_back(bench); { Actor g=out[0]; g.name="sheath"; g.dress=sheathed; out.push_back(g); }   // Clare as she walks about: the same poses, and the sword at her hip
   return out;
 }
 
