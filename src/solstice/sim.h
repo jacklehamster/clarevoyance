@@ -27,6 +27,7 @@ const float BOMB_R = 1.75f, BOMB_FAR = 5.5f;    // how wide it bursts; how far s
 const int   THREAD_WAIT = 45, THREAD_TURN = 75; // the Seamstress pulls her thread taut, then it makes half a turn
 const int   FROZEN = 104;                       // ticks: how long the ice of Desiris holds the machine of the Doctor
 const int   STAND_T = 16, STRIDE_T = 30;        // the walking machine of the Doctor: ticks to stand up or to sit down (Enemy::evade counts them for him: 0, it sits); ticks of the long stride that takes him away from a blade
+const int   CAPT_UP = 16, CAPT_FLY = 94, WHIRL_T = 78; const float CHAIN_L = 5.0f, CHAIN_W = .30f, CAPT_HIGH = 3.6f;   // the Captain: ticks before the chain lifts him, before he comes down again (longer than a fuse burns: the ghost says where, and a bomb has time); one sweep of the chain along the ground, how far it reaches, half its width; how high he swings
 const int   FROST_T = 170;                     // how long a circle of frost waits for the King
 const int   EDGE_T = 150;                      // after a rush through a blow, the next cut is sharp for this long
 
@@ -41,7 +42,7 @@ const int   PUSH_SHOWN = 50;                   // from the finger he lifts to th
 const int   HURT_T = 18, FALL_T = 48;          // a blow, and one that throws her on her back
 const int   FORCE_K = 2, VOLLEY_K = 2, ECHO_T = HORIZON + 20, MAX_ECHO = 3, HEART_HP = 3, VEIL_T = 132, EYE_K = 2;
 
-enum Kind : uint8_t { K_GUARD, K_LANCER, K_ARCHER, K_BRUTE, K_HIRI, K_HELPER, K_SPIROLO, K_DOLLR, K_DOLLB, K_AMBLICO, K_KING, K_SEAM, K_DESIRIS, K_MAD, K_MAN, K_MOCHI, K_BOAR, K_SCRAP, K_BEAR, K_DUMMY, K_COUNT };   // K_BOAR: the first of the creatures, a thing that fell off the loom; K_SCRAP: what falls out of it; K_BEAR: the second, one head sleeps while the other fights
+enum Kind : uint8_t { K_GUARD, K_LANCER, K_ARCHER, K_BRUTE, K_HIRI, K_HELPER, K_SPIROLO, K_DOLLR, K_DOLLB, K_AMBLICO, K_KING, K_SEAM, K_DESIRIS, K_MAD, K_MAN, K_MOCHI, K_BOAR, K_SCRAP, K_BEAR, K_CAPT, K_DUMMY, K_COUNT };   // K_BOAR: the first of the creatures, a thing that fell off the loom; K_SCRAP: what falls out of it; K_BEAR: the second, one head sleeps while the other fights; K_CAPT: the Captain of the patrols, and the dragon at the end of his chain
 inline bool giant(int kind) { return kind == K_BOAR || kind == K_BEAR; }       // the size of a cart: she cannot walk through it, and its hide turns a plain cut unless it is out of breath
 enum ESt : uint8_t { E_ENTER, E_MOVE, E_WIND, E_STRIKE, E_RECOVER, E_HURT, E_STUN, E_DEAD, E_IDLE };
 enum PSt : uint8_t { P_FREE, P_STRIKE, P_DASH, P_HURT, P_DEAD, P_ICE };   // P_DASH: the leap, nothing touches her; P_ICE: held in the ice of Desiris (iced)
@@ -49,11 +50,12 @@ enum PSt : uint8_t { P_FREE, P_STRIKE, P_DASH, P_HURT, P_DEAD, P_ICE };   // P_D
 struct Enemy {
     uint8_t kind = 0, st = E_IDLE, on = 0, hidden = 0, lie = 0, atk = 0, seen = 0, var = 0;
     int16_t t = 0, hp = 1, hpMax = 1, part = 0, cd = 0, flash = 0, evade = 0, combo = 0, cdSide = 0, x0 = 0, wary = 0, fear = 0;   // x0: where a straw man is in his swing; fear: how long the cat will remember that somebody struck at him
-    float x = 0, z = 0, yaw = 0, dx = 0, dz = 1, tx = 0, tz = 0;
+    float x = 0, z = 0, yaw = 0, dx = 0, dz = 1, tx = 0, tz = 0, ox = 0, oz = 0;   // ox, oz: where the Captain left the ground
     bool carried() const { return kind == K_MOCHI && var; }                    // in the arms of the man: nothing reaches him there
     bool friendly() const { return kind == K_DESIRIS && var; }                 // Desiris, on the last night: she fights beside Clare
     bool nobody() const { return kind == K_MAN || carried() || friendly(); }   // not somebody one can fight
-    bool aloft() const { return kind == K_MAD && st != E_STUN && evade > STAND_T / 2; }   // the Doctor on the long legs of his machine: nothing on the ground reaches him. He has to sit down to cast
+    bool swings() const { return kind == K_CAPT && atk == 1 && st == E_WIND && t > CAPT_UP; }   // the Captain, at the end of the chain that his dragon carries off
+    bool aloft() const { return swings() || (kind == K_MAD && st != E_STUN && evade > STAND_T / 2); }   // the Doctor on the long legs of his machine: nothing on the ground reaches him. He has to sit down to cast
     bool unseen() const { return hidden && seen <= 0 && st != E_DEAD; }   // nobody can tell he is there
     bool dazed() const { return st == E_HURT && t < 0; }                       // by a bomb: he stands there and sees nothing, until t = 0
     bool committed() const { return st == E_WIND || st == E_STRIKE || st == E_RECOVER || st == E_HURT || st == E_STUN; }
@@ -87,11 +89,11 @@ float laneDist(const Lane* l, int n, float x, float z, float* nx = nullptr, floa
 
 // What somebody has built to keep others out: machines that strike in their own time and look at nobody. Everything they do is
 // told LEAD ticks before (gold, on the ground), and it is a function of the world's clock only.
-enum TrapKind : uint8_t { TR_NEEDLES, TR_ARROW, TR_SHEARS, TR_SPOOL, TR_THREAD, TR_STRIDE, TR_COUNT };   // a row of needles; an arrow from a wall; a pair of shears lying across the way; a great spool that rolls down it; a taut thread that turns about the origin; one of the Tall Ones, who walks by without ever looking down
+enum TrapKind : uint8_t { TR_NEEDLES, TR_ARROW, TR_SHEARS, TR_SPOOL, TR_THREAD, TR_STRIDE, TR_BEAM, TR_COUNT };   // a row of needles; an arrow from a wall; a pair of shears lying across the way; a great spool that rolls down it; a taut thread that turns about the origin; one of the Tall Ones, who walks by without ever looking down; a beam of a burning roof, that falls and goes on burning (v: so many ticks)
 struct Trap { uint8_t kind = 0; float x0 = 0, z0 = 0, x1 = 0, z1 = 0; int16_t every = 180, at = 0; float v = 0; };   // from (x0,z0) to (x1,z1); every: ticks between two blows; at: how late it is; v: a speed, or how unequally the needles fall
 const float ICE_R = 1.0f, ICE_BIG = 1.75f; const int TUG_T = 14, HELD_FAST = 9999, FOR_HER = 98;   /* Haz::from of the big piece that is thrown at her */   // H_ICE: what the great flake throws. The small ones hold her just until she can still leap over the next blow, the few big ones until it has fallen on her
 const int   TRAP_LEAD = 60, SNIP_T = 7;        // the warning; how long the shears stay shut
-const float TRAP_FAR = 19, SPOOL_R = 1.0f, SNIP_R = .42f, NEEDLE_R = .60f;   // beyond this they are asleep; the spool; half the width of the blades
+const float TRAP_FAR = 19, SPOOL_R = 1.0f, SNIP_R = .42f, BEAM_R = .34f, NEEDLE_R = .60f;   // beyond this they are asleep; the spool; half the width of the blades
 int  trapClock(const Trap& t, uint32_t wtick);   // ticks since its warning began
 const float HOOF_R = 1.5f, HOOF_SIDE = 2.3f; const int HOOF_BEAT = 44, HOOFS = 4;   // the foot of a Tall One; how far apart its left and its right feet are (half); ticks between two of its steps
 void hoofAt(const Trap& t, int n, float& x, float& z);   // where its nth step falls: ticks TRAP_LEAD + n * HOOF_BEAT of its walk
@@ -130,6 +132,7 @@ Input mashPlay(World& w);                         // runs at the nearest foe and
 bool aimBomb(const World& now, const World& later, float& x, float& z);   // where a bomb thrown now would go; true if on a ghost
 void standIn(const Bounds& b, float& x, float& z);   // back to where Clare can stand
 float ringAt(const Haz& h, float t); inline float ringAt(const Haz& h) { return ringAt(h, h.t); }                      // how far the wave has gone (H_RING); under 0: she has not fallen yet
+float whirlAt(const Enemy& e, float t); float flightAt(float t);        // which way the chain of the Captain points, t ticks into its sweep; how far he is along his swing (it draws back first)
 float threadAngle(const Haz& h, float t); inline float threadAngle(const Haz& h) { return threadAngle(h, h.t); }                  // where the turning thread points now (H_THREAD)
 void foresee(const World& now, Vision& out, bool deep);
 // The garden of lies: ten of him in a ring around Clare, ten swords one after the other, and one of them is real: his body has a shadow, and so has his sword.

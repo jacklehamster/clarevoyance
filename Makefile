@@ -172,15 +172,15 @@ solstice: $(SOL_BIN)
 
 # The bot plays every chapter, without a window. Each chapter is its own test, so
 # `make -j4 test-solstice` runs them side by side. Fails if one cannot be finished.
-SOL_CHAPTERS := 0 1 2 3 4 5 6 7 8 9 10 11 12
+SOL_CHAPTERS := 0 1 2 3 4 5 6 7 8 9 10 11 12 13
 SOL_PLACES := woods glade camp library fair attic under market whale well home reverse woods+ fair+ attic+ whale+ well+ home+ reverse+ cafe photo hifi bakery optic toys dojo laundry ramen hair tearoom arcade cinema square museum stalls lobby corridor party flat buffet roof park beach pier outskirts   # +: later in the story
-SOL_SIDES := 1 2 7 8 9 10
+SOL_SIDES := 1 5 8 9 10 11
 SOL_LATER := threads=8;twins=1;truth=1;mochi=2;skiv=1;raced=1;bells=1;hiri=1;slabs=1;flake=1;voice=1;
 test-solstice: $(SOL_CHAPTERS:%=test-solstice-%) test-end-solstice-1 test-end-solstice-2 test-end-solstice-3 test-places-solstice test-side-solstice test-door-solstice test-memory-solstice test-sound-solstice test-marks-solstice
 	@echo "Solstice: every chapter can be finished"
 
 # The duel with Desiris is meant to be lost a few times: what is tested is that it ends.
-SOL_LONG_6 := 1200
+SOL_LONG_7 := 1200
 test-solstice-%: $(SOL_BIN)
 	@mkdir -p $(TEST_DIR)/solstice/$*
 	@SOL_BOT=1 SOL_ONE=1 SOL_CHAPTER=$* SOL_SHOTS=$(TEST_DIR)/solstice/$* SOL_TIME=$(or $(SOL_LONG_$*),400) SOL_EVERY=20 ./$(SOL_BIN) > $(TEST_DIR)/solstice/$*.log 2>&1
@@ -202,7 +202,7 @@ test-sound-solstice: tests/sound/sound_solstice.cpp src/stage/synth.cpp src/stag
 # last scene, with all fourteen things in it, comes only to whoever has never taken any.
 test-door-solstice: $(SOL_BIN)
 	@mkdir -p $(TEST_DIR)/solstice/door
-	@SOL_BOT=1 SOL_CHAPTER=8 SOL_VARS="refuse=1;" SOL_SHOTS=$(TEST_DIR)/solstice/door SOL_TIME=900 SOL_EVERY=9999 SOL_W=320 ./$(SOL_BIN) > $(TEST_DIR)/solstice/door.log 2>&1
+	@SOL_BOT=1 SOL_CHAPTER=9 SOL_VARS="refuse=1;" SOL_SHOTS=$(TEST_DIR)/solstice/door SOL_TIME=900 SOL_EVERY=9999 SOL_W=320 ./$(SOL_BIN) > $(TEST_DIR)/solstice/door.log 2>&1
 	@tail -1 $(TEST_DIR)/solstice/door.log
 	@grep -q "finished=1 gl=0" $(TEST_DIR)/solstice/door.log && test $$(grep -c "^LEAVES" $(TEST_DIR)/solstice/door.log) = 3 && test $$(grep -c "^SHOWS" $(TEST_DIR)/solstice/door.log) = 14
 	@awk '/^GIFT/ { k = $$0; sub(/^GIFT ch=[0-9]+ /, "", k); r = int(n++ / 3); if (k in at && at[k] == r - 1) { print "shown again: " k; exit 1 } at[k] = r }' $(TEST_DIR)/solstice/door.log
@@ -210,9 +210,9 @@ test-door-solstice: $(SOL_BIN)
 # A chapter played again goes back to before it: what was learnt since is forgotten, what was learnt before and what is hers is not.
 test-memory-solstice: $(SOL_BIN)
 	@mkdir -p $(TEST_DIR)/solstice/memory
-	@SOL_BOT=1 SOL_CHAPTER=8 SOL_VARS="before=1;@before=3;after=1;@after=9;rope=1;slabs=1;t_x=1;gift8=2;" SOL_SHOTS=$(TEST_DIR)/solstice/memory SOL_TIME=2 SOL_EVERY=9999 SOL_W=320 ./$(SOL_BIN) > $(TEST_DIR)/solstice/memory.log 2>&1
+	@SOL_BOT=1 SOL_CHAPTER=9 SOL_VARS="before=1;@before=3;after=1;@after=10;rope=1;slabs=1;t_x=1;gift9=2;" SOL_SHOTS=$(TEST_DIR)/solstice/memory SOL_TIME=2 SOL_EVERY=9999 SOL_W=320 ./$(SOL_BIN) > $(TEST_DIR)/solstice/memory.log 2>&1
 	@grep "^MEMORY" $(TEST_DIR)/solstice/memory.log
-	@grep "^MEMORY" $(TEST_DIR)/solstice/memory.log | tr ' ;' '\n\n' > $(TEST_DIR)/solstice/memory.txt; for v in before=1 t_x=1 gift8=2; do grep -qx "$$v" $(TEST_DIR)/solstice/memory.txt || { echo "forgot $$v"; exit 1; }; done; for v in after=1 rope=1 slabs=1; do ! grep -qx "$$v" $(TEST_DIR)/solstice/memory.txt || { echo "still knows $$v"; exit 1; }; done
+	@grep "^MEMORY" $(TEST_DIR)/solstice/memory.log | tr ' ;' '\n\n' > $(TEST_DIR)/solstice/memory.txt; for v in before=1 t_x=1 gift9=2; do grep -qx "$$v" $(TEST_DIR)/solstice/memory.txt || { echo "forgot $$v"; exit 1; }; done; for v in after=1 rope=1 slabs=1; do ! grep -qx "$$v" $(TEST_DIR)/solstice/memory.txt || { echo "still knows $$v"; exit 1; }; done
 
 # After the end: the credits, the title, and the story from the start, by each of the last roads.
 test-places-solstice: $(SOL_PLACES:%=test-place-solstice-%)
@@ -225,14 +225,14 @@ test-place-solstice-%: $(SOL_BIN)
 	@grep "^PLACE\|^GAME\|story:\|world:" $(TEST_DIR)/solstice/place-$*.log; tail -1 $(TEST_DIR)/solstice/place-$*.log
 	@grep -q "finished=1 gl=0" $(TEST_DIR)/solstice/place-$*.log && ! grep -q "cannot reach\|GAME lost\|story:\|world:" $(TEST_DIR)/solstice/place-$*.log
 
-SOL_SIDE_LONG_7 := 800   # there are many doors in the White City
+SOL_SIDE_LONG_8 := 800   # there are many doors in the White City
 # Through every gate of a chapter, back again, and on to the end of it.
 SOL_GATES_1 := 2
-SOL_GATES_2 := 2
-SOL_GATES_7 := 14   # ten shops, the square twice (once to look, once on her way out of the town), and the two of the lake, before the end
-SOL_GATES_8 := 1
-SOL_GATES_9 := 2
-SOL_GATES_10 := 1
+SOL_GATES_5 := 2
+SOL_GATES_8 := 14   # ten shops, the square twice (once to look, once on her way out of the town), and the two of the lake, before the end
+SOL_GATES_9 := 1
+SOL_GATES_10 := 2
+SOL_GATES_11 := 1
 test-side-solstice: $(SOL_SIDES:%=test-side-solstice-%)
 test-side-solstice-%: $(SOL_BIN)
 	@mkdir -p $(TEST_DIR)/solstice/side$*
@@ -242,7 +242,7 @@ test-side-solstice-%: $(SOL_BIN)
 
 test-end-solstice-%: $(SOL_BIN)
 	@mkdir -p $(TEST_DIR)/solstice/after$*
-	@SOL_BOT=1 SOL_AFTER=$* SOL_CHAPTER=12 SOL_SHOTS=$(TEST_DIR)/solstice/after$* SOL_TIME=200 SOL_EVERY=5 ./$(SOL_BIN) > $(TEST_DIR)/solstice/after$*.log 2>&1
+	@SOL_BOT=1 SOL_AFTER=$* SOL_CHAPTER=13 SOL_SHOTS=$(TEST_DIR)/solstice/after$* SOL_TIME=200 SOL_EVERY=5 ./$(SOL_BIN) > $(TEST_DIR)/solstice/after$*.log 2>&1
 	@tail -1 $(TEST_DIR)/solstice/after$*.log
 	@grep -q "again=1 finished=1 gl=0" $(TEST_DIR)/solstice/after$*.log
 
@@ -332,8 +332,10 @@ build/unit/%.o: %.cpp $(wildcard src/solstice/*.h) $(wildcard src/stage/*.h) $(w
 $(TEST_UNIT): $(UNIT_OBJ)
 	$(CXX) $(CXXFLAGS) $(UNIT_OBJ) -o $@
 
+# Four processes side by side, each with a share of the tests; all of them always run, and one that fails fails the target.
+UNIT_PARTS := 0 1 2 3
 test-unit: $(TEST_UNIT)
-	./$(TEST_UNIT)
+	@d=$$(mktemp -d); for k in $(UNIT_PARTS); do (SOL_PART=$$k/4 ./$(TEST_UNIT) > $$d/$$k 2>&1; echo $$? > $$d/$$k.rc) & done; wait; bad=0; for k in $(UNIT_PARTS); do cat $$d/$$k; [ "$$(cat $$d/$$k.rc)" = 0 ] || bad=1; done; exit $$bad
 
 test: build $(IMGDIFF)
 	@mkdir -p $(TEST_DIR)

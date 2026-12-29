@@ -1,4 +1,4 @@
-# The White City, much larger (chapter 7)
+# The White City, much larger (chapter 8)
 
 Asked for by the user. Their words, in short: "I want to try to make it an enormous world."
 

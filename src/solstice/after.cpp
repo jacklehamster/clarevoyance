@@ -60,7 +60,7 @@ float Director::puppetZ() const { return (camMode == 1 ? camFix.z : w.p.z) + GIA
 void Director::afterBody(const Actor& a, Sprite& s) const {
     if (a.sink > 0) { s.pos.y -= a.sink; s.shadow = 0; }
     if (a.ice > 0) { const float k = clamp(a.ice / STILL, 0, 1); s.tint.x *= 1 - .55f * k; s.tint.y *= 1 - .10f * k; s.tint.z *= 1 + .60f * k; if (k >= 1) { s.live = 0; s.anim = {s.anim.x, 1, 1, 0}; s.loop = 0; } }
-    if (a.vision) { s.ghost = .7f * s.tint.w; s.certain = 1; s.tint = {1.75f, .98f, .30f, 1}; s.shadow = 0; } }
+    if (a.vision) { s.ghost = .7f * s.tint.w; s.certain = 1; s.tint = {1.75f, .98f, .30f, 1}; s.shadow = 0; if (omen.house && !omen.burns) { s.tint = omenCol(); s.certain = s.tint.x > s.tint.z; } } }
 
 void Director::afterDraw(Frame& f) {
     const float t = (float)now; const V3 right{std::cos(f.camYaw), 0, -std::sin(f.camYaw)}, up{0, 1, 0}, fwd = norm(V3{f.at.x - f.eye.x, 0, f.at.z - f.eye.z});

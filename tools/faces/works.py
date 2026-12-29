@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""works.py OUTDIR HEADER - three works of the museum of the White City (chapter 7), all of them drawn here, in the manner of old Korean ones:
+"""works.py OUTDIR HEADER - three works of the museum of the White City (chapter 8), all of them drawn here, in the manner of old Korean ones:
 a tiger and a magpie (minhwa), a wrapping cloth made of scraps (jogakbo), whales pecked into a rock (as at Bangudae).
 arc_tiger.jpg, arc_scraps.jpg, arc_rock.jpg are what one sees when one comes near (`page tiger`); HEADER (src/solstice/works.h) holds the same
 three, small, as they hang in the hall."""

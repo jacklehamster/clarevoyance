@@ -33,7 +33,7 @@ RIGHT = ('clare', 'gown')            # who looks to the right; the others are mi
 VX, VY, ZOOM = 60, 88, 1.25          # what of the 600 x 690 drawing is in the picture, and how much larger
 PX, PW, PH = 168, 264, 262           # the part of it that moves, in pixels
 FACE_TOP = 234                       # where that part starts, in the drawing
-HEAD = dict(mercer=-78, man=-46, mad=-34, spirolo=-28, hiri=-24, desiris=-22, seam=-36, king=-20, dollr=-14, dollb=-14)   # who needs head room, for a crown or a top-knot
+HEAD = dict(captain=-20, wick=-36, mercer=-78, man=-46, mad=-34, spirolo=-28, hiri=-24, desiris=-22, seam=-36, king=-20, dollr=-14, dollb=-14)   # who needs head room, for a crown or a top-knot
 def top(name): return round((FACE_TOP - VY - HEAD.get(name, 0)) * ZOOM)
 INK, GOLD, NIGHT = '#120820', '#e2b04e', '#1c1740'
 
@@ -75,8 +75,8 @@ def grad(attrs, stops):
     body = f'{attrs}>' + ''.join(f'<stop offset="{a:.2f}" stop-color="{c}"/>' for a, c in stops); k = GRADS.setdefault(body, f'g{len(GRADS)}'); return f'url(#{k})'
 
 # ------------------------------------------------------------------ silk
-MODERN = ['gown', 'wheel']               # those of the other world; the people of its streets are added by folk.py
-REAL = [0]                                # 1: somebody of the other world (chapter 6). Skin, hair and cotton: no thread, no ink line, no medallion
+MODERN = ['gown', 'wheel', 'wheelg']               # those of the other world; the people of its streets are added by folk.py
+REAL = [0]                                # 1: somebody of the other world (chapter 8). Skin, hair and cotton: no thread, no ink line, no medallion
 def strands_(p, w, pal, rnd, kind):
     """a lock of real hair: many fine lines that part and cross a little, over a soft body"""
     q = bez(p); N = across(q, lambda t: w / 2 * SHAPE[kind](t)); dk, md, lt, hi = pal; o = fill(outline(across(q, lambda t: w * .56 * SHAPE[kind](t))), dk, 'opacity=".55" ' + soft(3)) + fill(outline(N), mix(dk, md, .55), 'opacity=".95"'); n = int(w * 1.9)
@@ -435,6 +435,14 @@ def real(f, e, talk):
 def gown(e, talk): return real(clare, e, talk)
 @cast('wheel', ['calm', 'sad', 'smile', 'surprised', 'tired', 'cold', 'pain', 'shy'])
 def wheel(e, talk): return real(desiris, e, talk)
+@cast('wheelg', ['calm', 'sad', 'smile', 'surprised', 'tired', 'cold', 'pain', 'shy'])
+def wheelg(e, talk):
+    """the same, with what she had ordered at the optician's (the user's idea): thin, dark, turned up a little at the corners"""
+    o = ''
+    for q, x, y, w, h in ((-1, 241, 324, 34, 28), (1, 329, 320, 39, 29)):
+        a = x + q * w; b = x - q * w; d = f'M{b},{y-8} C{b},{y-h+2} {x-q*w*.4:.0f},{y-h} {x+q*w*.35:.0f},{y-h-2} C{x+q*w*.8:.0f},{y-h-4} {a+q*3},{y-h-3} {a+q*5},{y-h+5} C{a+q*3},{y+4} {x+q*w*.7:.0f},{y+h} {x},{y+h} C{x-q*w*.7:.0f},{y+h} {b},{y+14} {b},{y-8}Z'
+        o += fill(d, '#dcecf8', 'opacity=".12"') + fill(f'M{x-w*.5:.0f},{y-h*.7:.0f} L{x-w*.05:.0f},{y-h*.75:.0f} L{x-w*.45:.0f},{y+h*.6:.0f} L{x-w*.78:.0f},{y+h*.2:.0f}Z', '#ffffff', 'opacity=".20"') + line(d, '#000000', 5, 'opacity=".16" transform="translate(1,5)" ' + soft(3)) + line(d, '#25304c', 5.4) + line(d, '#8ca0d0', 1.3, 'opacity=".75" transform="translate(-.6,-1.2)"')
+    bridge = 'M274,317 Q282,309 291,315'; return real(desiris, e, talk) + o + line(bridge, '#25304c', 5) + line(bridge, '#8ca0d0', 1.2, 'opacity=".75" transform="translate(0,-1.2)"') + line('M372,294 L384,297', '#25304c', 5)
 @cast('guard', ['calm', 'pain'])
 def guard(e, talk):
     hurt = e['crease'] > .5; glow = '#ffb84a' if not hurt else '#ff8a5a'; body = 'M300,150 C392,150 418,230 414,300 C410,376 372,430 300,434 C228,430 190,376 186,300 C182,230 208,150 300,150Z'; u, g = new(), new()
@@ -521,6 +529,69 @@ def mercer(e, talk):
     h += cloth('M196,150 C188,96 206,40 244,30 C282,42 324,42 356,30 C396,42 414,96 406,150 C350,168 252,168 196,150Z', straw, '#0a0814') + cloth('M195,146 C192,130 192,118 194,104 C254,122 348,122 408,104 C410,118 410,130 407,146 C350,166 252,166 195,146Z', silk, '#4e0a1e')
     h += line('M392,140 L474,14', '#4a5068', 6) + line('M392,140 L474,14', '#dfe6f6', 3.4) + f'<ellipse cx="478" cy="8" rx="5" ry="11" fill="none" stroke="#dfe6f6" stroke-width="3" transform="rotate(33 478 8)"/>' + line('M481,12 C520,40 470,70 512,104 C540,128 520,160 536,196', '#e6dcc8', 2)      # a needle in the band, and its thread
     return look_left(o + turn(3, 300, 430, h))
+
+@cast('captain', ['calm', 'smirk', 'angry', 'surprised', 'pain'])
+def captain(e, talk):
+    """the captain of the King's patrols: fifty years old, cropped, burnt more than once by his own beast"""
+    r = random.Random(23); hair, side, stub = ('#4c5264', '#8c92a4', '#c4c9d6', '#ffffff'), ('#343948', '#5e6476', '#868c9e', '#b4bac8'), '#6a5a62'
+    f = skull(13, 15, 13); f[2:6] = [(205, 350), (210, 380), (222, 408), (264, 440)]; f[11:14] = [(363, 428), (386, 402), (391, 356)]; m = dict(MAN, face=f, skin='#e6b795', sk2='#bd8468', sk3='#74402f', blush='#b8604a', white='#f6efe6', ew=30, eh=14, ir=12, slant=9, lash='#1c1216', lw=6, wing=.10, iris=('#4a2204', '#c07a18', '#ffd66a'), brow='#4a4e5c', bw=11, bu=9, mx=318, my=409, mw=23, lip='#94544a', lipi='#3e1618', lipo=.28, undero=.34,
+        marks=''.join(brush(q, w, '#7c4636', .45, .1, 'opacity="%s" ' % a + soft(3)) for q, w, a in (([(232, 362), (240, 384), (256, 404), (276, 418)], 8, .34), ([(386, 356), (380, 374), (370, 392), (356, 406)], 7, .34))) +
+              ''.join(brush(q, w, '#8a5040', .5, .1, 'opacity=".75"') for q, w in (([(292, 368), (283, 378), (278, 390), (280, 402)], 2.6), ([(347, 370), (353, 380), (355, 390), (351, 400)], 2.2), ([(238, 340), (246, 346), (258, 349), (272, 348)], 1.8), ([(226, 322), (222, 326), (217, 329), (212, 330)], 1.6), ([(227, 328), (224, 334), (220, 338), (215, 341)], 1.6), ([(262, 246), (290, 240), (330, 240), (362, 247)], 1.8), ([(272, 230), (296, 225), (330, 225), (354, 231)], 1.6))) +
+              brush([(272, 262), (258, 296), (244, 346), (246, 394)], 7, '#b0604e', .55, .15, 'opacity=".85"') + brush([(271, 266), (258, 298), (245, 346), (247, 390)], 2.4, '#f8dccb', .55, .15))      # one long scar, across the near eye
+    def link(i): return f'<rect x="293" y="100" width="14" height="26" rx="7" fill="none" stroke="#5e3a12" stroke-width="6"/><rect x="293" y="100" width="14" height="26" rx="7" fill="none" stroke="#c9a25a" stroke-width="3"/>' if i % 2 else line('M300,96 V130', '#5e3a12', 7) + line('M300,96 V130', '#8f98ac', 4)      # a chain, all round
+    o = medallion(link, 26, '#1a1f3a', '#c9a25a') + neck(m, 17)
+    coat, dark, red, gold = '#2c3a66', '#121830', '#b42034', '#d8ac58'
+    o0, o = o, ''
+    o += cloth('M232,476 C164,498 92,512 66,572 L44,700 H556 L534,572 C508,512 440,498 370,478 L302,600Z', coat, dark)
+    for row in range(7):      # scales, stitched one over the other
+        for k in range(17):
+            x, y = 40 + k * 33 + (row % 2) * 16, 536 + row * 26
+            if abs(x - 302) < 34 + (y - 500) * .30 or y < 512 + abs(x - 302) * .17 or x < 66 or x > 540: continue
+            c = mix(coat, '#6c82bc', r.uniform(.05, .38)); o += fill(f'M{x-16},{y-8} C{x-16},{y+8} {x-6},{y+15} {x},{y+18} C{x+6},{y+15} {x+16},{y+8} {x+16},{y-8}Z', c) + line(f'M{x-16},{y-8} C{x-16},{y+8} {x-6},{y+15} {x},{y+18} C{x+6},{y+15} {x+16},{y+8} {x+16},{y-8}', '#0e1428', 1.8) + line(f'M{x-11},{y+3} C{x-8},{y+9} {x-4},{y+12} {x},{y+13}', mix(c, '#ffffff', .4), 1.2)
+    o += cloth('M254,500 C276,524 326,524 350,500 L378,700 H226Z', '#1c2342', '#0c1022') + ''.join(gem(302, y, 5, 5, '#e8c878') for y in (580, 624, 668))
+    o += cloth('M238,508 L254,494 C250,560 240,630 226,700 H204 C222,630 234,570 238,508Z', red, '#5e0c1c') + cloth('M366,508 L350,494 C354,560 364,630 378,700 H400 C382,630 370,570 366,508Z', red, '#5e0c1c') + braid('M238,508 C234,570 222,630 204,700', 4, gold) + braid('M366,508 C370,570 382,630 400,700', 4, gold)
+    iron = lambda d: cloth(d, '#9aa6c0', '#4a546e')      # iron on the shoulder that carries the chain, and on the other a smaller plate
+    o += iron('M40,640 C36,570 74,512 150,506 C176,520 186,548 180,580 C130,578 84,600 40,640Z') + braid('M40,640 C84,600 130,578 180,580', 5, gold) + line('M62,582 C96,556 134,544 178,548', '#39425c', 3) + ''.join(ell(x, y, 4, 4, '#39425c') + ell(x - 1, y - 1, 2.6, 2.6, '#dfe6f4') for x, y in ((84, 560), (116, 542), (150, 532)))
+    o += iron('M560,632 C560,574 526,520 456,508 C436,524 430,546 434,572 C480,574 524,594 560,632Z') + braid('M560,632 C524,594 480,574 434,572', 5, gold) + line('M540,580 C508,556 472,544 434,546', '#39425c', 3)
+    o = o0 + f'<g transform="translate(33,0) scale(.89,1)">{o}</g>'
+    # the collar stands, red inside, its edge burnt in places
+    o += cloth('M250,516 C204,498 178,458 180,404 C202,430 232,446 258,452Z', coat, dark) + cloth('M254,500 C222,482 202,452 198,420 C218,436 238,446 258,450Z', red, '#5e0c1c') + braid('M180,404 C178,458 204,498 250,516', 4, gold) + cloth('M354,516 C402,498 426,458 424,408 C402,432 374,448 350,454Z', coat, dark) + cloth('M350,502 C382,484 402,454 406,424 C388,438 368,448 350,454Z', red, '#5e0c1c') + braid('M424,408 C426,458 402,498 354,516', 4, gold)
+    h = fan([(300, 128), (212, 118), (178, 190), (188, 300)], [(300, 134), (250, 140), (214, 200), (206, 330)], 7, 26, side, r)
+    h += ell(194, 326, 16, 27, mix(m['sk3'], INK, .5)) + ell(195, 326, 14, 25, m['skin']) + brush([(200, 310), (186, 308), (184, 334), (198, 344)], 4, m['sk3'], .5)
+    h += head(m, e, talk)
+    for i in range(8): t = i / 7; h += rib([(232 - 14 * t, 196 + 6 * t), (222 - 10 * t, 222 + 12 * t), (213 - 6 * t, 246 + 16 * t), (211 - 6 * t, 266 + 34 * t)], 8, side, r)                 # the temples, almost shaved
+    for i in range(3): h += rib([(394 + i * 2, 200), (400, 220), (400, 238), (397 - i, 252 + i * 8)], 7, side, r)
+    for row in range(8):      # cropped, brushed back: short tufts, row after row, from the crown to the brow
+        n = 17
+        for k in range(n):
+            u = (k - (n - 1) / 2 + (row % 2) * .5) / (n / 2) + r.uniform(-.05, .05); v = row / 7; x0 = 306 + u * (70 + 20 * v); y0 = 134 + 62 * v + (30 + 4 * v) * abs(u) ** 2.4 + (9 * math.exp(-(u / .16) ** 2) - 9 * math.exp(-((abs(u) - .55) / .2) ** 2)) * v ** 3 + r.uniform(-3, 3); q = r.uniform(.85, 1.2)
+            h += rib([(x0, y0), (x0 + (u * 4 - 1) * q, y0 - 13 * q), (x0 + (u * 9 - 5) * q, y0 - 27 * q), (x0 + (u * 15 - 14) * q, y0 - (37 - 18 * abs(u)) * q)], 12, side if abs(u) > .86 or r.random() < .22 else hair, r, 'spike')
+    h += ''.join(line(f'M{x:.1f},{y:.1f} l{r.uniform(-.6,.8):.1f},{r.uniform(2,4):.1f}', stub, 1.1, 'opacity=".5"') for x, y in ((r.uniform(236, 380), r.uniform(392, 446)) for _ in range(260)) if (x - 312) ** 2 / 70 ** 2 + (y - 392) ** 2 / 52 ** 2 < 1 and (x - 318) ** 2 / 34 ** 2 + (y - 409) ** 2 / 13 ** 2 > 1 and y > 396 + abs(x - 312) * -.1)      # he has not shaved today
+    return look_left(o + turn(2, 300, 430, h))
+
+@cast('wick', ['calm', 'smile', 'worried', 'sad', 'tears', 'surprised'])
+def wick(e, talk):
+    """the Lanternman's wife: she has kept a lamp lit for a long time"""
+    r = random.Random(41); hair, back, wool = ('#8a7a68', '#c2b49c', '#e6dcc6', '#fffaf0'), ('#6a5c50', '#a09078', '#c8baa0', '#ece0c8'), ('#8a5a1c', '#c89444', '#e6bc74', '#fff0cc')
+    m = dict(WOMAN, face=skull(5, 1, 3), skin='#f2cdb0', sk2='#cf9c80', sk3='#8c5446', blush='#e0705a', white='#fbf4ea', ew=28, eh=15.5, ir=12.8, slant=-2, lash='#3e2420', lw=5, wing=0, iris=('#2e3a34', '#6a8470', '#c6dcb8'), bu=15, bw=5.5, brow='#8c7864', mx=319, my=401, mw=17.5, lip='#b8665a', lipi='#5e2624', lipo=.42, undero=.30,
+        marks=''.join(brush(q, w, '#a4685a', .5, .1, f'opacity="{a}"') for q, w, a in (([(294, 366), (285, 375), (280, 386), (281, 396)], 2.6, .75), ([(345, 368), (351, 377), (353, 386), (350, 394)], 2.2, .7), ([(240, 344), (250, 351), (264, 354), (280, 350)], 2.2, .7), ([(338, 350), (350, 353), (362, 351), (372, 344)], 2, .65), ([(228, 318), (223, 321), (218, 322), (213, 321)], 1.7, .75), ([(228, 324), (223, 329), (218, 332), (213, 333)], 1.7, .75), ([(230, 330), (226, 337), (222, 341), (217, 344)], 1.5, .65), ([(383, 318), (387, 320), (390, 321), (393, 321)], 1.4, .6), ([(264, 256), (290, 250), (326, 250), (352, 256)], 1.7, .55), ([(274, 242), (296, 237), (324, 237), (344, 242)], 1.5, .45), ([(294, 408), (292, 413), (292, 418), (294, 422)], 1.5, .45), ([(346, 406), (348, 411), (348, 415), (346, 419)], 1.4, .45))))
+    def flame(i): return fill('M300,146 C288,134 292,122 300,102 C308,122 312,134 300,146Z', '#ffca62') + fill('M300,143 C295,136 297,128 300,120 C303,128 305,136 300,143Z', '#fff6d0') if i % 2 else line('M300,146 V116', '#e2b04e', 1.8) + ell(300, 112, 2.6, 2.6, '#ffe9a8')
+    o = medallion(flame, 20, '#3a1e10') + fan([(286, 150), (214, 150), (180, 220), (206, 310)], [(300, 160), (252, 190), (222, 240), (236, 330)], 6, 32, back, r) + fan([(330, 150), (396, 156), (412, 220), (396, 290)], [(320, 160), (372, 190), (390, 240), (384, 300)], 4, 26, back, r) + neck(m, 0)
+    o += cloth('M236,480 C176,506 116,524 86,574 L60,700 H540 L518,574 C488,524 430,506 368,482 L302,494Z', '#b8702a', '#6e3a14') + cloth('M250,452 C268,478 336,480 352,456 L362,500 C336,530 268,528 242,498Z', '#f6ead2', '#c8b08c') + line('M250,454 C268,480 336,482 352,458', '#fffaf0', 3, 'stroke-dasharray="5 4"') + ''.join(ell(303, y, 5, 5, '#6e3a14') + ell(302, y - 1, 3.6, 3.6, '#f0d090') for y in (552, 584))
+    # a knitted shawl, crossed on her breast
+    o += cloth('M362,474 C420,494 470,512 498,552 C526,596 536,650 540,700 H300 C262,640 246,600 236,560 C300,566 346,540 362,474Z', '#cc9646', '#80501c') + line('M238,564 C300,568 350,540 366,478', '#a83a34', 5) + line('M238,564 C300,568 350,540 366,478', '#f0c8a8', 1.4, 'stroke-dasharray="4 5"')
+    o += cloth('M244,472 C190,492 134,506 104,548 C74,594 62,650 58,700 H330 C372,650 388,600 392,548 C330,560 266,536 244,472Z', '#d8a454', '#8e5c22') + line('M394,552 C330,562 264,538 242,476', '#a83a34', 5) + line('M394,552 C330,562 264,538 242,476', '#f0c8a8', 1.4, 'stroke-dasharray="4 5"')
+    for i in range(9):      # knitted: rows of small stitches that follow her shoulder
+        t = i / 8; q = bez([(226 - 116 * t, 494 + 62 * t), (240 - 110 * t, 560 + 60 * t), (276 - 90 * t, 610 + 50 * t), (330 - 70 * t, 640 + 60 * t)], 16); o += ''.join(line(f'M{x-4:.1f},{y-3:.1f} L{x:.1f},{y+3:.1f} L{x+4:.1f},{y-3:.1f}', '#9a6628', 1.9, 'opacity=".7"') for x, y in q[::1])
+        q = bez([(384 + 118 * t, 500 + 62 * t), (392 + 110 * t, 540 + 60 * t), (398 + 104 * t, 580 + 50 * t), (396 + 110 * t, 640 + 50 * t)], 12); o += ''.join(line(f'M{x-4:.1f},{y-3:.1f} L{x:.1f},{y+3:.1f} L{x+4:.1f},{y-3:.1f}', '#8a5a20', 1.9, 'opacity=".7"') for x, y in q)
+    o += ''.join(line(f'M{148+k*6},{552-k*1.7:.1f} l4,24', '#34599f', 2.6) for k in range(7)) + ''.join(line(f'M{146+k*.8},{556+k*5} l42,-12', '#6f98e2', 2.4, f'stroke-dasharray="6 6" stroke-dashoffset="{k%2*6}"') for k in range(5))      # somebody has mended it, in blue
+    for i in range(7): a = (i - 3) * .42; o += rib([(300 + 34 * math.sin(a), 134), (300 + 62 * math.sin(a * 1.3), 112), (302 + 52 * math.sin(a * 1.2), 74), (306 + 10 * math.sin(a), 62)], 24, hair, r, 'leaf')      # the bun
+    o += brush([(258, 104), (280, 90), (320, 88), (346, 100)], 5, '#6a5c50', .5, .2, 'opacity=".6"')
+    h = ell(203, 330, 13, 23, mix(m['sk3'], INK, .4)) + ell(204, 330, 11, 21, m['skin']) + brush([(208, 316), (197, 315), (195, 336), (207, 344)], 3, m['sk3'], .5)
+    h += head(m, e, talk) + fan([(204, 296), (176, 220), (206, 116), (312, 104)], [(312, 176), (290, 172), (292, 130), (312, 98)], 15, 27, hair, r, 'leaf') + fan([(402, 288), (424, 220), (398, 122), (310, 104)], [(304, 176), (330, 172), (326, 130), (310, 98)], 12, 25, hair, r, 'leaf')
+    for p, w in (([(318, 176), (292, 204), (234, 242), (198, 322)], 34), ([(314, 184), (296, 214), (250, 246), (214, 306)], 19), ([(300, 178), (324, 204), (382, 232), (404, 316)], 31), ([(304, 186), (326, 216), (372, 236), (394, 300)], 16)): h += rib(p, w, hair, r, 'leaf')      # two soft wings, that hide where the hair begins
+    for p, w in (([(226, 236), (202, 280), (200, 336), (216, 384)], 8), ([(236, 226), (212, 266), (208, 310), (204, 352)], 6), ([(390, 236), (412, 288), (406, 334), (412, 376)], 7)): h += rib(p, w, hair, r, 'leaf')      # what never stays in a bun
+    return look_left(o + turn(4, 300, 430, h))
 
 import folk                             # everybody one can talk to in the white city
 folk.enrol(globals()); MODERN += list(folk.WHO); HEAD.update({n: -16 for n, w in folk.WHO.items() if w['b'] in 'efgh'})

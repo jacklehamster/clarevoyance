@@ -1,4 +1,4 @@
-// traffic.cpp — the street of the White City (chapter 7): cars that drive, a lamp that turns red for whoever wants to cross, and the
+// traffic.cpp — the street of the White City (chapter 8): cars that drive, a lamp that turns red for whoever wants to cross, and the
 // doors of the clinic, which open for whoever comes near. Nobody is ever run over: they stop.
 #include <algorithm>
 #include <cmath>

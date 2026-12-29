@@ -28,11 +28,13 @@
 //   arcade moths|roofs|claw|ice   a machine of the arcade, played for good (arcade.cpp); then `won` and `points`; `waited`: the seconds Deborah has spent behind her
 //   murmur SECONDS [face] EN | FR   what Deborah says meanwhile, once she has waited so long
 //   reel S                       (place party) the film on the wall is at that second
+//   heckle NAME WHO : EN | FR    (place party) what somebody says when she stands in front of the film: each in turn, and again
 //   dummy x z dx dz reach speed  a straw man on a rail (before game targets); he is stood up again when he falls
 //   explore [Z [X | secret]]     Clare walks where she likes (until she is north of Z; X: where the arch stands). secret: nothing says that the way goes on there
 //   explore at X Z YAW           the same, but the way on is an arch at (X, Z), wherever that is
 //   item NAME EN | FR            something that they can carry in the other world (bag.cpp): its name; its picture is arc_NAME
 //   about NAME EN | FR           what Clare thinks of it, when she looks at it in the bag
+//   meal NAME ... end            it can be eaten, from the bag; what is said then, wherever they are
 //   take NAME                    they carry it from now on
 //   stay VAR                     the next `explore` does not end before VAR is set: nothing is shut, somebody calls her back (the clinic: the lady at the till)
 //   onward TITLE                 what is written on the next of those arches
@@ -113,7 +115,7 @@ float num(const Cmd& c, size_t i, float d = 0) { return i < c.a.size() ? (float)
 // ---------------------------------------------------------------- what is remembered
 int Director::var(const std::string& n) const { if (n == "flake" && flake) return 1;
     if (n == "doors") { int d = 0; for (int c = 0; c < chapter; c++) d += var("no" + std::to_string(c)); return d; }   // how many times she has left the room with nothing
-    if (n == "untouched") return giftsNow() == 0 && var("no10");                                                       // to the very end
+    if (n == "untouched") return giftsNow() == 0 && var("no11");                                                       // to the very end
     auto i = vars.find(n); return i == vars.end() ? 0 : i->second; }
 bool Director::holds(const std::vector<std::string>& w1) const {
     for (const std::string& s : w1) { std::string n = s.substr(1); int want = 1; size_t p = n.find(">="); if (p != std::string::npos) { want = atoi(n.c_str() + p + 2); n = n.substr(0, p); } if ((var(n) >= want) != (s[0] == '?')) return false; }
@@ -184,8 +186,8 @@ bool Director::placeCmd(const Cmd& c, bool& go) {   // true: it was one of ours.
     else if (o == "end") { if (inRule) { if (real() && ruleCam.z == 1) fprintf(stderr, "story: %s: the camera was left standing by a rule\n", place.c_str()); inRule = false; pc = explorePc; if (ruleTalked) { barsTo = 0; bust[0].on = bust[1].on = false; } camDistTo = ruleCam.x; camPitchTo = ruleCam.y; camMode = (int)ruleCam.z; w.ally = 1; w.canStrike = hers[0]; w.canBomb = hers[1]; w.canDash = hers[2]; w.sightOk = hers[3]; enterWait(W_EXPLORE); go = false; } }
     else if (o == "stay") stayFor = a(0);
     else if (o == "take") { vars["has_" + a(0)] = 1; synthSfx(SFX_UI, .7f, 0, .8f); if (!var("bagknown")) { vars["bagknown"] = 1; hintEn = "{dash} or {bomb}: look at what you carry"; hintFr = "{dash} ou {bomb} : regarder ce que tu portes"; hintT = 11; } }
-    else if (o == "item" || o == "about") {}   /* read by bag.cpp */
-    else if (o == "let") vars[a(0)] = (int)num(c, 1, 1);
+    else if (o == "item" || o == "about" || o == "meal") {}   /* read by bag.cpp */
+    else if (o == "let") { vars[a(0)] = (int)num(c, 1, 1); if (a(0) == "sees") for (Actor& t : actors) if (t.sheet == SH_WHEEL || t.sheet == SH_WHEELG) { t.sheet = var("sees") ? SH_WHEELG : SH_WHEEL; gfxNeedSheet(t.sheet, SHEETS[t.sheet].name); } }   /* her glasses: on, or off */
     else if (o == "turn") camQ = (int)num(c, 0);
     else if (o == "collapse") { fallAt = now; fallen = 0; }
     else if (o == "cross") {   // the main road goes on from here: whatever was waiting there is over
@@ -236,6 +238,7 @@ int Director::listener() const {   // the rule SPACE would start now, or -1. Bet
 void Director::solved(const std::string& v) { vars[v] = 1; hintEn.clear(); hintFr.clear(); hintT = std::min(hintT, .4f); synthSfx(SFX_BELL, .9f, 0, 1.5f); synthSfx(SFX_SEW, .8f); aberr = .5f; shake = std::max(shake, .3f); }
 
 void Director::exploreTick(Keys& k) {
+    if (bag.open) return;   // they look into the bag: nobody talks to them meanwhile
     if (travelT > 0) { k.in = Input(); if ((travelT -= DT) <= 0) travel(); return; }
     if (!place.empty()) w.p.meter = std::min(1.f, w.p.meter + DT * .14f);
     if (k.ok) if (Thing* t = giftInReach()) { k.in.strike = false; takeGift(*t); return; }
@@ -361,6 +364,13 @@ bool Director::route(float gx, float gz, float r, Input& in, bool& dash) {
     auto me = cell(w.p.x, w.p.z); int best = -1, bd = 1 << 30; for (int b = -2; b <= 2; b++) for (int a = -2; a <= 2; a++) { int i = me.first + a, j = me.second + b; if (i < 0 || j < 0 || i >= W || j >= H || dist[j * W + i] < 0) continue; int d = dist[j * W + i] * 3 + a * a + b * b; if (d < bd) { bd = d; best = j * W + i; } } if (best < 0) return false;
     int c = best; for (int s = 0; s < 3 && dist[c] > 0; s++) { int i = c % W, j = c / W, n = c; for (int k = 0; k < 8; k++) { int a = i + DX[k], b = j + DZ[k]; if (a >= 0 && b >= 0 && a < W && b < H && dist[b * W + a] >= 0 && dist[b * W + a] < dist[n]) n = b * W + a; } c = n; }
     float x = q.x0 + (c % W - .5f) * C, z = q.z0 + (c / W - .5f) * C, dx = x - w.p.x, dz = z - w.p.z, d = std::max(.01f, std::hypot(dx, dz)); in.mx = dx / d; in.mz = dz / d; dash = false; for (size_t s = 0; s < set.solids.size(); s++) if (soft[s] && std::hypot(set.solids[s].x - w.p.x - in.mx * .7f, set.solids[s].z - w.p.z - in.mz * .7f) < .75f) dash = true; return true; }
+
+// Where she is waited for (`near`): round the walls, through what a bomb opens, over what burns. With SOL_LATE it lets time run out.
+void Director::nearBot(Keys& k) {
+    k.in = Input(); static const int most = [] { const char* v = std::getenv("SOL_LATE"); return v ? atoi(v) : 0; }(); if (doomFor > 0 && botLate < most) return;
+    if (place.empty()) { k.in.mx = clamp(nearX - w.p.x, -1, 1); k.in.mz = clamp(nearZ - w.p.z, -1, 1); return; } if (w.tick % 4) { k.in = botHeld; k.in.dash = k.in.bomb = k.in.strike = false; return; } bool dash = false;
+    if (!route(nearX, nearZ, std::max(.35f, nearR * .7f), k.in, dash)) for (Thing& t : things) if (t.kind == TH_CRACK && w.canBomb) { const float dx = t.x - w.p.x, dz = t.z - w.p.z, d = std::hypot(dx, dz); if (d < 3.6f) { k.in.mx = dx / d * .3f; k.in.mz = dz / d * .3f; k.in.bomb = w.p.dx * dx + w.p.dz * dz > .9f * d; botHeld = Input(); return; } route(t.x, t.z, 3.3f, k.in, dash); }
+    k.in.dash = dash; botHeld = k.in; if (!traps.empty()) k.in = careful(k.in); }
 
 void Director::placeBot(Keys& k) {
     k.in = Input(); k.ok = false; if (travelT > 0) return; bool dash = false; if (w.tick % 4) { k.in = botHeld; k.in.strike = k.in.dash = k.in.bomb = false; return; }

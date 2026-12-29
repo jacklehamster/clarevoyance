@@ -1,15 +1,19 @@
-"""Lit contact sheet of a baked sheet:  preview.py name out.png [first] [count] [zoom]"""
-import sys
+"""Lit contact sheet of a baked sheet:  preview.py name out.png [folder] [zoom] [poses "0,3,7" or -] [directions "0,1,2,3,4"]
+One row per direction, one column per pose. The colours are read from src/solstice/sprite_index.h; the light is about that of a night in the game."""
+import re, sys
 from PIL import Image
 import numpy as np
-name,out=sys.argv[1:3]; first=int(sys.argv[3]) if len(sys.argv)>3 else 0; cnt=int(sys.argv[4]) if len(sys.argv)>4 else 40; z=int(sys.argv[5]) if len(sys.argv)>5 else 2
-c=np.asarray(Image.open(f"art/solstice/{name}_c.png")).astype(float)/255; n=np.asarray(Image.open(f"art/solstice/{name}_n.png")).astype(float)/255
-v=n[...,:3]*2-1; L=np.array([-.5,.5,.7]);L/=np.linalg.norm(L); d=np.clip((v*L).sum(-1),0,1)
-rim=np.clip((v*np.array([.8,.45,-.2])).sum(-1),0,1)**2
-bg=np.array([.10,.13,.24]); lit=c[...,:3]*(np.array([.30,.36,.58])+d[...,None]*np.array([1.,.82,.6])*.9)+rim[...,None]*np.array([.2,.3,.5])+c[...,:3]*n[...,3:]*.9
-im=np.where(c[...,3:]>.5,np.clip(lit,0,1),bg)
-W,H=128,112; cols=10; rows=(cnt+cols-1)//cols; o=np.zeros((rows*H,cols*W,3))+bg
-for i in range(cnt):
-    j=first+i; y,x=j//16*H,j%16*W
-    if y+H<=im.shape[0]: o[i//cols*H:(i//cols+1)*H,i%cols*W:(i%cols+1)*W]=im[y:y+H,x:x+W]
-Image.fromarray((o*255).astype('uint8')).resize((cols*W*z//1,rows*H*z),0).save(out)
+arg = lambda i, d: sys.argv[i] if len(sys.argv) > i else d
+name, out, folder, z = sys.argv[1], sys.argv[2], arg(3, 'art/solstice'), int(arg(4, '1'))
+src = open('src/solstice/sprite_index.h').read(); sheets = re.findall(r'\{"(\w+)",(\d+),([\d.]+)f,\d+,\{', src); names = [s[0] for s in sheets]; k = names.index(name); n = int(sheets[k][1])
+rows = re.findall(r'^  \{((?:0x[0-9a-f]{6},)+)\},$', src, re.M); pal = np.array([[int(c[i:i + 2], 16) / 255 for i in (2, 4, 6)] for c in rows[k].strip(',').split(',')])
+c = np.asarray(Image.open(f'{folder}/{name}_c.png')).astype(int); m = np.asarray(Image.open(f'{folder}/{name}_n.png')).astype(int); m = m.repeat(2, 0).repeat(2, 1)
+nx, ny = (m[..., 0] >> 4) / 7.5 - 1, (m[..., 0] & 15) / 7.5 - 1; nz = np.sqrt(np.clip(1 - nx * nx - ny * ny, 0, 1)); em = (m[..., 1] & 15) / 15; v = np.stack([nx, ny, nz], -1)
+on = (c > 0) & (c < 128); mat = np.clip((c - 1) // 3, 0, len(pal) - 1); ink = np.where(on, (c - 1) % 3, 0); L = np.array([-.5, .5, .7]); L /= np.linalg.norm(L); d = np.clip((v * L).sum(-1), 0, 1); rim = np.clip((v * np.array([.8, .45, -.2])).sum(-1), 0, 1) ** 2
+col = pal[mat]; lit = col * (np.array([.34, .40, .60]) + d[..., None] * np.array([1., .86, .68]) * .85) + rim[..., None] * np.array([.16, .22, .36]) + col * em[..., None] * .9; lit *= np.array([1, .72, .45])[ink][..., None]
+bg = np.array([.09, .12, .22]); im = np.where(on[..., None], np.clip(lit, 0, 1), bg)
+W, H = 256, 224; poses = range(n) if arg(5, '-') == '-' else [int(q) for q in arg(5, '').split(',')]; dirs = [int(q) for q in arg(6, '0,1,2,3,4').split(',')]; poses = list(poses)
+o = np.zeros((len(dirs) * H, len(poses) * W, 3)) + bg
+for a, q in enumerate(poses):
+    for b, e in enumerate(dirs): i = q * 5 + e; y, x = i // 16 * H, i % 16 * W; o[b * H:(b + 1) * H, a * W:(a + 1) * W] = im[y:y + H, x:x + W]
+im = Image.fromarray((o * 255).astype('uint8')); im.resize((im.width * z, im.height * z), 0).save(out)

@@ -16,10 +16,13 @@ static const FaceDef FACES[] = {
   {"mad",1930,792,5,5,225,{"calm","grin","mad","surprised","pain"}},
   {"gown",1930,1320,5,8,182,{"calm","worried","sad","surprised","determined","doubt","smile","shut"}},
   {"wheel",1930,1320,5,8,182,{"calm","sad","smile","surprised","tired","cold","pain","shy"}},
+  {"wheelg",1930,1320,5,8,182,{"calm","sad","smile","surprised","tired","cold","pain","shy"}},
   {"guard",1930,680,5,2,182,{"calm","pain"}},
   {"cat",1930,1056,5,6,182,{"calm","smug","angry","surprised","sad","cold"}},
   {"man",1930,792,5,5,240,{"smirk","cold","surprised","doubt","smile"}},
   {"mercer",1930,680,5,3,280,{"calm","smile","free"}},
+  {"captain",1930,792,5,5,208,{"calm","smirk","angry","surprised","pain"}},
+  {"wick",1930,1056,5,6,228,{"calm","smile","worried","sad","tears","surprised"}},
   {"waiting",1398,680,3,2,182,{"calm","smile"}},
   {"guest2",1398,680,3,2,182,{"calm","smile"}},
   {"photographer",1398,680,3,2,182,{"calm","smile"}},
@@ -95,5 +98,5 @@ static const FaceDef FACES[] = {
   {"quiet",1398,680,3,2,182,{"calm","smile"}},
   {"doctor",1930,792,5,5,202,{"calm","worried","sad","smile","surprised"}},
 };
-static const int FACE_COUNT=90;
+static const int FACE_COUNT=93;
 }

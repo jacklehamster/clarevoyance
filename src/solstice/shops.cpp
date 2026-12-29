@@ -1,4 +1,4 @@
-// shops.cpp — the shops of the White City (chapter 7): what they look like from the street, and what is inside. The user found that
+// shops.cpp — the shops of the White City (chapter 8): what they look like from the street, and what is inside. The user found that
 // some could not be entered; so a front with a sign has a door that opens, and all the other houses are homes (homeFront in modern.cpp).
 // Who is in them, and what they say: world.txt. Nothing here may say that it is false: they are plain good shops.
 #include <cmath>

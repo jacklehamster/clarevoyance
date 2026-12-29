@@ -20,6 +20,7 @@ const float JAW_UP = .86f, JAW_Y = .10f; const int JAW_FALL = 6, JAW_STAYS = 14,
 const V4 SURE{1.7f, .74f, .20f, 0};                          // gold: it is certain
 const int CARE_GO = 9, CARE_WAIT = 46, CARE_WAYS = 16;       // the test visitor: she only goes where she can then stand still for a while
 float sm(float x) { x = clamp(x, 0, 1); return x * x * (3 - 2 * x); }
+const float ROOF = 3.4f; const int BEAM_FALL = 13, BEAM_DIES = 24;   // a beam: from how high, how fast, how long it takes to go out
 // The Tall Ones (TR_STRIDE): four legs that end in thimbles, and far above, a belly. Their steps are the World's (hoofAt); the rest is only drawn.
 const float HIP = 14.2f, SHANK = 7.7f, STEP_UP = 3.4f, STANDS = .60f, LEG_THICK = .30f;   // how high the legs begin, half a leg, how high a foot is raised, the share of its walk that a foot spends on the ground
 const float HERD_NEAR = 46, HERD_GAP = 24; const int HERD = 6, HERD_WALK = 5200;             // those one only sees far away
@@ -35,7 +36,7 @@ bool Director::trapCmd(const Cmd& c) {
     if (c.a[0] == "off") { traps.clear(); w.traps = nullptr; w.nTraps = 0; return true; }   // nothing moves any more: a scene begins
     auto n = [&](size_t i, float d = 0) { return i < c.a.size() ? (float)atof(c.a[i].c_str()) : d; };
     if (c.op == "rest") { things.push_back({TH_REST, "", n(0), n(1)}); return true; }
-    static const char* const KIND[TR_COUNT] = {"needles", "arrow", "shears", "spool", "thread", "stride"}; static const float V[TR_COUNT] = {0, 8, 0, 6, 6, 3.4f};
+    static const char* const KIND[TR_COUNT] = {"needles", "arrow", "shears", "spool", "thread", "stride", "beam"}; static const float V[TR_COUNT] = {0, 8, 0, 6, 6, 3.4f, 110};
     for (int k = 0; k < TR_COUNT; k++) if (c.a[0] == KIND[k]) { Trap t; t.kind = (uint8_t)k; t.x0 = n(1); t.z0 = n(2); t.x1 = n(3); t.z1 = n(4); t.every = (int16_t)std::max(1.f, n(5, 180)); t.at = (int16_t)n(6); t.v = n(7, V[k]); traps.push_back(t); w.traps = traps.data(); w.nTraps = (int)traps.size(); return true; }
     fprintf(stderr, "world: no trap '%s'\n", c.a[0].c_str()); return true; }
 
@@ -62,6 +63,9 @@ void Director::drawTraps(Frame& f) {
             const M4 at = translate(a + V3{0, JAW_Y, 0}) * rotY(yaw - PI / 2); f.draws.push_back({thingMesh(TM_JAW), at * scale({L, 1, 1}), {1, 1, 1, 0}}); f.draws.push_back({thingMesh(TM_JAW), at * translate({0, .05f, .05f}) * rotZ(up) * scale({L, 1, 1}), {1, 1, 1, 0}}); if (k < TRAP_LEAD) flat(m, yaw, SNIP_R, L * .5f, FX_LINE, SURE * (.25f + .75f * told), {told, std::floor(L * 1.4f), 0, 0}); break; }
         case TR_SPOOL: { const float u = spoolAt(q, k), far = std::max(u, 0.f) * L; if (u > 1) break; const V3 p = a + d * far; const float in = sm(k / 18), shake1 = u < 0 ? .03f * std::sin(t * 45) * told : 0; f.draws.push_back({thingMesh(theme == "pass" ? TM_SNOWBALL : TM_SPOOL), translate({p.x, SPOOL_R * in + shake1, p.z}) * rotY(yaw) * rotX(far / SPOOL_R) * scale(V3{1, 1, 1} * std::max(.02f, in)), {1, 1, 1, 0}}); f.lights.push_back({p + V3{0, 2.2f, 0}, V3{1.5f, .55f, .35f} * in, 4.5f, 0, false});
             const float left = L - far; if (left > .3f) { const V3 c = p + d * (left * .5f); flat(c, yaw, SPOOL_R * .9f, left * .5f, FX_LINE, SURE * (u < 0 ? .12f + .30f * told : .42f), {u < 0 ? told : 1, std::floor(left * 1.4f), 0, 0}); } const float next = far + q.v * HORIZON / HZ; if (u >= 0 && next < L) flat(a + d * next, 0, SPOOL_R, SPOOL_R, FX_DISC, SURE, {.8f, 0, 0, 0}); break; }
+        case TR_BEAM: { const float g = k - TRAP_LEAD, burns = q.v, y = g < 0 ? .16f + ROOF * (1 - sm(1 + g / BEAM_FALL)) : .16f; const M4 at = translate({a.x, y, a.z}) * rotY(yaw) * scale({1, 1, L}); if (g > -BEAM_FALL && g < burns + BEAM_DIES) { const float out = clamp((g - burns) / BEAM_DIES, 0, 1); f.draws.push_back({thingMesh(TM_BEAM), translate({0, -.4f * out, 0}) * at, {1 - .5f * out, 1 - .6f * out, 1 - .6f * out, 0}}); }
+            if (g < 0) { flat(m, yaw, BEAM_R + .06f, L * .5f, FX_LINE, SURE * (.25f + .75f * told), {told, std::floor(L * 1.4f), 0, 0}); f.draws.push_back({thingMesh(TM_BEAM), translate({a.x, .16f, a.z}) * rotY(yaw) * scale({.6f, .3f + .3f * told, L}), {1.75f * (.35f + .65f * told), .98f * (.35f + .65f * told), .30f, 1}}); }   // one sees it lie there before it falls
+            else if (g < burns + BEAM_DIES) { const float up = clamp(std::min((g + 4) / 10, (burns + BEAM_DIES - g) / (float)BEAM_DIES), 0, 1); const int n = std::max(2, (int)(L / .55f)); const V3 right{std::cos(f.camYaw), 0, -std::sin(f.camYaw)}; for (int j = 0; j < n; j++) { const V3 p = a + d * (L * (j + .5f) / n); const float s = (.46f + .16f * ((j * 5) % 3)) * up; Fx e; e.c = {p.x, .20f + s * .9f, p.z}; e.u = right * (s * .62f); e.v = {0, s, 0}; e.kind = FX_FLAME; e.col = {2.6f, .92f, .20f, 1}; e.par = {j * 3.3f + a.x, 0, 1.6f, 0}; f.fx.push_back(e); } f.lights.push_back({m + V3{0, .9f, .2f}, V3{3.6f, 1.35f, .4f} * up, 4.6f, .12f, false}); } break; }
         case TR_STRIDE: strider(f, q, k); break;
         case TR_THREAD: f.draws.push_back({thingMesh(TM_WIRE), scale({3.2f, 1.7f, 3.2f}), {1, 1, 1, 0}}); break;
         default: break; } } }

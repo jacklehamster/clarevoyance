@@ -4,10 +4,11 @@
 #pragma once
 namespace st {
 enum Tune { TUNE_NONE, TUNE_DREAM, TUNE_ROAD, TUNE_COURT, TUNE_LAKE, TUNE_BRIDGE, TUNE_MIRROR, TUNE_KING, TUNE_HOME, TUNE_LOOM,
-    TUNE_KNIGHTS, TUNE_DUEL_HANDS, TUNE_DUEL_CAT, TUNE_DUEL_ICE, TUNE_DUEL_DOLLS, TUNE_DUEL_GLASS, TUNE_DUEL_KING, TUNE_KNIGHTS_END, TUNE_CITY, TUNE_GARDEN, TUNE_CASTLE, TUNE_BEAST, TUNE_BEAST_ASLEEP,
+    TUNE_KNIGHTS, TUNE_DUEL_HANDS, TUNE_DUEL_CAT, TUNE_DUEL_ICE, TUNE_DUEL_DOLLS, TUNE_DUEL_GLASS, TUNE_DUEL_KING, TUNE_KNIGHTS_END, TUNE_CITY, TUNE_GARDEN, TUNE_CASTLE, TUNE_BEAST, TUNE_BEAST_ASLEEP, TUNE_DUEL_CHAIN,
     TUNE_TAKES, TUNE_ARMY = TUNE_TAKES, TUNE_FALL, TUNE_COUNT };   // from TUNE_KNIGHTS on: a band for each (BANDS in songs.h, same order); from TUNE_TAKES on: the recordings (TAKES)
 enum Sfx { SFX_SWING, SFX_LAND, SFX_HIT, SFX_KILL, SFX_HURT, SFX_DASH, SFX_SLIP, SFX_WIND, SFX_STRIKE, SFX_SHOOT, SFX_SLAM, SFX_STEP, SFX_SHATTER, SFX_ICE, SFX_EVADE, SFX_CLANG, SFX_SIGHT, SFX_SIGHT_OFF, SFX_REWIND, SFX_SEW, SFX_VOICE, SFX_UI, SFX_BELL, SFX_HEART,
-    SFX_BARE, SFX_SHOE, SFX_JOINT, SFX_TEAR, SFX_DOUSE, SFX_LAUGH };              // the other world: a bare foot, a heel, a wheel over a joint of the pavement, cloth that rips
+    SFX_BARE, SFX_SHOE, SFX_JOINT, SFX_TEAR, SFX_DOUSE, SFX_LAUGH,
+    SFX_ROAR, SFX_FLAME, SFX_FLAP, SFX_CHAIN, SFX_BITE, SFX_SLURP, SFX_MAT };              // the other world: a bare foot, a heel, a wheel over a joint of the pavement, cloth that rips
 enum Din { DIN_NONE, DIN_ROOM, DIN_STREET, DIN_WAKE, DIN_CAFE, DIN_STUDIO, DIN_HIFI, DIN_MARKET, DIN_PARK, DIN_SEA, DIN_WIND, DIN_HALL, DIN_WIRE, DIN_HOME, DIN_WASH, DIN_FILM, DIN_ARCADE };            // what a place sounds like when nobody plays: a hospital ward, a street; or what one hears of oneself, waking up
 bool synthSongs();                                    // reads the files of songs.h; before synthOpen
 bool synthOpen();

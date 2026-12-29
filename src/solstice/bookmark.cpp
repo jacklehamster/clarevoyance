@@ -1,6 +1,6 @@
 // bookmark.cpp — where she was. Whoever leaves in the middle of a chapter (ESC, a closed window, a new version of the
 // game) goes on from there: the last landmark of the story (a set, a place, a walk, a fight), and in a walk the very spot.
-// Landmarks are counted from the start of their chapter ("the second explore of chapter 7"), so that lines added to the
+// Landmarks are counted from the start of their chapter ("the second explore of chapter 8"), so that lines added to the
 // story since then change nothing. To come back, the scene is set up again without anybody seeing it (`seek`).
 #include <algorithm>
 #include <cmath>
@@ -15,9 +15,9 @@ const float NO_LINE = -1e8f, ROUND = 10;                            // an `explo
 const double DARK = .8;                                             // seconds, from black to the picture
 bool sits(const std::string& o) { return o == "explore" || o == "fight" || o == "slip" || o == "finale" || o == "ending"; }     // the story waits there
 bool landmark(const std::string& o) { return o == "chapter" || o == "set" || o == "place" || sits(o); }
-bool stays(const std::string& o) { return o == "flake" || o == "music" || o == "camera"; }                                       // what a new set does not wipe
+bool stays(const std::string& o) { return o == "flake" || o == "music" || o == "camera" || o == "sew"; }                                       // what a new set does not wipe
 bool once(const std::string& o) {                                  // what was said, shown or counted once: not again
-    static const char* const ONCE[] = {"line", "say", "think", "bark", "wait", "arcana", "flash", "thud", "sfx", "card", "page", "din", "low", "let", "add", "take", "record", "collapse", "chase", "stand", "struck", "credits", "lastflake"};
+    static const char* const ONCE[] = {"line", "say", "think", "bark", "wait", "arcana", "flash", "shake", "thud", "sfx", "card", "page", "din", "low", "let", "add", "take", "record", "collapse", "chase", "stand", "struck", "credits", "lastflake"};
     for (const char* s : ONCE) if (o == s) return true; return false; }
 }  // namespace
 

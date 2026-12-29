@@ -14,6 +14,7 @@
 #include <cmath>
 #include <cstdio>
 #include <cstring>
+#include <cstdlib>
 #include <fstream>
 #include <iterator>
 #include <algorithm>
@@ -210,6 +211,14 @@ void theGreatOnesAreRead() {
     CHECK(hk.won == 0 && rk.won >= 11);
     CHECK(ha.won == 0 && ra.won >= 11);
 }
+
+// The Captain (chapter 2): on the ground he parries until his row of blows is over; carried off by his dragon he comes down exactly where the ghost said, whatever Clare does, and a bomb thrown there finds him.
+void theCaptainComesDownWhereSheSaw() {
+    auto capt = [](World& w) { w.b.round = 7.4f; w.canBomb = w.canDash = 1; w.p.z = 3.5f; w.spawn(K_CAPT, 0, -3); }; Score h = fights(12, false, capt), r = fights(12, true, capt, 150);
+    int swung = 0, there = 0, caught = 0, lines = 0, leapt = 0, swept = 0; for (int seed = 1; seed <= 12; seed++) { World w; w.rng = seed * 7919; capt(w); Vision v; float sx = 0, sz = 0; bool said = false; for (int i = 0; i < 90 * HZ && w.foes() && w.p.st != P_DEAD; i++) { const Enemy was = w.e[0]; w.p.hp = PLAYER_HP; std::vector<Ev> ev; foresee(w, v, false); if (was.swings() && v.at[0].e[0].st == E_RECOVER && !said) { said = true; sx = v.at[0].e[0].x; sz = v.at[0].e[0].z; }
+            const int slip = w.p.slipT; w.step(botPlay(w, v), &ev); const Enemy& e = w.e[0]; if (was.st == E_WIND && was.atk == 1 && e.st == E_STRIKE) { swung++; there += said && std::hypot(e.x - sx, e.z - sz) < .05f; said = false; } if (was.swings()) CHECK(e.hp == was.hp); caught += was.atk == 1 && was.st != E_STUN && e.st == E_STUN; swept += was.st == E_WIND && was.atk == 2 && e.st == E_STRIKE; leapt += e.atk == 2 && e.st == E_STRIKE && !slip && w.p.slipT; for (const Ev& q : ev) lines += q.k == EV_SHOOT; } }
+    std::printf("solstice: 12 duels with the Captain: hammering wins %d, reading wins %d (%d blows taken); he swung %d times, %d where she had seen him, %d onto a bomb; the chain swept %d times, she leapt over it %d times; %d lines of fire\n", h.won, r.won, r.hurts, swung, there, caught, swept, leapt, lines);
+    CHECK(h.won <= 2 && r.won >= 11); CHECK(swung > 12 && there == swung && caught > 0); CHECK(swept > 6 && leapt > 6 && lines > 6); }
 
 // Hiri cannot be touched; the two who strike for her can, once one looks where the blows fall.
 void nobodyTouchesHiri() {
@@ -554,25 +563,46 @@ void noServantStaysWedged() {
     World w; w.b.round = 0; w.b.x0 = -9; w.b.x1 = 9; w.b.z0 = -9; w.b.z1 = 9; static const Solid fire[1] = {{7.9f, 7.4f, .62f}}; w.b.solids = fire; w.b.n = 1; w.p.x = -4; w.p.z = -4; w.spawn(K_HIRI, 0, -7); Enemy* e = w.spawn(K_HELPER, 8.4f, 8.1f); bool struck = false;
     for (int i = 0; i < 20 * HZ && !struck; i++) { w.p.hp = PLAYER_HP; w.step(Input(), nullptr); struck = e->st == E_WIND; } CHECK(struck); }
 
+// They do not depend on one another. SOL_PART=k/n runs one in n of them (`make test-unit` runs all the parts, side by side); SOL_ONLY=word only those whose name has it.
 void test_solstice() {
-    sheLeaps();
-    theSongsAreTheComposers(); everyFaceIsTheirOwn();
-    theScreenNamesTheRightButton();
-    desirisHelpsWhoeverInsists(); theIceHolds(); spiroloLearns();
-    theRibbonsHold();
-    theStrawManIsWhereSheSaw();
-    theRushGoesThrough();
-    theSwordIsNow();
-    theBombIsLate();
-    theBombFindsTheGhost();
-    hammeringCosts();
-    theGreatOnesAreRead();
-    nobodyTouchesHiri();
-    theWitchAndTheDoctor(); theDoctorIsDrivenIntoTheCold(); theCatIsTheWizard(); theBoarBreaksItself(); theBearSleepsByHalves();
-    theMachineNeverChangesHerMind(); theGreatPatternsAreCertain(); onlyOneSwordIsTrue(); theTwoOfThemAgainstTheKing();
-    onlyReadingBeatsTheMachine();
-    theMachinesWarnFirst(); theBlowThatWaits();
-    eachThreadIsOneThing(); theSlowWorldIsSmooth(); threadsAreNoShortcut(); theFleaMustStillRead(); noServantStaysWedged();
-    replay();
-    visionsComeTrue();
+    struct { const char* name; void (*run)(); } const ALL[] = {
+        {"sheLeaps", sheLeaps},
+        {"theSongsAreTheComposers", theSongsAreTheComposers},
+        {"everyFaceIsTheirOwn", everyFaceIsTheirOwn},
+        {"theScreenNamesTheRightButton", theScreenNamesTheRightButton},
+        {"desirisHelpsWhoeverInsists", desirisHelpsWhoeverInsists},
+        {"theIceHolds", theIceHolds},
+        {"spiroloLearns", spiroloLearns},
+        {"theRibbonsHold", theRibbonsHold},
+        {"theStrawManIsWhereSheSaw", theStrawManIsWhereSheSaw},
+        {"theRushGoesThrough", theRushGoesThrough},
+        {"theSwordIsNow", theSwordIsNow},
+        {"theBombIsLate", theBombIsLate},
+        {"theBombFindsTheGhost", theBombFindsTheGhost},
+        {"hammeringCosts", hammeringCosts},
+        {"theGreatOnesAreRead", theGreatOnesAreRead},
+        {"nobodyTouchesHiri", nobodyTouchesHiri},
+        {"theWitchAndTheDoctor", theWitchAndTheDoctor},
+        {"theDoctorIsDrivenIntoTheCold", theDoctorIsDrivenIntoTheCold},
+        {"theCatIsTheWizard", theCatIsTheWizard},
+        {"theBoarBreaksItself", theBoarBreaksItself},
+        {"theBearSleepsByHalves", theBearSleepsByHalves},
+        {"theCaptainComesDownWhereSheSaw", theCaptainComesDownWhereSheSaw},
+        {"theMachineNeverChangesHerMind", theMachineNeverChangesHerMind},
+        {"theGreatPatternsAreCertain", theGreatPatternsAreCertain},
+        {"onlyOneSwordIsTrue", onlyOneSwordIsTrue},
+        {"theTwoOfThemAgainstTheKing", theTwoOfThemAgainstTheKing},
+        {"onlyReadingBeatsTheMachine", onlyReadingBeatsTheMachine},
+        {"theMachinesWarnFirst", theMachinesWarnFirst},
+        {"theBlowThatWaits", theBlowThatWaits},
+        {"eachThreadIsOneThing", eachThreadIsOneThing},
+        {"theSlowWorldIsSmooth", theSlowWorldIsSmooth},
+        {"threadsAreNoShortcut", threadsAreNoShortcut},
+        {"theFleaMustStillRead", theFleaMustStillRead},
+        {"noServantStaysWedged", noServantStaysWedged},
+        {"replay", replay},
+        {"visionsComeTrue", visionsComeTrue},
+    };
+    const char *part = std::getenv("SOL_PART"), *only = std::getenv("SOL_ONLY"); int k = 0, n = 1; if (part) std::sscanf(part, "%d/%d", &k, &n);
+    int i = 0; for (const auto& t : ALL) { if (only ? std::strstr(t.name, only) != nullptr : i % n == k) t.run(); i++; }
 }

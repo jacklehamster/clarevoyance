@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""wake.py OUTDIR [letters] - they struggle to wake up, just before the modern world (chapter 7): arc_wake_a.jpg .. _f.jpg (make arcana).
+"""wake.py OUTDIR [letters] - they struggle to wake up, just before the modern world (chapter 8): arc_wake_a.jpg .. _f.jpg (make arcana).
 
 Their faces of over there (gown, wheel), as near as the screen allows, on a white pillow under a hard lamp; a wire on each temple.
 Nobody ever says what it is."""
@@ -44,7 +44,7 @@ PAGES = dict(
     e=('wheel', dict(E['surprised'], open=.74, lid=-.14, inner=-3), 12, 3.3, (0, -72), (520, 60), 5, .35),
     f=('gown', dict(E['surprised'], open=.80, lid=-.12, inner=-3), -8, 3.4, (0, -76), (460, 60), 6, .45))
 def photo(out):
-    """the picture of last summer (chapter 7, the photographer): the two of them, happy, somewhere neither remembers; on the wood of a counter"""
+    """the picture of last summer (chapter 8, the photographer): the two of them, happy, somewhere neither remembers; on the wood of a counter"""
     r = np.random.RandomState(11); W, H = 700, 520; y, x = np.mgrid[0:H, 0:W].astype(float); hz = 250; sky = np.stack([.62 + .22 * y / hz, .76 + .12 * y / hz, .90 + .02 * y / hz], -1); sea = np.stack([.30 + .10 * (y - hz) / 90, .52 + .08 * (y - hz) / 90, .62 + .02 * (y - hz) / 90], -1); sand = np.stack([.86 + 0 * y, .76 + 0 * y, .58 + 0 * y], -1)
     im = np.where((y < hz)[..., None], sky, np.where((y < hz + 90)[..., None], sea, sand)); im = im + r.normal(0, .015, (H, W, 1)); bg = Image.fromarray(np.uint8(np.clip(im, 0, 1) * 255)).filter(ImageFilter.GaussianBlur(9)).convert('RGBA')
     for who, cx, cy, tilt in (('gown', 470, 268, -6), ('wheel', 226, 322, 4)):

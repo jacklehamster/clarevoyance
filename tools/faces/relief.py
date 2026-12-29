@@ -42,7 +42,8 @@ def stars():
 
 # The look of each one. Nobody here is innocent: heavy lids, the inner corner low, the outer one high, the iris bitten by the lid.
 #   tall: height of the eye; slant: outer corner up; open: how far the lid goes up; low: how far the lower lid does; lid: the inner end hangs; brow: its inner end comes down; iris: its size
-GAZE = dict(mercer=dict(tall=.80, slant=6, open=.70, low=.16, lid=-.16, brow=3, iris=.94), clare=dict(tall=.84, slant=5, open=.88, low=.10, lid=-.12, brow=4, iris=.96), desiris=dict(tall=.80, slant=6, open=.80, low=.14, lid=-.16, brow=6, iris=.92), king=dict(tall=.92, slant=7, open=.84, low=.20, lid=-.22, brow=8, iris=.90),
+GAZE = dict(captain=dict(tall=.94, slant=5, open=.80, low=.18, lid=-.20, brow=8, iris=.90), wick=dict(tall=.92, slant=0, open=.82, low=.10, lid=.05, brow=0, iris=.96),
+            mercer=dict(tall=.80, slant=6, open=.70, low=.16, lid=-.16, brow=3, iris=.94), clare=dict(tall=.84, slant=5, open=.88, low=.10, lid=-.12, brow=4, iris=.96), desiris=dict(tall=.80, slant=6, open=.80, low=.14, lid=-.16, brow=6, iris=.92), king=dict(tall=.92, slant=7, open=.84, low=.20, lid=-.22, brow=8, iris=.90),
             cat=dict(tall=1, slant=4, open=.58, low=.12, lid=-.16, brow=0, iris=.92), hiri=dict(tall=.86, slant=7, open=.84, low=.16, lid=-.18, brow=5, iris=.90), spirolo=dict(tall=.92, slant=4, open=.80, low=.16, lid=-.22, brow=7, iris=.80),
             amblico=dict(tall=.82, slant=7, open=.78, low=.16, lid=-.20, brow=8, iris=.92), seam=dict(tall=.80, slant=8, open=.74, low=.16, lid=-.18, brow=8, iris=.88), mad=dict(tall=.96, slant=5, open=.92, low=.16, lid=-.24, brow=10, iris=.70), man=dict(tall=1, slant=3, open=.84, low=.14, lid=-.14, brow=5, iris=.94))
 TENDER = dict(surprised=.35, fear=.3, tears=.3, sad=.4, worried=.45, smile=.75, tired=.7, shut=.5)      # what is felt comes first
@@ -50,15 +51,15 @@ def stare(name, x, e):
     g = GAZE.get(name)
     if not g: return e
     k = TENDER.get(x, 1); wide = e['open'] > .06; return dict(e, open=e['open'] * (1 - (1 - g['open']) * k) if wide else e['open'], low=e['low'] + g['low'] * k, lid=e['lid'] + g['lid'] * k, inner=e['inner'] - g['brow'] * k, outer=e['outer'] + g['brow'] * .6 * k, drop=e['drop'] + g['brow'] * .5 * k, iris=e['iris'] * (1 - (1 - g['iris']) * k))
-FACE_POLY = {}; STAGE = ['back']; IRIS = {}; NOW = ['']; TURN = dict(mercer=3, clare=-3, desiris=4, king=2, hiri=2, spirolo=5, amblico=4, mad=3, man=3, dollr=-2, dollb=-2)
+FACE_POLY = {}; STAGE = ['back']; IRIS = {}; NOW = ['']; TURN = dict(captain=2, wick=4, mercer=3, clare=-3, desiris=4, king=2, hiri=2, spirolo=5, amblico=4, mad=3, man=3, dollr=-2, dollb=-2)
 # where the light comes from, everyone being drawn looking to the right: right, down, towards us
-LAMP = dict(mercer=(.80, -.10, .52), clare=(.76, -.46, .52), desiris=(.84, -.34, .44), king=(.13, -.82, .43), cat=(.80, -.40, .46), hiri=(.62, -.62, .50), spirolo=(.82, -.36, .46),
+LAMP = dict(captain=(.74, -.48, .56), wick=(.70, -.38, .66), mercer=(.80, -.10, .52), clare=(.76, -.46, .52), desiris=(.84, -.34, .44), king=(.13, -.82, .43), cat=(.80, -.40, .46), hiri=(.62, -.62, .50), spirolo=(.82, -.36, .46),
             dollr=(.70, -.44, .56), dollb=(.70, -.44, .56), amblico=(.84, -.32, .40), seam=(.40, -.66, .60), mad=(.42, .70, .52), man=(.80, -.42, .42))      # Dr. Mad is lit from below, by what he brews
 GLOBE = dict(guard=(300, 300, 150))     # he is a lantern: the light is his own head
 # what is left of the colours in the shadow
-DARK = dict(mercer=(.52, .46, .68), clare=(.66, .58, .74), desiris=(.58, .61, .86), king=(.47, .37, .48), cat=(.54, .52, .78), hiri=(.60, .48, .56), spirolo=(.46, .60, .70), dollr=(.64, .54, .72), dollb=(.64, .54, .72),
+DARK = dict(captain=(.48, .46, .64), wick=(.66, .52, .56), mercer=(.52, .46, .68), clare=(.66, .58, .74), desiris=(.58, .61, .86), king=(.47, .37, .48), cat=(.54, .52, .78), hiri=(.60, .48, .56), spirolo=(.46, .60, .70), dollr=(.64, .54, .72), dollb=(.64, .54, .72),
             amblico=(.50, .44, .70), seam=(.62, .50, .60), mad=(.52, .58, .62), man=(.55, .44, .60), guard=(.42, .38, .60))
-BACK_LIGHT = dict(mercer=(.55, .65, 1.), clare=(.25, .55, 1.), desiris=(.4, .8, 1.1), king=(.9, .28, .12), cat=(.2, .8, .6), hiri=(1., .5, .15), spirolo=(.2, .9, .7), dollr=(.9, .2, .3), dollb=(.9, .2, .3), amblico=(.6, .25, 1.), seam=(.9, .5, .2), mad=(.3, .9, .5), man=(.9, .15, .2), guard=(0, 0, 0))
+BACK_LIGHT = dict(captain=(1., .42, .12), wick=(1., .62, .22), mercer=(.55, .65, 1.), clare=(.25, .55, 1.), desiris=(.4, .8, 1.1), king=(.9, .28, .12), cat=(.2, .8, .6), hiri=(1., .5, .15), spirolo=(.2, .9, .7), dollr=(.9, .2, .3), dollb=(.9, .2, .3), amblico=(.6, .25, 1.), seam=(.9, .5, .2), mad=(.3, .9, .5), man=(.9, .15, .2), guard=(0, 0, 0))
 EDGE_FORM, EDGE_CAST, EDGE_FAR = .34, 2.2, .11      # how soft the edge of a shadow is: on what turns, on what is hidden, and more so far from what hides it
 C = dict(face='#ff0000', front='#00ff00', back='#0000ff', neck='#ffff00', cloth='#ff00ff')
 o_cloth, o_head, o_neck, o_rib, o_eye, o_fill, o_paint = base.cloth, base.head, base.neck, base.rib, base.eye, base.fill, base.paint
@@ -67,7 +68,7 @@ def tag(d, k): return f'<path d="{d}" style="fill:{C[k]};stroke:{C[k]};stroke-wi
 def cloth(d, c, c2=None, shade='', lw=2.4):          # no painted shade any more: there is only one light
     if idm(): return tag(d, 'neck' if c in SKINS else 'front' if STAGE[0] == 'front' and NOW[0] != 'king' else 'cloth')
     return o_cloth(d, c, c2, shade if REAL[0] else '', lw)
-SKINS = ('#fbeaf0', '#ffe3cc', '#e8b48a', '#dc9a66', '#fffafa', '#f6e4ee', '#fdf3ea', '#f0dcc0', '#f8e2d6')
+SKINS = ('#fbeaf0', '#ffe3cc', '#e8b48a', '#dc9a66', '#fffafa', '#f6e4ee', '#fdf3ea', '#f0dcc0', '#f8e2d6', '#e6b795', '#f2cdb0')
 def rib(p, w, pal, rnd, kind='taper'):
     if idm(): return tag(outline(across(bez(p), lambda t: w / 2 * SHAPE[kind](t))), STAGE[0])
     return o_rib(p, w, pal, rnd, kind)
@@ -95,7 +96,7 @@ def swell(m, k=4):
     u = np.zeros(s.shape); u[s] = spsolve(sparse.csc_matrix((np.concatenate(v), (np.concatenate(r), np.concatenate(c))), (n, n)), np.full(n, 4.)); u = u[:-60]
     u = N.zoom(u, (h / u.shape[0], w / u.shape[1]), order=1) * k * k; return np.sqrt(np.maximum(N.gaussian_filter(u, k * .8), 0)) * m
 def bump(x, y, a, b, t=0): c, s = math.cos(t), math.sin(t); X, Y = XX - x, YY - y; return np.exp(-(((X * c + Y * s) / a) ** 2 + ((Y * c - X * s) / b) ** 2))
-KIDS = ('dollr', 'dollb'); MEN = ('king', 'hiri', 'spirolo', 'amblico', 'mad', 'man')
+KIDS = ('dollr', 'dollb'); MEN = ('king', 'hiri', 'spirolo', 'amblico', 'mad', 'man', 'captain')
 def features(name):
     P_ = lambda x, y: px(name, *((x, y) if name == 'cat' else turned(name, x, y))); z = 0
     if name == 'cat':
@@ -151,7 +152,7 @@ def light(name, im):
     rgb1 = lambda k: np.array(rgb(IRIS[name][k])) / 255; near = lambda q: 1 - smooth((np.sqrt(((c - q) ** 2).sum(-1)) - .10) / .12)
     if name not in ('clare', 'desiris', 'king', 'cat'): hue = 0 if name not in IRIS else .2 * np.maximum.reduce([near(rgb1(1) * (1 - t) + rgb1(2) * t) for t in (0, .25, .5, .75, 1)])
     keep = e * parts['face'] * np.clip(N.gaussian_filter(np.maximum(smooth((hue - .05) / .1) + 0 * mx, pale * (name == 'cat')), .8), 0, 1); dark = np.array(DARK[name])
-    k = (s * (1 - keep * (.85 if name in ('king', 'cat', 'spirolo', 'seam', 'man', 'amblico') else .5)))[..., None]; out = c * (1 - k * (1 - dark)); skin = parts['face'][..., None] * (4 * s * (1 - s))[..., None]; out = out * (1 - skin * .35) + c * np.array([.86, .42, .38]) * skin * .35     # light that has gone through the skin
+    k = (s * (1 - keep * (.85 if name in ('king', 'cat', 'spirolo', 'seam', 'man', 'amblico', 'captain') else .5)))[..., None]; out = c * (1 - k * (1 - dark)); skin = parts['face'][..., None] * (4 * s * (1 - s))[..., None]; out = out * (1 - skin * .35) + c * np.array([.86, .42, .38]) * skin * .35     # light that has gone through the skin
     back = rim(al, 5, 1, 1.6) * s; out = out + back[..., None] * np.array(BACK_LIGHT[name]) * .9
     if name == 'king': out = out + (keep * s)[..., None] * np.array([.55, .34, .02])
     if name == 'desiris': f = (.8 * FROST[:, ::-1] * s * (1 - parts['face']) * (al > .5))[..., None]; out = out * (1 - f) + f * np.array([.80, .95, 1])

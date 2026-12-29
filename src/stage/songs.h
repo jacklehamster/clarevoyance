@@ -45,7 +45,9 @@ const Band BANDS[] = {    // the order of the tunes, from TUNE_KNIGHTS on (synth
     // a creature: "Drama Q", a little faster than it was written (150), not too much: the user asked for it
     {SONG_DRAMA, 0, 8, 80, 170, {{PL_NONE, 0}, {PL_VIOLIN, .170f}, {PL_BASS, .185f}, {PL_NONE, 0}, {PL_NONE, 0}, {PL_NONE, 0}}, .30f, "", "", false},
     // the same creature, asleep: the same tune, as a music box
-    {SONG_DRAMA, 0, 0, 80, 74, {{PL_NONE, 0}, {PL_BELL, .062f}, {PL_STRING, .280f}, {PL_NONE, 0}, {PL_NONE, 0}, {PL_NONE, 0}}, 0, "", "", false}};
+    {SONG_DRAMA, 0, 0, 80, 74, {{PL_NONE, 0}, {PL_BELL, .062f}, {PL_STRING, .280f}, {PL_NONE, 0}, {PL_NONE, 0}, {PL_NONE, 0}}, 0, "", "", false},
+    // the Captain and his dragon: low strings that march, a horn of voices above
+    {SONG_KNIGHTS, 100, 16, 216, 160, {{PL_CHOIR, .044f}, {PL_VIOLIN, .092f}, {PL_NONE, 0}, {PL_STRING, .470f}, {PL_PAD, .056f}, {PL_BASS, .098f}}, .21f, "x..x..o..x..", "h.....h.h...", false}};
 const int BAND_COUNT = sizeof BANDS / sizeof *BANDS;
 // ---- recordings: the songs whose notes we do not have. Played as they are; only their speed (hence their pitch) and their loudness change.
 struct Take { const char *file, *title; float speed, gain; };

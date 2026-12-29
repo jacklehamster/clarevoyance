@@ -152,7 +152,7 @@ void main(){
 }
 )";
 
-// ---- the other world (chapter 7). Nothing here is sewn: sun, sky, brick, glass, wet tar. Where it is torn, FS_MESH shows the cloth beneath.
+// ---- the other world (chapter 8). Nothing here is sewn: sun, sky, brick, glass, wet tar. Where it is torn, FS_MESH shows the cloth beneath.
 static const char* GLSL_TORN = R"(
 bool torn(vec3 p,vec4 sew){ float k=1.-sew.w; if(k<.004) return false; float f=fbm(p.xz*.30+vec2(p.y*.37,p.y*.21))*1.07; f-=.10*exp(-length(p.xz-sew.xy)*.35)*step(.05,k); f+=(vn((p.xz+p.y)*7.)-.5)*.03; return f<.15+k*.8+k*k*1.3; }
 )";
@@ -211,13 +211,13 @@ layout(location=0) in vec2 aQ;
 layout(location=4) in vec4 iPos; layout(location=5) in vec4 iAnim; layout(location=6) in vec4 iTint; layout(location=7) in vec4 iA; layout(location=8) in vec4 iB;
 uniform mat4 uVP; uniform vec3 uEyeV; uniform float uCamYaw,uT,uFlip,uShadowPass; uniform vec4 uCell; uniform vec4 uGrid; uniform vec3 uLightDir;
 out vec2 vUV; out vec3 vP; flat out vec3 vBase; flat out vec3 vR,vT; flat out vec4 vTint,vA,vB; out vec2 vQ; layout(location=9) in vec4 iC; layout(location=10) in vec4 iD; flat out vec4 vGo,vHow;
-void main(){ float face=uShadowPass>0.?atan(uLightDir.x,uLightDir.z):uCamYaw; vec3 T=vec3(sin(face),0.,cos(face)),R=vec3(cos(face),0.,-sin(face)); 
- float rel=iPos.w-uCamYaw; float o=floor(rel/(PI/4.)+.5); o=mod(o,8.); float flip=1.; if(o>4.5){o=8.-o;flip=-1.;}
+void main(){ float cam=iA.w>2.5?0.:uCamYaw,face=uShadowPass>0.?atan(uLightDir.x,uLightDir.z):cam; vec3 T=vec3(sin(face),0.,cos(face)),R=vec3(cos(face),0.,-sin(face)); 
+ float rel=iPos.w-cam; float o=floor(rel/(PI/4.)+.5); o=mod(o,8.); float flip=1.; if(o>4.5){o=8.-o;flip=-1.;}
  float dt=max(0.,uT-iAnim.w); float fr=floor(dt*iAnim.z); fr=iB.y>0.?mod(fr,iAnim.y):min(fr,iAnim.y-1.); float cell=(iAnim.x+fr)*5.+o;
  float col=mod(cell,uGrid.x),row=floor(cell/uGrid.x); vec2 q=aQ; vec2 cq=vec2(flip>0.?q.x:1.-q.x,1.-q.y); vUV=(vec2(col,row)+mix(vec2(.002),vec2(.998),cq))*uGrid.yz;
  float s=iB.x; vec3 w=iPos.xyz+vec3(0.,iB.w,0.)+R*((q.x-.5)*uCell.x*s)+vec3(0.,(q.y*uCell.y-uCell.z)*s,0.); vP=w; vBase=iPos.xyz; vR=R*flip; vT=T; vGo=vec4(dot(iC.xyz,R),-dot(iC.xyz,T),iC.w,flip); vHow=vec4(iD.y,iD.z,iA.x*2.3+iD.x,iD.w); vTint=iTint; vA=iA; vB=iB; vQ=q;
  if(uFlip>0.) w.y=-w.y; w=bent(vec4(w,1.)).xyz; gl_Position=uVP*vec4(w,1.);
- if(uShadowPass<=0.&&uFlip<=0.){ vec4 n=uVP*vec4(w+normalize(uEyeV-w)*.55*s,1.); gl_Position.z=n.z/n.w*gl_Position.w; } }
+ if(uShadowPass<=0.&&uFlip<=0.&&iA.w<2.5){ vec4 n=uVP*vec4(w+normalize(uEyeV-w)*.55*s,1.); gl_Position.z=n.z/n.w*gl_Position.w; } }
 )";
 // A figure is a map of materials. Every pixel asks the sixteen around it which one it belongs to, and the nearest
 // count most: so an outline drawn on a grid comes out as a curve, at any size.
@@ -249,6 +249,7 @@ void main(){ vec2 mq=vB.z>0.?vQ:moved(vQ),dq=(mq-vQ)*vec2(vGo.w,-1.)*uGrid.yz; v
  if(uFlip>0.&&vP.y<-.02) discard;
  float lap=vP.y-uWater-.025*sin(uTime*1.7+vP.x*9.)-.012*sin(uTime*2.9-vP.x*23.); if(lap<0.) discard;   // the sea stops a body where it stands in it
  if(vHow.w>.5&&uGauze.w>.5&&uFlip<.5&&vB.z<=0.){ vec3 d=uGauze.xyz+vec3(0.,1.,0.)-uEye; float L=length(d); d/=L; if(dot(vBase-uGauze.xyz,d)<-.1&&length(vP-uEye-d*dot(vP-uEye,d))<HOLE+.22*h21(floor(sp*.5))) discard; }   // she is always visible, even behind something this big
+ if(vA.w>2.5){ if(c.a<.5||abs(vP.x-vTint.x)>vTint.y||vP.y<vTint.z||vP.y>vA.y||uFlip>0.) discard; o=vec4(.020,.015,.024,1.); return; }   // a shadow on a sheet, and only there: tint and flash say where the sheet is
  // the couched cord around every figure: 1.2 cells outside the silhouette
  if(lifelike()&&vB.z<=0.){ if(c.a<.5||h21(floor(gl_FragCoord.xy)+3.)>vTint.a*1.02) discard; vec3 v=nn.xyz*2.-1.,U=vec3(0.,cos(uPitch),0.)-vT*sin(uPitch),K=vec3(0.,sin(uPitch),0.)+vT*cos(uPitch); vec3 n=normalize(vR*v.x+U*v.y+K*v.z),N=n; vec3 a=c.rgb*c.rgb*vTint.rgb*(.90+.16*vn(sp*2.3)); float sh=vA.w<-.5?1.:moonShadow(vP+n*.12+uMoonDir*.55); float dl=max(0.,dot(N,uMoonDir)*.88+.12),up=n.y*.5+.5; float low=mix(.55,1.,smoothstep(0.,.5,vP.y-vBase.y)); vec3 V=normalize(uEye-vP);
   vec3 col=a*(uMoonCol*dl*sh+mix(uAmbDown,uAmbUp,up)*low+pointLights(vP,n,.35)); col+=(uAmbUp*.5+uMoonCol*sh*.35)*pow(1.-max(0.,dot(n,V)),3.)*.16*(.3+a); col+=c.rgb*c.rgb*nn.a*min(vA.z,1.5)*.9; if(uReal<.5) col=a*vec3(1.55,1.48,1.38)*(.30+.70*max(0.,dot(n,normalize(V+vec3(.5,.7,0.))))); col=mix(col,vec3(2.2,2.3,2.6),vA.y); o=vec4(uReal>.5?fogged(col,vP):mix(col,fogged(col,vP),HIS_FOG),1.); return; }
@@ -305,6 +306,13 @@ void main(){ int k=int(vK+.5); float r=length(q); float a=0.; vec3 add=vec3(0);
  else if(k==8){ float n=fbm(q*2.+vPar.xy+uTime*.15); a=smoothstep(1.,.2,r+n*.7-.2)*n*1.6; }
  else if(k==9){ float an=atan(q.x,q.y); float j=vn(vec2(an*2.2+vPar.y,3.))+.5*vn(vec2(an*7.+vPar.y,1.)); float rays=abs(fract(an*vPar.x/6.2832+vn(vec2(r*5.,vPar.y))*.35)-.5); a=smoothstep(.055*(1.-r),0.,rays)*step(r,j*.8)+smoothstep(.10,.0,abs(r-.45-j*.1))*.4*vPar.z; }
  else if(k==12){ vec2 p=mat2(cos(vPar.x),-sin(vPar.x),sin(vPar.x),cos(vPar.x))*q; float an=atan(p.y,p.x)*1.1141+3.5, s=floor(an); float d=r*cos((an-s-.5)*.8976)/(.80+.10*sin(s*2.4)); if(d>1.) discard; float in_=step(d,.52); float fa=in_>.5?1.3:s*.8976+.45; vec2 fd=vec2(cos(fa),sin(fa)); float th=1.-abs(fract(dot(p,vec2(-fd.y,fd.x))*9.)*2.-1.); vec2 n=mat2(cos(vPar.x),sin(vPar.x),-sin(vPar.x),cos(vPar.x))*vec2(cos((s+.5)*.8976-3.1416),sin((s+.5)*.8976-3.1416)); float l=in_>.5?.95:.62+.50*dot(n,vec2(-.45,.89)); vec3 b=vCol.rgb*l*(.62+.5*th); b=mix(b,vec3(.02,.02,.05),smoothstep(.86,.95,d)); o=vec4(b,1.); return; }
+ else if(k==13){ // a flame in satin stitch: par = seed, how far it is only a vision (0..1), speed
+  float y=q.y*.5+.5,tm=uTime*vPar.z; float sway=(vn(vec2(y*2.6-tm*1.9,vPar.x))-.5)*1.15*y; float x=q.x+sway; float d=9.;
+  for(int i=0;i<3;i++){ float fi=float(i),k=i==0?1.:.52+.16*vn(vec2(tm*1.3,vPar.x+fi*5.)),off=i==0?0.:(i==1?-.44:.42),h=y/k; float w=(i==0?.62:.34)*pow(max(0.,1.-h),.75)*smoothstep(0.,.22,y+.07)*(.72+.56*vn(vec2(y*6.-tm*3.4,vPar.x+7.+fi*3.))); if(w>.002) d=min(d,abs(x-off*(1.-.35*y))/w); }
+  if(d>1.) discard;
+  float st=x*11.+y*4.+vPar.x; float th=1.-abs(fract(st)*2.-1.); float seg=h21(vec2(floor(st),floor(y*5.-tm*2.2))); float heat=clamp(1.18-d*.85-y*.95+.30*(seg-.5),0.,1.);
+  if(vPar.y>.5&&fract(y*9.-tm*1.1+floor(st)*.37)>.62) discard;
+  vec3 c=mix(vCol.rgb*vec3(.34,.16,.14),vCol.rgb*vec3(.62,.50,.45),smoothstep(.02,.40,heat)); c=mix(c,vCol.rgb*vec3(.80,1.05,1.0),smoothstep(.48,.92,heat)); if(vPar.y>.5) c=vCol.rgb*(.35+.5*heat); c*=.55+.55*th; float al=vCol.a*smoothstep(1.,.88,d)*(vPar.y>.5?.8:.95); o=vec4(c*al,al*(vPar.y>.5?.25:.92)); return; }
  else if(k==11){ if(r>1.) discard; vec2 p=mat2(cos(vPar.x),-sin(vPar.x),sin(vPar.x),cos(vPar.x))*q; float z=sqrt(1.-r*r); float w=fract((p.x*.8+p.y*.6+z*.5)*4.5), w2=fract((p.x*.7-p.y*.9)*4.); float th=(p.x*p.y>0.?w:w2); th=1.-abs(th*2.-1.); float l=.35+.75*max(0.,dot(vec3(q,z),normalize(vec3(-.5,.7,.6)))); vec3 b=vCol.rgb*(.45+.8*th)*l+vec3(.9,.62,.25)*smoothstep(.10,.03,abs(p.x-.2*p.y))*l; b=mix(b,vec3(.02,.02,.05),smoothstep(.84,.95,r)); o=vec4(b,1.); return; }
  else { float e=abs(q.x); a=smoothstep(1.,0.,e)*(.5+.5*step(.5,fract(q.y*vPar.x-uTime*vPar.y))); a*=1.-.4*abs(q.y); }
  a=max(a,0.); vec3 c=vCol.rgb*a+add*vCol.rgb+add*.5*max(vCol.r,max(vCol.g,vCol.b)); o=vec4(c,clamp(a*vCol.a,0.,1.)); }

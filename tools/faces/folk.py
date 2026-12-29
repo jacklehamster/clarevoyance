@@ -1,4 +1,4 @@
-"""folk.py - the people of the white city (chapter 7): everybody whom one can talk to there has a face.
+"""folk.py - the people of the white city (chapter 8): everybody whom one can talk to there has a face.
 
 Each is made of one of the bodies seen in the street (tools/bake: citya .. citye, busker, fiddle), so that the portrait has the
 skin, the hair and the coat of whoever stands there, and of what is only theirs: age, glasses, a moustache, a flower. A face is called like
@@ -41,7 +41,7 @@ WHO.update(
 WHO.update(
     han=dict(b='l', old=.35, jaw=5, down=0, tip=2, glasses='round', scarf='#3f7a6c', slant=5), draws=dict(b='e', kid=1, glasses='round', jaw=-2), hosts=dict(b='a', old=.3, jaw=13, down=2, tip=8, beard=1, tie=0, scarf='#e0743c'), dino=dict(b='e', kid=1, freckles=34, jaw=5, band='#5a9a4c'),
     popcorn=dict(b='b', jaw=7, down=1, flower='#f0d048', loose=1), knows=dict(b='d', old=.9, jaw=2, down=5, glasses='square', beard=.5), quiet=dict(b='a', jaw=-4, down=6, tie=0, freckles=18, scarf='#5c7a9c'))
-# Dr. Mad as he wants to be seen (end of chapter 6, chapter 7): the same man, the same tie, the same gold and the same green eyes, but combed, trimmed, grave
+# Dr. Mad as he wants to be seen (end of chapter 7, chapter 8): the same man, the same tie, the same gold and the same green eyes, but combed, trimmed, grave
 WHO['doctor'] = dict(b='h', old=.55, jaw=-2, down=9, tip=-2, glasses='round', tache=.75)
 ASK = dict(doctor=['calm', 'worried', 'sad', 'smile', 'surprised'], cashier=['calm', 'smile', 'worried', 'sad', 'surprised'])      # the others: calm, smile
 def enrol(g):

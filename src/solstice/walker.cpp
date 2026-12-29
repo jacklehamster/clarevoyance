@@ -1,4 +1,4 @@
-// walker.cpp — the machine of Dr. Mad (chapter 7), as it is shown (the user's idea).
+// walker.cpp — the machine of Dr. Mad (chapter 8), as it is shown (the user's idea).
 //
 // It has six legs. High on them the Doctor strolls round the room and nothing reaches him; it has to sit down before he can
 // cast. Where it is, and whether it stands, is the World's (doctor() in sim.cpp: Enemy::evade counts the ticks it takes to

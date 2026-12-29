@@ -1,4 +1,4 @@
-// giants.cpp — the two giants of the bridge (chapter 8), and their faces that laugh at the sides of the picture.
+// giants.cpp — the two giants of the bridge (chapter 9), and their faces that laugh at the sides of the picture.
 // They are puppets as tall as houses. They WALK: one step at a time, planted between two steps, so that one sees them come after her;
 // the one on whose side a hand falls lifts her arm first, then throws herself over the rail. Picture and sound only: the hands are in sim.cpp.
 #include "director.h"

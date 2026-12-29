@@ -1,4 +1,4 @@
-// museum.cpp — six works of the museum of the White City (chapter 7; the user: "des œuvres d'art avec de l'histoire derrière... sur la culture
+// museum.cpp — six works of the museum of the White City (chapter 8; the user: "des œuvres d'art avec de l'histoire derrière... sur la culture
 // coréenne"). They are seen through the window from the square, then from near, inside (`gallery` in city.cpp). Each one is an original drawing or
 // shape in the manner of a kind of Korean work that exists; what is said of them in world.txt is true of that kind of work.
 // The three flat ones come from tools/faces/works.py (works.h): the same drawings, small.

@@ -58,6 +58,29 @@ end
 # the sixth, which ends with a kidnapping, and the eleventh, after which nobody fights any more.
 # THE DOOR (`way`): Clare may walk out with nothing. No text ever says so. The next three things are then sure to be others, and
 # whoever finishes the story without ever taking anything sees the last scene of this file (`?untouched`).
+# The house of the Lanternman, where his wife is still waiting for him (chapter 2): one large room, and the one under the stairs behind it.
+block wickroom
+place wickhouse house
+room -5.0 -3.2 5.0 3.8
+room -4.4 -8.8 .4 -5.2
+path -2.0 -5.4 -2.0 -3.0 .8
+prop stove 2.6 -3.1 0 1
+prop pane -4.0 -3.32 0 .9
+prop table -2.0 .4 0 1
+prop bowl -2.2 .3 0 1
+prop chair -.9 .4 -90
+prop candle -2.9 1.5 0 .55
+prop shelf 4.4 -2.9 0 .7
+prop patch .6 1.2 12 .8
+prop door 5.02 2.0 -90 .85
+prop trunk -3.8 -8.2 20 .8
+build
+end
+block wickwall
+let wickdoor 0
+crack wickdoor -2.0 -4.2
+end
+
 block threads
 place between between
 path -2.6 3.4 2.6 3.4 3.6
@@ -87,15 +110,16 @@ walk 0 2.6
 ?left>=1 !doors>=2 say mercer [calm>surprised] THE HABERDASHER | LA MERCIÈRE : You left with nothing. So I have opened the other drawer, the one with the RARE things. | Tu es repartie sans rien. Alors j'ai ouvert l'autre tiroir : celui des choses RARES.
 ?left>=1 ?doors>=2 say mercer [smile>smile] THE HABERDASHER | LA MERCIÈRE : Still nothing? Then look at these. They are RARE, too. | Toujours rien ? Alors regarde ceux-là. Ils sont RARES, eux aussi.
 ?drawer>=1 !left>=1 say mercer [smile>surprised] THE HABERDASHER | LA MERCIÈRE : You have brought back my loose ends. That pays for the other drawer, the one with the RARE things. | Tu m'as rapporté des bouts de fil bleu. Ça paie l'autre tiroir : celui des choses RARES.
-?visit>=2 !visit>=3 say mercer [smile>doubt] THE HABERDASHER | LA MERCIÈRE : She had four hands to serve her. I have only these two. Choose. | Elle avait quatre mains pour la servir. Moi, je n'ai que ces deux-là. Choisis.
-?visit>=3 !visit>=4 say mercer [calm>worried] THE HABERDASHER | LA MERCIÈRE : You have red on your boots. Mind the drawing. | Tu as du rouge sous tes bottes. Attention au dessin.
-?visit>=4 !visit>=5 say mercer [smile>doubt] THE HABERDASHER | LA MERCIÈRE : A cat came here, once. He looked at all three for a long time, and took nothing. | Un chat est venu ici, une fois. Il a longtemps regardé les trois, et il n'a rien pris.
-?visit>=5 !visit>=6 say mercer [calm>sad] THE HABERDASHER | LA MERCIÈRE : Over there, you were nobody. I kept your things warm. | Là-bas, tu n'étais personne. J'ai gardé tes affaires au chaud.
-?visit>=6 !visit>=7 say mercer [smile>calm] THE HABERDASHER | LA MERCIÈRE : They always chose together. Alone, it takes longer. I have time. | Elles choisissaient toujours à deux. Seule, c'est plus long. J'ai le temps.
-?visit>=7 !visit>=8 say mercer [calm>doubt] THE HABERDASHER | LA MERCIÈRE : Touch them, if you doubt. Nothing here pretends to be anything else. | Touche-les, si tu doutes. Rien, ici, ne fait semblant d'être autre chose.
-?visit>=8 line [worried] The hole in the pattern, my size. Was it you who cut it? | Le trou dans le patron, à ma taille. C'est vous qui l'avez coupé ?
-?visit>=8 say mercer [calm>worried] THE HABERDASHER | LA MERCIÈRE : I only take the measurements. | Moi, je prends seulement les mesures.
-?visit>=8 say mercer [smile>determined] THE HABERDASHER | LA MERCIÈRE : I have no chalk left. Choose well. | Je n'ai plus de craie. Choisis bien.
+?visit>=2 !visit>=3 say mercer [calm>sad] THE HABERDASHER | LA MERCIÈRE : You smell of smoke. Do not touch the white cloth. | Tu sens la fumée. Ne touche pas au tissu blanc.
+?visit>=4 !visit>=5 say mercer [smile>doubt] THE HABERDASHER | LA MERCIÈRE : She had four hands to serve her. I have only these two. Choose. | Elle avait quatre mains pour la servir. Moi, je n'ai que ces deux-là. Choisis.
+?visit>=5 !visit>=6 say mercer [calm>worried] THE HABERDASHER | LA MERCIÈRE : You have red on your boots. Mind the drawing. | Tu as du rouge sous tes bottes. Attention au dessin.
+?visit>=3 !visit>=4 say mercer [smile>doubt] THE HABERDASHER | LA MERCIÈRE : A cat came here, once. He looked at all three for a long time, and took nothing. | Un chat est venu ici, une fois. Il a longtemps regardé les trois, et il n'a rien pris.
+?visit>=6 !visit>=7 say mercer [calm>sad] THE HABERDASHER | LA MERCIÈRE : Over there, you were nobody. I kept your things warm. | Là-bas, tu n'étais personne. J'ai gardé tes affaires au chaud.
+?visit>=7 !visit>=8 say mercer [smile>calm] THE HABERDASHER | LA MERCIÈRE : They always chose together. Alone, it takes longer. I have time. | Elles choisissaient toujours à deux. Seule, c'est plus long. J'ai le temps.
+?visit>=8 !visit>=9 say mercer [calm>doubt] THE HABERDASHER | LA MERCIÈRE : Touch them, if you doubt. Nothing here pretends to be anything else. | Touche-les, si tu doutes. Rien, ici, ne fait semblant d'être autre chose.
+?visit>=9 line [worried] The hole in the pattern, my size. Was it you who cut it? | Le trou dans le patron, à ma taille. C'est vous qui l'avez coupé ?
+?visit>=9 say mercer [calm>worried] THE HABERDASHER | LA MERCIÈRE : I only take the measurements. | Moi, je prends seulement les mesures.
+?visit>=9 say mercer [smile>determined] THE HABERDASHER | LA MERCIÈRE : I have no chalk left. Choose well. | Je n'ai plus de craie. Choisis bien.
 allow move
 bars 0
 !between hint {walk}: go near the things and listen to her. {strike}: take one | {walk} : approche-toi des objets et écoute-la. {strike} : en prendre un
@@ -107,20 +131,22 @@ add asked
 !visit>=2 !asked>=2 say mercer [calm>doubt] THE HABERDASHER | LA MERCIÈRE : I keep what people are missing. They never know what it is. | Je garde ce qui manque aux gens. Ils ne savent jamais ce que c'est.
 !visit>=2 ?asked>=2 !asked>=3 line [worried] Why do you hide your eyes? | Pourquoi cachez-vous vos yeux ?
 !visit>=2 ?asked>=2 !asked>=3 say mercer [smile>worried] THE HABERDASHER | LA MERCIÈRE : Those are not for sale. | Ceux-là ne sont pas à vendre.
-?visit>=2 !visit>=3 !asked>=2 line [doubt] Did you know my father? | Vous avez connu mon père ?
-?visit>=2 !visit>=3 !asked>=2 say mercer [calm>surprised] THE HABERDASHER | LA MERCIÈRE : He bought blue thread. All of it. | Il achetait du fil bleu. Tout ce que j'avais.
-?visit>=3 !visit>=4 !asked>=2 line [doubt] Where do these things come from? | D'où viennent ces objets ?
-?visit>=3 !visit>=4 !asked>=2 say mercer [calm>worried] THE HABERDASHER | LA MERCIÈRE : From people who had no more use for them. | De gens qui n'en avaient plus besoin.
-?visit>=4 !visit>=5 !asked>=2 line [doubt] What do I owe you? | Qu'est-ce que je vous dois ?
-?visit>=4 !visit>=5 !asked>=2 say mercer [smile>doubt] THE HABERDASHER | LA MERCIÈRE : You will pay later. One second later. | Tu paieras plus tard. Une seconde plus tard.
-?visit>=5 !visit>=6 !asked>=2 line [sad] Was it real, over there? | C'était réel, là-bas ?
-?visit>=5 !visit>=6 !asked>=2 say mercer [calm>sad] THE HABERDASHER | LA MERCIÈRE : I looked for the seams. There were none. | J'ai cherché les coutures. Il n'y en avait pas.
-?visit>=6 !visit>=7 !asked>=2 line [worried] Are you alone here? | Vous êtes seule, ici ?
-?visit>=6 !visit>=7 !asked>=2 say mercer [smile>calm] THE HABERDASHER | LA MERCIÈRE : I have the chair. | J'ai la chaise.
-?visit>=7 !visit>=8 !asked>=2 line [worried] Does it hurt, to change? | Ça fait mal, de changer ?
-?visit>=7 !visit>=8 !asked>=2 say mercer [calm>doubt] THE HABERDASHER | LA MERCIÈRE : Less than staying the same. | Moins que de rester pareille.
-?visit>=8 !visit>=9 !asked>=2 line [sad] Will I see you again? | Je vous reverrai ?
-?visit>=8 !visit>=9 !asked>=2 say mercer [smile>worried] THE HABERDASHER | LA MERCIÈRE : You will see better than that. | Tu verras mieux que ça.
+?visit>=2 !visit>=3 !asked>=2 line [sad] Can one ever put things right? | Est-ce qu'on peut réparer ?
+?visit>=2 !visit>=3 !asked>=2 say mercer [calm>sad] THE HABERDASHER | LA MERCIÈRE : One can mend. It always shows. | On peut raccommoder. Ça se voit toujours.
+?visit>=4 !visit>=5 !asked>=2 line [doubt] Did you know my father? | Vous avez connu mon père ?
+?visit>=4 !visit>=5 !asked>=2 say mercer [calm>surprised] THE HABERDASHER | LA MERCIÈRE : He bought blue thread. All of it. | Il achetait du fil bleu. Tout ce que j'avais.
+?visit>=5 !visit>=6 !asked>=2 line [doubt] Where do these things come from? | D'où viennent ces objets ?
+?visit>=5 !visit>=6 !asked>=2 say mercer [calm>worried] THE HABERDASHER | LA MERCIÈRE : From people who had no more use for them. | De gens qui n'en avaient plus besoin.
+?visit>=3 !visit>=4 !asked>=2 line [doubt] What do I owe you? | Qu'est-ce que je vous dois ?
+?visit>=3 !visit>=4 !asked>=2 say mercer [smile>doubt] THE HABERDASHER | LA MERCIÈRE : You will pay later. One second later. | Tu paieras plus tard. Une seconde plus tard.
+?visit>=6 !visit>=7 !asked>=2 line [sad] Was it real, over there? | C'était réel, là-bas ?
+?visit>=6 !visit>=7 !asked>=2 say mercer [calm>sad] THE HABERDASHER | LA MERCIÈRE : I looked for the seams. There were none. | J'ai cherché les coutures. Il n'y en avait pas.
+?visit>=7 !visit>=8 !asked>=2 line [worried] Are you alone here? | Vous êtes seule, ici ?
+?visit>=7 !visit>=8 !asked>=2 say mercer [smile>calm] THE HABERDASHER | LA MERCIÈRE : I have the chair. | J'ai la chaise.
+?visit>=8 !visit>=9 !asked>=2 line [worried] Does it hurt, to change? | Ça fait mal, de changer ?
+?visit>=8 !visit>=9 !asked>=2 say mercer [calm>doubt] THE HABERDASHER | LA MERCIÈRE : Less than staying the same. | Moins que de rester pareille.
+?visit>=9 !visit>=10 !asked>=2 line [sad] Will I see you again? | Je vous reverrai ?
+?visit>=9 !visit>=10 !asked>=2 say mercer [smile>worried] THE HABERDASHER | LA MERCIÈRE : You will see better than that. | Tu verras mieux que ça.
 !visit>=2 ?asked>=3 say mercer [smile>doubt] THE HABERDASHER | LA MERCIÈRE : Off the road, there are LOOSE ENDS of blue thread. For four of them, I open the drawer of the RARE things. | Hors de la route, il y a des BOUTS DE FIL BLEU. Pour quatre bouts, j'ouvre le tiroir des choses RARES.
 ?visit>=2 ?asked>=2 say mercer [calm>doubt] THE HABERDASHER | LA MERCIÈRE : Four loose ends of blue thread for the drawer of the RARE things. That is my price. | Quatre bouts de fil bleu pour le tiroir des choses RARES. C'est mon prix.
 end
@@ -385,7 +411,7 @@ onward Farther down | Plus bas
 fade 0 0 0 0 .7
 sew 1 1.6
 when near 0 6.6 1.6
-think A red thread, turning. The gold line is where it will be in one second. | Un fil rouge qui tourne. La ligne d'or, c'est là où il sera dans une seconde.
+think A red thread, turning. Like the hand of a clock. | Un fil rouge qui tourne. Comme l'aiguille d'une horloge.
 hint Go through, and LEAP over the thread when it reaches you | Traverse, et BONDIS par-dessus le fil quand il arrive sur toi
 end
 explore -11
@@ -682,8 +708,8 @@ wait 1.2
 let visit 1
 use threads
 
-# ============================================================ 2. HANDS OF GOD
-chapter 2 THE HANDS OF GOD | LES MAINS DE DIEU
+# ============================================================ 2. THE LANTERNMAN'S VILLAGE
+chapter 2 THE LANTERNMAN'S VILLAGE | LE VILLAGE DU LANTERNIER
 goal The King's own soldiers want to stop her. Somebody at the palace gives them orders. | Les soldats du Roi veulent l'arrêter. Quelqu'un, au palais, leur donne des ordres.
 # ------------------------------------------------------------ on the way, 1: the washing lines
 let mitten 0
@@ -768,19 +794,21 @@ fade 0 0 0 1 .8
 wait 1.2
 
 # ------------------------------------------------------------ on the way, 2: the village where nobody lights the lamps
-place hamlet hamlet THE LANTERNMAN'S VILLAGE | LE VILLAGE DU LANTERNIER
+place hamlet hamlet THIRTY LAMPS | TRENTE LAMPES
 path 0 17 0 2 2.0
 path 0 -5 0 -5 6.6
 path 0 -11 0 -27 2.1
+path -3.6 -9.2 -4.9 -10.2 .85
 prop house -5.2 12.6 78 1
 prop house 5.4 9.4 -80 1
 prop house -9.8 -2.6 80 1.1
 prop house 9.9 -5.4 -84 1.1
-prop house -5.4 -17.4 84 1
+prop house -6.4 -12.8 24 1.1
+prop house -5.6 -19.8 84 1
 prop house 5.6 -20.6 -78 1
 prop lamp -2.5 14.6 90
 prop lamp 2.5 5.0 -90
-prop lamp -6.2 -8.6 60
+prop lamp -6.7 -6.6 60
 prop lamp 6.1 -1.0 -120
 prop lamp -5.4 .6 130
 prop lamp 2.7 -15.2 -90
@@ -900,14 +928,14 @@ vigil 11 homecoming They are not attacking. The light of the lamps has stopped t
 ?homecoming move home3 -3.2 -16.6 1.5
 ?homecoming move home4 3.4 -19.6 1.5
 ?homecoming wait 3.4
-?homecoming actor captain brute 0 -13.4 0
-?homecoming say captain [angry] THE CAPTAIN | LE CAPITAINE : Who lit these lamps? You four! Back in line! | Qui a allumé ces lampes ? Vous quatre ! Dans le rang !
+?homecoming actor sergeant brute 0 -13.4 0
+?homecoming say sergeant [angry] THE SERGEANT | LE SERGENT : Who lit these lamps? You four! Back in line! | Qui a allumé ces lampes ? Vous quatre ! Dans le rang !
 ?homecoming line [angry] They are at home. Leave them alone. | Ils sont chez eux. Laissez-les tranquilles.
 ?homecoming gone home1
 ?homecoming gone home2
 ?homecoming gone home3
 ?homecoming gone home4
-?homecoming gone captain
+?homecoming gone sergeant
 ?homecoming bars 0
 ?homecoming camera 12.5 .54 follow
 ?homecoming allow move strike bomb dash sight
@@ -920,311 +948,371 @@ spawn archer 2.4 -11.4
 hint These two parry. Strike just AFTER their blow; or stun them first: {bomb} | Ces deux-là parent. Frappe juste APRÈS leur coup ; ou étourdis-les d'abord : {bomb}
 fight
 drill 1
-onward The gates of the city | Les portes de la ville
-when near 0 -18.4 1.8
-!homecoming think Behind me, something is snoring. Two of them. | Derrière moi, quelque chose ronfle. Ils sont deux.
-?homecoming think Four windows are lit, behind me. Somebody is laughing. | Derrière moi, quatre fenêtres sont éclairées. Quelqu'un rit.
+# ------------------------------------------------------------ what she sees is not always a blow (the user's idea): GOLD is certain, BLUE can still change
+allow
+bars 1
+music none
+lamps 1
+clare 1.2 -2.2 180
+camera 13 .40 0 -4.8 .8
+wait .9
+line [calm] It is quiet again. | Le calme est revenu.
+omen birds
+wait 2.4
+line [surprised] Birds. Birds of gold, falling. | Des oiseaux. Des oiseaux d'or, qui tombent.
+wait .8
+line [doubt] And not a sound. They have not fallen yet. | Et pas un bruit. Ils ne sont pas encore tombés.
+camera 11 .22 -4.2 -9.6 1.6
+omen house -6.4 -12.8 24 1.1
+actor seen wick -6.55 -10.55 24
+lift seen .55
+pose seen sit
+vision seen
+wait 1.6
+line [worried] That house is burning. Somebody is sitting at the window. | Cette maison brûle. Il y a quelqu'un, assis à la fenêtre.
+line [determined] But it is BLUE. What I see in gold is certain. What I see in blue can still change. | Mais c'est BLEU. Ce que je vois en or est certain. Ce que je vois en bleu peut encore changer.
+bars 0
+camera 14 .36 follow .8
+allow move strike bomb dash sight
+hint The house that burns in blue, at the back of the square: its door is open | La maison qui brûle en bleu, au fond de la place : sa porte est ouverte
+doom 16
+near -4.9 -10.0 1.4
+let early 1
+?late let early 0
+doom off
+# --- the same birds, for good: the dragon has flown through them
+allow
+bars 1
+camera 13 .40 0 -4.8 .8
+omen fall
+wait 2.6
+line [worried] The same places. All of them. | Aux mêmes endroits. Tous.
+omen shade
+wait 1.5
+line [surprised] What was that? | C'était quoi, ça ?
+# --- she was there in time: the house is whole, and somebody lives in it
+?early line [determined] Whatever it is, I am at the right door. | Peu importe. Je suis devant la bonne porte.
+?early fade 0 0 0 1 .7
+?early wait .8
+?early use wickroom
+?early smoke 0
+?early music lake
+?early clare 3.6 2.0 -90
+?early actor wick wick -1.2 -.1 80
+?early pose wick sit
+?early camera 9 .42 .6 .4
+?early bars 1
+?early fade 0 0 0 0 .6
+?early wait .6
+?early walk 1.6 1.1
+?early say wick [surprised] THE WOMAN OF THE HOUSE | LA FEMME DE LA MAISON : Nobody has knocked at this door since the winter. Who are you? | Personne n'a frappé à cette porte depuis l'hiver. Qui êtes-vous ?
+?early line [worried] You must come out. Your house is going to burn. | Il faut sortir. Votre maison va brûler.
+?early say wick [calm>worried] THE WOMAN OF THE HOUSE | LA FEMME DE LA MAISON : What fire? There is only my lamp. | Quel feu ? Il n'y a que ma lampe.
+?early say wick [sad>sad] THE WOMAN OF THE HOUSE | LA FEMME DE LA MAISON : When the men from the palace took everybody away, I was hiding under the stairs. I am waiting for my husband. If my lamp is lit, he will find the house. | Quand les hommes du palais ont emmené tout le monde, j'étais cachée sous l'escalier. J'attends mon mari. Si ma lampe est allumée, il retrouvera la maison.
+?early say wick [calm>sad] THE WOMAN OF THE HOUSE | LA FEMME DE LA MAISON : He is the Lanternman of this village. | C'est lui, le Lanternier du village.
+?early wait .7
+?early line [determined] Please. Come out with me. Now. | S'il vous plaît. Sortez avec moi. Maintenant.
+?early music none
+?early dragon roar
+?early wait .9
+?early sfx land
+?early shake .8
+?early smoke 1
+?early blaze -4.6 -2.9 1.1
+?early blaze 4.6 -2.9 .9
+?early blaze -4.7 3.3 .8
+?early sfx flame
+?early wait 1
+?early pose wick reach
+?early say wick [surprised>determined] THE WOMAN OF THE HOUSE | LA FEMME DE LA MAISON : The roof! ...How did you know? | Le toit ! ... Comment le saviez-vous ?
+# --- she was not: the roof is burning already
+!early actor seen wick -6.55 -10.55 24
+!early lift seen .55
+!early vision seen
+!early pose seen sit
+!early camera 13 .20 -3.2 -8.6 2.2
+!early dragon at 17 9 -17
+!early dragon to 1.5 6.8 -9 2.0
+!early wait 1.9
+!early dragon looks -6 -12
+!early dragon fire -5.8 -11.4 1.6
+!early dragon roar
+!early gone seen
+!early omen burns
+!early lamps 0
+!early wait 1.2
+!early dragon looks off
+!early dragon to -24 15 -40 3
+!early line [surprised] A dragon! | Un dragon !
+!early line [determined] There is still somebody inside. | Il y a encore quelqu'un à l'intérieur.
+!early dragon off
+!early bars 0
+!early camera 14 .36 follow .8
+!early allow move strike bomb dash sight
+!early hint Into the house, quickly: at the back of the square | Entre dans la maison, vite : au fond de la place
+!early doom 26
+!early near -4.9 -10.0 1.4
+!early let gone 0
+!early ?late let gone 1
+!early doom off
+!early !gone allow
+!early !gone fade 0 0 0 1 .4
+!early !gone wait .5
+!early !gone use wickroom
+!early !gone use wickwall
+!early !gone smoke 1
+!early !gone blaze -4.6 -2.9 1.1
+!early !gone blaze 4.6 -2.9 .9
+!early !gone blaze -4.7 3.3 .8
+!early !gone blaze 1.4 -3.0 .6
+!early !gone rest 3.6 2.6
+!early !gone clare 3.8 2.0 -90
+!early !gone trap beam .8 -2.6 2.6 2.6 420 30
+!early !gone trap beam -3.4 -.6 -.6 .6 420 170
+!early !gone trap beam -4.2 2.2 -1.4 2.2 420 300
+!early !gone actor wick wick -2.0 -7.6 20
+!early !gone pose wick cough
+!early !gone camera 10 .56 follow
+!early !gone fade 0 0 0 0 .4
+!early !gone hint GOLD on the floor: a beam will fall there in one second. She is at the back, behind the blocked door | De l'OR par terre : une poutre va y tomber dans une seconde. Elle est au fond, derrière la porte bloquée
+!early !gone hint2 The door at the back is blocked: a BOMB ({bomb}) opens it | La porte du fond est bloquée : une BOMBE ({bomb}) l'ouvre
+!early !gone allow move strike bomb dash sight
+!early !gone doom 42
+!early !gone near -2.0 -7.0 1.5
+!early !gone ?late let gone 1
+!early !gone doom off
+!early !gone say wick [worried>determined] THE WOMAN OF THE HOUSE | LA FEMME DE LA MAISON : Who... who is there? | Qui... qui est là ?
+!early !gone line [determined] Give me your hand. We are going out. | Donnez-moi la main. On sort.
+?early let gone 0
+# --- the two of them, to the door
+!gone trap off
+!gone beside wick
+!gone trap beam -.6 -1.8 1.4 1.8 330 200
+!gone trap beam 2.0 -.6 3.2 2.8 330 40
+!gone trap beam -3.0 -2.4 -3.0 1.2 330 120
+!gone rest 1.2 .4
+!gone bars 0
+!gone camera 10 .56 follow
+!gone allow move strike bomb dash sight
+!gone hint To the door, on the right! She is following you | Vers la porte, à droite ! Elle te suit
+!gone near 4.0 2.0 .9
+!gone allow
+!gone let wick 1
+!gone trap off
+# --- too late. Nothing horrible is shown: a chair, and a lamp that is still lit
+?gone allow
+?gone let wick 0
+?gone beside nothing
+?gone music none
+?gone sfx land
+?gone shake .7
+?gone fade 0 0 0 1 .5
+?gone wait 1.6
+?gone use wickroom
+?gone smoke .25
+?gone trap off
+?gone blaze off
+?gone blaze -4.6 -2.9 .35
+?gone clare 3.4 2.0 -90
+?gone camera 8.5 .40 -.6 .6
+?gone bars 1
+?gone fade 0 0 0 0 1.4
+?gone wait 1.6
+?gone walk .4 1.0
+?gone wait 1.2
+?gone line [sad] An empty chair. | Une chaise vide.
+?gone wait .8
+?gone line [sad] Her lamp is still lit. | Sa lampe est encore allumée.
+?gone wait 1.0
+?gone line [tears] It was blue. I had time. | C'était bleu. J'avais le temps.
+?gone wait .8
+fade 0 0 0 1 .6
+wait .7
+
+# ------------------------------------------------------------ the captain, and the one he holds on a chain (the user's idea)
+place siege hamlet
+path 0 0 0 0 7.4
+path 0 6 0 13 2
+path 0 -6 0 -15 2.1
+prop house -10.4 1.4 88 1
+prop house 10.6 -1.6 -84 1.1
+prop house -6.4 -10.2 24 1.1
+prop house 8.6 -8.8 -40 1
+prop house -5.6 10.4 90 1
+prop lamp -7.4 -3.6 60
+prop lamp 6.9 3.0 -120
+prop lamp 2.7 -8.6 -60
+prop lamp -6.4 3.6 130
+prop well 5.6 -4.6 0 .9
+build
+lamps 0
+omen house -6.4 -10.2 24 1.1
+omen burns
+omen wrecks
+music none
+clare -2.6 -4.6 120
+?wick actor wick wick -3.9 -4.3 100
+allow
+camera 11.5 .24 -3.0 -5.4 1.6
+bars 1
+fade 0 0 0 0 .7
+?wick wait .6
+?wick pose wick cough
+?wick wait 1.1
+?wick pose wick idle
+?wick say wick [sad>worried] THE LANTERNMAN'S WIFE | LA FEMME DU LANTERNIER : Thirty years in that house. | Trente ans dans cette maison.
+?wick say wick [worried>surprised] THE LANTERNMAN'S WIFE | LA FEMME DU LANTERNIER : You came by the road? Then you must have met my husband. He carries a lantern. | Vous venez de la route ? Alors vous avez dû croiser mon mari. Il porte une lanterne.
+?wick wait 1.1
+?wick line [shut] ... | ...
+?wick line [sad] I... | Je...
+!wick wait .8
+!wick line [sad] He had a house. Somebody was waiting for him in it. | Il avait une maison. Quelqu'un l'y attendait.
+dragon at 15 13 -22
+dragon chain captain
+actor captain captain 0 -3.6 0
+unseen captain
+dragon roar
+wait .5
+dragon to 0 6.4 -8.5 2.4
+camera 14 .22 0 -2.6 1.8
+wait 2.2
+actor captain captain 0 -3.6 0
+lift captain 3.4
+pose captain hang
+wait .5
+pose captain land
+lift captain 0
+sfx land
+sfx chain
+wait .7
+pose captain idle
+camera 8.5 .28 0 -1.2 .4
+?wick move wick -6.2 -.6 2.4
+walk 0 1.0
+say captain [calm>angry] THE CAPTAIN | LE CAPITAINE : A patrol that does not come back. A sergeant beaten. And a girl with red hair. | Une patrouille qui ne rentre pas. Un sergent battu. Et une fille rousse.
+line [angry] You have set fire to a house. Somebody lived in it! | Vous avez brûlé une maison. Quelqu'un y habitait !
+say captain [smirk>angry] THE CAPTAIN | LE CAPITAINE : This village belongs to the King. People who go home stop obeying. So I burn the homes. | Ce village appartient au Roi. Les gens qui rentrent chez eux n'obéissent plus. Alors je brûle les maisons.
+dragon looks clare
+camera 13 .16 0 -4 2.4
+wait 1.4
+line [worried] It is looking at me. Its collar is much too tight. | Il me regarde. Son collier est beaucoup trop serré.
+say captain [smirk>determined] THE CAPTAIN | LE CAPITAINE : As long as I hold the chain, it does what I say. | Tant que je tiens la chaîne, il fait ce que je dis.
+dragon looks off
+gone captain
+dragon round 0 4.7 -9.5 8
+boss captain 0 -3.6 14
+hold 0
+bars 0
+camera 13 .33 follow 1.5
+allow move strike bomb dash sight
+meter .6
+music duel_chain
+bossbar THE CAPTAIN | LE CAPITAINE
+bark captain THE CAPTAIN | LE CAPITAINE : In line! | Dans le rang !
+hint He strikes two or three times in a row, then he is open: strike ({strike}) after the LAST blow | Il frappe deux ou trois fois de suite, puis il est à découvert : frappe ({strike}) après le DERNIER coup
+hint2 When he flies off on his chain, his ghost shows where he will land. A BOMB there ({bomb}) | Quand il s'envole au bout de sa chaîne, son fantôme montre où il va retomber. Une BOMBE à cet endroit ({bomb})
+hint2 The chain sweeps the whole circle: leap over it ({dash}) | La chaîne balaie tout le cercle : bondis par-dessus ({dash})
+hint2 The golden discs in a line: that is where the dragon will breathe | Les disques dorés, en ligne : c'est là que le dragon va cracher
+hinthp 9 captain He strikes three times now. Wait for the third | Il frappe trois fois, maintenant. Attends la troisième
+barkhp 10 captain THE CAPTAIN | LE CAPITAINE : Burn her! What are you waiting for? | Brûle-la ! Qu'est-ce que tu attends ?
+barkhp 5 captain THE CAPTAIN | LE CAPITAINE : Pull! PULL, you stupid beast! | Tire ! Mais TIRE, stupide bête !
+mercy 1
+fight
+# --- the chain
+allow
+hold 1
+bars 1
+music none
+fade 0 0 0 1 .3
+wait .5
+cleared
+goneboss
+actor captain captain 2.6 -4.4 -40
+pose captain kneel
+clare -.6 -1.6 150
+dragon at 1.2 5.6 -8.6
+dragon chain 4.4 -3.6
+camera 10.5 .22 2.0 -3.6 1.4
+fade 0 0 0 0 .7
+wait 1.2
+say captain [pain>determined] THE CAPTAIN | LE CAPITAINE : You think that you have won. The chain is hooked to the well, girl. It is not going anywhere. | Tu crois que tu as gagné. La chaîne est accrochée au puits, petite. Il n'ira nulle part.
+pose captain point
+say captain [angry>worried] THE CAPTAIN | LE CAPITAINE : Burn her! | Brûle-la !
+dragon looks clare
+wait 2.2
+line [doubt] It is not burning me. | Il ne me brûle pas.
+line [calm] It is waiting. | Il attend.
+bars 0
+camera 11.5 .30 follow 1.2
+allow move strike
+hint Go to the chain, near the well, and cut it ({strike}) | Va jusqu'à la chaîne, près du puits, et coupe-la ({strike})
+near 3.6 -3.0 1.6
+struck 4.4 -3.6
+allow
+bars 1
+dragon chain cut
+shake .6
+camera 14 .12 1.6 -4.4 3.0
+wait .5
+say captain [surprised>calm] THE CAPTAIN | LE CAPITAINE : No! Come back here! | Non ! Reviens ici !
+move captain 1.4 -7.6 7
+wait .6
+dragon carries captain
+pose captain hang
+dragon looks off
+dragon roar
+music lake
+dragon to -2 10 -16 2.6
+wait 1.6
+bark captain THE CAPTAIN | LE CAPITAINE : Let go of me! LET GO! | Lâche-moi ! LÂCHE-MOI !
+wait 2.2
+think He is the one who is holding on. | C'est lui qui s'accroche.
+dragon to -14 26 -70 6
+wait 5
+gone captain
+dragon off
+# --- the question that was left without an answer
+camera 8.5 .32 -2.0 .4
+clare -1.4 .2 -100
+?wick actor wick wick -3.2 1.2 100
+wait .8
+?wick say wick [calm>sad] THE LANTERNMAN'S WIFE | LA FEMME DU LANTERNIER : You have not answered me. My husband. | Vous ne m'avez pas répondu. Mon mari.
+?wick wait 1.2
+?wick line [sad] I met him on the road. He attacked me, and I defended myself. I did not know that he was forced to. | Je l'ai croisé sur la route. Il m'a attaquée, et je me suis défendue. Je ne savais pas qu'on l'y forçait.
+?wick wait 1.8
+?wick say wick [sad>sad] THE LANTERNMAN'S WIFE | LA FEMME DU LANTERNIER : Did he say anything? | Il a dit quelque chose ?
+?wick line [sad] He told me to put out the lamps, because a beast was coming to the light. | Il m'a dit d'éteindre les lampes, parce qu'une bête venait à la lumière.
+?wick wait .6
+?wick say wick [tears>tears] THE LANTERNMAN'S WIFE | LA FEMME DU LANTERNIER : That is him. He always worried about the people who walk at night. | C'est bien lui. Il s'est toujours inquiété pour ceux qui marchent la nuit.
+?wick wait 1.4
+?wick say wick [sad>worried] THE LANTERNMAN'S WIFE | LA FEMME DU LANTERNIER : I will not thank you. Not today. | Je ne vous dirai pas merci. Pas aujourd'hui.
+?wick wait .7
+?wick say wick [calm>sad] THE LANTERNMAN'S WIFE | LA FEMME DU LANTERNIER : But somebody has to light the lamps. | Mais il faut bien que quelqu'un allume les lampes.
+?wick move wick -5.6 3.0 1.3
+?wick wait 2.2
+?wick pose wick reach
+?wick wait .8
+?wick lamps 1
+?wick sfx bell
+?wick wait 2.2
+!wick line [sad] Thirty lamps. And nobody left to light them. | Trente lampes. Et plus personne pour les allumer.
+!wick wait 1.4
+bars 0
+camera 12.5 .50 follow
+allow move strike bomb dash sight
+onward The road north | La route du nord
+?homecoming when near 0 -8.4 1.6
+?homecoming ?wick think Behind me, five windows are lit. | Derrière moi, cinq fenêtres sont éclairées.
+?homecoming !wick think Behind me, the four of them are putting out the fire. | Derrière moi, ils sont quatre à éteindre le feu.
 end
-explore -26
+explore -13.4
 sew 0 1.2
 wait 1.2
-
-# ------------------------------------------------------------ the court of Hiri
-set court
-music city
-clare 0 6.6 180
-boss hiri 0 -5.2
-hold 1
-camera 14 .36 0 0
-allow
-bars 1
-sew 1 3
-card
-wait 4.9
-camera 8 .34 0 -4.4
-say hiri [grin] HIRI | HIRI : Welcome! The road to the King goes through me. Three hundred duels, not one scratch. | Bienvenue ! Pour aller chez le Roi, on passe par moi. Trois cents duels, pas une égratignure.
-say hiri [smug] HIRI | HIRI : I never lift a finger. God strikes for me. | Je ne lève jamais le petit doigt. Dieu frappe pour moi.
-camera 9 .42 0 5
-line [worried] I see three futures around this woman. | Je vois trois futurs autour de cette femme.
-line [doubt] Three. And there is only one of her. | Trois. Et elle est toute seule.
-bars 0
-hold 0
-camera 12 .54 follow
-allow move strike bomb dash sight
-meter .5
-helper -3 -3 0
-helper 3 -3 1
-hint Her blows fall inside the golden circles: get out of them in time | Ses coups tombent dans les cercles dorés : sors-en à temps
-hint2 Nobody has ever touched her. And her hands never touch you, either... So who strikes? | Personne ne l'a jamais touchée. Et ses mains ne te touchent jamais non plus... Alors, qui frappe ?
-hint2 When a blow falls, look at the PLACE, not at her | Quand un coup tombe, regarde l'ENDROIT, pas elle
-hint2 Look at the snow: somebody leaves steps in it. Strike THERE, where the blow has just fallen ({strike}) | Regarde la neige : quelqu'un y laisse des pas. Frappe LÀ, où le coup vient de tomber ({strike})
-hinthp 19 helper Two INVISIBLE servants! Dodge, then strike where the blow fell. Or a bomb into the circle: it STUNS them, then {strike} | Deux serviteurs INVISIBLES ! Esquive, puis frappe là où le coup est tombé. Ou une bombe dans le cercle : elle les ÉTOURDIT, puis {strike}
-arcanahp 14 helper hiri THE HANDS OF GOD | LES MAINS DE DIEU
-barkhp 11 helper HIRI | HIRI : You are striking the air. The AIR! Stop that! | Tu frappes dans le vide. Le VIDE ! Arrête ça !
-arcanahp 8 helper hiri:1 THE OVATION | L'OVATION
-barkhp 6 helper HIRI | HIRI : Three hundred duels. Three hundred! And nobody ever looked down. | Trois cents duels. Trois cents ! Et personne n'a jamais regardé par terre.
-arcanahp 4 helper hiri:2 THREE HUNDRED DUELS | TROIS CENTS DUELS
-barkhp 19 helper HIRI | HIRI : Hey! There is nobody there! Nobody at all! | Hé ! Il n'y a personne, là ! Personne du tout !
-music duel_hands
-bossbar HIRI, HANDS OF GOD | HIRI, MAINS DE DIEU
-bark hiri HIRI | HIRI : You feel it? Divine breath! | Tu le sens ? Le souffle divin !
-fight 1
-# --- the two of them, seen at last: from the ground, while they fall
-allow
-hold 1
-bars 1
-fade 0 0 0 1 .3
-music none
-wait .5
-pose hiri cast
-actor hiri hiri 0 -4.7 0
-pose hiri cast
-clare -2.55 -5.2 75
-actor left helper -1.35 -4.5 0
-unseen left
-pose left loom
-actor right helper 1.45 -4.2 0
-unseen right
-pose right loom
-low 0 -4.4 4.7 1.18
-camera 8 .34 0 -4.2
-fade 0 0 0 0 .9
-wait 1.1
-say hiri [smug] HIRI | HIRI : You see? Nobody. There was never anybody. | Tu vois ? Personne. Il n'y a jamais eu personne.
-wait .5
-low -.75 -4.4 3.7 1.30
-sfx bell
-seen left 1.3
-wait 1.9
-pose left die -75
-wait .72
-thud left
-wait .9
-low .85 -4.2 3.7 1.20
-sfx bell
-seen right 1
-wait 1.2
-move right 1.05 -3.75 1.1
-wait .8
-pose right die 75
-wait .72
-thud right
-wait 1
-low 0 -4.3 4.3 .85
-pose hiri cower
-wait 1
-music city
-say hiri [fear] HIRI | HIRI : ...Get up. Get up, both of you. People are watching. | ...Levez-vous. Levez-vous, tous les deux. On nous regarde.
-low off
-line [doubt] Two invisible servants. They were the ones who struck, all along. | Deux serviteurs invisibles. C'étaient eux qui frappaient, depuis le début.
-say hiri [fear>sad] HIRI | HIRI : ...Please. They applaud me. Do you know what that is, to be applauded? | ...Pitié. On m'applaudit. Tu sais ce que c'est, d'être applaudie ?
-line [calm] Go home, Hiri. | Rentre chez toi, Hiri.
-say hiri [sad>surprised] HIRI | HIRI : The man from the palace had warned me about you. "She always watches the one who is talking." | L'homme du palais m'avait prévenue. « Elle regarde toujours celui qui parle. »
-line [worried] Him again. The traitor beside the King. | Encore lui. Le traître, à côté du Roi.
-gone hiri
-gone left
-gone right
-bars 0
-allow move strike bomb dash sight
-camera 12.5 .50 follow
-gate -7.4 0 90 library : The moths' library | La bibliothèque des mites
-gate 7.4 0 -90 fair : Backstage | Les coulisses
-hint North: the road goes on. The slits in the cloth lead elsewhere | Au nord, la route continue. Les fentes dans l'étoffe mènent ailleurs
-explore -6.4
-sew 0 1.6
-wait 1.6
 let visit 2
 use threads
 
-# ============================================================ 3. THE GARDEN UNDER THE CITY
-chapter 3 THE GARDEN UNDER THE CITY | LE JARDIN SOUS LA VILLE
-goal To reach the palace, Clare goes under the city. | Pour aller au palais, Clare passe sous la ville.
-let sluice 0
-let washer 0
-let linen 0
-let dread 0
-place garden dye
-path 0 44 0 36 2.2
-path 0 31 0 31 5.2
-path -3 31 -13 29 1.9
-path -15.6 28.6 -15.6 28.6 3.2
-path 3 31 11 31.4 1.8
-path 13.4 31.2 13.4 31.2 2.8
-path 0 27 0 6 2
-path 0 0 0 0 7.8
-path 0 -6 0 -15 1.9
-prop lamp 2.9 43
-prop pipe -5 40.4 70 .9
-prop line -4.3 27.2 16 .8
-prop line 4.4 27 -16 .8
-prop vat -4.7 32.8 0 .9
-prop vat 4.6 33.4 0 .9
-prop pipe -19.4 29.6 80 1
-prop vat 15.8 29.6 0 .8
-prop lamp 11 33.6 -120
-prop lamp -13.2 31.8 150
-prop pipe 4.2 23.4 -70 .9
-prop lamp -2.7 18.6 90
-prop pipe -8.6 -2.8 70 1.2
-prop pipe 8.4 -3.8 -65 1.2
-prop lamp 2.6 -10.4 -90
-build
-leap dye -2.7 39.2 2.7 38.8
-leap dye -8.6 27.4 -7.6 32.8
-river sluice -2.7 22.6 2.7 22.6
-crack sluice -16 26.8
-bloom -2.7 36.2 1
-bloom 2.8 35.4 .8
-bloom -6 33.4 1.1
-bloom 5.7 28.4 1
-bloom -12.6 26.2 .9
-bloom 15.9 32.6 1
-bloom -2.5 16.4 1
-bloom 2.6 15.2 1.1
-bloom -2.6 13 .8
-bloom 2.5 11.6 1
-bloom -2.7 10 1.1
-bloom 2.7 8.8 .9
-bloom -5.6 6.2 1.2
-bloom 5.8 6 1.1
-bloom -8.2 1.2 1
-bloom 8.4 1.8 1.2
-bloom -5.2 -7 1.1
-bloom 5.4 -7 1
-music garden
-actor washer villa 13.8 30.4 -70
-clare 0 43 180
-allow
-bars 1
-camera 9 .34 0 41
-sew 1 2.5
-card
-wait 4.9
-line [calm] Under the city, there is another river. | Sous la ville, il y a une autre rivière.
-line [worried] It is red. I dipped a finger in it. Only dye. | Elle est rouge. J'y ai trempé un doigt. Ce n'est que de la teinture.
-bars 0
-allow move strike bomb dash sight
-camera 11.5 .45 follow
-hint This is where they dye the King's cloth. leap ({dash}) over the gutters | C'est ici qu'on teint l'étoffe du Roi. Bondis ({dash}) par-dessus les rigoles
-when near 0 34.6 1.2
-think These flowers were not facing this way when I came in. | Ces fleurs n'étaient pas tournées par ici quand je suis entrée.
-end
-!linen when near 0 31.4 2.2
-let linen
-think Something is moving in the washing. | Quelque chose bouge dans le linge.
-allow move strike bomb dash sight
-spawn scrap -3.4 27.9
-spawn scrap 3.5 27.9
-spawn scrap 1.6 34.4
-spawn scrap -3.4 32.8
-fight
-end
-!washer when near 0 29 1.8
-think Someone is wringing cloth, over there. On the right. | Quelqu'un essore du linge, là-bas. À droite.
-end
-!sluice when near 0 24.8 1.5
-think Too wide to leap. | Trop large pour un bond.
-hint The river comes from the LEFT: find the wall that holds it | La rivière vient de la GAUCHE : trouve le mur qui la retient
-end
-!sluice when near -14.6 29 4
-think A wall that somebody has mended, again and again. | Un mur que quelqu'un a recousu, encore et encore.
-allow move strike bomb dash sight
-spawn guard -17 28.6
-spawn lancer -13.4 27.6
-fight
-hint {bomb}: a BOMB on the mended wall | {bomb} : une BOMBE sur le mur recousu
-end
-?sluice when near -13 29 4
-think The river has found another way. So have I. | La rivière a trouvé un autre chemin. Moi aussi.
-hint Go BACK to the red river: it is dry now | REVIENS à la rivière rouge : elle est à sec
-end
-!washer when talk washer
-say washer THE WASHERWOMAN | LA LAVANDIÈRE : Do not step on the flowers. They remember faces. | Ne marche pas sur les fleurs. Elles retiennent les visages.
-line [doubt] What are you washing? | Qu'est-ce que vous lavez ?
-say washer THE WASHERWOMAN | LA LAVANDIÈRE : His red cloth. Forty years. The water never runs clear. | Son étoffe rouge. Quarante ans. L'eau n'est jamais claire.
-say washer THE WASHERWOMAN | LA LAVANDIÈRE : A little boy used to come here at night. He could not sleep. | Un petit garçon venait ici, la nuit. Il n'arrivait pas à dormir.
-say washer THE WASHERWOMAN | LA LAVANDIÈRE : So somebody sewed him a bear. One head to sleep with him. The other to keep watch. | Alors on lui a cousu une ourse. Une tête pour dormir avec lui. L'autre pour veiller.
-line [worried] And who watches over her? | Et elle, qui la veille ?
-say washer THE WASHERWOMAN | LA LAVANDIÈRE : He grew up. Nobody told the bear. | Il a grandi. Personne ne l'a dit à l'ourse.
-let washer
-end
-?washer when talk washer
-say washer THE WASHERWOMAN | LA LAVANDIÈRE : Walk softly, going north. She is a light sleeper. Half of her. | Marche doucement, vers le nord. Elle a le sommeil léger. Une moitié d'elle.
-end
-when near 0 20 2
-let dread
-end
-when near 0 13.2 1.6
-think They have all turned their backs. | Elles me tournent toutes le dos.
-end
-explore 9 secret
-let dread
-allow
-music beast_asleep
-bars 1
-camera 11 .34 0 3
-clare 9 -2.4 180
-boss bear 0 -2.4 30
-clare 0 8.6 180
-hold 1
-walk 0 5.4
-wait 1.2
-line [surprised] ...It is breathing. | ...Ça respire.
-camera 9.5 .30 0 2.4
-wait 1
-?washer line [sad] Two heads. Nobody came to relieve them. They have fallen asleep. | Deux têtes. Personne n'est venu les relever. Elles se sont endormies.
-!washer line [worried] Two heads. They are both asleep. | Deux têtes. Elles dorment toutes les deux.
-wait .8
-music none
-sfx land
-line [surprised] No. Only one of them. | Non. Une seule.
-hold 0
-sfx slam
-wait .7
-ring 7.4
-bars 0
-camera 17 .46 follow
-allow move strike bomb dash sight
-meter .6
-music beast
-bossbar THE HALF-SLEEPER | LA DEMI-DORMEUSE
-hint She rears up: leap ({dash}) out of the golden circle. Her paws get stuck in the mud: THEN strike ({strike}) | Elle se dresse : bondis ({dash}) hors du cercle doré. Ses pattes restent prises dans la boue : ALORS frappe ({strike})
-hint2 The other head breathes in: feed her a BOMB ({bomb}) | L'autre tête aspire : donne-lui une BOMBE à avaler ({bomb})
-hint2 Her hide turns the blade while she can move. Strike when she is stuck, or out of breath | Sa peau détourne la lame tant qu'elle peut bouger. Frappe quand elle est prise, ou à bout de souffle
-hint2 Stand between two jets of dye, or leap ({dash}) through them | Tiens-toi entre deux jets de teinture, ou bondis ({dash}) au travers
-hinthp 15 bear Both heads are awake, and she drops: leap ({dash}) OVER the wave | Les deux têtes sont réveillées. Bondis ({dash}) PAR-DESSUS l'onde
-mercy 1
-fight
-allow
-music beast_asleep
-bars 1
-camera 8.5 .30 boss
-wait 1.2
-stand 2.4
-wait .8
-line [sad] There. Both of them, this time. | Voilà. Toutes les deux, cette fois.
-camera 6.5 .26 boss
-wait .6
-line [doubt] There is a label, sewn under her paw. | Il y a une étiquette, cousue sous sa patte.
-line [sad] "If you find her: give her back to D." | « Si vous la trouvez : rendez-la à D. »
-wait .8
-line [worried] First a mitten. Now this. Whose toys am I fighting? | D'abord une moufle. Maintenant ça. Je me bats contre les jouets de qui ?
-bars 0
-allow move dash
-camera 11.5 .45 follow
-hint North, quietly | Au nord, sans bruit
-when talk washer
-say washer THE WASHERWOMAN | LA LAVANDIÈRE : I heard nothing. She is asleep, then. | Je n'ai rien entendu. Alors, elle dort.
-say washer THE WASHERWOMAN | LA LAVANDIÈRE : Somebody had her sewn for a little boy. Do not wake her to ask. | On l'avait fait coudre pour un petit garçon. Ne la réveille pas pour lui demander.
-end
-explore -12
-sew 0 1.8
-wait 1.8
-let visit 3
-use threads
-
-# ============================================================ 4. THE MAN WITH THE CAT
-chapter 4 THE MAN WITH THE CAT | L'HOMME AU CHAT
+# ============================================================ 3. THE MAN WITH THE CAT
+chapter 3 THE MAN WITH THE CAT | L'HOMME AU CHAT
 goal A sorcerer who works for the King bars the way. | Un sorcier au service du Roi lui barre la route.
 set orchard
 music court
@@ -1341,12 +1429,12 @@ sew 0 1.4
 fade 0 0 0 1 1.2
 wait 1.5
 
-# ============================================================ 5. THE WAY HOME
+# ============================================================ 4. THE WAY HOME
 # The user asked for a long road with the cat: plains, a mountain, wild plants, creatures, houses where somebody opens the door.
 # It is the road her father walked with the same cat, one winter; everybody on it remembers him, by what he mended (blue thread).
 # WHO KILLED HIM is not known yet (chapter 9): nobody says a word about it here.
 # Something follows them from the last house on. It borrows voices and hums one note too late. Never shown, never explained.
-chapter 5 THE WAY HOME | LE CHEMIN DE LA MAISON
+chapter 4 THE WAY HOME | LE CHEMIN DE LA MAISON
 goal Clare takes Mochi the cat back to his family. In return, they will bring her nearer the palace. | Clare ramène le chat Mochi dans sa famille. En échange, on la rapprochera du palais.
 place wayplain plain THE GREAT PLAIN | LA GRANDE PLAINE
 path 0 9 0 -34 4.2
@@ -1365,6 +1453,7 @@ prop cloud 19.6 -61.4 -40 .7
 prop cloud 31.4 -55.4 10 1.3
 prop cairn 6.2 -98 0 .8
 build
+dragon far -24 40 -190
 rest 2.7 3.4
 trap stride 34 -11 -34 -15 1220 1100
 trap stride -34 -25 34 -23.5 1120 420
@@ -1879,17 +1968,314 @@ move mochi -10.4 -6.4 1.6
 wait 1
 say mochi [calm>surprised] MOCHI | MOCHI : Listen, seer. Your King does not look like a man in danger. He knows that you are coming, and he is waiting for you. | Écoute, voyante. Ton Roi n'a pas l'air d'un homme en danger. Il sait que tu viens, et il t'attend.
 say mochi [calm>doubt] MOCHI | MOCHI : He guesses everything that people are going to do. In front of him, do something you have not decided yet. | Il devine tout ce que les gens vont faire. Devant lui, fais une chose que tu n'as pas encore décidée.
-say mochi [cold>worried] MOCHI | MOCHI : We shall drop you by a lake. Beware of the witch who lives there: even the King could not buy her. She has nothing left to lose. | On te déposera près d'un lac. Méfie-toi de la sorcière qui y vit : même le Roi n'a pas pu l'acheter. Elle n'a plus rien à perdre.
+say mochi [cold>worried] MOCHI | MOCHI : We shall drop you at the gates of the city. And if you come to a lake, beware of the witch who lives there: even the King could not buy her. She has nothing left to lose. | On te déposera aux portes de la ville. Et si tu arrives à un lac, méfie-toi de la sorcière qui y vit : même le Roi n'a pas pu l'acheter. Elle n'a plus rien à perdre.
 let mochi 2
 say c1 [smug>smile] AN OLD CAT | UNE VIEILLE CHATTE : Drink your milk first, child. | Bois ton lait d'abord, petite.
 sew 0 1.6
 wait 1.7
+let visit 3
+use threads
+
+# ============================================================ 5. HANDS OF GOD
+chapter 5 THE HANDS OF GOD | LES MAINS DE DIEU
+goal The palace is on the other side of the city. A champion whom nobody has ever touched guards the gates. | Le palais est de l'autre côté de la ville. Une championne que personne n'a jamais touchée en garde les portes.
+# ------------------------------------------------------------ the court of Hiri
+set court
+music city
+clare 0 6.6 180
+boss hiri 0 -5.2
+hold 1
+camera 14 .36 0 0
+allow
+bars 1
+sew 1 3
+card
+wait 4.9
+camera 8 .34 0 -4.4
+say hiri [grin] HIRI | HIRI : Welcome! The road to the King goes through me. Three hundred duels, not one scratch. | Bienvenue ! Pour aller chez le Roi, on passe par moi. Trois cents duels, pas une égratignure.
+say hiri [smug] HIRI | HIRI : I never lift a finger. God strikes for me. | Je ne lève jamais le petit doigt. Dieu frappe pour moi.
+camera 9 .42 0 5
+line [worried] I see three futures around this woman. | Je vois trois futurs autour de cette femme.
+line [doubt] Three. And there is only one of her. | Trois. Et elle est toute seule.
+bars 0
+hold 0
+camera 12 .54 follow
+allow move strike bomb dash sight
+meter .5
+helper -3 -3 0
+helper 3 -3 1
+hint Her blows fall inside the golden circles: get out of them in time | Ses coups tombent dans les cercles dorés : sors-en à temps
+hint2 Nobody has ever touched her. And her hands never touch you, either... So who strikes? | Personne ne l'a jamais touchée. Et ses mains ne te touchent jamais non plus... Alors, qui frappe ?
+hint2 When a blow falls, look at the PLACE, not at her | Quand un coup tombe, regarde l'ENDROIT, pas elle
+hint2 Look at the snow: somebody leaves steps in it. Strike THERE, where the blow has just fallen ({strike}) | Regarde la neige : quelqu'un y laisse des pas. Frappe LÀ, où le coup vient de tomber ({strike})
+hinthp 19 helper Two INVISIBLE servants! Dodge, then strike where the blow fell. Or a bomb into the circle: it STUNS them, then {strike} | Deux serviteurs INVISIBLES ! Esquive, puis frappe là où le coup est tombé. Ou une bombe dans le cercle : elle les ÉTOURDIT, puis {strike}
+arcanahp 14 helper hiri THE HANDS OF GOD | LES MAINS DE DIEU
+barkhp 11 helper HIRI | HIRI : You are striking the air. The AIR! Stop that! | Tu frappes dans le vide. Le VIDE ! Arrête ça !
+arcanahp 8 helper hiri:1 THE OVATION | L'OVATION
+barkhp 6 helper HIRI | HIRI : Three hundred duels. Three hundred! And nobody ever looked down. | Trois cents duels. Trois cents ! Et personne n'a jamais regardé par terre.
+arcanahp 4 helper hiri:2 THREE HUNDRED DUELS | TROIS CENTS DUELS
+barkhp 19 helper HIRI | HIRI : Hey! There is nobody there! Nobody at all! | Hé ! Il n'y a personne, là ! Personne du tout !
+music duel_hands
+bossbar HIRI, HANDS OF GOD | HIRI, MAINS DE DIEU
+bark hiri HIRI | HIRI : You feel it? Divine breath! | Tu le sens ? Le souffle divin !
+fight 1
+# --- the two of them, seen at last: from the ground, while they fall
+allow
+hold 1
+bars 1
+fade 0 0 0 1 .3
+music none
+wait .5
+pose hiri cast
+actor hiri hiri 0 -4.7 0
+pose hiri cast
+clare -2.55 -5.2 75
+actor left helper -1.35 -4.5 0
+unseen left
+pose left loom
+actor right helper 1.45 -4.2 0
+unseen right
+pose right loom
+low 0 -4.4 4.7 1.18
+camera 8 .34 0 -4.2
+fade 0 0 0 0 .9
+wait 1.1
+say hiri [smug] HIRI | HIRI : You see? Nobody. There was never anybody. | Tu vois ? Personne. Il n'y a jamais eu personne.
+wait .5
+low -.75 -4.4 3.7 1.30
+sfx bell
+seen left 1.3
+wait 1.9
+pose left die -75
+wait .72
+thud left
+wait .9
+low .85 -4.2 3.7 1.20
+sfx bell
+seen right 1
+wait 1.2
+move right 1.05 -3.75 1.1
+wait .8
+pose right die 75
+wait .72
+thud right
+wait 1
+low 0 -4.3 4.3 .85
+pose hiri cower
+wait 1
+music city
+say hiri [fear] HIRI | HIRI : ...Get up. Get up, both of you. People are watching. | ...Levez-vous. Levez-vous, tous les deux. On nous regarde.
+low off
+line [doubt] Two invisible servants. They were the ones who struck, all along. | Deux serviteurs invisibles. C'étaient eux qui frappaient, depuis le début.
+say hiri [fear>sad] HIRI | HIRI : ...Please. They applaud me. Do you know what that is, to be applauded? | ...Pitié. On m'applaudit. Tu sais ce que c'est, d'être applaudie ?
+line [calm] Go home, Hiri. | Rentre chez toi, Hiri.
+say hiri [sad>surprised] HIRI | HIRI : The man from the palace had warned me about you. "She always watches the one who is talking." | L'homme du palais m'avait prévenue. « Elle regarde toujours celui qui parle. »
+line [worried] Him again. The traitor beside the King. | Encore lui. Le traître, à côté du Roi.
+gone hiri
+gone left
+gone right
+bars 0
+allow move strike bomb dash sight
+camera 12.5 .50 follow
+gate -7.4 0 90 library : The moths' library | La bibliothèque des mites
+gate 7.4 0 -90 fair : Backstage | Les coulisses
+hint North: the road goes on. The slits in the cloth lead elsewhere | Au nord, la route continue. Les fentes dans l'étoffe mènent ailleurs
+explore -6.4
+sew 0 1.6
+wait 1.6
 let visit 4
 use threads
 
-# ============================================================ 6. THE LAKE
-chapter 6 THE LAKE | LE LAC
-goal One last lake to cross. The witch who lives there lets nobody through. | Un dernier lac à traverser. La sorcière qui y vit ne laisse passer personne.
+# ============================================================ 6. THE GARDEN UNDER THE CITY
+chapter 6 THE GARDEN UNDER THE CITY | LE JARDIN SOUS LA VILLE
+goal To reach the palace, Clare goes under the city. | Pour aller au palais, Clare passe sous la ville.
+let sluice 0
+let washer 0
+let linen 0
+let dread 0
+place garden dye
+path 0 44 0 36 2.2
+path 0 31 0 31 5.2
+path -3 31 -13 29 1.9
+path -15.6 28.6 -15.6 28.6 3.2
+path 3 31 11 31.4 1.8
+path 13.4 31.2 13.4 31.2 2.8
+path 0 27 0 6 2
+path 0 0 0 0 7.8
+path 0 -6 0 -15 1.9
+prop lamp 2.9 43
+prop pipe -5 40.4 70 .9
+prop line -4.3 27.2 16 .8
+prop line 4.4 27 -16 .8
+prop vat -4.7 32.8 0 .9
+prop vat 4.6 33.4 0 .9
+prop pipe -19.4 29.6 80 1
+prop vat 15.8 29.6 0 .8
+prop lamp 11 33.6 -120
+prop lamp -13.2 31.8 150
+prop pipe 4.2 23.4 -70 .9
+prop lamp -2.7 18.6 90
+prop pipe -8.6 -2.8 70 1.2
+prop pipe 8.4 -3.8 -65 1.2
+prop lamp 2.6 -10.4 -90
+build
+leap dye -2.7 39.2 2.7 38.8
+leap dye -8.6 27.4 -7.6 32.8
+river sluice -2.7 22.6 2.7 22.6
+crack sluice -16 26.8
+bloom -2.7 36.2 1
+bloom 2.8 35.4 .8
+bloom -6 33.4 1.1
+bloom 5.7 28.4 1
+bloom -12.6 26.2 .9
+bloom 15.9 32.6 1
+bloom -2.5 16.4 1
+bloom 2.6 15.2 1.1
+bloom -2.6 13 .8
+bloom 2.5 11.6 1
+bloom -2.7 10 1.1
+bloom 2.7 8.8 .9
+bloom -5.6 6.2 1.2
+bloom 5.8 6 1.1
+bloom -8.2 1.2 1
+bloom 8.4 1.8 1.2
+bloom -5.2 -7 1.1
+bloom 5.4 -7 1
+music garden
+actor washer villa 13.8 30.4 -70
+clare 0 43 180
+allow
+bars 1
+camera 9 .34 0 41
+sew 1 2.5
+card
+wait 4.9
+line [calm] Under the city, there is another river. | Sous la ville, il y a une autre rivière.
+line [worried] It is red. I dipped a finger in it. Only dye. | Elle est rouge. J'y ai trempé un doigt. Ce n'est que de la teinture.
+bars 0
+allow move strike bomb dash sight
+camera 11.5 .45 follow
+hint This is where they dye the King's cloth. leap ({dash}) over the gutters | C'est ici qu'on teint l'étoffe du Roi. Bondis ({dash}) par-dessus les rigoles
+when near 0 34.6 1.2
+think These flowers were not facing this way when I came in. | Ces fleurs n'étaient pas tournées par ici quand je suis entrée.
+end
+!linen when near 0 31.4 2.2
+let linen
+think Something is moving in the washing. | Quelque chose bouge dans le linge.
+allow move strike bomb dash sight
+spawn scrap -3.4 27.9
+spawn scrap 3.5 27.9
+spawn scrap 1.6 34.4
+spawn scrap -3.4 32.8
+fight
+end
+!washer when near 0 29 1.8
+think Someone is wringing cloth, over there. On the right. | Quelqu'un essore du linge, là-bas. À droite.
+end
+!sluice when near 0 24.8 1.5
+think Too wide to leap. | Trop large pour un bond.
+hint The river comes from the LEFT: find the wall that holds it | La rivière vient de la GAUCHE : trouve le mur qui la retient
+end
+!sluice when near -14.6 29 4
+think A wall that somebody has mended, again and again. | Un mur que quelqu'un a recousu, encore et encore.
+allow move strike bomb dash sight
+spawn guard -17 28.6
+spawn lancer -13.4 27.6
+fight
+hint {bomb}: a BOMB on the mended wall | {bomb} : une BOMBE sur le mur recousu
+end
+?sluice when near -13 29 4
+think The river has found another way. So have I. | La rivière a trouvé un autre chemin. Moi aussi.
+hint Go BACK to the red river: it is dry now | REVIENS à la rivière rouge : elle est à sec
+end
+!washer when talk washer
+say washer THE WASHERWOMAN | LA LAVANDIÈRE : Do not step on the flowers. They remember faces. | Ne marche pas sur les fleurs. Elles retiennent les visages.
+line [doubt] What are you washing? | Qu'est-ce que vous lavez ?
+say washer THE WASHERWOMAN | LA LAVANDIÈRE : His red cloth. Forty years. The water never runs clear. | Son étoffe rouge. Quarante ans. L'eau n'est jamais claire.
+say washer THE WASHERWOMAN | LA LAVANDIÈRE : A little boy used to come here at night. He could not sleep. | Un petit garçon venait ici, la nuit. Il n'arrivait pas à dormir.
+say washer THE WASHERWOMAN | LA LAVANDIÈRE : So somebody sewed him a bear. One head to sleep with him. The other to keep watch. | Alors on lui a cousu une ourse. Une tête pour dormir avec lui. L'autre pour veiller.
+line [worried] And who watches over her? | Et elle, qui la veille ?
+say washer THE WASHERWOMAN | LA LAVANDIÈRE : He grew up. Nobody told the bear. | Il a grandi. Personne ne l'a dit à l'ourse.
+let washer
+end
+?washer when talk washer
+say washer THE WASHERWOMAN | LA LAVANDIÈRE : Walk softly, going north. She is a light sleeper. Half of her. | Marche doucement, vers le nord. Elle a le sommeil léger. Une moitié d'elle.
+end
+when near 0 20 2
+let dread
+end
+when near 0 13.2 1.6
+think They have all turned their backs. | Elles me tournent toutes le dos.
+end
+explore 9 secret
+let dread
+allow
+music beast_asleep
+bars 1
+camera 11 .34 0 3
+clare 9 -2.4 180
+boss bear 0 -2.4 30
+clare 0 8.6 180
+hold 1
+walk 0 5.4
+wait 1.2
+line [surprised] ...It is breathing. | ...Ça respire.
+camera 9.5 .30 0 2.4
+wait 1
+?washer line [sad] Two heads. Nobody came to relieve them. They have fallen asleep. | Deux têtes. Personne n'est venu les relever. Elles se sont endormies.
+!washer line [worried] Two heads. They are both asleep. | Deux têtes. Elles dorment toutes les deux.
+wait .8
+music none
+sfx land
+line [surprised] No. Only one of them. | Non. Une seule.
+hold 0
+sfx slam
+wait .7
+ring 7.4
+bars 0
+camera 17 .46 follow
+allow move strike bomb dash sight
+meter .6
+music beast
+bossbar THE HALF-SLEEPER | LA DEMI-DORMEUSE
+hint She rears up: leap ({dash}) out of the golden circle. Her paws get stuck in the mud: THEN strike ({strike}) | Elle se dresse : bondis ({dash}) hors du cercle doré. Ses pattes restent prises dans la boue : ALORS frappe ({strike})
+hint2 The other head breathes in: feed her a BOMB ({bomb}) | L'autre tête aspire : donne-lui une BOMBE à avaler ({bomb})
+hint2 Her hide turns the blade while she can move. Strike when she is stuck, or out of breath | Sa peau détourne la lame tant qu'elle peut bouger. Frappe quand elle est prise, ou à bout de souffle
+hint2 Stand between two jets of dye, or leap ({dash}) through them | Tiens-toi entre deux jets de teinture, ou bondis ({dash}) au travers
+hinthp 15 bear Both heads are awake, and she drops: leap ({dash}) OVER the wave | Les deux têtes sont réveillées. Bondis ({dash}) PAR-DESSUS l'onde
+mercy 1
+fight
+allow
+music beast_asleep
+bars 1
+camera 8.5 .30 boss
+wait 1.2
+stand 2.4
+wait .8
+line [sad] There. Both of them, this time. | Voilà. Toutes les deux, cette fois.
+camera 6.5 .26 boss
+wait .6
+line [doubt] There is a label, sewn under her paw. | Il y a une étiquette, cousue sous sa patte.
+line [sad] Somebody has written on it: "Lost. If you find her, give her back to D." | Quelqu'un a écrit dessus : « Perdue. Si vous la trouvez, rendez-la à D. »
+wait .8
+line [worried] First a mitten. Now this. Whose toys am I fighting? | D'abord une moufle. Maintenant ça. Je me bats contre les jouets de qui ?
+bars 0
+allow move dash
+camera 11.5 .45 follow
+hint North, quietly | Au nord, sans bruit
+when talk washer
+say washer THE WASHERWOMAN | LA LAVANDIÈRE : I heard nothing. She is asleep, then. | Je n'ai rien entendu. Alors, elle dort.
+say washer THE WASHERWOMAN | LA LAVANDIÈRE : Somebody had her sewn for a little boy. Do not wake her to ask. | On l'avait fait coudre pour un petit garçon. Ne la réveille pas pour lui demander.
+end
+explore -12
+sew 0 1.8
+wait 1.8
+let visit 5
+use threads
+
+# ============================================================ 7. THE LAKE
+chapter 7 THE LAKE | LE LAC
+goal Clare comes out of the ground by a lake. The witch who lives there lets nobody through. | Clare ressort de terre au bord d'un lac. La sorcière qui y vit ne laisse passer personne.
 set lake
 music lake
 clare 0 7.5 180
@@ -2091,7 +2477,7 @@ page off
 din off
 wait 1.8
 
-chapter 7 THE WHITE CITY | LA VILLE BLANCHE
+chapter 8 THE WHITE CITY | LA VILLE BLANCHE
 # no `goal` here, on purpose: the player must believe that they have just come out of a virtual world
 # they have their own names until the lady at the till gives them the others (`take id_a`, `take id_b`)
 let has_id_a 0
@@ -2435,6 +2821,8 @@ say desiris [pain] DESIRIS | DESIRIS : No. Not the kitchen. | Non. Pas la cuisin
 line [sad] I am sorry. | Pardon.
 wait 3.4
 say desiris [sad] DESIRIS | DESIRIS : There were people there, Clare. | Il y avait des gens, là-bas, Clare.
+?sees wait 1.6
+?sees say desiris [sad] DESIRIS | DESIRIS : And leaves on the trees. One by one. | Et des feuilles aux arbres. Une par une.
 wait 5.6
 fade 0 0 0 1 1.2
 wait 1.4
@@ -2607,11 +2995,11 @@ hint North: the road goes on. The slits in the cloth lead elsewhere | Au nord, l
 explore -9
 sew 0 1.6
 wait 1.6
-let visit 5
+let visit 6
 use threads
 
-# ============================================================ 8. THE BRIDGE
-chapter 8 THE BRIDGE | LE PONT
+# ============================================================ 9. THE BRIDGE
+chapter 9 THE BRIDGE | LE PONT
 goal Back in her own world, Clare sets off for the palace again. | Revenue dans son monde, Clare repart vers le palais.
 set bridge
 leap rip -2.6 -12 2.6 -12
@@ -2751,11 +3139,11 @@ hint North: the road goes on. The slits in the cloth lead elsewhere | Au nord, l
 explore -58.4
 sew 0 1.6
 wait 1.6
-let visit 6
+let visit 7
 use threads
 
-# ============================================================ 9. AMBLICO
-chapter 9 THE ONE WHO LIES | CELUI QUI MENT
+# ============================================================ 10. AMBLICO
+chapter 10 THE ONE WHO LIES | CELUI QUI MENT
 goal It is the day of the solstice. Clare goes through the village where she grew up. | C'est le jour du solstice. Clare traverse le village où elle a grandi.
 set mirrors
 music mirror
@@ -2833,11 +3221,11 @@ hint North: the road goes on. The slits in the cloth lead elsewhere | Au nord, l
 explore -6.6
 sew 0 1.8
 wait 1.8
-let visit 7
+let visit 8
 use threads
 
-# ============================================================ 10. THE SEAMSTRESS
-chapter 10 THE ONE WHO CANNOT LIE | CELLE QUI NE PEUT PAS MENTIR
+# ============================================================ 11. THE SEAMSTRESS
+chapter 11 THE ONE WHO CANNOT LIE | CELLE QUI NE PEUT PAS MENTIR
 goal The King killed her father. Clare gets into the palace through the cellars. | Le Roi a tué son père. Clare entre dans le palais par les caves.
 set hoop
 music army
@@ -2940,11 +3328,11 @@ hint North: the road goes on. The slits in the cloth lead elsewhere | Au nord, l
 explore -6.4
 sew 0 1.8
 wait 1.8
-let visit 8
+let visit 9
 use threads
 
-# ============================================================ 11. SOLSTICE
-chapter 11 SOLSTICE | SOLSTICE
+# ============================================================ 12. SOLSTICE
+chapter 12 SOLSTICE | SOLSTICE
 goal Clare had come to save the King. Now she stands before him. | Clare était venue sauver le Roi. La voilà devant lui.
 set plaza
 music castle
@@ -3109,8 +3497,8 @@ wait .8
 sew 0 2.4
 wait 2.6
 
-# ============================================================ 12. NORTH
-chapter 12 NORTH | LE NORD
+# ============================================================ 13. NORTH
+chapter 13 NORTH | LE NORD
 goal The King has fallen. For once, Clare does not know what will happen. | Le Roi est tombé. Pour une fois, Clare ne sait pas ce qui va arriver.
 set north
 wear bare

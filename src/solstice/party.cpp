@@ -1,4 +1,4 @@
-// party.cpp — a party on the seventh floor (chapter 7; the user: "peut-être y'a une fête quelque part et ils regardent un film de dinosaures").
+// party.cpp — a party on the seventh floor (chapter 8; the user: "peut-être y'a une fête quelque part et ils regardent un film de dinosaures").
 // Friends of Clarisse, a dark room, a sheet hung on the wall, and on it an old film with dinosaurs. The room is still; the film is drawn at each
 // frame: flat shapes that walk in front of a red evening. `reel S` (world.txt) puts it at that second, so that the scene and the film agree.
 #include <algorithm>
@@ -15,6 +15,7 @@ const float SHEET_X = -.2f, SHEET_W = 2.45f, SHEET_Y0 = .86f, SHEET_Y1 = 2.84f, 
 const float FILM = 46;                                                         // seconds, and it starts again
 const float HERD_SPEED = .40f, REX_IN = 14, REX_STANDS = 18.4f, REX_LEAVES = 23, REX_SPEED = .62f, REX_STEP = .62f, SMALL_IN = 27, MOTHER_IN = 33, THEY_MEET = 38.5f;
 const float REX_LOUD = .30f, ROAR_LOUD = .75f;                                 // from an old loudspeaker
+const V3 LENS{1.9f, 1.12f, -.70f}; const float BEAM_NEAR = .5f, BEAM_MOST = 5.5f, SHADE_Z = SHEET_Z + .10f, SHADE_HALF = .20f, HECKLE_AFTER = .10f, HECKLE_GAP = 3.4f, BEAM_WARM = 1.5f;   // whoever walks between the machine and the sheet: how near the lens, how big at most, where the shadow is drawn; how long before somebody complains, and again
 const uint32_t SHADE = 0x2a2430, SHADE2 = 0x3a2c34;
 void turned(Builder& b, V3 p, float yaw, const std::function<void()>& f) { const M4 save = b.xf; b.xf = b.xf * translate(p) * rotY(yaw); f(); b.xf = save; }
 void row(Set& s, float x0, float z0, float x1, float z1, float r) { const float L = std::hypot(x1 - x0, z1 - z0); const int n = std::max(1, (int)(L / (r * 1.1f))); for (int k = 0; k <= n; k++) s.solids.push_back({x0 + (x1 - x0) * k / n, z0 + (z1 - z0) * k / n, r}); }
@@ -82,4 +83,17 @@ void Director::partyDraw(Frame& f) {
     // what one hears of it, and what it throws on the faces
     if (t < filmT) filmStep = 0; if (t > REX_IN && (t < REX_STANDS || t > REX_LEAVES) && t < SMALL_IN) { const int n = 1 + (int)((t - REX_IN) / REX_STEP); if (n != filmStep) { filmStep = n; synthSfx(SFX_SLAM, REX_LOUD, 0, .55f); shake = std::max(shake, .10f); } } if (filmT < REX_STANDS + .5f && t >= REX_STANDS + .5f && t < REX_LEAVES) { synthSfx(SFX_WIND, ROAR_LOUD, 0, .32f); synthSfx(SFX_SLAM, ROAR_LOUD * .6f, 0, .8f); shake = std::max(shake, .25f); } filmT = t;
     f.lights.push_back({{SHEET_X, 1.7f, PARTY_BACK + 1.2f}, V3{.60f, .34f, .20f} * (1 + .35f * std::sin(t * 7.3f) * std::sin(t * 3.1f)), 5.5f, 0, false}); }
+// Whoever walks through the beam throws a shadow on the film, the larger the nearer to the machine (the user's idea), and people complain.
+void Director::partyShade(Frame& f) {
+    if (theme != "party" || place.empty()) return;
+    bool cut = false; const size_t had = f.sprites.size();
+    for (size_t i = 0; i < had; i++) {
+        Sprite s = f.sprites[i]; const float deep = LENS.z - s.pos.z; if (s.ghost > 0 || s.tint.w < .5f || deep < BEAM_NEAR || s.pos.z < SHADE_Z) continue;
+        const float big = std::min(BEAM_MOST, (LENS.z - SHADE_Z) / deep), x = LENS.x + (s.pos.x - LENS.x) * big, half = SHADE_HALF * big; if (std::fabs(x - SHEET_X) > SHEET_W + half) continue;
+        cut = true; f.lights.push_back({s.pos + V3{0, LENS.y + .2f, .55f}, V3{BEAM_WARM, BEAM_WARM * .80f, BEAM_WARM * .58f}, 1.7f, .10f, false});
+        s.pos = {x, LENS.y + (s.pos.y - LENS.y) * big, SHADE_Z}; s.scale *= big; s.lift *= big; s.certain = 3; s.shadow = 0; s.tint = {SHEET_X, SHEET_W, SHEET_Y0, 1}; s.flash = SHEET_Y1; f.sprites.push_back(s);   // cut to the sheet by FS_SPRITE
+    }
+    const bool free = !inRule && barsTo == 0; if (!cut || !free) { inBeam = -1; return; } if (inBeam < 0) inBeam = now;
+    if (heckles.empty() || now - inBeam < HECKLE_AFTER || now - heckledAt < HECKLE_GAP) return;
+    heckledAt = now; bark(cmds[heckles[hecklesUsed++ % heckles.size()]]); synthSfx(SFX_STEP, .5f, 0, .8f); }
 }  // namespace sol

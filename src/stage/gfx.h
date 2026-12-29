@@ -42,7 +42,7 @@ struct Sprite {
     float loose = 1;                // how much its hair and cloth swing
 };
 
-enum FxKind { FX_GLOW, FX_ARC, FX_RING, FX_DISC, FX_BEAM, FX_BLOB, FX_SHARD, FX_LINE, FX_SMOKE, FX_CRACK, FX_THREAD, FX_BALL, FX_STONE };   // FX_BALL: a solid ball of wound thread; FX_STONE: a cut stone in satin facets. par.x = the spin
+enum FxKind { FX_GLOW, FX_ARC, FX_RING, FX_DISC, FX_BEAM, FX_BLOB, FX_SHARD, FX_LINE, FX_SMOKE, FX_CRACK, FX_THREAD, FX_BALL, FX_STONE, FX_FLAME };   // FX_BALL: a solid ball of wound thread; FX_STONE: a cut stone in satin facets. par.x = the spin. FX_FLAME: a tongue of fire; par = seed, 1 when it is only a vision, speed
 // One quad: centre, half-axes, kind, four free parameters. Premultiplied alpha:
 // a = 0 adds light, a = 1 covers.
 struct Fx { V3 c, u, v; int kind = 0; V4 col{1, 1, 1, 0}; V4 par; };

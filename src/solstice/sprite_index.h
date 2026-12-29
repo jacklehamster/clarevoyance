@@ -2,7 +2,7 @@
 #pragma once
 namespace sol {
 struct ClipDef { const char* name; int first, count; };
-struct SheetDef { const char* name; int frames; float scale; int nclips; ClipDef clips[12]; };
+struct SheetDef { const char* name; int frames; float scale; int nclips; ClipDef clips[14]; };
 static const int CELL_W=128, CELL_H=112, SHEET_COLS=16, SHEET_DIRS=5;
 static const float CELL_PX=0.02620f, CELL_FOOT=20.0f;
 static const int CELL_FINE=2; static const float CELL_DIST=20.0f;
@@ -37,8 +37,8 @@ static const SheetDef SHEETS[] = {
   {"snail",4,1.00f,1,{{"idle",0,4},}},
   {"skiv",4,1.00f,1,{{"idle",0,4},}},
   {"father",4,1.00f,1,{{"idle",0,4},}},
-  {"gown",36,1.00f,9,{{"idle",0,4},{"run",4,8},{"hold",12,4},{"push",16,8},{"abed",24,1},{"situp",25,4},{"edge",29,2},{"slip",31,3},{"rise",34,2},}},
-  {"wheel",11,1.00f,4,{{"idle",0,4},{"floor",4,2},{"empty",6,1},{"play",7,4},}},
+  {"gown",38,1.00f,10,{{"idle",0,4},{"run",4,8},{"hold",12,4},{"push",16,8},{"abed",24,1},{"situp",25,4},{"edge",29,2},{"slip",31,3},{"rise",34,2},{"look",36,2},}},
+  {"wheel",22,1.00f,6,{{"idle",0,4},{"floor",4,2},{"empty",6,1},{"eat",7,4},{"look",11,7},{"play",18,4},}},
   {"mad",28,1.06f,8,{{"idle",0,2},{"run",2,6},{"windup",8,2},{"strike",10,1},{"recover",11,3},{"hurt",14,1},{"die",15,3},{"panic",18,10},}},
   {"citya",10,1.00f,2,{{"idle",0,2},{"run",2,8},}},
   {"cityb",10,1.00f,2,{{"idle",0,2},{"run",2,8},}},
@@ -60,6 +60,11 @@ static const SheetDef SHEETS[] = {
   {"pupil",13,1.00f,3,{{"idle",0,4},{"run",4,8},{"bow",12,1},}},
   {"chef",12,1.00f,2,{{"idle",0,4},{"run",4,8},}},
   {"granny",12,1.00f,2,{{"idle",0,4},{"run",4,8},}},
+  {"captain",38,1.08f,14,{{"idle",0,4},{"run",4,8},{"windup",12,3},{"strike",15,2},{"recover",17,3},{"hurt",20,1},{"die",21,3},{"wind2",24,2},{"strike2",26,2},{"hang",28,3},{"land",31,2},{"whirl",33,3},{"kneel",36,1},{"point",37,1},}},
+  {"wick",29,1.00f,7,{{"idle",0,4},{"run",4,8},{"sit",12,2},{"cough",14,2},{"reach",16,3},{"hold",19,2},{"smoke",21,8},}},
+  {"wheelg",22,1.00f,6,{{"idle",0,4},{"floor",4,2},{"empty",6,1},{"eat",7,4},{"look",11,7},{"play",18,4},}},
+  {"eats",4,1.00f,1,{{"eat",0,4},}},
+  {"gi",28,1.00f,9,{{"idle",0,4},{"run",4,8},{"guard",12,3},{"block",15,2},{"dodge",17,2},{"strike",19,2},{"hurt",21,4},{"sat",25,1},{"bow",26,2},}},
 };
 // the colours of each sheet, by material (0xRRGGBB)
 static const unsigned int SHEET_PAL[][42] = {
@@ -94,7 +99,7 @@ static const unsigned int SHEET_PAL[][42] = {
   {0xdcc4cc,0x7a1e4a,0x3c1030,0xe8dcf0,0xc8bcd8,0x701848,0x9a2850,0xffffff,},
   {0xe8bc98,0x24407e,0x1a2c58,0xe8dcc4,0xe8b04a,0x4a2f2a,0xa83020,0xc8604a,0x2a2a66,0xffffff,},
   {0xe6b898,0x7a3a22,0xb4645a,0xe8e2dc,0x34505e,0xaecac6,0x8fb2ae,0x9a3c1e,0xb4552c,0xf4f4ee,0x8fb0b4,0xeef0ee,},
-  {0xe8cfc4,0x9a8c7c,0xb0706c,0xe8e2dc,0x4a6a80,0xb8c4d0,0xd9d2c4,0xece7dc,0x7c4048,0xb89a78,0x9aa2a8,0x222326,0x24303c,0xe4e4e0,},
+  {0xe8cfc4,0x9a8c7c,0xb0706c,0xe8e2dc,0x4a6a80,0xb8c4d0,0xd9d2c4,0xece7dc,0x7c4048,0xb89a78,0x9aa2a8,0x222326,0x24303c,0xe4e4e0,0xb02e26,0xd8a860,0x6a3c1e,0xf0d890,},
   {0xe6cdb0,0xf2f4f0,0xc2ccd0,0x2f8a68,0x23262e,0x7affc0,0xb98a42,0xdcdce6,0x8a2438,0x58f0a0,0x5a1c26,},
   {0xd8a888,0x4a3424,0xb07868,0xe8e2dc,0x2a1c14,0x343c48,0x2a303a,0x1c1614,0x4c3524,0xe4e8ee,0x101216,0xa0d0f0,0x6a2430,},
   {0xa8744e,0x20140f,0x8a3c38,0xe8e2dc,0x2a1c14,0x9c4a38,0x2c3e5a,0xe4e2dc,0x1e1412,0xe6dcc0,0xd0a628,0xa0d0f0,0xd0a628,},
@@ -116,6 +121,11 @@ static const unsigned int SHEET_PAL[][42] = {
   {0xe8c09c,0x1a1210,0x9a6050,0xe8e2dc,0x2a1c14,0xf4f2ea,0xdcdad0,0xf0eee6,0x1c1512,0xfafaf6,},
   {0xdcae88,0x1a1210,0x9a6050,0xe8e2dc,0x2a1c14,0x2c3c66,0xe8e4d8,0x24262c,0x18120f,0xe8e4d8,0xe8e6e0,0xe8e6e0,0xf4f2ec,},
   {0xe6c4a8,0xb8b0a8,0xb06a64,0xe8e2dc,0x2a201a,0x9a7aa8,0x3c4458,0x3a2620,0xe4e2de,0xf0e8dc,0x6a3a28,0xf6f2ea,},
+  {0xd9ab88,0x2a3658,0x3d5080,0x566c9e,0xb01e2c,0x781220,0xdcb25c,0x97a4bc,0x191a26,0x17131a,0xff7424,0xb9bdc8,0x838a9c,0xf0b040,0x565b6a,0x9a5c4c,0xf0cdb4,0xe4ecf8,0x4c3a34,0xa87c62,},
+  {0xf0c8a4,0xc98a3c,0x9c6428,0xf6e8c8,0xe2b870,0xb8564a,0x4a3428,0xd8c89c,0xaca68c,0x4a3a34,0x9a8a6c,0xb4685c,0xcf9a7c,0xd8a840,0xffd890,0xffa840,0x4a78c0,},
+  {0xe8cfc4,0x9a8c7c,0xb0706c,0xe8e2dc,0x4a6a80,0xb8c4d0,0xd9d2c4,0xece7dc,0x7c4048,0xb89a78,0x9aa2a8,0x222326,0x24303c,0xe4e4e0,0x25304c,0xb02e26,0xd8a860,0x6a3c1e,0xf0d890,},
+  {0xe6b898,0x7a3a22,0xb4645a,0xe8e2dc,0x34505e,0xaecac6,0x8fb2ae,0x9a3c1e,0xb4552c,0xf4f4ee,0x8fb0b4,0xeef0ee,0xb02e26,0xd8a860,0x6a3c1e,0xf0d890,},
+  {0xe6b898,0x7a3a22,0xb4645a,0xe8e2dc,0x34505e,0xf4f2ea,0xd4d2c8,0xeeece4,0xfcfcf8,0x9a3c1e,0xb4552c,},
 };
-enum SheetId { SH_CLARE, SH_SHADOW, SH_GUARD, SH_LANCER, SH_ARCHER, SH_BRUTE, SH_HIRI, SH_HELPER, SH_SPIROLO, SH_DESIRIS, SH_GIANTR, SH_GIANTB, SH_DOLLR, SH_DOLLB, SH_AMBLICO, SH_KING, SH_VILLA, SH_VILLB, SH_VILLC, SH_SEAM, SH_MOTH, SH_KNOT, SH_HARE, SH_STAG, SH_WHALE, SH_CAT, SH_MAN, SH_SNAIL, SH_SKIV, SH_FATHER, SH_GOWN, SH_WHEEL, SH_MAD, SH_CITYA, SH_CITYB, SH_CITYC, SH_CITYD, SH_CITYE, SH_BOAR, SH_SCRAP, SH_BARE, SH_BEAR, SH_MERCER, SH_DOG, SH_BUSKER, SH_FIDDLE, SH_CARRY, SH_AFLOAT, SH_DOCTOR, SH_SENSEI, SH_PUPIL, SH_CHEF, SH_GRANNY, SH_COUNT };
+enum SheetId { SH_CLARE, SH_SHADOW, SH_GUARD, SH_LANCER, SH_ARCHER, SH_BRUTE, SH_HIRI, SH_HELPER, SH_SPIROLO, SH_DESIRIS, SH_GIANTR, SH_GIANTB, SH_DOLLR, SH_DOLLB, SH_AMBLICO, SH_KING, SH_VILLA, SH_VILLB, SH_VILLC, SH_SEAM, SH_MOTH, SH_KNOT, SH_HARE, SH_STAG, SH_WHALE, SH_CAT, SH_MAN, SH_SNAIL, SH_SKIV, SH_FATHER, SH_GOWN, SH_WHEEL, SH_MAD, SH_CITYA, SH_CITYB, SH_CITYC, SH_CITYD, SH_CITYE, SH_BOAR, SH_SCRAP, SH_BARE, SH_BEAR, SH_MERCER, SH_DOG, SH_BUSKER, SH_FIDDLE, SH_CARRY, SH_AFLOAT, SH_DOCTOR, SH_SENSEI, SH_PUPIL, SH_CHEF, SH_GRANNY, SH_CAPTAIN, SH_WICK, SH_WHEELG, SH_EATS, SH_GI, SH_COUNT };
 }
