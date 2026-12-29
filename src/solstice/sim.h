@@ -94,12 +94,13 @@ float laneDist(const Lane* l, int n, float x, float z, float* nx = nullptr, floa
 
 // What somebody has built to keep others out: machines that strike in their own time and look at nobody. Everything they do is
 // told LEAD ticks before (gold, on the ground), and it is a function of the world's clock only.
-enum TrapKind : uint8_t { TR_NEEDLES, TR_ARROW, TR_SHEARS, TR_SPOOL, TR_THREAD, TR_STRIDE, TR_BEAM, TR_COUNT };   // a row of needles; an arrow from a wall; a pair of shears lying across the way; a great spool that rolls down it; a taut thread that turns about the origin; one of the Tall Ones, who walks by without ever looking down; a beam of a burning roof, that falls and goes on burning (v: so many ticks)
+enum TrapKind : uint8_t { TR_NEEDLES, TR_ARROW, TR_SHEARS, TR_SPOOL, TR_THREAD, TR_STRIDE, TR_BEAM, TR_BELT, TR_COUNT };   // a row of needles; an arrow from a wall; a pair of shears lying across the way; a great spool that rolls down it; a taut thread that turns about the origin; one of the Tall Ones, who walks by without ever looking down; a beam of a burning roof, that falls and goes on burning (v: so many ticks)
 struct Trap { uint8_t kind = 0; float x0 = 0, z0 = 0, x1 = 0, z1 = 0; int16_t every = 180, at = 0; float v = 0; };   // from (x0,z0) to (x1,z1); every: ticks between two blows; at: how late it is; v: a speed, or how unequally the needles fall
 const float ICE_R = 1.0f, ICE_BIG = 1.75f; const int TUG_T = 14, HELD_FAST = 9999, FOR_HER = 98;   /* Haz::from of the big piece that is thrown at her */   // H_ICE: what the great flake throws. The small ones hold her just until she can still leap over the next blow, the few big ones until it has fallen on her
 const int   TRAP_LEAD = 60, SNIP_T = 7;        // the warning; how long the shears stay shut
 const float TRAP_FAR = 19, SPOOL_R = 1.0f, SNIP_R = .42f, BEAM_R = .34f, NEEDLE_R = .60f;   // beyond this they are asleep; the spool; half the width of the blades
 int  trapClock(const Trap& t, uint32_t wtick);   // ticks since its warning began
+const float BELT_R = 1.25f;                    // half the width of a moving floor (TR_BELT; v: metres a second). It wounds nobody; whoever leaps is not carried
 const float HOOF_R = 1.5f, HOOF_SIDE = 2.3f; const int HOOF_BEAT = 44, HOOFS = 4;   // the foot of a Tall One; how far apart its left and its right feet are (half); ticks between two of its steps
 void hoofAt(const Trap& t, int n, float& x, float& z);   // where its nth step falls: ticks TRAP_LEAD + n * HOOF_BEAT of its walk
 float spoolAt(const Trap& t, float clock);         // how far the spool has rolled, 0..1; under 0: not yet; over 1: it is gone

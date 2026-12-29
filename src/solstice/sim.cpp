@@ -745,6 +745,7 @@ static void trapStep(World& w, std::vector<Ev>* ev) {
         case TR_BEAM: { if (k == TRAP_LEAD) emit(ev, EV_SLAM, (t.x0 + t.x1) * .5f, (t.z0 + t.z1) * .5f, H_FIRE); if (k < TRAP_LEAD || k >= TRAP_LEAD + (int)t.v) break; const float u = std::fmin(1.f, std::fmax(0.f, ((p.x - t.x0) * dx + (p.z - t.z0) * dz) / (L * L))), x = t.x0 + dx * u, z = t.z0 + dz * u; if (hyp(p.x - x, p.z - z) < BEAM_R + P_R * .5f) hurtPlayer(w, x, z, ev); break; }
         case TR_SPOOL: { const float u = spoolAt(t, k); if (u < 0 || u > 1) break; const float x = t.x0 + dx * u, z = t.z0 + dz * u; if (hyp(p.x - x, p.z - z) < SPOOL_R + P_R * .5f) hurtPlayer(w, x, z, ev, HEAVY); if (u + t.v / HZ / L > 1) emit(ev, EV_SLAM, x, z, H_DISC); break; }
         case TR_STRIDE: if (k % HOOF_BEAT == 0 && k + TRAP_LEAD <= t.every) { float x, z; hoofAt(t, k / HOOF_BEAT, x, z); hazard(w, x, z, HOOF_R, TRAP_LEAD, H_HOOF, 99); } break;
+        case TR_BELT: { if (p.st == P_DASH || L <= 0) break; const float ux = dx / L, uz = dz / L, u = (p.x - t.x0) * ux + (p.z - t.z0) * uz, side = (p.x - t.x0) * uz - (p.z - t.z0) * ux; if (u < 0 || u > L || std::fabs(side) > BELT_R) break; p.x += ux * t.v / HZ; p.z += uz * t.v / HZ; keepIn(w.b, p.x, p.z, P_R); break; }
         case TR_THREAD: if (k == 0) { const int n = (int)(((int64_t)w.wtick - t.at) / t.every); if (Haz* h = hazard(w, (n * 5 % 8) * .3927f, 0, t.v, THREAD_WAIT + THREAD_TURN, H_THREAD, 99)) h->z = n & 1 ? 1.f : -1.f; } break;
         default: break; } } }
 

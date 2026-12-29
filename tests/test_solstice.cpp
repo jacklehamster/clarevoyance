@@ -542,6 +542,11 @@ void theSlowWorldIsSmooth() {
     CHECK(moved > 60 && still * 10 < moved); CHECK(most < tick / SIGHT_SLOW * 1.6f); std::printf("solstice: slowed, they move in %d pictures of %d, %.4f m at most (a step of the world: %.4f m)\n", moved, moved + still, most, tick); }
 
 // What her father built: each machine warns for a second, strikes whoever still stands there, and nobody else. It looks at nobody.
+// A moving floor wounds nobody: it carries whoever stands on it, and only there; a leap is not carried.
+void theFloorCarriesHer() {
+    Trap t{TR_BELT, 0, -8, 0, 8, 60, 0, 2}; auto room = [&](float x) { World w; w.b.x0 = w.b.z0 = -40; w.b.x1 = w.b.z1 = 40; w.p.x = x; w.p.z = 0; w.traps = &t; w.nTraps = 1; w.canDash = 1; return w; };
+    World w = room(0), far = room(BELT_R + .5f); for (int i = 0; i < 2 * HZ; i++) { w.step(Input(), nullptr); far.step(Input(), nullptr); } CHECK(std::fabs(w.p.z - 4) < .2f); CHECK(std::fabs(far.p.z) < .01f); CHECK(w.hurtsTaken == 0);
+    World a = room(0); Input up; up.mz = -1; for (int i = 0; i < HZ; i++) a.step(up, nullptr); CHECK(a.p.z < -.5f); }   // and she can walk against it
 void theMachinesWarnFirst() {
     struct { const char* what; Trap t; float x, z, aside; } M[] = {
         {"needles", {TR_NEEDLES, -2, 0, 2, 0, 150, 0, 0}, 0, 0, 1.6f}, {"an arrow", {TR_ARROW, -3, 0, 3, 0, 150, 0, 13}, 0, 0, 1.6f},
@@ -624,6 +629,7 @@ void test_solstice() {
         {"theOldGuardIsNoArmy", theOldGuardIsNoArmy},
         {"onlyReadingBeatsTheMachine", onlyReadingBeatsTheMachine},
         {"theMachinesWarnFirst", theMachinesWarnFirst},
+        {"theFloorCarriesHer", theFloorCarriesHer},
         {"theBlowThatWaits", theBlowThatWaits},
         {"eachThreadIsOneThing", eachThreadIsOneThing},
         {"theSlowWorldIsSmooth", theSlowWorldIsSmooth},
