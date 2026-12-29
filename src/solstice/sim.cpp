@@ -1,5 +1,6 @@
 // sim.cpp — see sim.h. Distances in metres, times in ticks (60 per second).
 #include "sim.h"
+#include <algorithm>
 #include <cmath>
 #include <utility>
 #include "sets.h"
