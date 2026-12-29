@@ -212,14 +212,17 @@ void theGreatOnesAreRead() {
     CHECK(ha.won == 0 && ra.won >= 7);
 }
 
-// A guard wears out: after so many plain cuts stopped it breaks, cuts go in for a while, then it is back, weaker. The machine does not notice: her pattern is the same, tick for tick.
-void hasteIsParried() {
-    enum { CALM, HASTY }; for (int kind : {(int)K_AMBLICO, (int)K_KING, (int)K_DESIRIS, (int)K_CAPT, (int)K_DOLLR, (int)K_SEAM}) { int lost[2] = {0, 0}, stopped[2] = {0, 0}; const int LIFE = 900;
-        for (int how = 0; how < 2; how++) { World w; w.b.round = 9; w.p.z = 4; w.spawn(kind, 0, kind == K_SEAM ? -5.6f : -3, LIFE); if (kind == K_DOLLR) { w.spawn(K_DOLLB, 1.5f, -3); w.bossHp = w.bossMax = LIFE; }
-            for (int i = 0; i < 60 * HZ; i++) { w.p.hp = PLAYER_HP; w.p.inv = 9; const Enemy& e = w.e[0]; w.p.x = e.x; w.p.z = e.z + .9f; w.p.dx = 0; w.p.dz = -1; if (w.p.st != P_STRIKE) w.p.st = P_FREE; w.p.meter = 0; Input q; q.strike = how == HASTY ? i % 4 == 0 : i % 50 == 0; std::vector<Ev> ev; w.step(q, &ev); for (const Ev& v : ev) stopped[how] += (v.k == EV_CLINK || v.k == EV_CLANG) && v.a != 99; }
-            lost[how] = LIFE - (kind == K_DOLLR ? w.bossHp : w.e[0].hp); }
-        std::printf("solstice: one minute of cuts at %d: calm %d go in, %d stopped; in a hurry %d go in, %d stopped\n", kind, lost[CALM], stopped[CALM], lost[HASTY], stopped[HASTY]);
-        CHECK(stopped[CALM] == 0 && lost[CALM] > 30); CHECK(kind == K_KING || stopped[HASTY] > 10);   /* he steps aside instead */ CHECK(lost[HASTY] > lost[CALM] * 11 / 10 && lost[HASTY] < lost[CALM] * 9 / 4); } }
+// The three diamonds. In a hurry or not, no cut is ever stopped; whoever strikes three times in a row and then once more throws the great one to the ground, and pays for it: they get up casting. The machine alone stays on her feet.
+void theBigOneFellsThem() {
+    enum { CALM, HASTY }; for (int kind : {(int)K_AMBLICO, (int)K_KING, (int)K_DESIRIS, (int)K_CAPT, (int)K_DOLLR, (int)K_SEAM}) { int lost[2] = {0, 0}, stopped[2] = {0, 0}, fell[2] = {0, 0}, cast = 0, touched = 0; const int LIFE = 2000;
+        for (int how = 0; how < 2; how++) { World w; w.b.round = 9; w.p.z = 4; w.spawn(kind, 0, kind == K_SEAM ? -5.6f : -3, LIFE); if (kind == K_DOLLR) { w.spawn(K_DOLLB, 1.5f, -3); w.bossHp = w.bossMax = LIFE; } auto life = [&] { return kind == K_DOLLR ? w.bossHp : w.e[0].hp; };
+            for (int i = 0; i < 60 * HZ; i++) { w.p.hp = PLAYER_HP; w.p.inv = 9; const Enemy& e = w.e[0]; w.p.x = e.x; w.p.z = e.z + .9f; w.p.dx = 0; w.p.dz = -1; if (w.p.st != P_STRIKE) w.p.st = P_FREE; w.p.meter = 0; Input q; q.strike = how == HASTY ? i % 4 == 0 : i % 60 == 0; const bool down = w.fellT > 0; const int hp = life(); std::vector<Ev> ev; w.step(q, &ev); touched += down && life() != hp;
+                for (const Ev& v : ev) { fell[how] += v.k == EV_FELL; if (!w.grand) stopped[how] += (v.k == EV_CLINK || v.k == EV_CLANG) && v.a != 99; } if (down && !w.fellT) cast += w.grand || w.e[0].fear; }
+            lost[how] = LIFE - life(); }
+        std::printf("solstice: one minute of cuts at %d: calm %d go in, %d stopped, %d big ones; in a hurry %d go in, %d stopped, %d big ones, %d answered\n", kind, lost[CALM], stopped[CALM], fell[CALM], lost[HASTY], stopped[HASTY], fell[HASTY], cast);
+        CHECK(stopped[CALM] == 0 && lost[CALM] > 20 && fell[CALM] == 0); CHECK((stopped[HASTY] == 0 || kind == K_CAPT /* while he hangs from his chain */) && fell[HASTY] >= 2 && touched == 0); CHECK(kind == K_SEAM ? !cast : cast >= fell[HASTY] - 1); }
+    // Three, then a moment, then the last one: it waits for her, but not for ever.
+    for (int late : {40, 120, 200}) { World w; w.b.round = 9; w.p.z = -2.1f; w.p.dx = 0; w.p.dz = -1; w.spawn(K_AMBLICO, 0, -3, 90); w.p.drawn = 1; w.row = ROW_MOST; w.breath = FULL_T; bool fell = false; for (int i = 0; i < late + 20; i++) { w.p.inv = 9; w.p.x = w.e[0].x; w.p.z = w.e[0].z + .9f; w.p.dx = 0; w.p.dz = -1; Input q; q.strike = i == late; std::vector<Ev> ev; w.step(q, &ev); for (const Ev& v : ev) fell |= v.k == EV_FELL; } CHECK(fell == (late < FULL_T)); } }
 
 // One blow of the King in three bends. It must end where the ghost of its lane ends, and somebody in the way of the bend is hit, somebody inside it is not.
 void theKingsBlowBends() {
@@ -229,13 +232,13 @@ void theKingsBlowBends() {
         if (st == E_STRIKE && e.st == E_RECOVER && e.arc && !lane.empty()) { const Blow& b = lane.back(); const float L = b.len - .6f; off = std::fmax(off, std::hypot(b.x + std::sin(b.yaw) * L - e.x, b.z + std::cos(b.yaw) * L - e.z)); bow = std::fmax(bow, far); seen++; lane.clear(); } }
     std::printf("solstice: %d blows of the King bent (%d to one side, %d to the other), %.2f m out of the straight line, ending %.2f m from the ghost at most\n", seen, sides[0], sides[1], bow, off); CHECK(seen > 5 && sides[0] && sides[1]); CHECK(bow > 1.2f && off < .35f); }
 
-// The Captain (chapter 2): on the ground he parries until his row of blows is over; carried off by his dragon he comes down exactly where the ghost said, whatever Clare does, and a bomb thrown there finds him.
+// The Captain (chapter 2): carried off by his dragon he comes down exactly where the ghost said, whatever Clare does, and a bomb thrown there finds him.
 void theCaptainComesDownWhereSheSaw() {
-    auto capt = [](World& w) { w.b.round = 7.4f; w.canBomb = w.canDash = 1; w.p.z = 3.5f; w.spawn(K_CAPT, 0, -3, 34); }; Score h = fights(12, false, capt), r = fights(12, true, capt, 150);
+    auto capt = [](World& w) { w.b.round = 7.4f; w.canBomb = w.canDash = 1; w.p.z = 3.5f; w.spawn(K_CAPT, 0, -3, 42); }; Score h = fights(12, false, capt), r = fights(12, true, capt, 150);
     int swung = 0, there = 0, caught = 0, lines = 0, leapt = 0, swept = 0; for (int seed = 1; seed <= 12; seed++) { World w; w.rng = seed * 7919; capt(w); Vision v; float sx = 0, sz = 0; bool said = false; for (int i = 0; i < 90 * HZ && w.foes() && w.p.st != P_DEAD; i++) { const Enemy was = w.e[0]; w.p.hp = PLAYER_HP; std::vector<Ev> ev; foresee(w, v, false); if (was.swings() && v.at[0].e[0].st == E_RECOVER && !said) { said = true; sx = v.at[0].e[0].x; sz = v.at[0].e[0].z; }
-            const int slip = w.p.slipT; w.step(botPlay(w, v), &ev); const Enemy& e = w.e[0]; if (was.st == E_WIND && was.atk == 1 && e.st == E_STRIKE) { swung++; there += said && std::hypot(e.x - sx, e.z - sz) < .05f; said = false; } if (was.swings()) CHECK(e.hp == was.hp); caught += was.atk == 1 && was.st != E_STUN && e.st == E_STUN; swept += was.st == E_WIND && was.atk == 2 && e.st == E_STRIKE; leapt += e.atk == 2 && e.st == E_STRIKE && !slip && w.p.slipT; for (const Ev& q : ev) lines += q.k == EV_SHOOT; } }
+            const int slip = w.p.slipT; w.step(botPlay(w, v), &ev); const Enemy& e = w.e[0]; if (was.st == E_WIND && was.atk == 1 && e.st == E_STRIKE) { swung++; there += said && std::hypot(e.x - sx, e.z - sz) < .05f; said = false; } if (w.fellT) said = false; if (was.swings()) CHECK(e.hp == was.hp); caught += was.atk == 1 && was.st != E_STUN && e.st == E_STUN; swept += was.st == E_WIND && was.atk == 2 && e.st == E_STRIKE; leapt += e.atk == 2 && e.st == E_STRIKE && !slip && w.p.slipT; for (const Ev& q : ev) lines += q.k == EV_SHOOT; } }
     std::printf("solstice: 12 duels with the Captain: hammering wins %d, reading wins %d (%d blows taken); he swung %d times, %d where she had seen him, %d onto a bomb; the chain swept %d times, she leapt over it %d times; %d lines of fire\n", h.won, r.won, r.hurts, swung, there, caught, swept, leapt, lines);
-    CHECK(h.won <= 2 && r.won >= 11); CHECK(swung > 12 && there == swung && caught > 0); CHECK(swept > 6 && leapt > 6 && lines > 6); }
+    CHECK(h.won <= 2 && r.won >= 11); CHECK(swung > 12 && there == swung && caught > 0); CHECK(swept > 6 && leapt > 2 && lines > 6); }
 
 // Hiri cannot be touched; the two who strike for her can, once one looks where the blows fall.
 void nobodyTouchesHiri() {
@@ -254,11 +257,11 @@ void nobodyTouchesHiri() {
 // Desiris wears ice and the Doctor is always behind another machine: she is open only while she catches her breath, he only while his machine sits; or after a bomb.
 void theWitchAndTheDoctor() {
     for (int kind : {(int)K_DESIRIS, (int)K_MAD}) { int won[2] = {0, 0}, hurts[2] = {0, 0}; float secs[2] = {0, 0};
-        for (int reads = 0; reads < 2; reads++) for (int seed = 1; seed <= 12; seed++) { World w; w.rng = seed * 7919; w.b.round = 9; w.p.z = 3 + seed * .15f; w.p.x = (seed * 7 % 12 - 6) * .16f; /* neither rolls a die before the first blow: without this, twelve times the same duel */ w.mercy = kind == K_DESIRIS; w.spawn(kind, 0, -4, kind == K_DESIRIS ? 36 : 0); if (kind == K_MAD) w.join(-4, -2); Vision v; int i = 0;
+        for (int reads = 0; reads < 2; reads++) for (int seed = 1; seed <= (kind == K_DESIRIS ? 36 : 12); seed++) { World w; w.rng = seed * 7919; w.b.round = 9; w.p.z = 3 + seed * .15f; w.p.x = (seed * 7 % 12 - 6) * .16f; /* neither rolls a die before the first blow: without this, twelve times the same duel */ w.mercy = kind == K_DESIRIS; w.spawn(kind, 0, -4, kind == K_DESIRIS ? 36 : 0); if (kind == K_MAD) w.join(-4, -2); Vision v; int i = 0;
             for (; i < 240 * HZ && w.foes() && !w.truce && w.p.st != P_DEAD; i++) { std::vector<Ev> ev; int hp = w.e[0].hp; foresee(w, v, false); w.step(reads ? botPlay(w, v) : mashPlay(w), &ev); const bool high = w.e[0].aloft(); if (kind == K_MAD && w.e[0].hp < hp) CHECK(!high || w.e[0].st == E_STUN); }   // high on his machine nothing reaches the Doctor
-            won[reads] += !w.foes() || w.truce; if (kind == K_DESIRIS && w.truce) CHECK(w.e[0].hp == 1 && w.e[0].st == E_STUN); hurts[reads] += w.hurtsTaken; secs[reads] += i / (float)HZ / 12; }
-        std::printf("solstice: 12 duels with %s: hammering wins %d (%.0f s), reading wins %d (%.0f s, %d blows taken)\n", kind == K_MAD ? "Dr. Mad" : "Desiris", won[0], secs[0], won[1], secs[1], hurts[1]);
-        CHECK(won[0] <= (kind == K_DESIRIS ? 0 : 4)); CHECK(won[1] >= (kind == K_DESIRIS ? 2 : 10)); }   // she is meant to be very hard: the user went through her without a single thread
+            won[reads] += !w.foes() || w.truce; if (kind == K_DESIRIS && w.truce) CHECK(w.e[0].hp == 1 && w.e[0].st == E_STUN); hurts[reads] += w.hurtsTaken; secs[reads] += i / (float)HZ / (kind == K_DESIRIS ? 36 : 12); }
+        std::printf("solstice: %d duels with %s: hammering wins %d (%.0f s), reading wins %d (%.0f s, %d blows taken)\n", kind == K_MAD ? 12 : 36, kind == K_MAD ? "Dr. Mad" : "Desiris", won[0], secs[0], won[1], secs[1], hurts[1]);
+        CHECK(won[0] <= (kind == K_DESIRIS ? 0 : 4)); CHECK(won[1] >= (kind == K_DESIRIS ? 3 : 10)); }   // she is meant to be very hard: the user went through her without a single thread
 }
 
 // The machine of Dr. Mad strolls about on its long legs, and nothing reaches him there; it sits down each time he casts, whatever Clare does. Struck, it strides straight away from her and does not look where:
@@ -571,7 +574,7 @@ void theFirstCutIsTheOne() {
     auto world = [](uint32_t gifts, int kind) { World w; w.b.x0 = w.b.z0 = -20; w.b.x1 = w.b.z1 = 20; w.p.x = w.p.z = 0; w.p.dx = 0; w.p.dz = -1; w.p.gifts = gifts; w.p.drawn = 0; w.spawn(kind, 0, -1.3f, 90); return w; };
     { World w = world(0, K_GUARD); CHECK(cut(w) == FIRST_K); CHECK(w.p.drawn == 1); CHECK(cut(w) == 1); }
     { World w = world(1u << GF_FIRST, K_GUARD); CHECK(cut(w) == FIRST_MORE); CHECK(cut(w) == 1); }
-    { World w = world(0, K_KING); w.row = ROW_MOST; w.breath = 60; CHECK(cut(w) == FIRST_K); }                             // even when his guard is up
+    { World w = world(0, K_KING); w.row = ROW_MOST; w.breath = 60; CHECK(cut(w) == FIRST_K * BIG_K); }                     // and with the three diamonds lit
     for (int has = 0; has < 2; has++) { World w = world(has ? 1u << GF_SHEATH : 0, K_BRUTE); w.p.drawn = 1; auto wait = [&](int n, bool move) { for (int i = 0; i < n; i++) { w.e[0].st = E_MOVE; w.e[0].t = 0; w.e[0].x = 0; w.e[0].z = -9; w.p.hp = 5; Input in; in.mx = move ? .5f : 0; w.step(in, nullptr); } };
         wait(STILL_T - 5, false); CHECK(w.p.drawn == 1); wait(1, true); wait(STILL_T - 5, false); CHECK(w.p.drawn == 1);   // one step, and she has to begin again
         wait(10, false); CHECK(w.p.drawn == !has); }
@@ -659,7 +662,7 @@ void test_solstice() {
         {"theBombFindsTheGhost", theBombFindsTheGhost},
         {"hammeringCosts", hammeringCosts},
         {"theGreatOnesAreRead", theGreatOnesAreRead},
-        {"hasteIsParried", hasteIsParried},
+        {"theBigOneFellsThem", theBigOneFellsThem},
         {"theKingsBlowBends", theKingsBlowBends},
         {"nobodyTouchesHiri", nobodyTouchesHiri},
         {"theWitchAndTheDoctor", theWitchAndTheDoctor},

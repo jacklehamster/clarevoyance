@@ -36,9 +36,10 @@ const int   EDGE_T = 150;                      // after a rush through a blow, t
 // in story.txt). Each changes one thing only, once, and by a lot: there are no levels. Player::gifts holds them, a bit each.
 enum Gift { GF_STRIDE, GF_FAR, GF_AGAIN, GF_REACH, GF_FORCE, GF_BLAST, GF_VOLLEY, GF_ECHO, GF_HEART, GF_VEIL, GF_LONG, GF_SOON, GF_EYE, GF_QUICK, GF_FIRST, GF_SHEATH, GIFTS };
 const float STRIDE_K = 2, FAR_K = 1.6f, REACH_K = 1.5f, BLAST_K = 1.7f, LONG_K = 2, SOON_K = 2;
-// HASTE (the user: "pourquoi des coups passaient et d'autres bloquaient"): one rule, that one can see before pressing. Every plain cut at a great one goes in and lights a diamond; when all of them are lit the next cut is ALWAYS parried, and they go out; they also go out as soon as she
-// breathes for a moment. No dice, no hidden count (World::row, World::breath). Common soldiers never parry.
-const int   ROW_MOST = 3, BREATH = 48;   // BREATH: longer than what her third cut costs her anyway (35), or hammering would never be parried
+// THE THREE DIAMONDS (the user: "dès qu'on a 3 losanges, le prochain coup enlève plus de points de vie, la victime se retrouve à terre, mais immédiatement lance une incantation"). Every plain cut that wounds a great one lights a diamond; nothing is ever parried. They go out as soon as she breathes; but once
+// the three are lit they wait for FULL_T, and the next plain cut in that time is THE BIG ONE: BIG_K times as much, the great one is thrown on the ground (World::fellT), nobody can touch them there, and they get up casting: their next great technique, or, for those who have none, a rage (King, Captain). The Seamstress does not fall: she is a machine, and nothing may change her pattern.
+const int   ROW_MOST = 3, BREATH = 48, FULL_T = 150, BIG_K = 5;   // BREATH: longer than what her third cut costs her anyway (35), or nobody would ever light them all
+const int   FELL_T = 56, FELL_FLY = 16, FELL_UP = 44, RAGE = 3; const float FELL_FAR = 2.3f;   // thrown to the ground: until they stand again, in the air, before they begin to get up; how many blows without a rest the King answers with; how far they fly
 // THE FIRST CUT (the user: "le premier coup doit être vraiment plus fort"): most of the time her sword is in its sheath. The cut that draws it is worth FIRST_K plain ones and goes through any guard (GF_FIRST: FIRST_MORE);
 // then it stays out for the rest of the fight. It goes back when the place changes, when she talks to somebody, when nobody is left (Director::sheathe), or (GF_SHEATH) once she has stood quite still for STILL_T ticks in the middle of a fight.
 const int   FIRST_K = 5, FIRST_MORE = 12, STILL_T = 180;
@@ -89,7 +90,7 @@ struct Player {
 };
 struct Input { float mx = 0, mz = 0; bool strike = false, dash = false, bomb = false; };   // strike/dash/bomb are presses
 
-enum EvKind : uint8_t { EV_SWING, EV_LAND, EV_HIT, EV_KILL, EV_HURT, EV_DEATH, EV_DASH, EV_SLIP, EV_WIND, EV_STRIKE, EV_SHOOT, EV_SLAM, EV_STEP, EV_SHATTER, EV_HOLE, EV_TRIP, EV_EVADE, EV_CLANG, EV_SIGHT_ON, EV_SIGHT_OFF, EV_CLASH, EV_CLINK, EV_TICK, EV_THROW, EV_FLARE /* a match man has caught fire */, EV_HATCH, EV_BURST, EV_ICE, EV_TUG, EV_THAW, EV_SLAP, EV_GLIDE, EV_DOWN, EV_SPAR, EV_POPPET, EV_PINNED, EV_RISE, EV_DRAW, EV_SHEATHE };   // EV_POPPET: the doll is taken out (a: pin + 4 * who), or dropped (a: 0); EV_PINNED: it is done, and Clare falls
+enum EvKind : uint8_t { EV_SWING, EV_LAND, EV_HIT, EV_KILL, EV_HURT, EV_DEATH, EV_DASH, EV_SLIP, EV_WIND, EV_STRIKE, EV_SHOOT, EV_SLAM, EV_STEP, EV_SHATTER, EV_HOLE, EV_TRIP, EV_EVADE, EV_CLANG, EV_SIGHT_ON, EV_SIGHT_OFF, EV_CLASH, EV_CLINK, EV_TICK, EV_THROW, EV_FLARE /* a match man has caught fire */, EV_HATCH, EV_BURST, EV_ICE, EV_TUG, EV_THAW, EV_SLAP, EV_GLIDE, EV_DOWN, EV_SPAR, EV_POPPET, EV_PINNED, EV_RISE, EV_DRAW, EV_SHEATHE, EV_FULL /* the three diamonds are lit */, EV_FELL /* the big one: a, whom */ };   // EV_POPPET: the doll is taken out (a: pin + 4 * who), or dropped (a: 0); EV_PINNED: it is done, and Clare falls
    // EV_SPAR: Desiris and the Doctor, at each other (a: 0 he parries, 1 her ice breaks on him, 2 her hand on the ice that holds him)
 struct Ev { uint8_t k; float x, z; int a; };
 
@@ -124,7 +125,7 @@ const int   WORM = 6, EMBER_LIFE = 200, MATCH_BURNS = 9 * HZ, MITE_LIVES = 5 * H
 const float EMBER_R = .38f, WORM_STEP = .46f, JET_L = 5.0f, JET_GROWS = .40f;   // JET_GROWS: metres a tick
 inline int rings(const Enemy& e) { return e.hp <= 0 ? 0 : 1 + (e.hp - 1) * WORM / (e.hpMax > 0 ? e.hpMax : 1); }   // how many the caterpillar still has
 float jetAt(const Enemy& e);                    // how far his fire reaches now; 0: he is not spitting
-// THE ONE WHO SMILES (chapter 6, behind the last door of the old tombs). A black wolf as large as a cart; patchwork hide, like every creature: a cut goes in when he is out of breath.
+// THE WOLF IN THE WALL (chapter 6, behind the last door of the old tombs). A black wolf as large as a cart; patchwork hide, like every creature: a cut goes in when he is out of breath.
 // He bites straight ahead; below half his life he also lets himself fall (H_RING, one leaps over it); and every third time he PUTS THE LIGHTS OUT (Enemy::var): he goes round her in the dark and bites, and bites again.
 // He cannot bear the light: a bomb that bursts near him in the dark, MAW_SHY metres or less, lays him open. The gold on the ground is seen in the dark as well.
 const float MAW_SHY = 4.6f, MAW_BITE = 5.0f;   // MAW_BITE: how far one bite carries him
@@ -135,7 +136,7 @@ struct World {
     uint8_t ice = 0, sightOk = 0, canStrike = 1, canDash = 1, canBomb = 1, mercy = 0, ally = 0, lies = 0, chase = 0, truce = 0, help = 0, peace = 0;   // peace: she looks at the great lake, and everything is as slow as in the Sight (tarn.cpp); help: Desiris breaks the ice for her, or freezes the Doctor, after too many defeats; truce: nobody attacks; ally: Clare is the player's to move; mercy: the King, Desiris, Mochi or the Seamstress stops there, at that many knots; lies: false Amblicos to keep up
     uint8_t gem = 0, gemN = 0; float gemX = 0, gemZ = 0;   // the Sight is a thing on the ground (a blue ball of thread): it lies there once her meter is full and there is somebody to fight, and walking over it slows the world. No button
     uint8_t grand = 0, grandVar = 0; int16_t grandT = 0; int16_t slapT = 0; float slapV = 0;   uint8_t bitten = 0;   /* how many times her ice has bitten his machine since he struck his button */ float iceX = 0, iceZ = 0;   /* where the flake burst: the pieces come from there */   /* a big piece holds Clare: Desiris walks up to her, slowly, and slaps her; ticks since, and how fast she walks */ float grandX = 0, grandZ = 0;   // a great technique is under way: the kind of whoever casts it, since when, from where
-    float chaseZ = 0; /* chase 1: the bridge of the twins, hands that fall; 2: the ground only, but it runs; 3: they clap; 4: hands, and the ground runs */ int16_t chaseT = 0, claps = 0; uint8_t pin = 0, pinBy = 0; int16_t pinT = 0, pinEvery = 0;   /* the doll of Clare in the hands of the twins. pin: 1 a needle, 2 she is squeezed; by the red one or the black one; ticks before it is done; on the bridge, ticks between two of them */ int16_t bossHp = 0, bossMax = 0; int16_t hurtsTaken = 0, cutsHit = 0; int16_t row = 0, breath = 0;   /* haste: cuts in a row; ticks before they are forgotten */
+    float chaseZ = 0; /* chase 1: the bridge of the twins, hands that fall; 2: the ground only, but it runs; 3: they clap; 4: hands, and the ground runs */ int16_t chaseT = 0, claps = 0; uint8_t pin = 0, pinBy = 0; int16_t pinT = 0, pinEvery = 0;   /* the doll of Clare in the hands of the twins. pin: 1 a needle, 2 she is squeezed; by the red one or the black one; ticks before it is done; on the bridge, ticks between two of them */ int16_t bossHp = 0, bossMax = 0; int16_t hurtsTaken = 0, cutsHit = 0; int16_t row = 0, breath = 0;   /* the diamonds: cuts in a row; ticks before they go out */ int16_t fellT = 0; uint8_t fellE = 0, rage = 0; float fellX = 0, fellZ = 0;   /* a great one on the ground: ticks left, who, which way; blows still owed */
 
     Enemy* spawn(int kind, float x, float z, int hp = 0);
     Enemy* dummy(float x, float z, float dx, float dz, float reach, float speed);   // a straw man on a rail: slides about (x,z), never strikes
@@ -145,6 +146,7 @@ struct World {
     uint8_t bones = 0, bonesUp = 0; int16_t boneT = 0;   // the old guards that the King wakes when Desiris comes: how many are to stand (it depends on how often one has lost: BONES), how many have been woken, ticks before the next
     bool broken = false;   // the Seamstress has gone wrong: she keeps her last and quickest pattern to the end
     float lieX = 0, lieZ = 0, lieCX = 0, lieCZ = 0, lieA = 0; uint8_t lieTrue = 0;   // the garden of lies: where the ten swords cross, the middle of the ring, its first angle, which of the ten is him
+    void getUp(std::vector<Ev>* ev);             // the one who was thrown to the ground stands again, and answers
     void startGrand(int kind, int var = 0);      // `var`: which of his great patterns (Hiri has three)                  // everybody holds still while the great pattern of `kind` falls; then he is out of breath
     bool sheltered(const Enemy& e) const;       // the cat, in the circle of his man: nothing reaches him there
     int  foes() const;                          // living enemies that count
@@ -159,7 +161,7 @@ struct Blow { float x, z, r, yaw; int in; uint8_t kind; float len; int who = -1;
 struct Vision { World at[4]; int when[4]; int n = 0; std::vector<Blow> blows; };
 bool stopsCuts(const Enemy& e);                    // one of those who stop a plain cut
 void train(Enemy& e, int drill);   // a soldier who has just come: how well trained
-bool guarded(int kind);   // who parries whoever is in a hurry
+bool guarded(int kind);   // the great ones: whoever has the three diamonds
 float opening(const World& w, const Enemy& e);   // 0: her cut would be stopped; else how much is left of the moment in which it goes in, 1..0
 int phaseLen(const Enemy& e);                    // ticks the current wind-up / strike / recovery lasts
 Input botPlay(World& w, const Vision& v);         // a decent player, for tests and the attract mode

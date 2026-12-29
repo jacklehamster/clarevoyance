@@ -89,6 +89,11 @@ void Director::startArcana(const std::string& called, int cmd, bool grand) {
     for (Enemy& e : w.e) e.flash = 0; for (Cut& q : w.c) q.on = 0; for (Shot& q : w.s) q.on = 0; for (Haz& q : w.h) q.on = 0; for (Bomb& q : w.o) q.on = 0;   // the blow that brought us here is over: nothing is left hanging in the picture
     lands.clear(); marks.clear(); w.p.sight = 0; shake = std::max(shake, .25f); synthSfx(SFX_SIGHT); synthSfx(SFX_WIND, 1, 0, .5f); }
 
+// THE BIG ONE has thrown somebody to the ground: they get up casting. Their next great technique, or the last one again. False: they have none (sim.cpp: World::getUp).
+bool Director::fellCasts() {
+    const Enemy& x = w.e[w.fellE]; if (!x.on || x.st == E_DEAD || w.truce || w.p.st == P_DEAD || waitFor != W_FIGHT) return false; HpBark* next = nullptr; const int kd = x.kind == K_DOLLB ? K_DOLLR : x.kind; for (HpBark& b : hpBarks) if (cmds[b.cmd].op == "arcanahp" && kindNamed(cmds[b.cmd].a[1]) == kd && (!next || next->done)) next = &b; if (!next) return false;
+    w.fellT = 0; w.row = w.breath = 0; for (Enemy& o : w.e) if (o.on && (&o == &x || (kd == K_DOLLR && o.kind == K_DOLLR) || (kd == K_DOLLR && o.kind == K_DOLLB))) { o.st = E_MOVE; o.t = 0; o.cd = 30; } next->done = true; startArcana(cmds[next->cmd].a[2], next->cmd, true); return true; }
+
 // Seen from the ground, whoever stands before the caster hides them (or is hidden): the wind of what is coming pushes Clare to
 // one side, until there is room for both in the picture. Only in a duel: a scene has its own places.
 void Director::standAside() {

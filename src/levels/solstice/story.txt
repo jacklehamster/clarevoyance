@@ -1248,7 +1248,7 @@ say captain [smirk>determined] THE CAPTAIN | LE CAPITAINE : As long as I hold th
 dragon looks off
 gone captain
 dragon round 0 4.7 -9.5 8
-boss captain 0 -3.6 34
+boss captain 0 -3.6 42
 hold 0
 bars 0
 camera 13 .33 follow 1.5
@@ -1257,12 +1257,12 @@ meter .6
 music duel_chain
 bossbar THE CAPTAIN | LE CAPITAINE
 bark captain THE CAPTAIN | LE CAPITAINE : In line! | Dans le rang !
-hint Three cuts in a row go in ({strike}), the fourth is parried: breathe. A WHITE ring at his feet: everything goes in | Trois coups de suite passent ({strike}), le quatrième est paré : souffle. Un cercle BLANC à ses pieds : tout passe
+hint Three cuts in a row ({strike}) light three diamonds. The NEXT one throws him to the ground, but he gets up in a rage | Trois coups de suite ({strike}) allument trois losanges. Le SUIVANT le jette par terre, mais il se relève furieux
 hint2 When he flies off on his chain, his ghost shows where he will land. A BOMB there ({bomb}) | Quand il s'envole au bout de sa chaîne, son fantôme montre où il va retomber. Une BOMBE à cet endroit ({bomb})
 hint2 The chain sweeps the whole circle: leap over it ({dash}) | La chaîne balaie tout le cercle : bondis par-dessus ({dash})
 hint2 The golden discs in a line: that is where the dragon will breathe | Les disques dorés, en ligne : c'est là que le dragon va cracher
 hinthp 17 captain He strikes three times now. Wait for the third | Il frappe trois fois, maintenant. Attends la troisième
-barkhp 25 captain THE CAPTAIN | LE CAPITAINE : Burn her! What are you waiting for? | Brûle-la ! Qu'est-ce que tu attends ?
+barkhp 31 captain THE CAPTAIN | LE CAPITAINE : Burn her! What are you waiting for? | Brûle-la ! Qu'est-ce que tu attends ?
 barkhp 11 captain THE CAPTAIN | LE CAPITAINE : Pull! PULL, you stupid beast! | Tire ! Mais TIRE, stupide bête !
 mercy 1
 fight
@@ -2970,10 +2970,10 @@ meter .6
 mercy 1
 music duel_ice
 bossbar DESIRIS WINTER | DESIRIS WINTER
-hint She wears her ice like armour, and it is thin just AFTER she has cast. Dodge, come close, then {strike} | Sa glace lui sert d'armure, et elle est mince juste APRÈS chaque sort. Esquive, approche, puis {strike}
-hint2 Your blade slides on the ice. Wait until her hands come down, then {strike} | Ta lame glisse sur la glace. Attends que ses mains retombent, puis {strike}
-hint2 A bomb breaks her ice and stuns her: {bomb} at her ghost, then {strike} | Une bombe brise sa glace et l'étourdit : {bomb} sur son fantôme, puis {strike}
-hint2 {dash} over a spell, then strike: a cut after a leap goes through the ice too | {dash} par-dessus un sort, puis frappe : un coup après l'élan traverse aussi la glace
+hint Three diamonds, then THE BIG ONE: she falls, and she gets up casting. Keep room behind you | Trois losanges, puis LE GRAND COUP : elle tombe, et se relève avec une incantation. Garde de la place derrière toi
+hint2 Just AFTER a spell she needs a moment: a WHITE ring at her feet. That is when to come close | Juste APRÈS un sort, il lui faut un instant : un cercle BLANC à ses pieds. C'est là qu'il faut approcher
+hint2 A bomb stuns her: {bomb} at her ghost, then {strike} | Une bombe l'étourdit : {bomb} sur son fantôme, puis {strike}
+hint2 {dash} over a spell, then strike: a cut after a leap is stronger | {dash} par-dessus un sort, puis frappe : un coup après l'élan est plus fort
 arcanahp 31 desiris desiris THE FIRST WINTER | LE PREMIER HIVER
 hinthp 23 desiris The small pieces hold you for a moment, the big ones too long. Free in time? {dash} over her blow, then {strike} | Les petits morceaux te tiennent un instant, les gros trop longtemps. Libre à temps ? {dash} par-dessus son coup, puis {strike}
 barkhp 26 desiris DESIRIS WINTER | DESIRIS WINTER : You do not scream. The others all screamed. | Tu ne cries pas. Les autres criaient tous.
@@ -3683,7 +3683,7 @@ barkhp 31 dollb THE BLACK TWIN | LA JUMELLE NOIRE : Again! Again! | Encore ! Enc
 arcanahp 22 dollr twins:2 THE LAST GAME | LE DERNIER JEU
 barkhp 16 dollr THE RED TWIN | LA JUMELLE ROUGE : We never get tired. Do you? | On n'est jamais fatiguées, nous. Et toi ?
 arcanahp 11 dollr twins:2 THE LAST GAME | LE DERNIER JEU
-hint Three cuts go in, the fourth is parried: watch the diamonds, and breathe. A WHITE ring at their feet: everything goes in | Trois coups passent, le quatrième est paré : regarde les losanges, et souffle. Un cercle BLANC à leurs pieds : tout passe
+hint Three diamonds, then THE BIG ONE: they fall, and they get up casting. A WHITE ring at their feet: no risk at all | Trois losanges, puis LE GRAND COUP : elles tombent, et se relèvent avec une incantation. Un cercle BLANC à leurs pieds : aucun risque
 hint2 The ring comes just AFTER their blow, after a BOMB, and after a leap THROUGH a blow | Le cercle vient juste APRÈS leur coup, après une BOMBE, ou après un bond À TRAVERS un coup
 barkdoll desiris DESIRIS | DESIRIS : The doll again! Strike the one who holds it, before she does it! | Encore la poupée ! Frappe celle qui la tient, avant qu'elle le fasse !
 barkdoll dollb THE BLACK TWIN | LA JUMELLE NOIRE : Where shall I put the needle? | Je la plante où, l'aiguille ?
@@ -4158,7 +4158,7 @@ camera 12 .54 follow
 allow move strike bomb dash sight
 meter .6
 hint A lie casts no SHADOW: hit the one who has one | Un mensonge n'a pas d'OMBRE : frappe celui qui en a une
-hint2 Three cuts in a row, then breathe. LEAP over his blow, or stun him: a bomb at his ghost. And look for the SHADOW | Trois coups de suite, puis souffle. BONDIS par-dessus son attaque, ou étourdis-le : une bombe sur son fantôme. Et cherche l'OMBRE
+hint2 LEAP over his blow, or stun him: a bomb at his ghost. And look for the SHADOW | BONDIS par-dessus son attaque, ou étourdis-le : une bombe sur son fantôme. Et cherche l'OMBRE
 barkhp 30 amblico AMBLICO | AMBLICO : Ask yourself why you cannot remember ever being wrong. | Demande-toi pourquoi tu ne te souviens d'aucune erreur.
 arcanahp 24 amblico amblico THE GARDEN OF LIES | LE JARDIN DES MENSONGES
 barkhp 24 amblico DESIRIS | DESIRIS : Ten swords, and one shadow. That one is real. | Dix épées, une seule ombre. C'est celle-là, la vraie.
@@ -4611,7 +4611,7 @@ allow move strike bomb dash sight
 meter 1
 bossbar THE SEAMSTRESS | LA COUSEUSE
 hint LEAP over the turning thread. When her HEART is open, strike as fast as you can | SAUTE par-dessus le fil qui tourne. Quand son CŒUR est ouvert, frappe aussi vite que tu peux
-hint2 Three cuts wound her, the fourth rings on her brass: when the diamonds are red, breathe | Trois coups la blessent, le quatrième sonne sur son laiton : quand les losanges sont rouges, souffle
+hint2 Three diamonds, then THE BIG ONE. She does not even fall: nothing changes her steps | Trois losanges, puis LE GRAND COUP. Elle ne tombe même pas : rien ne change ses pas
 arcanahp 16 seam seam THE SPRING BREAKS | LE RESSORT CASSE
 barkhp 7 seam THE SEAMSTRESS | LA COUSEUSE : Tickticktickticktick. | Tictictictictictic.
 barkfall desiris DESIRIS | DESIRIS : I cannot slow her. Brass has no blood to chill. This one is yours. | Je ne peux pas la ralentir. Le laiton n'a pas de sang à glacer. Celle-là est pour toi.
@@ -4726,12 +4726,12 @@ allow move strike bomb dash sight
 meter 1
 music duel_king
 bossbar KING DEV | LE ROI DEV
-hint Three cuts in a row go in. On the fourth he steps aside, or he answers: breathe | Trois coups de suite passent. Au quatrième, il s'écarte, ou il répond : souffle
+hint Three diamonds, then THE BIG ONE: he falls, and he gets up in a rage. Be ready to leap ({dash}) | Trois losanges, puis LE GRAND COUP : il tombe, et il se relève furieux. Prépare-toi à bondir ({dash})
 hint2 Some of his blows BEND: look at the whole ghost, the inside of the bend is safe. He never sees BOMBS coming | Certains de ses coups partent EN COURBE : regarde tout le fantôme, l'intérieur est sûr. Il ne voit jamais venir les BOMBES
 barkhp 78 king KING DEV | LE ROI DEV : Left. You always go left when you are angry. | À gauche. Tu vas toujours à gauche quand tu es en colère.
 barkhp 58 king KING DEV | LE ROI DEV : Your father stepped back, too. Just like that. | Ton père a reculé, lui aussi. Exactement comme ça.
 barkfall desiris DESIRIS | DESIRIS : He knows where you will step. He does not know that I am counting his steps. | Il sait où tu vas poser le pied. Il ne sait pas que je compte ses pas, à lui.
-barkfall desiris DESIRIS | DESIRIS : He steps aside, then he talks. A man who talks stands still. Hit him then. | Il s'écarte, puis il parle. Un homme qui parle ne bouge pas. Frappe à ce moment-là.
+barkfall desiris DESIRIS | DESIRIS : When you throw him down, he gets up angry. Do not stand there and admire it. | Quand tu le jettes par terre, il se relève en colère. Ne reste pas là à admirer.
 barkfall desiris DESIRIS | DESIRIS : He has studied you for years. He has had no time to study the two of us. | Il t'étudie depuis des années. Nous deux, il n'a pas eu le temps.
 barkfall desiris DESIRIS | DESIRIS : Get up, Clare. I did not give that snowflake to someone who stays down. | Relève-toi, Clare. Je n'ai pas donné ce flocon à quelqu'un qui reste par terre.
 mercy 38
