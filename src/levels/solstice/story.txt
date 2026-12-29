@@ -4051,9 +4051,12 @@ path 0 -168 0 -192 2.1
 prop kiteoak 5.5 -50 0 1
 prop teaparty 0 -110 200 1
 prop mill 13 -192 0 1
+prop scarepole -4.4 -70 10
+prop scarepole 1.6 -147 0
 build
 flat 0 -8.5 1.6
 flat 5.5 -50 2.2
+flat -4.4 -69 2.1
 flat 0 -174 2.4
 music home
 clare 0 5 180
@@ -4081,7 +4084,32 @@ detail f_tea 0 -107 6
 pups off 0 -174
 think Very small chairs. And a doll with red hair. | De toutes petites chaises. Et une poupée aux cheveux rouges.
 end
-!f_rain when near 0 -178 24
+detail f_sickle 1.6 -142.4 4.4
+allow
+bars 1
+music none
+low 2.0 -145.4 4.7 2.35
+walk 2.95 -144.3
+face 206
+wait .4
+sickle
+wait 3.7
+stance hurt
+wait .9
+stance nothing
+wait .5
+low 2.25 -145.4 3.9 1.85
+wait 1.9
+sickle taken
+wait .6
+think Thank you. I had seen nothing coming. | Merci. Je n'avais rien vu venir.
+wait 1.6
+low off
+bars 0
+music home
+allow move strike bomb dash sight
+end
+!f_rain when near 0 -178 20
 let f_rain
 think It is going to rain. The swallows knew it before I did. | Il va pleuvoir. Les hirondelles l'ont su avant moi.
 end

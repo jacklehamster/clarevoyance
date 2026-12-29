@@ -30,6 +30,7 @@ const float TREAD_R = .95f, TREAD = .33f, PUP_R = .50f;                         
 const float PUP_AHEAD = 8.5f, PUP_SIDE = 3.4f, PUP_SPEED = 8.4f, PUP_FLEES = 10.5f, GIGGLE = 4.3f;
 const float DT_PUP = 1.f / HZ, DOLL_GOES = 17, SAIL_TURN = .34f, FLUSH_T = 7; const int FLUSHED = 34, SKIMMING = 12;
 const float RING_X = 0, RING_Z = -110, RING_R = 15.5f;                                    // the crop circle; the middle of a square of the field, so that it is cut evenly
+const float HIS_X = 2.1f, HIS_Z = -143.4f, HIS_R = 5.2f;                                     // the small clearing of the scarecrow
 const float RISE_D = 15, RISE_PITCH = .36f, RISE_FROM = .95f, RISE_TO = .55f, RISE_EASE = .034f, RISE_AIM = .08f;   // the camera only draws back a little (the user: "on a pas à lever trop la caméra"); between which parts of the radius; how much it looks at the middle
 float sm(float x) { x = clamp(x, 0, 1); return x * x * (3 - 2 * x); }
 Mat cloth(uint32_t c, float e = 0) { return {hex(c), M_CLOTH, e, 0, 0}; }
@@ -44,12 +45,14 @@ void leaf(Builder& b, V3 p, float a, float l, float up, const Mat& m, bool fine)
     const uint32_t k = b.vert(p - s * (w * .5f), n, m); b.vert(p + s * (w * .5f), n, m); b.vert(mid - s * w, n, m); b.vert(mid + s * w, n, m); b.vert(tip, n, m);
     if (fine) b.i.insert(b.i.end(), {k, k + 1, k + 2, k + 1, k + 3, k + 2}); b.i.insert(b.i.end(), {k + 2, k + 3, k + 4}); if (!fine) b.i.insert(b.i.end(), {k, k + 1, k + 4}); }
 // What was left standing in the circle: a thin ring, two eyes that are shut, and a very wide smile. Everything else was laid down.
+bool his(float x, float z, float more = 0) { return std::hypot(x - HIS_X, z - HIS_Z) < HIS_R + more; }
 bool laid(float x, float z) {
+    if (his(x, z)) return true;
     const float u = (x - RING_X) / RING_R, v = (RING_Z - z) / RING_R, r = std::sqrt(u * u + v * v); if (r > 1) return false; if (r > .80f && r < .885f) return false;
     const float ex = std::fabs(u) - .33f, ey = v - .16f, e = std::sqrt(ex * ex + ey * ey); if (ey > -.02f && std::fabs(e - .17f) < .048f) return false;
     const float my = v + .02f, m = std::sqrt(u * u + my * my); return !(my < -.16f && std::fabs(m - .50f) < .055f); }
 void flattened(Builder& b, V3 p, int id, int level) {   // all of it turned the same way round, as one does with a board and a rope
-    static const uint32_t G[3] = {0xa4c2a0, 0x92b690, 0xb4ccb0}; const float dx = p.x - RING_X, dz = p.z - RING_Z, l = std::max(.01f, std::hypot(dx, dz)); const int n = level == 0 ? 4 : 2; for (int j = 0; j < n; j++) { const float a = .30f * (hash2(id, j) - .5f), tx = -dz / l + a * dx / l, tz = dx / l + a * dz / l, L = .75f + .35f * hash2(id, j + 3), w = level == 0 ? .055f : .12f; const V3 o = p + V3{.5f * (hash2(id, j + 7) - .5f), .035f + .05f * hash2(id, j + 5), .4f * (hash2(id, j + 9) - .5f)}, s{-tz * w, .02f, tx * w}, e = o + V3{tx * L, -.02f, tz * L}; b.quad(o - s, o + s, e + s * .4f, e - s * .4f, crop(G[(id + j) % 3])); } }
+    static const uint32_t G[3] = {0xa4c2a0, 0x92b690, 0xb4ccb0}; const bool h = his(p.x, p.z); const float dx = p.x - (h ? HIS_X : RING_X), dz = p.z - (h ? HIS_Z : RING_Z), l = std::max(.01f, std::hypot(dx, dz)); const int n = level == 0 ? 4 : 2; for (int j = 0; j < n; j++) { const float a = .30f * (hash2(id, j) - .5f), tx = -dz / l + a * dx / l, tz = dx / l + a * dz / l, L = .75f + .35f * hash2(id, j + 3), w = level == 0 ? .055f : .12f; const V3 o = p + V3{.5f * (hash2(id, j + 7) - .5f), .035f + .05f * hash2(id, j + 5), .4f * (hash2(id, j + 9) - .5f)}, s{-tz * w, .02f, tx * w}, e = o + V3{tx * L, -.02f, tz * L}; b.quad(o - s, o + s, e + s * .4f, e - s * .4f, crop(G[(id + j) % 3])); } }
 // One plant. `level`: 0 near her, 1 farther, 2 at the end of the field.
 void plant(Builder& b, V3 p, int id, int level) {
     static const uint32_t G[5] = {0x3f7f4c, 0x4f9152, 0x347050, 0x5e9a58, 0x468a62}; const float h = TALL * (.84f + .30f * hash2(id, 1)), a = 6.2832f * hash2(id, 2); const Mat g = crop(G[id % 5]), stem = crop(0x587f4a), silk = crop(0xb04a50), top = crop(0xd8c4b4);
@@ -63,7 +66,7 @@ int tile(int kind, int level) {
     for (float x = -TILE / 2 + row / 2; x < TILE / 2; x += row) for (float z = -TILE / 2 + apart / 2; z < TILE / 2; z += apart) { id++; plant(b, {x + .20f * (hash2(id, 31) - .5f), 0, z + .30f * (hash2(id, 32) - .5f)}, id, level); }
     return m = gfxMesh(b.v, b.i); }
 // The squares that the circle cuts are made one by one, where they stand.
-bool cut(float x, float z) { const float h = TILE / 2, dx = std::max(0.f, std::fabs(x - RING_X) - h), dz = std::max(0.f, std::fabs(z - RING_Z) - h); return std::hypot(dx, dz) < RING_R; }
+bool cut(float x, float z) { const float h = TILE / 2, dx = std::max(0.f, std::fabs(x - RING_X) - h), dz = std::max(0.f, std::fabs(z - RING_Z) - h); const float ex = std::max(0.f, std::fabs(x - HIS_X) - h), ez = std::max(0.f, std::fabs(z - HIS_Z) - h); return std::hypot(dx, dz) < RING_R || std::hypot(ex, ez) < HIS_R; }
 int ringTile(int id, float cx, float cz, int level) {
     static std::map<int, int> made; int& m = made.emplace(id * 3 + level, -1).first->second; if (m >= 0) return m; Builder b; int k = id * 7000; const float row = ROW / 2, apart = level == 2 ? APART * 2 : APART; int line = 0;
     for (float x = -TILE / 2 + row / 2; x < TILE / 2; x += row, line++) for (float z = -TILE / 2 + apart / 2; z < TILE / 2; z += apart) { k++; const V3 p{x + .12f * (hash2(k, 31) - .5f), 0, z + .20f * (hash2(k, 32) - .5f)}; const float X = p.x + cx, Z = p.z + cz; if (laid(X, Z)) { if (line % 2 == 0) flattened(b, {X, 0, Z}, k, level); continue; } if (line % 2 && std::hypot(X - RING_X, Z - RING_Z) > RING_R * .9f) continue; plant(b, {X, 0, Z}, k, level); }   /* what was left standing in it is thicker, or the drawing is not read */

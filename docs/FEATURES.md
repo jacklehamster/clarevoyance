@@ -246,3 +246,4 @@ side place, and goes through every gate of the road) and `tests/test_solstice.cp
 | S115 | Pacing | `make pacing` | A time line of the whole game, with the road before each boss. |
 | S116 | The great field | Start of chapter 9: cross the maize, anywhere between the fences; turn round to see the trail. | The wind goes over it in waves, the leaves lie down where Clare walks; the camera is low and the maize hides what is ahead; two small trails run in front and giggle; in the middle a great crop circle, a table for three, and a drawing that one has to guess. Nobody fights. |
 | S117 | Who made it | The credits, second page. | Story, characters, staging and art direction: Vincent; drawings and programming: Claude; music: Vincent. |
+| S118 | The scarecrow | The end of the great field, on the way to the exit. | He was already near the oak. He lifts his sickle over Clare, cuts an ear of maize, and gives it to her. |
