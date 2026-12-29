@@ -9,7 +9,7 @@ namespace {
 const float FIRST_PAGE = 9, MUSIC_PAGE = 18, PAGE_FADE = .8f, LINE_EVERY = .22f, LEAVE_AFTER = 3;   // seconds; the two pages take turns
 struct Heard { const char *en, *fr; };
 const Heard SONG_AT[] = {{"the title, the great duels, this page", "le titre, les grands duels, cette page"}, {"the King's city", "la ville du Roi"}, {"the King's castle", "le château du Roi"}, {"the garden under the city", "le jardin sous la ville"},
-    {"the creatures", "les créatures"}, {"Deborah's synthesizer", "le synthétiseur de Deborah"}, {"the bridge of the two dolls, and their duel", "le pont des deux poupées, et leur duel"}};
+    {"the creatures", "les créatures"}, {"Deborah's synthesizer, and the sea", "le synthétiseur de Deborah, et la mer"}, {"the bridge of the two dolls, and their duel", "le pont des deux poupées, et leur duel"}};
 const Heard TAKE_AT[] = {{"the Seamstress", "la Couturière"}, {"after the bridge, and Clarisse's record player", "après le pont, et le tourne-disque de Clarisse"}};
 static_assert(sizeof SONG_AT / sizeof *SONG_AT == SONG_COUNT && sizeof TAKE_AT / sizeof *TAKE_AT == TAKE_COUNT, "every song is credited");
 const V4 GOLDT{.93f, .72f, .38f, 1}, PALE{.95f, .94f, .90f, 1}, DIM{.62f, .68f, .82f, 1}, THREAD{.55f, .85f, 1, 1};

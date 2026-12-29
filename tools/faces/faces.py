@@ -440,12 +440,12 @@ def gown(e, talk): return real(clare, e, talk)
 def wheel(e, talk): return real(desiris, e, talk)
 @cast('wheelg', ['calm', 'sad', 'smile', 'surprised', 'tired', 'cold', 'pain', 'shy'])
 def wheelg(e, talk):
-    """the same, with what she had ordered at the optician's (the user's idea): thin, dark, turned up a little at the corners"""
+    """the same, with what she had ordered at the optician's (the user's idea): thin, dark, turned up a little at the corners; both glasses LEVEL (the user saw at once that they were not)"""
     o = ''
-    for q, x, y, w, h in ((-1, 241, 324, 34, 28), (1, 329, 320, 39, 29)):
+    for q, x, y, w, h in ((-1, 241, 322, 34, 28), (1, 328, 322, 37, 28)):
         a = x + q * w; b = x - q * w; d = f'M{b},{y-8} C{b},{y-h+2} {x-q*w*.4:.0f},{y-h} {x+q*w*.35:.0f},{y-h-2} C{x+q*w*.8:.0f},{y-h-4} {a+q*3},{y-h-3} {a+q*5},{y-h+5} C{a+q*3},{y+4} {x+q*w*.7:.0f},{y+h} {x},{y+h} C{x-q*w*.7:.0f},{y+h} {b},{y+14} {b},{y-8}Z'
         o += fill(d, '#dcecf8', 'opacity=".12"') + fill(f'M{x-w*.5:.0f},{y-h*.7:.0f} L{x-w*.05:.0f},{y-h*.75:.0f} L{x-w*.45:.0f},{y+h*.6:.0f} L{x-w*.78:.0f},{y+h*.2:.0f}Z', '#ffffff', 'opacity=".20"') + line(d, '#000000', 5, 'opacity=".16" transform="translate(1,5)" ' + soft(3)) + line(d, '#25304c', 5.4) + line(d, '#8ca0d0', 1.3, 'opacity=".75" transform="translate(-.6,-1.2)"')
-    bridge = 'M274,317 Q282,309 291,315'; return real(desiris, e, talk) + o + line(bridge, '#25304c', 5) + line(bridge, '#8ca0d0', 1.2, 'opacity=".75" transform="translate(0,-1.2)"') + line('M372,294 L384,297', '#25304c', 5)
+    bridge = 'M274,317 Q282.5,309 291,317'; return real(desiris, e, talk) + o + line(bridge, '#25304c', 5) + line(bridge, '#8ca0d0', 1.2, 'opacity=".75" transform="translate(0,-1.2)"') + line('M368,297 L376,298', '#25304c', 5)
 @cast('guard', ['calm', 'pain'])
 def guard(e, talk):
     hurt = e['crease'] > .5; glow = '#ffb84a' if not hurt else '#ff8a5a'; body = 'M300,150 C392,150 418,230 414,300 C410,376 372,430 300,434 C228,430 190,376 186,300 C182,230 208,150 300,150Z'; u, g = new(), new()

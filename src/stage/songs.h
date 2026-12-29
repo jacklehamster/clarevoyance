@@ -14,10 +14,10 @@ const Song SONGS[SONG_COUNT] = {
     {"src/levels/solstice/castle.mid", "Abandoned Castle", 4, 5, {{45, 'x'}, {40, 'h'}, {39, 'o'}, {49, 'h'}, {69, 'h'}}},
     {"src/levels/solstice/garden.mid", "Sewer Garden", 4, 6, {{0, 'x'}, {84, 'o'}, {36, 'h'}}},
     {"src/levels/solstice/drama.mid", "Drama Q", 4, 4, {{24, 'x'}, {72, 'x'}, {96, 'o'}, {127, 'h'}}},
-    {"src/levels/solstice/corner.mid", "Your Corner of the Galaxy", 6, 4, {{36, 'x'}, {127, 'h'}}},   // no band: Deborah plays it alone on her synthesizer (piano in synth.cpp)
+    {"src/levels/solstice/corner.mid", "Your Corner of the Galaxy", 6, 4, {{36, 'x'}, {127, 'h'}}},   // Deborah plays it alone on her synthesizer (piano in synth.cpp); and, slowly, in the sea
     {"src/levels/solstice/rain.mid", "Cheeky Rain", 4, 4, {{48, 'x'}, {39, 'o'}, {54, 'h'}, {49, 'h'}, {69, 'h'}}}};
 const int BEAT_STEPS = 4;                                      // sixteenths
-enum Player { PL_NONE, PL_STRING, PL_BELL, PL_CHOIR, PL_VIOLIN, PL_PAD, PL_BASS };
+enum Player { PL_NONE, PL_STRING, PL_BELL, PL_CHOIR, PL_VIOLIN, PL_PAD, PL_BASS, PL_KEYS };
 struct Part { Player who; float gain; };
 struct Band { SongId song; int start, from, to; float bpm; Part part[V_COUNT]; float drum; const char *skin, *tick; bool mirror; Part twin = {PL_NONE, 0}; int late = 0, up = 0; };   // bars: where it begins, then the part that goes round. twin: somebody who says the first voice again on the other side, so many sixteenths late, so many semitones higher
 const Band BANDS[] = {    // the order of the tunes, from TUNE_KNIGHTS on (synth.h)
@@ -50,7 +50,9 @@ const Band BANDS[] = {    // the order of the tunes, from TUNE_KNIGHTS on (synth
     // the Captain and his dragon: low strings that march, a horn of voices above
     {SONG_KNIGHTS, 100, 16, 216, 160, {{PL_CHOIR, .044f}, {PL_VIOLIN, .092f}, {PL_NONE, 0}, {PL_STRING, .470f}, {PL_PAD, .056f}, {PL_BASS, .098f}}, .21f, "x..x..o..x..", "h.....h.h...", false},
     // the bridge of the twins: "Cheeky Rain" on a toy piano, at the speed it was written
-    {SONG_RAIN, 0, 0, 32, 206, {{PL_BELL, .062f}, {PL_NONE, 0}, {PL_STRING, .420f}, {PL_NONE, 0}, {PL_NONE, 0}, {PL_NONE, 0}}, .15f, "", "", false}};
+    {SONG_RAIN, 0, 0, 32, 206, {{PL_BELL, .062f}, {PL_NONE, 0}, {PL_STRING, .420f}, {PL_NONE, 0}, {PL_NONE, 0}, {PL_NONE, 0}}, .15f, "", "", false},
+    // the two of them in the sea: what Deborah played at Clarisse's, slow and low: her keys, a harp, and a bow that sings the tune with her
+    {SONG_CORNER, 0, 0, 40, 84, {{PL_KEYS, .058f}, {PL_STRING, .085f}, {PL_PAD, .046f}, {PL_NONE, 0}, {PL_NONE, 0}, {PL_NONE, 0}}, 0, "", "", false, {PL_VIOLIN, .013f}, 0, 0}};
 const int BAND_COUNT = sizeof BANDS / sizeof *BANDS;
 // ---- recordings: the songs whose notes we do not have. Played as they are; only their speed (hence their pitch) and their loudness change.
 struct Take { const char *file, *title; float speed, gain; };

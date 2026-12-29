@@ -88,7 +88,7 @@ const V4 BLUE{.34f, .82f, 1.55f, 1}, GOLD{1.75f, .98f, .30f, 1};
 const char* KINDS[K_COUNT] = {"guard", "lancer", "archer", "brute", "hiri", "helper", "spirolo", "dollr", "dollb", "amblico", "king", "seam", "desiris", "mad", "man", "mochi", "boar", "scrap", "bear", "captain", "bone", "match", "grub", "mite", "lampion", "dummy"};
 const int KIND_SHEET[K_COUNT] = {SH_GUARD, SH_LANCER, SH_ARCHER, SH_BRUTE, SH_HIRI, SH_HELPER, SH_SPIROLO, SH_DOLLR, SH_DOLLB, SH_AMBLICO, SH_KING, SH_SEAM, SH_DESIRIS, SH_MAD, SH_MAN, SH_CAT, SH_BOAR, SH_SCRAP, SH_BEAR, SH_CAPTAIN, SH_BONES, SH_MATCH, SH_GRUB, SH_GRUB, SH_LAMPION, SH_GUARD};
 const char* SETS[SET_COUNT] = {"plaza", "road", "court", "lake", "bridge", "mirrors", "north", "hoop", "lab", "city", "orchard", "wires", "till"}; const float SEW_R[SET_COUNT] = {31, 14.5f, 19, 19, 16, 17, 19, 21, 18, 30, 21, 60, 30};
-const char* TUNES[TUNE_COUNT] = {"none", "dream", "road", "court", "lake", "bridge", "mirror", "king", "home", "loom", "knights", "duel_hands", "duel_cat", "duel_ice", "duel_dolls", "duel_glass", "duel_king", "knights_end", "city", "garden", "castle", "beast", "beast_asleep", "duel_chain", "rain", "army", "fall"};
+const char* TUNES[TUNE_COUNT] = {"none", "dream", "road", "court", "lake", "bridge", "mirror", "king", "home", "loom", "knights", "duel_hands", "duel_cat", "duel_ice", "duel_dolls", "duel_glass", "duel_king", "knights_end", "city", "garden", "castle", "beast", "beast_asleep", "duel_chain", "rain", "sea", "army", "fall"};
 const float FORK_Z = -11.5f, FORK_SIDE = .6f, FORK_END = -13;   // the last fork: past the signpost, the side she is on is her choice
 const float WIRE_Y = .12f;   // the thread that turns
 const float CREDITS_TIME = 3;              // before SPACE may leave them

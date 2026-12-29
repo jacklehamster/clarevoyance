@@ -62,6 +62,7 @@ void part(const Part& p, float semi, float pan, float len, float hum) {
     case PL_VIOLIN: play(I_BOW, f, g, pan, len + .08f, 0, 0, .6f); break;
     case PL_PAD: play(I_PAD, f, g, pan, len + .5f, .5f, 0, .7f); break;
     case PL_BASS: play(I_BASS, f, g * .5f, 0, len + .2f, 0, 0, .1f); play(I_PLUCK, f, g, pan, std::min(1.8f, len + .5f), .4f, 0, .3f); break;
+    case PL_KEYS: play(I_KEYS, f, g, pan, len + .9f, .25f, 0, .5f); break;
     default: break; } }
 int songStep(const Band& b, int n) { const int bar = SONGS[b.song].beats * BEAT_STEPS, first = (b.to - b.start) * bar, round = (b.to - b.from) * bar; return n < first ? b.start * bar + n : b.from * bar + (n - first) % round; }
 void drum(char what, float g) {

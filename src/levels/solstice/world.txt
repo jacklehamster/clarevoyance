@@ -2758,78 +2758,145 @@ end
 when talk sleeper
 say sleeper Somebody asleep | Quelqu'un qui dort : Five minutes... | Cinq minutes...
 end
-when near 0 -4.6 1.5
-!swim bars 1
-!swim say desiris [calm] DESIRIS WINTER | DESIRIS WINTER : I would like to touch it. | Je voudrais la toucher.
-!swim line [sad] The wheels won't go any farther. | Les roues ne vont pas plus loin.
-!swim say desiris [sad] DESIRIS WINTER | DESIRIS WINTER : I know. | Je sais.
-!swim wait .8
-!swim line [determined] Then I will carry you. | Alors je vais vous porter.
-!swim say desiris [shy] DESIRIS WINTER | DESIRIS WINTER : You will do nothing of the kind. | Tu n'en feras rien.
-!swim wait 1.1
-!swim say desiris [shy] DESIRIS WINTER | DESIRIS WINTER : ...Mind my hair. | ...Attention à mes cheveux.
-!swim ?sees say desiris [calm] DESIRIS WINTER | DESIRIS WINTER : And hold my glasses. | Et tiens-moi mes lunettes.
-!swim fade 0 0 0 1 .7
-!swim wait .9
-!swim ?sees let dry 1
-!swim let sees 0
-!swim push nothing
-!swim gone runner
-!swim stance away
-!swim actor desiris wheel 1.6 -4.4 30
-!swim pose desiris empty
-!swim actor both carry 0 -5.0 180
-!swim pose both run
-!swim move both 0 -8.9 .8
-!swim camera 8.4 .13 0 -7.4 .5
-!swim fade 0 0 0 0 1.2
-!swim wait 5.4
-!swim pose both idle
-!swim wait 1.0
-!swim say desiris [surprised] DESIRIS WINTER | DESIRIS WINTER : It is cold. And it does not obey me. | Elle est froide. Et elle ne m'obéit pas.
-!swim line [smile] Shall we go back? | On rentre ?
-!swim say desiris [smile] DESIRIS WINTER | DESIRIS WINTER : Never. | Jamais.
-!swim fade 0 0 0 1 .7
-!swim wait .9
-!swim gone both
-!swim actor desiris wheel 7 1.6 30
-!swim pose desiris empty
-!swim actor swims afloat .45 -9.7 0
-!swim lift swims -.24
-!swim noshadow swims
-!swim actor her gown -.62 -9.7 70
-!swim camera 6.0 .30 0 -9.8 -.2
-!swim fade 0 0 0 0 1.2
-!swim wait 2.6
-!swim say desiris [smile] DESIRIS WINTER | DESIRIS WINTER : My legs weigh nothing. The sea is carrying me. | Mes jambes ne pèsent rien. C'est la mer qui me porte.
-!swim wait 1.0
-!swim say desiris [surprised] DESIRIS WINTER | DESIRIS WINTER : Do not let go of me. | Ne me lâche pas.
-!swim line [smile] I let go of you a minute ago. | Je vous ai lâchée il y a une minute.
-!swim wait 1.4
-!swim say desiris [smile] DESIRIS WINTER | DESIRIS WINTER : ...I am laughing. Do you hear? | ...Je ris. Tu entends ?
-!swim line [sad] I hear. | J'entends.
-!swim wait 2.4
-!swim fade 0 0 0 1 1.0
-!swim wait 1.2
-!swim gone her
-!swim gone swims
-!swim wait .8
-!swim ?dry let sees 1
-!swim stance nothing
-!swim clare 0 -3.6 0
-!swim actor desiris wheel 0 -2.8 0
-!swim push desiris
-!swim camera 11 .09 follow 1.6
-!swim fade 0 0 0 0 1.0
-!swim wait 1.2
-!swim ?has_towel line [calm] Here. I have brought a towel. | Tenez. J'ai apporté une serviette.
-!swim ?has_towel say desiris [surprised] DESIRIS WINTER | DESIRIS WINTER : You had seen this coming. | Tu l'avais vu venir.
-!swim ?has_towel line [smile] No. I was hoping for it. | Non. Je l'espérais.
-!swim ?has_towel let has_towel 0
-!swim say desiris [calm] DESIRIS WINTER | DESIRIS WINTER : If you tell anybody, I will bury you under a glacier. | Si tu le racontes à quelqu'un, je t'ensevelis sous un glacier.
-!swim line [smile] You no longer have a glacier. | Vous n'avez plus de glacier.
-!swim say desiris [smile] DESIRIS WINTER | DESIRIS WINTER : I will borrow one. | J'en emprunterai un.
-!swim bars 0
+# The two of them in the water, as often as they like (the user asked for it): the words are never the same, and in the end there are none.
+# The later ones come first in this list, so that the one that has just been played does not start the next.
+block seain
+fade 0 0 0 1 .7
+wait .9
+music sea
+?sees let dry 1
+let sees 0
+push nothing
+gone runner
+stance away
+actor desiris wheel 1.6 -4.4 30
+pose desiris empty
+actor both carry 0 -5.0 180
+pose both run
+move both 0 -8.9 .8
+camera 8.4 .13 0 -7.4 .5
+fade 0 0 0 0 1.2
+wait 5.4
+pose both idle
+wait 1.0
+end
+block seafloat
+fade 0 0 0 1 .7
+wait .9
+gone both
+actor desiris wheel 7 1.6 30
+pose desiris empty
+actor swims afloat .45 -9.7 0
+lift swims -.24
+noshadow swims
+actor her gown -.62 -9.7 70
+camera 6.0 .30 0 -9.8 -.2
+fade 0 0 0 0 1.2
+wait 2.6
+end
+block seaout
+music none
+fade 0 0 0 1 1.0
+wait 1.2
+gone her
+gone swims
+wait .8
+?dry let sees 1
+stance nothing
+clare 0 -3.0 0
+actor desiris wheel 0 -2.2 0
+push desiris
+camera 11 .09 follow 1.6
+fade 0 0 0 0 1.0
+wait 1.2
+end
+?swim3 when near 0 -4.6 1.5
+bars 1
+wait .5
+use seain
+use seafloat
+wait 15.0
+use seaout
+bars 0
+end
+?swim2 !swim3 when near 0 -4.6 1.5
+bars 1
+say desiris [calm] DESIRIS WINTER | DESIRIS WINTER : The water will not have got any warmer. | L'eau ne sera pas plus chaude.
+line [smile] We don't have to. | On n'est pas obligées.
+say desiris [shy] DESIRIS WINTER | DESIRIS WINTER : That is not what I said. | Je n'ai pas dit ça.
+use seain
+say desiris [calm] DESIRIS WINTER | DESIRIS WINTER : You are not even looking where you walk. | Tu ne regardes même pas où tu marches.
+line [smile] No. | Non.
+use seafloat
+say desiris [calm] DESIRIS WINTER | DESIRIS WINTER : Look up. | Regarde en haut.
+line [calm] There is nothing there. | Il n'y a rien.
+say desiris [smile] DESIRIS WINTER | DESIRIS WINTER : Exactly. Nobody is coming. | Justement. Personne ne vient.
+wait 2.6
+say desiris [shy] DESIRIS WINTER | DESIRIS WINTER : Leave your hand there. | Laisse ta main là.
+line [smile] It is there. | Elle y est.
+wait 4.2
+use seaout
+say desiris [calm] DESIRIS WINTER | DESIRIS WINTER : One of these days I will carry you. | Un jour, c'est moi qui te porterai.
+line [smile] I will wait. | J'attendrai.
+bars 0
+let swim3 1
+end
+?swim !swim2 when near 0 -4.6 1.5
+bars 1
+say desiris [calm] DESIRIS WINTER | DESIRIS WINTER : Again. | Encore.
+line [smile] You were going to bury me under a glacier. | Vous deviez m'ensevelir sous un glacier.
+say desiris [shy] DESIRIS WINTER | DESIRIS WINTER : Only if you tell. You have not told. | Seulement si tu racontes. Tu n'as pas raconté.
+use seain
+use seafloat
+say desiris [surprised] DESIRIS WINTER | DESIRIS WINTER : My arms are moving by themselves. | Mes bras bougent tout seuls.
+line [calm] You can swim. | Vous savez nager.
+say desiris [surprised] DESIRIS WINTER | DESIRIS WINTER : They can. Nobody had told me. | Eux, oui. Personne ne m'avait prévenue.
+line [smile] Then I may let go of you? | Alors je peux vous lâcher ?
+say desiris [shy] DESIRIS WINTER | DESIRIS WINTER : ...No. | ...Non.
+wait 3.2
+say desiris [calm] DESIRIS WINTER | DESIRIS WINTER : I can hear your heart. The water carries it. | J'entends ton cœur. L'eau me l'apporte.
+line [doubt] It is the waves. | Ce sont les vagues.
+say desiris [smile] DESIRIS WINTER | DESIRIS WINTER : It is not the waves. | Ce ne sont pas les vagues.
+wait 4.0
+use seaout
+say desiris [smile] DESIRIS WINTER | DESIRIS WINTER : You have sand everywhere. | Tu as du sable partout.
+line [smile] So have you. | Vous aussi.
+bars 0
+let swim2 1
+end
+!swim when near 0 -4.6 1.5
+bars 1
+say desiris [calm] DESIRIS WINTER | DESIRIS WINTER : I would like to touch it. | Je voudrais la toucher.
+line [sad] The wheels won't go any farther. | Les roues ne vont pas plus loin.
+say desiris [sad] DESIRIS WINTER | DESIRIS WINTER : I know. | Je sais.
+wait .8
+line [determined] Then I will carry you. | Alors je vais vous porter.
+say desiris [shy] DESIRIS WINTER | DESIRIS WINTER : You will do nothing of the kind. | Tu n'en feras rien.
+wait 1.1
+say desiris [shy] DESIRIS WINTER | DESIRIS WINTER : ...Mind my hair. | ...Attention à mes cheveux.
+?sees say desiris [calm] DESIRIS WINTER | DESIRIS WINTER : And hold my glasses. | Et tiens-moi mes lunettes.
+use seain
+say desiris [surprised] DESIRIS WINTER | DESIRIS WINTER : It is cold. And it does not obey me. | Elle est froide. Et elle ne m'obéit pas.
+line [smile] Shall we go back? | On rentre ?
+say desiris [smile] DESIRIS WINTER | DESIRIS WINTER : Never. | Jamais.
+use seafloat
+say desiris [smile] DESIRIS WINTER | DESIRIS WINTER : My legs weigh nothing. The sea is carrying me. | Mes jambes ne pèsent rien. C'est la mer qui me porte.
+wait 1.0
+say desiris [surprised] DESIRIS WINTER | DESIRIS WINTER : Do not let go of me. | Ne me lâche pas.
+line [smile] I let go of you a minute ago. | Je vous ai lâchée il y a une minute.
+wait 1.4
+say desiris [smile] DESIRIS WINTER | DESIRIS WINTER : ...I am laughing. Do you hear? | ...Je ris. Tu entends ?
+line [sad] I hear. | J'entends.
+wait 2.4
+use seaout
+?has_towel line [calm] Here. I have brought a towel. | Tenez. J'ai apporté une serviette.
+?has_towel say desiris [surprised] DESIRIS WINTER | DESIRIS WINTER : You had seen this coming. | Tu l'avais vu venir.
+?has_towel line [smile] No. I was hoping for it. | Non. Je l'espérais.
+?has_towel let has_towel 0
+say desiris [calm] DESIRIS WINTER | DESIRIS WINTER : If you tell anybody, I will bury you under a glacier. | Si tu le racontes à quelqu'un, je t'ensevelis sous un glacier.
+line [smile] You no longer have a glacier. | Vous n'avez plus de glacier.
+say desiris [smile] DESIRIS WINTER | DESIRIS WINTER : I will borrow one. | J'en emprunterai un.
+bars 0
 let swim 1
 end
 explore

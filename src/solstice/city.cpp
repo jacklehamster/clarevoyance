@@ -178,7 +178,7 @@ void square(Set& s, Builder& b) {
     for (int q = -1; q <= 1; q += 2) { bench(s, b, {q * 9.6f, 0, -7.4f}, q * -PI / 4 * 3 + PI); bench(s, b, {q * 9.8f, 0, -25.4f}, q * -PI / 4); lampPost(b, {q * 9.0f, 0, 1.5f}); s.solids.push_back({q * 9.0f, 1.5f, .16f}); }
     // tables in the sun, in front of the cafe
     for (int k = 0; k < 3; k++) { const V3 p{-9.6f + (k & 1) * 1.2f, 0, 1.2f - k * 2.9f + 1}; if (k == 2) continue; roundTable(s, b, p, mt(0xf2f0ea, M_LACQUER), mt(0xa8b0b4, M_METAL), mt(0xa87444, M_BARK)); b.tube(p, p + V3{0, 2.35f, 0}, .025f, .025f, 7, iron); for (int j = 0; j < 8; j++) { const float a = j * PI / 4, a2 = a + PI / 4; const V3 t = p + V3{0, 2.55f, 0}; b.tri(t, t + V3{std::sin(a) * 1.35f, -.42f, std::cos(a) * 1.35f}, t + V3{std::sin(a2) * 1.35f, -.42f, std::cos(a2) * 1.35f}, mt(j & 1 ? 0xf0e8d8 : 0xc03a34, M_FABRIC)); } }
-    for (int k = 0; k < 15; k++) { const float x = 3.4f + 3.4f * h2(k, 1), z = -4.6f + 3.2f * h2(k, 2); turned(b, {x, 0, z}, h2(k, 3) * 6, [&] { const Mat g = mt(k % 4 ? 0x8a94a0 : 0xdcdcda); b.ball({0, .13f, 0}, {.065f, .07f, .12f}, 8, g); b.ball({0, .23f, .09f}, {.036f, .04f, .04f}, 7, mt(0x5a6a70)); b.tri({-.03f, .15f, -.08f}, {.03f, .15f, -.08f}, {0, .12f, -.24f}, g); }); } }
+}      // the pigeons: pigeons.cpp
 
 // ---------------------------------------------------------------- the market
 void stall(Set& s, Builder& b, V3 p, float yaw, int kind) {
