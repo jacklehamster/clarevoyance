@@ -12,11 +12,12 @@ P7 = dict(
     spouse=dict(skin=('#e2a680', '#bc7a56', '#783c26'), hair=('#5a1c08', '#a8481c', '#d8743a', '#f8b880'), coat=('#5c4426', '#2a1c0e'), ground='#0c2c1e', jaw=13, down=8, tip=10, iris=('#142c14', '#4c8838', '#b8e090'), old=.3, cut='a', beard=1.5, tache=1.3, blush='#d8503c'),
     consort=dict(skin=('#f0c8aa', '#d49c7c', '#925440'), hair=('#381404', '#7c3a16', '#b4642e', '#eca868'), coat=('#c05628', '#64220c'), ground='#3a1408', jaw=9, down=1, tip=8, iris=('#2c1604', '#85501c', '#e0ac60'), old=.25, cut='c', woman=1, freckles=26),
     pip=dict(skin=('#c08a62', '#985e3e', '#5a2c1c'), hair=('#0e0806', '#2c1a10', '#54361f', '#94704c'), coat=('#5a8ed0', '#26467c'), ground='#101e3c', iris=('#1c1008', '#5c3818', '#c09058'), old=0, cut='curls', kid=1, full=.5, nose=.4),
-    iron=dict(skin=('#83553a', '#623a28', '#32170f'), hair=('#605c66', '#a09ca6', '#d0ccd4', '#ffffff'), coat=('#7c1622', '#3a0810'), ground='#1c222e', jaw=3, down=7, tip=1, iris=('#1c0c06', '#6a3c1c', '#d09858'), old=.35, full=1, nose=.8, cut='locs', woman=1, steel=1))
-ASK = dict(glut=['calm', 'smile', 'sad', 'angry'], waltz=['calm', 'smile', 'sad', 'cold'], coward=['worried', 'surprised', 'calm', 'sad'], spouse=['angry', 'calm', 'sad'], consort=['angry', 'calm', 'smile'], pip=['calm', 'sad', 'smile'], iron=['cold', 'calm', 'angry', 'sad'])
+    iron=dict(skin=('#83553a', '#623a28', '#32170f'), hair=('#605c66', '#a09ca6', '#d0ccd4', '#ffffff'), coat=('#7c1622', '#3a0810'), ground='#1c222e', jaw=3, down=7, tip=1, iris=('#1c0c06', '#6a3c1c', '#d09858'), old=.35, full=1, nose=.8, cut='locs', woman=1, steel=1),
+    lampman=dict(skin=('#f0c4a4', '#cc9474', '#84503e'), hair=('#8c8478', '#cac2b4', '#eee8dc', '#ffffff'), coat=('#474264', '#211d38'), ground='#241c3c', jaw=4, down=9, tip=6, iris=('#26343c', '#5c8494', '#c0dce4'), old=1.9, cut='crop', beard=.75, tache=2.2, blush='#dc6450'))      # no king: the Lanternman, the day his lantern went out
+ASK = dict(glut=['calm', 'smile', 'sad', 'angry'], waltz=['calm', 'smile', 'sad', 'cold'], coward=['worried', 'surprised', 'calm', 'sad'], spouse=['angry', 'calm', 'sad'], consort=['angry', 'calm', 'smile'], pip=['calm', 'sad', 'smile'], iron=['cold', 'calm', 'angry', 'sad'], lampman=['calm', 'smile', 'worried', 'sad', 'tears', 'surprised'])
 def enrol(g):
     globals().update({k: v for k, v in g.items() if not k.startswith('__')}); assert not set(P7) & set(CAST)
-    for n in P7: CAST[n] = (ASK[n], lambda e, talk, n=n: sovereign(n, e, talk)); HEAD[n] = dict(pip=-40, coward=-26, iron=-44, waltz=-44).get(n, -34)
+    for n in P7: CAST[n] = (ASK[n], lambda e, talk, n=n: sovereign(n, e, talk)); HEAD[n] = dict(pip=-40, coward=-26, iron=-44, waltz=-44, lampman=-14).get(n, -34)
 def sign(n):
     """what is couched in gold behind each of them: what they are remembered for"""
     def f(i):
@@ -25,6 +26,7 @@ def sign(n):
         if n == 'waltz': return line('M296,146 V112 L312,107 V140', '#e2b04e', 2.2) + ell(292, 146, 5, 3.8, '#e2b04e') + ell(308, 140, 5, 3.8, '#e2b04e') if o else ell(300, 126, 3.4, 3.4, '#a8d4f0')
         if n == 'coward': return line('M289,126 C294,117 306,117 311,126 C306,135 294,135 289,126Z', '#e2b04e', 2) + ell(300, 126, 4, 4, '#e2b04e') if o else line('M300,108 V146', '#8a7030', 2)
         if n in ('spouse', 'consort'): return line('M300,144 C284,132 286,114 300,122 C314,114 316,132 300,144Z M300,120 L295,129 L304,134 L299,143', '#e2b04e', 2) if o else line('M294,112 L306,140 M306,112 L294,140', '#d0583a', 2.4)
+        if n == 'lampman': return line('M300,146 V108 M292,116 L300,106 L308,116', '#ffb84a', 2)      # as on his lantern
         if n == 'pip': return turn(12 * (i % 3 - 1), 300, 126, '<rect x="291" y="117" width="18" height="18" fill="none" stroke="#e2b04e" stroke-width="2"/>') if o else ell(300, 126, 6, 6, '#d85a50')
         return line('M300,150 V106 M292,138 H308', '#dfe6f0', 2.4) if o else gem(300, 126, 3, 3, '#b03040')
     return f
@@ -58,9 +60,17 @@ def robe(n, c, r):
     if n == 'coward':      # a ruff to hide in
         for k in range(17): t = (k - 8) / 8.5; x, y = 302 + 158 * math.sin(t * 1.35), 494 + 26 * math.cos(t * 1.35); o += cloth(f'M{302+t*46:.0f},{470} C{x-24:.0f},{y-34:.0f} {x-30:.0f},{y+20:.0f} {x:.0f},{y+24:.0f} C{x+30:.0f},{y+20:.0f} {x+24:.0f},{y-34:.0f} {302+t*46:.0f},470Z', '#fbf8f0' if k % 2 else '#ddd6c8', '#a89c8c')
     if n == 'consort': o += cloth('M226,494 C250,560 354,560 380,494 L398,508 L384,700 H222 L206,508Z', '#f6ead2', '#c0a888') + braid('M210,508 C246,580 360,580 394,508', 5) + line('M264,600 h16 M330,640 h14 M288,664 h12', '#c86a3a', 3)
+    if n == 'lampman':      # the coat of the King's soldiers, too large and unbuttoned, and under it what he had on when they came for him
+        o = cloth('M206,480 C250,520 350,520 396,480 L420,700 H180Z', '#c08a44', '#74501e') + ''.join(line(f'M{x-5},{y-4} L{x},{y+3} L{x+5},{y-4}', '#7e5420', 2, 'opacity=".7"') for j, y in enumerate(range(560, 700, 17)) for x in range(236 + j % 2 * 8, 372, 16)) + cloth('M244,452 C266,484 338,484 358,452 L374,500 C340,532 262,532 230,500Z', '#d8a45c', '#8c6024') + ''.join(line(f'M{252+i*12},{486+(4-abs(i-4))*2} l{(i-4)*1.2:.1f},28', '#8c6024', 2, 'opacity=".6"') for i in range(9))
+        o += cloth('M232,470 C176,500 112,520 82,574 L56,700 H250 C238,640 228,560 232,470Z', a, b) + cloth('M372,470 C428,500 492,524 520,578 L544,700 H356 C368,640 380,560 372,470Z', a, b) + cloth('M232,470 C204,486 190,500 184,520 L222,560 L214,584 L246,640 C236,580 230,530 232,470Z', '#5a5480', b) + cloth('M372,470 C398,486 414,500 420,520 L384,560 L392,584 L360,640 C368,580 374,530 372,470Z', '#5a5480', b)
+        for s in (-1, 1): o += cloth(f'M{300+s*110},506 C{300+s*160},500 {300+s*216},530 {300+s*228},580 C{300+s*190},586 {300+s*140},570 {300+s*110},506Z', '#e0b04a', '#8a5a1c') + ''.join(line(f'M{300+s*(134+i*14)},{572+i*2} v26', '#e0b04a', 5) for i in range(7))
     if n == 'iron':
         o += cloth('M206,498 C250,548 356,548 398,498 L440,540 L420,700 H186 L164,540Z', '#b8c2d0', '#586274', 'M330,540 L398,500 L440,540 L420,700 H340Z') + line('M302,540 V700', '#e2b04e', 5) + ''.join(cloth(f'M{300+s*112},500 C{300+s*170},490 {300+s*226},530 {300+s*232},592 C{300+s*190},606 {300+s*140},584 {300+s*104},548Z', '#ccd4e0', '#5c6678') + line(f'M{300+s*120},528 C{300+s*170},530 {300+s*204},556 {300+s*216},590', '#ffffff', 2, 'opacity=".6"') for s in (-1, 1)) + ''.join(ell(x, 566, 5, 5, '#e2b04e') for x in (206, 238, 368, 398))
     return o
+def tufts(pal, r):
+    """a winter under a lantern: nobody has combed it"""
+    top = ((206, 214, -14), (216, 184, -18), (238, 160, -16), (264, 146, -10), (290, 140, -4), (316, 140, 8), (342, 146, 14), (366, 158, 18), (386, 180, 18), (396, 208, 14))
+    return ''.join(rib([(x - dx, y + 34), (x - dx * .2, y + 4), (x + dx * .5, y - 14), (x + dx * 1.5, y - 22 + 7 * (k % 3))], 34, pal, r, 'taper') for k, (x, y, dx) in enumerate(top)) + ''.join(rib([(300 + (x - 300) * .8, 146), (x - dx * .4, 160), (x + dx * .3, 182), (x + dx, 206 + 9 * (k % 3))], 24, pal, r, 'taper') for k, (x, dx) in enumerate(((228, -8), (250, -12), (274, 8), (298, -10), (322, 14), (346, -6), (370, 14))))
 def sovereign(n, e, talk):
     c = P7[n]; r = random.Random(sum(map(ord, n))); woman, kid, k = c.get('woman'), c.get('kid'), c['old']; s1, s2, s3 = c['skin']; pal = c['hair']
     m = dict(WOMAN if woman or kid else MAN, face=CHILD if kid else skull(c['jaw'], c['down'], c['tip'])); m.update(skin=s1, sk2=s2, sk3=s3, blush=c.get('blush', mix(s1, '#d04838', .5)), iris=c['iris'], lash=mix(s3, '#0a0606', .75), brow=mix(pal[1], '#101018', .1), lip=mix(s2, '#b02c38', .55), lipi=mix(s3, '#200808', .6), freckles=c.get('freckles', 0), undero=.32, full=c.get('full', 0), slant=dict(glut=-3, coward=-7, waltz=8, iron=6, pip=0).get(n, 3))
@@ -70,7 +80,8 @@ def sovereign(n, e, talk):
     w = dict(b=c['cut'], m=m, beard=c.get('beard', 0), tache=c.get('tache', 0)); under, over = folk.whiskers(m, pal, w, r) if not (woman or kid) else ('', ''); m['marks'] = (folk.age(m, k) if k else '') + under; m['lip_over'] = over
     if n == 'iron': m['marks'] += line('M348,262 L362,300 M366,342 L374,382', mix(s3, '#a02c30', .4), 3.4) + line('M349,262 L363,300 M367,342 L375,382', '#ffe8dc', 1.2, 'opacity=".8"')      # where somebody touched her, once
     if n in ('glut', 'spouse'): m['marks'] += ell(238, 366, 22, 14, '#d8402c', 'opacity=".34" ' + soft(9)) + ell(368, 366, 16, 12, '#d8402c', 'opacity=".30" ' + soft(5))
-    o, h1 = folk.locks(n, w, m, pal, r); o = medallion(sign(n), 16, c['ground'], '#e2b04e' if n != 'iron' else '#c4ccd8') + o
+    if n == 'lampman': m.update(bw=11, brow='#d8d0c2', eh=15, ew=27, slant=-6)
+    o, h1 = folk.locks(n, w, m, pal, r); h1 += tufts(pal, r) if n == 'lampman' else ''; o = medallion(sign(n), 16, c['ground'], '#e2b04e' if n != 'iron' else '#c4ccd8') + o
     if n == 'consort': o = medallion(sign(n), 16, c['ground'])
     if n == 'consort':      # one bun on each side
         for x, y in ((186, 300), (418, 292)):
@@ -78,4 +89,4 @@ def sovereign(n, e, talk):
     body = neck(m, 14 if n in ('glut', 'spouse') else -6 if kid else 0) + robe(n, c, r)
     if kid: body = f'<g transform="translate(300,470) scale(.80) translate(-300,-466)">{body}</g>'
     ear = ell(207, 336, 15, 26, s2) + ell(209, 336, 9, 18, s3, 'opacity=".45" ' + soft(3)) + ell(204, 334, 6, 15, s1, 'opacity=".55" ' + soft(3))
-    return look_left(o + body + turn(dict(glut=4, coward=-3, pip=5, waltz=5).get(n, 2), 300, 430, ear + head(m, e, talk) + h1 + crown(n, c)))
+    return look_left(o + body + turn(dict(glut=4, coward=-3, pip=5, waltz=5).get(n, 2), 300, 430, ear + head(m, e, talk) + h1 + (crown(n, c) if n != 'lampman' else '')))

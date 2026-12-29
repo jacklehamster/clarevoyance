@@ -58,6 +58,110 @@ end
 # the sixth, which ends with a kidnapping, and the eleventh, after which nobody fights any more.
 # THE DOOR (`way`): Clare may walk out with nothing. No text ever says so. The next three things are then sure to be others, and
 # whoever finishes the story without ever taking anything sees the last scene of this file (`?untouched`).
+# The Lanternman, at the end of the first road. She has struck him down, like the others:
+block lanternfalls
+allow
+bars 1
+actor dying guard 1.6 -42.5 -30
+pose dying hurt
+camera 7.5 .36 .6 -42
+walk -.9 -42.1
+face 100
+line [worried] You there. Breathe. Who sent you? | Toi. Respire. Qui vous a envoyés ?
+say dying [pain] THE LANTERNMAN | LE LANTERNIER : The palace. They told us: a red-haired girl, on this road. Stop her. | Le palais. On nous a dit : une fille rousse, sur cette route. Arrêtez-la.
+line [surprised] But I am coming to save the King! And I told no one. | Mais je viens sauver le Roi ! Et je n'en ai parlé à personne.
+say dying [pain] THE LANTERNMAN | LE LANTERNIER : He said you would say that, too. | Il a dit que tu dirais ça aussi.
+line [worried] Then there is a traitor beside the King. He gives the orders, and he knows that I am coming. | Alors il y a un traître à côté du Roi. C'est lui qui donne les ordres, et il sait que j'arrive.
+say dying [pain] THE LANTERNMAN | LE LANTERNIER : Put out... the lamps. The beast comes to the light. | Éteins... les lampes. La bête vient à la lumière.
+line [surprised] What beast? | Quelle bête ?
+gone dying
+end
+# Or she has waited, and his lantern has gone out by itself: there was somebody underneath.
+block lanternout
+allow
+bars 1
+music beast_asleep
+camera 7.5 .36 .6 -42
+walk -.9 -42.1
+face 100
+sfx sew
+gone home1
+actor lampman lampman 1.6 -42.5 -30
+pose lampman kneel
+wait 1.8
+line [surprised] There was somebody underneath. | Il y avait quelqu'un, dessous.
+pose lampman hands
+say lampman [worried] AN OLD MAN | UN VIEIL HOMME : Where am I? Whose coat is this? | Où je suis ? C'est à qui, ce manteau ?
+line [worried] It is yours. You wanted to kill me, you and the others. | C'est le vôtre. Vous vouliez me tuer, vous et les autres.
+pose lampman look
+say lampman [sad] AN OLD MAN | UN VIEIL HOMME : Me? I light the lamps, miss. In my village. I have never hurt anybody. | Moi ? J'allume les lampes, mademoiselle. Dans mon village. Je n'ai jamais fait de mal à personne.
+line [calm] Who sent you? | Qui vous a envoyé ?
+say lampman [worried] AN OLD MAN | UN VIEIL HOMME : Somebody at the palace. He said: a red-haired girl, on this road. Stop her. After that, I do not remember. | Quelqu'un, au palais. Il a dit : une fille rousse, sur cette route. Arrêtez-la. Après, je ne me souviens plus.
+line [surprised] But I am coming to save the King! And I told no one. | Mais je viens sauver le Roi ! Et je n'en ai parlé à personne.
+line [worried] Then there is a traitor beside the King. He gives the orders, and he knows that I am coming. | Alors il y a un traître à côté du Roi. C'est lui qui donne les ordres, et il sait que j'arrive.
+pose lampman idle
+say lampman [surprised] AN OLD MAN | UN VIEIL HOMME : The lamps! Put them out, miss. The beast comes to the light. | Les lampes ! Éteignez-les, mademoiselle. La bête vient à la lumière.
+line [surprised] What beast? | Quelle bête ?
+say lampman [worried] AN OLD MAN | UN VIEIL HOMME : I am going home. My wife is all alone. | Moi, je rentre. Ma femme est toute seule.
+move lampman 6.4 -39.6 2.6
+wait 1.3
+gone lampman
+end
+# The Lanternman comes home (chapter 2), if she has let him live. His wife is waiting for him:
+block lampcomeshome
+actor wick wick -3.2 1.2 100
+actor lampman lampman -10.5 -1.6 80
+wait .9
+move lampman -5.6 .5 1.5
+wait 3.0
+say lampman [sad] THE LANTERNMAN | LE LANTERNIER : The house... | La maison...
+pose wick idle -100
+wait .8
+say wick [tears>tears] THE LANTERNMAN'S WIFE | LA FEMME DU LANTERNIER : You are late. | Tu es en retard.
+wait .6
+move lampman -4.1 1.05 1.1
+wait 1.6
+say lampman [tears] THE LANTERNMAN | LE LANTERNIER : You kept the lamp lit. | Tu as gardé la lampe allumée.
+say wick [tears>smile] THE LANTERNMAN'S WIFE | LA FEMME DU LANTERNIER : Every evening. | Tous les soirs.
+wait 1.6
+pose lampman idle 95
+say lampman [smile] THE LANTERNMAN | LE LANTERNIER : Thank you, miss. You waited for me, on the road. | Merci, mademoiselle. Vous m'avez attendu, sur la route.
+wait .5
+say lampman [calm>smile] THE LANTERNMAN | LE LANTERNIER : Come. There are thirty lamps to light. | Viens. Il y a trente lampes à allumer.
+camera 10.5 .32 -3.0 -.6 .8
+move lampman -5.2 -1.9 1.3
+move wick -4.0 -1.5 1.3
+wait 2.4
+pose lampman reach
+pose wick reach
+wait .8
+lamps 1
+sfx bell
+wait 2.4
+end
+# Nobody is waiting for him any more:
+block lampcomeslate
+actor lampman lampman -10.5 -1.6 80
+wait .9
+move lampman -4.4 .6 1.4
+wait 3.6
+say lampman [worried] THE LANTERNMAN | LE LANTERNIER : Her lamp. Was it lit? | Sa lampe. Elle était allumée ?
+line [sad] Yes. To the end. | Oui. Jusqu'au bout.
+wait 1.2
+say lampman [tears] THE LANTERNMAN | LE LANTERNIER : Then she was waiting for me. | Alors elle m'attendait.
+wait 1.4
+pose lampman hold
+wait 1.2
+say lampman [sad] THE LANTERNMAN | LE LANTERNIER : I will light the others. | Je vais allumer les autres.
+camera 10.5 .32 -3.0 -.6 .8
+move lampman -4.6 -1.7 1.0
+wait 2.6
+pose lampman reach
+wait .8
+lamps 1
+sfx bell
+wait 2.4
+end
 # The house of the Lanternman, where his wife is still waiting for him (chapter 2): one large room, and the one under the stairs behind it.
 block wickroom
 place wickhouse house
@@ -678,21 +782,15 @@ spawn archer -4.5 -42
 spawn archer 4.5 -42
 hint Their blows hurt each other too. Stand between two of them, then slip away | Leurs coups les blessent aussi. Place-toi entre deux, puis esquive
 fight
-allow
-bars 1
-actor dying guard 1.6 -42.5 -30
-pose dying hurt
-camera 7.5 .36 .6 -42
-walk -.9 -42.1
-face 100
-line [worried] You there. Breathe. Who sent you? | Toi. Respire. Qui vous a envoyés ?
-say dying [pain] THE LANTERNMAN | LE LANTERNIER : The palace. They told us: a red-haired girl, on this road. Stop her. | Le palais. On nous a dit : une fille rousse, sur cette route. Arrêtez-la.
-line [surprised] But I am coming to save the King! And I told no one. | Mais je viens sauver le Roi ! Et je n'en ai parlé à personne.
-say dying [pain] THE LANTERNMAN | LE LANTERNIER : He said you would say that, too. | Il a dit que tu dirais ça aussi.
-line [worried] Then there is a traitor beside the King. He gives the orders, and he knows that I am coming. | Alors il y a un traître à côté du Roi. C'est lui qui donne les ordres, et il sait que j'arrive.
-say dying [pain] THE LANTERNMAN | LE LANTERNIER : Put out... the lamps. The beast comes to the light. | Éteins... les lampes. La bête vient à la lumière.
-line [surprised] What beast? | Quelle bête ?
-gone dying
+# One of them is left, on his knees. Whoever strikes him kills him. Whoever leaves him alone for a while sees his lantern go out: no text may ever say so.
+unsay
+wait 1.3
+spawn guard 1.6 -42.5 2
+think There is one left. | Il en reste un.
+vigil 8 spared He is not getting up. He is holding his head. | Il ne se relève pas. Il se tient la tête.
+cleared
+!spared use lanternfalls
+?spared use lanternout
 lamps 0
 wait 2.2
 line [worried] That is not one of the King's soldiers. | Ça, ce n'est pas un soldat du Roi.
@@ -969,7 +1067,8 @@ vigil 11 homecoming They are not attacking. The light of the lamps has stopped t
 ?homecoming say home1 A SOLDIER | UN SOLDAT : One winter night, men came from the palace. They gave each of us a lantern, and told us to look into it. After that, you obey. | Une nuit d'hiver, des hommes sont venus du palais. Ils nous ont donné une lanterne à chacun, et nous ont dit de la regarder. Après, on obéit.
 ?homecoming say home2 ANOTHER SOLDIER | UN AUTRE SOLDAT : Our Lanternman used to light these lamps, every evening. Is he coming home too? | C'est notre Lanternier qui allumait ces lampes, tous les soirs. Il rentre, lui aussi ?
 ?homecoming wait .9
-?homecoming line [sad] ...No. He is not coming home. | ... Non. Il ne rentrera pas.
+?homecoming ?spared line [smile] He is alive. He is coming home, through the woods. | Il est vivant. Il rentre, par la forêt.
+?homecoming !spared line [sad] ...No. He is not coming home. | ... Non. Il ne rentrera pas.
 ?homecoming wait .8
 ?homecoming move home1 -7.4 -2.8 1.5
 ?homecoming move home2 7.4 -5.2 1.5
@@ -1059,6 +1158,8 @@ line [surprised] What was that? | C'était quoi, ça ?
 ?early say wick [sad>sad] THE WOMAN OF THE HOUSE | LA FEMME DE LA MAISON : When the men from the palace took everybody away, I was hiding under the stairs. I am waiting for my husband. If my lamp is lit, he will find the house. | Quand les hommes du palais ont emmené tout le monde, j'étais cachée sous l'escalier. J'attends mon mari. Si ma lampe est allumée, il retrouvera la maison.
 ?early say wick [calm>sad] THE WOMAN OF THE HOUSE | LA FEMME DE LA MAISON : He is the Lanternman of this village. | C'est lui, le Lanternier du village.
 ?early wait .7
+?early ?spared line [surprised] An old man, with a white beard? I met him. He is coming home. | Un vieux monsieur, avec une barbe blanche ? Je l'ai croisé. Il rentre.
+?early ?spared say wick [surprised>tears] THE WOMAN OF THE HOUSE | LA FEMME DE LA MAISON : He is alive? | Il est vivant ?
 ?early line [determined] Please. Come out with me. Now. | S'il vous plaît. Sortez avec moi. Maintenant.
 ?early music none
 ?early dragon roar
@@ -1209,12 +1310,17 @@ fade 0 0 0 0 .7
 ?wick wait 1.1
 ?wick pose wick idle
 ?wick say wick [sad>worried] THE LANTERNMAN'S WIFE | LA FEMME DU LANTERNIER : Thirty years in that house. | Trente ans dans cette maison.
-?wick say wick [worried>surprised] THE LANTERNMAN'S WIFE | LA FEMME DU LANTERNIER : You came by the road? Then you must have met my husband. He carries a lantern. | Vous venez de la route ? Alors vous avez dû croiser mon mari. Il porte une lanterne.
-?wick wait 1.1
-?wick line [shut] ... | ...
-?wick line [sad] I... | Je...
+?wick !spared say wick [worried>surprised] THE LANTERNMAN'S WIFE | LA FEMME DU LANTERNIER : You came by the road? Then you must have met my husband. He carries a lantern. | Vous venez de la route ? Alors vous avez dû croiser mon mari. Il porte une lanterne.
+?wick !spared wait 1.1
+?wick !spared line [shut] ... | ...
+?wick !spared line [sad] I... | Je...
 !wick wait .8
-!wick line [sad] He had a house. Somebody was waiting for him in it. | Il avait une maison. Quelqu'un l'y attendait.
+!wick !spared line [sad] He had a house. Somebody was waiting for him in it. | Il avait une maison. Quelqu'un l'y attendait.
+?wick ?spared !early say wick [worried>surprised] THE LANTERNMAN'S WIFE | LA FEMME DU LANTERNIER : You came by the road? Then you must have met my husband. He carries a lantern. | Vous venez de la route ? Alors vous avez dû croiser mon mari. Il porte une lanterne.
+?wick ?spared !early line [smile] He is alive. He is coming home, through the woods. | Il est vivant. Il rentre, par la forêt.
+?wick ?spared !early say wick [surprised>tears] THE LANTERNMAN'S WIFE | LA FEMME DU LANTERNIER : Alive... | Vivant...
+?wick ?spared ?early say wick [worried>sad] THE LANTERNMAN'S WIFE | LA FEMME DU LANTERNIER : He is coming home, and there is no house any more. | Il rentre, et il n'y a plus de maison.
+!wick ?spared line [sad] He told me that his wife was all alone. I came too late. | Il m'avait dit que sa femme était toute seule. Je suis arrivée trop tard.
 dragon at 15 13 -22
 dragon chain captain
 actor captain captain 0 -3.6 0
@@ -1325,29 +1431,33 @@ dragon off
 # --- the question that was left without an answer
 camera 8.5 .32 -2.0 .4
 clare -1.4 .2 -100
-?wick actor wick wick -3.2 1.2 100
+?wick !spared actor wick wick -3.2 1.2 100
 wait .8
-?wick say wick [calm>sad] THE LANTERNMAN'S WIFE | LA FEMME DU LANTERNIER : You have not answered me. My husband. | Vous ne m'avez pas répondu. Mon mari.
-?wick wait 1.2
-?wick line [sad] I met him on the road. He attacked me, and I defended myself. I did not know that he was forced to. | Je l'ai croisé sur la route. Il m'a attaquée, et je me suis défendue. Je ne savais pas qu'on l'y forçait.
-?wick wait 1.8
-?wick say wick [sad>sad] THE LANTERNMAN'S WIFE | LA FEMME DU LANTERNIER : Did he say anything? | Il a dit quelque chose ?
-?wick line [sad] He told me to put out the lamps, because a beast was coming to the light. | Il m'a dit d'éteindre les lampes, parce qu'une bête venait à la lumière.
-?wick wait .6
-?wick say wick [tears>tears] THE LANTERNMAN'S WIFE | LA FEMME DU LANTERNIER : That is him. He always worried about the people who walk at night. | C'est bien lui. Il s'est toujours inquiété pour ceux qui marchent la nuit.
-?wick wait 1.4
-?wick say wick [sad>worried] THE LANTERNMAN'S WIFE | LA FEMME DU LANTERNIER : I will not thank you. Not today. | Je ne vous dirai pas merci. Pas aujourd'hui.
-?wick wait .7
-?wick say wick [calm>sad] THE LANTERNMAN'S WIFE | LA FEMME DU LANTERNIER : But somebody has to light the lamps. | Mais il faut bien que quelqu'un allume les lampes.
-?wick move wick -5.6 3.0 1.3
-?wick wait 2.2
-?wick pose wick reach
-?wick wait .8
-?wick lamps 1
-?wick sfx bell
-?wick wait 2.2
-!wick line [sad] Thirty lamps. And nobody left to light them. | Trente lampes. Et plus personne pour les allumer.
-!wick wait 1.4
+?wick !spared say wick [calm>sad] THE LANTERNMAN'S WIFE | LA FEMME DU LANTERNIER : You have not answered me. My husband. | Vous ne m'avez pas répondu. Mon mari.
+?wick !spared wait 1.2
+?wick !spared line [sad] I met him on the road. He attacked me, and I defended myself. I did not know that he was forced to. | Je l'ai croisé sur la route. Il m'a attaquée, et je me suis défendue. Je ne savais pas qu'on l'y forçait.
+?wick !spared wait 1.8
+?wick !spared say wick [sad>sad] THE LANTERNMAN'S WIFE | LA FEMME DU LANTERNIER : Did he say anything? | Il a dit quelque chose ?
+?wick !spared line [sad] He told me to put out the lamps, because a beast was coming to the light. | Il m'a dit d'éteindre les lampes, parce qu'une bête venait à la lumière.
+?wick !spared wait .6
+?wick !spared say wick [tears>tears] THE LANTERNMAN'S WIFE | LA FEMME DU LANTERNIER : That is him. He always worried about the people who walk at night. | C'est bien lui. Il s'est toujours inquiété pour ceux qui marchent la nuit.
+?wick !spared wait 1.4
+?wick !spared say wick [sad>worried] THE LANTERNMAN'S WIFE | LA FEMME DU LANTERNIER : I will not thank you. Not today. | Je ne vous dirai pas merci. Pas aujourd'hui.
+?wick !spared wait .7
+?wick !spared say wick [calm>sad] THE LANTERNMAN'S WIFE | LA FEMME DU LANTERNIER : But somebody has to light the lamps. | Mais il faut bien que quelqu'un allume les lampes.
+?wick !spared camera 10.5 .32 -3.0 -.6 .8
+?wick !spared move wick -4.6 -1.7 1.3
+?wick !spared wait 2.2
+?wick !spared pose wick reach
+?wick !spared wait .8
+?wick !spared lamps 1
+?wick !spared sfx bell
+?wick !spared wait 2.2
+!wick !spared line [sad] Thirty lamps. And nobody left to light them. | Trente lampes. Et plus personne pour les allumer.
+!wick !spared wait 1.4
+# He is alive: he comes out of the woods.
+?spared ?wick use lampcomeshome
+?spared !wick use lampcomeslate
 bars 0
 camera 12.5 .50 follow
 allow move strike bomb dash sight
@@ -1369,44 +1479,42 @@ goal The traitor at the palace knows that Clare is coming. He has sent a sorcere
 place burnt burnt THE BURNT WOOD | LE BOIS BRÛLÉ
 path 0 9 0 -9 2.3
 path 0 -15 0 -15 5.4
-path 0 -20 0 -40 2.3
-path 0 -47 0 -47 6.0
-path 0 -53 0 -74 2.4
-path 0 -81 0 -81 5.8
-path 0 -86 0 -103 2.2
+path 0 -20 8 -40 2.3
+path 8 -47 8 -47 6
+path 8 -53 -4 -74 2.4
+path -4 -81 -4 -81 5.8
+path -4 -86 0 -103 2.2
 prop decree -1.9 1.6 24
 prop singe 1.4 4.6 0 .7
 prop singe -1.2 -5.6 40 .6
 prop singe 2.6 -18.2 20 .9
 prop singe -3.6 -12.2 70 1.1
-prop singe 3.9 -44 10 1.2
-prop singe -3.4 -50.4 50 1
-prop singe 3.4 -84.4 30 1.1
-prop stub -3.0 5.4 0 1
+prop singe 11.9 -44 10 1.2
+prop singe 4.6 -50.4 50 1
+prop singe -0.6 -84.4 30 1.1
+prop stub -3 5.4 0 1
 prop stub 3.1 .4 0 1.2
 prop stub -3.1 -7.4 0 1.1
-prop stub 6.0 -17.4 0 1.2
+prop stub 6 -17.4 0 1.2
 prop stub -6.1 -16.6 0 1
-prop stub 6.8 -49.4 0 1.1
-prop stub -6.9 -45.4 0 1.2
-prop stub -6.4 -83.4 0 1.1
-prop stub 6.5 -79.2 0 1
-prop fruits -2.7 -98.6 0 1
-prop fruits 3.0 -103.4 0 .9
+prop stub 14.8 -49.4 0 1.1
+prop stub 1.1 -45.4 0 1.2
+prop stub -10.4 -83.4 0 1.1
+prop stub 2.5 -79.2 0 1
 build
 rest 1.5 -9.2
-rest -1.5 -40.6
-rest 1.6 -53.6
-rest -1.5 -74.6
-trap beam -2.5 -23.6 2.5 -23.6 210 0 70
-trap beam 2.5 -27.4 -2.5 -27.4 210 70 70
-trap beam -2.5 -31.2 2.5 -31.2 210 140 70
-trap spit -4.2 -57.6 4.2 -57.6 180 0 60
-trap spit 4.2 -61.0 -4.2 -61.0 180 90 60
-trap spit -4.2 -64.4 4.2 -64.4 180 0 60
+rest 6.5 -40.6
+rest 9.26 -53.6
+rest -5.5 -74.6
+trap beam -1.06 -23.6 3.94 -23.6 210 0 70
+trap beam 5.46 -27.4 0.46 -27.4 210 70 70
+trap beam 1.98 -31.2 6.98 -31.2 210 140 70
+trap spit 1.17 -57.6 9.57 -57.6 180 0 60
+trap spit 7.63 -61.0 -0.77 -61.0 180 90 60
+trap spit -2.71 -64.4 5.69 -64.4 180 0 60
 trap spit 4.2 -67.0 -4.2 -67.0 180 60 60
-trap spit -4.2 -69.6 4.2 -69.6 180 120 60
-leap log -2.6 -35.6 2.6 -35.6
+trap spit -5.69 -69.6 2.71 -69.6 180 120 60
+leap log 3.64 -35.6 8.84 -35.6
 music none
 clare 0 7.0 180
 flake 0
@@ -1416,9 +1524,9 @@ actor p2 match 3.3 -17.2 -20
 pose p2 post
 actor p3 match 0 -19.2 0
 pose p3 post
-actor p4 match -4.0 -80 60
+actor p4 match -8 -80 60
 pose p4 post
-actor p5 match 4.0 -80 -60
+actor p5 match 0 -80 -60
 pose p5 post
 allow
 bars 1
@@ -1431,7 +1539,7 @@ line [worried] It has rained fire here. | Ici, il a plu du feu.
 bars 0
 allow move strike bomb dash sight
 camera 12.5 .40 follow
-onward The orchard | Le verger
+onward The mountain | La montagne
 !bw0 when near -1.4 2.4 2.0
 let bw0
 think "Whoever goes on will burn. Signed: Darius, the great sorcerer." | « Qui avance brûlera. Signé : Darius, le grand sorcier. »
@@ -1450,38 +1558,172 @@ spawn match 3.3 -17.2
 spawn match 0 -19.2
 fight
 end
-!bw2 when near 0 -43.4 3.4
+!bw2 when near 8 -43.4 3.4
 let bw2
 music beast
 hint It leaves fire behind it. LEAP over the flames ({dash}) | Elle laisse du feu derrière elle. BONDIS par-dessus les flammes ({dash})
 allow move strike bomb dash sight
-spawn grub 0 -47.8
+spawn grub 8 -47.8
 fight
 music road
 think Even the caterpillars... What does he want with a burnt wood? | Même les chenilles... Qu'est-ce qu'il veut faire d'un bois brûlé ?
 end
-!bw3 when near 0 -55.0 2.2
+!bw3 when near 6.86 -55.0 2.2
 let bw3
 hint They spit, they stop, they start again. Go through when they get their breath back | Elles crachent, s'arrêtent, recommencent. Passe quand elles reprennent leur souffle
 end
-!bw4 when near 0 -77.6 3.2
+!bw4 when near -4 -77.6 3.2
 let bw4
 allow move strike bomb dash sight
-spawn lampion -3.2 -84.0
-spawn lampion 3.2 -84.0
-spawn match 0 -85.2
+spawn lampion -7.2 -84.0
+spawn lampion -0.8 -84.0
+spawn match -4 -85.2
 fight 1
 gone p4
 gone p5
-spawn match -4.0 -80
-spawn match 4.0 -80
+spawn match -8 -80
+spawn match 0 -80
 fight
 end
-!bw5 when near 0 -96.4 2.2
+!bw5 when near -1.55 -96.4 2.2
 let bw5
-think Fruit. In winter. | Des fruits. En plein hiver.
+think Warm ground. Smoke, up there. The mountain is awake. | La terre est tiède. De la fumée, là-haut. La montagne est réveillée.
 end
 explore -101.6 0
+sew 0 1.2
+fade 0 0 0 1 .8
+wait 1.2
+
+# THE MOUNTAIN THAT BURNS (src/solstice/lava.cpp). The user's idea: a mountain, and a lake of lava that one crosses from stone to stone; they sink under her.
+# Whoever misses goes back to the shore (the only rest of the lake). The details on the way are looked at, never needed.
+place crater crater THE BURNING MOUNTAIN | LA MONTAGNE QUI BRÛLE
+path 0 9 0 -8 2.4
+path 0 -8 13 -16 2.3
+path 13 -16 13 -32 2.3
+path 16.4 -24 16.4 -24 1.8
+path 13 -32 -4 -40 2.2
+path -6 -42 -6 -42 5.4
+path -6 -47 -6 -60 2.3
+path -6 -60 6 -68 2.2
+path 6 -72 6 -72 4.4
+path 6.1 -96.3 6.1 -96.3 3.0
+path 7.6 -124.5 7.6 -124.5 4.2
+path 7.6 -128 2 -140 2.3
+path 2 -143 2 -143 5.4
+path 0 -148 0 -162 2.3
+prop lava 6 -87 0 12.6
+prop lava 6 -100 0 14
+prop lava 7 -112 0 12.4
+prop lava -13 -26 0 6.5
+prop lava 24 -36 0 5.5
+prop lava -17 -54 0 7
+prop lava 12 -52 0 6
+prop lava -10 -132 0 7
+prop paws 1.1 -2.2 -170 1
+prop comb 17.1 -23.4 -60 1.5
+prop paws 7.6 -120.8 180 1
+prop singe -1.4 3 0 .8
+prop singe -8.6 -44.6 0 1.1
+prop singe 4 -141 30 1
+build
+stone 6 -79.2 1.12 96
+stone 8.5 -81.7 1.05 96
+stone 8.5 -85.1 1.05 96
+stone 6.1 -87.5 1.05 96
+stone 6.1 -90.9 1.05 96
+stone 1.8 -100.6 1.05 66
+stone 1.8 -104 1.0 66
+stone 4.2 -106.4 1.1 180
+stone 7.6 -106.4 1.05 150 240 0
+stone 10 -108.8 1.1 180
+stone 10 -112.2 1.05 150 240 110
+stone 7.6 -114.6 1.0 66
+stone 7.6 -118 1.05 66
+rest 14.6 -31.4
+rest -4.4 -46.6
+rest 8.8 -71.4
+rest 5.4 -125.4
+trap spool 11.9 -31.4 11.9 -14.6 440 0 7.5
+trap spool 14.1 -31.4 14.1 -14.6 440 220 7.5
+leap rip 8.6 -36.6 5.6 -33.2
+leap rip 1.2 -39.8 -1.4 -36.4
+trap needles -7.8 -49.5 -4.2 -49.5 180 0
+trap needles -4.2 -52 -7.8 -52 180 60
+trap needles -7.8 -54.5 -4.2 -54.5 180 120
+trap needles -4.2 -57 -7.8 -57 180 0
+trap needles -7.8 -59.5 -4.2 -59.5 180 60
+trap beam 9.6 -87.6 3 -87.6 260 0 46
+trap beam 4.6 -104 -1.4 -104 260 130 46
+music none
+clare 0 7.4 180
+flake 0
+allow
+bars 1
+camera 15 .13 0 -1 2.2
+fade 0 0 0 0 1.4
+sew 1 2.6
+wait 4.0
+bars 0
+music road
+allow move strike bomb dash sight
+camera 13 .25 follow
+onward The orchard | Le verger
+!cr0 when near .8 -2.6 1.8
+let cr0
+think Paws. Melted into the rock. Something small walked here while it was still running. | Des pattes. Fondues dans la roche. Quelque chose de petit a marché ici quand ça coulait encore.
+end
+!cr1 when near 13 -16.6 2.2
+let cr1
+hint Boulders come down. Step to one side, or {dash} | Des rochers dévalent. Écarte-toi, ou {dash}
+end
+!cr2 when near 16.8 -23.6 1.3
+let cr2
+think A comb. Good horn, hardly used. Who sells combs on a volcano? | Un peigne. De la belle corne, presque neuf. Qui vend des peignes sur un volcan ?
+end
+!cr3 when near -5.6 -42 4.7
+let cr3
+music beast
+allow move strike bomb dash sight
+spawn grub -8.4 -44
+spawn match -2.6 -45.4
+spawn match -9.6 -39.6
+fight
+music road
+end
+!cr4 when near -6 -47.6 2.2
+let cr4
+hint It throws stones. Look at the ground, not at the sky | Elle jette des pierres. Regarde le sol, pas le ciel
+end
+!cr5 when near 6 -71 3.2
+let cr5
+camera 13.5 .34 follow
+think There is no other way. | Il n'y a pas d'autre chemin.
+hint {dash} towards a stone: it holds for a moment, then it sinks. Do not stay | {dash} vers une pierre : elle tient un instant, puis elle coule. Ne reste pas
+end
+!cr6 when near 6.1 -96.3 2.4
+let cr6
+think Solid. One breath. Then the other half, quicker. | Du solide. Une respiration. Puis l'autre moitié, plus vite.
+end
+!cr7 when near 7.6 -123 3.0
+let cr7
+camera 13 .15 follow
+think The same paws. It did not even hurry. | Les mêmes pattes. Il ne s'est même pas pressé.
+end
+!cr8 when near 2 -141 3.4
+let cr8
+camera 13 .30 follow
+allow move strike bomb dash sight
+spawn lampion -1.4 -146
+spawn lampion 5.4 -146
+spawn match 2 -147
+spawn match -2.4 -141
+fight
+end
+!cr9 when near 0 -154 2.4
+let cr9
+think Fruit. In winter. | Des fruits. En plein hiver.
+end
+explore -160.4 0
 sew 0 1.2
 fade 0 0 0 1 .8
 wait 1.2
@@ -3922,6 +4164,8 @@ turn 0
 actor man man -4.0 -57.2 110
 size man 1
 ?wick actor wick wick 4.0 -58.6 -110
+?spared actor lampman lampman 5.7 -61.0 -100
+?spared !wick pose lampman hold
 actor shep villb 6.2 -56 -120
 actor moth villc -2.2 -62.6 30
 ?homecoming actor hc guard 2.6 -62.8 -20
@@ -3940,6 +4184,11 @@ say man [surprised>surprised] DARIUS | DARIUS : You! Do not run away. I only sel
 say man [doubt>smile] DARIUS | DARIUS : Did he get home? Kitty? | Il est bien rentré ? Minou ?
 line [smile] His whole family was waiting for him. He pretended not to cry. | Toute sa famille l'attendait. Il a fait semblant de ne pas pleurer.
 say man [smile] DARIUS | DARIUS : ...Good. I still warm the milk, every evening. A habit. | ... Tant mieux. Je fais encore chauffer le lait, tous les soirs. L'habitude.
+end
+?spared when talk lampman
+?wick say lampman [smile] THE LANTERNMAN | LE LANTERNIER : Thirty lamps at home, and now here. My feet hurt. I have never been so happy. | Trente lampes à la maison, et maintenant ici. J'ai mal aux pieds. Je n'ai jamais été aussi content.
+!wick say lampman [calm>sad] THE LANTERNMAN | LE LANTERNIER : I have walked for days with her lamp. Everybody who sees it stops, and tells me where they come from. | Je marche depuis des jours avec sa lampe. Tous ceux qui la voient s'arrêtent, et me disent d'où ils viennent.
+!wick say lampman [sad] THE LANTERNMAN | LE LANTERNIER : She would have liked that. | Ça lui aurait plu.
 end
 ?wick when talk wick
 say wick [calm>smile] THE LANTERNMAN'S WIFE | LA FEMME DU LANTERNIER : I have walked for days with this lamp. Everybody who sees it stops, and tells me where they come from. | Je marche depuis des jours avec cette lampe. Tous ceux qui la voient s'arrêtent, et me disent d'où ils viennent.
@@ -3964,6 +4213,7 @@ music none
 camera 10 .26 0 -66 .8
 gone man
 gone wick
+gone lampman
 gone shep
 gone moth
 gone hc

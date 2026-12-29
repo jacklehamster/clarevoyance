@@ -27,7 +27,7 @@ void Director::passes(size_t at) {   // the story is about to do this
     if (landmark(o)) { mark = Bookmark(); mark.pc = at; mark.op = o; mark.chapter = o == "chapter" ? atoi(cmds[at].a[0].c_str()) : chapter; mark.north = north; const size_t from = chapterAt(mark.chapter); for (size_t i = from; i <= at; i++) mark.nth += cmds[i].op == o; if (bot && o != "chapter") printf("MARK %s|%s\n", bookmark().c_str(), memory().c_str()); }
     else if (!mark.done && sits(mark.op) && at > mark.pc) { mark.done = true; mark.placed = false; mark.at.clear(); mark.left.clear(); mark.north = north; if (bot) printf("MARK %s|%s\n", bookmark().c_str(), memory().c_str()); } }
 void Director::stands() {   // while one walks about: exactly where
-    if (waitFor != W_EXPLORE || inRule || travelT > 0 || w.p.st != P_FREE || mark.op != "explore" || mark.done) return;
+    if (waitFor != W_EXPLORE || inRule || travelT > 0 || w.p.st != P_FREE || w.p.stone || mark.op != "explore" || mark.done) return;
     mark.placed = true; mark.x = std::round(w.p.x * ROUND) / ROUND; mark.z = std::round(w.p.z * ROUND) / ROUND; mark.at = stash.on ? place : ""; mark.left = stash.on ? stash.left : ""; }
 std::string Director::bookmark() const {
     if (mark.op.empty() || mark.op == "chapter") return ""; std::ostringstream s; s << mark.chapter << ' ' << mark.op << ' ' << mark.nth << ' ' << mark.done << ' ' << mark.north << ' ' << mark.placed << ' ' << mark.x << ' ' << mark.z; if (!mark.at.empty()) s << ' ' << mark.at << ' ' << mark.left; return s.str(); }

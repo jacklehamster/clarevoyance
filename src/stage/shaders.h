@@ -124,6 +124,7 @@ void main(){
   else if(m==9){ vec3 v=vor(uv*1.25); pid=v.z; ang=floor(v.z*9.)*PI/9.; L=w*9.; edge=smoothstep(.02,.07,v.y); }
   else if(m==6){ vec3 v=vor(uv*.30+vec2(vn(uv*.4),vn(uv*.4+5.))*.8); pid=v.z; ang=(v.z-.5)*.5; L=w*14.; edge=smoothstep(.012,.035,v.y); }
   else if(m==7){ ang=0.; L=w*5.; w*=.8; metal=1.; }
+  else if(m==10&&vM.y>0.){ vec3 v=vor(uv*.30+vec2(vn(uv*.4),vn(uv*.4+5.))*.9); pid=v.z; ang=(v.z-.5)*1.5; L=w*(7.+5.*pid); path=v.y; } // lava: plates of crust, and what one sees between them
   else { pid=h21(floor(vC.rg*37.)); ang=ag.y>.72?.3:(ag.x>ag.z?PI*.5+.35:PI*.5-.35); L=w*6.; }
   vec2 c,T; float id; vec2 k; if(way==1) k=rounds(uv,C0,w,w*8.,c,T,id); else if(way==2){ k=knots(uv,w*2.1,c,T,id); L=w*3.; } else { bool ls=m==5&&way==0; if(ls) L*=.55+.95*h21(vec2(floor(dot(uv,vec2(-sin(ang),cos(ang)))/w),41.)); k=stitch(uv,ang,w,L,c,T,id); if(ls) k.x=clamp(k.x/min(1.,.35+7.*min(k.y,1.-k.y)),-1.,1.); } vec2 B=vec2(-T.y,T.x); vec3 T3=U*T.x+W*T.y,B3=U*B.x+W*B.y; vec3 P=vP+U*(c.x-uv.x)+W*(c.y-uv.y); vec2 cw=c; float det=smoothstep(.9,.32,px/w*2.);
   // is this stitch sewn yet?
@@ -145,6 +146,7 @@ void main(){
   float cx=k.x,rnd=sqrt(max(0.,1.-cx*cx)); vec3 tn=normalize(g*.55+n*.45+B3*cx*.85*det+T3*(k.y-.5)*.35*det); float ends=smoothstep(0.,.07,k.y)*smoothstep(1.,.93,k.y); float ply=.86+.14*sin((k.y*L/w*2.2+cx*.9)*6.283); float body=mix(.80,(.32+.68*rnd)*mix(1.,ply,smoothstep(.35,.14,px/w))*(.55+.45*ends),det);
   float sh=moonShadow(P+g*.09); float dl=max(0.,dot(tn,uMoonDir)); vec3 D,S; silkLights(P,tn,T3,V,m==5?.35:.18,D,S); vec3 Lt=mix(uAmbDown,uAmbUp,n.y*.5+.5)+uMoonCol*dl*sh+D; float th=dot(T3,normalize(uMoonDir+V)); S+=uMoonCol*pow(max(0.,1.-th*th),22.)*sh*max(0.,dot(g,uMoonDir)+.1)*.9;
   vec3 cc=thread*Lt*body*1.12+(thread*.75+vec3(.05))*S*sheen*(.25+.75*rnd)*body*.95;
+  if(m==10&&em>0.){ em=0.; float ht=smoothstep(.17,.0,path+(vn(cw*2.+uTime*.12)-.5)*.10)+.85*smoothstep(.50,.80,vn(cw*.23+vec2(uTime*.07,uTime*.045))*.7+vn(cw*.8-vec2(uTime*.05,0.))*.35); ht=clamp(ht,0.,1.3)*(.86+.14*sin(uTime*1.3+pid*30.)); cc=(mix(vec3(.052,.016,.022)*(.6+.8*pid),vec3(.95,.085,.012),smoothstep(.0,.5,ht))+vec3(1.9,.62,.09)*smoothstep(.45,1.1,ht))*(.62+.6*id)*body+thread*D*2.; }
   if(em*uLit>0.){ em*=uLit; float fl=m==7?(.8+.25*vn(vec2(uTime*5.+c.x*3.,c.y*4.))):1.; cc+=alb*em*fl*(m==7?(.35+.95*pow(rnd,2.)*(.6+.8*id)):body); }
   cc*=mix(.22,1.,mix(1.,edge,.85));
   if((m==6||m==10)&&uFlip<=0.&&uMirrorK>0.){ float fr=.12+.88*pow(1.-max(0.,V.y),3.); vec2 suv=gl_FragCoord.xy/uRes+vec2(cx*.0025+(id-.5)*.010,(k.y-.5)*.002); vec3 r=texture(uMirror,clamp(suv,.001,.999)).rgb; float sn=iceSnow; cc=mix(cc,r*(.45+.55*rnd),clamp(fr*1.25*(m==6?1.-sn:1.),0.,.8)); }

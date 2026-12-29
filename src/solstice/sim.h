@@ -57,7 +57,7 @@ enum ESt : uint8_t { E_ENTER, E_MOVE, E_WIND, E_STRIKE, E_RECOVER, E_HURT, E_STU
 enum PSt : uint8_t { P_FREE, P_STRIKE, P_DASH, P_HURT, P_DEAD, P_ICE };   // P_DASH: the leap, nothing touches her; P_ICE: held in the ice of Desiris (iced)
 
 struct Enemy {
-    uint8_t kind = 0, st = E_IDLE, on = 0, hidden = 0, lie = 0, atk = 0, seen = 0, var = 0;
+    uint8_t kind = 0, st = E_IDLE, on = 0, hidden = 0, lie = 0, atk = 0, seen = 0, var = 0, knelt = 0;   // knelt: a soldier on his knees, who will never strike again (`spawn … 2`)
     int16_t t = 0, hp = 1, hpMax = 1, part = 0, cd = 0, flash = 0, evade = 0, combo = 0, cdSide = 0, x0 = 0, wary = 0, fear = 0; int8_t arc = 0; uint8_t nth = 0, fork = 0; float arcYaw = 0;   /* fork: 1 he shows three blows (FORK_A apart, round arcYaw), 2 he has chosen */   /* the King: his blow bends, to one side or the other; how many he has struck; the way it was meant */   // x0: where a straw man is in his swing; fear: how long the cat will remember that somebody struck at him
     float x = 0, z = 0, yaw = 0, dx = 0, dz = 1, tx = 0, tz = 0, ox = 0, oz = 0;   // ox, oz: where the Captain left the ground
     bool carried() const { return kind == K_MOCHI && var; }                    // in the arms of the man: nothing reaches him there
@@ -78,7 +78,7 @@ enum HazKind : uint8_t { H_DISC, H_HOLE, H_HAND, H_FIST, H_NEEDLE, H_THREAD, H_S
 struct Haz { float x = 0, z = 0, r = 1; int16_t t = 0; uint8_t on = 0, kind = 0, from = 0; };
 struct Player {
     float x = 0, z = 0, yaw = 3.14159f, vx = 0, vz = 0, dx = 0, dz = -1, hx = 0, hz = 0;  // hx,hz: habit (smoothed velocity)
-    uint8_t st = P_FREE, swing = 0, sight = 0; uint8_t air = 0, fell = 0, hasty = 0, pinned = 0;   /* pinned: so many ticks more on her back (the doll of the twins) */   /* hasty: this leap came with no pause after the last one (GF_AGAIN): it saves her, but sharpens nothing */ int16_t t = 0, hp = PLAYER_HP, top = PLAYER_HP /* as many as she can have: throwing a great one to the ground gives her one back */, inv = 0, dashCd = 0, buffer = 0, slipT = 0, edge = 0, combo = 0, comboT = 0, bombCd = 0;
+    uint8_t st = P_FREE, swing = 0, sight = 0; uint8_t air = 0, fell = 0, hasty = 0, pinned = 0, stone = 0, burnt = 0;   /* stone: the one she stands on, counted from 1; burnt: she has fallen into the lava */    /* pinned: so many ticks more on her back (the doll of the twins) */   /* hasty: this leap came with no pause after the last one (GF_AGAIN): it saves her, but sharpens nothing */ int16_t t = 0, hp = PLAYER_HP, top = PLAYER_HP /* as many as she can have: throwing a great one to the ground gives her one back */, inv = 0, dashCd = 0, buffer = 0, slipT = 0, edge = 0, combo = 0, comboT = 0, bombCd = 0;
     float meter = 0;                            // the Sight, 0..1
     uint32_t gifts = 0; bool has(int g) const { return gifts >> g & 1; }
     float blast() const { return BOMB_R * (has(GF_BLAST) ? BLAST_K : 1); }   // how wide her bombs burst
@@ -90,13 +90,22 @@ struct Player {
 };
 struct Input { float mx = 0, mz = 0; bool strike = false, dash = false, bomb = false; };   // strike/dash/bomb are presses
 
-enum EvKind : uint8_t { EV_SWING, EV_LAND, EV_HIT, EV_KILL, EV_HURT, EV_DEATH, EV_DASH, EV_SLIP, EV_WIND, EV_STRIKE, EV_SHOOT, EV_SLAM, EV_STEP, EV_SHATTER, EV_HOLE, EV_TRIP, EV_EVADE, EV_CLANG, EV_SIGHT_ON, EV_SIGHT_OFF, EV_CLASH, EV_CLINK, EV_TICK, EV_THROW, EV_FLARE /* a match man has caught fire */, EV_HATCH, EV_BURST, EV_ICE, EV_TUG, EV_THAW, EV_SLAP, EV_GLIDE, EV_DOWN, EV_SPAR, EV_POPPET, EV_PINNED, EV_RISE, EV_DRAW, EV_SHEATHE, EV_FULL /* the three diamonds are lit */, EV_FELL /* the big one: a, whom */, EV_MEND, EV_ROPE /* the rope of the twins passes: a, how many times already, and 100 more for the rope of light; -1: it is taut */ };   // EV_POPPET: the doll is taken out (a: pin + 4 * who), or dropped (a: 0); EV_PINNED: it is done, and Clare falls
+enum EvKind : uint8_t { EV_SWING, EV_LAND, EV_HIT, EV_KILL, EV_HURT, EV_DEATH, EV_DASH, EV_SLIP, EV_WIND, EV_STRIKE, EV_SHOOT, EV_SLAM, EV_STEP, EV_SHATTER, EV_HOLE, EV_TRIP, EV_EVADE, EV_CLANG, EV_SIGHT_ON, EV_SIGHT_OFF, EV_CLASH, EV_CLINK, EV_TICK, EV_THROW, EV_FLARE /* a match man has caught fire */, EV_HATCH, EV_BURST, EV_ICE, EV_TUG, EV_THAW, EV_SLAP, EV_GLIDE, EV_DOWN, EV_SPAR, EV_POPPET, EV_PINNED, EV_RISE, EV_DRAW, EV_SHEATHE, EV_FULL /* the three diamonds are lit */, EV_FELL /* the big one: a, whom */, EV_MEND, EV_STONE /* a stone begins to give under her: a, which */, EV_LAVA /* she falls into it */, EV_ROPE /* the rope of the twins passes: a, how many times already, and 100 more for the rope of light; -1: it is taut */ };   // EV_POPPET: the doll is taken out (a: pin + 4 * who), or dropped (a: 0); EV_PINNED: it is done, and Clare falls
    // EV_SPAR: Desiris and the Doctor, at each other (a: 0 he parries, 1 her ice breaks on him, 2 her hand on the ice that holds him)
 struct Ev { uint8_t k; float x, z; int a; };
 
 struct Lane { float x0 = 0, z0 = 0, x1 = 0, z1 = 0, r = 2; };   // a ribbon of ground one can walk on: everything within r of a segment
-struct Bounds { float x0 = -8, x1 = 8, z0 = -8, z1 = 8, round = 0; const struct Solid* solids = nullptr; int n = 0; const Lane* lanes = nullptr; int nl = 0; };   // with lanes, their union is the ground, and the rectangle only frames it
+struct Bounds { float x0 = -8, x1 = 8, z0 = -8, z1 = 8, round = 0; const struct Solid* solids = nullptr; int n = 0; const Lane* lanes = nullptr; int nl = 0; const Lane* lava = nullptr; int nLava = 0; };   // with lanes, their union is the ground, and the rectangle only frames it
 float laneDist(const Lane* l, int n, float x, float z, float* nx = nullptr, float* nz = nullptr);   // metres outside the union (negative inside); the middle of the nearest ribbon
+
+// THE LAKE OF LAVA (the user's idea; lava.cpp): stones to leap on, that sink under whoever stands on them. A leap towards a stone lands on its middle;
+// a leap where there is none ends in the lava, and time goes back to the shore. They are part of the World, so they come back with it.
+struct Stone { float x = 0, z = 0, r = 1; int16_t hold = 90, every = 0, at = 0, t = 0; };   // hold: ticks it bears her. every: it goes down and comes up in its own time, whoever stands on it; t: ticks since her foot touched it
+const int MAX_STONE = 24, STONE_GRACE = 10, STONE_SINKS = 34, STONE_UNDER = 170, STONE_RISES = 46;   // it still bears her for a moment as it goes; how long it takes to go under, stays there, comes back
+const float STONE_DEEP = 1.15f;                // how deep it goes
+int   stoneClock(const Stone& s, uint32_t wtick);   // ticks since it began to be in danger; -1: nothing is happening to it
+float stoneDown(const Stone& s, float clock);       // 0: up, 1: under the lava
+bool  bears(const Stone& s, uint32_t wtick);
 
 // What somebody has built to keep others out: machines that strike in their own time and look at nobody. Everything they do is
 // told LEAD ticks before (gold, on the ground), and it is a function of the world's clock only.
@@ -134,7 +143,7 @@ const float MAW_SHY = 4.6f, MAW_BITE = 5.0f;   // MAW_BITE: how far one bite car
 struct World {
     uint32_t tick = 0, wtick = 0, rng = 1;
     Player p; Enemy e[MAX_E]; Cut c[MAX_CUT]; Bomb o[MAX_BOMB]; Echo waits[MAX_ECHO]; Shot s[MAX_SHOT]; Haz h[MAX_HAZ];
-    Bounds b; const Trap* traps = nullptr; int nTraps = 0;
+    Bounds b; const Trap* traps = nullptr; int nTraps = 0; Stone stones[MAX_STONE]; uint8_t nStones = 0;
     uint8_t ice = 0, sightOk = 0, canStrike = 1, canDash = 1, canBomb = 1, mercy = 0, ally = 0, lies = 0, chase = 0, truce = 0, help = 0, peace = 0;   // peace: she looks at the great lake, and everything is as slow as in the Sight (tarn.cpp); help: Desiris breaks the ice for her, or freezes the Doctor, after too many defeats; truce: nobody attacks; ally: Clare is the player's to move; mercy: the King, Desiris, Mochi or the Seamstress stops there, at that many knots; lies: false Amblicos to keep up
     uint8_t gem = 0, gemN = 0; float gemX = 0, gemZ = 0;   // the Sight is a thing on the ground (a blue ball of thread): it lies there once her meter is full and there is somebody to fight, and walking over it slows the world. No button
     uint8_t grand = 0, grandVar = 0; int16_t grandT = 0; int16_t slapT = 0; float slapV = 0;   uint8_t bitten = 0;   /* how many times her ice has bitten his machine since he struck his button */ float iceX = 0, iceZ = 0;   /* where the flake burst: the pieces come from there */   /* a big piece holds Clare: Desiris walks up to her, slowly, and slaps her; ticks since, and how fast she walks */ float grandX = 0, grandZ = 0;   // a great technique is under way: the kind of whoever casts it, since when, from where

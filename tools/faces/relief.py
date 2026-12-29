@@ -64,7 +64,7 @@ for d_ in (GAZE, TURN, LAMP, DARK, BACK_LIGHT): d_['kingbare'] = d_['king']     
 for n_, g_ in base.kings.P7.items():      # the portraits of the long gallery: one chandelier for all of them, and their own colour behind
     LAMP[n_] = (.62, -.62, .50); DARK[n_] = (.52, .44, .56); q_ = [int(g_['coat'][0][i:i + 2], 16) / 255 for i in (1, 3, 5)]; BACK_LIGHT[n_] = tuple(1.1 * v / max(q_) * (.35 + .65 * v / max(q_)) for v in q_)
 _G = lambda **k: dict(dict(tall=1, slant=0, open=.88, low=.10, lid=-.05, brow=3, iris=.95), **k)
-GAZE.update(glut=_G(slant=-3, open=.80, brow=0), waltz=_G(tall=.88, slant=4, open=.80, low=.14), coward=_G(tall=1.06, slant=-5, open=1, low=0, lid=.12, brow=-5), spouse=_G(tall=.92, slant=3, brow=8), consort=_G(tall=.90, slant=4, brow=7), pip=_G(open=1, low=0, lid=.05, brow=-2), iron=_G(tall=.82, slant=4, open=.76, low=.20, lid=-.20, brow=8))
+GAZE.update(glut=_G(slant=-3, open=.80, brow=0), waltz=_G(tall=.88, slant=4, open=.80, low=.14), coward=_G(tall=1.06, slant=-5, open=1, low=0, lid=.12, brow=-5), spouse=_G(tall=.92, slant=3, brow=8), consort=_G(tall=.90, slant=4, brow=7), pip=_G(open=1, low=0, lid=.05, brow=-2), iron=_G(tall=.82, slant=4, open=.76, low=.20, lid=-.20, brow=8), lampman=_G(tall=.82, slant=-5, open=.80, low=.16, lid=.14, brow=-4, iris=.94))
 for d_ in (TURN, LAMP, DARK, BACK_LIGHT): d_.update(slyr=d_['dollr'], slyb=d_['dollb'])
 EDGE_FORM, EDGE_CAST, EDGE_FAR = .34, 2.2, .11      # how soft the edge of a shadow is: on what turns, on what is hidden, and more so far from what hides it
 C = dict(face='#ff0000', front='#00ff00', back='#0000ff', neck='#ffff00', cloth='#ff00ff')

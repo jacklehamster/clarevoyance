@@ -621,6 +621,25 @@ void eachThreadIsOneThing() {
     for (int g = 0; g < 13; g++) { measure(1u << OF[g], m); for (int k = 0; k < 13; k++) { const float r = m[k] / plain[k]; if (k == g) { std::printf("solstice: thread %-6s x%.2f\n", WHAT[k], r); CHECK(r >= 1.35f); } else { if (std::fabs(r - 1) > .02f) std::printf("solstice: %s also changes %s: %.2f\n", WHAT[g], WHAT[k], r); CHECK(std::fabs(r - 1) <= .02f); } } }
 }
 
+// The last soldier of the first road is on his knees: he never strikes, a bomb does not kill him, one cut does.
+void theOneOnHisKnees() {
+    auto world = [] { World w; w.b.x0 = w.b.z0 = -20; w.b.x1 = w.b.z1 = 20; w.p.x = w.p.z = 0; w.p.dx = 0; w.p.dz = -1; Enemy* e = w.spawn(K_GUARD, 0, -1.3f, 1); e->knelt = 1; e->st = E_IDLE; return w; };
+    { World w = world(); const int hp = w.p.hp; for (int i = 0; i < 1200; i++) w.step(Input(), nullptr); CHECK(w.e[0].on && w.e[0].st == E_IDLE && w.p.hp == hp); }
+    { World w = world(); Input in; in.bomb = true; for (int i = 0; i < 600; i++) w.step(i ? Input() : in, nullptr); CHECK(w.e[0].on && w.e[0].st == E_IDLE); }
+    { World w = world(); Input in; in.strike = true; for (int i = 0; i < 40; i++) w.step(i ? Input() : in, nullptr); CHECK(w.foes() == 0); } }
+
+// The lake of lava: a leap towards a stone lands on it, the stone gives under her, and a leap where there is none is the last one.
+void theStonesGiveWay() {
+    static const Lane banks[2] = {{0, 4, 0, 0, 2}, {0, -11, 0, -16, 2}}, lava[1] = {{0, -5.5f, 0, -5.5f, 7}};
+    auto world = [] { World w; w.b.x0 = w.b.z0 = -20; w.b.x1 = w.b.z1 = 20; w.b.lanes = banks; w.b.nl = 2; w.b.lava = lava; w.b.nLava = 1; w.p.z = -1.6f; w.p.dx = 0; w.p.dz = -1; w.nStones = 2; w.stones[0] = {.6f, -4.6f, 1, 60}; w.stones[1] = {-.4f, -7.6f, 1, 60}; return w; };
+    auto run = [](World& w, float mx, float mz, bool dash, int n) { Input in; in.mx = mx; in.mz = mz; in.dash = dash; for (int i = 0; i < n; i++) { w.step(in, nullptr); in = Input(); } };
+    { World w = world(); Input in; in.mz = -1; for (int i = 0; i < 120; i++) w.step(in, nullptr); CHECK(w.p.st == P_FREE && w.p.z > -1.75f); }        // nobody walks into it
+    { World w = world(); run(w, 0, -1, true, 36); CHECK(w.p.stone == 1); run(w, 0, -1, true, 36); CHECK(w.p.stone == 2); run(w, 0, -1, true, 36); CHECK(!w.p.stone && w.p.st == P_FREE && w.p.z < -9); }
+    { World w = world(); run(w, 0, -1, true, 36); run(w, 0, 0, false, 80); CHECK(w.p.burnt && w.p.st == P_DEAD && w.p.hp == 0); }                    // she has stood there too long
+    { World w = world(); run(w, 0, -1, true, 36); run(w, 1, 0, true, 30); CHECK(w.p.burnt); }                                                          // nothing on that side
+    { World w = world(); run(w, 0, -1, true, 36); run(w, 0, 1, true, 330); CHECK(w.p.st == P_FREE && bears(w.stones[0], w.wtick) && !w.stones[0].t); }   // back on the bank, and the stone comes up again
+}
+
 // The cut that draws her sword is worth many, and goes through a guard; those that follow are the usual ones. THE SHEATH puts it back once she has stood still long enough, in a fight only.
 void theFirstCutIsTheOne() {
     auto cut = [](World& w) { const int was = w.e[0].hp; Input in; in.strike = true; for (int i = 0; i < 60; i++) { w.e[0].st = E_MOVE; w.e[0].t = 0; w.e[0].x = 0; w.e[0].z = -1.3f; w.p.x = w.p.z = 0; w.p.hp = 5; w.step(i ? Input() : in, nullptr); } return was - w.e[0].hp; };
@@ -737,6 +756,8 @@ void test_solstice() {
         {"theFloorCarriesHer", theFloorCarriesHer},
         {"theBlowThatWaits", theBlowThatWaits},
         {"eachThreadIsOneThing", eachThreadIsOneThing},
+        {"theOneOnHisKnees", theOneOnHisKnees},
+        {"theStonesGiveWay", theStonesGiveWay},
         {"theFirstCutIsTheOne", theFirstCutIsTheOne},
         {"theSlowWorldIsSmooth", theSlowWorldIsSmooth},
         {"threadsAreNoShortcut", threadsAreNoShortcut},
