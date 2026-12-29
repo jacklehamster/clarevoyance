@@ -72,6 +72,8 @@ void Director::catchBot(Input& in) {   // towards the ring that shuts first, amo
     in = Input(); if (falls.empty()) return; const Falling* best = nullptr; float left = 99; if (atDoor) best = &falls[0]; else for (const Falling& f : falls) if (f.st == F_SHOWN && !f.blind) { const float r = f.lead - f.t; if (r < left && std::hypot(f.x - w.p.x, f.z - w.p.z) / 4.4f < r + .1f) { left = r; best = &f; } }
     bool leap = false; if (best && std::hypot(best->x - w.p.x, best->z - w.p.z) > .3f) route(best->x, best->z, .25f, in, leap); in.dash = in.strike = in.bomb = false; }
 
+const float AT_NINE = .76f, HIS_SIZE = .92f;   // the children are small beside the doors, the tables and the grown-ups (the user: "elle a l'air un peu trop grande")
+void Director::supperSizes(Frame& f) const { for (Sprite& s : f.sprites) if (s.sheet == SH_KID) s.scale *= AT_NINE; else if (s.sheet == SH_LAD) s.scale *= HIS_SIZE; }
 void Director::supperDraw(Frame& f) {
     if (!atNine() || theme == "eve5") return; const float t = (float)now; const V3 right{std::cos(f.camYaw), 0, -std::sin(f.camYaw)}, up{0, 1, 0};
     auto quad = [&](V3 c, float rx, float ry, int kind, V4 col, V4 par = {}) { Fx e; e.c = c; e.u = right * rx; e.v = up * ry; e.kind = kind; e.col = col; e.par = par; f.fx.push_back(e); }; auto flat = [&](float x, float z, float r, int kind, V4 col, V4 par = {}, float y = .035f) { Fx e; e.c = {x, y, z}; e.u = {r, 0, 0}; e.v = {0, 0, r}; e.kind = kind; e.col = col; e.par = par; f.fx.push_back(e); };

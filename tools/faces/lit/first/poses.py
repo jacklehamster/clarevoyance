@@ -55,14 +55,17 @@ def CAPE(x, y):
     r = random.Random(2); return f'M{x},{y+66} L{x+20},{y+104} L{x+26},{y+100} L{x+48},{y+152} L{x+55},{y+148} L{x+74},{y+186} ' + jag([(x + 80, y + 190), (x + 170, y + 206), (x + 260, y + 176), (x + 330, y + 90)], 36, r) + f' L{x+420},{y+90} V760 H{x-420} V{y+90} ' + jag([(x - 330, y + 90), (x - 260, y + 176), (x - 170, y + 206), (x - 80, y + 190)], 36, r) + f' L{x-74},{y+186} L{x-55},{y+148} L{x-48},{y+152} L{x-26},{y+100} L{x-20},{y+104}Z'
 def king_body(x, y, lamp, s=1.0):
     return body_of(robe(x, y, s), lamp, 1.7, 330, KG['tones'], (.13, .38, 1.0), KC, away=(.6, .8), amb=.03, more=lambda b: (region(b, f'M0,{y+40} H{x-80} C{x-70},{y-10} {x-64},{y-30} {x-60},{y-60} V{y-200} H0Z M960,{y+40} H{x+80} C{x+70},{y-10} {x+64},{y-30} {x+60},{y-60} V{y-200} H960Z M{x-80},{y+30} L{x},{y+130} L{x+80},{y+30} L960,{y} V760 H0 V{y}Z', 1, 6), region(b, CAPE(x, y), 6, 5)))
-def king_a():
+def king_a(eyes=0, sly=0):
     """he already knows: eyes shut, one finger at the temple"""
-    r = random.Random(8); hx, hy = 420, 290; hd = Head(Z.KING, dict(E['smirk'], open=0, low=0), hx, hy, 1.06, -4, False, .0006); T_ = hd.tf(404, 250); F_, C = 900, (480, 344); S = Solid(); M = rot('z', 44) @ rot('y', -26) @ rot('x', 4); at = spot(816, 418, 500, F_); el = spot(884, 800, 520, F_); arm = (EYE @ M @ np.diag([-1, 1, 1])).T @ (el - at)
+    r = random.Random(8); hx, hy = 420, 290; hd = Head(Z.KING, dict(E['smirk'], open=eyes, low=sly), hx, hy, 1.06, -4, False, .0006); T_ = hd.tf(404, 250); F_, C = 900, (480, 344); S = Solid(); M = rot('z', 44) @ rot('y', -26) @ rot('x', 4); at = spot(816, 418, 500, F_); el = spot(884, 800, 520, F_); arm = (EYE @ M @ np.diag([-1, 1, 1])).T @ (el - at)
     h = hand(S, [(6, 6, 12, 8), (-2, 74, 94, 46), (-4, 78, 95, 48), (-8, 76, 92, 46)], [(.60, .62, .50), (-.30, .80, .52), (-.66, .62, .42), (-.40, -.50, -.75)], slim=1.10, long=1.03, nail=1.0, arm=arm); w = place(S, 0, M, at, flip=True); tip = h['tips'][0]; side('king a', w, h, F_, C, True); L2 = seen(w(tip), F_); print('temple', T_, 'finger tip', L2)
     u = unit(arm); a, b = w(u * 50), w(u * 330); sleeve(S, a, b, 46, 82, folds=1.6); S.group(4); a = w(u * 36); S.add('S', a, frame(b - a, A(0, 1, 0)), (42, 47, 30, 4, .4, 4, 0, 0))
     lamps = [w(tip + A(14, 2, 34)), w((10, 88, 92))]; d = render(S, lamps, F_, C); v = glow(d, S, lamps, power=[1.7, .85], reach=[90, 105], wrap=.08, sew=.12, thread=.45, amb=.05); front = shade(d, S, v, KG['tones'], (.13, .36, .92), rim=(.8, .4, .5), rimc=KC, away=(.7, .7), ink=(1.6, 2.2))
     rel = blur(hd.relief((L2[0] + 40, L2[1] + 60, 230), power=2.2, reach=300, sew=0, wrap=.14), 3 * K); bh, bf = king_hair(hd, L2, r)
     body = king_body(432, 512, flatcam(610, 330, 280)); P_ = Page(); P_.draw(bh).put(body).draw(line(CAPE(432, 512), INKC, 4) + ermine(432, 512), lambda l: np.concatenate([l[..., :3], np.minimum(l[..., 3:], body[..., 3:])], -1)).face(hd, KG['looks'], rel).over_face(hd, bf + crown(hd)).draw(creases(h['marks'], w, d, F_, C, '#6a2c3c', .9), lambda l: etch(front, l, (.62, .46, .46))).draw(star4(L2[0], L2[1] - 4, 30, '#ffcf4a', '#fffbe0')); return P_.finish(), L2
+def king_d():
+    """and he opens them: he has read all her steps (EACH OF YOUR STEPS). The same picture as king_a, to the stitch"""
+    return king_a(.74, .22)
 def king_c():
     """he waits for the blow, and he looks at it. No hands: Clare's are in front of him (second/cast.py, clare_c)"""
     r = random.Random(8); L2 = (432, 560); hd = Head(Z.KING, dict(E['calm'], open=.80, low=.1), 420, 290, 1.06, -2, False, .0006); rel = blur(hd.relief((470, 420, 230), power=2.2, reach=300, sew=0, wrap=.14), 3 * K); bh, bf = king_hair(hd, L2, r)
@@ -99,7 +102,7 @@ def amblico_b():
         q = i * math.tau / 10 + .22 + .10 * math.sin(i * 2.1); x, y_ = K2; f = A(math.cos(q), math.sin(q)); m = A(-f[1], f[0]) * 26 * math.sin(i * 1.7); th += f'M{x:.1f},{y_:.1f} Q{x+f[0]*300+m[0]:.0f},{y_+f[1]*300+m[1]:.0f} {x+f[0]*980:.0f},{y_+f[1]*980:.0f} '
     P_ = Page(); P_.draw(wings(X, Y, K2, r) + flame(hx, hy - 10, K2, (LIL2, LIL), r, n=(11, 10), hairs=0, high=(235, 175), wide=(52, 46), lean=(.5, -1), curl=.26, blow=.62, spread=1.4, reach=460)).put(amblico_body(X, Y, flatcam(K2[0], K2[1] + 40, 240))).draw(collar(X, Y - 6, K2, r)).face(hd, AM['looks'], rel).over_face(hd, amblico_locks(hd, K2, r, -10)).draw(line(th, '#2a0c60', 5.2) + line(th, '#f09cff', 2.6)).draw(creases(h['marks'], w, d, F_, C, '#5a2c80', .9, ('hard',)), lambda l: etch(front, l, (.62, .50, .74)))
     P_.draw(ell(*K2, 30, 30, 'none', 'stroke="#ffd8ff" stroke-width="2.4"') + star4(*K2, 34, '#e070ff', '#fff4ff')); return P_.finish(), K2
-COLOURS = dict(hiri_a=46, hiri_b=32, king_a=46, king_b=46, king_c=64, amblico_a=46, amblico_b=40)      # as many as 60 KB allow
+COLOURS = dict(hiri_a=46, hiri_b=32, king_a=46, king_b=46, king_c=64, king_d=46, amblico_a=46, amblico_b=40)      # as many as 60 KB allow
 SEE = dict(desiris=(40, 60, 170), hiri=(120, 50, 20), king=(120, 30, 40), amblico=(70, 30, 130))
 if __name__ == '__main__':
     for n in sys.argv[1:]:

@@ -197,7 +197,7 @@ end
 say d3 THE ARCHER | L'ARCHÈRE : Straw men, on rails. We throw where they are. We always miss. | Des hommes de paille, sur des rails. On vise où ils sont. On rate toujours.
 line [smile] I know that problem. | Je connais ce problème.
 clare 3 -13 180
-hint {bomb}: throw at the GOLD ghost, where the straw man will be. Eight in forty seconds | {bomb} : vise le fantôme DORÉ, là où l'homme de paille sera. Huit en quarante secondes
+hint {bomb}: throw at the ghost, where the straw man will be. Eight in forty seconds | {bomb} : vise le fantôme, là où l'homme de paille sera. Huit en quarante secondes
 dummy 3 -17.2 1 0 4.4 2.6
 dummy -.4 -18.4 1 0 2 1.8
 dummy 6.4 -18.4 1 0 2 2.2
@@ -428,7 +428,7 @@ when talk red
 !statues say red [grin>doubt] THE RED TWIN | LA JUMELLE ROUGE : You can cheat. We know you see us before we turn round. | Tu peux tricher. On sait que tu nous vois avant qu'on se retourne.
 ?statues say red [smile] THE RED TWIN | LA JUMELLE ROUGE : Again! This time I shall be terrible. | Encore ! Cette fois, je serai terrible.
 clare 0 7 180
-hint Reach her. When her BLUE ghost turns to face you, STOP: she turns one second later | Rejoins-la. Quand son fantôme BLEU se tourne vers toi, ARRÊTE-TOI : elle se retourne une seconde après
+hint Reach her. When her ghost turns to face you, STOP: she turns one second later | Rejoins-la. Quand son fantôme se tourne vers toi, ARRÊTE-TOI : elle se retourne une seconde après
 game statues red
 !won say red [grin] THE RED TWIN | LA JUMELLE ROUGE : You moved! Everyone moves. | Tu as bougé ! Tout le monde bouge.
 ?won say red [smile] THE RED TWIN | LA JUMELLE ROUGE : Touched. You are very good at not doing things. | Touchée. Tu es très forte pour ne pas faire les choses.

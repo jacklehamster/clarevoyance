@@ -102,8 +102,8 @@ fade 0 0 0 1 .25
 wait .35
 stance away
 clare -.40 -1.5 0
-actor her kid -.40 -.50 0
-lift her .18
+actor her kid -.40 -.66 0
+lift her .36
 pose her sit
 camera 5.0 .26 .1 -.1
 fade 0 0 0 0 .5
@@ -421,12 +421,12 @@ onward Farther down | Plus bas
 fade 0 0 0 0 .7
 sew 1 1.6
 think My father built all this. Under our house, at night, and he never told me. | C'est mon père qui a construit tout ça. Sous notre maison, la nuit, sans me le dire.
-hint GOLD on the ground: it falls there in ONE SECOND. Wait, then cross | De l'OR par terre : ça tombe là dans UNE SECONDE. Attends, puis passe
+hint A mark on the ground: it falls there in ONE SECOND. Wait, then cross | Une marque par terre : ça tombe là dans UNE SECONDE. Attends, puis passe
 when near 1.0 -12.2 1.8
 think A knot in his blue. If I fall, it will hold me. | Un nœud, dans son bleu. Si je tombe, il me retiendra.
 end
 when near 9 -21.4 1.4
-hint A golden line: an ARROW. Between two of them, you are safe | Une ligne d'or : une FLÈCHE. Entre deux lignes, tu ne crains rien
+hint A line on the ground: an ARROW. Between two of them, you are safe | Une ligne par terre : une FLÈCHE. Entre deux lignes, tu ne crains rien
 end
 when near 7.6 -33 1.3
 think Shears. One second. Everything down here is one second late. | Des ciseaux. Une seconde. Ici, tout a une seconde de retard.
@@ -636,13 +636,13 @@ fight
 think Father used to say: the first cut is worth five. The one that leaves the sheath. | Père disait : le premier coup en vaut cinq. Celui qui sort du fourreau.
 reach -5
 spawn guard 0 -11.5
-think The pale shape: him, in one second. Gold: it is certain. | La forme pâle : lui, dans une seconde. Dorée : c'est certain.
+think The pale shape: that is him, in one second. I see it before it happens. | La forme pâle : c'est lui, dans une seconde. Je le vois avant que ça arrive.
 hint {dash} + a direction: LEAP. When he strikes, leap OVER his blow | {dash} + une direction : BONDIS. Quand il frappe, saute PAR-DESSUS son coup
 hintslip Over it! Your sword glows: the next cut hits TWICE as hard | Par-dessus ! Ton épée brille : le prochain coup fait DEUX FOIS plus mal
 fight
 spawn guard -2.5 -15.5
 spawn guard 2.5 -16.5
-hint When a gold line points at you, leap over it, then hit | Quand une ligne dorée pointe vers toi, saute par-dessus, puis frappe
+hint When a line points at you, leap over it, then hit | Quand une ligne pointe vers toi, saute par-dessus, puis frappe
 hintslip Over it! Your sword glows: the next cut hits TWICE as hard | Par-dessus ! Ton épée brille : le prochain coup fait DEUX FOIS plus mal
 fight
 reach -14
@@ -711,7 +711,7 @@ allow move strike bomb dash sight
 meter .6
 music beast
 bossbar THE UNSEWN ONE | LA DÉCOUSUE
-hint It runs straight ahead, and cannot stop. Stay on the golden path until the last moment, then {dash} aside | Elle court tout droit, et ne sait pas s'arrêter. Reste sur le chemin doré jusqu'au dernier moment, puis {dash} sur le côté
+hint It runs straight ahead, and cannot stop. Stay on its path until the last moment, then {dash} aside | Elle court tout droit, et ne sait pas s'arrêter. Reste sur son chemin jusqu'au dernier moment, puis {dash} sur le côté
 hint2 Its hide turns the blade. Let it break itself on the edge of the road: THEN strike ({strike}) | Sa peau détourne la lame. Laisse-la se briser au bord de la route : ALORS frappe ({strike})
 hint2 A leap OVER it sharpens the sword: that cut always goes through. A bomb as it RUNS trips it ({bomb}) | Un bond PAR-DESSUS elle aiguise l'épée : ce coup-là passe toujours. Une bombe pendant qu'elle COURT la fait trébucher ({bomb})
 hint2 What falls out of it dies in one cut. Do not let them surround you | Ce qui tombe d'elle meurt d'un seul coup. Ne te laisse pas entourer
@@ -1007,7 +1007,7 @@ wait .9
 line [calm] It is quiet again. | Le calme est revenu.
 omen birds
 wait 2.4
-line [surprised] Birds. Birds of gold, falling. | Des oiseaux. Des oiseaux d'or, qui tombent.
+line [surprised] Birds. Burning birds, falling. | Des oiseaux. Des oiseaux en feu, qui tombent.
 wait .8
 line [doubt] And not a sound. They have not fallen yet. | Et pas un bruit. Ils ne sont pas encore tombés.
 camera 11 .22 -4.2 -9.6 1.6
@@ -1018,11 +1018,11 @@ pose seen sit
 vision seen
 wait 1.6
 line [worried] That house is burning. Somebody is sitting at the window. | Cette maison brûle. Il y a quelqu'un, assis à la fenêtre.
-line [determined] But it is BLUE. What I see in gold is certain. What I see in blue can still change. | Mais c'est BLEU. Ce que je vois en or est certain. Ce que je vois en bleu peut encore changer.
+line [determined] It has not happened yet. If I hurry, I can still save them! | Ce n'est pas encore arrivé. Si je me dépêche, je peux encore les sauver !
 bars 0
 camera 14 .36 follow .8
 allow move strike bomb dash sight
-hint The house that burns in blue, at the back of the square: its door is open | La maison qui brûle en bleu, au fond de la place : sa porte est ouverte
+hint HURRY: the house that is going to burn, at the back of the square. Its door is open | VITE : la maison qui va brûler, au fond de la place. Sa porte est ouverte
 doom 16
 near -4.9 -10.0 1.4
 let early 1
@@ -1122,7 +1122,7 @@ line [surprised] What was that? | C'était quoi, ça ?
 !early !gone pose wick cough
 !early !gone camera 10 .56 follow
 !early !gone fade 0 0 0 0 .4
-!early !gone hint GOLD on the floor: a beam will fall there in one second. She is at the back, behind the blocked door | De l'OR par terre : une poutre va y tomber dans une seconde. Elle est au fond, derrière la porte bloquée
+!early !gone hint A mark on the floor: a beam will fall there in one second. She is at the back, behind the blocked door | Une marque par terre : une poutre va y tomber dans une seconde. Elle est au fond, derrière la porte bloquée
 !early !gone hint2 The door at the back is blocked: a BOMB ({bomb}) opens it | La porte du fond est bloquée : une BOMBE ({bomb}) l'ouvre
 !early !gone allow move strike bomb dash sight
 !early !gone doom 42
@@ -1172,7 +1172,7 @@ line [surprised] What was that? | C'était quoi, ça ?
 ?gone wait .8
 ?gone line [sad] Her lamp is still lit. | Sa lampe est encore allumée.
 ?gone wait 1.0
-?gone line [tears] It was blue. I had time. | C'était bleu. J'avais le temps.
+?gone line [tears] I had seen it. I had time. | Je l'avais vu. J'avais le temps.
 ?gone wait .8
 fade 0 0 0 1 .6
 wait .7
@@ -1257,10 +1257,13 @@ meter .6
 music duel_chain
 bossbar THE CAPTAIN | LE CAPITAINE
 bark captain THE CAPTAIN | LE CAPITAINE : In line! | Dans le rang !
-hint Three cuts in a row ({strike}) light three diamonds. The NEXT one throws him to the ground, but he gets up in a rage | Trois coups de suite ({strike}) allument trois losanges. Le SUIVANT le jette par terre, mais il se relève furieux
+hint Three cuts in a row ({strike}) light three diamonds. The NEXT one throws him to the ground and gives you a life back, but he gets up in a rage | Trois coups de suite ({strike}) allument trois losanges. Le SUIVANT le jette par terre et te rend une vie, mais il se relève furieux
 hint2 When he flies off on his chain, his ghost shows where he will land. A BOMB there ({bomb}) | Quand il s'envole au bout de sa chaîne, son fantôme montre où il va retomber. Une BOMBE à cet endroit ({bomb})
 hint2 The chain sweeps the whole circle: leap over it ({dash}) | La chaîne balaie tout le cercle : bondis par-dessus ({dash})
-hint2 The golden discs in a line: that is where the dragon will breathe | Les disques dorés, en ligne : c'est là que le dragon va cracher
+hint2 The discs in a line on the ground: that is where the dragon will breathe | Les disques en ligne, par terre : c'est là que le dragon va cracher
+barkfell captain [angry] THE CAPTAIN | LE CAPITAINE : On my knees? ME? Burn everything! | À genoux ? MOI ? Brûle tout !
+barkfell captain [pain] THE CAPTAIN | LE CAPITAINE : Nobody has ever thrown me down twice! | Personne ne m'a jamais mis par terre deux fois !
+barkfell captain [angry] THE CAPTAIN | LE CAPITAINE : Dragon! DRAGON! | Dragon ! DRAGON !
 hinthp 17 captain He strikes three times now. Wait for the third | Il frappe trois fois, maintenant. Attends la troisième
 barkhp 31 captain THE CAPTAIN | LE CAPITAINE : Burn her! What are you waiting for? | Brûle-la ! Qu'est-ce que tu attends ?
 barkhp 11 captain THE CAPTAIN | LE CAPITAINE : Pull! PULL, you stupid beast! | Tire ! Mais TIRE, stupide bête !
@@ -1516,7 +1519,7 @@ meter .6
 mercy 1
 music duel_cat
 bossbar THE SORCERER | LE SORCIER
-hint Fire falls where the gold circles are. Keep moving, and find out who is casting | Le feu tombe dans les cercles dorés. Reste en mouvement, et trouve qui jette les sorts
+hint Fire falls where the circles are. Keep moving, and find out who is casting | Le feu tombe dans les cercles. Reste en mouvement, et trouve qui jette les sorts
 hint2 Strike at Darius and he draws back, then the ground throws you on your back. And not a scratch on him | Frappe Darius : il recule, puis le sol te jette sur le dos. Et lui, pas une égratignure
 hint2 The man in red shows his GHOST to everybody. So who is hiding his? | L'homme en rouge montre son FANTÔME à tout le monde. Alors, qui cache le sien ?
 hint2 The CAT! Nothing reaches him in the green circle of Darius. But he likes to go for a walk: {strike} | Le CHAT ! Dans le cercle vert de Darius, rien ne l'atteint. Mais il aime se promener : {strike}
@@ -1660,7 +1663,7 @@ think Legs. The rest is up there. | Des pattes. Le reste est là-haut.
 wait 2.6
 bark mochi MOCHI | MOCHI : The Tall Ones. They have never looked down. Nobody has told them that there is a down. | Les Hautes. Elles n'ont jamais regardé en bas. Personne ne leur a dit qu'il y en avait un.
 wait 2.2
-hint A gold circle: a foot will come down there, one second later | Un cercle doré : un pied va s'y poser, une seconde plus tard
+hint A circle: a foot will come down there, one second later | Un cercle : un pied va s'y poser, une seconde plus tard
 wait 1.4
 camera 14 .20 follow
 end
@@ -1685,7 +1688,7 @@ spawn guard 7.4 -76
 spawn guard 12.6 -76.4
 spawn lancer 10 -79
 spawn archer 6.8 -81.5
-hint The Tall Ones step on everybody. Lead the scouts into the gold circles | Les Hautes marchent sur tout le monde. Attire les éclaireurs dans les cercles dorés
+hint The Tall Ones step on everybody. Lead the scouts into the circles | Les Hautes marchent sur tout le monde. Attire les éclaireurs dans les cercles
 fight
 end
 when near 10 -92 2.4
@@ -2259,7 +2262,7 @@ bars 0
 allow move strike bomb dash sight
 camera 12.5 .30 follow
 onward The gates of the city | Les portes de la ville
-hint GOLD warns you one second before. Wait, pass, or LEAP over it ({dash}) | L'OR prévient une seconde avant. Attends, passe, ou BONDIS par-dessus ({dash})
+hint The marks on the ground warn you one second before. Wait, pass, or LEAP over it ({dash}) | Les marques par terre préviennent une seconde avant. Attends, passe, ou BONDIS par-dessus ({dash})
 !zen1 when near 0 -6 2.6
 let zen1
 think They have their eyes shut. | Ils ont les yeux fermés.
@@ -2390,7 +2393,7 @@ allow move strike bomb dash sight
 meter .5
 helper -3 -3 0
 helper 3 -3 1
-hint Her blows fall inside the golden circles: get out of them in time | Ses coups tombent dans les cercles dorés : sors-en à temps
+hint Her blows fall inside the circles: get out of them in time | Ses coups tombent dans les cercles : sors-en à temps
 hint2 Nobody has ever touched her. And her hands never touch you, either... So who strikes? | Personne ne l'a jamais touchée. Et ses mains ne te touchent jamais non plus... Alors, qui frappe ?
 hint2 When a blow falls, look at the PLACE, not at her | Quand un coup tombe, regarde l'ENDROIT, pas elle
 hint2 Look at the snow: somebody leaves steps in it. Strike THERE, where the blow has just fallen ({strike}) | Regarde la neige : quelqu'un y laisse des pas. Frappe LÀ, où le coup vient de tomber ({strike})
@@ -2643,7 +2646,7 @@ allow move strike bomb dash sight
 meter .6
 music beast
 bossbar THE HALF-SLEEPER | LA DEMI-DORMEUSE
-hint She rears up: leap ({dash}) out of the golden circle. Her paws get stuck in the mud: THEN strike ({strike}) | Elle se dresse : bondis ({dash}) hors du cercle doré. Ses pattes restent prises dans la boue : ALORS frappe ({strike})
+hint She rears up: leap ({dash}) out of the circle. Her paws get stuck in the mud: THEN strike ({strike}) | Elle se dresse : bondis ({dash}) hors du cercle. Ses pattes restent prises dans la boue : ALORS frappe ({strike})
 hint2 The other head breathes in: feed her a BOMB ({bomb}) | L'autre tête aspire : donne-lui une BOMBE à avaler ({bomb})
 hint2 Her hide turns the blade while she can move. Strike when she is stuck, or out of breath | Sa peau détourne la lame tant qu'elle peut bouger. Frappe quand elle est prise, ou à bout de souffle
 hint2 Stand between two jets of dye, or leap ({dash}) through them | Tiens-toi entre deux jets de teinture, ou bondis ({dash}) au travers
@@ -2700,7 +2703,7 @@ hint Fallen stones: a BOMB clears them ({bomb}) | Un éboulis : une BOMBE le dé
 !crank when near -1 2 3
 camera 15.5 .56 follow
 think That wheel lifts the bars. I cannot reach it. | Cette roue lève la grille. Je ne peux pas l'atteindre.
-hint A BOMB on the moving tray ({bomb}): it bursts ONE SECOND later. The gold ring shows where the tray will be then | Une BOMBE sur le plateau qui bouge ({bomb}) : elle éclate UNE SECONDE après. L'anneau doré montre où sera le plateau à ce moment-là
+hint A BOMB on the moving tray ({bomb}): it bursts ONE SECOND later. The ring shows where the tray will be then | Une BOMBE sur le plateau qui bouge ({bomb}) : elle éclate UNE SECONDE après. L'anneau montre où sera le plateau à ce moment-là
 end
 explore at 0 -16 0
 sew 0 .9
@@ -2834,7 +2837,7 @@ music beast
 bossbar THE WOLF IN THE WALL | LE LOUP DANS LE MUR
 hint He bites straight ahead: step aside, then strike ({strike}) while he is out of breath | Il mord droit devant lui : écarte-toi, puis frappe ({strike}) pendant qu'il reprend son souffle
 hint2 When he puts the lights out: a BOMB near his eyes ({bomb}). He cannot bear the light | Quand il éteint tout : une BOMBE près de ses yeux ({bomb}). Il ne supporte pas la lumière
-hint2 In the dark, watch the gold on the ground: that is where he will bite | Dans le noir, regarde l'or par terre : c'est là qu'il va mordre
+hint2 In the dark, watch the marks on the ground: that is where he will bite | Dans le noir, regarde les marques par terre : c'est là qu'il va mordre
 hinthp 12 maw He lets himself fall: leap ({dash}) OVER the wave | Il se laisse tomber : bondis ({dash}) PAR-DESSUS l'onde
 fight
 sword in
@@ -2893,7 +2896,7 @@ meter .6
 ice 1
 music duel_ice
 bossbar SPIROLO | SPIROLO
-hint {bomb}: your BOMBS break the ice. Leave a hole on his GOLD line. When he is stuck in it, hit him! | {bomb} : tes BOMBES brisent la glace. Laisse un trou sur sa ligne DORÉE. Quand il est coincé dedans, frappe-le !
+hint {bomb}: your BOMBS break the ice. Leave a hole on his LINE. When he is stuck in it, hit him! | {bomb} : tes BOMBES brisent la glace. Laisse un trou sur sa LIGNE. Quand il est coincé dedans, frappe-le !
 barkhp 11 spirolo SPIROLO | SPIROLO : Onceonceonce! Iseetheholesnow! | Unefoisuneseulefois ! Jevoislestrousmaintenant !
 hinthp 11 spirolo He runs where there is NO hole now. Wait until he has chosen his line, THEN break the ice on it: {bomb} | Il court là où il n'y a PAS de trou, maintenant. Attends qu'il ait choisi sa ligne, PUIS brise la glace dessus : {bomb}
 barkhp 5 spirolo SPIROLO | SPIROLO : Icanseeyourthoughts they are SO SLOW! | Jevoistespensées elles sont SI LENTES !
@@ -3678,11 +3681,12 @@ meter .5
 music duel_dolls
 bossbar THE TWINS | LES JUMELLES
 arcanahp 46 dollr twins THE BRIDGE CLOSES | LE PONT SE REFERME
-arcanahp 35 dollr twins:1 LITTLE DOLL, LITTLE DOLL | PETITE POUPÉE, PETITE POUPÉE
+arcanahp 37 dollr twins:1 LITTLE DOLL, LITTLE DOLL | PETITE POUPÉE, PETITE POUPÉE
 barkhp 31 dollb THE BLACK TWIN | LA JUMELLE NOIRE : Again! Again! | Encore ! Encore !
-arcanahp 22 dollr twins:2 THE LAST GAME | LE DERNIER JEU
+arcanahp 28 dollr twins:3 THE SKIPPING ROPE | LA CORDE À SAUTER
+arcanahp 19 dollr twins:2 THE LAST GAME | LE DERNIER JEU
 barkhp 16 dollr THE RED TWIN | LA JUMELLE ROUGE : We never get tired. Do you? | On n'est jamais fatiguées, nous. Et toi ?
-arcanahp 11 dollr twins:2 THE LAST GAME | LE DERNIER JEU
+arcanahp 10 dollr twins:2 THE LAST GAME | LE DERNIER JEU
 hint Three diamonds, then THE BIG ONE: they fall, and they get up casting. A WHITE ring at their feet: no risk at all | Trois losanges, puis LE GRAND COUP : elles tombent, et se relèvent avec une incantation. Un cercle BLANC à leurs pieds : aucun risque
 hint2 The ring comes just AFTER their blow, after a BOMB, and after a leap THROUGH a blow | Le cercle vient juste APRÈS leur coup, après une BOMBE, ou après un bond À TRAVERS un coup
 barkdoll desiris DESIRIS | DESIRIS : The doll again! Strike the one who holds it, before she does it! | Encore la poupée ! Frappe celle qui la tient, avant qu'elle le fasse !
@@ -3798,12 +3802,12 @@ build
 leap log -2.8 -9 2.8 -9.6
 leap log -2.8 -22.6 2.8 -22
 leap log -2.8 -35 2.8 -35.6
-rest 1.8 8.4
+rest 1.8 5.2
 music fall
-clare 0 9.6 180
+clare 0 5 180
 flake 1
-actor olda villb -1.7 6.2 40
-actor oldb villc 1.9 5.8 -40
+actor olda villb -2.5 7.4 60
+actor oldb villc 2.5 7.2 -60
 allow
 bars 1
 camera 14.5 .10 0 2
@@ -3813,40 +3817,62 @@ card
 wait 4.9
 line [tired] Solstice morning. The shortest day begins. | Le matin du solstice. Le jour le plus court commence.
 say desiris [calm>smile] DESIRIS | DESIRIS : And those people down there are having a party. | Et ces gens, en bas, font la fête.
-walk 0 7.6
-camera 8.5 .20 0 5.2
-say olda AN OLD WOMAN | UNE VIEILLE DAME : You are just in time, my girl! Every year we light the wheel, and we roll it down to the fair. It brings the sun back. | Tu tombes bien, ma fille ! Chaque année, on allume la roue, et on la fait rouler jusqu'à la foire. Ça fait revenir le soleil.
-line [smile] And it stops by itself? | Et elle s'arrête toute seule ?
-say oldb AN OLD MAN | UN VIEUX MONSIEUR : There is a wall of straw at the bottom. It has always stopped it. | En bas, il y a un mur de paille. Il l'a toujours arrêtée.
+fade 0 0 0 1 .3
+wait .35
+firewheel 0 9.2 90
+clare 0 4.6 0
+turn 2
+camera 10.5 .13 0 7.4 1.3
+fade 0 0 0 0 .5
+wait .5
+say olda AN OLD WOMAN | UNE VIEILLE DAME : You are just in time, my girl! Do you see this big wheel? It is made of straw. We set fire to it, and we let it roll down the hill. | Tu tombes bien, ma fille ! Tu vois cette grande roue ? Elle est en paille. On y met le feu, et on la laisse rouler jusqu'en bas de la colline.
+firewheel lit
+wait 1.1
+say olda [smile] AN OLD WOMAN | UNE VIEILLE DAME : We do it every year, to ask the sun to come back. | On fait ça tous les ans, pour demander au soleil de revenir.
+line [doubt] And down there, who stops it? | Et en bas, qui l'arrête ?
+say oldb AN OLD MAN | UN VIEUX MONSIEUR : A wall of straw, just before the fair. It has always held. | Un mur de paille, juste avant la foire. Il a toujours tenu.
 fade .3 .5 1 .7 .3
 wait .35
-clare 0 -53 180
-camera 14 .27 0 -57
-blaze -5.2 -57.2 1.6 1
-blaze 5.3 -59 1.8 1
-blaze 7.6 -53 2 1
-blaze 0 -58.4 1.5 1
-blaze -7.4 -53.6 1.5 1
+turn 0
+clare 3.4 -49.4 205
+camera 14 .27 0 -55
+firewheel 0 -44.5 40 1
 fade .3 .5 1 0 .5
 sfx rewind
-wait 2.2
-line [surprised] The tents. The stalls. All of it is burning. | Les tentes. Les étals. Tout brûle.
-line [determined] In BLUE. It can still be changed. The straw is badly tied: the wheel will go through. | En BLEU. Ça peut encore changer. La paille est mal attachée : la roue va passer au travers.
+wait .5
+firewheel goes 0 -58.4 2.2
+sfx flame
+wait 1.0
+sfx slam
+shake .7
+blaze 0 -50.4 1.6 1
+wait .6
+blaze -5.2 -57.2 1.6 1
+blaze 5.3 -59 1.8 1
+sfx flame
+wait .5
+blaze 7.6 -53 2 1
+blaze -7.4 -53.6 1.5 1
+wait 1.4
+line [surprised] The wheel goes right through the wall. The whole fair burns. | La roue passe à travers le mur. Toute la foire brûle.
+line [determined] It has not happened yet. If I get down there BEFORE the wheel, I can make the wall stronger. | Ce n'est pas encore arrivé. Si j'arrive en bas AVANT la roue, je peux renforcer le mur.
 blaze off
 fade 0 0 0 1 .3
 wait .35
+firewheel 0 9.2 50
+firewheel lit
 clare 0 4.6 180
-camera 9 .20 0 5
-fade 0 0 0 0 .4
-sfx flame
-wait .5
-say oldb [surprised] AN OLD MAN | UN VIEUX MONSIEUR : ...We have just let it go. | ... On vient de la lâcher.
-bars 0
 turn 2
+camera 10.5 .13 0 7.4 1.3
+fade 0 0 0 0 .4
+wait .5
+say oldb [surprised] AN OLD MAN | UN VIEUX MONSIEUR : ...Too late, my girl. It is rolling! | ... Trop tard, ma fille. Elle roule !
+bars 0
+firewheel off
 camera 13 .34 follow
 allow move strike bomb dash sight
-hint RUN down the road, before the wheel! {dash}: over the logs | COURS sur la route, devant la roue ! {dash} : par-dessus les troncs
-trap spool 0 10.4 0 -50 32000 1 5.1
+hint The burning wheel is coming: RUN ahead of it, down to the wall of straw! {dash}: over the logs | La roue en feu arrive : COURS devant elle, jusqu'au mur de paille ! {dash} : par-dessus les troncs
+trap spool 0 9.2 0 -50 32000 1 5.1
 doom 19
 near 0 -46.6 2.6
 doom off
@@ -3865,7 +3891,7 @@ camera 10 .22 0 -48.6 .8
 !late sfx sew
 !late wait .3
 !late sfx strike
-!late line [determined] The strap. If I tie it here... | La sangle. Si je l'attache là...
+!late line [determined] I tie the bales together, tight. There! | J'attache les bottes ensemble, bien serré. Là !
 trap off
 sfx slam
 shake .8
@@ -4161,7 +4187,7 @@ hint A lie casts no SHADOW: hit the one who has one | Un mensonge n'a pas d'OMBR
 hint2 LEAP over his blow, or stun him: a bomb at his ghost. And look for the SHADOW | BONDIS par-dessus son attaque, ou étourdis-le : une bombe sur son fantôme. Et cherche l'OMBRE
 barkhp 30 amblico AMBLICO | AMBLICO : Ask yourself why you cannot remember ever being wrong. | Demande-toi pourquoi tu ne te souviens d'aucune erreur.
 arcanahp 24 amblico amblico THE GARDEN OF LIES | LE JARDIN DES MENSONGES
-barkhp 24 amblico DESIRIS | DESIRIS : Ten swords, and one shadow. That one is real. | Dix épées, une seule ombre. C'est celle-là, la vraie.
+barkhp 24 amblico DESIRIS | DESIRIS : Ten of him, and one shadow. That one is real: strike him! | Ils sont dix, et une seule ombre. C'est celui-là, le vrai : frappe-le !
 barkhp 13 amblico AMBLICO | AMBLICO : I did it for you, Clare! | Je l'ai fait pour toi, Clare !
 barkfall desiris DESIRIS | DESIRIS : I see four of him, too. Snow does not lie: look at the ground under them. | J'en vois quatre, moi aussi. La neige ne ment pas : regarde le sol, sous eux.
 barkfall desiris DESIRIS | DESIRIS : He is not trying to kill you. He is trying to be right. That is worse. Get up. | Il ne cherche pas à te tuer. Il cherche à avoir raison. C'est pire. Relève-toi.
@@ -4176,7 +4202,7 @@ camera 6.5 .32 0 -1
 walk -1.2 -.6
 face 120
 say amb [sad>surprised] AMBLICO | AMBLICO : You were wrong once. | Tu t'es trompée une fois.
-line [determined] Never. When it is gold, it happens. | Jamais. Quand c'est doré, ça arrive.
+line [determined] Never. What I see always happens. | Jamais. Ce que je vois arrive toujours.
 say amb [sad>doubt] AMBLICO | AMBLICO : I took three evenings from you. Here they are. | Je t'ai pris trois soirs. Les voilà.
 flake 0
 music none
@@ -4207,7 +4233,7 @@ wait 2.2
 bars 0
 camera 9.2 .62 .1 .1
 allow move
-hint GOLD is where it falls. Run INTO it, and catch! | L'OR, c'est là que ça tombe. Cours DEDANS, et attrape !
+hint The circle is where it will fall. Run INTO it, and catch! | Le cercle, c'est là que ça va tomber. Cours DEDANS, et attrape !
 fall hers -1.7 .9 0 3.6
 fall his 1.8 1.9 3.6 2.7
 fall loaf -2.2 -.7 6.4 2.7
@@ -4226,7 +4252,7 @@ seen dad .4
 vision dad
 sfx step
 move dad 2.3 1.2 1.1
-think Father! It is gold: he is coming home tonight! | Papa ! C'est doré : il rentre ce soir !
+think Father! I saw him: he is coming home tonight! | Papa ! Je l'ai vu : il rentre ce soir !
 wait 2.2
 allow move
 catch door 2.3 1.2
@@ -4238,7 +4264,7 @@ fade 0 0 0 1 1
 wait 1.1
 use ninesits
 wait 1.4
-think He is late. It was gold, so he is coming. | Il est en retard. C'était doré, alors il vient.
+think He is late. But I saw him, so he is coming. | Il est en retard. Mais je l'ai vu, alors il vient.
 wait 3
 pose her look
 let sup_warm 0
@@ -4303,7 +4329,7 @@ fade 0 0 0 1 1
 wait 1.1
 use ninesits
 wait 1.6
-think Gold is never wrong. | Le doré ne se trompe jamais.
+think What I see always happens. Always. | Ce que je vois arrive toujours. Toujours.
 wait 3.4
 pose her doze
 let sup_warm 0
@@ -4355,7 +4381,7 @@ wait 1.6
 move little -.40 -.98 1.2
 camera 3.5 .16 -.36 -.4 0 1.12
 wait 2.6
-lift little .14
+lift little .46
 pose little hide 0
 wait .5
 pose her blind
@@ -4450,7 +4476,7 @@ camera 6.5 .32 0 -1
 sew 1 .1
 fade 1 1 1 0 1.2
 wait 1.6
-line [tears] It was gold. | C'était doré.
+line [tears] I had seen him come home. | Je l'avais vu rentrer.
 say amb [sad>tears] AMBLICO | AMBLICO : King Dev killed him on the road, to see if you could be wrong. You can. He has studied you ever since. | Le Roi Dev l'a tué sur la route, pour voir si tu pouvais te tromper. Tu peux. Depuis, il t'étudie.
 line [angry] And I was running to save him. | Et moi qui courais le sauver.
 say amb [sad>determined] AMBLICO | AMBLICO : There never was a traitor. There is only him. He will die tonight, as in your dream. Look closely at who kills him. | Il n'y a jamais eu de traître. Il n'y a que lui. Il mourra ce soir, comme dans ton rêve. Regarde bien qui le tue.
@@ -4557,7 +4583,7 @@ bars 0
 allow move strike bomb dash sight
 camera 12.5 .36 follow
 onward The ticking | Le tic-tac
-think Tick: the gold. Tock: it falls. | Tic : l'or. Tac : ça tombe.
+think Tick: a mark. Tock: it falls. | Tic : une marque. Tac : ça tombe.
 !wk1 when near 0 -18.4 2.6
 let wk1
 think The King's uniforms. And nobody to sew them. | Les uniformes du Roi. Et personne pour les coudre.
@@ -4597,7 +4623,7 @@ say sm [still] THE SEAMSTRESS | LA COUSEUSE : Tick. | Tic.
 line [doubt] Did Dev build you? | C'est Dev qui t'a construite ?
 say sm [still>worried] THE SEAMSTRESS | LA COUSEUSE : Tick. Tick. | Tic. Tic.
 line [doubt] She isn't listening. She isn't even looking at me. | Elle n'écoute pas. Elle ne me regarde même pas.
-line And her futures are all gold. She cannot change anything that she is about to do. | Et ses futurs sont tous dorés. Elle ne peut rien changer à ce qu'elle va faire.
+line And she never changes her mind. She cannot change anything that she is about to do. | Et elle ne change jamais d'avis. Elle ne peut rien changer à ce qu'elle va faire.
 line [sad] Everyone has been lying to me. She can't. | Tout le monde me ment. Elle, elle ne peut pas.
 say desiris [cold>doubt] DESIRIS | DESIRIS : I have not lied to you. I said that I hated you. It was true at the time. | Moi, je ne t'ai pas menti. J'ai dit que je te détestais. C'était vrai, à ce moment-là.
 line [smile] And now? | Et maintenant ?
@@ -4644,7 +4670,7 @@ vision next
 pose next die -20
 sfx tick .8
 wait 1.3
-line [sad] Her next second. All gold, like the others. She is going to fall. | Sa prochaine seconde. Toute dorée, comme les autres. Elle va tomber.
+line [sad] I see her next second. She is going to fall. | Je vois sa prochaine seconde. Elle va tomber.
 sfx tick .7
 wait .6
 pose sm die -20
@@ -4726,12 +4752,14 @@ allow move strike bomb dash sight
 meter 1
 music duel_king
 bossbar KING DEV | LE ROI DEV
-hint Three diamonds, then THE BIG ONE: he falls, and he gets up in a rage. Be ready to leap ({dash}) | Trois losanges, puis LE GRAND COUP : il tombe, et il se relève furieux. Prépare-toi à bondir ({dash})
+hint Three diamonds, then THE BIG ONE: he falls, you get a life back, and he answers with an incantation | Trois losanges, puis LE GRAND COUP : il tombe, tu reprends une vie, et il répond par une incantation
 hint2 Some of his blows BEND: look at the whole ghost, the inside of the bend is safe. He never sees BOMBS coming | Certains de ses coups partent EN COURBE : regarde tout le fantôme, l'intérieur est sûr. Il ne voit jamais venir les BOMBES
-barkhp 78 king KING DEV | LE ROI DEV : Left. You always go left when you are angry. | À gauche. Tu vas toujours à gauche quand tu es en colère.
-barkhp 58 king KING DEV | LE ROI DEV : Your father stepped back, too. Just like that. | Ton père a reculé, lui aussi. Exactement comme ça.
+arcanahp 74 king read EACH OF YOUR STEPS | CHACUN DE TES PAS
+arcanahp 55 king read EACH OF YOUR STEPS | CHACUN DE TES PAS
+barkhp 80 king KING DEV | LE ROI DEV : Left. You always go left when you are angry. | À gauche. Tu vas toujours à gauche quand tu es en colère.
+barkhp 62 king KING DEV | LE ROI DEV : Your father stepped back, too. Just like that. | Ton père a reculé, lui aussi. Exactement comme ça.
 barkfall desiris DESIRIS | DESIRIS : He knows where you will step. He does not know that I am counting his steps. | Il sait où tu vas poser le pied. Il ne sait pas que je compte ses pas, à lui.
-barkfall desiris DESIRIS | DESIRIS : When you throw him down, he gets up angry. Do not stand there and admire it. | Quand tu le jettes par terre, il se relève en colère. Ne reste pas là à admirer.
+barkfall desiris DESIRIS | DESIRIS : He reads where you are going. So go somewhere else. | Il lit où tu vas. Alors va ailleurs.
 barkfall desiris DESIRIS | DESIRIS : He has studied you for years. He has had no time to study the two of us. | Il t'étudie depuis des années. Nous deux, il n'a pas eu le temps.
 barkfall desiris DESIRIS | DESIRIS : Get up, Clare. I did not give that snowflake to someone who stays down. | Relève-toi, Clare. Je n'ai pas donné ce flocon à quelqu'un qui reste par terre.
 mercy 38
@@ -4786,7 +4814,9 @@ bark desiris DESIRIS | DESIRIS : Stand behind my frost. Try to look afraid. | Re
 barkdown clare CLARE | CLARE : Get up! | Relève-toi !
 barkdown desiris DESIRIS | DESIRIS : He turned his back to you. Did you at least use it? | Il te tournait le dos. Tu en as profité, au moins ?
 barkdown desiris DESIRIS | DESIRIS : I am only resting. On the floor. | Je me repose. Par terre.
-barkhp 30 king KING DEV | LE ROI DEV : Which of you... am I supposed to read? | Laquelle de vous deux... suis-je censé lire ?
+arcanahp 26 king read:1 EACH OF YOUR STEPS | CHACUN DE TES PAS
+arcanahp 13 king read:1 EACH OF YOUR STEPS | CHACUN DE TES PAS
+barkhp 32 king KING DEV | LE ROI DEV : Which of you... am I supposed to read? | Laquelle de vous deux... suis-je censé lire ?
 barkhp 19 king DESIRIS | DESIRIS : He is looking at me. Now, Clare. | C'est moi qu'il regarde. Maintenant, Clare.
 barkhp 9 king KING DEV | LE ROI DEV : ...I did not foresee that. | ...Ça, je ne l'avais pas prévu.
 barkfall desiris DESIRIS | DESIRIS : He wakes more of them each time you lie down. I suggest that you stop lying down. | Il en réveille davantage chaque fois que tu t'allonges. Je te suggère d'arrêter de t'allonger.

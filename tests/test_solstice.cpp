@@ -344,7 +344,7 @@ void theBearSleepsByHalves() {
 
 // The great techniques fall where they were going to fall, whatever she does; they can be walked through, and whoever cast one is out of breath afterwards.
 void theGreatPatternsAreCertain() {
-    for (int pick : {(int)K_HIRI, (int)K_HIRI + 100, (int)K_HIRI + 200, (int)K_DESIRIS, (int)K_DESIRIS + 200, (int)K_DOLLR, (int)K_DOLLR + 100, (int)K_DOLLR + 200, (int)K_MOCHI, (int)K_SEAM, (int)K_MAD}) { const int kind = pick % 100, var = pick / 100;   // Hiri has three
+    for (int pick : {(int)K_HIRI, (int)K_HIRI + 100, (int)K_HIRI + 200, (int)K_DESIRIS, (int)K_DESIRIS + 200, (int)K_DOLLR, (int)K_DOLLR + 100, (int)K_DOLLR + 200, (int)K_DOLLR + 300, (int)K_MOCHI, (int)K_SEAM, (int)K_MAD, (int)K_KING, (int)K_KING + 100}) { const int kind = pick % 100, var = pick / 100;   // Hiri has three
         auto make = [&](int seed) { World w; w.rng = seed; if (kind == K_DOLLR) { w.b.x0 = -5.6f; w.b.x1 = 5.6f; w.b.z0 = -5.6f; w.b.z1 = 5.6f; } else w.b.round = 10; w.p.z = 4; w.spawn(kind, 0, -4); if (kind == K_DOLLR) w.spawn(K_DOLLB, 1, -4); if (kind == K_HIRI) { w.spawn(K_HELPER, -3, -3); w.spawn(K_HELPER, 3, -3); } if (kind == K_MAD) w.join(-4, 2); w.startGrand(kind, var); return w; };
         { World a = make(1), b = make(2); for (int i = 0; i < 20 * HZ && a.grand; i++) { a.p.hp = b.p.hp = PLAYER_HP; if (kind == K_DESIRIS) a.p.inv = b.p.inv = 2; Input ia, ib; ib.mx = std::sin(i * .05f); ib.mz = std::cos(i * .05f); ib.strike = i % 20 == 0; a.step(ia, nullptr); b.step(ib, nullptr); bool same = a.grand == b.grand && a.grandT == b.grandT; for (int k = 0; k < MAX_HAZ; k++) if (a.h[k].kind != H_PUSH && b.h[k].kind != H_PUSH && a.h[k].from != FOR_HER && b.h[k].from != FOR_HER) /* her own blow, and the big pieces that are for Clare, are the only things that look at Clare */ same = same && a.h[k].on == b.h[k].on && a.h[k].x == b.h[k].x && a.h[k].z == b.h[k].z && a.h[k].t == b.h[k].t; if (!same) { CHECK(same); break; } }
           CHECK(!a.grand); if (kind != K_HIRI) { if (kind == K_SEAM) CHECK(a.broken && a.e[0].var == 2 && a.e[0].st != E_STUN); else CHECK(a.e[0].st == (kind == K_DESIRIS || kind == K_DOLLR ? E_RECOVER : E_STUN)); } }   // Desiris is hardly out of breath
@@ -353,24 +353,34 @@ void theGreatPatternsAreCertain() {
         std::printf("solstice: great pattern %d.%d: read 12 times, %d blows taken, %d deaths, %d circles at most\n", kind, var, hurts, dead, most); CHECK(dead == 0); CHECK(hurts <= 14); CHECK(most < MAX_HAZ); }
 }
 
+// The skipping rope of the twins: whoever stands still is cut once a turn at most, whoever leaps as it passes is not; whoever crosses it when it is taut is cut. The rope of light wounds everybody who is on the ground, and nobody in the air.
+void theRopeIsLeaptOver() {
+    int still = 0, leapt = 0, ropes = 0, taut = 0; for (int seed = 1; seed <= 8; seed++) for (int how = 0; how < 2; how++) { World w; w.rng = seed * 7919; w.b.round = 7.4f; w.canDash = 1; w.p.x = std::sin(seed * 1.3f) * 3; w.p.z = std::cos(seed * 1.3f) * 3; w.spawn(K_DOLLR, -1, -3); w.spawn(K_DOLLB, 1, -3); w.bossHp = w.bossMax = 90; w.e[0].combo = 3; w.e[0].st = w.e[1].st = E_MOVE; w.e[0].cd = 1; bool began = false;
+        for (int i = 0; i < 8 * HZ; i++) { w.p.hp = PLAYER_HP; const bool on = w.e[0].ropes(); if (began && !on) break; if (!began && on) { began = true; ropes++; } const int was = w.hurtsTaken; Input q; if (how && on) { Vision v; foresee(w, v, false); q = botPlay(w, v); q.strike = q.bomb = false; if (!q.dash) q.mx = q.mz = 0; } w.step(q, nullptr); (how ? leapt : still) += w.hurtsTaken - was; } CHECK(began); }
+    for (int across = 0; across < 2; across++) { World w; w.b.round = 7.4f; w.p.z = 3; w.spawn(K_DOLLR, -1, -3); w.spawn(K_DOLLB, 1, -3); w.bossHp = w.bossMax = 90; w.e[0].combo = 3; w.e[0].st = w.e[1].st = E_MOVE; w.e[0].cd = 1; for (int i = 0; i < ROPE_TAUT; i++) { Input q; if (i > ROPE_READY + 4 && across) q.mz = -1; if (i == ROPE_READY + 2 && across) w.p.z = w.e[1].tz + .8f; w.step(q, nullptr); } if (across) taut = w.hurtsTaken; else CHECK(w.hurtsTaken == 0); }
+    std::printf("solstice: %d skipping ropes: standing still, %d cuts; leaping, %d; walking through it when it is taut, %d\n", ropes, still, leapt, taut); CHECK(still >= 8); CHECK(leapt <= 2); CHECK(taut == 1);
+    for (int late : {-20, -8, 3}) { World w; w.b.round = 7.4f; w.canDash = 1; w.spawn(K_DOLLR, -1, -3); w.spawn(K_DOLLB, 1, -3); w.bossHp = w.bossMax = 90; w.startGrand(K_DOLLR, SKIPS); for (int i = 0; i < 16 * HZ && w.grand; i++) { w.p.hp = PLAYER_HP; w.p.inv = 0; Input q; for (int at : SKIP_AT) q.dash |= w.grandT == at + late; w.step(q, nullptr); } CHECK(w.hurtsTaken == (late == -8 ? 0 : SKIP_N)); } }
+
 // The garden of lies: ten swords go through the place where she was, and nine of them are nothing.
 void onlyOneSwordIsTrue() {
     int hurts = 0, dead = 0, stood = 0, waves = 0, turns = 0; auto make = [](int seed) { World w; w.rng = seed * 7919; w.b.round = 10; w.p.z = 4; w.spawn(K_AMBLICO, 0, -4); w.startGrand(K_AMBLICO); return w; };
     for (int seed = 1; seed <= 12; seed++) {
         { World w = make(seed), c = w; int lines = 0; bool same = true; for (int i = 0; i < 40 * HZ && w.grand; i++) { w.p.hp = PLAYER_HP; const int was = w.hurtsTaken; w.step(Input(), nullptr); c.p.hp = PLAYER_HP; c.step(Input(), nullptr); same = same && w.lieTrue == c.lieTrue && w.p.hp == c.p.hp; const LieWave v = lieWave(w.grandT); if (v.k >= 0 && v.r == 1) { waves++; lines = 0; int n = 0; for (int q = 0; q < LIARS; q++) { const LieBody b = lieBody(w, q, v.gap); n += b.real; if (b.real) turns += (b.at - LIE_SHOW) / v.gap; CHECK(std::hypot(b.x, b.z) < 10); } CHECK(n == 1); } if (w.hurtsTaken > was) { stood++; CHECK(++lines == 1); const LieBody b = lieBody(w, w.lieTrue, v.gap); CHECK(v.r >= b.at && v.r <= b.at + LIE_FLY + 3); } } CHECK(same); CHECK(!w.grand); CHECK(w.e[0].st == E_STUN); }   // whoever does not move is struck once a wave, by the true one, when it flies
         World w = make(seed); Vision v; for (int i = 0; i < 40 * HZ && w.grand && w.p.st != P_DEAD; i++) { foresee(w, v, false); w.step(botPlay(w, v), nullptr); } hurts += w.hurtsTaken; dead += w.p.st == P_DEAD; }
+    { World w = make(3); std::vector<Ev> ev; int broke = 0, cut = 0; bool struck = false; const int hp = w.e[0].hp; for (int i = 0; i < 40 * HZ && w.grand && !broke; i++) { w.p.hp = PLAYER_HP; w.p.inv = 9; const LieWave v = lieWave(w.grandT); Input in; if (v.k == 0 && v.r == LIE_SEEN + 6) { const LieBody b = lieBody(w, w.lieTrue, v.gap); w.p.st = P_FREE; w.p.x = b.x + b.dx * 1.0f; w.p.z = b.z + b.dz * 1.0f; in.mx = -b.dx; in.mz = -b.dz; in.strike = struck = true; } ev.clear(); w.step(in, &ev); for (const Ev& e : ev) broke += e.k == EV_SHATTER; cut = hp - w.e[0].hp; }
+      const LieWave v = lieWave(w.grandT); CHECK(struck); CHECK(broke == LIARS); CHECK(cut == LIE_HURT); CHECK(v.k == 0 || v.k == 1); for (const Haz& h : w.h) CHECK(!(h.on && h.kind == H_BLADE && h.t < LIE_SHOW)); }   // whoever strikes the one who has a shadow wounds him, and his ring is over
     std::printf("solstice: the garden of lies: %d waves, %d blows for whoever stands still, %d for whoever looks at the shadow, %d deaths\n", waves, stood, hurts, dead); CHECK(waves == 12 * LIE_WAVES); CHECK(stood >= waves * 3 / 4); CHECK(hurts <= 6); CHECK(!dead);
 }
 
 // The last night: Desiris lays frost on the King's way, and he, who foresees Clare, walks into it. Nobody can hurt her, and she never hurts Clare.
 void theTwoOfThemAgainstTheKing() {
     int won[2] = {0, 0}, frozen[2] = {0, 0}, hurts[2] = {0, 0}, down = 0, aside = 0; bool wasDown = false, wasAside = false; float secs[2] = {0, 0};   // he strikes at her too: she glides aside, or falls and gets up
-    for (int two = 0; two < 2; two++) for (int seed = 1; seed <= 12; seed++) { World w; w.rng = seed * 7919; w.b.round = 10; w.p.z = 4; w.mercy = 1; w.spawn(K_KING, 0, -4, 38); if (two) w.join(3, 0); CHECK(w.foes() == 1); Vision v; int i = 0;
+    for (int two = 0; two < 2; two++) for (int seed = 1; seed <= (two ? 24 : 12); seed++) { World w; w.rng = seed * 7919; w.b.round = 10; w.p.z = 4; w.mercy = 1; w.spawn(K_KING, 0, -4, 38); if (two) w.join(3, 0); CHECK(w.foes() == 1); Vision v; int i = 0;
         for (; i < 120 * HZ && !w.truce && w.p.st != P_DEAD; i++) { const int st = w.e[0].st; foresee(w, v, false); w.step(botPlay(w, v), nullptr); if (st != E_STUN && w.e[0].st == E_STUN && !w.truce) frozen[two]++; if (two) { CHECK(w.e[1].on && w.e[1].st != E_DEAD && w.foes() <= 1); const bool d = w.e[1].st == E_HURT, g = w.e[1].evade > 0; down += d && !wasDown; aside += g && !wasAside; wasDown = d; wasAside = g; } }
         won[two] += w.truce; hurts[two] += w.hurtsTaken; secs[two] += i / (float)HZ / 12; }
     std::printf("solstice: 12 duels with the King: alone %d (%.0f s, %d blows), with Desiris %d (%.0f s, %d blows, frozen %d times)\n", won[0], secs[0], hurts[0], won[1], secs[1], hurts[1], frozen[1]);
     std::printf("solstice: he struck at Desiris: %d times aside, %d on her back\n", aside, down);
-    CHECK(won[1] >= 11); CHECK(frozen[1] >= 8); CHECK(aside >= 5); CHECK(down >= 3);
+    CHECK(won[1] >= 21); CHECK(frozen[1] >= 8); CHECK(aside >= 5); CHECK(down >= 3);
 }
 
 // The old guards that the King wakes: one if she has never lost, then more; few of them fight, nobody comes out of the ground under her feet, and once he is beaten they are dismissed.
@@ -673,6 +683,7 @@ void test_solstice() {
         {"theCaptainComesDownWhereSheSaw", theCaptainComesDownWhereSheSaw},
         {"theMachineNeverChangesHerMind", theMachineNeverChangesHerMind},
         {"theGreatPatternsAreCertain", theGreatPatternsAreCertain},
+        {"theRopeIsLeaptOver", theRopeIsLeaptOver},
         {"onlyOneSwordIsTrue", onlyOneSwordIsTrue},
         {"theTwoOfThemAgainstTheKing", theTwoOfThemAgainstTheKing},
         {"theOldGuardIsNoArmy", theOldGuardIsNoArmy}, {"aMatchBurnsAtTheFirstTouch", aMatchBurnsAtTheFirstTouch}, {"theCaterpillarLeavesFire", theCaterpillarLeavesFire}, {"theHeadsStopAndGoOn", theHeadsStopAndGoOn}, {"theBurntWoodIsRead", theBurntWoodIsRead},

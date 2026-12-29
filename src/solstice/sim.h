@@ -38,8 +38,8 @@ enum Gift { GF_STRIDE, GF_FAR, GF_AGAIN, GF_REACH, GF_FORCE, GF_BLAST, GF_VOLLEY
 const float STRIDE_K = 2, FAR_K = 1.6f, REACH_K = 1.5f, BLAST_K = 1.7f, LONG_K = 2, SOON_K = 2;
 // THE THREE DIAMONDS (the user: "dès qu'on a 3 losanges, le prochain coup enlève plus de points de vie, la victime se retrouve à terre, mais immédiatement lance une incantation"). Every plain cut that wounds a great one lights a diamond; nothing is ever parried. They go out as soon as she breathes; but once
 // the three are lit they wait for FULL_T, and the next plain cut in that time is THE BIG ONE: BIG_K times as much, the great one is thrown on the ground (World::fellT), nobody can touch them there, and they get up casting: their next great technique, or, for those who have none, a rage (King, Captain). The Seamstress does not fall: she is a machine, and nothing may change her pattern.
-const int   ROW_MOST = 3, BREATH = 48, FULL_T = 150, BIG_K = 5;   // BREATH: longer than what her third cut costs her anyway (35), or nobody would ever light them all
-const int   FELL_T = 56, FELL_FLY = 16, FELL_UP = 44, RAGE = 3; const float FELL_FAR = 2.3f;   // thrown to the ground: until they stand again, in the air, before they begin to get up; how many blows without a rest the King answers with; how far they fly
+const int   ROW_MOST = 3, BREATH = 48, FULL_T = 150, BIG_K = 7;   // BREATH: longer than what her third cut costs her anyway (35), or nobody would ever light them all
+const int   FELL_T = 46, FELL_FLY = 16, FELL_UP = 35, RAGE = 3; const float FELL_FAR = 2.3f;   // thrown to the ground: until they stand again, in the air, before they begin to get up; how many blows without a rest the King answers with; how far they fly
 // THE FIRST CUT (the user: "le premier coup doit être vraiment plus fort"): most of the time her sword is in its sheath. The cut that draws it is worth FIRST_K plain ones and goes through any guard (GF_FIRST: FIRST_MORE);
 // then it stays out for the rest of the fight. It goes back when the place changes, when she talks to somebody, when nobody is left (Director::sheathe), or (GF_SHEATH) once she has stood quite still for STILL_T ticks in the middle of a fight.
 const int   FIRST_K = 5, FIRST_MORE = 12, STILL_T = 180;
@@ -65,7 +65,7 @@ struct Enemy {
     bool nobody() const { return kind == K_MAN || carried() || friendly(); }   // not somebody one can fight
     bool swings() const { return kind == K_CAPT && atk == 1 && st == E_WIND && t > CAPT_UP; }   // the Captain, at the end of the chain that his dragon carries off
     bool aloft() const { return swings() || (kind == K_MAD && st != E_STUN && evade > STAND_T / 2); }   // the Doctor on the long legs of his machine: nothing on the ground reaches him. He has to sit down to cast
-    bool pricks() const { return (kind == K_DOLLR || kind == K_DOLLB) && atk == 4 && st == E_WIND; }   /* she holds the doll of Clare: her hands are full */ bool unseen() const { return hidden && seen <= 0 && st != E_DEAD; }   // nobody can tell he is there
+    bool pricks() const { return (kind == K_DOLLR || kind == K_DOLLB) && atk == 4 && st == E_WIND; }   /* she holds the doll of Clare: her hands are full */ bool ropes() const { return (kind == K_DOLLR || kind == K_DOLLB) && atk == 5 && (st == E_WIND || st == E_STRIKE); } bool unseen() const { return hidden && seen <= 0 && st != E_DEAD; }   // nobody can tell he is there
     bool dazed() const { return st == E_HURT && t < 0; }                       // by a bomb: he stands there and sees nothing, until t = 0
     bool committed() const { return st == E_WIND || st == E_STRIKE || st == E_RECOVER || st == E_HURT || st == E_STUN; }
 };
@@ -78,7 +78,7 @@ enum HazKind : uint8_t { H_DISC, H_HOLE, H_HAND, H_FIST, H_NEEDLE, H_THREAD, H_S
 struct Haz { float x = 0, z = 0, r = 1; int16_t t = 0; uint8_t on = 0, kind = 0, from = 0; };
 struct Player {
     float x = 0, z = 0, yaw = 3.14159f, vx = 0, vz = 0, dx = 0, dz = -1, hx = 0, hz = 0;  // hx,hz: habit (smoothed velocity)
-    uint8_t st = P_FREE, swing = 0, sight = 0; uint8_t air = 0, fell = 0, hasty = 0, pinned = 0;   /* pinned: so many ticks more on her back (the doll of the twins) */   /* hasty: this leap came with no pause after the last one (GF_AGAIN): it saves her, but sharpens nothing */ int16_t t = 0, hp = PLAYER_HP, inv = 0, dashCd = 0, buffer = 0, slipT = 0, edge = 0, combo = 0, comboT = 0, bombCd = 0;
+    uint8_t st = P_FREE, swing = 0, sight = 0; uint8_t air = 0, fell = 0, hasty = 0, pinned = 0;   /* pinned: so many ticks more on her back (the doll of the twins) */   /* hasty: this leap came with no pause after the last one (GF_AGAIN): it saves her, but sharpens nothing */ int16_t t = 0, hp = PLAYER_HP, top = PLAYER_HP /* as many as she can have: throwing a great one to the ground gives her one back */, inv = 0, dashCd = 0, buffer = 0, slipT = 0, edge = 0, combo = 0, comboT = 0, bombCd = 0;
     float meter = 0;                            // the Sight, 0..1
     uint32_t gifts = 0; bool has(int g) const { return gifts >> g & 1; }
     float blast() const { return BOMB_R * (has(GF_BLAST) ? BLAST_K : 1); }   // how wide her bombs burst
@@ -90,7 +90,7 @@ struct Player {
 };
 struct Input { float mx = 0, mz = 0; bool strike = false, dash = false, bomb = false; };   // strike/dash/bomb are presses
 
-enum EvKind : uint8_t { EV_SWING, EV_LAND, EV_HIT, EV_KILL, EV_HURT, EV_DEATH, EV_DASH, EV_SLIP, EV_WIND, EV_STRIKE, EV_SHOOT, EV_SLAM, EV_STEP, EV_SHATTER, EV_HOLE, EV_TRIP, EV_EVADE, EV_CLANG, EV_SIGHT_ON, EV_SIGHT_OFF, EV_CLASH, EV_CLINK, EV_TICK, EV_THROW, EV_FLARE /* a match man has caught fire */, EV_HATCH, EV_BURST, EV_ICE, EV_TUG, EV_THAW, EV_SLAP, EV_GLIDE, EV_DOWN, EV_SPAR, EV_POPPET, EV_PINNED, EV_RISE, EV_DRAW, EV_SHEATHE, EV_FULL /* the three diamonds are lit */, EV_FELL /* the big one: a, whom */ };   // EV_POPPET: the doll is taken out (a: pin + 4 * who), or dropped (a: 0); EV_PINNED: it is done, and Clare falls
+enum EvKind : uint8_t { EV_SWING, EV_LAND, EV_HIT, EV_KILL, EV_HURT, EV_DEATH, EV_DASH, EV_SLIP, EV_WIND, EV_STRIKE, EV_SHOOT, EV_SLAM, EV_STEP, EV_SHATTER, EV_HOLE, EV_TRIP, EV_EVADE, EV_CLANG, EV_SIGHT_ON, EV_SIGHT_OFF, EV_CLASH, EV_CLINK, EV_TICK, EV_THROW, EV_FLARE /* a match man has caught fire */, EV_HATCH, EV_BURST, EV_ICE, EV_TUG, EV_THAW, EV_SLAP, EV_GLIDE, EV_DOWN, EV_SPAR, EV_POPPET, EV_PINNED, EV_RISE, EV_DRAW, EV_SHEATHE, EV_FULL /* the three diamonds are lit */, EV_FELL /* the big one: a, whom */, EV_MEND, EV_ROPE /* the rope of the twins passes: a, how many times already, and 100 more for the rope of light; -1: it is taut */ };   // EV_POPPET: the doll is taken out (a: pin + 4 * who), or dropped (a: 0); EV_PINNED: it is done, and Clare falls
    // EV_SPAR: Desiris and the Doctor, at each other (a: 0 he parries, 1 her ice breaks on him, 2 her hand on the ice that holds him)
 struct Ev { uint8_t k; float x, z; int a; };
 
@@ -170,10 +170,16 @@ bool aimBomb(const World& now, const World& later, float& x, float& z);   // whe
 void standIn(const Bounds& b, float& x, float& z);   // back to where Clare can stand
 float ringAt(const Haz& h, float t); inline float ringAt(const Haz& h) { return ringAt(h, h.t); }                      // how far the wave has gone (H_RING); under 0: she has not fallen yet
 float whirlAt(const Enemy& e, float t); float flightAt(float t);        // which way the chain of the Captain points, t ticks into its sweep; how far he is along his swing (it draws back first)
+// THE SKIPPING ROPE (the user's idea): the twins hold a thread between them, and whoever crosses it is cut; then they walk slowly up to Clare and turn it, as for a game. As a great technique (K_DOLLR, var SKIPS) two giants turn a rope of light in the sky.
+const int   A_ROPE = 5, ROPE_TAUT = 62, ROPE_READY = 34, ROPE_T = 68, ROPE_TURNS = 4, SKIPS = 3, SKIP_N = 8; const float ROPE_HALF = 2.6f, ROPE_RAD = 1.15f, ROPE_LOW = .34f, ROPE_W = .13f, SKIP_HOP = .06f, SKIP_APART = 3.6f;   // which of their attacks; ticks to take their places, before it is taut; one turn; how many; half its length, how far it swings, below what height it cuts, how thick
+extern const int SKIP_AT[SKIP_N];                                        // when the rope of light passes under everybody
+inline float ropeTurn(int t) { return t * 6.28318f / ROPE_T; }           // 0: on the ground
+float skipTurn(float t);                                                 // the same, for the giants
+int   skipNext(int t);                                                   // ticks before it passes, 999: never again
 float threadAngle(const Haz& h, float t); inline float threadAngle(const Haz& h) { return threadAngle(h, h.t); }                  // where the turning thread points now (H_THREAD)
 void foresee(const World& now, Vision& out, bool deep);
 // The garden of lies: ten of him in a ring around Clare, ten swords one after the other, and one of them is real: his body has a shadow, and so has his sword.
-const int   LIARS = 10, LIE_WAVES = 5, LIE_SHOW = 54, LIE_FLY = 16, LIE_AFTER = 26; const float LIE_RING = 5.0f;
+const int   LIARS = 10, LIE_WAVES = 5, LIE_SHOW = 54, LIE_FLY = 16, LIE_AFTER = 26, LIE_SEEN = 24, LIE_HURT = 3; const float LIE_RING = 5.0f;
 struct LieWave { int k, r, gap, len; };                                // which wave, ticks since it began, ticks from one sword to the next
 LieWave lieWave(int t);                                                // k < 0: over
 struct LieBody { float x, z, dx, dz; int at; bool real; };             // where he stands, which way his sword goes, when (in ticks of the wave) it leaves
