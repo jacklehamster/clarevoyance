@@ -5,7 +5,7 @@
 //   iced NAME HEIGHT [s]     the ice of Desiris climbs round that actor, up to HEIGHT metres, in so many seconds (0: it lets go).
 //                            From STILL metres on, the body no longer moves
 //   sunk NAME DEPTH [s]      that actor goes down through a hole in the ice, so many metres
-//   vision NAME              that actor is a gold ghost: what is certain to happen
+//   vision NAME [K]          that actor is a gold ghost: what is certain to happen (K under 1: it is faint)
 //   ride NAME                that actor sits in the machine of the Doctor (`walker X Z YAW high`: up on its legs; `walker falls`)
 //   toss NAME X Z HEIGHT s   that actor is thrown there, in an arc, and comes down
 //   lastflake X Z [s]        one single snowflake falls there, very slowly; lastflake off
@@ -47,7 +47,7 @@ bool Director::afterCmd(const Cmd& c) {
     if (o == "cleared") { for (Enemy& e : w.e) if (e.on && !e.friendly()) e.on = 0; return true; }
     if (o == "iced") { if (a) { a->iceTo = at(c, 1); a->iceV = std::max(.01f, std::fabs(a->iceTo - a->ice)) / std::max(.05f, at(c, 2, 1)); if (a->iceTo > a->ice) synthSfx(SFX_ICE, .9f, 0, .7f); else { synthSfx(SFX_SHATTER, .8f); burst({a->x, 1, a->z}, 40, {.8f, 1.5f, 2.2f, 0}, 3.2f, 0, 2.6f); } } return true; }
     if (o == "sunk") { if (a) { a->sinkTo = at(c, 1); a->sinkV = std::max(.01f, std::fabs(a->sinkTo - a->sink)) / std::max(.05f, at(c, 2, .3f)); if (a->sink <= 0) { synthSfx(SFX_SHATTER, 1, 0, .7f); synthSfx(SFX_DOUSE, .8f, 0, .8f); shake = std::max(shake, .6f); burst({a->x, .2f, a->z}, 46, {.8f, 1.4f, 2.0f, 0}, 3.4f, 0, 3.6f); } } return true; }
-    if (o == "vision") { if (a) a->vision = true; return true; }
+    if (o == "vision") { if (a) { a->vision = true; a->alphaTo = at(c, 1, 1); } return true; }
     if (o == "ride") { if (a) a->rides = true; return true; }
     if (o == "toss") { if (a) { a->rides = false; a->fromX = a->x; a->fromZ = a->z; a->fromY = a->lift; a->tossX = at(c, 1); a->tossZ = at(c, 2); a->tossH = at(c, 3, 1); a->tossT = std::max(.1f, at(c, 4, .7f)); a->tossed = 0; } return true; }
     if (o == "crown") {

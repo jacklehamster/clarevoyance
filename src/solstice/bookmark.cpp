@@ -17,7 +17,7 @@ bool sits(const std::string& o) { return o == "explore" || o == "fight" || o == 
 bool landmark(const std::string& o) { return o == "chapter" || o == "set" || o == "place" || sits(o); }
 bool stays(const std::string& o) { return o == "flake" || o == "music" || o == "camera" || o == "sew"; }                                       // what a new set does not wipe
 bool once(const std::string& o) {                                  // what was said, shown or counted once: not again
-    static const char* const ONCE[] = {"line", "say", "think", "bark", "wait", "arcana", "flash", "shake", "thud", "sfx", "card", "page", "din", "low", "let", "add", "take", "record", "collapse", "chase", "poppet", "stand", "struck", "credits", "lastflake"};
+    static const char* const ONCE[] = {"line", "say", "think", "bark", "wait", "arcana", "flash", "shake", "thud", "sfx", "card", "page", "din", "low", "let", "add", "take", "record", "collapse", "chase", "poppet", "fall", "fallblind", "catch", "stand", "struck", "credits", "lastflake"};
     for (const char* s : ONCE) if (o == s) return true; return false; }
 }  // namespace
 

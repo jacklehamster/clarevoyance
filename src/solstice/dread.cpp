@@ -33,7 +33,7 @@ void bough(Builder& b, V3 a, V3 d, float L, float r, int dep, int s) {
 bool Director::woods() const { return !set.look.real && (place.empty() ? setId == SET_ROAD : theme == "field" || theme == "camp" || theme == "hamlet" || theme == "glade" || theme == "well" || theme == "wool"); }
 
 void Director::dreadTick() {
-    const Frame& L = set.look; const bool fight = w.chase || waitFor == W_FIGHT || waitFor == W_SLIP || waitFor == W_STRUCK || waitFor == W_FINALE, talk = bars > .4f; const float open = real() || L.real ? 0 : 1 - sm((std::max(L.ambUp.x, L.ambUp.y) - BRIGHT_LO) / (BRIGHT_HI - BRIGHT_LO));
+    const Frame& L = set.look; const bool fight = w.chase || waitFor == W_FIGHT || waitFor == W_SLIP || waitFor == W_STRUCK || waitFor == W_FINALE, talk = bars > .4f; const float open = real() || L.real || atNine() ? 0 : 1 - sm((std::max(L.ambUp.x, L.ambUp.y) - BRIGHT_LO) / (BRIGHT_HI - BRIGHT_LO));
     auto to = [&](float& v, float t) { v += (t - v) * EASE; };
     to(dreadK, (1 - (1 - SIGHT_LEFT) * sightK) * (mode == M_CREDITS ? 0 : open * (mode == M_TITLE ? .5f : fight ? FIGHT_DARK : talk ? TALK_DARK : WALK_DARK))); bool sleeper = false; for (const Enemy& e : w.e) sleeper |= e.on && e.kind == K_BEAR && e.st == E_IDLE; sleeper |= w.nTraps > 0; /* a trap must be seen */ to(pool, fight || sleeper || mode == M_TITLE ? FIGHT_POOL : WALK_POOL); lampsK += clamp(lampsTo - lampsK, -DT * LAMPS_OUT, DT * LAMPS_ON); to(boughK, fight || talk || mode != M_PLAY ? 0.f : 1.f);
     const bool alone = mode == M_PLAY && !fight && !talk && w.ally && dreadK > .5f; to(watchK, alone ? 1.f : 0.f); synthDread(mode == M_PLAY && !show.on ? dreadK * (fight ? .35f : 1) : 0);

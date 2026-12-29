@@ -81,6 +81,34 @@ let wickdoor 0
 crack wickdoor -2.0 -4.2
 end
 
+# The house of Clare at nine: the same room on three evenings and one morning. The places of the bowls and of the candle are in supper.cpp.
+block nineroom
+room -3.4 -2.7 3.4 3.0
+prop board 0 .30 0 1
+prop chair -.40 -.62 0
+prop books -.40 -.62 0
+prop chair 1.38 .30 -90
+prop shelf -.2 -2.75 0 .55
+prop patch -.2 1.9 8 .75
+prop door 3.42 1.2 -90 .85
+prop trunk -2.7 1.9 70 .7
+end
+# she sits down, and waits
+block ninesits
+allow
+bars 1
+let sup_warm 1
+fade 0 0 0 1 .25
+wait .35
+stance away
+clare -.40 -1.5 0
+actor her kid -.40 -.50 0
+lift her .18
+pose her sit
+camera 5.0 .26 .1 -.1
+fade 0 0 0 0 .5
+end
+
 block soup
 let sat
 allow
@@ -3618,20 +3646,287 @@ camera 6.5 .32 0 -1
 walk -1.2 -.6
 face 120
 say amb [sad>surprised] AMBLICO | AMBLICO : You were wrong once. | Tu t'es trompée une fois.
-say amb [sad>sad] AMBLICO | AMBLICO : You were nine. You saw your father come home through the snow. You set the table. | Tu avais neuf ans. Tu as vu ton père rentrer sous la neige. Tu as mis la table.
-say amb [sad>tears] AMBLICO | AMBLICO : You waited three days. You stopped eating. So I took the memory away. | Tu as attendu trois jours. Tu ne mangeais plus. Alors je t'ai retiré ce souvenir.
-line [tears] My father... | Mon père...
-say amb [angry>tears] AMBLICO | AMBLICO : King Dev killed him on the road. He wanted to know if you could be wrong. | Le Roi Dev l'a tué sur la route. Il voulait savoir si tu pouvais te tromper.
-say amb [calm>angry] AMBLICO | AMBLICO : You can. He has studied you ever since. There never was a traitor, Clare. The man behind all this is the King. | Tu peux. Depuis, il t'étudie. Il n'y a jamais eu de traître, Clare. L'homme derrière tout ça, c'est le Roi.
-line [angry] And I was running to save him. | Et moi qui courais le sauver.
+line [determined] Never. When it is gold, it happens. | Jamais. Quand c'est doré, ça arrive.
+say amb [sad>doubt] AMBLICO | AMBLICO : I took three evenings from you. Here they are. | Je t'ai pris trois soirs. Les voilà.
+flake 0
+music none
+sfx rewind
+fade 1 .86 .55 1 1.4
+wait 1.6
+
+# ---- played, not told (the user asked for it). Gold is certain: the whole game says so. Here it is wrong, once
+place supper1 eve1 THE FIRST EVENING. SHE IS NINE | LE PREMIER SOIR. ELLE A NEUF ANS
+use nineroom
+prop stove 1.9 -2.55 0 .8
+prop pane -2.2 -2.82 0 .75
+prop banked -2.2 -2.82 0 .12
+build
+let sup_got 0
+let sup_warm 0
+let sup_flame 0
+music home
+clare -1.4 1.9 60
+allow
+bars 1
+camera 8 .34 .3 .2
+fade 1 .86 .55 0 1.6
+sew 1 1.2
+wait 1.4
+think The snow is sliding off the roof. Everything is going to fall! | La neige glisse du toit. Tout va tomber !
+wait 2.2
+bars 0
+camera 9.2 .62 .1 .1
+allow move
+hint GOLD is where it falls. Run INTO it, and catch! | L'OR, c'est là que ça tombe. Cours DEDANS, et attrape !
+fall hers -1.7 .9 0 3.6
+fall his 1.8 1.9 3.6 2.7
+fall loaf -2.2 -.7 6.4 2.7
+fall jug .2 1.8 7.2 3.4
+fall apple 2.3 -.8 10.6 2.3
+fall spoon -1.8 1.9 11.2 3.6
+fall candle -2.2 -1.6 11.8 4.6
+fall spoon2 1.9 .9 16.4 2.4
+fall pear -2.3 .2 16.9 3.8
+catch
+wait .5
+actor dad father 3.3 1.2 -90
+unseen dad
+allow
+seen dad .4
+vision dad
+sfx step
+move dad 2.3 1.2 1.1
+think Father! It is gold: he is coming home tonight! | Papa ! C'est doré : il rentre ce soir !
+wait 2.2
+allow move
+catch door 2.3 1.2
+gone dad
+music none
+allow
+wait 2.6
+fade 0 0 0 1 1
+wait 1.1
+use ninesits
+wait 1.4
+think He is late. It was gold, so he is coming. | Il est en retard. C'était doré, alors il vient.
+wait 3
+pose her look
+let sup_warm 0
+wait 2
+pose her doze
+wait 1.6
+let sup_flame 0
+sfx step
+fade 0 0 0 1 1.2
+wait 1.5
+
+place supper2 eve2 THE SECOND EVENING | LE DEUXIÈME SOIR
+use nineroom
+prop stove 1.9 -2.55 0 .8
+prop pane -2.2 -2.82 0 .75
+prop banked -2.2 -2.82 0 .55
+build
+let sup_got 3
+let sup_warm 0
+let sup_flame 0
+music none
+clare -.6 1.8 90
+allow
+bars 1
+camera 8 .34 .3 .2
+fade 0 0 0 0 1.2
+sew 1 .1
+wait .8
+think Tonight, then. Everything must be ready! | C'est pour ce soir, alors. Tout doit être prêt !
+wait 1.6
+music home
+bars 0
+camera 9.2 .62 .1 .1
+allow move
+fall jug 2.4 1.8 0 2.2
+fall loaf -1.7 1.0 .5 3.6
+fall apple -2.3 -1.0 2.6 2.7
+fall spoon .2 1.9 3.0 4.0
+fall spoon2 2.3 .1 6.0 2.6
+fall his -1.8 1.9 6.8 3.6
+fall pear .6 -1.6 8.6 3.4
+fall candle -2.2 -1.6 9.0 4.2
+fall hers 2.3 1.9 12.4 2.6
+fall loaf -1.8 .2 12.6 4.0
+fall apple -1.6 2.1 13.0 4.6
+catch
+wait .4
+actor dad father 3.3 1.2 -90
+unseen dad
+allow
+seen dad .4
+vision dad .45
+move dad 2.3 1.2 .9
+wait 2
+allow move
+catch door 2.3 1.2
+gone dad
+music none
+allow
+wait 2.2
+fade 0 0 0 1 1
+wait 1.1
+use ninesits
+wait 1.6
+think Gold is never wrong. | Le doré ne se trompe jamais.
+wait 3.4
+pose her doze
+let sup_warm 0
+wait 1.4
+let sup_flame 0
+fade 0 0 0 1 1.4
+wait 1.8
+
+# the third evening: things fall, and nothing is gold any more
+place supper3 eve3 THE THIRD EVENING | LE TROISIÈME SOIR
+use nineroom
+prop ash 1.9 -2.55 0 .8
+prop pane -2.2 -2.82 0 .75
+prop banked -2.2 -2.82 0 .95
+build
+let sup_got 3
+let sup_warm 0
+let sup_flame 0
+clare -1.5 1.6 90
+allow
+bars 1
+camera 8 .34 .3 .2
+fade 0 0 0 0 2
+sew 1 .1
+wait 2
+bars 0
+camera 8.4 .52 .1 .1
+allow move
+fallblind jug .6 1.9 1.6
+fallblind loaf -2.3 .3 3.6
+fallblind spoon 1.9 1.4 4.4
+fallblind apple -1.2 2.2 6.4
+fallblind candle -2.0 -1.5 7.2
+catch
+think I cannot see it coming any more. | Je ne vois plus rien venir.
+hint Sit down. He is coming home tonight | Assieds-toi. Il rentre ce soir
+near -.40 -1.0 1.15
+use ninesits
+let sup_warm 0
+music mirror
+wait 3
+actor little lad 3.2 1.2 -90
+unseen little
+seen little .3
+sfx step
 wait 1
-line [determined] Then my dream can be wrong, too. | Alors mon rêve aussi peut se tromper.
-say amb [sad>determined] AMBLICO | AMBLICO : Your dream is true: the King will die tonight. But you never looked closely at who kills him. Go and see. | Ton rêve dit vrai : le Roi mourra ce soir. Mais tu n'as pas bien regardé qui le tue. Va voir.
+move little 2.2 -.9 1.2
+wait 1.6
+move little -.40 -.98 1.2
+camera 3.5 .16 -.36 -.4 0 1.12
+wait 2.6
+lift little .14
+pose little hide 0
+wait .5
+pose her blind
+sfx heart
+wait .9
+say little A LITTLE BOY | UN PETIT GARÇON : Guess who it is. | Devine qui c'est.
+music none
+sfx sew
+fade 0 0 0 1 .12
+wait 2.6
+
+place supper4 eve4 THE NEXT MORNING | LE LENDEMAIN MATIN
+use nineroom
+prop stove 1.9 -2.55 0 .8
+prop pane -2.2 -2.82 0 .75
+prop banked -2.2 -2.82 0 .35
+build
+let sup_got 2
+let sup_warm 1
+let sup_flame 0
+let sup_chair 0
+music home
+clare -1.0 1.5 60
+allow
+bars 1
+camera 8 .34 .3 .2
+fade 0 0 0 0 1.2
+sew 1 .1
+wait 1.6
+think I slept so well. I am hungry! | J'ai bien dormi. J'ai faim !
+wait 2.4
+bars 0
+camera 8.6 .46 follow
+allow move
+hint Somebody is outside, behind the door | Il y a quelqu'un dehors, derrière la porte
+!sup_chair when near 1.4 1.0 1.0
+let sup_chair
+think Two chairs. What is the other one for? | Deux chaises. À quoi elle sert, l'autre ?
+end
+explore at 2.5 1.2 -90 secret
+allow
+bars 1
+wait 1.4
+fade 1 1 1 1 .7
+wait .9
+
+place doorstep eve5 BEHIND THE DOOR | DERRIÈRE LA PORTE
+path 0 .4 0 4.5 2.6
+prop house 0 -2.3 0 1
+prop house -9 -5 30 1
+prop house 8.6 -5.4 -24 .9
+prop tree -4.6 -2.4 0 1.1
+prop tree 5.0 -2.8 40 .9
+prop swing 4.4 1.2 -30 .8
+build
+clare 0 .3 0
+actor little lad 1.75 .55 -30
+pose little cry
+allow
+bars 1
+camera 6.4 .20 .8 .6
+fade 1 1 1 0 1
+sew 1 .1
+wait 1.8
+bars 0
+allow move
+near 1.55 .85 .95
+allow
+bars 1
+face 90
+wait .8
+actor her2 kid 0 -9 0
+unseen her2
+say her2 CLARE | CLARE : Why are you crying? | Pourquoi tu pleures ?
+pose little up
+wait .8
+say little A LITTLE BOY | UN PETIT GARÇON : I am not. Shall we play? | Je pleure pas. On joue ?
+say her2 CLARE | CLARE : Yes! You count! | Oui ! C'est toi qui comptes !
+wait .4
+fade 1 1 1 1 1.6
+wait 2
+
+set mirrors
+music mirror
+flake 1
+clare -1.2 -.6 120
+actor amb amblico 1.1 -1.6 -40
+pose amb hurt
+allow
+bars 1
+camera 6.5 .32 0 -1
+sew 1 .1
+fade 1 1 1 0 1.2
+wait 1.6
+line [tears] It was gold. | C'était doré.
+say amb [sad>tears] AMBLICO | AMBLICO : King Dev killed him on the road, to see if you could be wrong. You can. He has studied you ever since. | Le Roi Dev l'a tué sur la route, pour voir si tu pouvais te tromper. Tu peux. Depuis, il t'étudie.
+line [angry] And I was running to save him. | Et moi qui courais le sauver.
+say amb [sad>determined] AMBLICO | AMBLICO : There never was a traitor. There is only him. He will die tonight, as in your dream. Look closely at who kills him. | Il n'y a jamais eu de traître. Il n'y a que lui. Il mourra ce soir, comme dans ton rêve. Regarde bien qui le tue.
 let truth
 wait .8
 say desiris [sad>tears] DESIRIS | DESIRIS : ...I heard. | ...J'ai entendu.
-line [tears] I set the table. For three days. | J'ai mis la table. Pendant trois jours.
-say desiris [sad>sad] DESIRIS | DESIRIS : I know about tables. Mine is a lake. | Je sais ce que c'est, une table. La mienne, c'est un lac.
 say desiris [calm>determined] DESIRIS | DESIRIS : Cry on the way. You have somewhere to be, and for once you are early. | Pleure en marchant. On t'attend quelque part, et pour une fois, tu es en avance.
 bars 0
 allow move strike bomb dash sight
