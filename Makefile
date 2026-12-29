@@ -276,6 +276,7 @@ arcana: build/carve
 	python3 tools/faces/wake.py art/solstice
 	python3 tools/faces/mirror.py art/solstice
 	python3 tools/faces/fallen.py art/solstice
+	python3 tools/faces/lastking.py art/solstice
 	cd tools/faces && python3 poppet.py ../../art/solstice
 	python3 tools/faces/breaks.py build/arcana && for s in a b c d; do cp build/arcana/seam_$$s.png art/solstice/arc_seam_$$s.png; done
 

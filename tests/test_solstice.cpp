@@ -436,6 +436,16 @@ void theLastQuarterIsTheirs() {
     std::printf("solstice: 12 times alone with the King: reading wins %d (%d wounds), hammering %d; his blow comes %d ticks sooner\n", won[0], hurt, won[1], plain); CHECK(won[0] >= 9 && won[1] < won[0] && plain > 0);
 }
 
+// The long gallery: each of the old kings and queens is beaten by whoever reads, and each has one thing that needs no sword to be seen.
+void theKingsBeforeHim() {
+    struct Duel { const char* who; int a, b, hp; } D[] = {{"Oswin", K_GLUT, -1, 14}, {"Isaure", K_WALTZ, -1, 12}, {"Anselm", K_COWARD, -1, 7}, {"Bruno and Berthe", K_SPOUSE, K_CONSORT, 12}, {"Hilde", K_IRON, -1, 41}};
+    auto hall = [](const Duel& d, int seed) { World w; w.rng = seed * 7919; w.b.x0 = -3.5f; w.b.x1 = 3.5f; w.b.z0 = -9; w.b.z1 = 9; w.p.z = 4; w.p.drawn = 1; if (d.a == K_IRON) w.mercy = 1; w.spawn((Kind)d.a, d.b < 0 ? 0 : -1.5f, -2, d.hp); if (d.b >= 0) w.spawn((Kind)d.b, 1.5f, -2, d.hp); return w; };
+    for (const Duel& d : D) { int won[2] = {0, 0}, hurts[2] = {0, 0}, secs = 0; for (int mash = 0; mash < 2; mash++) for (int seed = 1; seed <= 12; seed++) { World w = hall(d, seed); Vision v; int i = 0; for (; i < 120 * HZ && w.foes() && !w.truce && w.p.st != P_DEAD; i++) { foresee(w, v, false); w.step(mash ? mashPlay(w) : botPlay(w, v), nullptr); } const bool ok = w.p.st != P_DEAD && (w.truce || !w.foes()); won[mash] += ok; hurts[mash] += w.hurtsTaken; if (!mash) secs += i / HZ; }
+        std::printf("solstice: %s: reading wins %d of 12 (%d wounds, %d s), hammering %d (%d wounds)\n", d.who, won[0], hurts[0], secs / 12, won[1], hurts[1]); CHECK(won[0] >= 11 && hurts[0] < hurts[1]); CHECK(hurts[1] >= 24 && hurts[1] > 3 * hurts[0]); }
+    for (const Duel& d : D) { World w = hall(d, 3); w.canStrike = w.canBomb = 0; Vision v; int hp = 0, stuck = 0, curtsy = 0, trips = 0, lands = 0; for (int i = 0; i < 40 * HZ; i++) { w.p.hp = PLAYER_HP; foresee(w, v, false); w.step(botPlay(w, v), nullptr); for (const Enemy& e : w.e) if (e.on && e.st == E_RECOVER && e.t == 1) { stuck += e.kind == K_GLUT && e.atk; curtsy += e.kind == K_WALTZ; trips += e.kind == K_COWARD && e.atk; lands += e.kind == K_IRON && e.atk; if (e.atk || e.kind == K_WALTZ) CHECK(phaseLen(e) >= HZ); } }
+        for (const Enemy& e : w.e) if (e.on) hp += e.hp; if (d.a == K_GLUT) CHECK(stuck >= 2); if (d.a == K_WALTZ) CHECK(curtsy >= 4); if (d.a == K_COWARD) CHECK(trips >= 2); if (d.a == K_IRON) CHECK(lands >= 2); if (d.a == K_SPOUSE) CHECK(hp < 2 * d.hp); }   // she never strikes: they do it to themselves
+}
+
 // The Seamstress is a machine: nothing Clare does changes what she will do.
 void theMachineNeverChangesHerMind() {
     World a; a.b.round = 8; a.p.z = 4; a.spawn(K_SEAM, 0, -5.6f);
@@ -694,6 +704,7 @@ void test_solstice() {
         {"hammeringCosts", hammeringCosts},
         {"theGreatOnesAreRead", theGreatOnesAreRead},
         {"theBigOneFellsThem", theBigOneFellsThem},
+        {"theKingsBeforeHim", theKingsBeforeHim},
         {"theKingsBlowBends", theKingsBlowBends}, {"theKingShowsThreeBlows", theKingShowsThreeBlows},
         {"nobodyTouchesHiri", nobodyTouchesHiri},
         {"theWitchAndTheDoctor", theWitchAndTheDoctor},

@@ -4710,8 +4710,222 @@ use threads
 
 # ============================================================ 12. SOLSTICE
 chapter 12 SOLSTICE | SOLSTICE
-goal Clare had come to save the King. Now she stands before him. | Clare était venue sauver le Roi. La voilà devant lui.
+goal Clare had come to save the King. Now she knows what he has done. | Clare était venue sauver le Roi. Maintenant, elle sait ce qu'il a fait.
+# --- THE LONG GALLERY (the user's idea): those who wore the crown before him. Each comes out of his picture, fights in his own way, and says how he lost it
+place longgallery kings THE KINGS BEFORE HIM | LES ROIS D'AVANT LUI
+path 0 9 0 -118 3.9
+prop runner 0 -54.5 0 126
+prop lustre 0 2 0 1
+prop lustre 0 -12 0 1
+prop lustre 0 -26 0 1
+prop lustre 0 -40 0 1
+prop lustre 0 -54 0 1
+prop lustre 0 -68 0 1
+prop lustre 0 -82 0 1
+prop lustre 0 -96 0 1
+prop lustre 0 -110 0 1
+prop frame -3.05 -11.5 38 1
+prop frame 3.05 -29.5 -38 1
+prop frame -3.05 -47.5 38 1
+prop frame -3.05 -65.5 38 1
+prop frame 3.05 -65.5 -38 1
+prop frame -3.05 -84.5 38 1.06
+prop frame 3.05 -100.5 -38 .74
+prop bust 3.4 -3 -60 1
+prop bust -3.4 -20.5 60 1
+prop bust 3.4 -21 -60 1
+prop bust 3.4 -38.5 -60 1
+prop bust -3.4 -38 60 1
+prop bust -3.4 -56.5 60 1
+prop bust 3.4 -56 -60 1
+prop bust 3.4 -75 -60 1
+prop bust -3.4 -75.5 60 1
+prop bust 3.4 -92 -60 1
+build
+rest 1.6 -19.4
+rest -1.6 -37.4
+rest 1.6 -55.4
+rest -1.6 -74.2
+rest -1.7 -94.6
+music castle
+clare 0 7.2 180
+flake 1
+actor p1 glut -3.05 -11.4 38
+lift p1 .36
+actor p2 waltz 3.05 -29.4 -38
+lift p2 .36
+actor p3 coward -3.05 -47.4 38
+lift p3 .36
+actor p4 spouse -3.05 -65.4 38
+lift p4 .36
+actor p5 consort 3.05 -65.4 -38
+lift p5 .36
+actor p6 iron -3.05 -84.4 38
+lift p6 .36
+actor p7 pip 3.05 -100.4 -38
+lift p7 .36
+allow
+bars 1
+camera 12 .13 0 1.5
+sew 1 3
+card
+wait 4.9
+line [calm] All those who wore the crown before him. | Tous ceux qui ont porté la couronne avant lui.
+say desiris [calm>surprised] DESIRIS | DESIRIS : Not one of them is smiling. | Pas un seul ne sourit.
+bars 0
+allow move strike bomb dash sight
+camera 11 .19 follow
+onward The King | Le Roi
+!kg1 when near 0 -8.6 3.9
+let kg1
+say glut [angry>surprised] KING OSWIN | LE ROI OSWIN : One more who wants my crown! | Encore quelqu'un qui veut ma couronne !
+line [surprised] I don't want it. | Je n'en veux pas.
+say glut [angry] KING OSWIN | LE ROI OSWIN : They all say that. Just before. | Ils disent tous ça. Juste avant.
+gone p1
+spawn glut -1.0 -13.2
+music court
+camera 12 .36 follow
+hint When he JUMPS: out of the circle, then LEAP over the wave ({dash}). He cannot get up again | Quand il SAUTE : sors du cercle, puis BONDIS par-dessus la vague ({dash}). Il ne peut plus se relever
+allow move strike bomb dash sight
+fight
+actor p1 glut -3.05 -11.4 38
+lift p1 .36
+seen p1 .8
+music castle
+camera 11 .19 follow
+wait .5
+say glut [sad>worried] KING OSWIN | LE ROI OSWIN : I dined all through the famine. They never forgave me. | J'ai dîné pendant toute la famine. On ne m'a jamais pardonné.
+end
+!kg2 when near 0 -26.6 3.9
+let kg2
+say waltz [calm>surprised] QUEEN ISAURE | LA REINE ISAURE : You hold your sword like a broom. Follow me: one, two, three. | Tu tiens ton épée comme un balai. Suis-moi : un, deux, trois.
+gone p2
+spawn waltz 1.0 -31.4
+music court
+camera 12 .36 follow
+hint Three steps, and then she CURTSIES: that is when | Trois pas, puis elle fait la RÉVÉRENCE : c'est là
+allow move strike bomb dash sight
+fight
+actor p2 waltz 3.05 -29.4 -38
+lift p2 .36
+seen p2 .8
+music castle
+camera 11 .19 follow
+wait .5
+say waltz [sad>calm] QUEEN ISAURE | LA REINE ISAURE : The war was at the gates. I said: one more waltz. | La guerre était aux portes. J'ai dit : encore une valse.
+end
+!kg3 when near 0 -44.6 3.9
+let kg3
+say coward [worried>surprised] KING ANSELM | LE ROI ANSELME : Don't hurt me! Or I shall hurt you first! | Ne me fais pas de mal ! Ou je t'en ferai d'abord !
+gone p3
+spawn coward -1.0 -50.0
+music court
+camera 12 .36 follow
+hint He throws his crown, and it COMES BACK. And he always trips in the end | Il jette sa couronne, et elle REVIENT. Et il finit toujours par trébucher
+allow move strike bomb dash sight
+fight
+actor p3 coward -3.05 -47.4 38
+lift p3 .36
+seen p3 .8
+music castle
+camera 11 .19 follow
+wait .5
+say coward [sad>smile] KING ANSELM | LE ROI ANSELME : I ran away from my own coronation. They caught me. | Je me suis enfui de mon propre couronnement. On m'a rattrapé.
+end
+!kg4 when near 0 -62.6 3.9
+let kg4
+say spouse [angry>surprised] KING BRUNO | LE ROI BRUNO : She has come for MY crown! | Elle vient pour MA couronne !
+say consort [angry>surprised] QUEEN BERTHE | LA REINE BERTHE : YOUR crown? | TA couronne ?
+gone p4
+gone p5
+spawn spouse -1.5 -67.6
+spawn consort 1.5 -67.6
+music court
+camera 12.5 .38 follow
+hint They hate each other more than you: stay between them, and LEAP ({dash}) | Ils se détestent plus qu'ils ne te détestent : reste entre eux, et BONDIS ({dash})
+allow move strike bomb dash sight
+fight
+actor p4 spouse -3.05 -65.4 38
+lift p4 .36
+seen p4 .8
+actor p5 consort 3.05 -65.4 -38
+lift p5 .36
+seen p5 .8
+music castle
+camera 11 .19 follow
+wait .5
+say spouse [calm>smile] KING BRUNO | LE ROI BRUNO : We cut the kingdom in half. | On a coupé le royaume en deux.
+say consort [angry>smile] QUEEN BERTHE | LA REINE BERTHE : I had the bigger half. | J'avais la plus grosse moitié.
+end
+!kg5 when near 0 -80.6 3.9
+let kg5
+say iron [cold>determined] QUEEN HILDE | LA REINE HILDE : I never lost a battle. | Je n'ai jamais perdu une bataille.
+line [determined] I am not here for the crown. I am here for him. | Je ne viens pas pour la couronne. Je viens pour lui.
+say iron [calm] QUEEN HILDE | LA REINE HILDE : Then show me what you have. | Alors montre-moi ce que tu as.
+gone p6
+boss iron -.6 -87.4
+music duel_chain
+camera 12.5 .38 follow
+bossbar QUEEN HILDE | LA REINE HILDE
+hint Three blows, then the LEAP: leave the circle, and strike when she lands | Trois coups, puis le SAUT : sors du cercle, et frappe quand elle retombe
+barkfell iron [angry] QUEEN HILDE | LA REINE HILDE : Good. Again! | Bien. Encore !
+barkhp 9 iron QUEEN HILDE | LA REINE HILDE : I wish I had had you at my table. | J'aurais dû t'avoir à ma table.
+allow move strike bomb dash sight
+mercy 1
+fight
+music none
+allow
+bars 1
+camera 8.5 .30 boss
+stand 1.8
+goneboss
+seen ex .1
+pose ex kneel
+wait .6
+say iron [calm>worried] QUEEN HILDE | LA REINE HILDE : I never lost a battle. Only one dinner. | Je n'ai jamais perdu une bataille. Seulement un dîner.
+say iron [sad>angry] QUEEN HILDE | LA REINE HILDE : Donovan was pouring the wine. | C'est Donovan qui servait le vin.
+say iron [sad>worried] QUEEN HILDE | LA REINE HILDE : My son was seven. | Mon fils avait sept ans.
+gone ex
+wait .5
+actor p6 iron -3.05 -84.4 38
+lift p6 .36
+seen p6 .8
+mercy 0
+truce 0
+music castle
+bars 0
+camera 11 .19 follow
+allow move strike bomb dash sight
+end
+!kg6 when near 0 -97.6 3.9
+let kg6
+music none
+camera 7.4 .20 1.2 -98.4
+walk .6 -98.0
+face 60
+say pip [calm>surprised] KING PIP | LE ROI PIP : Are you the new one? It is heavy. It falls over my eyes. | C'est toi, la nouvelle ? Elle est lourde. Elle me tombe sur les yeux.
+line [smile] No. I am only passing. | Non. Je ne fais que passer.
+say pip [calm>worried] KING PIP | LE ROI PIP : I was king for nine days. My guardian said that he would hold it for me. | J'ai été roi neuf jours. Mon tuteur a dit qu'il me la tiendrait.
+line [worried] What was his name? | Comment il s'appelait ?
+say pip [smile>sad] KING PIP | LE ROI PIP : Donovan. He was very nice. | Donovan. Il était très gentil.
+wait 1.2
+camera 11 .19 follow
+end
+!kg7 when near 0 -111.5 3.9
+let kg7
+page portrait
+wait 2.6
+line [worried] The paint is still wet. | La peinture est encore fraîche.
+line [surprised] That is me. He had me painted before I came. | C'est moi. Il m'a fait peindre avant que j'arrive.
+page off
+wait .6
+end
+explore -114
+sew 0 1.2
+fade 0 0 0 1 1
+wait 1.1
 set plaza
+fade 0 0 0 0 1.2
 music castle
 clare 0 8 180
 flake 1
@@ -4724,9 +4938,8 @@ actor v5 villb -8.4 6.6 100
 camera 15 .38 0 1
 allow
 bars 1
-sew 1 3.5
-card
-wait 4.9
+sew 1 2.6
+wait 2.4
 line [calm] The snow falls the right way. | La neige tombe dans le bon sens.
 line [worried] Nobody is standing behind the King. | Personne ne se tient derrière le Roi.
 say desiris [calm>worried] DESIRIS | DESIRIS : I am here. Do not answer: he must not know it. | Je suis là. Ne réponds pas : il ne doit pas le savoir.

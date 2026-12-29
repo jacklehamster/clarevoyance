@@ -51,7 +51,7 @@ const int   PIN_WARN = 84, PIN_LIES = 16;   // the doll of Clare: seen so long b
 const int   HURT_T = 18, FALL_T = 48;          // a blow, and one that throws her on her back
 const int   FORCE_K = 2, VOLLEY_K = 2, ECHO_T = HORIZON + 20, MAX_ECHO = 3, HEART_HP = 3, VEIL_T = 132, EYE_K = 2;
 
-enum Kind : uint8_t { K_GUARD, K_LANCER, K_ARCHER, K_BRUTE, K_HIRI, K_HELPER, K_SPIROLO, K_DOLLR, K_DOLLB, K_AMBLICO, K_KING, K_SEAM, K_DESIRIS, K_MAD, K_MAN, K_MOCHI, K_BOAR, K_SCRAP, K_BEAR, K_CAPT, K_BONE, K_MATCH, K_GRUB, K_MITE, K_LAMP, K_MAW, K_DUMMY, K_COUNT };   // K_BOAR: the first of the creatures, a thing that fell off the loom; K_SCRAP: what falls out of it; K_BEAR: the second, one head sleeps while the other fights; K_CAPT: the Captain of the patrols, and the dragon at the end of his chain
+enum Kind : uint8_t { K_GUARD, K_LANCER, K_ARCHER, K_BRUTE, K_HIRI, K_HELPER, K_SPIROLO, K_DOLLR, K_DOLLB, K_AMBLICO, K_KING, K_SEAM, K_DESIRIS, K_MAD, K_MAN, K_MOCHI, K_BOAR, K_SCRAP, K_BEAR, K_CAPT, K_BONE, K_MATCH, K_GRUB, K_MITE, K_LAMP, K_MAW, K_GLUT, K_WALTZ, K_COWARD, K_SPOUSE, K_CONSORT, K_IRON, K_DUMMY, K_COUNT };   // K_BOAR: the first of the creatures, a thing that fell off the loom; K_SCRAP: what falls out of it; K_BEAR: the second, one head sleeps while the other fights; K_CAPT: the Captain of the patrols, and the dragon at the end of his chain
 inline bool giant(int kind) { return kind == K_BOAR || kind == K_BEAR || kind == K_MAW; }       // the size of a cart: she cannot walk through it, and its hide turns a plain cut unless it is out of breath
 enum ESt : uint8_t { E_ENTER, E_MOVE, E_WIND, E_STRIKE, E_RECOVER, E_HURT, E_STUN, E_DEAD, E_IDLE };
 enum PSt : uint8_t { P_FREE, P_STRIKE, P_DASH, P_HURT, P_DEAD, P_ICE };   // P_DASH: the leap, nothing touches her; P_ICE: held in the ice of Desiris (iced)
@@ -72,7 +72,7 @@ struct Enemy {
 struct Cut { float x = 0, z = 0, yaw = 0; int16_t t = 0; uint8_t on = 0, foe = 0, side = 0, sharp = 0, first = 0; uint32_t hit = 0; };   // t counts down; ≤0 = landing; hit: whom it has touched
 struct Echo { float x = 0, z = 0, yaw = 0; int16_t t = 0; uint8_t on = 0; };   // GF_ECHO: a cut given to a ghost; it waits there for whoever comes (on 1), then lands (on 2: only drawn)
 struct Bomb { float x0 = 0, z0 = 0, x = 0, z = 0; int16_t t = 0; uint8_t on = 0; };   // from her hand (x0,z0) to (x,z); bursts at t = 0
-struct Shot { float x = 0, z = 0, vx = 0, vz = 0; int16_t life = 0; uint8_t on = 0, kind = 0, from = 0; };   // kind 0 arrow, 1 shard/needle, 3 the ice of Desiris, for the Doctor alone, 4 a ball of fire (it lights the other matches)
+struct Shot { float x = 0, z = 0, vx = 0, vz = 0; int16_t life = 0; uint8_t on = 0, kind = 0, from = 0; };   // kind 0 arrow, 1 shard/needle, 3 the ice of Desiris, for the Doctor alone, 4 a ball of fire (it lights the other matches), 5 a dish, 6 a crown that comes back (the long gallery)
 enum HazKind : uint8_t { H_DISC, H_HOLE, H_HAND, H_FIST, H_NEEDLE, H_THREAD, H_SPIKE, H_FLASK, H_FIRE, H_PAW, H_FROST, H_RING, H_PUSH, H_HOOF, H_ICE, H_BLADE, H_EMBER };   // H_BLADE: the one true sword among the ten of Amblico (never drawn as a circle: that would tell)
                                                                                                                                                                                                      // H_FIST: where an unseen helper will strike; H_THREAD: a taut thread turning about the origin; x = first angle, z = which way, r = reach; H_SPIKE: ice that comes up; H_FLASK: thrown by the Doctor; H_FIRE: falls from the sky; H_PAW: a step of a cat too big to be seen; H_FROST: Desiris's, for the King alone; H_RING: the ground gives under a great weight, and the wave goes out from there: one leaps over it (ringAt); H_PUSH: whoever stands too near Darius is thrown on her back
 struct Haz { float x = 0, z = 0, r = 1; int16_t t = 0; uint8_t on = 0, kind = 0, from = 0; };
@@ -117,7 +117,7 @@ float spoolAt(const Trap& t, float clock);         // how far the spool has roll
 enum BoneRole : uint8_t { B_FIGHT, B_LOST, B_QUARREL, B_DICE, B_HARP, B_COURT, B_COY, B_SLEEP };
 const float FORK_A = .52f; const int LAST_SEES = 36, WATCHERS = 10;   // ticks: a little more than half a second; how many of the old guards look on, at least   // between the three blows that the King shows
 const int BONES_MOST = 18, BONES_FIGHT = 3;   // "et plus de 3, ils font n'importe quoi" (the user).   // nothing is ever foreseen of them (the user: "les squelettes on les fait sans prédictions, sinon y'a trop d'UI"): one looks at their swords
-int bonesFor(int defeats); BoneRole boneRole(int nth); inline bool fiery(int kind) { return kind >= K_MATCH && kind <= K_LAMP; } inline bool small(int kind) { return kind == K_SCRAP || kind == K_BONE || fiery(kind); }   // numbered above the great ones, but only soldiers
+int bonesFor(int defeats); BoneRole boneRole(int nth); inline bool fiery(int kind) { return kind >= K_MATCH && kind <= K_LAMP; } inline bool crowned(int kind) { return kind >= K_GLUT && kind <= K_IRON; } inline bool small(int kind) { return kind == K_SCRAP || kind == K_BONE || fiery(kind) || (crowned(kind) && kind != K_IRON); }   // numbered above the great ones, but only soldiers
 // The burnt wood, before Darius (chapter 3; all three are the user's idea, `embers.cpp` draws them). MATCH MEN keep away and throw balls of fire; the first
 // touch does not wound them, it LIGHTS them (Enemy::fear: ticks left to burn), and then they throw themselves at Clare until they have burnt out.
 // The FIRE CATERPILLAR leaves flames behind it (H_EMBER), out of which burning insects hatch: they fly straight at her and live a few seconds; each cut
@@ -164,6 +164,7 @@ struct Blow { float x, z, r, yaw; int in; uint8_t kind; float len; int who = -1;
 struct Vision { World at[4]; int when[4]; int n = 0, far = HORIZON; /* how far she sees */ std::vector<Blow> blows; };
 bool stopsCuts(const Enemy& e);                    // one of those who stop a plain cut
 void train(Enemy& e, int drill);   // a soldier who has just come: how well trained
+float royalHeight(const Enemy& e, float t);   // the long gallery: how high they are in the air
 bool guarded(int kind);   // the great ones: whoever has the three diamonds
 float opening(const World& w, const Enemy& e);   // 0: her cut would be stopped; else how much is left of the moment in which it goes in, 1..0
 int phaseLen(const Enemy& e);                    // ticks the current wind-up / strike / recovery lasts

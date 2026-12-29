@@ -3,6 +3,7 @@
 
     make balance                     every fight, nothing taken (the way the author of the game plays)
     scripts/balance.py --gifts       the great duels only: nothing taken / what makes her stronger / what helps her
+    scripts/balance.py --walk 12 longgallery   the fights that begin while she walks through a place
     scripts/balance.py 7 12          these chapters only          --seeds 8    more tries
 
 Players: reads (perfect), slow (decides three times a second), hasty (hammers, and leaps at the last moment), mash (only hammers).
@@ -27,13 +28,29 @@ def play(job):
     return job, (won and (int(won[4]), int(won[5]), int(won[3]))), lost, place and (place[2] or place[1])
 def marks(chapter):
     text = open(os.path.join(ROOT, 'src/levels/solstice/story.txt')).read(); part = re.split(r'^chapter (\d+)', text, flags=re.M); body = dict(zip(part[1::2], part[2::2])).get(str(chapter), '')
-    return range(1, len(re.findall(r'^fight\b', body, re.M)) + 1)
+    found, n, deep = [], 0, False        # a fight that begins while she walks (inside a rule) cannot be begun from its mark: see --walk
+    for l in body.split('\n'):
+        if re.match(r'(\S+ )?when\b', l): deep = True
+        elif l.strip() == 'end': deep = False
+        elif re.match(r'fight\b', l): n += 1; found += [] if deep else [n]
+    return found
+def walk(chapter, place, seconds=260):
+    """the fights that begin while she walks: the bot goes through the whole place, from the beginning of the chapter"""
+    def go(j):
+        with tempfile.TemporaryDirectory() as shots:
+            env = dict(os.environ, SOL_MUTE='1', SOL_CHAPTER=str(chapter), SOL_BOT=str(PLAYERS[j[0]]), SOL_SEED=str(j[1]), SOL_SHOTS=shots, SOL_EVERY='1000', SOL_FROM='99999', SOL_TIME=str(seconds)); out = subprocess.run([GAME], cwd=ROOT, env=env, capture_output=True, text=True).stdout
+        return [m.groups() for m in re.finditer(rf'^NOTE won ch=\d+ at={place}:.* secs=(\d+) deaths=(\d+) hurts=(\d+)', out, re.M)]
+    jobs = [(p, s) for p in PLAYERS for s in (1, 2, 3)]; print(f'{place}: seconds/defeats/lives lost, fight after fight, until {seconds} seconds have gone by')
+    with ThreadPoolExecutor(JOBS) as pool:
+        for (p, s), won in zip(jobs, pool.map(go, jobs)): print(f'{p:6}{s}  ' + '  '.join('/'.join(x) for x in won))
 def cell(rs):
     won = [w for w, _ in rs if w]
     if not won: return '   -      '
     d = sum(w[0] if w else lost for w, lost in rs) / len(rs); return f"{d:4.1f} {sum(w[1] for w in won) / len(won):4.1f}{'*' if len(won) < len(rs) else ' '}"
 def main():
-    a = sys.argv[1:]; seeds = int(a[a.index('--seeds') + 1]) if '--seeds' in a else 3; gifts = '--gifts' in a
+    a = sys.argv[1:]
+    if '--walk' in a: return walk(int(a[a.index('--walk') + 1]), a[a.index('--walk') + 2])
+    seeds = int(a[a.index('--seeds') + 1]) if '--seeds' in a else 3; gifts = '--gifts' in a
     if '--seeds' in a: i = a.index('--seeds'); del a[i:i + 2]
     chapters = [int(x) for x in a if x.isdigit()] or range(14); fights = [(c, n) for c in chapters for n in marks(c)]
     loads = {'none': lambda c: 0, 'strong': lambda c: bits(STRONG, c), 'kind': lambda c: bits(KIND, c)} if gifts else {'none': lambda c: 0}; who = ['slow', 'hasty', 'mash'] if gifts else list(PLAYERS)
