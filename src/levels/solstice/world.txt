@@ -2588,6 +2588,10 @@ camera 11 .27 follow 1
 !top camera 11 .27 follow 1
 !top bars 0
 let top 1
+!cooed when near -.4 -1.9 1.9
+bark desiris DESIRIS WINTER | DESIRIS WINTER : We were only passing through. | On ne faisait que passer.
+let cooed 1
+end
 ?has_note when talk smoker
 line [calm] This is for you. From the flower seller. | C'est pour vous. De la part de la fleuriste.
 say smoker Somebody who likes it up here | Quelqu'un qui aime être ici : ...She closes at seven. She says that she closes at seven! How do I look? | ...Elle ferme à sept heures. Elle dit qu'elle ferme à sept heures ! De quoi j'ai l'air ?
