@@ -436,6 +436,18 @@ void theLastQuarterIsTheirs() {
     std::printf("solstice: 12 times alone with the King: reading wins %d (%d wounds), hammering %d; his blow comes %d ticks sooner\n", won[0], hurt, won[1], plain); CHECK(won[0] >= 9 && won[1] < won[0] && plain > 0);
 }
 
+// Desiris lies in the middle of the last fight: nobody walks or leaps over her, and none of his blows comes near her. Whoever reads wins all the same.
+void nobodyTouchesHerOnTheGround() {
+    int won = 0, blows = 0, bends = 0, blades = 0, swords = 0; float near = 99, his = 99;
+    for (int mode = 0; mode < 3; mode++) for (int seed = 1; seed <= 12; seed++) { World w; w.rng = seed * 7907; w.b.round = 10; w.laid = 1; w.laidX = .95f; w.laidZ = -1; w.p.x = 2.4f; w.p.z = 1.5f; w.mercy = 1; w.hush(); Enemy* k = w.spawn(K_KING, -3.4f, -1.6f, 23); k->var = 1; Vision v; if (mode == 2) w.startGrand(K_KING, 1);
+        for (int i = 0; i < (mode ? 40 : 90) * HZ && !w.truce && w.p.st != P_DEAD; i++) { Input in; foresee(w, v, false); if (!mode) in = botPlay(w, v); else { w.p.hp = PLAYER_HP; w.canStrike = w.canBomb = 0; const float a = i * .013f + seed; in.mx = w.laidX + std::sin(a) * 1.0f - w.p.x; in.mz = w.laidZ + std::cos(a) * 1.0f - w.p.z; const float d = std::max(.01f, std::hypot(in.mx, in.mz)); in.mx /= d; in.mz /= d; in.dash = i % 70 == seed; }   // she always tries to walk, and to leap, over her
+            const int was = k->st; w.step(in, nullptr); near = std::min(near, std::hypot(w.p.x - w.laidX, w.p.z - w.laidZ)); his = std::min(his, std::hypot(k->x - w.laidX, k->z - w.laidZ));
+            if (k->st == E_STRIKE && !k->atk) { if (was != E_STRIKE) { blows++; bends += k->arc != 0; } CHECK(std::hypot(k->x + k->dx * .55f - w.laidX, k->z + k->dz * .55f - w.laidZ) > LAID_SAFE); }
+            for (const Cut& q : w.c) if (q.on && q.foe) { blades++; CHECK(std::hypot(q.x - w.laidX, q.z - w.laidZ) > .95f + LAID_SAFE - .01f); } for (const Haz& h : w.h) if (h.on && h.kind == H_NEEDLE) { swords++; CHECK(std::hypot(h.x - w.laidX, h.z - w.laidZ) > h.r + LAID_SAFE - .3f); } }
+        won += !mode && w.truce; }
+    CHECK(near > LAID_R + .1f && his > LAID_R + .1f && blows > 100 && blades > 100 && swords > 100 && won >= 9); std::printf("solstice: Desiris on the ground: %d blows went round her (%d bent), Clare never nearer than %.2f m, the King %.2f; reading wins %d of 12\n", blows, bends, near, his, won);
+}
+
 // The long gallery: each of the old kings and queens is beaten by whoever reads, and each has one thing that needs no sword to be seen.
 void theKingsBeforeHim() {
     struct Duel { const char* who; int a, b, hp; } D[] = {{"Oswin", K_GLUT, -1, 14}, {"Isaure", K_WALTZ, -1, 12}, {"Anselm", K_COWARD, -1, 7}, {"Bruno and Berthe", K_SPOUSE, K_CONSORT, 12}, {"Hilde", K_IRON, -1, 41}};
@@ -705,6 +717,7 @@ void test_solstice() {
         {"theGreatOnesAreRead", theGreatOnesAreRead},
         {"theBigOneFellsThem", theBigOneFellsThem},
         {"theKingsBeforeHim", theKingsBeforeHim},
+        {"nobodyTouchesHerOnTheGround", nobodyTouchesHerOnTheGround},
         {"theKingsBlowBends", theKingsBlowBends}, {"theKingShowsThreeBlows", theKingShowsThreeBlows},
         {"nobodyTouchesHiri", nobodyTouchesHiri},
         {"theWitchAndTheDoctor", theWitchAndTheDoctor},

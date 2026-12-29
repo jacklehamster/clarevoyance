@@ -117,7 +117,8 @@ float spoolAt(const Trap& t, float clock);         // how far the spool has roll
 enum BoneRole : uint8_t { B_FIGHT, B_LOST, B_QUARREL, B_DICE, B_HARP, B_COURT, B_COY, B_SLEEP };
 const float FORK_A = .52f; const int LAST_SEES = 36, WATCHERS = 10;   // ticks: a little more than half a second; how many of the old guards look on, at least   // between the three blows that the King shows
 const int BONES_MOST = 18, BONES_FIGHT = 3;   // "et plus de 3, ils font n'importe quoi" (the user).   // nothing is ever foreseen of them (the user: "les squelettes on les fait sans prédictions, sinon y'a trop d'UI"): one looks at their swords
-int bonesFor(int defeats); BoneRole boneRole(int nth); inline bool fiery(int kind) { return kind >= K_MATCH && kind <= K_LAMP; } inline bool crowned(int kind) { return kind >= K_GLUT && kind <= K_IRON; } inline bool small(int kind) { return kind == K_SCRAP || kind == K_BONE || fiery(kind) || (crowned(kind) && kind != K_IRON); }   // numbered above the great ones, but only soldiers
+int bonesFor(int defeats); BoneRole boneRole(int nth); inline bool fiery(int kind) { return kind >= K_MATCH && kind <= K_LAMP; } const float LAID_R = .95f, LAID_SAFE = .75f;   // how much room Desiris takes on the ground; what no blow may touch
+inline bool crowned(int kind) { return kind >= K_GLUT && kind <= K_IRON; } inline bool small(int kind) { return kind == K_SCRAP || kind == K_BONE || fiery(kind) || (crowned(kind) && kind != K_IRON); }   // numbered above the great ones, but only soldiers
 // The burnt wood, before Darius (chapter 3; all three are the user's idea, `embers.cpp` draws them). MATCH MEN keep away and throw balls of fire; the first
 // touch does not wound them, it LIGHTS them (Enemy::fear: ticks left to burn), and then they throw themselves at Clare until they have burnt out.
 // The FIRE CATERPILLAR leaves flames behind it (H_EMBER), out of which burning insects hatch: they fly straight at her and live a few seconds; each cut
@@ -145,6 +146,7 @@ struct World {
     int16_t herT = 0; uint8_t herN = 0, blowN = 0;   // a blow meant for Desiris, not for Clare: ticks before it lands; how many there have been; how many blows since the last
     float wormX[WORM] = {0}, wormZ[WORM] = {0}, wormHX = 0, wormHZ = 0;   // the rings of the caterpillar, each behind the last; where it lives (it never goes far from there)
     uint8_t bones = 0, bonesUp = 0; int16_t boneT = 0;   // the old guards that the King wakes when Desiris comes: how many are to stand (it depends on how often one has lost: BONES), how many have been woken, ticks before the next
+    uint8_t laid = 0; float laidX = 0, laidZ = 0;   // where Desiris lies: nobody walks or leaps over her, and none of the King's blows comes near (the user)
     uint8_t last = 0;      // the last quarter of the King (the user's idea): Desiris lies on the ground, the old guards have lowered their swords and look on; he is quicker, and Clare sees less far (LAST_SEES)
     void hush();            // it begins: the old guards leave the middle and stand in a ring
     bool broken = false;   // the Seamstress has gone wrong: she keeps her last and quickest pattern to the end
