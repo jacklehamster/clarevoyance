@@ -2,6 +2,7 @@
 // around them. Music follows the fight through `intensity`. The songs are those of
 // Jack Le Hamster (songs.h): their notes, and two recordings, the only samples.
 #pragma once
+#include <vector>
 namespace st {
 enum Tune { TUNE_NONE, TUNE_DREAM, TUNE_ROAD, TUNE_COURT, TUNE_LAKE, TUNE_BRIDGE, TUNE_MIRROR, TUNE_KING, TUNE_HOME, TUNE_LOOM,
     TUNE_KNIGHTS, TUNE_DUEL_HANDS, TUNE_DUEL_CAT, TUNE_DUEL_ICE, TUNE_DUEL_DOLLS, TUNE_DUEL_GLASS, TUNE_DUEL_KING, TUNE_KNIGHTS_END, TUNE_CITY, TUNE_GARDEN, TUNE_CASTLE, TUNE_BEAST, TUNE_BEAST_ASLEEP, TUNE_DUEL_CHAIN, TUNE_RAIN, TUNE_SEA, TUNE_AFTER, TUNE_DUEL_ALONE,
@@ -12,6 +13,8 @@ enum Sfx { SFX_SWING, SFX_LAND, SFX_HIT, SFX_KILL, SFX_HURT, SFX_DASH, SFX_SLIP,
 enum Din { DIN_NONE, DIN_ROOM, DIN_STREET, DIN_WAKE, DIN_CAFE, DIN_STUDIO, DIN_HIFI, DIN_MARKET, DIN_PARK, DIN_SEA, DIN_WIND, DIN_HALL, DIN_WIRE, DIN_HOME, DIN_WASH, DIN_FILM, DIN_ARCADE };            // what a place sounds like when nobody plays: a hospital ward, a street; or what one hears of oneself, waking up
 bool synthSongs();                                    // reads the files of songs.h; before synthOpen
 bool synthOpen();
+struct SongNote { float beat; int key, track; };
+void synthNotes(int song, std::vector<SongNote>& out);   // the notes of one of the songs, as they are written (seep.cpp: the flowers hold them)
 void synthMusic(int tune);
 void synthMood(float intensity, float muffle);        // 0 calm .. 1 battle; muffle 0..1 (the Sight, dreams)
 void synthSfx(int s, float gain = 1, float pan = 0, float pitch = 1);

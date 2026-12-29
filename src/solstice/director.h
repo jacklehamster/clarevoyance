@@ -17,6 +17,9 @@ struct Actor { std::string name; float sewing = 1.1f; int sheet = 0; float x = 0
     float ice = 0, iceTo = 0, iceV = 1, sink = 0, sinkTo = 0, sinkV = 1; bool vision = false, rides = false; float tossed = -1, tossT = 1, tossX = 0, tossZ = 0, tossH = 0, fromX = 0, fromY = 0, fromZ = 0; };   // after.cpp: the ice round them, how deep in the water they are, a ghost, in the machine, thrown
 struct Stop { float x, z, pause; std::string clip; };
 struct Stroll { std::string who; int every = 1, at = 0; std::vector<Stop> stops; int hurts = 0; };   // zen.cpp: somebody who goes the same way for ever
+struct Bud { float x = 0, z = 0, at = 0, yaw = 0, size = 0, k = 0; int key = 0, voice = 0; };   // seep.cpp: a flower that sleeps; at: how far along the way she wakes it; key: its note, 0: it says nothing
+struct Queen { bool on = false; std::string var; float x = 0, z = 0, s = 4, k = 0; };
+struct Rush { st::V3 a, b; double at = 0; bool round = false; float from = 0, pan = 0; int said = 0; }; struct Fallen { int id; double at; };   // rime.cpp: somebody who goes by; the flakes that she has touched
 struct Gaze { bool on = false; float x = 0, z = 0, cone = 1, k = 0, at = 2; double note = 0, lost = 0; int n = 0; uint32_t heard = 0; };   // tarn.cpp: the heart of the lake; k: how long she has been looking; lost: seconds that the slowed world is late
 struct TombDoor { float x = 0, z = 0, yaw = 0, lit = 0; int kind = 0; bool known = false; };
 struct Tomb { std::vector<TombDoor> doors; std::vector<st::V4> pits; std::string tray, grate, under; float x0 = 0, z0 = 0, x1 = 0, z1 = 0, lx = 0, lz = 0, turned = 0, gx = 0, gz = 0, up = 0; int every = 180, bars = -1, owe = 0, st = 0; unsigned rides = 0; float t = 0, wx = 0, wz = 0, wyaw = 0, sx = 0, sz = 0, hx = 0, hz = 0, ox = 0, oz = 0, drop = 0, dark = 0, blaze = 0, cx = 0, cz = 0, cv = 0; };   // tombs.cpp
@@ -59,6 +62,7 @@ public:
     bool lowDuels = false;   // the fights seen from near the ground: a trial
     int  refused = 0; bool finished = false;
     double now = 0, keysAt = -99;                // TAB: when the keys were changed, so that the screen says so
+    void pace(bool last = false);   // pace.cpp: what happens to her, for scripts/pacing.py
     std::string status() const;
     std::string memory() const; void forgetAll() { vars.clear(); } void remember(const std::string& s); void dates(); void goesBack(int n); void forgetsPuzzles(); static const int UNDATED = -1;   // what she has found and done, for good
     void visit(const std::string& place);        // tests: straight into a place
@@ -104,6 +108,8 @@ private:
     Machine crab; bool walkerCmd(const Cmd& c); void walkerTick(); void drawWalker(st::Frame& f); void drawBolts(st::Frame& f); double criedAt = -9; void cries(st::V3 at);   /* the Doctor loses his head */ double zapped = -9;   /* when his lightning threw Desiris */   // walker.cpp: the machine of the Doctor
     Dragon drake; bool dragonCmd(const Cmd& c); void dragonTick(); void drawDragon(st::Frame& f); void links(st::Frame& f, st::V3 a, st::V3 b, float slack, float ground) const; st::V3 captFist(float x, float y, float z, float yaw, const char* clip) const;   // dragon.cpp
     struct Omen { double birdsAt = -99; bool birds = false, real = false, down = false; int heard = 0; bool house = false, burns = false, ruin = false; float x = 0, z = 0, yaw = 0, s = 1, k = 0, ripe = 0; double shadeAt = -99; } omen; struct Blaze { float x, z, s; bool seen; }; std::vector<Blaze> blazes; struct Wheel { bool on = false, lit = false, seen = false; float x = 0, z = 0, yaw = 0, x1 = 0, z1 = 0, secs = 0, k = 0; double at = 0; } wheel; void fireWheel(st::Frame& f, st::V3 p, float yaw, float roll, float in, float lit, bool seen); float doomT = 0, doomFor = 0, saveDoom = 0, smokeK = 0, smokeTo = 0; int botLate = 0, links_ = 0; bool omenCmd(const Cmd& c); void omenTick(); void omenDraw(st::Frame& f); st::V4 omenCol() const;   // omens.cpp: what Clare sees that is not a blow
+    std::vector<Bud> buds; Queen queen; bool seepCmd(const Cmd& c); void seepTick(); void seepDraw(st::Frame& f) const;   // seep.cpp: the flowers under the city
+    double thawAt = -1; std::vector<Rush> rushes_; std::vector<Fallen> snowDown; bool rimeCmd(const Cmd& c); void rimeTick(); void rimeDraw(st::Frame& f) const;   // rime.cpp: the road to the lake
     Gaze gaze; bool tarnCmd(const Cmd& c); void tarnTick(); void tarnLook(float& d, float& pitch, float& yaw, float& up) const; bool tarnTrap(st::Frame& f, const Trap& q, float k) const; void tarnDraw(st::Frame& f) const;   // tarn.cpp
     Tomb tomb; bool tombCmd(const Cmd& c); void tombEvent(const Ev& e); void tombTick(); bool tombBusy() const; bool tombBot(Keys& k); st::V3 trayAt(float t) const; void tombRock(st::Frame& f, const Thing& q) const; void tombDraw(st::Frame& f) const;   // tombs.cpp: under the city
     std::vector<Stroll> strolls; bool zenSaid = false; uint32_t zenHeard = 0; bool strollCmd(const Cmd& c); void zenTick(); void zenProof() const; bool zenTrap(st::Frame& f, const Trap& q, float k) const; void zenDraw(st::Frame& f) const;   // zen.cpp: the monks

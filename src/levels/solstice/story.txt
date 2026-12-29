@@ -2817,6 +2817,61 @@ let heap2 0
 let heap3 0
 let crank 0
 let wrongdoors 0
+let queenopen 0
+let d_found 0
+let d_boat 0
+# ------------------------------------------------------------ the way down (seep.cpp): nobody fights. The flowers sound as she goes by: nobody says what they play
+place wayunder seep THE RED RIVER | LA RIVIÈRE ROUGE
+path 0 10 0 -26 1.9
+path 0 -26 6 -52 1.8
+path 6 -52 6 -84 1.8
+path 6 -84 -3 -112 1.8
+path -3 -112 -3 -150 1.9
+path -3 -150 0 -179 1.9
+path 0 -185 0 -185 5.2
+path -4 -185 -13 -185 1.8
+path 2.4 -20 2.4 -20 1.9
+path 4.4 -94 4.4 -94 1.7
+path -1.8 7.4 -1.8 7.4 1.6
+prop stairs -3 7.4 90
+prop grating 1.7 -20 0 1
+prop found 3.5 -20 -90 1
+prop grating 6 -66 0 1
+prop paperboat 5.2 -94.6 60 1
+prop grating -3 -132 0 1
+build
+queen queenopen 0 -196.5 6
+music none
+clare 0 6.5 180
+allow
+bars 1
+camera 14 .19 0 -2 1.4
+sew 1 2.6
+card
+wait 4.9
+line [calm] Under the city, there is another river. | Sous la ville, il y a une autre rivière.
+line [worried] It is red. I dipped a finger in it. Only dye. | Elle est rouge. J'y ai trempé un doigt. Ce n'est que de la teinture.
+bars 0
+allow move strike bomb dash sight
+camera 13.5 .20 follow 1.3
+onward The dyers' garden | Le jardin des teinturiers
+detail d_found 2.4 -20 1.8
+think All that has fallen through the grating. And labels: "to give back". | Tout ce qui est tombé par la grille. Et des étiquettes : « à rendre ».
+end
+detail d_boat 4.6 -94.2 1.7
+think A paper boat. "For her who lives down there." | Un bateau en papier. « Pour celle qui habite en bas. »
+end
+!queenopen when near -1.2 -168 3.4
+let queenopen
+camera 15 .11 follow 2.3
+end
+explore at -12.4 -185 90
+sew 0 1.0
+fade 0 0 0 1 .9
+wait 1.1
+fade 0 0 0 0 .1
+
+# ------------------------------------------------------------ the garden
 place garden dye
 path 0 44 0 36 2.2
 path 0 31 0 31 5.2
@@ -2876,10 +2931,7 @@ allow
 bars 1
 camera 9 .34 0 41
 sew 1 2.5
-card
-wait 4.9
-line [calm] Under the city, there is another river. | Sous la ville, il y a une autre rivière.
-line [worried] It is red. I dipped a finger in it. Only dye. | Elle est rouge. J'y ai trempé un doigt. Ce n'est que de la teinture.
+wait 1.6
 bars 0
 allow move strike bomb dash sight
 camera 11.5 .45 follow
@@ -3186,6 +3238,82 @@ use threads
 # ============================================================ 7. THE LAKE
 chapter 7 THE LAKE | LE LAC
 goal Clare comes out of the ground by a lake. The witch who lives there lets nobody through. | Clare ressort de terre au bord d'un lac. La sorcière qui y vit ne laisse passer personne.
+let rush1 0
+let rush2 0
+let rush3 0
+let d_birds 0
+let d_ball 0
+let d_stag 0
+let d_seat 0
+# ------------------------------------------------------------ the road to the lake (rime.cpp): nobody fights, and nobody explains what goes by
+place stillwood rime THE STILL WOOD | LE BOIS IMMOBILE
+path 0 10 0 -30 2.3
+path 0 -30 5 -56 2.2
+path 5 -56 5 -92 2.3
+path 5 -92 -1 -118 2.2
+path -1 -118 0 -140 2.3
+path 0 -140 0 -169 2.6
+path 0 -105 0 -105 2.7
+path 2.2 -161.6 2.2 -161.6 2.0
+prop icebirds .8 -36 0 1
+prop snowball 5.2 -63.6 -90 1
+prop icestag -3 -105 78 1
+prop coldseat 2.6 -163.6 180 1
+build
+music none
+actor soldiera guard 8.7 -63.4 -90
+pose soldiera recover
+held soldiera
+actor soldierb guard 1.5 -63.8 90
+pose soldierb hurt
+held soldierb
+actor faraway desiris -5 -214 20
+lift faraway -.9
+noshadow faraway
+clare 0 7 180
+allow
+bars 1
+camera 12 .17 0 -2 1.5
+sew 1 2.6
+card
+wait 5
+bars 0
+allow move strike bomb dash sight
+camera 12 .17 follow 1.4
+!rush1 when near 0 -11.5 3.4
+let rush1
+rush -20 -16.4 20 -15.6
+think I see one second ahead. It had already gone by. | Je vois une seconde à l'avance. C'était déjà passé.
+end
+detail d_birds .7 -34.6 2.6
+think They were all taking off together. The cold was faster. | Ils s'envolaient tous ensemble. Le froid a été plus rapide.
+end
+detail d_ball 5.1 -62.6 2.2
+think Two soldiers. They were not fighting: that is a snowball. | Deux soldats. Ils ne se battaient pas : c'est une boule de neige.
+end
+!rush2 when near 5 -78 3.2
+let rush2
+rush 6.6 -46 6.0 -132
+end
+detail d_stag .2 -104 2.5
+sfx heart
+think Under the ice, their hearts are still beating. | Sous la glace, leurs cœurs battent encore.
+end
+!rush3 when near 0 -146 3.4
+let rush3
+rush round 0 -260
+think This time, it looked at me. | Cette fois, ça m'a regardée.
+end
+detail d_seat 2.3 -161.4 1.9
+think On this bench, one place has no snow. | Sur ce banc, une seule place est sans neige.
+end
+explore -167 secret
+sew 0 1.2
+fade 0 0 0 1 .9
+wait 1.1
+fade 0 0 0 0 .1
+
+# ------------------------------------------------------------ the lake
 set lake
 music lake
 clare 0 7.5 180
@@ -3194,8 +3322,7 @@ camera 15 .30 0 0
 allow
 bars 1
 sew 1 3.5
-card
-wait 4.9
+wait 2.4
 line [calm] Somebody has been standing on this ice for a very long time. | Quelqu'un est debout sur cette glace depuis très longtemps.
 camera 7.5 .32 -5.6 -2.6
 walk -4.2 -1.6
@@ -5668,7 +5795,13 @@ north line [surprised] The ice is singing under our feet. | La glace chante sous
 north say desiris [calm>worried] DESIRIS | DESIRIS : It is thinning. I have stopped holding it. | Elle s'amincit. J'ai arrêté de la tenir.
 north line [worried] And the ones underneath? | Et ceux qui sont dessous ?
 north say desiris [sad>smile] DESIRIS | DESIRIS : Those I kept will walk home in spring. Even the loud one. | Ceux que j'ai gardés rentreront chez eux au printemps. Même le bruyant.
-north wait .6
+north camera 12.5 .12 1.2 -5.8 1.5
+north wait .7
+north thaw
+north wait 5.0
+north camera 7.5 .30 follow
+north say desiris [surprised>smile] DESIRIS | DESIRIS : I said spring. | J'avais dit : au printemps.
+north wait .4
 north say desiris [smile>smile] DESIRIS | DESIRIS : My hands are warm. | J'ai les mains chaudes.
 north line [smile] I know. I am holding one. | Je sais. J'en tiens une.
 home say amb [smile>smile] AMBLICO | AMBLICO : I hid behind the well. You were supposed to seek. | J'étais caché derrière le puits. Tu devais chercher.
