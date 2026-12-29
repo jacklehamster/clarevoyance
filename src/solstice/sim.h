@@ -50,8 +50,8 @@ const int   PIN_WARN = 84, PIN_LIES = 16;   // the doll of Clare: seen so long b
 const int   HURT_T = 18, FALL_T = 48;          // a blow, and one that throws her on her back
 const int   FORCE_K = 2, VOLLEY_K = 2, ECHO_T = HORIZON + 20, MAX_ECHO = 3, HEART_HP = 3, VEIL_T = 132, EYE_K = 2;
 
-enum Kind : uint8_t { K_GUARD, K_LANCER, K_ARCHER, K_BRUTE, K_HIRI, K_HELPER, K_SPIROLO, K_DOLLR, K_DOLLB, K_AMBLICO, K_KING, K_SEAM, K_DESIRIS, K_MAD, K_MAN, K_MOCHI, K_BOAR, K_SCRAP, K_BEAR, K_CAPT, K_BONE, K_MATCH, K_GRUB, K_MITE, K_LAMP, K_DUMMY, K_COUNT };   // K_BOAR: the first of the creatures, a thing that fell off the loom; K_SCRAP: what falls out of it; K_BEAR: the second, one head sleeps while the other fights; K_CAPT: the Captain of the patrols, and the dragon at the end of his chain
-inline bool giant(int kind) { return kind == K_BOAR || kind == K_BEAR; }       // the size of a cart: she cannot walk through it, and its hide turns a plain cut unless it is out of breath
+enum Kind : uint8_t { K_GUARD, K_LANCER, K_ARCHER, K_BRUTE, K_HIRI, K_HELPER, K_SPIROLO, K_DOLLR, K_DOLLB, K_AMBLICO, K_KING, K_SEAM, K_DESIRIS, K_MAD, K_MAN, K_MOCHI, K_BOAR, K_SCRAP, K_BEAR, K_CAPT, K_BONE, K_MATCH, K_GRUB, K_MITE, K_LAMP, K_MAW, K_DUMMY, K_COUNT };   // K_BOAR: the first of the creatures, a thing that fell off the loom; K_SCRAP: what falls out of it; K_BEAR: the second, one head sleeps while the other fights; K_CAPT: the Captain of the patrols, and the dragon at the end of his chain
+inline bool giant(int kind) { return kind == K_BOAR || kind == K_BEAR || kind == K_MAW; }       // the size of a cart: she cannot walk through it, and its hide turns a plain cut unless it is out of breath
 enum ESt : uint8_t { E_ENTER, E_MOVE, E_WIND, E_STRIKE, E_RECOVER, E_HURT, E_STUN, E_DEAD, E_IDLE };
 enum PSt : uint8_t { P_FREE, P_STRIKE, P_DASH, P_HURT, P_DEAD, P_ICE };   // P_DASH: the leap, nothing touches her; P_ICE: held in the ice of Desiris (iced)
 
@@ -124,6 +124,10 @@ const int   WORM = 6, EMBER_LIFE = 200, MATCH_BURNS = 9 * HZ, MITE_LIVES = 5 * H
 const float EMBER_R = .38f, WORM_STEP = .46f, JET_L = 5.0f, JET_GROWS = .40f;   // JET_GROWS: metres a tick
 inline int rings(const Enemy& e) { return e.hp <= 0 ? 0 : 1 + (e.hp - 1) * WORM / (e.hpMax > 0 ? e.hpMax : 1); }   // how many the caterpillar still has
 float jetAt(const Enemy& e);                    // how far his fire reaches now; 0: he is not spitting
+// THE ONE WHO SMILES (chapter 6, behind the last door of the old tombs). A black wolf as large as a cart; patchwork hide, like every creature: a cut goes in when he is out of breath.
+// He bites straight ahead; below half his life he also lets himself fall (H_RING, one leaps over it); and every third time he PUTS THE LIGHTS OUT (Enemy::var): he goes round her in the dark and bites, and bites again.
+// He cannot bear the light: a bomb that bursts near him in the dark, MAW_SHY metres or less, lays him open. The gold on the ground is seen in the dark as well.
+const float MAW_SHY = 4.6f, MAW_BITE = 5.0f;   // MAW_BITE: how far one bite carries him
 struct World {
     uint32_t tick = 0, wtick = 0, rng = 1;
     Player p; Enemy e[MAX_E]; Cut c[MAX_CUT]; Bomb o[MAX_BOMB]; Echo waits[MAX_ECHO]; Shot s[MAX_SHOT]; Haz h[MAX_HAZ];

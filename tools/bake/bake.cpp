@@ -741,6 +741,46 @@ static void bear(Model&m,const Pose&p){
     V u=norm(N-A),e1=norm(cross(u,{0,1,0})),e2=cross(e1,u); m.group(0); for(int j=0;j<14;j++){ float an=j*2*PI/14; V o=e1*cosf(an)+e2*sinf(an),C=A+u*.20f+o*(r0*.965f+.02f); m.cap(C-u*.060f+(j&1?e1:e2)*.02f,C+u*.060f,.019f,.019f,c.bone); }      // both heads were sewn on
     Model h; bearHead(h,s,k,p.glow,fur,fur2,mask,c,s<0?thR:thL); put(m,h,hf); }
   shrink(m,1/(BEAR_S*BEAR_S)); }
+// Whoever waits in the holes of the old tombs (tombs.cpp; the user: a wolf's jaws, "le loup qui montre sa face dans un trou"): black wolves, sewn together, all jaw. The one behind the last door is as large as a cart.
+static const float WOLF_S=1.20f, MAW_S=1.50f, WOLF_BIG=1.45f, MAW_BIG=1.75f;   // the size of the sheet; how large one is in the game, before the game makes the great one larger still
+struct Pelt { int dark,fur,pale,rim,gum,mouth,tongue,tooth,hole,eye,nose,claw,thread; };
+static float hash1(int k){ float q=sinf(k*12.9898f)*43758.547f; return q-floorf(q); }
+static void tuft(Model&m,V a,V d,float r,int c){ m.cap(a,a+d*.55f,r,r*.72f,c); m.cap(a+d*.55f,a+d,r*.72f,r*.10f,c); }
+// Its head, looking along +z: far too large, all of it jaw. `open`: 0 shut, but the lips are drawn back even then; that is what looks like a smile.
+static void muzzle(Model&h,const Pelt&c,float open,float glow,float flat){
+  h.group(.05f); h.ell({0,.03f,-.02f},{.205f,.185f,.235f},c.fur); h.cap({0,-.005f,.12f},{0,-.035f,.50f},.125f,.082f,c.fur); h.ell({0,.045f,.16f},{.105f,.075f,.16f},c.pale); h.group(.02f); for(int q=-1;q<=1;q+=2) h.cap({q*.045f,.125f,.20f},{q*.155f,.130f,.09f},.042f,.034f,c.dark);   // a heavy brow
+  h.group(0); h.ell({0,.005f,.575f},{.058f,.042f,.040f},c.nose); for(int q=-1;q<=1;q+=2) for(int j=0;j<3;j++) h.cap({q*.035f,.062f-.004f*j,.30f+.055f*j},{q*(.085f-.006f*j),.030f-.008f*j,.27f+.055f*j},.0095f,.006f,c.dark);   // it wrinkles its nose
+  for(int q=-1;q<=1;q+=2){ if(glow>.05f){ V x=norm(V{1,q*.42f,-q*.55f}),y=norm(V{-q*.40f,1,.1f}); h.ell({q*.112f,.072f,.165f},{.056f,.034f,.030f},c.hole,x,y); h.ell({q*.112f,.070f,.183f},{.040f,.012f+.014f*glow,.020f},c.eye,x,y); } else h.cap({q*.070f,.055f,.20f},{q*.160f,.085f,.155f},.013f,.013f,c.hole);
+    // ears, laid back when it is about to spring
+    V e{q*.135f,.165f,-.05f},u=norm(V{q*(.25f+.35f*flat),1-.75f*flat,-.25f-.9f*flat}); h.cap(e,e+u*.27f,.078f,.010f,c.dark); h.cap(e+V{0,0,.030f}+u*.03f,e+u*.20f+V{0,0,.022f},.042f,.006f,c.gum);
+    for(int j=0;j<5;j++){ float a=-.9f+.42f*j; tuft(h,{q*.165f,.07f-.055f*j,-.02f},norm(V{q*1.f,-.30f-.16f*j,-.55f+.10f*a})*(.20f+.03f*(j&1)),.050f,j&1?c.dark:c.fur); } }
+  const float A=.10f+.78f*open; V hin{0,-.075f,.05f},d{0,-sinf(A),cosf(A)},n{0,cosf(A),sinf(A)}; auto low=[&](float x,float y,float z){ return hin+V{x,0,0}+n*y+d*z; };
+  h.group(.03f); h.cap(low(0,-.045f,.02f),low(0,-.030f,.42f),.088f,.056f,c.dark); h.group(0); h.ell(hin+(d+V{0,0,1})*.13f+V{0,-.002f,0},{.100f,.030f+.10f*open,.17f},c.mouth,{1,0,0},norm(n+V{0,1,0}),norm(d+V{0,0,1})); if(open>.2f){ V a=low(0,.020f,.10f),b=low(0,.035f,.30f),t=low(0,.004f+.02f*open,.47f); h.group(.02f); h.cap(a,b,.050f,.044f,c.tongue); h.cap(b,t,.044f,.026f,c.tongue); h.group(0); }
+  const int N=9; for(int q=-1;q<=1;q+=2){ V pu,pl; for(int j=0;j<N;j++){ float v=j/(N-1.f),z=.10f+.40f*v,w=mixf(.128f,.050f,v*v),lift=.085f*(1-v)*(1-v)*(1-v); V up{q*w,-.092f+.016f*v+lift,z}; V lo=low(q*(w-.018f),.024f,z-.055f); float L=(j==N-2?.098f:j==N-1?.040f:.050f+.012f*(j&1))*(1+.15f*open),l=(j==N-2?.076f:.040f)*(1+.1f*open);
+      h.cap(up+V{0,.010f,0},up+V{-q*.006f,-L,.010f},.0165f,.0035f,c.tooth); h.cap(lo,lo+n*l+V{0,0,0},.0145f,.0035f,c.tooth); if(j){ h.cap(pu+V{q*.006f,.020f,0},up+V{q*.006f,.020f,0},.0165f,.0165f,c.gum); h.cap(pl+n*-.012f,lo+n*-.012f,.0145f,.0145f,c.gum); h.cap(pu+V{q*.012f,.044f,0},up+V{q*.012f,.044f,0},.0140f,.0140f,c.dark); } pu=up; pl=lo; } }
+}
+// Pose: root moves the body; lean (> 0: down in front) and roll turn it about its hips; headP, headY, open, glow (eyes; 0: shut), cape: ears laid back;
+// wd.x: 1 when it runs (ph); fR.z, fR.y: how far forward and how high the front paws are; fL: the hind ones; hair: 1 when it lies on its side
+static void wolf(Model&m,const Pose&p,bool great){
+  Pelt c; c.dark=m.mat(great?0x14121c:0x1b1a26); c.fur=m.mat(great?0x2a2636:0x34323f); c.pale=m.mat(great?0x47415a:0x55525f); c.rim=m.mat(0x5e1a34); c.gum=m.mat(0x6a1626,.10f); c.mouth=m.mat(0x2e060e); c.tongue=m.mat(0xa83046); c.tooth=m.mat(0xf4ecd8,.32f); c.hole=m.mat(0x060408); c.eye=m.mat(great?0xffc848:0xd8f070,2.4f); c.nose=m.mat(0x0b080e); c.claw=m.mat(0xcfc4b4); c.thread=m.mat(0x9c2a44);
+  if(p.wd.y>.5f){   // its face in the hole: nothing else is seen of it, and it fills the hole
+    const V o{0,1.02f,0}; const float up=-.36f; for(int k=0;k<3;k++) for(int j=0;j<20;j++){ float g=j*2*PI/20+k*.16f; V d{cosf(g),sinf(g),0}; tuft(m,o+d*(.20f+.13f*k)+V{0,0,-.10f-.12f*k},norm(d+V{0,0,.10f-.25f*k})*(.42f+.10f*hash1(j+k*31)),.10f,(j+k)%3?c.dark:c.fur); }
+    Model h; h.mats=m.mats; muzzle(h,c,p.open,p.glow,p.cape); put(m,h,frame(o+V{0,.02f,.05f},up+p.headP,p.nL.x,p.headY,great?2.15f:2.0f)); const float S=great?MAW_S:WOLF_S; shrink(m,1.25f/(S*S)); return; }
+  const float a=p.ph*2*PI,run=p.wd.x>.5f?1.f:0.f,beat=run?sinf(a):0,bre=run?0:.012f*sinf(a),lie=p.hair; V hip=V{0,.66f,-.42f}+p.root+V{0,.05f*fabsf(beat)-.42f*lie,0}; Fr F=frame(hip,p.lean+.16f*beat,p.roll+1.25f*lie,p.twist); auto at=[&](float x,float y,float z){ return F.at({x,y,z}); };
+  m.group(.10f); m.ell(at(0,0,0),{.205f,.215f,.25f},c.fur,F.x,F.y,F.z); m.cap(at(0,.02f,.05f),at(0,.05f,.55f),.185f,.235f+bre,c.fur); m.ell(at(0,.02f,.66f),{.235f+bre,.285f,.27f},c.fur,F.x,F.y,F.z); V nk=at(0,.16f,.80f),hd=at(0,.30f+p.nR.y,1.10f+p.nR.z); m.cap(nk,hd,.215f,.165f,c.fur); m.group(0);
+  // hackles: one spine of raised fur from the skull to the tail, and a mane round the neck
+  for(int j=0;j<15;j++){ float u=j/14.f; V b=u<.35f?mix(hd,at(0,.24f,.62f),u/.35f):mix(at(0,.24f,.62f),at(0,.16f,-.18f),(u-.35f)/.65f); float L=(.30f-.14f*u)*(1+.15f*hash1(j)); for(int q=-1;q<=1;q++) tuft(m,b+F.x*(q*.075f),F.dir(norm(V{q*.45f,.80f,-.95f}))*L,.052f,(j+q)&1?c.dark:c.fur); }
+  for(int j=0;j<16;j++){ float g=j*2*PI/16; V o=mix(nk,hd,.35f+.3f*(j&1)),d=F.x*cosf(g)+F.y*sinf(g); tuft(m,o+d*.15f,norm(d*.8f+F.z*-.75f)*(.27f+.05f*hash1(j+20)),.068f,j%3?c.fur:c.dark); }
+  for(int j=0;j<6;j++) tuft(m,at((j-2.5f)*.055f,-.17f,.62f-.12f*(j&1)),F.dir(norm(V{(j-2.5f)*.1f,-1,-.35f}))*.17f,.055f,c.dark);
+  for(int j=0;j<9;j++){ V b=at((j&1?1:-1)*.215f,.05f+.02f*(j%3),.62f-.11f*j); m.cap(b+F.dir({0,.05f,0}),b+F.dir({0,-.05f,.02f}),.010f,.010f,c.thread); }   // somebody has sewn it
+  // legs
+  for(int q=-1;q<=1;q+=2){ float pf=run?sinf(a+q*.35f):0,ph=run?sinf(a+PI*.85f+q*.35f):0,cf=run?std::max(0.f,cosf(a+q*.35f)):0,ch=run?std::max(0.f,cosf(a+PI*.85f+q*.35f)):0; const float side=great?.215f:.185f;
+    V sh=at(q*side,-.05f,.66f),pw=lie>.5f?at(q*side*1.1f,-.46f,.95f):V{sh.x+q*.02f,.055f+p.fR.y+.16f*cf,hip.z+.80f+p.fR.z+.42f*pf}; float l=std::max(.33f,len(pw-sh)*.505f); V kn=ik(sh,pw,l,l,{0,0,-1}); m.group(.05f); m.cap(sh,kn,.115f,.066f,c.fur); m.cap(kn,pw,.066f,.050f,c.dark); m.ell(pw+V{0,-.005f,.045f},{.075f,.050f,.105f},c.dark); m.group(0); tuft(m,kn,norm(V{q*.2f,-.35f,-1})*.13f,.045f,c.fur); for(int j=-1;j<=1;j++) m.cap(pw+V{j*.042f,-.012f,.125f},pw+V{j*.050f,-.042f,.205f},.017f,.004f,c.claw);
+    V th=at(q*.155f,-.02f,-.02f),hp=lie>.5f?at(q*.20f,-.50f,.02f):V{th.x+q*.03f,.055f+p.fL.y+.14f*ch,hip.z-.06f+p.fL.z+.44f*ph}; V hk=mix(th,hp,.62f)+V{0,.04f,-.17f},kn2=mix(th,hk,.5f)+V{0,-.02f,.15f}; m.group(.06f); m.ell(mix(th,kn2,.45f),{.110f,.175f,.140f},c.fur); m.cap(th,kn2,.130f,.090f,c.fur); m.cap(kn2,hk,.085f,.050f,c.fur); m.cap(hk,hp,.048f,.044f,c.dark); m.ell(hp+V{0,-.005f,.045f},{.070f,.048f,.10f},c.dark); m.group(0); for(int j=-1;j<=1;j++) m.cap(hp+V{j*.040f,-.012f,.12f},hp+V{j*.046f,-.042f,.19f},.016f,.004f,c.claw); }
+  { V o=at(0,.10f,-.20f),b=at(.10f*sinf(a),.04f+.16f*run,-.55f),e=at(.22f*sinf(a+.7f),-.22f+.36f*run,-.86f); m.group(.05f); V pr=o; for(int j=1;j<=8;j++){ V r=bez(o,b,e,j/8.f); float w=.055f+.075f*sinf(PI*std::min(1.f,j/8.f*1.05f)); m.cap(pr,r,w,w*.95f,j<6?c.fur:c.dark); if(j>1) tuft(m,r,norm(norm(r-pr)+V{(j&1)*.8f-.4f,.35f,0})*.15f,w*.62f,c.dark); pr=r; } m.group(0); tuft(m,pr,norm(e-b)*.20f,.07f,c.dark); }
+  Model h; h.mats=m.mats; muzzle(h,c,p.open,p.glow,p.cape); put(m,h,frame(hd,p.lean*.35f+p.headP,p.roll*.6f+.9f*lie+p.nL.x,p.twist+p.headY,great?1.38f:1.22f)); const float S=great?MAW_S:WOLF_S; shrink(m,(great?MAW_BIG:WOLF_BIG)/(S*S)*.86f); }
+static void wolfSmall(Model&m,const Pose&p){ wolf(m,p,false); }
+static void wolfGreat(Model&m,const Pose&p){ wolf(m,p,true); }
 // The bench of the pass, mended with blue thread, and the two who wait there for the whale: she strokes the cat. open 1: nobody on it yet. hR of the cat: tR.x how upright he sits
 static void waiting(Model&m,const Pose&p){
   int stone=m.mat(0x7c84a8),stone2=m.mat(0x5c648c),plank=m.mat(0x8a6a4c),plank2=m.mat(0x745840),blue=m.mat(0x4aa0f0,.75f); const V X{1,0,0},Y{0,1,0},Z{0,0,1};
@@ -1071,6 +1111,15 @@ static vector<Actor> cast(){
     Pose x0=q;x0.root={0,-.36f,0};x0.glow=.22f;x0.hair=.22f;x0.lean=.24f;x0.open=.25f; Pose x1=x0;x1.root={0,-.42f,0};x1.roll=.12f;x1.ph=.5f; Pose h=q;h.lean=-.55f;h.roll=.30f;h.open=.5f;h.root={0,-.1f,-.12f}; Pose d0=h;d0.hair=.4f;d0.root={0,-.35f,0};d0.glow=.6f; Pose d1=d0;d1.hair=.8f;d1.root={0,-.78f,0};d1.glow=.2f;d1.open=.1f; Pose d2=d1;d2.hair=1;d2.root={0,-.95f,0};d2.glow=0;
     out.push_back({"lampion",lampion,{turn("idle",4,q),keys("windup",{w0,w1},{1,1}),keys("strike",{a0,a1},{1,1}),keys("recover",{x0,x1},{1,1}),keys("hurt",{h},{1}),keys("die",{d0,d1,d2},{1,1,1})},1.1f}); }
   out.push_back(bench); { Actor g=out[0]; g.name="sheath"; g.dress=sheathed; out.push_back(g); }   // Clare as she walks about: the same poses, and the sword at her hip
+  // behind the wrong doors of the old tombs (tombs.cpp), and behind the last one
+  for(int g=0;g<2;g++){ auto turn=[](const char*n,int k,Pose b){ Clip c{n,{}}; for(int i=0;i<k;i++){ b.ph=i/(float)k; c.f.push_back(b); } return c; };   // the wolves of the old tombs
+    Pose r{}; r.open=.12f;r.glow=.75f;r.headP=.10f; Pose u=r; u.wd.x=1;u.open=.42f;u.glow=1;u.cape=.5f;u.nR={0,-.10f,.06f};
+    Pose w0=r; w0.root={0,-.12f,-.08f};w0.lean=.12f;w0.fR={0,0,.12f};w0.nR={0,-.12f,0};w0.open=.30f;w0.cape=.6f;w0.glow=1; Pose w1=w0; w1.root={0,-.20f,-.14f};w1.lean=.20f;w1.fR.z=.20f;w1.open=.55f;w1.cape=1; Pose w2=w1; w2.root={0,-.22f,-.18f};w2.open=.85f;w2.nL.x=.10f;
+    Pose s0=r; s0.root={0,.20f,.12f};s0.lean=-.12f;s0.fR={0,.62f,.52f};s0.fL={0,.10f,-.42f};s0.nR={0,.02f,.12f};s0.open=1.15f;s0.glow=1;s0.cape=1; Pose s1=s0; s1.root={0,-.06f,.20f};s1.lean=.12f;s1.fR={0,0,.36f};s1.fL={0,0,-.12f};s1.open=.30f;s1.nR={0,-.12f,.10f};
+    Pose c0=r; c0.root={0,-.10f,0};c0.lean=.14f;c0.nR={0,-.26f,.02f};c0.open=.62f;c0.glow=.25f;c0.headP=.22f; Pose c1=c0; c1.root.y=-.07f;c1.open=.78f; Pose h=r; h.root={0,-.05f,-.12f};h.lean=-.06f;h.headP=.45f;h.headY=.65f;h.glow=0;h.open=.5f;h.cape=1;h.nR={0,-.10f,-.10f};
+    Pose d0=h; d0.root={0,-.22f,-.05f};d0.open=.35f; Pose d1=d0; d1.root.z=-.30f;d1.hair=.7f;d1.open=.2f;d1.headY=.2f; Pose d2=d1; d2.hair=1;d2.open=.08f;
+    Pose k0=r; k0.wd.y=1;k0.open=.03f;k0.headP=.06f;k0.nL.x=.06f;k0.glow=.7f; Pose k1=k0; k1.open=.26f;k1.nL.x=.15f;k1.glow=1;k1.headP=0; Pose k2=k1; k2.open=.50f;k2.cape=.6f;k2.nL.x=.19f; Pose v0=r; v0.root={0,.16f,.06f};v0.lean=-.55f;v0.fR={0,.75f,.16f};v0.open=.7f;v0.glow=1;v0.headP=.30f; Pose v1=v0; v1.root={0,.26f,.10f};v1.lean=-.80f;v1.fR={0,1.05f,.12f};v1.open=1; Pose x0=r; x0.root={0,-.30f,.02f};x0.lean=.10f;x0.fR={0,0,.26f};x0.fL={0,0,-.10f};x0.nR={0,-.12f,.05f};x0.open=.9f;x0.glow=1;x0.cape=1;
+    vector<Clip> C{turn("idle",4,r),turn("run",6,u),keys("windup",{w0,w1,w2},{1,1,1}),keys("strike",{s0,s1},{1,1}),keys("recover",{c0,c1},{1,1}),keys("hurt",{h},{1}),keys("die",{d0,d1,d2},{1,1,1}),keys("grin",{k0,k1,k2},{1,1,1})}; if(g){ C.push_back(keys("rear",{v0,v1},{1,1})); C.push_back(keys("slam",{x0},{1})); } out.push_back({g?"maw":"wolf",g?wolfGreat:wolfSmall,C,g?MAW_S:WOLF_S}); }
   return out;
 }
 

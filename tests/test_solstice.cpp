@@ -311,6 +311,17 @@ void theBoarBreaksItself() {
 
 // The Half-Sleeper: one head after the other. Her hide turns the blade except when her paws are stuck or her breath is spent; a bomb swallowed while she breathes in chokes her;
 // she is put to sleep, never killed.
+// Behind the last door of the old tombs. He puts the lights out, and he cannot bear them: a bomb in the dark lays him open; in the light it does nothing. Hammering loses, reading wins, with bombs or without.
+void theWolfFearsTheLight() {
+    auto make = [](int seed) { World w; w.rng = seed * 7919; w.b.round = 7.6f; w.p.z = 5; w.canBomb = true; w.spawn(K_MAW, 0, -3, 24); return w; };
+    int lit = 0, blind = 0; for (int dark = 0; dark < 2; dark++) for (int seed = 1; seed <= 8; seed++) { World w = make(seed); for (int i = 0; i < 40 * HZ; i++) { w.p.hp = PLAYER_HP; Enemy& e = w.e[0]; if ((int)e.var == dark && e.st == (dark ? E_MOVE : E_WIND) && e.t == 6) { Bomb& q = w.o[0]; q = Bomb(); q.on = 1; q.x = e.x + (dark ? 2.4f : .4f); q.z = e.z; q.t = 3; for (int k = 0; k < 6; k++) w.step(Input(), nullptr); (dark ? lit : blind) += w.e[0].st == E_STUN; break; } w.step(Input(), nullptr); } }
+    CHECK(lit == 8); CHECK(blind == 0);
+    int won[3] = {0, 0, 0}, hurts[3] = {0, 0, 0}; float secs[3] = {0, 0, 0};
+    for (int how = 0; how < 3; how++) for (int seed = 1; seed <= 12; seed++) { World w = make(seed); w.canBomb = how < 2; Vision v; int i = 0; for (; i < 120 * HZ && w.foes() && w.p.st != P_DEAD; i++) { foresee(w, v, false); w.step(how ? botPlay(w, v) : mashPlay(w), nullptr); } won[how] += !w.foes(); hurts[how] += w.hurtsTaken; secs[how] += i / (float)HZ / 12; }
+    std::printf("solstice: 12 fights with the One Who Smiles: hammering wins %d (%.0f s, %d blows), reading %d (%.0f s, %d), reading without bombs %d (%.0f s, %d)\n", won[0], secs[0], hurts[0], won[1], secs[1], hurts[1], won[2], secs[2], hurts[2]);
+    CHECK(won[0] <= 5); CHECK(won[1] >= 10); CHECK(won[2] >= 9);
+}
+
 void theBearSleepsByHalves() {
     auto make = [](int seed) { World w; w.rng = seed * 7919; w.b.round = 7.4f; w.p.z = 5; w.canBomb = true; w.mercy = 1; w.spawn(K_BEAR, 0, -2.4f, 30); return w; };
     { World w = make(1); int blows[8], n = 0; bool in = false; for (int i = 0; i < 60 * HZ && n < 8; i++) { w.p.hp = PLAYER_HP; w.step(Input(), nullptr); const Enemy& b = w.e[0]; if (b.st == E_WIND && !in) blows[n++] = b.atk; in = b.st == E_WIND; } CHECK(n == 8); for (int i = 1; i < n; i++) CHECK(blows[i] != blows[i - 1]); }   // one head, then the other, for ever
@@ -655,7 +666,7 @@ void test_solstice() {
         {"theDoctorIsDrivenIntoTheCold", theDoctorIsDrivenIntoTheCold},
         {"theCatIsTheWizard", theCatIsTheWizard},
         {"theBoarBreaksItself", theBoarBreaksItself},
-        {"theBearSleepsByHalves", theBearSleepsByHalves},
+        {"theBearSleepsByHalves", theBearSleepsByHalves}, {"theWolfFearsTheLight", theWolfFearsTheLight},
         {"theCaptainComesDownWhereSheSaw", theCaptainComesDownWhereSheSaw},
         {"theMachineNeverChangesHerMind", theMachineNeverChangesHerMind},
         {"theGreatPatternsAreCertain", theGreatPatternsAreCertain},

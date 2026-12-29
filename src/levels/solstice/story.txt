@@ -2479,12 +2479,19 @@ let sluice 0
 let washer 0
 let linen 0
 let dread 0
+let heap1 0
+let heap2 0
+let heap3 0
+let crank 0
+let wrongdoors 0
 place garden dye
 path 0 44 0 36 2.2
 path 0 31 0 31 5.2
 path -3 31 -13 29 1.9
 path -15.6 28.6 -15.6 28.6 3.2
 path 3 31 11 31.4 1.8
+path -16 25.8 -16 21.6 1.7
+path -16 20.6 -16 20.6 2.7
 path 13.4 31.2 13.4 31.2 2.8
 path 0 27 0 6 2
 path 0 0 0 0 7.8
@@ -2497,6 +2504,8 @@ prop vat -4.7 32.8 0 .9
 prop vat 4.6 33.4 0 .9
 prop pipe -19.4 29.6 80 1
 prop vat 15.8 29.6 0 .8
+prop tomb -16 19.8 0 1
+prop lamp -18.4 21.6 60
 prop lamp 11 33.6 -120
 prop lamp -13.2 31.8 150
 prop pipe 4.2 23.4 -70 .9
@@ -2508,7 +2517,7 @@ build
 leap dye -2.7 39.2 2.7 38.8
 leap dye -8.6 27.4 -7.6 32.8
 river sluice -2.7 22.6 2.7 22.6
-crack sluice -16 26.8
+crack sluice -16 25
 bloom -2.7 36.2 1
 bloom 2.8 35.4 .8
 bloom -6 33.4 1.1
@@ -2569,6 +2578,16 @@ spawn guard -17 28.6
 spawn lancer -13.4 27.6
 fight
 hint {bomb}: a BOMB on the mended wall | {bomb} : une BOMBE sur le mur recousu
+end
+?sluice when near -16 22.6 1.5
+allow
+wait .5
+page tomb_
+wait 5.2
+page off
+wait .4
+line [surprised] ...That is my name. | ...C'est mon nom.
+line [worried] The stone is very old. The flower is from this morning. | La pierre est très vieille. La fleur est de ce matin.
 end
 ?sluice when near -13 29 4
 think The river has found another way. So have I. | La rivière a trouvé un autre chemin. Moi aussi.
@@ -2656,6 +2675,178 @@ end
 explore -12
 sew 0 1.8
 wait 1.8
+# The old tombs: what a bomb opens, what it carries, what it lights (tombs.cpp)
+place crypt tombs THE OLD TOMBS | LES VIEUX TOMBEAUX
+path 0 24 0 5 1.9
+room -10.4 -4 3.4 6
+path 0 -3 0 -17 1.9
+prop torch -1.4 21.6 90 1
+prop tomb 2.6 3.6 -90 .9
+prop torch 2.6 -3.4 -30 1
+prop torch -1.4 -12.6 90 1
+build
+rock heap1 0 15.4
+pit -8.2 -4 -2.7 6
+tray crank -3.6 1 -7.4 1 180 -9.1 1
+grate crank 0 -5.6
+rock heap2 0 -11
+music none
+clare 0 22.6 180
+camera 11.5 .5 follow
+sew 1 1.6
+allow move strike bomb dash sight
+think Tombs. None of them has a name. | Des tombes. Aucune n'a de nom.
+hint Fallen stones: a BOMB clears them ({bomb}) | Un éboulis : une BOMBE le dégage ({bomb})
+!crank when near -1 2 3
+camera 15.5 .56 follow
+think That wheel lifts the bars. I cannot reach it. | Cette roue lève la grille. Je ne peux pas l'atteindre.
+hint A BOMB on the moving tray ({bomb}): it bursts ONE SECOND later. The gold ring shows where the tray will be then | Une BOMBE sur le plateau qui bouge ({bomb}) : elle éclate UNE SECONDE après. L'anneau doré montre où sera le plateau à ce moment-là
+end
+explore at 0 -16 0
+sew 0 .9
+wait .9
+# Four storeys of gangways, and one good door on each: right, left, middle, left. The wolf is behind the others
+block doorin
+clare 0 10.4 180
+camera 13.5 .52 follow
+sew 1 .9
+allow move strike bomb dash sight
+end
+block doorway
+path 0 10.6 0 10.6 1.9
+path 0 10.6 0 3 .8
+path 0 2.6 0 2.6 1.6
+end
+place maze1 ways THREE DOORS | TROIS PORTES
+use doorway
+path 0 2.6 -5.6 -3.4 .75
+path 0 2.6 0 -4.6 .75
+path 0 2.6 5.6 -3.4 .75
+prop torch -1.9 10.6 90 .9
+prop torch 1.9 10.6 -90 .9
+build
+portal bad -5.9 -4.0
+portal bad 0 -5.2
+portal good 5.9 -4.0
+under maze1
+use doorin
+!wrongdoors think Three doors. Narrow stones, and nothing under them. | Trois portes. Des pierres étroites, et rien dessous.
+?wrongdoors think I fell. I am still in one piece. | Je suis tombée. Je suis encore entière.
+?wrongdoors hint It is too dark in there. A BOMB would light it ({bomb}) | Il fait trop noir là-dedans. Une BOMBE éclairerait ({bomb})
+explore at 5.9 -3.6 0 secret
+sew 0 .7
+wait .7
+place maze2 ways
+use doorway
+path 0 2.6 -6.4 2.0 .75
+path -6.4 2.0 -6.4 -2.6 .75
+path 0 2.6 0 -4.6 .75
+path 0 2.6 6.4 2.0 .75
+path 6.4 2.0 6.4 -2.6 .75
+prop torch -7.9 1.2 90 .9
+prop torch 7.9 1.2 -90 .9
+build
+portal good -6.4 -3.2
+portal bad 0 -5.2
+portal bad 6.4 -3.2
+under maze1
+use doorin
+?wrongdoors hint It is too dark in there. A BOMB would light it ({bomb}) | Il fait trop noir là-dedans. Une BOMBE éclairerait ({bomb})
+explore at -6.4 -2.8 0 secret
+sew 0 .7
+wait .7
+place maze3 ways
+use doorway
+path 0 2.6 0 -2.4 .75
+path 0 -2.4 0 -2.4 1.3
+path 0 -2.4 -4.2 -6.4 .75
+path 0 -2.4 0 -7.6 .75
+path 0 -2.4 4.2 -6.4 .75
+prop torch -1.6 2.6 90 .9
+prop torch 1.6 2.6 -90 .9
+build
+rock heap3 0 1
+portal bad -4.5 -7.0
+portal good 0 -8.2
+portal bad 4.5 -7.0
+under maze1
+use doorin
+explore at 0 -7.8 0 secret
+sew 0 .7
+wait .7
+place maze4 ways
+use doorway
+path 0 2.6 -4 -1 .72
+path -4 -1 -4 -6.6 .72
+path 0 2.6 4 -1 .72
+path 4 -1 4 -6.6 .72
+path -4 -1 -8.2 -2.6 .72
+prop torch -5.4 -.6 60 .9
+prop torch 5.4 -.6 -60 .9
+build
+portal bad -8.6 -3.2
+portal good -4 -7.2
+portal bad 4 -7.2
+under maze2
+use doorin
+explore at -4 -6.8 0 secret
+sew 0 .9
+wait .9
+place lastdoor tombs THE LAST DOOR | LA DERNIÈRE PORTE
+path 0 16 0 6 1.9
+path 0 0 0 0 7.8
+prop torch -6.6 2.4 80 1
+prop torch 6.6 2.4 -80 1
+prop tomb -5.4 -3.4 30 .9
+prop tomb 5.4 -3.4 -30 .9
+build
+portal last 0 -7.7
+clare 0 14.6 180
+camera 13 .42 follow
+sew 1 1.2
+allow move strike bomb dash sight
+think Solid ground, at last. And only one door. | Un vrai sol, enfin. Et une seule porte.
+explore at 0 -6.9 0 secret
+allow
+ring 7.3
+boss maw 0 -7.4 24
+hold 1
+?lastlit bars 1
+?lastlit clare 1.7 -1.2 205
+?lastlit low .5 -3.6 6.6 .7
+?lastlit sword out
+?lastlit sfx clang
+?lastlit wait .9
+?lastlit line [determined] I saw you. Come out. | Je t'ai vu. Sors de là.
+?lastlit creep 0 -3.6 1
+?lastlit wait 4
+?lastlit low off
+?lastlit bars 0
+!lastlit creep 0 -5.2 4
+!lastlit knock 2
+!lastlit sfx roar
+!lastlit wait 1.5
+hold 0
+camera 15 .42 follow
+allow move strike bomb dash sight
+meter .5
+music beast
+bossbar THE WOLF IN THE WALL | LE LOUP DANS LE MUR
+hint He bites straight ahead: step aside, then strike ({strike}) while he is out of breath | Il mord droit devant lui : écarte-toi, puis frappe ({strike}) pendant qu'il reprend son souffle
+hint2 When he puts the lights out: a BOMB near his eyes ({bomb}). He cannot bear the light | Quand il éteint tout : une BOMBE près de ses yeux ({bomb}). Il ne supporte pas la lumière
+hint2 In the dark, watch the gold on the ground: that is where he will bite | Dans le noir, regarde l'or par terre : c'est là qu'il va mordre
+hinthp 12 maw He lets himself fall: leap ({dash}) OVER the wave | Il se laisse tomber : bondis ({dash}) PAR-DESSUS l'onde
+fight
+sword in
+music none
+allow
+wait 1.6
+line [worried] It is only cloth. And teeth. | Ce n'était que du tissu. Et des dents.
+allow move strike bomb dash sight
+hint Through the door | Par la porte
+explore at 0 -6.7 0 secret
+sew 0 1.4
+wait 1.4
 let visit 5
 use threads
 
