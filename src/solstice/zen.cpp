@@ -52,21 +52,21 @@ void Director::zenProof() const {
         printf("MONK %s: %s\n", s.who.c_str(), struck ? "NOT SAFE" : "safe"); } }
 
 void Director::zenTick() {
-    if (strolls.empty()) return; const float tick = (float)w.wtick; if (bot && !zenSaid && w.nTraps) { zenSaid = true; zenProof(); }
+    if (strolls.empty()) return; const float tick = (float)w.wtick + (w.peace ? (w.tick % SIGHT_SLOW) / (float)SIGHT_SLOW : 0); if (bot && !zenSaid && w.nTraps) { zenSaid = true; zenProof(); }
     vars["ran"] = w.hurtsTaken > strolls[0].hurts; vars["picks"] = vars["yawns"] = 0;
     for (Stroll& s : strolls) { Actor* a = actor(s.who); if (!a) continue; const Where o = whereIs(s, tick); const bool one = s.stops.size() < 2;
         a->tx = a->x = o.x; a->tz = a->z = o.z; if (!one) { a->yaw += clamp(std::remainder(o.yaw - a->yaw, 2 * PI), -TURNS, TURNS); const float ends = std::min(o.k, s.every - o.k); a->alpha = a->alphaTo = std::max(.01f, clamp(ends / FADE_T, 0, 1)); }
         std::string clip = o.stop >= 0 ? s.stops[o.stop].clip : "run"; if (clip == "-") clip = "idle"; if (clip == "pick" && o.t > s.stops[o.stop].pause * .62f) clip = "leaf";   // he straightens up, and looks at it
         if (a->clip != clip) { a->clip = clip; a->clipAt = now; } a->still = clip; if (std::hypot(a->x - w.p.x, a->z - w.p.z) < SEEN_R) { if (clip == "leaf") vars["picks"] = 1; if (clip == "yawn" && o.t > 50) vars["yawns"] = 1; } }   // she only remarks on what she has seen
-    if (theme != "zen" || mode != M_PLAY) return;
+    if ((theme != "zen" && theme != "tarn") || mode != M_PLAY) return;
     for (int i = 0; i < w.nTraps; i++) { const Trap& q = w.traps[i]; const int k = trapClock(q, w.wtick); const float x = (q.x0 + q.x1) * .5f, z = (q.z0 + q.z1) * .5f, far = std::hypot(x - w.p.x, z - w.p.z), v = clamp(1 - far / HEARD, 0, 1), pan = clamp((x - w.p.x) / 9, -.8f, .8f); if (v <= 0 || (zenHeard == w.wtick)) continue;
-        if (q.kind == TR_BEAM) { if (k == TRAP_LEAD) { synthSfx(SFX_LAND, .75f * v, pan, 1.9f); synthSfx(SFX_CLANG, .10f * v, pan, .40f); } if (k == TRAP_LEAD + (int)q.v) synthSfx(SFX_SLIP, .22f * v, pan, .7f); }
+        if (q.kind == TR_BEAM && !(theme == "tarn" && tarnLand(x, z) < 1)) { if (k == TRAP_LEAD) { synthSfx(SFX_LAND, .75f * v, pan, 1.9f); synthSfx(SFX_CLANG, .10f * v, pan, .40f); } if (k == TRAP_LEAD + (int)q.v) synthSfx(SFX_SLIP, .22f * v, pan, .7f); }
         if (q.kind == TR_SHEARS) { if (k == TRAP_LEAD - LOG_GO) synthSfx(SFX_WIND, .35f * v, pan, .8f); if (k == TRAP_LEAD + LOG_HITS) { synthSfx(SFX_BELL, .34f * v, pan + .1f, .62f); burst({q.x1 + .8f, LOG_Y, q.z1}, 8, {1.0f, 1.1f, 1.4f, 0}, 1.6f, 0, 1.4f); } } }
     zenHeard = w.wtick; }
 
 // One of the machines, as it looks here. `k`: ticks since its warning began.
 bool Director::zenTrap(Frame& f, const Trap& q, float k) const {
-    if (theme != "zen" || q.kind == TR_SPOOL) return false;
+    if ((theme != "zen" && theme != "tarn") || q.kind == TR_SPOOL) return false;
     const float dx = q.x1 - q.x0, dz = q.z1 - q.z0, L = std::max(.01f, std::hypot(dx, dz)), yaw = std::atan2(dx, dz), told = clamp(k / TRAP_LEAD, 0, 1), g = k - TRAP_LEAD; const V3 a{q.x0, 0, q.z0}, d{dx / L, 0, dz / L}, m = a + d * (L * .5f);
     auto flat = [&](V3 c, float y, float sx, float sz, int kind, V4 col, V4 par) { Fx e; e.c = {c.x, .05f, c.z}; e.u = V3{std::cos(y), 0, -std::sin(y)} * sx; e.v = V3{std::sin(y), 0, std::cos(y)} * sz; e.kind = kind; e.col = col; e.par = par; f.fx.push_back(e); };
     if (q.kind == TR_BEAM || q.kind == TR_SHEARS) if (k < TRAP_LEAD) flat(m, yaw, (q.kind == TR_BEAM ? BEAM_R : SNIP_R) + .06f, L * .5f, FX_LINE, SURE * (.25f + .75f * told), {told, std::floor(L * 1.4f), 0, 0});

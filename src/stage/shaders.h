@@ -241,11 +241,16 @@ flat in vec4 vGo,vHow; uniform vec4 uGrid;   // vGo: how fast it goes to the rig
 // No picture is ever quite still: the figure breathes and turns its head, what hangs at its edges swings and stays behind when it runs, a blow
 // presses it together. Returns where the sheet is read for what is seen at q; feet and face keep their shape.
 vec2 moved(vec2 q){ float t=uTime+vHow.z,X=(q.x-.5)*uCell.x,Y=q.y*uCell.y-uCell.z; float up=smoothstep(.25,1.35,Y),edge=smoothstep(.07,.40,abs(X))*smoothstep(-.02,.25,Y); vec2 d=vec2(0.);
+ if(vHow.x<0.){ vec2 a=vec2(X,Y-1.06); d+=vHow.y*smoothstep(0.,.16,a.y)*vec2(-a.y*1.25,a.x); return clamp(q-d/uCell.xy,vec2(.004),vec2(.996)); }   // in the ice
  float br=sin(t*2.1); d.y+=.016*br*up; d.x+=X*.030*br*exp(-pow((Y-.95)/.28,2.)); d.x+=.013*sin(t*.83)*smoothstep(.8,1.6,Y);
  float sp=clamp(length(vGo.xy)/6.,0.,1.); d.x+=edge*vHow.y*(.020+.030*sp)*(sin(t*(2.7+5.*sp)-Y*4.5+(X>0.?.9:0.))+.5*sin(t*1.3+Y*2.)); d.y+=edge*vHow.y*.016*(sin(t*(3.1+5.*sp)+X*6.)+sp*1.6);
  d.x+=clamp(vGo.x,-9.,9.)*(.0075*max(Y,0.)-.020*edge*min(vHow.y,1.6)); d.y-=max(Y,0.)*.10*vGo.z; d.x+=X*.14*vGo.z; return clamp(q-d*vHow.x/uCell.xy,vec2(.004),vec2(.996)); }
 const float HOLE=.72;
-void main(){ vec2 mq=vB.z>0.?vQ:moved(vQ),dq=(mq-vQ)*vec2(vGo.w,-1.)*uGrid.yz; vec3 uv=vec3(vUV+dq,vA.x); vec2 tx=uv.xy/uTexel*uFine; float far; vec4 c=dye(pick(tx,vA.x,far)); vec4 nn=texture(uNrm,uv); vec2 sp=mq*vec2(128.,112.); vec2 px=floor(sp); float fw=fwidth(sp.x);
+// The blade, and only the blade, turns by a hair's breadth round her hand: where to read the sheet for what is seen at q.
+vec2 sheetAt(vec2 q){ return (vUV+(q-vQ)*vec2(vGo.w,-1.)*uGrid.yz)/uTexel*uFine; }
+bool steel(vec2 q){ vec2 t=sheetAt(q); for(int k=0;k<5;k++){ vec4 c=near(t+uFine*1.2*vec2(k==1?1:k==2?-1:0,k==3?1:k==4?-1:0)); if(c.a>.5&&c.g>c.r+.05&&c.r>.55) return true; } return false; }
+vec2 gives(vec2 q){ float o=mod(floor(vUV.x/uGrid.y)+floor(vUV.y/uGrid.z)*uGrid.x+.5,5.); vec2 h=vec2((o>3.?1.:-1.)*(o>2.&&o<3.?.13:.36)*vGo.w,.67),p=vec2((q.x-.5)*uCell.x,q.y*uCell.y-uCell.z)-h; float A=vGo.z*sign(h.x); vec2 r=q+vec2(p.y,-p.x)*A/uCell.xy; if(steel(r)) return r; if(steel(q)) return q-sign(A)*normalize(vec2(p.y,-p.x))*.14/uCell.xy; return moved(q); }
+void main(){ vec2 mq=vB.z>0.?vQ:vHow.x<0.&&vGo.z>0.?gives(vQ):moved(vQ),dq=(mq-vQ)*vec2(vGo.w,-1.)*uGrid.yz; vec3 uv=vec3(vUV+dq,vA.x); vec2 tx=uv.xy/uTexel*uFine; float far; vec4 c=dye(pick(tx,vA.x,far)); vec4 nn=texture(uNrm,uv); vec2 sp=mq*vec2(128.,112.); vec2 px=floor(sp); float fw=fwidth(sp.x);
  if(uFlip>0.&&vP.y<-.02) discard;
  float lap=vP.y-uWater-.025*sin(uTime*1.7+vP.x*9.)-.012*sin(uTime*2.9-vP.x*23.); if(lap<0.) discard;   // the sea stops a body where it stands in it
  if(vHow.w>.5&&uGauze.w>.5&&uFlip<.5&&vB.z<=0.){ vec3 d=uGauze.xyz+vec3(0.,1.,0.)-uEye; float L=length(d); d/=L; if(dot(vBase-uGauze.xyz,d)<-.1&&length(vP-uEye-d*dot(vP-uEye,d))<HOLE+.22*h21(floor(sp*.5))) discard; }   // she is always visible, even behind something this big

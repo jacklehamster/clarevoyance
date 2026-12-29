@@ -2305,6 +2305,67 @@ wait 1.1
 din none
 fade 0 0 0 0 .1
 
+# ------------------------------------------------------------ the great lake (tarn.cpp). While she looks at it, everything is slow: nobody explains it
+place tarn tarn THE GREAT LAKE | LE GRAND LAC
+path 0 9 0 -6 2.4
+path 0 -6 .6 -36 2.3
+path .6 -36 4 -58 1.7
+path 5 -62 7 -62 5.0
+path 7 -66 2 -100 1.7
+path 2 -100 0 -124 2.4
+prop stonelamp -3.6 -7 0 1
+prop stonelamp -3.4 -24 0 1
+prop stonelamp -2.4 -35.6 0 1
+prop stonelamp 9.6 -65.4 0 1
+prop stonelamp 5.2 -101.4 0 1
+prop stonelamp -3.6 -112 0 1
+prop zengate 0 -124.6 0 1
+build
+rest -1.2 -33.4
+rest 8.4 -58.8
+rest .2 -103
+trap beam -2.5 -12 2.5 -12 200 30 84
+trap beam -2.5 -16.5 2.5 -16.5 200 130 84
+trap beam -2.5 -21 2.5 -21 200 30 84
+trap needles -2 -27 2 -27 200 60
+trap needles 2 -30 -2 -30 200 160
+trap beam 3.2 -41.5 -.8 -41.5 240 20 34
+trap beam -.2 -47 3.8 -47 240 110 34
+trap beam 5 -52.5 1 -52.5 240 190 34
+trap beam 8.0 -71 4.0 -71 240 10 34
+trap beam 3.2 -76.5 7.2 -76.5 240 80 34
+trap beam 6.5 -82 2.5 -82 240 150 34
+trap beam 1.7 -87.5 5.7 -87.5 240 220 34
+trap beam 5 -93 1 -93 240 60 34
+trap beam -2.5 -108 2.5 -108 200 90 84
+trap beam -2.5 -113 2.5 -113 200 10 84
+music none
+din park
+gaze 110 -75 40
+clare 0 8 180
+actor boatman monk 21 -20 0
+stroll boatman 6000 1500  21 -20 0 sit  17 -40 0 sit  19 -76 0 sit  26 -96 0 sit
+allow
+bars 1
+camera 14 .15 0 -4 1.9
+sew 1 2.6
+card
+wait 5
+bars 0
+allow move strike bomb dash sight
+camera 13 .17 follow 1.5
+onward The gates of the city | Les portes de la ville
+!lake1 ?gazed when near 0 -60 90
+let lake1
+think Here, nothing is in a hurry. | Ici, rien n'est pressé.
+end
+explore -122 0
+sew 0 1.2
+fade 0 0 0 1 .9
+wait 1.1
+din none
+fade 0 0 0 0 .1
+
 # ------------------------------------------------------------ the court of Hiri
 set court
 music city

@@ -14,6 +14,7 @@
 #include <vector>
 namespace sol {
 const int   HZ = 60, HORIZON = 60;             // one second ahead
+const float PEACE_WALK = .50f;                 // while she looks at the great lake
 const float SIGHT_WALK = .72f;                 // how fast she walks among slow things (GF_QUICK: as ever)
 const int   SIGHT_SLOW = 7;                    // in the Sight the world moves 1 tick in 7
 const int   MAX_E = 20, MAX_CUT = 28, MAX_SHOT = 28, MAX_HAZ = 96;
@@ -127,7 +128,7 @@ struct World {
     uint32_t tick = 0, wtick = 0, rng = 1;
     Player p; Enemy e[MAX_E]; Cut c[MAX_CUT]; Bomb o[MAX_BOMB]; Echo waits[MAX_ECHO]; Shot s[MAX_SHOT]; Haz h[MAX_HAZ];
     Bounds b; const Trap* traps = nullptr; int nTraps = 0;
-    uint8_t ice = 0, sightOk = 0, canStrike = 1, canDash = 1, canBomb = 1, mercy = 0, ally = 0, lies = 0, chase = 0, truce = 0, help = 0;   // help: Desiris breaks the ice for her, or freezes the Doctor, after too many defeats; truce: nobody attacks; ally: Clare is the player's to move; mercy: the King, Desiris, Mochi or the Seamstress stops there, at that many knots; lies: false Amblicos to keep up
+    uint8_t ice = 0, sightOk = 0, canStrike = 1, canDash = 1, canBomb = 1, mercy = 0, ally = 0, lies = 0, chase = 0, truce = 0, help = 0, peace = 0;   // peace: she looks at the great lake, and everything is as slow as in the Sight (tarn.cpp); help: Desiris breaks the ice for her, or freezes the Doctor, after too many defeats; truce: nobody attacks; ally: Clare is the player's to move; mercy: the King, Desiris, Mochi or the Seamstress stops there, at that many knots; lies: false Amblicos to keep up
     uint8_t gem = 0, gemN = 0; float gemX = 0, gemZ = 0;   // the Sight is a thing on the ground (a blue ball of thread): it lies there once her meter is full and there is somebody to fight, and walking over it slows the world. No button
     uint8_t grand = 0, grandVar = 0; int16_t grandT = 0; int16_t slapT = 0; float slapV = 0;   uint8_t bitten = 0;   /* how many times her ice has bitten his machine since he struck his button */ float iceX = 0, iceZ = 0;   /* where the flake burst: the pieces come from there */   /* a big piece holds Clare: Desiris walks up to her, slowly, and slaps her; ticks since, and how fast she walks */ float grandX = 0, grandZ = 0;   // a great technique is under way: the kind of whoever casts it, since when, from where
     float chaseZ = 0; /* chase 1: the bridge of the twins, hands that fall; 2: the ground only, but it runs; 3: they clap; 4: hands, and the ground runs */ int16_t chaseT = 0, claps = 0; uint8_t pin = 0, pinBy = 0; int16_t pinT = 0, pinEvery = 0;   /* the doll of Clare in the hands of the twins. pin: 1 a needle, 2 she is squeezed; by the red one or the black one; ticks before it is done; on the bridge, ticks between two of them */ int16_t bossHp = 0, bossMax = 0; int16_t hurtsTaken = 0, cutsHit = 0; int16_t row = 0, breath = 0;   /* haste: cuts in a row; ticks before they are forgotten */
@@ -145,7 +146,7 @@ struct World {
     int  foes() const;                          // living enemies that count
     void step(const Input& in, std::vector<Ev>* ev);          // one player tick (and maybe a world tick)
     void stepWorld(std::vector<Ev>* ev);                      // one world tick, Clare inert
-    bool worldTicks() const { return !p.sight || tick % SIGHT_SLOW == 0; }
+    bool worldTicks() const { return (!p.sight && !peace) || tick % SIGHT_SLOW == 0; }
     float rnd() { rng ^= rng << 13; rng ^= rng >> 17; rng ^= rng << 5; return (rng & 0xffffff) / 16777216.f; }
 };
 

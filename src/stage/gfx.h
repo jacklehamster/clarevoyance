@@ -38,7 +38,7 @@ struct Sprite {
     V3 vel;                         // metres per second: hair and cloak stay behind
     float hole = 0;                 // 1: too big to thin out; it only comes undone where it hides whoever is at Frame::focus
     float burst = 0;                // 0..1, a blow presses it together
-    float live = 1;                 // how much it moves between its pictures (`moved` in FS_SPRITE)
+    float live = 1;                 // how much it moves between its pictures (`moved` in FS_SPRITE); -1: held fast by the ice, only the head turns (by `loose` radians) and the blade gives (by `burst`)
     float loose = 1;                // how much its hair and cloth swing
 };
 
