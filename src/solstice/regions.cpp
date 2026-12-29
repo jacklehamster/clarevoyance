@@ -3,6 +3,7 @@
 #include "shops.h"
 #include <algorithm>
 #include <cmath>
+#include <cstring>
 using namespace st;
 namespace sol {
 namespace {
