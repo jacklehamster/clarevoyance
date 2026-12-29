@@ -360,6 +360,28 @@ void theTwoOfThemAgainstTheKing() {
 }
 
 // The old guards that the King wakes: one if she has never lost, then more; few of them fight, nobody comes out of the ground under her feet, and once he is beaten they are dismissed.
+// The burnt wood, before Darius (all three are the user's idea).
+void keepAlive(World& w) { w.p.hp = PLAYER_HP; if (w.p.st == P_DEAD) w.p.st = P_FREE; }
+World hearth(float r = 9) { World w; w.b.round = r; w.p.z = 4; w.canDash = w.canBomb = 1; return w; }
+void aMatchBurnsAtTheFirstTouch() {
+    World w = hearth(); Enemy* m = w.spawn(K_MATCH, 0, -2); int shots = 0; for (int i = 0; i < 6 * HZ; i++) { w.p.hp = PLAYER_HP; w.step(Input(), nullptr); CHECK(std::hypot(m->x - w.p.x, m->z - w.p.z) > 3); for (const Shot& s : w.s) shots += s.on && s.kind == 4 && s.life == 109; } CHECK(shots >= 2 && m->fear == 0);      // it keeps away, and throws
+    w.p.x = m->x; w.p.z = m->z + 1.3f; w.p.dx = 0; w.p.dz = -1; keepAlive(w); Input cut; cut.strike = true; w.step(cut, nullptr); for (int i = 0; i < 12; i++) w.step(Input(), nullptr); CHECK(m->on && m->st != E_DEAD && m->fear > 0); int lunges = 0, was = 0;      // the first cut does not kill it
+    int i = 0; for (; i < 12 * HZ && m->on && m->st != E_DEAD; i++) { keepAlive(w); w.step(Input(), nullptr); lunges += m->st == E_STRIKE && was != E_STRIKE; was = m->st; } CHECK(lunges >= 3 && w.hurtsTaken > 0 && i <= MATCH_BURNS + 40); CHECK(w.foes() == 0);      // it comes, and comes again, and burns out by itself
+    World g = hearth(); g.p.z = 8; Enemy *a = g.spawn(K_MATCH, 0, 0), *b = g.spawn(K_MATCH, 0, -2); for (int k = 0; k < 30; k++) g.step(Input(), nullptr); a->x = 0; a->z = 2; b->x = 0; b->z = -1; Shot q; q.on = 1; q.kind = 4; q.x = 0; q.z = -.2f; q.vz = .1f; q.life = 90; q.from = (uint8_t)(b - g.e); g.s[0] = q; for (int k = 0; k < 40; k++) g.step(Input(), nullptr); CHECK(a->fear > 0 && b->fear == 0); }      // a ball of fire lights the others
+void theCaterpillarLeavesFire() {
+    World w = hearth(); Enemy* g = w.spawn(K_GRUB, 0, -4); int embers = 0, mites = 0, oldest = 0, seen = 0; for (int i = 0; i < 25 * HZ; i++) { keepAlive(w); w.p.x = w.p.z = 0; w.step(Input(), nullptr); int e = 0, m = 0; for (const Haz& h : w.h) e += h.on && h.kind == H_EMBER; for (const Enemy& x : w.e) if (x.on && x.kind == K_MITE && x.st != E_DEAD) { m++; seen++; oldest = std::max(oldest, MITE_LIVES - x.fear); } embers = std::max(embers, e); mites = std::max(mites, m); CHECK(m <= MITES && w.foes() == 1);
+        for (int k = 1; k < WORM; k++) CHECK(std::hypot(w.wormX[k] - w.wormX[k - 1], w.wormZ[k] - w.wormZ[k - 1]) < WORM_STEP + .02f); }
+    CHECK(embers > 15 && embers < 60 && mites >= 1 && seen > 0 && oldest <= MITE_LIVES);
+    World f = hearth(); f.h[0].on = 1; f.h[0].kind = H_EMBER; f.h[0].r = EMBER_R; f.h[0].t = 200; f.h[0].z = 2; World l = f; Input up; up.mz = -1; for (int i = 0; i < HZ; i++) f.step(up, nullptr); CHECK(f.hurtsTaken == 1); for (int i = 0; i < HZ; i++) { Input in = up; in.dash = l.p.z < 3.1f; l.step(in, nullptr); } CHECK(l.hurtsTaken == 0 && l.p.z < 2);      // whoever walks on it is burnt, whoever leaps is not
+    for (Enemy& x : w.e) if (x.on && x.kind == K_GRUB) x.hp = 1; g->st = E_MOVE; w.p.x = g->x; w.p.z = g->z + 1.2f; w.p.st = P_FREE; w.p.dz = -1; w.p.dx = 0; Input cut; cut.strike = true; for (int i = 0; i < 90 && w.foes(); i++) { keepAlive(w); w.p.x = g->x; w.p.z = g->z + 1.1f; w.step(cut, nullptr); } CHECK(w.foes() == 0); for (int i = 0; i < 30; i++) w.step(Input(), nullptr); for (const Haz& h : w.h) CHECK(!(h.on && h.kind == H_EMBER)); for (const Enemy& x : w.e) CHECK(!(x.on && x.kind == K_MITE && x.st != E_DEAD)); }      // her fire goes out with her
+void theHeadsStopAndGoOn() {
+    World w = hearth(); w.p.z = 0; Enemy* e = w.spawn(K_LAMP, 0, -3.7f); int puffs = 0, was = 0, longest = 0, spits = 0; for (int i = 0; i < 14 * HZ; i++) { keepAlive(w); w.step(Input(), nullptr); puffs += e->st == E_STRIKE && was != E_STRIKE; spits = e->st == E_STRIKE ? spits + 1 : 0; longest = std::max(longest, spits); was = e->st; } CHECK(puffs >= 4 && longest < 70 && w.hurtsTaken > 0);
+    World b = hearth(); b.p.z = 0; Enemy* o = b.spawn(K_LAMP, 0, -3.7f); int hurt = 0; for (int i = 0; i < 14 * HZ; i++) { keepAlive(b); if (o->st == E_STRIKE || o->st == E_WIND) { b.p.x = o->x + o->dz * 1.4f; b.p.z = o->z - o->dx * 1.4f; } b.step(Input(), nullptr); hurt = b.hurtsTaken; } CHECK(hurt == 0); }      // beside the jet nothing burns
+void theBurntWoodIsRead() {      // reading wins every time; whoever only hammers pays for it
+    struct { const char* what; int kind[4]; } M[3] = {{"three matches", {K_MATCH, K_MATCH, K_MATCH, -1}}, {"the caterpillar", {K_GRUB, -1, -1, -1}}, {"two heads and a match", {K_LAMP, K_LAMP, K_MATCH, -1}}};
+    for (auto& m : M) { int won[2] = {0, 0}, hurts[2] = {0, 0}, secs[2] = {0, 0}; for (int seed = 1; seed <= 12; seed++) for (int b = 0; b < 2; b++) { World w = hearth(7.5f); w.rng = seed * 7919; for (int k = 0; k < 4 && m.kind[k] >= 0; k++) w.spawn(m.kind[k], -3.f + 3 * k, -4 + .4f * seed / 12); Vision v; int i = 0; for (; i < 90 * HZ && w.foes() && w.p.st != P_DEAD; i++) { if (!b) foresee(w, v, false); w.step(b ? mashPlay(w) : botPlay(w, v), nullptr); } won[b] += !w.foes() && w.p.st != P_DEAD; hurts[b] += w.hurtsTaken; secs[b] += i / HZ; }
+        std::printf("solstice: 12 times %s: reading wins %d (%d wounds, %d s), hammering %d (%d wounds, %d s)\n", m.what, won[0], hurts[0], secs[0] / 12, won[1], hurts[1], secs[1] / 12); CHECK(won[0] >= 10); } }
+
 void theOldGuardIsNoArmy() {
     CHECK(bonesFor(0) == 1); for (int n = 1; n < 12; n++) CHECK(bonesFor(n) >= bonesFor(n - 1) && bonesFor(n) <= BONES_MOST); CHECK(bonesFor(50) == BONES_MOST && K_DUMMY + 1 == K_COUNT && MAX_E >= BONES_MOST + 2);
     int won[3] = {0, 0, 0}, most = 0; const int LOST[3] = {0, 4, 7};
@@ -626,7 +648,7 @@ void test_solstice() {
         {"theGreatPatternsAreCertain", theGreatPatternsAreCertain},
         {"onlyOneSwordIsTrue", onlyOneSwordIsTrue},
         {"theTwoOfThemAgainstTheKing", theTwoOfThemAgainstTheKing},
-        {"theOldGuardIsNoArmy", theOldGuardIsNoArmy},
+        {"theOldGuardIsNoArmy", theOldGuardIsNoArmy}, {"aMatchBurnsAtTheFirstTouch", aMatchBurnsAtTheFirstTouch}, {"theCaterpillarLeavesFire", theCaterpillarLeavesFire}, {"theHeadsStopAndGoOn", theHeadsStopAndGoOn}, {"theBurntWoodIsRead", theBurntWoodIsRead},
         {"onlyReadingBeatsTheMachine", onlyReadingBeatsTheMachine},
         {"theMachinesWarnFirst", theMachinesWarnFirst},
         {"theFloorCarriesHer", theFloorCarriesHer},

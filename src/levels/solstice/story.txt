@@ -1238,7 +1238,7 @@ camera 8.5 .28 0 -1.2 .4
 walk 0 1.0
 say captain [calm>angry] THE CAPTAIN | LE CAPITAINE : A patrol that does not come back. A sergeant beaten. And a girl with red hair. | Une patrouille qui ne rentre pas. Un sergent battu. Et une fille rousse.
 line [angry] You have set fire to a house. Somebody lived in it! | Vous avez brûlé une maison. Quelqu'un y habitait !
-say captain [smirk>angry] THE CAPTAIN | LE CAPITAINE : This village belongs to the King. People who go home stop obeying. So I burn the homes. | Ce village appartient au Roi. Les gens qui rentrent chez eux n'obéissent plus. Alors je brûle les maisons.
+say captain [smirk>angry] THE CAPTAIN | LE CAPITAINE : I have my orders. People who go home stop obeying. So I burn the homes. | J'ai mes ordres. Les gens qui rentrent chez eux n'obéissent plus. Alors je brûle les maisons.
 dragon looks clare
 camera 13 .16 0 -4 2.4
 wait 1.4
@@ -1360,7 +1360,128 @@ use threads
 
 # ============================================================ 3. THE MAN WITH THE CAT
 chapter 3 THE MAN WITH THE CAT | L'HOMME AU CHAT
-goal A sorcerer who works for the King bars the way. | Un sorcier au service du Roi lui barre la route.
+goal The traitor at the palace knows that Clare is coming. He has sent a sorcerer to stop her. | Le traître du palais sait que Clare arrive. Il a envoyé un sorcier pour l'arrêter.
+# ------------------------------------------------------------ the burnt wood (embers.cpp): Darius has made it rain fire here
+place burnt burnt THE BURNT WOOD | LE BOIS BRÛLÉ
+path 0 9 0 -9 2.3
+path 0 -15 0 -15 5.4
+path 0 -20 0 -40 2.3
+path 0 -47 0 -47 6.0
+path 0 -53 0 -74 2.4
+path 0 -81 0 -81 5.8
+path 0 -86 0 -103 2.2
+prop decree -1.9 1.6 24
+prop singe 1.4 4.6 0 .7
+prop singe -1.2 -5.6 40 .6
+prop singe 2.6 -18.2 20 .9
+prop singe -3.6 -12.2 70 1.1
+prop singe 3.9 -44 10 1.2
+prop singe -3.4 -50.4 50 1
+prop singe 3.4 -84.4 30 1.1
+prop stub -3.0 5.4 0 1
+prop stub 3.1 .4 0 1.2
+prop stub -3.1 -7.4 0 1.1
+prop stub 6.0 -17.4 0 1.2
+prop stub -6.1 -16.6 0 1
+prop stub 6.8 -49.4 0 1.1
+prop stub -6.9 -45.4 0 1.2
+prop stub -6.4 -83.4 0 1.1
+prop stub 6.5 -79.2 0 1
+prop fruits -2.7 -98.6 0 1
+prop fruits 3.0 -103.4 0 .9
+build
+rest 1.5 -9.2
+rest -1.5 -40.6
+rest 1.6 -53.6
+rest -1.5 -74.6
+trap beam -2.5 -23.6 2.5 -23.6 210 0 70
+trap beam 2.5 -27.4 -2.5 -27.4 210 70 70
+trap beam -2.5 -31.2 2.5 -31.2 210 140 70
+trap spit -4.2 -57.6 4.2 -57.6 180 0 60
+trap spit 4.2 -61.0 -4.2 -61.0 180 90 60
+trap spit -4.2 -64.4 4.2 -64.4 180 0 60
+trap spit 4.2 -67.0 -4.2 -67.0 180 60 60
+trap spit -4.2 -69.6 4.2 -69.6 180 120 60
+leap log -2.6 -35.6 2.6 -35.6
+music none
+clare 0 7.0 180
+flake 0
+actor p1 match -3.2 -17.6 20
+pose p1 post
+actor p2 match 3.3 -17.2 -20
+pose p2 post
+actor p3 match 0 -19.2 0
+pose p3 post
+actor p4 match -4.0 -80 60
+pose p4 post
+actor p5 match 4.0 -80 -60
+pose p5 post
+allow
+bars 1
+camera 13.5 .16 0 0
+fade 0 0 0 0 1.2
+sew 1 2.6
+card
+wait 4.9
+line [worried] It has rained fire here. | Ici, il a plu du feu.
+bars 0
+allow move strike bomb dash sight
+camera 12.5 .40 follow
+onward The orchard | Le verger
+!bw0 when near -1.4 2.4 2.0
+let bw0
+think "Whoever goes on will burn. Signed: Darius, the great sorcerer." | « Qui avance brûlera. Signé : Darius, le grand sorcier. »
+end
+!bw1 when near 0 -12.4 3.2
+let bw1
+music road
+hint They keep away, and throw fire. ONE cut, and they burn | Ils gardent leurs distances et jettent du feu. UN coup, et ils brûlent
+hintslip On fire, they throw themselves at you: let them come, then LEAP ({dash}) | En feu, ils se jettent sur toi : laisse-les venir, puis BONDIS ({dash})
+allow move strike bomb dash sight
+gone p1
+gone p2
+gone p3
+spawn match -3.2 -17.6
+spawn match 3.3 -17.2
+spawn match 0 -19.2
+fight
+end
+!bw2 when near 0 -43.4 3.4
+let bw2
+music beast
+hint It leaves fire behind it. LEAP over the flames ({dash}) | Elle laisse du feu derrière elle. BONDIS par-dessus les flammes ({dash})
+allow move strike bomb dash sight
+spawn grub 0 -47.8
+fight
+music road
+think Even the caterpillars... What does he want with a burnt wood? | Même les chenilles... Qu'est-ce qu'il veut faire d'un bois brûlé ?
+end
+!bw3 when near 0 -55.0 2.2
+let bw3
+hint They spit, they stop, they start again. Go through when they get their breath back | Elles crachent, s'arrêtent, recommencent. Passe quand elles reprennent leur souffle
+end
+!bw4 when near 0 -77.6 3.2
+let bw4
+allow move strike bomb dash sight
+spawn lampion -3.2 -84.0
+spawn lampion 3.2 -84.0
+spawn match 0 -85.2
+fight 1
+gone p4
+gone p5
+spawn match -4.0 -80
+spawn match 4.0 -80
+fight
+end
+!bw5 when near 0 -96.4 2.2
+let bw5
+think Fruit. In winter. | Des fruits. En plein hiver.
+end
+explore -101.6 0
+sew 0 1.2
+fade 0 0 0 1 .8
+wait 1.2
+
 set orchard
 music court
 clare 0 7.6 180
@@ -1370,9 +1491,9 @@ hold 1
 camera 15 .34 0 0
 allow
 bars 1
+fade 0 0 0 0 1
 sew 1 3.5
-card
-wait 4.9
+wait 3.2
 line [calm] An orchard in the middle of winter. It still has all its fruit. | Un verger en plein hiver. Il a encore tous ses fruits.
 camera 9 .50 2 1
 line [doubt] And prints in the snow, as wide as a cart. | Et des empreintes dans la neige, larges comme une charrette.
@@ -1380,7 +1501,7 @@ camera 7.5 .34 0 -1.6
 walk 0 .8
 say man [smirk] DARIUS | DARIUS : Stop there. I am Darius. This orchard is mine. So is the winter. | Arrête-toi là. Je suis Darius. Ce verger est à moi. Cet hiver aussi.
 say man [cold] DARIUS | DARIUS : Four kingdoms have knelt before this cape. I close my eyes, I raise one finger, and it rains fire. | Quatre royaumes se sont agenouillés devant cette cape. Je ferme les yeux, je lève un doigt, et il pleut du feu.
-line [determined] Darius, the King's sorcerer. They say that you never raise your voice. | Darius, le sorcier du Roi. On dit que vous n'élevez jamais la voix.
+line [determined] Darius, the sorcerer of the palace. They say that you never raise your voice. | Darius, le sorcier du palais. On dit que vous n'élevez jamais la voix.
 say man [surprised] DARIUS | DARIUS : She has heard of me! Did you hear that, kitty? | Elle a entendu parler de moi ! Tu entends ça, minou ?
 say mochi [smug] THE CAT | LE CHAT : Meow. | Miaou.
 say man [smirk] DARIUS | DARIUS : Do not mind the cat. He insists on coming to all my battles. | Ne fais pas attention au chat. Il tient à venir à toutes mes batailles.
@@ -1452,10 +1573,10 @@ say man [surprised] DARIUS | DARIUS : Kitty... all that time, it was you? | Mino
 say mochi [cold] MOCHI | MOCHI : It was me. While people looked at you, nobody looked at the cat. | C'était moi. Pendant qu'on te regardait, personne ne regardait le chat.
 low off
 say mochi [smug] MOCHI | MOCHI : You were selling combs at a fair. With hair like that, I chose you at once. | Tu vendais des peignes, sur une foire. Avec des cheveux pareils, je t'ai choisi tout de suite.
-line [angry] Why do you work for the King? What did he promise you? | Pourquoi travailler pour le Roi ? Qu'est-ce qu'il vous a promis ?
-say mochi [calm>surprised] MOCHI | MOCHI : To tell me where my family is. | De me dire où est ma famille.
+line [angry] Who told you to stop me? What did he promise you? | Qui vous a dit de m'arrêter ? Qu'est-ce qu'il vous a promis ?
+say mochi [calm>surprised] MOCHI | MOCHI : A man from the palace. I never saw his face. He promised to tell me where my family is. | Un homme du palais. Je n'ai jamais vu son visage. Il a promis de me dire où est ma famille.
 say mochi [sad>worried] MOCHI | MOCHI : They live on the back of an enormous creature that flies and never lands. One evening I got off, to rule a little. When I looked up, they were gone. | Elle vit sur le dos d'une bête énorme, qui vole et ne se pose jamais. Un soir, je suis descendu régner un peu. Quand j'ai levé les yeux, elle était partie.
-say mochi [cold>worried] MOCHI | MOCHI : Your King has no magic. He finds out what each of us is most afraid to lose, and he uses it. That is how he holds us all. | Ton Roi n'a aucune magie. Il trouve ce que chacun a le plus peur de perdre, et il s'en sert. C'est comme ça qu'il nous tient tous.
+say mochi [cold>worried] MOCHI | MOCHI : That man has no magic. He finds out what each of us is most afraid to lose, and he uses it. That is how he holds us all. | Cet homme n'a aucune magie. Il trouve ce que chacun a le plus peur de perdre, et il s'en sert. C'est comme ça qu'il nous tient tous.
 line [doubt] And does he know where they are? | Et il sait où elle est ?
 say mochi [sad>sad] MOCHI | MOCHI : No. I have known that for two kingdoms. | Non. Je le sais depuis deux royaumes.
 wait .6
@@ -1885,9 +2006,8 @@ actor mochi cat -1 7.2 180
 size mochi 1.1
 beside mochi
 actor keep villb 21.4 -35.8 -60
-actor w0 whale 0 -60 0
-size w0 1.8
-fly w0 -90 -130 80 -150 -4 80
+actor bench bench -3 -92.6 180
+pose bench empty
 allow
 bars 1
 camera 14.5 .05 0 2.4
@@ -1948,15 +2068,40 @@ walk -3.4 -91.4
 say mochi [sad>worried] MOCHI | MOCHI : And what if they have moved? | Et s'ils avaient déménagé ?
 line [smile] With the whale? | Avec la baleine ?
 say mochi [calm>smile] MOCHI | MOCHI : ...True. They are far too lazy. | ...C'est vrai. Ils sont bien trop paresseux.
-wait .5
+fade 0 0 0 1 .8
+wait 1
+# they wait for her, on a bench that somebody mended with blue thread
+stance away
+unseen mochi
+pose bench pet
+turn 2
+camera 4.6 .10 -3 -92.6
+music none
+wait 1.1
+fade 0 0 0 0 1.2
+wait 5.2
+say mochi [calm>smile] MOCHI | MOCHI : This is beneath my dignity. | C'est indigne de moi.
+wait 1.4
+say mochi [calm>smile] MOCHI | MOCHI : Behind the ear. | Derrière l'oreille.
+wait 4.2
 say mochi [surprised>smile] MOCHI | MOCHI : What time is it? | Quelle heure est-il ?
-line [smile] One second to four. Hold on to my coat. | Quatre heures moins une seconde. Accrochez-vous à mon manteau.
-camera 14.5 .05 -3 -96.5
-actor w1 whale 0 -110 0
-size w1 13
-fly w1 -44 -138 36 -122 -10 14 once
+line [smile] One second to four. | Quatre heures moins une seconde.
+actor w1 whale 0 -320 0
+size w1 17
+fly w1 -60 -262 -10 -56 24 48 once 66 -262 -3
+pose bench calm
+turn 0
+camera 7 .06 -3 -93.4 .75
+wait 2.2
 sfx bell
-wait 6.4
+music dream
+wait 5
+pose bench see
+wait 9
+camera 10.5 .05 -3 -93.8 1.7
+wait 14
+camera 10.5 .04 -3 -93.8 2.4
+wait 5
 think Down on the path, something has stopped humming. | Plus bas, sur le chemin, quelque chose a cessé de chantonner.
 wait 1.6
 sew 0 1.8
@@ -2013,9 +2158,9 @@ say c1 [cold] AN OLD CAT | UNE VIEILLE CHATTE : Four kingdoms, and ears like tha
 line [smile] It runs in every family. | C'est de famille, partout.
 move mochi -10.4 -6.4 1.6
 wait 1
-say mochi [calm>surprised] MOCHI | MOCHI : Listen, seer. Your King does not look like a man in danger. He knows that you are coming, and he is waiting for you. | Écoute, voyante. Ton Roi n'a pas l'air d'un homme en danger. Il sait que tu viens, et il t'attend.
+say mochi [calm>surprised] MOCHI | MOCHI : Listen, seer. The man who sends us all against you is not afraid of you. He knows that you are coming, and he is waiting for you. | Écoute, voyante. L'homme qui nous envoie tous contre toi n'a pas peur de toi. Il sait que tu viens, et il t'attend.
 say mochi [calm>doubt] MOCHI | MOCHI : He guesses everything that people are going to do. In front of him, do something you have not decided yet. | Il devine tout ce que les gens vont faire. Devant lui, fais une chose que tu n'as pas encore décidée.
-say mochi [cold>worried] MOCHI | MOCHI : We shall drop you at the gates of the city. And if you come to a lake, beware of the witch who lives there: even the King could not buy her. She has nothing left to lose. | On te déposera aux portes de la ville. Et si tu arrives à un lac, méfie-toi de la sorcière qui y vit : même le Roi n'a pas pu l'acheter. Elle n'a plus rien à perdre.
+say mochi [cold>worried] MOCHI | MOCHI : We shall drop you at the gates of the city. And if you come to a lake, beware of the witch who lives there: even the palace could not buy her. She has nothing left to lose. | On te déposera aux portes de la ville. Et si tu arrives à un lac, méfie-toi de la sorcière qui y vit : même le palais n'a pas pu l'acheter. Elle n'a plus rien à perdre.
 let mochi 2
 say c1 [smug>smile] AN OLD CAT | UNE VIEILLE CHATTE : Drink your milk first, child. | Bois ton lait d'abord, petite.
 sew 0 1.6

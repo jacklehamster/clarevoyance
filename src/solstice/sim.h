@@ -46,7 +46,7 @@ const int   PIN_WARN = 84, PIN_LIES = 16;   // the doll of Clare: seen so long b
 const int   HURT_T = 18, FALL_T = 48;          // a blow, and one that throws her on her back
 const int   FORCE_K = 2, VOLLEY_K = 2, ECHO_T = HORIZON + 20, MAX_ECHO = 3, HEART_HP = 3, VEIL_T = 132, EYE_K = 2;
 
-enum Kind : uint8_t { K_GUARD, K_LANCER, K_ARCHER, K_BRUTE, K_HIRI, K_HELPER, K_SPIROLO, K_DOLLR, K_DOLLB, K_AMBLICO, K_KING, K_SEAM, K_DESIRIS, K_MAD, K_MAN, K_MOCHI, K_BOAR, K_SCRAP, K_BEAR, K_CAPT, K_BONE, K_DUMMY, K_COUNT };   // K_BOAR: the first of the creatures, a thing that fell off the loom; K_SCRAP: what falls out of it; K_BEAR: the second, one head sleeps while the other fights; K_CAPT: the Captain of the patrols, and the dragon at the end of his chain
+enum Kind : uint8_t { K_GUARD, K_LANCER, K_ARCHER, K_BRUTE, K_HIRI, K_HELPER, K_SPIROLO, K_DOLLR, K_DOLLB, K_AMBLICO, K_KING, K_SEAM, K_DESIRIS, K_MAD, K_MAN, K_MOCHI, K_BOAR, K_SCRAP, K_BEAR, K_CAPT, K_BONE, K_MATCH, K_GRUB, K_MITE, K_LAMP, K_DUMMY, K_COUNT };   // K_BOAR: the first of the creatures, a thing that fell off the loom; K_SCRAP: what falls out of it; K_BEAR: the second, one head sleeps while the other fights; K_CAPT: the Captain of the patrols, and the dragon at the end of his chain
 inline bool giant(int kind) { return kind == K_BOAR || kind == K_BEAR; }       // the size of a cart: she cannot walk through it, and its hide turns a plain cut unless it is out of breath
 enum ESt : uint8_t { E_ENTER, E_MOVE, E_WIND, E_STRIKE, E_RECOVER, E_HURT, E_STUN, E_DEAD, E_IDLE };
 enum PSt : uint8_t { P_FREE, P_STRIKE, P_DASH, P_HURT, P_DEAD, P_ICE };   // P_DASH: the leap, nothing touches her; P_ICE: held in the ice of Desiris (iced)
@@ -67,8 +67,8 @@ struct Enemy {
 struct Cut { float x = 0, z = 0, yaw = 0; int16_t t = 0; uint8_t on = 0, foe = 0, side = 0, sharp = 0; uint32_t hit = 0; };   // t counts down; ≤0 = landing; hit: whom it has touched
 struct Echo { float x = 0, z = 0, yaw = 0; int16_t t = 0; uint8_t on = 0; };   // GF_ECHO: a cut given to a ghost; it waits there for whoever comes (on 1), then lands (on 2: only drawn)
 struct Bomb { float x0 = 0, z0 = 0, x = 0, z = 0; int16_t t = 0; uint8_t on = 0; };   // from her hand (x0,z0) to (x,z); bursts at t = 0
-struct Shot { float x = 0, z = 0, vx = 0, vz = 0; int16_t life = 0; uint8_t on = 0, kind = 0, from = 0; };   // kind 0 arrow, 1 shard/needle, 3 the ice of Desiris, for the Doctor alone
-enum HazKind : uint8_t { H_DISC, H_HOLE, H_HAND, H_FIST, H_NEEDLE, H_THREAD, H_SPIKE, H_FLASK, H_FIRE, H_PAW, H_FROST, H_RING, H_PUSH, H_HOOF, H_ICE, H_BLADE };   // H_BLADE: the one true sword among the ten of Amblico (never drawn as a circle: that would tell)
+struct Shot { float x = 0, z = 0, vx = 0, vz = 0; int16_t life = 0; uint8_t on = 0, kind = 0, from = 0; };   // kind 0 arrow, 1 shard/needle, 3 the ice of Desiris, for the Doctor alone, 4 a ball of fire (it lights the other matches)
+enum HazKind : uint8_t { H_DISC, H_HOLE, H_HAND, H_FIST, H_NEEDLE, H_THREAD, H_SPIKE, H_FLASK, H_FIRE, H_PAW, H_FROST, H_RING, H_PUSH, H_HOOF, H_ICE, H_BLADE, H_EMBER };   // H_BLADE: the one true sword among the ten of Amblico (never drawn as a circle: that would tell)
                                                                                                                                                                                                      // H_FIST: where an unseen helper will strike; H_THREAD: a taut thread turning about the origin; x = first angle, z = which way, r = reach; H_SPIKE: ice that comes up; H_FLASK: thrown by the Doctor; H_FIRE: falls from the sky; H_PAW: a step of a cat too big to be seen; H_FROST: Desiris's, for the King alone; H_RING: the ground gives under a great weight, and the wave goes out from there: one leaps over it (ringAt); H_PUSH: whoever stands too near Darius is thrown on her back
 struct Haz { float x = 0, z = 0, r = 1; int16_t t = 0; uint8_t on = 0, kind = 0, from = 0; };
 struct Player {
@@ -84,7 +84,7 @@ struct Player {
 };
 struct Input { float mx = 0, mz = 0; bool strike = false, dash = false, bomb = false; };   // strike/dash/bomb are presses
 
-enum EvKind : uint8_t { EV_SWING, EV_LAND, EV_HIT, EV_KILL, EV_HURT, EV_DEATH, EV_DASH, EV_SLIP, EV_WIND, EV_STRIKE, EV_SHOOT, EV_SLAM, EV_STEP, EV_SHATTER, EV_HOLE, EV_TRIP, EV_EVADE, EV_CLANG, EV_SIGHT_ON, EV_SIGHT_OFF, EV_CLASH, EV_CLINK, EV_TICK, EV_THROW, EV_BURST, EV_ICE, EV_TUG, EV_THAW, EV_SLAP, EV_GLIDE, EV_DOWN, EV_SPAR, EV_POPPET, EV_PINNED, EV_RISE };   // EV_POPPET: the doll is taken out (a: pin + 4 * who), or dropped (a: 0); EV_PINNED: it is done, and Clare falls
+enum EvKind : uint8_t { EV_SWING, EV_LAND, EV_HIT, EV_KILL, EV_HURT, EV_DEATH, EV_DASH, EV_SLIP, EV_WIND, EV_STRIKE, EV_SHOOT, EV_SLAM, EV_STEP, EV_SHATTER, EV_HOLE, EV_TRIP, EV_EVADE, EV_CLANG, EV_SIGHT_ON, EV_SIGHT_OFF, EV_CLASH, EV_CLINK, EV_TICK, EV_THROW, EV_FLARE /* a match man has caught fire */, EV_HATCH, EV_BURST, EV_ICE, EV_TUG, EV_THAW, EV_SLAP, EV_GLIDE, EV_DOWN, EV_SPAR, EV_POPPET, EV_PINNED, EV_RISE };   // EV_POPPET: the doll is taken out (a: pin + 4 * who), or dropped (a: 0); EV_PINNED: it is done, and Clare falls
    // EV_SPAR: Desiris and the Doctor, at each other (a: 0 he parries, 1 her ice breaks on him, 2 her hand on the ice that holds him)
 struct Ev { uint8_t k; float x, z; int a; };
 
@@ -94,12 +94,13 @@ float laneDist(const Lane* l, int n, float x, float z, float* nx = nullptr, floa
 
 // What somebody has built to keep others out: machines that strike in their own time and look at nobody. Everything they do is
 // told LEAD ticks before (gold, on the ground), and it is a function of the world's clock only.
-enum TrapKind : uint8_t { TR_NEEDLES, TR_ARROW, TR_SHEARS, TR_SPOOL, TR_THREAD, TR_STRIDE, TR_BEAM, TR_BELT, TR_COUNT };   // a row of needles; an arrow from a wall; a pair of shears lying across the way; a great spool that rolls down it; a taut thread that turns about the origin; one of the Tall Ones, who walks by without ever looking down; a beam of a burning roof, that falls and goes on burning (v: so many ticks)
+enum TrapKind : uint8_t { TR_NEEDLES, TR_ARROW, TR_SHEARS, TR_SPOOL, TR_THREAD, TR_STRIDE, TR_BEAM, TR_BELT, TR_SPIT, TR_COUNT };   // a row of needles; an arrow from a wall; a pair of shears lying across the way; a great spool that rolls down it; a taut thread that turns about the origin; one of the Tall Ones, who walks by without ever looking down; a beam of a burning roof, that falls and goes on burning (v: so many ticks)
 struct Trap { uint8_t kind = 0; float x0 = 0, z0 = 0, x1 = 0, z1 = 0; int16_t every = 180, at = 0; float v = 0; };   // from (x0,z0) to (x1,z1); every: ticks between two blows; at: how late it is; v: a speed, or how unequally the needles fall
 const float ICE_R = 1.0f, ICE_BIG = 1.75f; const int TUG_T = 14, HELD_FAST = 9999, FOR_HER = 98;   /* Haz::from of the big piece that is thrown at her */   // H_ICE: what the great flake throws. The small ones hold her just until she can still leap over the next blow, the few big ones until it has fallen on her
 const int   TRAP_LEAD = 60, SNIP_T = 7;        // the warning; how long the shears stay shut
 const float TRAP_FAR = 19, SPOOL_R = 1.0f, SNIP_R = .42f, BEAM_R = .34f, NEEDLE_R = .60f;   // beyond this they are asleep; the spool; half the width of the blades
 int  trapClock(const Trap& t, uint32_t wtick);   // ticks since its warning began
+const float JET_R = .46f;                      // half the width of a jet of flame (TR_SPIT, and the floating heads)
 const float BELT_R = 1.25f;                    // half the width of a moving floor (TR_BELT; v: metres a second). It wounds nobody; whoever leaps is not carried
 const float HOOF_R = 1.5f, HOOF_SIDE = 2.3f; const int HOOF_BEAT = 44, HOOFS = 4;   // the foot of a Tall One; how far apart its left and its right feet are (half); ticks between two of its steps
 void hoofAt(const Trap& t, int n, float& x, float& z);   // where its nth step falls: ticks TRAP_LEAD + n * HOOF_BEAT of its walk
@@ -109,7 +110,15 @@ float spoolAt(const Trap& t, float clock);         // how far the spool has roll
 // there are, the less it is an army: only BONES_FIGHT of them fight at a time, some lose their way or quarrel, and the last ones have better things to do.
 enum BoneRole : uint8_t { B_FIGHT, B_LOST, B_QUARREL, B_DICE, B_HARP, B_COURT, B_COY, B_SLEEP };
 const int BONES_MOST = 18, BONES_FIGHT = 4, BONES_BLIND = 5;   // from BONES_BLIND on, nothing is foreseen of them any more (the user: too much on the screen; it is a handicap, and that is all right)
-int bonesFor(int defeats); BoneRole boneRole(int nth); inline bool small(int kind) { return kind == K_SCRAP || kind == K_BONE; }   // numbered above the great ones, but only soldiers
+int bonesFor(int defeats); BoneRole boneRole(int nth); inline bool fiery(int kind) { return kind >= K_MATCH && kind <= K_LAMP; } inline bool small(int kind) { return kind == K_SCRAP || kind == K_BONE || fiery(kind); }   // numbered above the great ones, but only soldiers
+// The burnt wood, before Darius (chapter 3; all three are the user's idea, `embers.cpp` draws them). MATCH MEN keep away and throw balls of fire; the first
+// touch does not wound them, it LIGHTS them (Enemy::fear: ticks left to burn), and then they throw themselves at Clare until they have burnt out.
+// The FIRE CATERPILLAR leaves flames behind it (H_EMBER), out of which burning insects hatch: they fly straight at her and live a few seconds; each cut
+// takes one ring off it and it runs away (fear). The FLOATING HEADS spit fire along a line, stop, and spit again. One caterpillar at a time (World::wormX).
+const int   WORM = 6, EMBER_LIFE = 200, MATCH_BURNS = 9 * HZ, MITE_LIVES = 5 * HZ, MITES = 3;
+const float EMBER_R = .38f, WORM_STEP = .46f, JET_L = 5.0f, JET_GROWS = .40f;   // JET_GROWS: metres a tick
+inline int rings(const Enemy& e) { return e.hp <= 0 ? 0 : 1 + (e.hp - 1) * WORM / (e.hpMax > 0 ? e.hpMax : 1); }   // how many the caterpillar still has
+float jetAt(const Enemy& e);                    // how far his fire reaches now; 0: he is not spitting
 struct World {
     uint32_t tick = 0, wtick = 0, rng = 1;
     Player p; Enemy e[MAX_E]; Cut c[MAX_CUT]; Bomb o[MAX_BOMB]; Echo waits[MAX_ECHO]; Shot s[MAX_SHOT]; Haz h[MAX_HAZ];
@@ -123,6 +132,7 @@ struct World {
     Enemy* dummy(float x, float z, float dx, float dz, float reach, float speed);   // a straw man on a rail: slides about (x,z), never strikes
     Enemy* join(float x, float z);              // Desiris comes to fight beside Clare
     int16_t herT = 0; uint8_t herN = 0, blowN = 0;   // a blow meant for Desiris, not for Clare: ticks before it lands; how many there have been; how many blows since the last
+    float wormX[WORM] = {0}, wormZ[WORM] = {0}, wormHX = 0, wormHZ = 0;   // the rings of the caterpillar, each behind the last; where it lives (it never goes far from there)
     uint8_t bones = 0, bonesUp = 0; int16_t boneT = 0;   // the old guards that the King wakes when Desiris comes: how many are to stand (it depends on how often one has lost: BONES), how many have been woken, ticks before the next
     bool broken = false;   // the Seamstress has gone wrong: she keeps her last and quickest pattern to the end
     float lieX = 0, lieZ = 0, lieCX = 0, lieCZ = 0, lieA = 0; uint8_t lieTrue = 0;   // the garden of lies: where the ten swords cross, the middle of the ring, its first angle, which of the ten is him

@@ -42,7 +42,7 @@ void Director::seek(size_t to) {
     for (pc = chapterAt(chapter); pc < to;) { const Cmd& c = cmds[pc++]; const bool early = pc - 1 < from; if (c.cond && c.cond != north) continue; if (!c.when.empty() && c.op != "gate" && c.op != "when" && !holds(c.when)) continue;
         if (early ? !stays(c.op) : once(c.op) || c.op == "chapter") continue;
         if (c.op == "fight") {   // it was won
-            const int left = c.a.empty() ? 0 : atoi(c.a[0].c_str()); if (w.mercy) { w.truce = 1; for (Enemy& e : w.e) if (e.on && !e.friendly()) e.st = E_STUN, e.t = 0; } else for (Enemy& e : w.e) if (w.foes() > left && e.on && !e.friendly()) { e.st = E_DEAD; e.t = 0; if (e.kind < K_HIRI || e.kind == K_SCRAP) e.on = 0; }
+            const int left = c.a.empty() ? 0 : atoi(c.a[0].c_str()); if (w.mercy) { w.truce = 1; for (Enemy& e : w.e) if (e.on && !e.friendly()) e.st = E_STUN, e.t = 0; } else for (Enemy& e : w.e) if (w.foes() > left && e.on && !e.friendly()) { e.st = E_DEAD; e.t = 0; if (e.kind < K_HIRI || e.kind == K_SCRAP || fiery(e.kind)) e.on = 0; }
             for (Haz& h : w.h) if (h.kind != H_HOLE) h.on = 0; bossEn.clear(); hpBarks.clear(); fallNow.clear(); fallNext.clear(); w.lies = 0; unsay(); continue; }
         if (c.op == "finale") { w.truce = 1; for (Enemy& e : w.e) if (e.on && !e.friendly()) e.st = E_STUN, e.t = 0; for (Haz& h : w.h) h.on = 0; unsay(); continue; }   // the bomb of the dream has gone off: he is on his knees
         if (c.op == "vigil") { if (var(c.a[1])) theyStay(); for (Enemy& e : w.e) if (!e.friendly()) e.on = 0; unsay(); continue; }

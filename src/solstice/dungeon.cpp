@@ -9,6 +9,7 @@
 #include <cstdlib>
 #include "director.h"
 #include "regions.h"
+#include "sprite_index.h"
 #include "waits.h"
 using namespace st;
 namespace sol {
@@ -37,8 +38,8 @@ bool Director::trapCmd(const Cmd& c) {
     if (c.a[0] == "off") { traps.clear(); w.traps = nullptr; w.nTraps = 0; return true; }   // nothing moves any more: a scene begins
     auto n = [&](size_t i, float d = 0) { return i < c.a.size() ? (float)atof(c.a[i].c_str()) : d; };
     if (c.op == "rest") { things.push_back({TH_REST, "", n(0), n(1)}); return true; }
-    static const char* const KIND[TR_COUNT] = {"needles", "arrow", "shears", "spool", "thread", "stride", "beam", "belt"}; static const float V[TR_COUNT] = {0, 8, 0, 6, 6, 3.4f, 110, 2};
-    for (int k = 0; k < TR_COUNT; k++) if (c.a[0] == KIND[k]) { Trap t; t.kind = (uint8_t)k; t.x0 = n(1); t.z0 = n(2); t.x1 = n(3); t.z1 = n(4); t.every = (int16_t)std::max(1.f, n(5, 180)); t.at = (int16_t)n(6); t.v = n(7, V[k]); if (t.every >= ONCE_ONLY) t.at = (int16_t)((w.wtick + (uint32_t)t.at) % t.every);   /* one time and no more, counted from now */ traps.push_back(t); w.traps = traps.data(); w.nTraps = (int)traps.size(); return true; }
+    static const char* const KIND[TR_COUNT] = {"needles", "arrow", "shears", "spool", "thread", "stride", "beam", "belt", "spit"}; static const float V[TR_COUNT] = {0, 8, 0, 6, 6, 3.4f, 110, 2, 60};
+    for (int k = 0; k < TR_COUNT; k++) if (c.a[0] == KIND[k]) { Trap t; t.kind = (uint8_t)k; if (k == TR_SPIT) gfxNeedSheet(SH_LAMPION, SHEETS[SH_LAMPION].name); t.x0 = n(1); t.z0 = n(2); t.x1 = n(3); t.z1 = n(4); t.every = (int16_t)std::max(1.f, n(5, 180)); t.at = (int16_t)n(6); t.v = n(7, V[k]); if (t.every >= ONCE_ONLY) t.at = (int16_t)((w.wtick + (uint32_t)t.at) % t.every);   /* one time and no more, counted from now */ traps.push_back(t); w.traps = traps.data(); w.nTraps = (int)traps.size(); return true; }
     fprintf(stderr, "world: no trap '%s'\n", c.a[0].c_str()); return true; }
 
 void Director::restTick(Thing& t) {
@@ -56,7 +57,7 @@ void Director::drawTraps(Frame& f) {
     const World* W = &w; if (mode == M_REWIND && !past.empty()) W = &past[(size_t)clamp(rewindPos, 0, past.size() - 1.f)];
     for (int i = 0; i < W->nTraps; i++) { const Trap& q = W->traps[i]; const float dx = q.x1 - q.x0, dz = q.z1 - q.z0, L = std::max(.01f, std::hypot(dx, dz)), yaw = std::atan2(dx, dz), k = trapClock(q, W->wtick) + B.k, told = clamp(k / TRAP_LEAD, 0, 1); const V3 a{q.x0, 0, q.z0}, d{dx / L, 0, dz / L}, m{(q.x0 + q.x1) * .5f, 0, (q.z0 + q.z1) * .5f};
         if (q.kind != TR_THREAD && std::hypot(m.x - W->p.x, m.z - W->p.z) > TRAP_FAR + L * .5f) continue;
-        if (zenTrap(f, q, k) || worksTrap(f, q, k)) continue;
+        if (zenTrap(f, q, k) || worksTrap(f, q, k) || emberTrap(f, q, k)) continue;
         switch (q.kind) {
         case TR_NEEDLES: { const int n = std::max(1, (int)std::lround(L / (2 * NEEDLE_R)) + 1); for (int j = 0; j < n; j++) { const V3 p = a + d * (L * (n > 1 ? j / (float)(n - 1) : .5f)); const float g = k - TRAP_LEAD - (int)(q.v * j); float y = NEEDLE_UP; if (g > -NEEDLE_FALL && g < 0) y = NEEDLE_UP * std::pow(-g / NEEDLE_FALL, 1.5f); else if (g >= 0 && g < NEEDLE_STAYS) y = 0; else if (g >= NEEDLE_STAYS && g < NEEDLE_STAYS + NEEDLE_RISES) y = NEEDLE_UP * sm((g - NEEDLE_STAYS) / NEEDLE_RISES);
                 const float s = g < -NEEDLE_FALL && g > -NEEDLE_FALL - NEEDLE_SHIVERS ? .02f * std::sin(t * 60 + j) : 0; f.draws.push_back({thingMesh(TM_NEEDLE), translate({p.x + s, y, p.z}), {1, 1, 1, 0}}); flat(p, 0, .15f, .15f, FX_BLOB, {.002f, .002f, .004f, .9f}, {}); } break; }

@@ -133,7 +133,7 @@ typedef std::function<void(Model&,const Pose&)> Dress;
 static void clareWith(Model&m,const Pose&p,bool armed){ Build bd; Body b=solve(p,bd);
   int skin=m.mat(0xf6cfae,0,true),dress=m.mat(0xf2ead8),gold=m.mat(0xe8b04a),boot=m.mat(0x4a2f2a),cloak=m.mat(0x24407e),trim=m.mat(0xe8b04a),hair=m.mat(0xc8361f),hair2=m.mat(0xe4572a),eye=m.mat(0x2a2a66,0,true),glove=m.mat(0x2b3f74),legm=m.mat(0xcfc6d6),blade=m.mat(0xdff4ff,p.glow*.85f);
   legs(m,b,legm,boot,.058f);
-  m.group(.05f); m.cap(b.pelvis+V{0,.10f,0},b.chest,.095f,.125f,dress); m.skirt(b.pelvis+V{0,.06f,0},mix((b.hipR+b.hipL)*.5f,(b.knR+b.knL)*.5f,.72f)-b.cz*.02f,.10f,.205f,dress);
+  m.group(.05f); m.cap(b.pelvis+V{0,.10f,0},b.chest,.095f,.125f,dress); if(p.tL.x>.5f){ for(int q=0;q<2;q++){ V h=q?b.hipL:b.hipR,n=q?b.knL:b.knR; m.cap(h+V{0,.01f,-.02f},n+V{0,.0f,.03f},.105f,.090f,dress); m.cap(n+V{0,.0f,.03f},n+V{0,-.17f,.055f},.088f,.098f,dress); } m.cap(b.pelvis,(b.knR+b.knL)*.5f+V{0,-.02f,.01f},.10f,.085f,dress); }      /* seated: the skirt lies on her knees */ else m.skirt(b.pelvis+V{0,.06f,0},mix((b.hipR+b.hipL)*.5f,(b.knR+b.knL)*.5f,.72f)-b.cz*.02f,.10f,.205f,dress);
   m.group(0); m.cap(b.pelvis+V{0,.085f,0}+b.cx*-.03f,b.pelvis+V{0,.085f,0}+b.cx*.03f,.108f,.108f,gold);
   arms(m,b,dress,glove,glove,.046f);
   m.group(.05f); strands(m,b,p,b.chest+b.cy*.06f-b.cz*.09f,.15f,6,.78f,.055f,.075f,p.cape,.12f,cloak,trim,.28f,.07f);
@@ -737,6 +737,58 @@ static void bear(Model&m,const Pose&p){
     V u=norm(N-A),e1=norm(cross(u,{0,1,0})),e2=cross(e1,u); m.group(0); for(int j=0;j<14;j++){ float an=j*2*PI/14; V o=e1*cosf(an)+e2*sinf(an),C=A+u*.20f+o*(r0*.965f+.02f); m.cap(C-u*.060f+(j&1?e1:e2)*.02f,C+u*.060f,.019f,.019f,c.bone); }      // both heads were sewn on
     Model h; bearHead(h,s,k,p.glow,fur,fur2,mask,c,s<0?thR:thL); put(m,h,hf); }
   shrink(m,1/(BEAR_S*BEAR_S)); }
+// The bench of the pass, mended with blue thread, and the two who wait there for the whale: she strokes the cat. open 1: nobody on it yet. hR of the cat: tR.x how upright he sits
+static void waiting(Model&m,const Pose&p){
+  int stone=m.mat(0x7c84a8),stone2=m.mat(0x5c648c),plank=m.mat(0x8a6a4c),plank2=m.mat(0x745840),blue=m.mat(0x4aa0f0,.75f); const V X{1,0,0},Y{0,1,0},Z{0,0,1};
+  m.group(0); for(int s=-1;s<=1;s+=2){ m.box({s*.56f,.20f,-.02f},{.12f,.20f,.19f},.03f,s>0?stone:stone2,X,Y,Z); m.box({s*.58f,.05f,-.02f},{.17f,.05f,.23f},.02f,stone2,X,Y,Z); } for(int k=0;k<3;k++) m.box({0,.435f,-.16f+.145f*k},{.86f,.028f,.066f},.008f,k&1?plank2:plank,X,Y,Z);
+  for(int k=0;k<4;k++){ float x=.30f+.035f*k; m.cap({x,.47f,-.24f},{x,.47f,.21f},.013f,.013f,blue); m.cap({x,.47f,.21f},{x+.01f,.40f,.215f},.013f,.013f,blue); m.cap({x,.47f,-.24f},{x+.01f,.40f,-.245f},.013f,.013f,blue); }
+  if(p.open>.5f) return; clareWith(m,p,false);
+  Pose q; q.ph=p.ph; q.headP=p.tR.x; q.glow=.10f; Model c; c.mats=m.mats; cat(c,q); m.mats=c.mats; Fr f=frame({.45f,.465f,-.02f},0,0,.10f); f.s=1.16f; put(m,c,f); }
+// ---------------------------------------------------------------- the burnt wood (embers.cpp): what the fire has woken
+// A match man: a stick with a red head, and on his back the box he strikes his fire on. `open`: how much of him is burnt (0 new, 1 a black twig); glow: his eyes; hair: the ball of fire in his hand
+static void matchMan(Model&m,const Pose&p){ Build bd; bd.hip=.80f; bd.leg=.41f; bd.spine=.46f; bd.shW=.12f; bd.headR=.185f; bd.hs=1; bd.arm=.31f; Body b=solve(p,bd);
+  int wood=m.mat(0xd8b47c),wood2=m.mat(0xb48a54),burnt=m.mat(0x2a1c1a),red=m.mat(0xb02418),red2=m.mat(0x7c1614),eye=m.mat(0xffc050,clampf(.35f+.5f*p.glow,0,1),true),dark=m.mat(0x180808),box=m.mat(0x2c4c84),card=m.mat(0xe0d2b0),strip=m.mat(0x5a3830),ball=m.mat(0xff8a24,1.f,true),cord=m.mat(0xb83a40);
+  const bool ash=p.open>.5f; int w1=ash?burnt:wood,w2=ash?burnt:wood2,h1=ash?burnt:red,h2=ash?dark:red2;
+  auto stick=[&](V a,V c,float r,int mt){ V d=norm(c-a),x=norm(cross(d,fabsf(d.z)<.8f?V{0,0,1}:V{1,0,0})),z=cross(x,d); m.box((a+c)*.5f,{r,len(c-a)*.5f,r},.006f,mt,x,d,z); };
+  m.group(0); stick(b.pelvis-b.cy*.10f,b.neck+b.cy*.02f,.062f,w1); stick(b.pelvis-b.cy*.10f,b.pelvis+b.cy*.03f,.066f,burnt);
+  for(int s=0;s<2;s++){ V hp=s?b.hipL:b.hipR,k=s?b.knL:b.knR,f=s?b.anL:b.anR; stick(hp,k,.030f,w2); stick(k,f-V{0,.03f,0},.028f,burnt); m.box(f+V{0,-.045f,.045f},{.034f,.022f,.075f},.006f,burnt); V sh=s?b.shL:b.shR,e=s?b.elL:b.elR,h=s?b.haL:b.haR; stick(sh,e,.026f,w2); stick(e,h,.024f,w1); V d=norm(h-e),x=norm(cross(d,b.cz)); for(int q=-1;q<=1;q++) m.cap(h,h+d*.085f+x*(q*.045f),.014f,.010f,w1); }
+  stick(b.shR-b.cx*.03f,b.shL+b.cx*.03f,.030f,w2); for(int q=-1;q<=1;q+=2) m.cap(b.shR*(q<0?1.f:0.f)+b.shL*(q>0?1.f:0.f)+b.cz*.05f,b.pelvis+b.cy*.16f+b.cz*.068f-b.cx*(q*.03f),.014f,.014f,cord);
+  { V c=b.chest-b.cz*.155f-b.cy*.03f; m.box(c,{.150f,.200f,.066f},.008f,box,b.cx,b.cy,b.cz); m.box(c-b.cz*.012f,{.158f,.150f,.058f},.004f,strip,b.cx,b.cy,b.cz); m.box(c+b.cy*.03f,{.120f,.192f,.050f},.006f,card,b.cx,b.cy,b.cz); for(int q=0;q<3;q++) m.ell(c+b.cx*(-.07f+.07f*q)+b.cy*.235f,{.028f,.034f,.028f},red); }
+  V H=b.head+b.hy*.02f; m.group(.05f); m.ell(H,{.200f,.245f,.195f},h1,b.hx,b.hy,b.hz); m.ell(H-b.hy*.15f,{.110f,.12f,.110f},h2,b.hx,b.hy,b.hz); m.ell(H+b.hy*.17f+b.hx*.05f,{.12f,.12f,.12f},h1,b.hx,b.hy,b.hz); m.ell(H+b.hy*.05f-b.hx*.10f-b.hz*.06f,{.12f,.13f,.12f},h2,b.hx,b.hy,b.hz);
+  m.group(0); for(int q=-1;q<=1;q+=2){ V e=H+b.hx*(q*.080f)+b.hy*.015f+b.hz*.178f,ex=norm(b.hx*(float)q*.88f+b.hy*.42f-b.hz*.22f),ey=norm(cross(b.hz,ex)); m.ell(e-b.hz*.006f,{.072f,.040f,.026f},dark,ex,ey,b.hz); m.ell(e+b.hz*.010f,{.054f,.022f,.020f},eye,ex,ey,b.hz); }
+  for(int q=0;q<4;q++){ float u=(q-1.5f)*.05f; m.cap(H+b.hx*u+b.hy*(-.105f+(q&1?.018f:-.012f))+b.hz*.178f,H+b.hx*(u+.05f)+b.hy*(-.105f+(q&1?-.012f:.018f))+b.hz*.176f,.011f,.011f,q<3?dark:dark); }
+  if(p.hair>.02f){ m.group(.03f); V c=b.haR+norm(b.haR-b.elR)*.17f; float r=.13f*p.hair; m.ell(c,{r,r,r},ball); m.ell(c+V{0,r*.9f,0},{r*.6f,r*.9f,r*.6f},ball); m.ell(c+V{r*.4f,r*.6f,-r*.3f},{r*.5f,r*.7f,r*.5f},ball); } }
+// The fire caterpillar, one ring at a time (hoofed() pose). open 0: its head; 1: one ring of its body; 2: one of the insects that hatch out of its flames
+static void grubBit(Model&m,const Pose&p){
+  int crust=m.mat(0x2c2026),crust2=m.mat(0x46303a),ember=m.mat(0xff6a18,.85f,true),hot=m.mat(0xffc040,1.f,true),horn=m.mat(0xd8c8b0),eye=m.mat(0xffe890,.9f,true),pupil=m.mat(0x14080c),jaw=m.mat(0xe8dcc4),leg=m.mat(0x18121a),bone=m.mat(0xc8b898),wing=m.mat(0xff9a30,.95f,true),shell=m.mat(0x3a1c1c);
+  float a=p.ph*2*PI,w=sinf(a); Fr f=frame(p.root,p.lean,p.roll,p.twist); Model t;
+  if(p.open<.5f){ float y=.44f+.03f*w; t.group(.05f); t.ell({0,y,0},{.40f,.38f,.38f},crust); t.ell({0,y+.10f,.10f},{.33f,.29f,.32f},crust2); t.group(0); t.ell({0,y-.02f,-.30f},{.33f,.31f,.10f},ember);
+    for(int q=-1;q<=1;q+=2){ t.group(0); V e{q*.185f,y+.10f,.335f}; V ex=norm(V{(float)q*.90f,.44f,-.25f}),ez=norm(V{q*.30f,.05f,1}),ey=norm(cross(ez,ex)); if(ey.y<0) ey=ey*-1; t.ell(e,{.155f,.080f,.070f},pupil,ex,ey,ez); t.ell(e+ez*.026f-ey*.006f,{.128f,.048f,.060f},eye,ex,ey,ez); t.ell(e+ez*.074f-ex*(q*.0f)-ey*.004f,{.018f,.040f,.016f},pupil,ex,ey,ez); t.group(.02f); t.cap(e+V{-q*.16f,.035f,.07f},e+V{q*.16f,.185f,-.01f},.050f,.034f,crust);      // heavy brows
+      t.group(0); curve(t,{q*.17f,y+.34f,.05f},{q*.30f,y+.62f,.10f},{q*.36f+.03f*w,y+.66f,.34f},.036f,.014f,horn,5); t.ell({q*.36f+.03f*w,y+.66f,.36f},{.045f,.045f,.045f},hot);      // feelers, and an ember at the end of each
+      float o=.10f+.07f*p.wd.x+.02f*w; curve(t,{q*.15f,y-.17f,.31f},{q*(.24f+o),y-.22f,.50f},{q*(.03f+o*.6f),y-.24f,.62f},.055f,.014f,jaw,5); for(int k=0;k<2;k++) t.cap({q*(.20f+.13f*k),y-.26f,.04f-.16f*k},{q*(.32f+.10f*k),.03f,.06f-.16f*k+.06f*sinf(a+k*2+q)},.040f,.018f,leg); }
+    t.ell({0,y-.17f,.33f},{.115f,.060f+.04f*p.wd.x,.05f},ember); for(int k=0;k<3;k++) t.cap({-.12f+.12f*k,y+.30f-.02f*(k!=1),-.05f},{-.17f+.17f*k,y+.50f,-.16f},.045f,.010f,crust);
+    for(int k=0;k<4;k++){ float u=(k-1.5f)*.16f; V P; if(onto(t,{u,1.6f,.12f},{0,-1,0},P)) t.cap(P+V{0,.004f,-.045f},P+V{0,.004f,.045f},.012f,.012f,bone); } }
+  else if(p.open<1.5f){ float y=.37f+.035f*w,g=1+.05f*w; t.group(0); t.ell({0,y,0},{.29f*g,.28f*g,.30f},ember); t.ell({0,y+.02f,0},{.22f,.33f*g,.13f},hot); t.group(.03f); for(int q=-1;q<=1;q+=2) t.ell({0,y+.015f,q*.135f},{.345f*g,.335f*g,.125f},q>0?crust:crust2); t.group(0);
+    for(int k=0;k<5;k++){ float an=PI*(.14f+.18f*k); V d{cosf(an),sinf(an),0}; t.cap(V{0,y,.13f}+d*.30f,V{0,y+.02f,.02f}+d*.52f,.045f,.008f,k&1?crust2:crust); } for(int q=-1;q<=1;q+=2) for(int k=0;k<2;k++) t.cap({q*.20f,y-.17f,.13f-.26f*k},{q*.36f,.03f,.13f-.26f*k+.08f*sinf(a+k*PI+q)},.045f,.018f,leg); for(int k=0;k<5;k++){ float an=PI*(.18f+.16f*k); V d{cosf(an),sinf(an),0}; V c=V{0,y+.015f,0}+d*.315f; t.cap(c-V{0,0,.10f},c+V{0,0,.10f},.013f,.013f,bone); } }
+  else { float y=.62f+.03f*w,u=.35f+.75f*w; t.group(.02f); t.ell({0,y,0},{.085f,.080f,.15f},shell); t.ell({0,y+.005f,.15f},{.070f,.068f,.070f},crust); t.group(0); t.ell({0,y-.01f,-.14f},{.075f,.075f,.10f},hot); for(int q=-1;q<=1;q+=2){ t.ell({q*.045f,y+.025f,.205f},{.030f,.032f,.022f},eye); t.cap({q*.02f,y-.03f,.20f},{q*.035f,y-.055f,.29f},.014f,.006f,jaw); for(int k=0;k<2;k++){ V d=norm(V{(float)q*cosf(u-.35f*k),sinf(u-.35f*k),-.45f*k}),z=norm(V{0,.1f,1}),n=norm(cross(d,z)); t.ell(V{q*.05f,y+.05f,.03f-.10f*k}+d*(.20f-.03f*k),{.20f-.03f*k,.014f,.085f},wing,d,n,cross(d,n)); } for(int k=0;k<3;k++) t.cap({q*.06f,y-.05f,.08f-.08f*k},{q*.13f,y-.15f,.10f-.10f*k},.011f,.006f,leg); } }
+  if(p.hair>.02f) for(Prim&q:t.p){ q.a.y*=1-.72f*p.hair; q.b.y*=1-.72f*p.hair; q.rad.y*=1-.5f*p.hair; }      // it goes flat, and cold
+  put(m,t,f); }
+// A floating head: a paper lantern with a face, and it is in a bad temper. wd.x: how far its cheeks are blown out; open: its mouth; hair: crumpled; glow: the candle inside
+static void lampion(Model&m,const Pose&p){
+  float g=clampf(p.glow,0,1); int paper=m.mat(0xd8502c,.42f*g+.06f),paper2=m.mat(0xe0642e,.52f*g+.06f),rib=m.mat(0x8a2a1c),lid=m.mat(0x1e161c),ink=m.mat(0x160a10),white=m.mat(0xfff0c0,.55f*g+.1f,true),iris=m.mat(0xc01c14,.2f,true),maw=m.mat(0xffd060,1.f*g,true),tooth=m.mat(0xf4e8cc),tassel=m.mat(0xb02838),gold=m.mat(0xd8a040,.1f),smoke=m.mat(0x4a4450);
+  float a=p.ph*2*PI,puff=p.wd.x,op=p.open,cr=p.hair,H=.46f*(1-.45f*cr),R=.42f*(1+.10f*puff); Fr f=frame(p.root+V{0,1.18f+.035f*sinf(a),0},p.lean,p.roll,p.twist); Model t;
+  t.group(0); for(int k=0;k<7;k++){ float u=(k-3)/3.4f,y=H*u,r=R*sqrtf(std::max(.05f,1-u*u*.80f)); t.ell({0,y,0},{r,H*.215f,r*.97f},k&1?paper2:paper); if(k<6){ float u2=(k-2.5f)/3.4f,r2=R*sqrtf(std::max(.05f,1-u2*u2*.80f)); for(int q=0;q<14;q++){ float an=q*2*PI/14,bn=(q+1)*2*PI/14; t.cap(V{cosf(an)*r2,H*u2,sinf(an)*r2*.97f}*.985f,V{cosf(bn)*r2,H*u2,sinf(bn)*r2*.97f}*.985f,.012f,.012f,rib); } } }
+  if(puff>.03f) for(int q=-1;q<=1;q+=2) t.ell({q*.24f,-.12f,.25f},{.20f*(.4f+.6f*puff),.19f*(.4f+.6f*puff),.19f*(.4f+.6f*puff)},paper2);
+  t.cap({0,H*.93f,0},{0,H*1.10f,0},.20f,.17f,lid); t.cap({0,-H*.93f,0},{0,-H*1.06f,0},.17f,.15f,lid); curve(t,{-.12f,H*1.12f,0},{0,H*1.12f+.24f,0},{.12f,H*1.12f,0},.014f,.014f,gold,6);
+  for(int q=-1;q<=1;q++) curve(t,{q*.05f,-H*1.08f,0},{q*.07f,-H*1.08f-.12f,.02f},{q*.08f+.04f*sinf(a+q),-H*1.08f-.26f,-.04f*cosf(a)},.026f,.012f,q?tassel:gold,4);
+  auto on=[&](float x,float y,V&P){ return onto(t,{x,y,1.4f},{0,0,-1},P); };
+  for(int q=-1;q<=1;q+=2){ V P; if(!on(q*.165f,.105f*(1-cr*.6f),P)) continue; V ex=norm(V{(float)q*.93f,.34f,-.30f}),ez=norm(V{q*.32f,0,1}),ey=norm(cross(ez,ex)); float sh=1-.75f*cr; t.group(0); t.ell(P,{.125f,.085f*sh+.012f,.035f},ink,ex,ey,ez); t.ell(P+ez*.018f-ey*.008f,{.098f,.054f*sh+.006f,.030f},white,ex,ey,ez); t.ell(P+ez*.042f-ex*(q*.0f)-ey*.004f,{.030f,.034f*sh+.004f,.016f},iris,ex,ey,ez); t.ell(P+ez*.054f-ey*.004f,{.012f,.016f*sh+.002f,.010f},ink,ex,ey,ez);
+    V A,B; if(on(q*.05f,.165f,A)&&on(q*.31f,.295f,B)) t.cap(A+V{0,0,.02f},B+V{0,0,.02f},.034f,.016f,ink); }      // brows like two strokes of a brush
+  { V P; if(on(0,-.02f,P)) t.ell(P,{.040f,.034f,.040f},ink); }
+  if(op>.05f){ V P; if(on(0,-.195f,P)){ t.ell(P-V{0,0,.02f},{.16f+.07f*op,.05f+.13f*op,.07f},ink); t.ell(P+V{0,0,.018f},{.12f+.07f*op,.03f+.12f*op,.06f},maw); for(int q=-1;q<=1;q+=2){ t.cap(P+V{q*.11f,.05f+.09f*op,.05f},P+V{q*.10f,.0f+.01f*op,.08f},.028f,.007f,tooth); t.cap(P+V{q*.06f,-.05f-.10f*op,.05f},P+V{q*.06f,-.01f-.03f*op,.08f},.024f,.007f,tooth); } } }
+  else { V q0; for(int i=0;i<=8;i++){ float u=(i-4)/4.f; V P; if(!on(u*(.19f-.10f*puff),-.215f+(.045f*u*u)*(1-puff)-(i&1?.014f:0),P)) continue; if(i) t.cap(q0+V{0,0,.008f},P+V{0,0,.008f},.017f,.017f,ink); q0=P; } }
+  if(cr>.2f) for(int k=0;k<3;k++) t.ell({.05f*(k-1),H*1.15f+.10f+.10f*k,.03f*k},{.05f+.02f*k,.05f,.05f},smoke);
+  put(m,t,f); }
 struct Style { V restR{-.24f,.66f,.10f},restL{.24f,.68f,.06f}; V wd{-.15f,-.55f,.55f}; float hipDrop=0,stride=.30f,cape=.25f,hair=.2f,scale=1; float hs=1; };
 static Pose rest(const Style&s){ Pose p; p.hR=s.restR;p.hL=s.restL;p.wd=s.wd;p.cape=s.cape;p.hair=s.hair; p.fR={-.10f,0,-.04f};p.fL={.10f,0,.05f}; return p; }
 static Clip idle(const Style&s,int n){ Clip c{"idle",{}}; for(int i=0;i<n;i++){ float t=i/(float)n; Pose p=rest(s); float w=sinf(t*2*PI); p.root.y=-.012f+.010f*w; p.hR.y+=.012f*w; p.hL.y+=.012f*w; p.ph=t; p.cape+=.06f*sinf(t*2*PI+1); c.f.push_back(p);} return c; }
@@ -993,6 +1045,28 @@ static vector<Actor> cast(){
     // on his back, hands behind the skull, one leg over the other
     Pose sl=at(-.62f);sl.open=4;sl.lean=-1.32f;sl.headP=.40f;sl.fR={-.10f,.0f,.56f};sl.fL={.02f,.24f,.50f};sl.hR={-.26f,.74f,-.52f};sl.hL={.26f,.74f,-.52f}; Pose sl2=sl;sl2.lean=-1.27f;sl2.headP=.48f;
     out.push_back({"bones",bones,{idle(s,4),run(s,8,.12f,.45f,true),keys("windup",{lerp(r,w,.55f),w},{1,1}),keys("strike",{a,a2},{1,1}),keys("recover",{a2,lerp(a2,r,.6f)},{1,1}),keys("hurt",{h},{1}),keys("die",{h,d1,d2,d3},{1,1,1,1}),keys("harp",{hp,hp2,hp3},{1,1,1}),keys("dice",{dc,dc2,dc3},{1,1,1}),keys("court",{co,co2},{1,1}),keys("coy",{cy,cy2},{1,1}),keys("sleep",{sl,sl2},{1,1})}}); }
+  Actor bench;
+  // the burnt wood (the order of the sheets is the order of SheetId)
+  { Style s; s.hair=.05f; Pose w=rest(s); w.root={-.20f,.545f-.875f,-.02f}; w.fR={-.30f,0,.37f}; w.fL={-.09f,0,.40f}; w.hR={-.32f,.66f,.26f}; w.hL={.36f,.90f,-.10f}; w.tR={.80f,0,0}; w.tL={1,0,0};
+    const V STROKE[4]={{.43f,1.075f,.05f},{.44f,1.02f,-.06f},{.45f,.88f,-.15f},{.42f,1.02f,-.02f}}; Clip pet{"pet",{}}; for(int k=0;k<4;k++){ Pose q=w; q.ph=k/4.f; q.hL=STROKE[k]; q.headY=.62f; q.headP=.24f; q.lean=.06f; q.twist=.06f; pet.f.push_back(q); }
+    Clip calm{"calm",{}}; for(int k=0;k<4;k++){ Pose q=w; q.ph=k/4.f; q.headP=-.04f; q.root.y+=.006f*(k==1||k==2); calm.f.push_back(q); } Clip see{"see",{}}; for(int k=0;k<4;k++){ Pose q=w; q.ph=k/4.f; q.headP=-.34f; q.lean=-.05f; q.tR.x=1; q.root.y+=.006f*(k==1||k==2); see.f.push_back(q); } Pose e=w; e.open=1; bench={"bench",waiting,{pet,calm,see,keys("empty",{e},{1})}}; }
+  { Style st; st.restR={-.30f,.70f,.10f}; st.restL={.30f,.72f,.08f}; st.stride=.34f; Pose r=rest(st); r.hair=0; r.lean=.05f; r.glow=.8f;
+    auto dry=[](Clip c){ for(Pose&q:c.f){ q.hair=0; q.glow=.8f; } return c; }; auto wild=[](Clip c){ for(size_t i=0;i<c.f.size();i++){ Pose&q=c.f[i]; float a=q.ph*2*PI; q.hair=0; q.glow=1; q.lean=.34f; q.hR={-.30f,1.50f+.10f*sinf(a*2),.24f+.10f*cosf(a)}; q.hL={.30f,1.46f-.10f*sinf(a*2),.26f-.10f*cosf(a)}; } return c; };
+    Pose w0=r;w0.twist=-.6f;w0.lean=-.06f;w0.hR={-.34f,1.02f,-.26f};w0.hL={.16f,.96f,.34f};w0.hair=.45f;w0.fR={-.12f,0,-.18f};w0.fL={.10f,0,.16f}; Pose w1=w0;w1.twist=-.85f;w1.lean=-.16f;w1.hR={-.34f,1.52f,-.18f};w1.hair=1;w1.headP=-.12f;w1.glow=1;
+    Pose a0=r;a0.twist=.7f;a0.lean=.42f;a0.hR={-.02f,1.02f,.62f};a0.hL={.34f,.74f,-.26f};a0.fR={-.10f,0,.26f};a0.fL={.10f,0,-.24f}; Pose rc=lerp(a0,r,.5f);
+    Pose cr=r;cr.root.y=-.20f;cr.lean=.55f;cr.headP=-.40f;cr.glow=1;cr.hR={-.38f,.98f,-.30f};cr.hL={.38f,.98f,-.30f};cr.fR={-.14f,0,-.20f};cr.fL={.14f,0,.16f};
+    Pose dv=r;dv.root={0,-.12f,.05f};dv.lean=1.15f;dv.headP=-.80f;dv.glow=1;dv.hR={-.22f,.98f,.86f};dv.hL={.22f,.98f,.86f};dv.fR={-.10f,.20f,-.52f};dv.fL={.10f,.34f,-.60f};
+    Pose dn=dv;dn.root={0,-.46f,.0f};dn.lean=1.25f;dn.hR={-.30f,.10f,.62f};dn.hL={.30f,.10f,.62f};dn.fR={-.14f,0,-.36f};dn.fL={.14f,0,-.44f};dn.headP=-.55f; Pose dn2=lerp(dn,r,.45f);
+    Pose h=r;h.lean=-.40f;h.headP=-.30f;h.hR={-.46f,1.10f,.10f};h.hL={.46f,1.14f,.10f};h.root.z=-.06f;h.fL={.12f,.10f,.20f};h.glow=1;
+    Pose d0=h;d0.open=1;d0.glow=.3f;d0.lean=.10f; Pose d1=d0;d1.root={0,-.34f,0};d1.lean=.60f;d1.headP=.5f;d1.glow=.1f;d1.hR={-.30f,.42f,.24f};d1.hL={.30f,.40f,.26f};d1.fR={-.16f,0,-.24f};d1.fL={.16f,0,.20f}; Pose d2=d1;d2.root={0,-.66f,0};d2.lean=1.2f;d2.roll=.35f;d2.glow=0;d2.hR={-.40f,.08f,.36f};d2.hL={.42f,.06f,.30f};d2.fR={-.22f,0,-.34f};d2.fL={.26f,0,-.28f};
+    Pose post=r;post.lean=0;post.glow=0;post.hR={-.13f,.66f,.02f};post.hL={.13f,.66f,.02f};post.fR={-.05f,0,0};post.fL={.05f,0,0};      // planted by the road, like a post
+    out.push_back({"match",matchMan,{dry(idle(st,4)),dry(run(st,8,.20f,.3f,false)),keys("windup",{w0,w1},{1,1}),keys("strike",{a0},{1}),keys("recover",{rc,r},{1,1}),keys("hurt",{h},{1}),keys("die",{d0,d1,d2},{1,1,1}),[&]{ Clip c=wild(run(st,6,.34f,.3f,false)); c.name="wild"; return c; }(),keys("crouch",{cr},{1}),keys("dive",{dv},{1}),keys("down",{dn,dn2},{1,1}),keys("post",{post},{1})},1.02f}); }
+  { auto turn=[](const char*n,int k,Pose b){ Clip c{n,{}}; for(int i=0;i<k;i++){ b.ph=i/(float)k; c.f.push_back(b); } return c; }; Pose q=hoofed(); Pose hh=q;hh.wd.x=1;hh.lean=-.18f; Pose rg=q;rg.open=1; Pose fl=q;fl.open=2; Pose d0=q;d0.hair=.5f;d0.wd.x=1; Pose d1=q;d1.hair=1; Pose e0=rg;e0.hair=.6f; Pose e1=rg;e1.hair=1;
+    out.push_back({"grub",grubBit,{turn("idle",4,q),turn("run",4,q),keys("hurt",{hh},{1}),keys("die",{d0,d1},{1,1}),turn("ring",4,rg),keys("ringdie",{e0,e1},{1,1}),turn("fly",3,fl)},1.3f}); }
+  { auto turn=[](const char*n,int k,Pose b){ Clip c{n,{}}; for(int i=0;i<k;i++){ b.ph=i/(float)k; c.f.push_back(b); } return c; }; Pose q=hoofed(); q.glow=.75f; Pose w0=q;w0.wd.x=.5f;w0.lean=-.12f;w0.glow=.9f; Pose w1=q;w1.wd.x=1;w1.lean=-.26f;w1.root={0,.05f,-.05f};w1.glow=1; Pose a0=q;a0.open=1;a0.lean=.16f;a0.root={0,0,.05f};a0.glow=1; Pose a1=a0;a1.open=.8f;a1.root={0,.02f,.02f};a1.ph=.3f;
+    Pose x0=q;x0.root={0,-.36f,0};x0.glow=.22f;x0.hair=.22f;x0.lean=.24f;x0.open=.25f; Pose x1=x0;x1.root={0,-.42f,0};x1.roll=.12f;x1.ph=.5f; Pose h=q;h.lean=-.55f;h.roll=.30f;h.open=.5f;h.root={0,-.1f,-.12f}; Pose d0=h;d0.hair=.4f;d0.root={0,-.35f,0};d0.glow=.6f; Pose d1=d0;d1.hair=.8f;d1.root={0,-.78f,0};d1.glow=.2f;d1.open=.1f; Pose d2=d1;d2.hair=1;d2.root={0,-.95f,0};d2.glow=0;
+    out.push_back({"lampion",lampion,{turn("idle",4,q),keys("windup",{w0,w1},{1,1}),keys("strike",{a0,a1},{1,1}),keys("recover",{x0,x1},{1,1}),keys("hurt",{h},{1}),keys("die",{d0,d1,d2},{1,1,1})},1.1f}); }
+  out.push_back(bench);
   return out;
 }
 

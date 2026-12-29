@@ -181,8 +181,8 @@ when talk cap
 !camp say cap THE SERGEANT | LE SERGENT : It is the light. You look at it long enough and you stop wondering where you are walking. | C'est la lumière. À force de la regarder, on ne se demande plus où on marche.
 !camp say cap THE SERGEANT | LE SERGENT : One night mine went out. I heard myself think. Horrible. I recommend it. | Un soir, la mienne s'est éteinte. Je me suis entendu penser. Affreux. Je recommande.
 !camp let camp
-say cap THE SERGEANT | LE SERGENT : The orders never came from behind the King, by the way. We only ever saw one chair in that room. | Au fait, les ordres ne sont jamais venus de derrière le Roi. Dans cette salle, on n'a jamais vu qu'une seule chaise.
-line [worried] One chair. | Une seule chaise.
+say cap THE SERGEANT | LE SERGENT : The man who gives the orders, we never saw his face. A quiet voice. He always answered before we had asked. | Celui qui donne les ordres, on n'a jamais vu son visage. Une voix tranquille. Il répondait toujours avant qu'on ait demandé.
+line [worried] Before you had asked. | Avant qu'on ait demandé.
 end
 when talk d1
 say d1 A DESERTER | UN DÉSERTEUR : I had a name before the lantern. It started with a B. I try a new one every day. | J'avais un nom, avant la lanterne. Il commençait par un B. J'en essaie un nouveau chaque jour.
@@ -439,7 +439,7 @@ when talk black
 say black [smile] THE BLACK TWIN | LA JUMELLE NOIRE : Tea? There is none in the cup. It is a doll's cup. | Du thé ? Il n'y en a pas dans la tasse. C'est une tasse de poupée.
 line [smile] It is delicious. | Il est délicieux.
 say black [smile] THE BLACK TWIN | LA JUMELLE NOIRE : We used to be the tallest girls in the village. Then everyone else kept growing. | On était les plus grandes du village. Et puis les autres ont continué à grandir.
-say black [mad>worried] THE BLACK TWIN | LA JUMELLE NOIRE : The King said: be enormous for me. Nobody had ever asked us for anything. | Le Roi a dit : soyez énormes, pour moi. Personne ne nous avait jamais rien demandé.
+say black [mad>worried] THE BLACK TWIN | LA JUMELLE NOIRE : The man from the palace said: be enormous for me. Nobody had ever asked us for anything. | L'homme du palais a dit : soyez énormes, pour moi. Personne ne nous avait jamais rien demandé.
 end
 when near -11 -7 2
 !cldoll think The doll of me. They have put her to bed. | Ma poupée. Elles l'ont mise au lit.
@@ -585,7 +585,7 @@ when talk m1
 say m1 A MOTH | UNE MITE : I sell holes. Very old, very fine. You put them where you need a window. | Je vends des trous. Très anciens, très fins. On les met là où il manque une fenêtre.
 end
 when talk v2
-say v2 THE LANTERN SELLER | LA MARCHANDE DE LANTERNES : Not the King's kind. Mine only light what you point them at. | Pas comme celles du Roi. Les miennes n'éclairent que ce que vous leur montrez.
+say v2 THE LANTERN SELLER | LA MARCHANDE DE LANTERNES : Not the kind they give to soldiers. Mine only light what you point them at. | Pas comme celles des soldats. Les miennes n'éclairent que ce que vous leur montrez.
 end
 when talk d1
 say d1 A DESERTER | UN DÉSERTEUR : I am buying a name. The snail has a tray of them. I hesitate between Basile and Brume. | Je m'achète un nom. L'escargot en a tout un plateau. J'hésite entre Basile et Brume.
