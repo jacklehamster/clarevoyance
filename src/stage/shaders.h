@@ -65,9 +65,15 @@ vec3 sighted(vec3 c){ float g=dot(c,vec3(.25,.6,.15)); return mix(c,vec3(.30,.34
 static const char* VS_MESH = BENT R"(
 layout(location=0) in vec3 aP; layout(location=1) in vec3 aN; layout(location=2) in vec4 aC; layout(location=3) in vec4 aM;
 uniform mat4 uVP,uM; uniform float uT; uniform vec2 uWind; uniform float uFlip;
+uniform sampler2D uTrod; uniform vec4 uCrop;   // a field (M_CROP): what has been trodden, in the same picture as the footprints; Clare, 1 / its span, how hard the wind blows
+float trod(vec2 p){ return clamp(textureLod(uTrod,p*uCrop.z,0.).r*3.2,0.,1.); }
 out vec3 vP,vN,vL; out vec4 vC; flat out vec4 vM; invariant gl_Position;
-void main(){ vec3 l=aP; vec4 w=uM*vec4(aP,1.); float s=aM.z*4.; float ph=w.x*.7+w.z*.9; w.x+=s*uWind.x*(sin(uT*1.3+ph)*.5+.6+sin(uT*3.7+ph*2.1)*.18); w.z+=s*uWind.y*(cos(uT*1.1+ph)*.5+.4); w.y+=s*.12*sin(uT*2.3+ph);
- vP=w.xyz; vN=mat3(uM)*aN; vL=l; vC=aC; vM=vec4(floor(aM.x*255.+.5),aM.y,aM.z,aM.w); if(uFlip>0.) w.y=-w.y; gl_Position=uVP*bent(w); }
+void main(){ vec3 l=aP; vec4 w=uM*vec4(aP,1.); float s=aM.z*4.,mt=floor(aM.x*255.+.5); vec3 lit=vec3(1.);
+ if(mt>26.5){ mt=3.; float h=s,k=h*h*.55; s=0.; vec2 r=w.xz; float g=sin(dot(r,vec2(.120,.055))-uT*1.45+1.5*sin(r.y*.050+uT*.21))*.5+.5; g=g*g*(.60+.40*sin(dot(r,vec2(-.27,.21))+uT*.8))*uCrop.w;   // the wind goes over it in long waves
+  float t=0.; vec2 away=vec2(0.); vec2 q=abs(r-uCrop.xy); if(max(q.x,q.y)<20.5){ t=trod(r); const float E=.42; away=vec2(trod(r+vec2(E,0.))-trod(r-vec2(E,0.)),trod(r+vec2(0.,E))-trod(r-vec2(0.,E))); }
+  float a=2.6*sin(r.x*.55+1.3)+2.3*sin(r.y*.47)+1.1*sin(r.x*.31-r.y*.83); vec2 lean=vec2(.88,.47)*(.05+.40*g)+.030*vec2(sin(uT*5.1+r.x*3.),cos(uT*4.3+r.y*3.)); lean=lean*(1.-t)-away*.50;
+  w.xz+=lean*k+vec2(cos(a),sin(a))*h*.42*t; w.y-=k*dot(lean,lean)*.8+h*.88*t; lit=vec3(1.+.55*g-.10*t)*vec3(1.+.12*g,1.,1.); } float ph=w.x*.7+w.z*.9; w.x+=s*uWind.x*(sin(uT*1.3+ph)*.5+.6+sin(uT*3.7+ph*2.1)*.18); w.z+=s*uWind.y*(cos(uT*1.1+ph)*.5+.4); w.y+=s*.12*sin(uT*2.3+ph);
+ vP=w.xyz; vN=mat3(uM)*aN; vL=l; vC=vec4(aC.rgb*lit,aC.a); vM=vec4(mt,aM.y,aM.z,aM.w); if(uFlip>0.) w.y=-w.y; gl_Position=uVP*bent(w); }
 )";
 static const char* FS_DEPTH = R"(void main(){} )";
 // Depth first, but only where every stitch is certainly in place: there the costly

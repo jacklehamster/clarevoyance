@@ -35,8 +35,8 @@ int pineMesh(int j) { static int M[sizeof SHAKEN / sizeof *SHAKEN]; static bool 
 void leaf(Builder& b, V3 p, V3 q, V3 r, const Mat& m) { b.tri(p, q, r, m); b.tri(p, r, q, m); }
 // A pointed piece of ice, from a wide foot.
 void spike(Builder& b, V3 a, V3 tip, float r, int k) { const V3 mid = lerp(a, tip, .35f + .2f * hash2(k, 3)); b.tube(a, mid, r, r * .72f, 5, ice(.12f), false); b.tube(mid, tip, r * .72f, .004f, 5, ice(.22f), false); }
-void bird(Builder& b, V3 p, float yaw, float pitch, float flap, float k) {
-    const M4 sv = b.xf; b.xf = sv * translate(p) * rotY(yaw) * rotX(-pitch) * scale({k, k, k}); const Mat red = cloth(0xc8283a, .20f), dk = cloth(0x7a1828, .10f), ink = plain(0x14101a);
+void bird(Builder& b, V3 p, float yaw, float pitch, float flap, float k, uint32_t back = 0xc8283a, uint32_t dark = 0x7a1828) {
+    const M4 sv = b.xf; b.xf = sv * translate(p) * rotY(yaw) * rotX(-pitch) * scale({k, k, k}); const Mat red = cloth(back, .20f), dk = cloth(dark, .10f), ink = plain(0x14101a);
     b.ball({0, 0, 0}, {.105f, .10f, .20f}, 9, red); b.ball({0, .07f, .17f}, {.085f, .085f, .09f}, 9, red); leaf(b, {-.02f, .13f, .16f}, {.02f, .13f, .16f}, {0, .25f, .06f}, red); b.tube({0, .06f, .24f}, {0, .05f, .33f}, .030f, .004f, 5, plain(0xe89040, .15f), false); for (int q = -1; q <= 1; q += 2) b.ball({q * .062f, .09f, .215f}, {.014f, .016f, .012f}, 5, ink);
     leaf(b, {-.05f, .02f, -.16f}, {.05f, .02f, -.16f}, {.09f, .03f, -.46f}, dk); leaf(b, {-.05f, .02f, -.16f}, {.09f, .03f, -.46f}, {-.09f, .03f, -.46f}, dk);
     for (int q = -1; q <= 1; q += 2) { const float a = flap; const V3 el{q * .24f * std::cos(a), .05f + .24f * std::sin(a), .04f}, tip{q * (.24f * std::cos(a) + .26f * std::cos(a * .5f)), .05f + .24f * std::sin(a) + .26f * std::sin(a * .5f), -.10f}; leaf(b, {q * .07f, .05f, .10f}, el + V3{0, 0, .06f}, {q * .07f, .04f, -.12f}, red); leaf(b, el + V3{0, 0, .06f}, el - V3{0, 0, .17f}, {q * .07f, .04f, -.12f}, dk); leaf(b, el + V3{0, 0, .06f}, tip, el - V3{0, 0, .17f}, dk); }
@@ -67,6 +67,7 @@ void rime(Set& s, Builder& b, int seed) {
     const size_t v0 = b.v.size(); b.ground(-VIEW, edge - VIEW, VIEW, edge + 4, 5.5f, high, {{1, 1, 1}, M_SNOW, 0, 0, 5 / 255.f}); for (size_t i = v0; i < b.v.size(); i++) { const V3 p = b.v[i].p, c = lerp(hex(0x3c5488), hex(0xe0eaff), sm((p.y - 8 + 9 * (vnoise(p.x * .09f, p.z * .09f, 3) - .5f)) / 16)); b.v[i].c[0] = (uint8_t)(255 * c.x); b.v[i].c[1] = (uint8_t)(255 * c.y); b.v[i].c[2] = (uint8_t)(255 * c.z); }
     for (int j = 0; j < 60; j++) { const float x = -70 + 140 * hash2(j, 31), z = edge - 6 - 70 * hash2(j, 32); if (std::fabs(x) < 9) continue; const float h = .5f + 1.7f * hash2(j, 33); spike(b, {x, LAKE_Y, z}, {x + .5f * h * (hash2(j, 34) - .5f), LAKE_Y + h, z + .3f * h}, .22f * h, j); } }
 
+int swallow(int wing) { static int M[3] = {-1, -1, -1}; if (M[wing] < 0) { Builder b; bird(b, {0, 0, 0}, 0, 0, wing == 0 ? .8f : wing == 1 ? .10f : -.6f, 1.05f, 0x34487e, 0x1a2450); M[wing] = gfxMesh(b.v, b.i); } return M[wing]; }
 bool rimeProp(Set& s, Builder& b, const std::string& n, V3 p, float yaw, float k) {
     const M4 sv = b.xf; const V3 r{std::cos(yaw), 0, -std::sin(yaw)}, d{std::sin(yaw), 0, std::cos(yaw)};
     if (n == "icebirds") {   // they were leaving, all together: they rise from one side of the road, over it, to the other side

@@ -17,6 +17,7 @@ bool knownProp(const std::string& kind);
 float tarnLand(float x, float z); float tarnGround(float x, float z, float bank); void tarn(Set& s, st::Builder& b, int seed);   // tarn.cpp: the great lake
 void seep(Set& s, st::Builder& b, int seed); bool seepProp(Set& s, st::Builder& b, const std::string& kind, st::V3 p, float yaw, float k);   // seep.cpp: the red river under the city
 void rime(Set& s, st::Builder& b, int seed); bool rimeProp(Set& s, st::Builder& b, const std::string& kind, st::V3 p, float yaw, float k);   // rime.cpp: the road to the lake
+float maizeGround(float x, float z); void maize(Set& s, st::Builder& b, int seed); bool maizeProp(Set& s, st::Builder& b, const std::string& kind, st::V3 p, float yaw, float k);   // maize.cpp: the great field
 float craterGround(float d, float L, float bank); void crater(Set& s, st::Builder& b, const std::vector<Lane>& pools, int seed); bool craterProp(st::Builder& b, const std::string& kind, st::V3 p, float yaw, float k); int lavaBoulder();   // lava.cpp: the mountain that burns
 bool detailProp(Set& s, st::Builder& b, const std::string& kind, st::V3 p, float yaw, float k);   // details.cpp
 Set  buildRegion(const std::string& theme, const std::vector<Lane>& lanes, const std::vector<Prop>& props, int seed, int mesh);

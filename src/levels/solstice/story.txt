@@ -4035,6 +4035,63 @@ use threads
 # ============================================================ 9. THE BRIDGE
 chapter 9 THE BRIDGE | LE PONT
 goal Back in her own world, Clare sets off for the palace again. | Revenue dans son monde, Clare repart vers le palais.
+let f_oak 0
+let f_pups 0
+let f_tea 0
+let f_rain 0
+# ------------------------------------------------------------ the great field (maize.cpp): one goes where one likes, and nobody explains the two trails
+place fields maize THE GREAT FIELD | LE GRAND CHAMP
+path 0 7 0 -14 1.9
+path -16 -16 16 -16 7.6
+path -16 -16 -16 -168 7.6
+path 0 -16 0 -168 8.4
+path 16 -16 16 -168 7.6
+path -16 -168 16 -168 7.6
+path 0 -168 0 -192 2.1
+prop kiteoak 5.5 -50 0 1
+prop teaparty 0 -110 200 1
+prop mill 13 -192 0 1
+build
+flat 0 -8.5 1.6
+flat 5.5 -50 2.2
+flat 0 -174 2.4
+music home
+clare 0 5 180
+flake 1
+allow
+bars 1
+camera 13 .05 0 2 1.2
+sew 1 2.6
+card
+wait 5.2
+bars 0
+allow move strike bomb dash sight
+camera 8.6 .09 follow 1.1
+think I cannot see what is ahead. Only leaves, and the sky. | On ne voit rien devant. Que des feuilles, et le ciel.
+detail f_oak 4 -47.5 5
+flush 11 -57
+think Somebody has lost a kite. The swallows sleep under it. | Quelqu'un a perdu son cerf-volant. Les hirondelles dorment dessous.
+end
+!f_pups when near 0 -90 24
+let f_pups
+pups 0 -80
+think Something is running in there. Two of them. And they are small. | Quelque chose court, là-dedans. Ils sont deux. Et ils sont petits.
+end
+detail f_tea 0 -107 6
+pups off 0 -174
+think Very small chairs. And a doll with red hair. | De toutes petites chaises. Et une poupée aux cheveux rouges.
+end
+!f_rain when near 0 -178 24
+let f_rain
+think It is going to rain. The swallows knew it before I did. | Il va pleuvoir. Les hirondelles l'ont su avant moi.
+end
+explore -189
+sew 0 1.2
+fade 0 0 0 1 .9
+wait 1.1
+fade 0 0 0 0 .1
+
+# ------------------------------------------------------------ the bridge
 set bridge
 leap rip -2.6 -12 2.6 -12
 leap rip -2.6 -27 2.6 -27
@@ -4050,8 +4107,7 @@ camera 13 .30 follow
 allow
 bars 1
 sew 1 2.5
-card
-wait 4.9
+wait 2.6
 line [worried] This bridge was not here last year. | Ce pont n'était pas là l'an dernier.
 say desiris [calm>surprised] DESIRIS | DESIRIS : No. I would have seen it. I look south more often than I admit. | Non. Je l'aurais vu. Je regarde vers le sud plus souvent que je ne l'avoue.
 line [surprised] ...The snowflake. It talks? | ...Le flocon. Il parle ?

@@ -17,6 +17,7 @@
 namespace st {
 namespace {
 const int SHADOW = 2048, SNOWTEX = 1024, SHEET_LAYERS = 10, LAYER_W = 2048, LAYER_H = 1344, PAL_W = 42, PAL_UNIT = 8, DYES = 96;
+const float CROP_WIND = 3.3f;   // Frame::wind is .3 on a quiet day
 const float SNOW_SPAN = 44.f, SHADOW_HALF = 21.f, BAKE_PITCH = .42f;
 const int BLOOM_LEVELS = 6;
 
@@ -135,7 +136,7 @@ void lightUniforms(Prog& p, const Frame& f, const std::vector<Light>& L, const M
     int n = std::min<int>(24, (int)L.size()); float a[96], c[96]; for (int i = 0; i < n; i++) { float k = 1 + L[i].flicker * (.5f * std::sin(f.time * 11 + i * 3.7f) + .3f * std::sin(f.time * 23 + i * 1.3f) + .2f * std::sin(f.time * 5.1f + i)); a[i * 4] = L[i].pos.x; a[i * 4 + 1] = L[i].pos.y; a[i * 4 + 2] = L[i].pos.z; a[i * 4 + 3] = L[i].radius; c[i * 4] = L[i].col.x * k; c[i * 4 + 1] = L[i].col.y * k; c[i * 4 + 2] = L[i].col.z * k; c[i * 4 + 3] = 0; }
     p.i("uLN", n); if (n) { glUniform4fv(p.loc("uLP"), n, a); glUniform4fv(p.loc("uLC"), n, c); } p.i("uShadow", 1);
 }
-void drawMeshes(Prog& p, const Frame& f) { for (const Draw& d : f.draws) { const MeshGl& m = meshes[d.mesh]; if (!m.n || (d.lines && p.id == pMeshD.id)) continue; p.m("uM", d.model); if (p.id == pMesh.id) p.v("uTint", d.tint); glBindVertexArray(m.vao); glDrawElements(d.lines ? GL_LINES : GL_TRIANGLES, m.n, GL_UNSIGNED_INT, nullptr); } }
+void drawMeshes(Prog& p, const Frame& f) { p.i("uTrod", 4); p.v("uCrop", V4{f.focus.x, f.focus.z, 1 / SNOW_SPAN, f.wind * CROP_WIND}); for (const Draw& d : f.draws) { const MeshGl& m = meshes[d.mesh]; if (!m.n || (d.lines && p.id == pMeshD.id)) continue; p.m("uM", d.model); if (p.id == pMesh.id) p.v("uTint", d.tint); glBindVertexArray(m.vao); glDrawElements(d.lines ? GL_LINES : GL_TRIANGLES, m.n, GL_UNSIGNED_INT, nullptr); } }
 void palette(int row, int id, const Dye* d) { std::vector<unsigned char> pal(PAL_W * 4, 255); for (int k = 0; k < PAL_W; k++) for (int c = 0; c < 3; c++) pal[k * 4 + c] = (unsigned char)((d && k < 10 && d->c[k] ? d->c[k] : sol::SHEET_PAL[id][k]) >> (16 - 8 * c)); bindTex(0, GL_TEXTURE_2D, palTex); glTexSubImage2D(GL_TEXTURE_2D, 0, 0, row, PAL_W, 1, GL_RGBA, GL_UNSIGNED_BYTE, pal.data()); }
 float dyeRow(const Sprite& s) { static std::map<std::pair<const Dye*, int>, int> rows; if (!s.dye) return 0; auto it = rows.find({s.dye, s.sheet}); if (it != rows.end()) return (float)it->second; if ((int)rows.size() >= DYES) return 0; const int row = SHEET_LAYERS + (int)rows.size(); rows[{s.dye, s.sheet}] = row; palette(row, s.sheet, s.dye); return (float)row; }
 SprI pack(const Sprite& s) { auto it = sheetLayer.find(s.sheet); float layer = it == sheetLayer.end() ? 0.f : (float)it->second; return {{s.pos.x, s.pos.y, s.pos.z, s.yaw}, {s.anim.x, s.anim.y, s.anim.z, s.anim.w}, {s.tint.x, s.tint.y, s.tint.z, s.tint.w}, {layer, s.flash, s.glow, s.certain}, {s.scale, s.loop, s.ghost, s.lift}, {s.vel.x, s.vel.y, s.vel.z, s.burst}, {dyeRow(s), s.ghost > 0 ? 0 : s.live, s.loose, s.hole}}; }
@@ -183,7 +184,7 @@ void gfxRender(const Frame& f, unsigned fbo) {
     std::vector<SprI> body, solid, ghost; for (const Sprite& s : f.sprites) { if (!sheetLayer.count(s.sheet)) continue; if (s.ghost > 0) ghost.push_back(pack(s)); else { solid.push_back(pack(s)); if (s.shadow > 0) body.push_back(pack(s)); } }
     glBindFramebuffer(GL_FRAMEBUFFER, shadowFbo); glViewport(0, 0, SHADOW, SHADOW); glEnable(GL_DEPTH_TEST); glDepthMask(GL_TRUE); glDisable(GL_BLEND); glClear(GL_DEPTH_BUFFER_BIT); glEnable(GL_POLYGON_OFFSET_FILL); glPolygonOffset(1.5f, 3);
     float wx = f.wind * .10f, wz = f.wind * .05f;
-    glUseProgram(pMeshD.id); pMeshD.m("uVP", sm); pMeshD.f("uT", f.time); pMeshD.f2("uWind", wx, wz); pMeshD.f("uFlip", 0); drawMeshes(pMeshD, f);
+    bindTex(4, GL_TEXTURE_2D, snowTex); glUseProgram(pMeshD.id); pMeshD.m("uVP", sm); pMeshD.f("uT", f.time); pMeshD.f2("uWind", wx, wz); pMeshD.f("uFlip", 0); drawMeshes(pMeshD, f);
     bindTex(2, GL_TEXTURE_2D_ARRAY, colArr); bindTex(3, GL_TEXTURE_2D_ARRAY, nrmArr); bindTex(PAL_UNIT, GL_TEXTURE_2D, palTex);
     if (!body.empty()) { glUseProgram(pSprD.id); sprUniforms(pSprD, f, sm); pSprD.f("uShadowPass", 1); pSprD.f("uFlip", 0); pSprD.v("uEyeV", f.eye); upload(sprVbo, body); glBindVertexArray(sprVao); glDrawArraysInstanced(GL_TRIANGLE_STRIP, 0, 4, (int)body.size()); }
     glDisable(GL_POLYGON_OFFSET_FILL);
