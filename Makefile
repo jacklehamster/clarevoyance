@@ -186,6 +186,7 @@ test-solstice: $(SOL_CHAPTERS:%=test-solstice-%) test-end-solstice-1 test-end-so
 # The duel with Desiris is meant to be lost a few times: what is tested is that it ends.
 SOL_LONG_7 := 1200
 SOL_LONG_9 := 700
+SOL_LONG_12 := 520   # the gallery, then the King three times
 SOL_SIDE_LONG_9 := 700
 test-solstice-%: $(SOL_BIN)
 	@mkdir -p $(TEST_DIR)/solstice/$*
