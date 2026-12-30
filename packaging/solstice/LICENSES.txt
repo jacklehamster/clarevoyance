@@ -1,0 +1,20 @@
+Clarevoyance: Solstice uses the work of others, with thanks:
+
+SDL 2 (zlib licence)                     Sam Lantinga and the SDL contributors   libsdl.org
+GLEW (modified BSD / MIT licences)       Milan Ikits, Marcelo Magallon, Nigel Stewart and others   glew.sourceforge.net
+  (Windows version only)
+stb_image, stb_image_write (public domain or MIT)   Sean Barrett   github.com/nothings/stb
+minimp3 (CC0)                            lieff   github.com/lieff/minimp3
+STIX Two Text (SIL Open Font License 1.1)           The STIX Fonts Project authors   stixfonts.org
+Inter (SIL Open Font License 1.1)                   The Inter Project authors   rsms.me/inter
+
+The voices of the White City are synthetic. They were made with Piper, from models that
+were trained on these recordings, under the Creative Commons Attribution 4.0 licence
+(creativecommons.org/licenses/by/4.0):
+  Multilingual LibriSpeech (MLS)   Vineel Pratap and others, 2020
+  CSTR VCTK Corpus                 Junichi Yamagishi, Christophe Veaux, Kirsten MacDonald, University of Edinburgh
+  Hi-Fi TTS                        Evelina Bakhturina and others, NVIDIA, 2021
+
+SDL 2, GLEW and stb come with these words:
+  This software is provided "as is", without warranty of any kind, express or implied.
+  In no event will the authors be held liable for any claim or damages arising from its use.

@@ -50,6 +50,7 @@ public:
     bool choosing() const { return mode == M_TITLE || paused; }   // the arrows choose
     void escape();                               // once: pause; again: go on
     void resumePlay() { paused = false; }
+    bool canQuit = false, quits = false; void askToQuit(); void lookAway();   // an installed game: ESC on the title asks whether to leave it; the window is no longer in front: a pause
     void unplugged();                            // the pad in use is gone: wait for her
     int  device = D_KEYS; bool silent = false;   // what the player holds (prompts.h); the browser still holds the sound back
     void tick(const Keys& k);                    // 1/60 s
@@ -73,7 +74,7 @@ private:
     World w; Vision vis, alt; Between B, ghosts[4];   /* what is drawn of the world, and of its futures */ Set set; int setId = -1; int meshA = -1, handMesh = -1, gearMesh = -1; std::vector<Actor> actors; std::vector<Ev> evs; std::vector<Part> parts; struct Chunk { st::V3 p, v; float a = 0, s = .1f; double at = 0; }; std::vector<Chunk> chunks;   // of the ice that held her
     bool real() const { return set.look.real && sewn > REAL_ENDS; } static constexpr float REAL_ENDS = .5f;   // the other world (chapter 8), until it comes undone: printed letters, no music, only noises
     int din = -1; void noises();                               // and those are made here
-    struct Bookmark { int chapter = 0; std::string op; int nth = 0; bool done = false, placed = false; int north = 0; float x = 0, z = 0; std::string at, left; size_t pc = 0; } mark; enum { P_STAY, P_LEAVE, P_AGAIN, P_PICKS }; int pick = P_STAY; bool sure = false; size_t storyEnd = 0; size_t chapterAt(int n) const; void passes(size_t at); void stands(); void seek(size_t to); void unsay();   // done: the fight is won, the walk is over; at: a place off the road, entered by `left`
+    struct Bookmark { int chapter = 0; std::string op; int nth = 0; bool done = false, placed = false; int north = 0; float x = 0, z = 0; std::string at, left; size_t pc = 0; } mark; enum { P_STAY, P_LEAVE, P_AGAIN, P_PICKS }; int pick = P_STAY; bool sure = false, leaving = false; size_t storyEnd = 0; size_t chapterAt(int n) const; void passes(size_t at); void stands(); void seek(size_t to); void unsay();   // done: the fight is won, the walk is over; at: a place off the road, entered by `left`
     // waiting
     float stillT = 0, barMax = 0, lastPaw = 0; double foughtAt = -9; float waitT = 0; int waitFor = 0; float reachZ = 0; int fightLeft = 0; float nearX = 0, nearZ = 0, nearR = 0; float shineX = 0, shineZ = 0, shineK = 0; bool shine = false;   /* a small light where she is expected (`shine X Z`) */ float walkX = 0, walkZ = 0; double lineAt = 0; bool lineDone = false; int curLine = -1; bool struck = false; int slips = 0, rushes = 0; double fightSince = 0;
     // picture

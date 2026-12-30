@@ -1,0 +1,110 @@
+name: Solstice for Windows and Mac
+
+# The versions that one installs, for Steam (packaging/solstice, docs/STEAM.md). Each is started
+# for real, without a window, on a machine that draws with its processor: a bot plays a chapter.
+# Started by hand, or when the packaging changes.
+on:
+  push:
+    branches: [main]
+    paths: ['packaging/solstice/**', '.github/workflows/solstice-desktop.yml']
+  workflow_dispatch:
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 60
+    steps:
+      - run: git config --global core.autocrlf false
+      - uses: actions/checkout@v4
+      - name: SDL2 and GLEW, inside the program
+        shell: pwsh
+        run: '& "$env:VCPKG_INSTALLATION_ROOT\vcpkg.exe" install sdl2:x64-windows-static glew:x64-windows-static'
+      - name: Build
+        shell: cmd
+        run: |
+          for /f "usebackq delims=" %%i in (`"%ProgramFiles(x86)%\Microsoft Visual Studio\Installer\vswhere.exe" -latest -property installationPath`) do call "%%i\VC\Auxiliary\Build\vcvars64.bat"
+          cmake -S packaging/solstice -B build-win -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_CXX_COMPILER=clang-cl -DCMAKE_TOOLCHAIN_FILE="%VCPKG_INSTALLATION_ROOT%/scripts/buildsystems/vcpkg.cmake" -DVCPKG_TARGET_TRIPLET=x64-windows-static || exit /b 1
+          cmake --build build-win || exit /b 1
+          dumpbin /dependents build-win\solstice.exe
+      - name: Package
+        shell: bash
+        run: |
+          mkdir -p Solstice/art Solstice/src/levels Solstice/licenses
+          cp build-win/solstice.exe Solstice/Solstice.exe
+          cp -r art/solstice Solstice/art/
+          cp -r src/levels/solstice Solstice/src/levels/
+          cp packaging/solstice/LICENSES.txt Solstice/licenses/
+          cp "$VCPKG_INSTALLATION_ROOT/installed/x64-windows-static/share/sdl2/copyright" Solstice/licenses/SDL2.txt
+          cp "$VCPKG_INSTALLATION_ROOT/installed/x64-windows-static/share/glew/copyright" Solstice/licenses/GLEW.txt
+          cp src/engine/third_party/minimp3/LICENSE Solstice/licenses/minimp3.txt
+          (cd Solstice && 7z a -tzip ../Solstice-windows.zip . > /dev/null); ls -la Solstice-windows.zip
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Solstice-windows
+          path: Solstice-windows.zip
+      - name: A software OpenGL, for this machine only
+        shell: bash
+        run: |
+          /c/msys64/usr/bin/bash -lc "pacman -Sy --noconfirm mingw-w64-x86_64-mesa"
+          mkdir try && cp -r Solstice/. "try/"
+          cp /c/msys64/mingw64/bin/*.dll try/
+      - name: Play it
+        shell: bash
+        env: { SOL_MUTE: 1, GALLIUM_DRIVER: llvmpipe }
+        run: |
+          mkdir -p shots/title shots/one shots/city
+          here="$(cygpath -w "$PWD")"
+          (cd / && SOL_QUIT=1 SOL_SHOTS="$here\\shots\\title" SOL_TIME=6 SOL_EVERY=5 "$OLDPWD/try/Solstice.exe") | tee title.log
+          SOL_BOT=1 SOL_ONE=1 SOL_CHAPTER=1 SOL_W=640 SOL_SHOTS="$here\\shots\\one" SOL_TIME=900 SOL_EVERY=20 try/Solstice.exe | tee one.log | tail -3
+          SOL_BOT=1 SOL_CHAPTER=8 SOL_W=960 SOL_SHOTS="$here\\shots\\city" SOL_TIME=60 SOL_EVERY=10 try/Solstice.exe | tee city.log | tail -3
+          grep -q "gl=0" title.log; grep -q "finished=1" one.log; ! grep -E "SHADER|LINK|missing" *.log
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: pictures-windows
+          path: |
+            shots
+            *.log
+
+  mac:
+    runs-on: macos-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - name: SDL2 for both kinds of Mac
+        run: |
+          brew list ninja > /dev/null 2>&1 || brew install ninja
+          git clone --depth 1 https://github.com/microsoft/vcpkg.git "$RUNNER_TEMP/vcpkg"
+          "$RUNNER_TEMP/vcpkg/bootstrap-vcpkg.sh" -disableMetrics
+          "$RUNNER_TEMP/vcpkg/vcpkg" install sdl2 --triplet universal-osx --overlay-triplets=packaging/solstice/triplets
+      - name: Build
+        run: |
+          cmake -S packaging/solstice -B build-mac -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_OSX_ARCHITECTURES="arm64;x86_64" -DCMAKE_OSX_DEPLOYMENT_TARGET=11.0 -DCMAKE_PREFIX_PATH="$RUNNER_TEMP/vcpkg/installed/universal-osx"
+          cmake --build build-mac
+          lipo -info build-mac/solstice; otool -L build-mac/solstice
+      - name: Package
+        run: |
+          app=Solstice/Solstice.app/Contents; mkdir -p $app/MacOS $app/Resources/art $app/Resources/src/levels $app/Resources/licenses
+          cp build-mac/solstice $app/MacOS/; cp packaging/solstice/Info.plist $app/; cp packaging/solstice/solstice.icns $app/Resources/
+          cp -R art/solstice $app/Resources/art/; cp -R src/levels/solstice $app/Resources/src/levels/
+          cp packaging/solstice/LICENSES.txt $app/Resources/licenses/; cp "$RUNNER_TEMP/vcpkg/installed/universal-osx/share/sdl2/copyright" $app/Resources/licenses/SDL2.txt; cp src/engine/third_party/minimp3/LICENSE $app/Resources/licenses/minimp3.txt
+          codesign --force --sign - Solstice/Solstice.app; codesign --verify --verbose Solstice/Solstice.app
+          (cd Solstice && zip -qry ../Solstice-mac.zip .); ls -la Solstice-mac.zip
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Solstice-mac
+          path: Solstice-mac.zip
+      - name: Play it
+        env: { SOL_MUTE: 1 }
+        run: |
+          mkdir -p shots/title shots/one; here="$PWD"
+          (cd / && SOL_QUIT=1 SOL_SHOTS="$here/shots/title" SOL_TIME=6 SOL_EVERY=5 "$here/Solstice/Solstice.app/Contents/MacOS/solstice") | tee title.log
+          SOL_BOT=1 SOL_ONE=1 SOL_CHAPTER=1 SOL_W=640 SOL_SHOTS="$here/shots/one" SOL_TIME=900 SOL_EVERY=20 Solstice/Solstice.app/Contents/MacOS/solstice | tee one.log | tail -3
+          grep -q "gl=0" title.log; grep -q "finished=1" one.log; ! grep -E "SHADER|LINK|missing" *.log
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: pictures-mac
+          path: |
+            shots
+            *.log
