@@ -212,6 +212,8 @@ Cloudflare Pages is configured with no build command — WASM must be pre-built 
 Emscripten is not available on Cloudflare's build machines. The built output is committed to
 `docs-web/` and Cloudflare serves it directly.
 
+The browser has fewer functions of OpenGL than the desktop: after a change of `gfx.cpp`, compile it for the web too (`make build-solstice-wasm`) before the push.
+
 **A file of more than 25 MiB makes the whole Pages deployment fail, while our own CI is green.** So the web build of
 Solstice has two packages: `solstice.data`, and `solstice.drawings.data` (portraits and pages of the great techniques);
 `scripts/check_size.py` stops the build if one is too big. After a push, look at the live site itself, or at the
