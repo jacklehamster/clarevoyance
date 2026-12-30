@@ -8,23 +8,25 @@ U = 6 * 60 / 172; P0 = float(os.environ.get('P0', .15))        # two bars of the
 FONT = os.environ.get('FONT', '/System/Library/Fonts/Supplemental/STIXTwoText.ttf')
 # clip, from, how many bars, words
 BARS = [('road', .0, 1.5, ('She sees every blow\none second before it falls', 'Elle voit chaque coup\nune seconde avant qu’il tombe')), ('road', 5.0, 1.5, ('The sword strikes now.\nThe bomb, where he will be.', 'L’épée frappe maintenant.\nLa bombe, là où il sera.')),
-        ('edge', 2.3, 1.25, ('A world sewn stitch by stitch', 'Un monde cousu point par point')), ('tall', .3, .75, None), ('river', 1.0, .5, None), ('whale3', 3.3, 1.5, ('Fourteen chapters. Two endings.', 'Quatorze chapitres. Deux fins.')), ('sickle', 7.49 + .25 * U, 1, None),      # he lifts his sickle, and the music strikes with him
+        ('edge', 2.3, 1.25, ('A world sewn stitch by stitch', 'Un monde cousu point par point')), ('tall', .3, .75, None), ('river', 1.0, .5, None), ('whale3', 3.3, 1.5, ('Fourteen chapters', 'Quatorze chapitres')), ('sickle', 7.49 + .25 * U, 1, None),      # he lifts his sickle, and the music strikes with him
         ('dragon', .6, .75, None), ('darius', 1.35, 1.75, None), ('darius', 5.2, .75, None), ('bear', .3, .75, None), ('loom', .8, 1, None), ('twins', .9, 1.5, None), ('rope', 1.6, 1.5, None), ('winter', .7, 2.25, None), ('winter', 5.7, .75, None), ('ice', 2.2, 1.0, None)]
 # which bars of Knights: from 136 to 167 as the user wrote them, then 200 to 207, when everybody plays (it was 176 to 215 at first: the same four bars again and again)
 SCORE = ['0 from 16 136', '0 hop 16 168 200']
-TALK = [('man3', 1.35, 4.45 if FR else 4.05), ('man3', 6.0, 3.3), ('man3', 12.0, 3.2 if FR else 3.1)]; WAKE = (12.55, 1.15); BLACK, TITLE = .5, 7.0
+TALK = [('man3', 1.35, 4.45 if FR else 4.05), ('man3', 6.0, 3.35 if FR else 3.6), ('man3', 12.0, 3.2 if FR else 3.1)]; WAKE = (12.55, 1.15); BLACK, TITLE = .5, 7.0
 # the recording: three beats a bar, its parts are four bars each. It calms down at 126.2 s, breaks out at 135.1, falls silent at 144.0 and comes back at 152.9
 if SONG:
     U = 60 / 81.435; P0 = 0; FROM = 135.09 - 48 * U; W = [b[3] for b in BARS]
     BARS = [('road', .0, 5, W[0]), ('road', 5.0, 4, W[1]), ('edge', 2.0, 4, W[2]), ('tall', .3, 3, None), ('river', 1.0, 2, None), ('dragon', .3, 4, None), ('darius', 1.35, 5, None), ('darius', 5.2, 2, None), ('bear', .3, 3, None), ('loom', .5, 4, None),
             ('whale3', 2.2, 7, W[5]), ('sickle', 10.106 - 5 * U, 5, None), ('twins', .9, 3, None), ('rope', 1.6, 3, None), ('winter', .7, 6, None)]
     TALK = [('man1', 1.45, 2.65), ('man1', 4.65, 2.85), ('man1', 9.0, 2.3)]; WAKE = (12.55, 12 * U - 7.8); BLACK, TITLE = 0, 13 * U
-# what the man says is heard (the user's idea), nobody else speaks: the first and the third of TALK, the recordings of the game itself (tools/voices)
+# what is said is heard: the man, first and third of TALK, with the recordings of the game itself (tools/voices); and Clare between the two, HERE ONLY
+# (the user: "juste pour le trailer, on va donner une voix à Clare sinon ça fait bizarre"): clare_<language>.mp3, made by tools/voices/clare.py
 HIS = {0: ('There you are, both of you. I have been looking for you for a long time.', 'Vous voilà, toutes les deux. Je vous cherche depuis longtemps.'), 2: ('You could not have. I am not from here.', "Vous ne pouviez pas. Je ne suis pas d'ici.")}
 def voice(t):
     h = 2166136261
     for b in t.encode('utf-8'): h = ((h ^ b) * 16777619) & 0xffffffff
     return f"{GAME}/art/solstice/vo_{'fr' if FR else 'en'}_{h:08x}.mp3"
+HERS = os.path.join(os.path.dirname(os.path.abspath(__file__)), f"clare_{'fr' if FR else 'en'}.mp3")
 def words(t, name):
     im = Image.new('RGBA', (1920, 1080)); f = ImageFont.truetype(FONT, 62); m = Image.new('L', im.size); d = ImageDraw.Draw(m); d.multiline_text((960, 205), t, font=f, fill=255, anchor='mm', align='center', spacing=16)
     s = m.filter(ImageFilter.GaussianBlur(14)).point(lambda v: min(255, int(v * 2.6))); im.paste((8, 6, 28), (0, 0), s.point(lambda v: int(v * .8))); im.paste((250, 242, 226), (0, 0), m); im.putalpha(Image.eval(Image.merge('L', [s]), lambda v: int(v * .8)).point(lambda v: v)); q = Image.new('RGBA', im.size); q.paste((8, 6, 28, 255), (0, 0), s.point(lambda v: int(v * .75))); t_ = Image.new('RGBA', im.size, (250, 242, 226, 255)); t_.putalpha(m); q.alpha_composite(t_); q.save(name)
@@ -53,6 +55,7 @@ if BLACK: dark(BLACK)
 SAID = []
 for i, (n, a, l) in enumerate(TALK):
     if i in HIS: SAID.append((voice(HIS[i][FR]), t + .18))
+    elif i == 1: SAID.append((HERS, t + .22))
     cut(n, a, l)
 cue += [f'{t:.3f} din 3 1']; cut('man', *WAKE); b = t; cue += [f'{t:.3f} din 0', f'{t:.3f} dread 0', f'{t+.02:.3f} sfx 22 1', f'{t+.9:.3f} mood .6 0', f'{t+.9:.3f} music 10']
 bg = Image.open('f/sky/s00390.png').convert('RGB').resize((2304, 1296), Image.LANCZOS); bg.save(f'{CL}/end.png'); lo = Image.open('logo.png').convert('RGBA'); k = 1330 / lo.width; lo = lo.resize((1330, int(lo.height * k)), Image.LANCZOS); e = Image.new('RGBA', (1920, 1080)); sh = Image.new('L', e.size); sh.paste(lo.split()[3], (295, 540 - lo.height // 2 + 6)); sh = sh.filter(ImageFilter.GaussianBlur(26)).point(lambda v: min(255, int(v * 1.5))); e.paste((14, 6, 40, 255), (0, 0), sh); e.alpha_composite(lo, (295, 540 - lo.height // 2)); e.save(f'{CL}/logo.png')

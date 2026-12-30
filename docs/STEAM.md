@@ -57,7 +57,7 @@ Clare was born with one second more than everybody else. She sees the sword befo
 - Close-ups in silk thread, for every face you will meet.
 
 **A story**
-- Fourteen chapters and two endings.
+- Fourteen chapters.
 - An ice witch who has not left her lake for a very long time, and who is not going to be nice about it.
 - Side roads, riddles, small games, and people who open their door. None of it is needed to finish.
 
@@ -81,7 +81,7 @@ Clare est née avec une seconde de plus que les autres. Elle voit l'épée avant
 - Des portraits en fil de soie pour chaque visage que tu croiseras.
 
 **Une histoire**
-- Quatorze chapitres et deux fins.
+- Quatorze chapitres.
 - Une sorcière des glaces qui n'a pas quitté son lac depuis très longtemps, et qui ne compte pas être aimable.
 - Des chemins de traverse, des énigmes, de petits jeux, et des gens qui ouvrent leur porte. Rien de tout cela n'est nécessaire pour finir.
 
@@ -89,7 +89,7 @@ Tout se lit en français et en anglais, et se change à tout moment.
 
 ## Tags
 
-In this order: Exploration, Difficult, Action-Adventure, Female Protagonist, 2.5D, 3D, Third Person, Surreal, Swordplay, Multiple Endings, Story Rich, Action, Stylized, Dark Fantasy, Fantasy, Magic, Atmospheric, Mystery, Adventure, Singleplayer
+In this order: Exploration, Difficult, Action-Adventure, Female Protagonist, 2.5D, 3D, Third Person, Surreal, Swordplay, Story Rich, Action, Stylized, Dark Fantasy, Fantasy, Magic, Atmospheric, Mystery, Adventure, Singleplayer
 
 ## Controllers and accessibility
 
@@ -115,7 +115,7 @@ Live-generated: none. Nothing is generated while one plays, and the game never g
   spell is a needle of ice with its thread of light (`COVER=1`): with a braid, pale hair and a snowflake, the user found that they looked a little like Frozen.
 - Steam wants the title on at least a third of each capsule: `logo.py` sews taller letters for the tall pictures (`logo_v`, `logo_l`).
 - `docs/steam/screenshots`: English, and `_french`. First the whale, then the ghosts, the scarecrow with his sickle, the twins.
-- the trailer: `tools/steam/trailer.py` (its films are too big for the repository). The music is the game's own, Knights, in bars that do not repeat (136 to 167, then 200 to 207: the user found bars 176 and after repetitive), and it strikes as the sickle falls. Then silence: the man who is "not from here" says his two lines WHOLE, aloud, and he alone (the user's idea), and then the title. The user loves the silence and the end: keep them.
+- the trailer: `tools/steam/trailer.py` (its films are too big for the repository). The music is the game's own, Knights, in bars that do not repeat (136 to 167, then 200 to 207: the user found bars 176 and after repetitive), and it strikes as the sickle falls. Then silence: the man who is "not from here" says his two lines WHOLE, aloud (the user's idea), Clare answers him with a voice that she has IN THE TRAILER ONLY (the user found it odd that he spoke alone; `clare_<language>.mp3`, `tools/voices/clare.py`), and then the title. Never announce "two endings", here nor on the page: it is no strong point, only two ways at the end (the user). The user loves the silence and the end: keep them.
 
 ## What only the author can do
 
