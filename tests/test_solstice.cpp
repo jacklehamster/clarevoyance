@@ -268,11 +268,11 @@ void nobodyTouchesHiri() {
 // Desiris wears ice and the Doctor is always behind another machine: she is open only while she catches her breath, he only while his machine sits; or after a bomb.
 void theWitchAndTheDoctor() {
     for (int kind : {(int)K_DESIRIS, (int)K_MAD}) { int won[2] = {0, 0}, hurts[2] = {0, 0}; float secs[2] = {0, 0};
-        for (int reads = 0; reads < 2; reads++) for (int seed = 1; seed <= (kind == K_DESIRIS ? 36 : 12); seed++) { World w; w.rng = seed * 7919; w.b.round = 9; w.p.z = 3 + seed * .15f; w.p.x = (seed * 7 % 12 - 6) * .16f; /* neither rolls a die before the first blow: without this, twelve times the same duel */ w.mercy = kind == K_DESIRIS; w.spawn(kind, 0, -4, kind == K_DESIRIS ? 36 : 0); if (kind == K_MAD) w.join(-4, -2); Vision v; int i = 0;
+        for (int reads = 0; reads < 2; reads++) for (int seed = 1; seed <= 36; seed++) { World w; w.rng = seed * 7919; w.b.round = 9; w.p.z = 3 + seed * .15f; w.p.x = (seed * 7 % 12 - 6) * .16f; /* neither rolls a die before the first blow: without this, twelve times the same duel */ w.mercy = kind == K_DESIRIS; w.spawn(kind, 0, -4, kind == K_DESIRIS ? 36 : 0); if (kind == K_MAD) w.join(-4, -2); Vision v; int i = 0;
             for (; i < 240 * HZ && w.foes() && !w.truce && w.p.st != P_DEAD; i++) { std::vector<Ev> ev; int hp = w.e[0].hp; foresee(w, v, false); w.step(reads ? botPlay(w, v) : mashPlay(w), &ev); const bool high = w.e[0].aloft(); if (kind == K_MAD && w.e[0].hp < hp) CHECK(!high || w.e[0].st == E_STUN); }   // high on his machine nothing reaches the Doctor
-            won[reads] += !w.foes() || w.truce; if (kind == K_DESIRIS && w.truce) CHECK(w.e[0].hp == 1 && w.e[0].st == E_STUN); hurts[reads] += w.hurtsTaken; secs[reads] += i / (float)HZ / (kind == K_DESIRIS ? 36 : 12); }
-        std::printf("solstice: %d duels with %s: hammering wins %d (%.0f s), reading wins %d (%.0f s, %d blows taken)\n", kind == K_MAD ? 12 : 36, kind == K_MAD ? "Dr. Mad" : "Desiris", won[0], secs[0], won[1], secs[1], hurts[1]);
-        CHECK(won[0] <= (kind == K_DESIRIS ? 0 : 4)); CHECK(won[1] >= (kind == K_DESIRIS ? 3 : 10)); }   // she is meant to be very hard: the user went through her without a single thread
+            won[reads] += !w.foes() || w.truce; if (kind == K_DESIRIS && w.truce) CHECK(w.e[0].hp == 1 && w.e[0].st == E_STUN); hurts[reads] += w.hurtsTaken; secs[reads] += i / (float)HZ / 36; }
+        std::printf("solstice: 36 duels with %s: hammering wins %d (%.0f s), reading wins %d (%.0f s, %d blows taken)\n", kind == K_MAD ? "Dr. Mad" : "Desiris", won[0], secs[0], won[1], secs[1], hurts[1]);
+        CHECK(won[0] <= (kind == K_DESIRIS ? 0 : 9)); CHECK(won[1] >= (kind == K_DESIRIS ? 3 : 27)); }   /* out of 120, whoever reads wins 98 against the Doctor since her ice holds longer (it was 110) */   // she is meant to be very hard: the user went through her without a single thread
 }
 
 // The machine of Dr. Mad strolls about on its long legs, and nothing reaches him there; it sits down each time he casts, whatever Clare does. Struck, it strides straight away from her and does not look where:
