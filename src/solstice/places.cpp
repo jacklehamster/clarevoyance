@@ -6,6 +6,7 @@
 //   path x0 z0 x1 z1 r           a ribbon of ground       prop KIND x z [yaw size]   (kinds: PROPS in regions.cpp)
 //   build                        sews what the lines above describe
 //   gate x z yaw PLACE : TITLE   a slit in the cloth; yaw: which way one comes out. PLACE "back": the main road
+//                                +VAR : the `explore` ends, and VAR is 1 (the mill of chapter 9)
 //   thread NAME x z              a loose end to pick up, once
 //   when talk NAME | near x z r  ... end     what happens then. Conditions before "when" are read at that moment
 //   let VAR N    add VAR N       remembered for good, from one game to the next
@@ -215,7 +216,7 @@ bool Director::placeCmd(const Cmd& c, bool& go) {   // true: it was one of ours.
     return true; }
 
 // ---------------------------------------------------------------- from one place to another
-void Director::leave(const std::string& to) { travelTo = to; travelT = TRAVEL_T; w.ally = 0; if (set.look.real) { fadeTo = {0, 0, 0, 1}; fadeSpeed = 1.2f / TRAVEL_T; synthSfx(SFX_BELL, DOOR_BELL, .2f, 2.3f); return; }   /* a door, and the little bell over it */ sewTo = 0; sewSpeed = 2.3f; synthSfx(SFX_SEW, .9f, 0, 1.3f); }
+void Director::leave(const std::string& to) { if (to[0] == '+') { vars[to.substr(1)] = 1; reachZ = 1e9f; synthSfx(SFX_SEW, .7f, 0, 1.3f); return; }   /* this arch goes on with the story, by another way */ travelTo = to; travelT = TRAVEL_T; w.ally = 0; if (set.look.real) { fadeTo = {0, 0, 0, 1}; fadeSpeed = 1.2f / TRAVEL_T; synthSfx(SFX_BELL, DOOR_BELL, .2f, 2.3f); return; }   /* a door, and the little bell over it */ sewTo = 0; sewSpeed = 2.3f; synthSfx(SFX_SEW, .9f, 0, 1.3f); }
 void Director::travel() {
     std::string from = place, to = travelTo; travelTo.clear(); travelT = 0; const float whole = sewn;
     if (to == "back") { if (!stash.on) return; Stash k = stash; stash.on = false; place.clear(); set = buildSet(k.setId, false, meshA); setId = k.setId; set.look.sewR = 20; install(1); set.look.sewR = k.sewR; w = k.w; w.b.solids = set.solids.data(); w.b.n = (int)set.solids.size(); w.b.lanes = nullptr; w.b.nl = 0; for (const Thing& t : k.low) hurdle(t.kind, t.x, t.z, t.x1, t.z1); actors = k.actors; for (const Actor& a : actors) gfxNeedSheet(a.sheet, SHEETS[a.sheet].name); gfxNeedSheet(dress = k.dress, SHEETS[k.dress].name); pushed = k.pushed; beside = k.beside; rules = k.rules; gates = k.gates; pc = explorePc = k.pc; reachZ = k.reachZ; camDistTo = camDist = k.cam.x; camPitchTo = camPitch = k.cam.y; camMode = (int)k.cam.z; camUpTo = 0; synthMusic(tune = k.tune); waitFor = W_NONE; enterWait(W_EXPLORE); from = k.left; }
@@ -396,6 +397,8 @@ void Director::placeBot(Keys& k) {
         else k.in.bomb = p.bombCd <= 0; return; }
     if (waitFor != W_EXPLORE) return;
     for (Thing& t : things) if (t.kind == TH_WAY && var("refuse") && chapter < 32) { if (!var("asked")) for (Rule& r : rules) if (r.talk && !r.fired && holds(r.when)) if (Actor* a = actor(r.who)) { const int l = listener(); if (l >= 0) { k.ok = true; botHeld = Input(); } else if (!go(a->x, a->z, 1.7f)) lost("talk " + r.who); return; }   /* she has a word with her first */ if (!go(t.x, t.z, .5f)) lost("the door"); return; }   // (`refuse`: a hook for the tests)
+    if (var("tryarch") && !place.empty()) for (Rule& r : rules) if (r.talk && !r.fired && holds(r.when)) if (Actor* t = actor(r.who)) { const int l = listener(); if (l >= 0 && rules[l].who == r.who) { k.ok = true; botHeld = Input(); } else if (!go(t->x, t->z, 1.9f)) lost("talk " + r.who); return; }
+    if (var("tryarch")) for (Gate& g : gates) if (g.to[0] == '+' && holds(g.when)) { if (!go(g.x, g.z, .5f)) lost("gate " + g.to); return; }   // (`tryarch`: a hook for the tests)
     for (Thing& t : things) if (t.kind == TH_GIFT) { if (giftInReach()) k.ok = barkT < SPEAK_T - BOT_LISTENS; else if (!go(t.x, t.z, 1.2f)) lost("gift"); return; }
     if (!place.empty() && botSide && stash.on && !botBeen.empty() && std::count(botBeen.begin(), botBeen.end(), botBeen.back()) < 2) {   /* the second time, she goes on */ for (Gate& g : gates) if (g.to == "back") go(g.x, g.z, .5f); return; }
     if (place.empty() && !stayFor.empty() && !var(stayFor)) { for (Rule& r : rules) if (!r.talk && !r.fired && !r.when.empty() && holds(r.when)) { if (!go(r.x, r.z, r.r * .6f)) { lost("where they are called back"); r.fired = true; } return; }   /* out first, like anybody */ for (Rule& r : rules) if (r.talk && !r.fired && holds(r.when) && !r.when.empty()) if (Actor* a = actor(r.who)) { const int l = listener(); if (l >= 0 && rules[l].who == r.who) { k.ok = true; botHeld = Input(); } else if (!go(a->x, a->z, 1.7f)) lost("talk " + r.who); return; } lost("whoever calls them back"); return; }

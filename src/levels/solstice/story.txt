@@ -303,6 +303,121 @@ camera 11 .34 follow .8
 allow move strike bomb dash sight
 hint To the north, a thread is loose: {strike} | Au nord, un fil dépasse : {strike}
 end
+block mill
+# ------------------------------------------------------------ inside the mill (mill.cpp): somebody lives here, who has one round foot. Nobody says who
+place grinder mill THE MILL | LE MOULIN
+path 0 0 0 0 4.7
+path -3.2 -3.0 -3.2 -5.4 1.0
+prop millworks 0 0
+prop millflour 0 0
+prop millhoist 3.1 -2.5
+prop millpole 3.7 1.5
+prop millpegs -4.42 -1.6 70
+prop millsacks -3.4 1.7 60 .95
+prop millears -2.3 -1.2
+prop pane 2.05 -4.38 -25 .95
+prop door -3.2 -5.7 0 .9
+build
+music home
+clare 0 3.3 180
+flake 1
+allow
+bars 1
+camera 10.5 .20 0 .6 1.5
+sew 1 1.6
+wait 2.6
+bars 0
+allow move strike bomb dash
+camera 9.4 .27 follow 1.2
+actor millstone villb 0 -1.5 0
+unseen millstone
+noshadow millstone
+think Somebody lives here. It smells of flour, and of straw. | Quelqu'un habite ici. Ça sent la farine, et la paille.
+detail m_prints 1.7 .7 1.3
+think Round prints in the flour. Only one foot. | Des traces rondes, dans la farine. Un seul pied.
+end
+detail m_pegs -3.3 -1.4 1.0
+think Five nails, four sickles. One of them is out working. | Cinq clous, quatre serpes. Il y en a une qui travaille.
+end
+detail m_pole 2.9 1.6 1.0
+think He has kept a hat for Sundays. | Il a gardé un chapeau pour le dimanche.
+end
+!f_turn when near 0 .6 1.5
+hint {strike}: an ear of maize, between the stones | {strike} : un épi de maïs, entre les meules
+end
+!f_turn when talk millstone
+let f_turn
+allow
+bars 1
+unsay
+?f_sickle think He gave me an ear of maize. I think I know what it is for. | Il m'a donné un épi. Je crois que je sais à quoi il sert.
+!f_sickle think There is a whole heap of maize. Nobody will miss one ear. | Il y en a tout un tas. Un épi, ça ne se verra pas.
+wait 1.6
+sfx land
+wait .5
+low 0 -1.2 5.2 1.0
+wait .6
+grind 1
+sfx chain
+wait 5.4
+low .9 -1.4 4.8 2.7
+wait 3.6
+low off
+think The whole house has woken up. | Toute la maison s'est réveillée.
+wait 1.2
+bars 0
+allow move strike bomb dash
+end
+?f_turn when near 3.1 -1.6 2.4
+think The hoist is moving. It lifts sacks. I am lighter than a sack. | Le monte-charge bouge. Il soulève des sacs. Je suis plus légère qu'un sac.
+end
+?f_turn gate 3.1 -2.5 0 +f_up : Up there | Là-haut
+onward The road | La route
+explore at -3.2 -4.6 0
+fade 0 0 0 1 .7
+?f_up sfx chain
+wait .9
+end
+block milltop
+# from the balcony one sees at last what is drawn in the field, and who runs away from it
+place balcony maize THE MILL | LE MOULIN
+path 0 -16 0 -168 8.4
+path -16 -16 -16 -168 7.6
+path 16 -16 16 -168 7.6
+prop kiteoak 5.5 -50 0 1
+prop teaparty 0 -110 200 1
+prop scarepole -4.4 -70 10
+prop scarepole 1.6 -147 0
+prop millstage 0 -174 0
+build
+flat 5.5 -50 2.2
+flat -4.4 -69 2.1
+flat 0 -174 2.4
+music home
+clare 0 -124 180
+stance away
+flake 0
+allow
+bars 1
+turn 2
+actor her sheath 1.25 -173.5 0
+lift her 30.3
+noshadow her
+camera 5.8 .45 0 -173 0 31.2
+sew 1
+fade 0 0 0 0 1.2
+wait 3.2
+pups 0 -112
+pups off 0 -170
+wait 1.4
+think Oh. | Oh.
+wait 6.5
+fade 0 0 0 1 1.0
+wait 1.2
+turn 0
+stance nothing
+end
+
 block threads
 place between between
 path -2.6 3.4 2.6 3.4 3.6
@@ -4137,6 +4252,9 @@ let f_oak 0
 let f_pups 0
 let f_tea 0
 let f_rain 0
+let f_mill 0
+let f_turn 0
+let f_up 0
 # ------------------------------------------------------------ the great field (maize.cpp): one goes where one likes, and nobody explains the two trails
 place fields maize THE GREAT FIELD | LE GRAND CHAMP
 path 0 7 0 -14 1.9
@@ -4146,6 +4264,7 @@ path 0 -16 0 -168 8.4
 path 16 -16 16 -168 7.6
 path -16 -168 16 -168 7.6
 path 0 -168 0 -192 2.1
+path 0 -180 13 -186.4 1.7
 prop kiteoak 5.5 -50 0 1
 prop teaparty 0 -110 200 1
 prop mill 13 -192 0 1
@@ -4211,12 +4330,15 @@ end
 let f_rain
 think It is going to rain. The swallows knew it before I did. | Il va pleuvoir. Les hirondelles l'ont su avant moi.
 end
+gate 13 -187 0 +f_mill : The mill | Le moulin
 explore -189
 sew 0 1.2
 fade 0 0 0 1 .9
 wait 1.1
 fade 0 0 0 0 .1
 
+?f_mill use mill
+?f_up use milltop
 # ------------------------------------------------------------ the bridge
 set bridge
 leap rip -2.6 -12 2.6 -12

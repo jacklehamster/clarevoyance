@@ -10,6 +10,8 @@
 // shut. Two other trails run in front of her, and one never sees who makes them. They are SMALL, and they have set a table for three. It is the
 // twins, long before one sees them enormous: NO TEXT MAY SAY SO, nor what the circle is. The third chair is taken: the doll that they will hold.
 //
+// Her sword mows what is in front of her and a bomb a whole round (the user's idea; `maizeEvent`): what has been cut stays down.
+//
 // Theme `maize`. Commands: `flat X Z R` (nothing stands there), `pups X Z` (the two trails begin), `pups off X Z` (they run away to that place),
 // `flush X Z` (the swallows go up). Props: teaparty, kiteoak, mill.
 #include <algorithm>
@@ -27,6 +29,7 @@ namespace {
 const float HALF = 24, NEAR_Z = -8, FAR_Z = -176, TILE = 12, TALL = 2.05f;               // the field, one square of it, how high it stands: taller than she is (what stands between her and the viewer comes undone)
 const float ROW = .80f, APART = .40f, FINE_R = 21, ROUGH_R = 74; const int KINDS = 4;     // metres; farther than that it is drawn with fewer leaves
 const float TREAD_R = .95f, TREAD = .33f, PUP_R = .50f;                                   // how wide a trail is; how deep: less than what takes the stitches out of the ground
+const float MOWN_AT = 1.65f, MOWN_ASIDE = .62f, MOWN_R = 1.10f, MOWN_BOMB = 1.70f, MOWN_NEAR = 24; const int MOWN_MOST = 120, MOWN_EVERY = 20;   // what her sword cuts: how far from her, how far aside, how wide; a bomb: times what it wounds. How many are remembered
 const float PUP_AHEAD = 8.5f, PUP_SIDE = 3.4f, PUP_SPEED = 8.4f, PUP_FLEES = 10.5f, GIGGLE = 4.3f;
 const float DT_PUP = 1.f / HZ, DOLL_GOES = 17, SAIL_TURN = .34f, FLUSH_T = 7; const int FLUSHED = 34, SKIMMING = 12;
 const float RING_X = 0, RING_Z = -110, RING_R = 15.5f;                                    // the crop circle; the middle of a square of the field, so that it is cut evenly
@@ -80,6 +83,7 @@ int ragDoll() { static int M = -1; if (M >= 0) return M; Builder b; const Mat sk
 const float CHAIR_R = 1.12f, SEAT = .30f;
 V3 seatAt(V3 p, float yaw, int j) { const float a = yaw + j * 2.0944f; return p + V3{std::sin(a) * CHAIR_R, 0, std::cos(a) * CHAIR_R}; }
 }  // namespace
+int millSails() { return sails(); }
 float maizeGround(float x, float z) { const float d = outside(x, z); if (d < 1.5f) return 0; return sm((d - 1.5f) / 70) * (1.0f + 9 * vnoise(x * .017f, z * .017f, 3)); }
 void maize(Set& s, Builder& b, int seed) {
     auto tint = [&](size_t v0, const std::function<V3(const V3&)>& f) { for (size_t i = v0; i < b.v.size(); i++) { const V3 c = f(b.v[i].p); b.v[i].c[0] = (uint8_t)(255 * clamp(c.x, 0, 1)); b.v[i].c[1] = (uint8_t)(255 * clamp(c.y, 0, 1)); b.v[i].c[2] = (uint8_t)(255 * clamp(c.z, 0, 1)); } };
@@ -107,7 +111,7 @@ bool maizeProp(Set& s, Builder& b, const std::string& n, V3 p, float yaw, float 
         for (int j = 0; j < 17; j++) { const float a = j * 2.4f, r = 2.1f * std::sqrt((j + .5f) / 17) * k; b.ball(p + V3{std::sin(a) * r, 5.1f + 1.3f * hash2(j, 71) - .25f * r, std::cos(a) * r}, {1.25f, .95f, 1.25f}, 9, {hex(j % 3 == 0 ? 0x3c7a54 : j % 3 == 1 ? 0x2e6450 : 0x4c8a58), M_LEAF, 0, .25f, 0}, .14f, j); } s.solids.push_back({p.x, p.z, .62f});
         const V3 c = p + V3{1.5f, 4.15f, 2.35f}; const M4 sv = b.xf; b.xf = sv * translate(c) * rotY(.3f) * rotZ(.5f) * rotX(-.25f); const Mat A = cloth(0xc83444, .16f), B = cloth(0xe8e4ee, .14f); b.tri({0, .85f, 0}, {-.55f, .15f, 0}, {0, .15f, .05f}, A); b.tri({0, .85f, 0}, {0, .15f, .05f}, {.55f, .15f, 0}, B); b.tri({-.55f, .15f, 0}, {0, -.85f, 0}, {0, .15f, .05f}, B); b.tri({.55f, .15f, 0}, {0, .15f, .05f}, {0, -.85f, 0}, A); b.xf = sv;
         V3 o = c + V3{.38f, -.75f, .2f}; for (int j = 0; j < 9; j++) { const V3 e = o + V3{.10f * std::sin(j * 1.3f) + .05f, -.24f, .05f * std::cos(j * 1.7f)}; b.tube(o, e, .012f, .012f, 4, cloth(0xe8e4ee)); if (j % 2) for (int q = -1; q <= 1; q += 2) b.tri(e, e + V3{q * .14f, .07f, 0}, e + V3{q * .14f, -.07f, 0}, j % 4 == 1 ? A : cloth(0x5a78c0, .14f)); o = e; } return true; }
-    if (n == "mill") { const float y = maizeGround(p.x, p.z); p.y = y; for (int j = 0; j < 7; j++) b.tube(p + V3{0, j * 1.5f, 0}, p + V3{0, (j + 1) * 1.5f, 0}, 2.5f - .17f * j, 2.5f - .17f * (j + 1), 14, {hex(j % 2 ? 0xc4bcc0 : 0xb0a8b4), M_STONE, 0, 0, 0}, false); b.tube(p + V3{0, 10.5f, 0}, p + V3{0, 13.2f, 0}, 1.75f, .10f, 14, {hex(0x46528a), M_ROOF, 0, 0, 0}); b.box(p + V3{0, 1.1f, 2.45f}, {.55f, 1.1f, .12f}, wood(0x5a3a34)); b.box(p + V3{0, 5.4f, 2.0f}, {.30f, .40f, .10f}, {hex(0xffc890), M_GLOW, 1.4f, 0, 0}); s.solids.push_back({p.x, p.z, 2.6f}); return true; }
+    if (n == "mill") { const float y = maizeGround(p.x, p.z); p.y = y; for (int j = 0; j < 7; j++) b.tube(p + V3{0, j * 1.5f, 0}, p + V3{0, (j + 1) * 1.5f, 0}, 2.5f - .17f * j, 2.5f - .17f * (j + 1), 14, {hex(j % 2 ? 0xc4bcc0 : 0xb0a8b4), M_STONE, 0, 0, 0}, false); b.tube(p + V3{0, 10.5f, 0}, p + V3{0, 13.2f, 0}, 1.75f, .10f, 14, {hex(0x46528a), M_ROOF, 0, 0, 0}); b.box(p + V3{0, 1.1f, 2.40f}, {.55f, 1.1f, .10f}, {hex(0xffb870), M_GLOW, 1.1f, 0, 0}); b.box(p + V3{-.95f, 1.1f, 2.75f}, {.50f, 1.1f, .05f}, wood(0x8a3a34), -.75f); for (int q = -1; q <= 1; q++) b.box(p + V3{q * .62f, q ? 1.15f : 2.28f, 2.50f}, {q ? .08f : .72f, q ? 1.2f : .09f, .14f}, wood(0x5a3a34)); b.box(p + V3{0, 5.4f, 2.0f}, {.30f, .40f, .10f}, {hex(0xffc890), M_GLOW, 1.4f, 0, 0}); s.solids.push_back({p.x, p.z, 2.6f}); s.lights.push_back({p + V3{0, 1.6f, 3.6f}, V3{1.3f, .78f, .40f}, 6, .10f, false}); return true; }
     return false; }
 
 bool Director::maizeCmd(const Cmd& c) {
@@ -116,9 +120,16 @@ bool Director::maizeCmd(const Cmd& c) {
     if (c.op == "flush") { field.flushAt = now; field.from = {num(0), 0, num(1)}; for (int k = 0; k < 7; k++) synthSfx(SFX_FLAP, .34f, .25f * (k % 3 - 1), 1.9f + .16f * k); return true; }
     if (c.op == "pups") { const bool off = !c.a.empty() && c.a[0] == "off"; field.fleeing = off; if (off) { field.to = {num(1), 0, num(2)}; synthSfx(SFX_LAUGH, .55f, -.25f, 1.42f); synthSfx(SFX_LAUGH, .45f, .3f, 1.55f); } else { field.pups = true; field.giggled = now - GIGGLE + 1.6f; for (int k = 0; k < 2; k++) field.pup[k] = {num(0) + 2.4f * (k * 2 - 1), 0, num(1)}; } return true; }
     return false; }
+void Director::maizeEvent(const Ev& e) {
+    if (theme != "maize" || place.empty() || (e.k != EV_SWING && e.k != EV_BURST)) return; const V3 at{e.x, 0, e.z}; const bool bomb = e.k == EV_BURST; if (!bomb && std::hypot(e.x - w.p.x, e.z - w.p.z) > MOWN_R) return;
+    auto mow = [&](V3 q, float r, int bits) { if (outside(q.x, q.z) > 0 || laid(q.x, q.z)) return; field.mown.push_back({q.x, r, q.z}); if ((int)field.mown.size() > MOWN_MOST) field.mown.erase(field.mown.begin()); gfxStampSnow(q, r, TREAD, 0, 1);
+        burst(q + V3{0, 1.7f, 0}, bits, {.72f, 1.15f, .50f, .9f}, bomb ? 4.6f : 2.6f, 1, bomb ? 4.2f : 2.4f); burst(q + V3{0, 1.9f, 0}, bits / 3, {1.35f, 1.10f, .62f, .9f}, bomb ? 4.0f : 2.2f, 1, 2.8f); };
+    const size_t had = field.mown.size(); if (bomb) mow(at, w.p.blast() * MOWN_BOMB, 90); else for (int k = -2; k <= 2; k++) { const float a = w.p.yaw + k * MOWN_ASIDE; mow(at + V3{std::sin(a), 0, std::cos(a)} * MOWN_AT, MOWN_R, 13); }
+    if (field.mown.size() != had || (int)had == MOWN_MOST) synthSfx(SFX_LEAVES, bomb ? 1.3f : 1.0f, 0, bomb ? .7f : 1.25f); }
 void Director::maizeTick() {
     if (theme != "maize" || place.empty()) return; const V3 at{w.p.x, 0, w.p.z};
     for (const V3& q : field.flats) if (std::hypot(q.x - at.x, q.z - at.z) < 21 - q.y) gfxStampSnow({q.x, 0, q.z}, q.y * 1.25f, TREAD, 0, 1);
+    if ((int)(now * HZ) % MOWN_EVERY == 0) for (const V3& q : field.mown) if (std::hypot(q.x - at.x, q.z - at.z) < MOWN_NEAR - q.y - 3) gfxStampSnow({q.x, 0, q.z}, q.y, TREAD, 0, 1);   // what was cut does not stand up again
     if (at.z < NEAR_Z + 1 && at.z > FAR_Z - 1 && len(at - field.trodden) > .16f) { field.trodden = at; gfxStampSnow(at, TREAD_R, TREAD, 0, 1); if (len(at - field.rustled) > .75f) { field.rustled = at; synthSfx(SFX_LEAVES, .55f, .2f * std::sin(at.z * 3), .9f + .25f * hash2((int)(now * 60), 4)); } }
     if (field.fleeing) for (const Prop& q : props) if (q.kind == "teaparty" && std::hypot(q.x - at.x, q.z - at.z) > DOLL_GOES) field.dollGone = true;   // whoever goes back finds two empty chairs, and a third one
     if (!field.pups) return; bool there = true; float pan = 0;
@@ -131,8 +142,8 @@ void Director::maizeLook(float& d, float& pitch, float& up, V3& at) {
     const bool here = theme == "maize" && !place.empty(); const float r = std::hypot(w.p.x - RING_X, w.p.z - RING_Z) / RING_R, to = here && mode == M_PLAY && camMode == 0 ? sm((RISE_FROM - r) / (RISE_FROM - RISE_TO)) : 0;
     field.rise += (to - field.rise) * (here ? RISE_EASE : 1); const float k = field.rise; if (k < .001f) return; d += (RISE_D - d) * k; pitch += (RISE_PITCH - pitch) * k; at = at + (V3{RING_X, at.y, RING_Z} - at) * (RISE_AIM * k); }
 void Director::maizeDraw(Frame& f) const {
-    if (theme != "maize" || place.empty()) return; const V3 fw = norm(f.at - f.eye); int id = 0;
-    for (float z = NEAR_Z - TILE / 2; z > FAR_Z; z -= TILE) for (float x = -HALF + TILE / 2; x < HALF; x += TILE) { id++; const V3 c{x, .7f, z}, v = c - f.eye; const float front = dot(v, fw), away = std::hypot(x - w.p.x, z - w.p.z); if (away > FINE_R + TILE && (front < -TILE || len(v - fw * front) > front * 1.15f + TILE)) continue; const int level = away < FINE_R ? 0 : away < ROUGH_R ? 1 : 2; if (cut(x, z)) f.draws.push_back({ringTile(id, x, z, level), M4(), {1, 1, 1, 0}}); else f.draws.push_back({tile((int)(hash2(id, 5) * KINDS) % KINDS, level), translate({x, 0, z}) * rotY(id % 2 ? PI : 0), {1, 1, 1, 0}}); }
+    if (theme != "maize" || place.empty()) return; const V3 fw = norm(f.at - f.eye); int id = 0; bool above = false; for (const Prop& q : props) above |= q.kind == "millstage";   // from the mill the face is seen the right way up: it is turned round (nobody can have measured it)
+    for (float z = NEAR_Z - TILE / 2; z > FAR_Z; z -= TILE) for (float x = -HALF + TILE / 2; x < HALF; x += TILE) { id++; const V3 c{x, .7f, z}, v = c - f.eye; const float front = dot(v, fw), away = std::hypot(x - w.p.x, z - w.p.z); if (away > FINE_R + TILE && (front < -TILE || len(v - fw * front) > front * 1.15f + TILE)) continue; const int level = away < FINE_R ? 0 : away < ROUGH_R ? 1 : 2; if (cut(x, z)) { const bool turned_ = above && std::hypot(x - RING_X, z - RING_Z) < RING_R + TILE; f.draws.push_back({ringTile(id, x, z, level), turned_ ? translate({2 * RING_X, 0, 2 * RING_Z}) * rotY(PI) : M4(), {1, 1, 1, 0}}); } else f.draws.push_back({tile((int)(hash2(id, 5) * KINDS) % KINDS, level), translate({x, 0, z}) * rotY(id % 2 ? PI : 0), {1, 1, 1, 0}}); }
     const float t = (float)now; for (const Prop& q : props) { const V3 p{q.x, 0, q.z};
         if (q.kind == "mill") f.draws.push_back({sails(), translate(p + V3{0, maizeGround(q.x, q.z) + 9.6f, 2.35f}) * rotZ(t * SAIL_TURN), {1, 1, 1, 0}});
         if (q.kind == "teaparty" && !(field.fleeing && field.dollGone)) { const V3 c = seatAt(p, q.yaw, 2), d = norm(p - c); f.draws.push_back({ragDoll(), translate(c + V3{0, SEAT, 0}) * rotY(std::atan2(d.x, d.z)), {1, 1, 1, 0}}); } }

@@ -186,7 +186,7 @@ balance: $(SOL_BIN)
 # Where the time of a picture goes, place by place, in milliseconds (ARGS="--only 7,8"): 16.7 is 60 pictures a second. Alone on the computer, or the numbers are wrong
 speed: $(SOL_BIN)
 	python3 scripts/speed.py $(ARGS)
-test-solstice: $(SOL_CHAPTERS:%=test-solstice-%) test-end-solstice-1 test-end-solstice-2 test-end-solstice-3 test-places-solstice test-side-solstice test-door-solstice test-memory-solstice test-sound-solstice test-marks-solstice
+test-solstice: $(SOL_CHAPTERS:%=test-solstice-%) test-end-solstice-1 test-end-solstice-2 test-end-solstice-3 test-places-solstice test-side-solstice test-door-solstice test-mill-solstice test-memory-solstice test-sound-solstice test-marks-solstice
 	@echo "Solstice: every chapter can be finished"
 
 # The duel with Desiris is meant to be lost a few times: what is tested is that it ends.
@@ -213,6 +213,13 @@ test-sound-solstice: tests/sound/sound_solstice.cpp src/stage/synth.cpp src/stag
 
 # Out by the door of the Haberdasher every time: what was refused is never shown again at once, and the
 # last scene, with all fourteen things in it, comes only to whoever has never taken any.
+# The mill of the great field: in by its arch, the ear between the stones, up to the balcony, and on to the bridge.
+test-mill-solstice: $(SOL_BIN)
+	@mkdir -p $(TEST_DIR)/solstice/mill
+	@SOL_BOT=1 SOL_CHAPTER=9 SOL_VARS="tryarch=1;" SOL_SHOTS=$(TEST_DIR)/solstice/mill SOL_TIME=200 SOL_NEXT=6 SOL_EVERY=9999 SOL_W=320 ./$(SOL_BIN) > $(TEST_DIR)/solstice/mill.log 2>&1
+	@tail -1 $(TEST_DIR)/solstice/mill.log
+	@grep -q "MARK 9 set 1 .*f_mill=1.*f_turn=1.*f_up=1" $(TEST_DIR)/solstice/mill.log && ! grep -q "^story:\|^LOST" $(TEST_DIR)/solstice/mill.log
+
 test-door-solstice: $(SOL_BIN)
 	@mkdir -p $(TEST_DIR)/solstice/door
 	@SOL_BOT=1 SOL_CHAPTER=9 SOL_VARS="refuse=1;" SOL_SHOTS=$(TEST_DIR)/solstice/door SOL_TIME=1500 SOL_EVERY=9999 SOL_W=320 ./$(SOL_BIN) > $(TEST_DIR)/solstice/door.log 2>&1
