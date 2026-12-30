@@ -175,7 +175,7 @@ vec3 around(vec3 d,float rough){ vec3 c=heaven(vec3(d.x,abs(d.y),d.z)); if(rough
 static const char* FS_REAL = R"(
 float swell(vec2 q,float t){ return vn(q*vec2(.42,.60)+vec2(t*.22,t*.42))*1.5+vn(q*vec2(1.5,2.1)-vec2(t*.45,-t*.50))*.50+vn(q*4.6+vec2(-t*.7,t*.9))*.15; }
 in vec3 vP,vN,vL; in vec4 vC; flat in vec4 vM; layout(location=0) out vec4 o;
-uniform vec4 uSew,uGauze; uniform sampler2D uMirror; uniform vec2 uRes; uniform float uMirrorK,uFlip,uIndoor;
+uniform vec4 uSew,uGauze; uniform sampler2D uMirror; uniform vec2 uRes; uniform float uMirrorK,uFlip,uIndoor; uniform vec4 uRip[24]; uniform int uRipN;
 vec3 bump(vec3 n,float h){ vec3 a=dFdx(vP),b=dFdy(vP),r=cross(b,n),q=cross(n,a); float D=dot(a,r); return normalize(abs(D)*n-sign(D)*(dFdx(h)*r+dFdy(h)*q)); }
 void main(){ int m=int(vM.x); if(m==24||torn(vP,uSew)||(uFlip>0.&&vP.y<.012)) discard; vec3 E=uEye; if(uFlip>0.) E.y=-E.y;
  if(uFlip<.5&&uGauze.w>.5&&vP.y>.45){ vec3 d=uGauze.xyz+vec3(0.,1.05,0.)-E; float L=length(d); d/=L; float u=dot(vP-E,d); if(u<L-.75&&length(vP-E-d*u)<.45+.5*h21(gl_FragCoord.xy)) discard; }   // what hides her is thinned out like a double exposure
@@ -207,11 +207,13 @@ void main(){ int m=int(vM.x); if(m==24||torn(vP,uSew)||(uFlip>0.&&vP.y<.012)) di
   float fine=smoothstep(.03,.004,px),bl=vn(uv*vec2(75.,24.)+vn(uv*9.)*3.); alb*=mix(1.,.55+.95*bl,fine)*(.74+.55*fbm(uv*.35+5.))*(1.+.07*step(.5,fract(uv.x*.42))); alb=mix(alb,alb*vec3(1.35,1.12,.62),.5*smoothstep(.45,.8,vn(uv*.6+20.))); vec2 dz=uv*2.2,di=floor(dz); vec2 dp=fract(dz)-.25-.5*vec2(h21(di),h21(di+7.)); float ds=step(.86,h21(di+3.))*smoothstep(.055,.035,length(dp))*fine; alb=mix(alb,length(dp)<.016?vec3(.8,.55,.08):vec3(.88,.88,.84),ds); h=bl*.012; ro=.95; thin=.18; }
  else alb*=.93+.10*grain;
  if(h>0.) n=bump(n,h*smoothstep(.03,.006,px)); wet*=(1.-uIndoor)*smoothstep(.8,.95,g.y); alb*=1.-.55*wet; ro=mix(ro,.04,wet);
+ vec2 rip=vec2(0.); if(m==12&&wet>.02) for(int i=0;i<uRipN;i++){ vec4 k=uRip[i]; vec2 d=vP.xz-k.xy; float l=length(d)+.001,b=k.z*1.15+.10-l; if(b<-.10) continue; rip+=d/l*sin(b*30.)*smoothstep(-.10,.02,b)*exp(-max(0.,b)*3.4)*k.w; }   // what a wheel leaves behind it on a puddle: rings, the oldest the widest
+ rip*=wet; n=normalize(n-vec3(rip.x,0.,rip.y)*.30);
  float sh=moonShadow(vP+g*.07),dl=max(0.,dot(n,uMoonDir)); vec3 sun=uMoonCol*sh; float open=mix(.55,1.,smoothstep(0.,.55,vP.y))*step(.001,1.-g.y*g.y*.0)+0.; if(g.y>.7) open=1.; vec3 amb=mix(uAmbDown,uAmbUp,n.y*.5+.5)*open; vec3 Lp=pointLights(vP,n,.25);
  vec3 c=alb*(sun*(dl+thin*max(0.,.6-dl)*.8)+amb+Lp); if(thin>0.) c+=alb*vec3(.9,1.1,.3)*sun*pow(max(0.,dot(-V,uMoonDir)),3.)*.9;
  vec3 H=normalize(uMoonDir+V),R=reflect(-V,n); float fr=f0+(1.-f0)*pow(1.-max(0.,dot(n,V)),5.)*(1.-ro*.8); float gl=mix(900.,14.,sqrt(ro)); c+=sun*step(.001,dl)*pow(max(0.,dot(n,H)),gl)*(gl*.02+.1)*(fr*2.+.02)*(1.-ro);
  vec3 en=uIndoor>.5?mix(uAmbDown,uAmbUp*1.3,smoothstep(-.2,.7,R.y)):around(R,ro); if(ro<.6) c+=en*fr*(m==18?alb*1.4+.1:vec3(1.))*(1.-ro*.6)*mix(1.,open,.6);
- float mir=max(wet,flat_); if(mir>0.&&uFlip<=0.&&uMirrorK>0.){ vec2 q=gl_FragCoord.xy/uRes+(vec2(vn(uv*5.),vn(uv*5.+8.))-.5)*.006; vec3 r=vec3(0.); float b=flat_>0.?.010:.0015; for(int i=0;i<4;i++) r+=texture(uMirror,clamp(q+vec2(float(i&1)-.5,float(i>>1)-.5)*b*vec2(.5,1.6),.001,.999)).rgb*.25; float k=flat_>0.?.06+.55*pow(1.-max(0.,V.y),3.):.08+.92*pow(1.-max(0.,V.y),3.); c=mix(c,r,clamp(k*mir,0.,.85)); }
+ float mir=max(wet,flat_); if(mir>0.&&uFlip<=0.&&uMirrorK>0.){ vec2 q=gl_FragCoord.xy/uRes+(vec2(vn(uv*5.),vn(uv*5.+8.))-.5)*.006+rip*vec2(.030,.045); vec3 r=vec3(0.); float b=flat_>0.?.010:.0015; for(int i=0;i<4;i++) r+=texture(uMirror,clamp(q+vec2(float(i&1)-.5,float(i>>1)-.5)*b*vec2(.5,1.6),.001,.999)).rgb*.25; float k=flat_>0.?.06+.55*pow(1.-max(0.,V.y),3.):.08+.92*pow(1.-max(0.,V.y),3.); c=mix(c,r,clamp(k*mir,0.,.85)); }
  c+=vC.rgb*vC.rgb*em; o=vec4(fogged(c,vP),1.); }
 )";
 
@@ -226,7 +228,7 @@ void main(){ vDye=iD.x>.5?iD.x:iA.x; float cam=iA.w>2.5?0.:uCamYaw,face=uShadowP
  float col=mod(cell,uGrid.x),row=floor(cell/uGrid.x); vec2 q=aQ; vec2 cq=vec2(flip>0.?q.x:1.-q.x,1.-q.y); vUV=(vec2(col,row)+mix(vec2(.002),vec2(.998),cq))*uGrid.yz;
  float s=iB.x; vec3 w=iPos.xyz+vec3(0.,iB.w,0.)+R*((q.x-.5)*uCell.x*s)+vec3(0.,(q.y*uCell.y-uCell.z)*s,0.); vP=w; vBase=iPos.xyz; vR=R*flip; vT=T; vGo=vec4(dot(iC.xyz,R),-dot(iC.xyz,T),iC.w,flip); vHow=vec4(iD.y,iD.z,iA.x*2.3,iD.w); vTint=iTint; vA=iA; vB=iB; vQ=q;
  if(uFlip>0.) w.y=-w.y; w=bent(vec4(w,1.)).xyz; gl_Position=uVP*vec4(w,1.);
- if(uShadowPass<=0.&&uFlip<=0.&&iA.w<2.5){ vec4 n=uVP*vec4(w+normalize(uEyeV-w)*.55*s,1.); gl_Position.z=n.z/n.w*gl_Position.w; } }
+ if(uShadowPass<=0.&&uFlip<=0.&&iA.w<2.5){ vec4 n=uVP*vec4(w+normalize(uEyeV-w)*(abs(iB.y)-1.)*s,1.); gl_Position.z=n.z/n.w*gl_Position.w; } }
 )";
 // A figure is a map of materials. Every pixel asks the sixteen around it which one it belongs to, and the nearest
 // count most: so an outline drawn on a grid comes out as a curve, at any size.

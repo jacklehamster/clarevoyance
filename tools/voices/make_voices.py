@@ -24,7 +24,9 @@ CAST = dict(waitress=('f', .60, 1.05, 1), clerk=('m', .55, 1.05, 1), early=('m',
     steeps=('f', .35, .92, 1), writes=('f', .55, .95, 1), token=('m', .42, 1.05, 1), champ=('c', .10, 1.08, 1.12), torch=('f', .30, 1.0, 1), guide=('f', .65, 1.05, 1), child=('c', .60, .95, 1.22), han=('f', .22, .90, .98),
     draws=('c', .85, .98, 1.22), fruit=('m', .48, 1.12, 1), boy=('c', .45, 1.10, 1.20), dino=('c', .95, 1.02, 1.27), hosts=('m', .36, 1.05, 1), popcorn=('f', .85, 1.08, 1.03), cook=('f', .10, 1.05, 1), eater=('m', .25, .98, 1),
     eater3=('m', .04, .80, .95), lovers=('f', .78, 1.0, 1), icekid=('c', .70, 1.14, 1.24), owner=('m', .15, .90, .97), mum=('f', .50, .98, 1), ballgame=('c', .50, 1.12, 1.18), ducks=('f', .05, .88, .96), castle=('c', .90, .95, 1.27),
-    glacier=('m', .80, 1.05, 1), wheelman=('m', .12, .95, .99), doctor=('m', .33, .92, 1), cashier=('f', .42, 1.02, 1), waiting2=('m', .50, .95, 1))
+    glacier=('m', .80, 1.05, 1), wheelman=('m', .12, .95, .99), doctor=('m', .33, .92, 1), cashier=('f', .42, 1.02, 1), waiting2=('m', .50, .95, 1),
+    seller=('m', .66, 1.08, 1), elder=('m', .06, .82, .96), lady=('f', .28, 1.02, 1), lady2=('f', .48, 1.05, 1), hurried=('m', .58, 1.18, 1), man2=('m', .22, 1.0, 1), postie=('f', .68, 1.08, 1), phones=('c', .15, 1.1, 1.08), leash=('m', .38, .98, 1),
+    offduty=('f', .38, 1.0, 1), crossword=('m', .09, .88, .97), sponge=('f', .80, 1.12, 1.02), tourist=('m', .46, 1.06, 1), brolly=('m', .17, .92, .98))
 RATE, LOUD = 24000, .085
 def pitch(a, hz):
     """the middle of how high the voice is, in Hz"""

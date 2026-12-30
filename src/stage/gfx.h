@@ -43,6 +43,7 @@ struct Sprite {
     float burst = 0;                // 0..1, a blow presses it together
     float live = 1;                 // how much it moves between its pictures (`moved` in FS_SPRITE); -1: held fast by the ice, only the head turns (by `loose` radians) and the blade gives (by `burst`)
     float loose = 1;                // how much its hair and cloth swing
+    float near = .55f;              // metres: drawn that much in front of where it stands, or its feet would be cut by the ground; next to nothing for whoever sits at a table, or the legs would be over the table
     const Dye* dye = nullptr;       // somebody with colours of their own
 };
 
@@ -117,6 +118,7 @@ struct Frame {
     float sewR = 16, sewn = 1;                 // the cloth is embroidered within sewR of focus; sewn 0..1 = how much of it
     float unpickZ = 1e6f;                      // everything nearer the viewer than this z has come undone
     std::vector<Light> lights;
+    std::vector<V4> ripples;                   // rings on the puddles of the other world: where (x, z), seconds, how strong; 24 at most (FS_REAL)
     std::vector<Draw> draws;
     std::vector<Sprite> sprites;
     std::vector<Fx> fx;

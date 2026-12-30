@@ -1451,7 +1451,8 @@ camera 7.6 .27 follow
 fade 0 0 0 0 .7
 say broth The cook | Le cuisinier : Twenty-two, please. | Vingt-deux, s'il vous plaît.
 say desiris [cold] DESIRIS WINTER | DESIRIS WINTER : Twenty-two what? | Vingt-deux quoi ?
-line [doubt] There are pictures in this wallet. On paper. With numbers on them. | Il y a des images, dans ce portefeuille. En papier. Avec des chiffres.
+say broth The cook | Le cuisinier : Look in your wallet. As usual. | Regardez dans votre portefeuille. Comme d'habitude.
+line [doubt] Pictures. On paper. With numbers on them. | Des images. En papier. Avec des chiffres.
 sfx page
 say broth The cook | Le cuisinier : Perfect. And three for you. | Parfait. Et trois pour vous.
 say desiris [surprised] DESIRIS WINTER | DESIRIS WINTER : You give him a picture, and he gives us soup? | Tu lui donnes une image, et il nous donne de la soupe ?
@@ -2685,7 +2686,9 @@ wait .6
 say desiris [smile] DESIRIS WINTER | DESIRIS WINTER : ...I have lost the war. | ...J'ai perdu la guerre.
 end
 when talk owner
-say owner Somebody walking a dog | Quelqu'un qui promène son chien : He's the one who takes me for a walk, you know. | C'est lui qui me promène, vous savez.
+!met_owner say owner Somebody walking a dog | Quelqu'un qui promène son chien : He's the one who takes me for a walk, you know. | C'est lui qui me promène, vous savez.
+?met_owner say owner Somebody walking a dog | Quelqu'un qui promène son chien : He won. We are going round again. | Il a gagné. On refait un tour.
+let met_owner 1
 end
 when talk mum
 say mum A mother | Une maman : Five more minutes. I have been saying it for an hour. | Encore cinq minutes. Ça fait une heure que je le dis.

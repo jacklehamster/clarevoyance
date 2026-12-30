@@ -1,5 +1,5 @@
 // traffic.cpp — the street of the White City (chapter 8): cars that drive, a lamp that turns red for whoever wants to cross, and the
-// doors of the clinic, which open for whoever comes near. Nobody is ever run over: they stop.
+// doors of the clinic, which open for whoever comes near. What their wheels do to the puddles is in puddles.cpp. Nobody is ever run over: they stop.
 #include <algorithm>
 #include <cmath>
 #include "director.h"
@@ -33,10 +33,10 @@ void Director::traffic() {
     bool free = red; float sum = 0; for (Car& c : cars) {
         const float line = WAY[c.lane] * CROSS_Z - STOP; float d = 1e3f; for (const Car& o : cars) if (&o != &c && o.lane == c.lane && o.at > c.at) d = std::min(d, o.at - c.at - BEHIND);
         if (red && c.at < line + .3f && line - c.at > c.v * c.v / (2 * HARDEST) - .4f) d = std::min(d, line - c.at); if (on && std::fabs(x - LANE_X[c.lane]) < 2.0f) { const float h = WAY[c.lane] * z - c.at; if (h > 0) d = std::min(d, h - BEFORE_HER); }
-        const float most = std::min(SPEED, std::sqrt(2 * BRAKE * std::max(0.f, d))); c.v += clamp(most - c.v, -HARDEST * dt, PULL * dt); if (d < .02f) c.v = std::min(c.v, .05f); c.at += c.v * dt; sum += c.v;
+        const float most = std::min(SPEED, std::sqrt(2 * BRAKE * std::max(0.f, d))); c.v += clamp(most - c.v, -HARDEST * dt, PULL * dt); if (d < .02f) c.v = std::min(c.v, .05f); c.at += c.v * dt; sum += c.v; splash(LANE_X[c.lane], WAY[c.lane] * c.at, WAY[c.lane], c.v, dt, swish);
         if (c.at > TO[c.lane]) { bool room = true; for (const Car& o : cars) if (&o != &c && o.lane == c.lane && o.at < FROM[c.lane] + BEHIND * 1.4f) room = false; if (room) c.at = FROM[c.lane]; else { c.at = TO[c.lane] + .01f; c.v = SPEED; } }
         const float left = WAY[c.lane] * CROSS_Z - c.at; if (left > -5.5f && left < 17 && c.v > .4f) free = false; }
-    hush += (HUSHED + (1 - HUSHED) * sum / (SPEED * cars.size()) - hush) * .02f;
+    puddles(dt); hush += (HUSHED + (1 - HUSHED) * sum / (SPEED * cars.size()) - hush) * .02f;
     for (size_t k = 0; k < cars.size(); k++) for (int q = -1; q <= 1; q++) set.solids[set.cars + k * 3 + q + 1] = {LANE_X[cars[k].lane], WAY[cars[k].lane] * cars[k].at + q * 1.35f, .95f};
     walkNow = free || on; w.b.x0 = walkNow || x < ROAD_MID ? set.x0 : std::min(ROAD_X1 + KERB, std::max(ROAD_X1, x)); w.b.x1 = walkNow || x > ROAD_MID ? set.x1 : std::max(ROAD_X0 - KERB, std::min(ROAD_X0, x)); }   // one does not walk among cars that drive
 
@@ -46,6 +46,6 @@ void Director::trafficDraw(Frame& f) {
     if (setId != SET_CITY || !place.empty() || cars.empty()) return;
     static int body[6] = {-1}, lamp[3] = {-1}, man[2] = {-1}; if (body[0] < 0) { for (int k = 0; k < 6; k++) { Builder b; car(b, {0, CAR_Y, 0}, false, PAINT[k]); body[k] = gfxMesh(b.v, b.i); } lamp[0] = glow(0xff3020); lamp[1] = glow(0xffa020); lamp[2] = glow(0x30e070); man[0] = walker(0xff4030); man[1] = walker(0x40ff80); }
     for (const Car& c : cars) if (c.at <= TO[c.lane]) f.draws.push_back({body[c.col], translate({LANE_X[c.lane], 0, WAY[c.lane] * c.at}) * rotY(WAY[c.lane] < 0 ? PI : 0), {1, 1, 1, 0}});
-    const int lit = !red ? 2 : now - redAt < AMBER ? 1 : 0; const V3 COL[3] = {{.9f, .10f, .05f}, {.9f, .45f, .05f}, {.08f, .8f, .25f}}; for (int q = 0; q < 2; q++) { const float a = q ? -1.f : 1.f; const V3 c = LAMP[q] + V3{0, 3.64f - lit * .28f, .125f * a}; f.draws.push_back({lamp[lit], translate(c), {1, 1, 1, 0}}); f.lights.push_back({c + V3{0, 0, .4f * a}, COL[lit], 2.2f, 0, false});
+    puddlesDraw(f); const int lit = !red ? 2 : now - redAt < AMBER ? 1 : 0; const V3 COL[3] = {{.9f, .10f, .05f}, {.9f, .45f, .05f}, {.08f, .8f, .25f}}; for (int q = 0; q < 2; q++) { const float a = q ? -1.f : 1.f; const V3 c = LAMP[q] + V3{0, 3.64f - lit * .28f, .125f * a}; f.draws.push_back({lamp[lit], translate(c), {1, 1, 1, 0}}); f.lights.push_back({c + V3{0, 0, .4f * a}, COL[lit], 2.2f, 0, false});
         for (int s = -1; s <= 1; s += 2) f.draws.push_back({man[walkNow], translate(LAMP[q] + V3{0, walkNow ? 2.16f : 2.40f, .108f * s}), {1, 1, 1, 0}}); f.draws.push_back({man[walkNow], translate(LAMP[q] + V3{q ? -.14f : .14f, walkNow ? 2.16f : 2.40f, 0}) * rotY(PI / 2), {1, 1, 1, 0}}); } }
 }  // namespace sol

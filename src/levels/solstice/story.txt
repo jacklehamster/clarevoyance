@@ -20,35 +20,106 @@ actor elder cityd -5.7 -22.3 90
 actor boy citye 9.9 -17.6 -90
 size boy .78
 when talk seller
-say seller The ice-cream seller | Le marchand de glaces : What flavour, ladies? | Quel parfum, mesdames ?
-say desiris [calm] DESIRIS WINTER | DESIRIS WINTER : Snow. | Neige.
-say seller The ice-cream seller | Le marchand de glaces : Snow isn't a flavour. | La neige, c'est pas un parfum.
-say desiris [cold] DESIRIS WINTER | DESIRIS WINTER : It was the only one, at home. | C'était le seul, chez moi.
+?met_seller say seller The ice-cream seller | Le marchand de glaces : Still no snow. I have vanilla. | Toujours pas de neige. J'ai de la vanille.
+!met_seller say seller The ice-cream seller | Le marchand de glaces : What flavour, ladies? | Quel parfum, mesdames ?
+!met_seller say desiris [calm] DESIRIS WINTER | DESIRIS WINTER : Snow. | Neige.
+!met_seller say seller The ice-cream seller | Le marchand de glaces : Snow isn't a flavour. | La neige, c'est pas un parfum.
+!met_seller say desiris [cold] DESIRIS WINTER | DESIRIS WINTER : It was the only one, at home. | C'était le seul, chez moi.
+let met_seller 1
 end
 when talk elder
-say elder Somebody old | Quelqu'un de très âgé : Ah, the two from the third floor! So they let you out? | Ah, les deux du troisième étage ! On vous laisse sortir, alors ?
-line [doubt] You know us? | Vous nous connaissez ?
-say elder Somebody old | Quelqu'un de très âgé : You always tell me about your sword. And she about her castle. It passes the time. | Vous me parlez toujours de votre épée. Et elle, de son château. Ça fait passer le temps.
+?met_elder say elder Somebody old | Quelqu'un de très âgé : Come and tell me the rest tomorrow. | Revenez demain me raconter la suite.
+!met_elder say elder Somebody old | Quelqu'un de très âgé : Ah, the two from the third floor! So they let you out? | Ah, les deux du troisième étage ! On vous laisse sortir, alors ?
+!met_elder line [doubt] You know us? | Vous nous connaissez ?
+!met_elder say elder Somebody old | Quelqu'un de très âgé : You always tell me about your sword. And she about her castle. It passes the time. | Vous me parlez toujours de votre épée. Et elle, de son château. Ça fait passer le temps.
+let met_elder 1
 end
 when talk boy
-say boy A child | Un enfant : You're the girl from the game! | T'es la fille du jeu !
-line [surprised] You know me? | Tu me connais ?
-say boy A child | Un enfant : The one on the television, in the shop across the road. Can you really see the future? | Celui de la télé, dans le magasin d'en face. Tu vois vraiment l'avenir ?
-line [sad] Not any more. | Plus maintenant.
+?met_boy say boy A child | Un enfant : I'm going to tell my mum. She won't believe me. | Je vais le dire à ma mère. Elle va pas me croire.
+!met_boy say boy A child | Un enfant : You're the girl from the game! | T'es la fille du jeu !
+!met_boy line [surprised] You know me? | Tu me connais ?
+!met_boy say boy A child | Un enfant : The one on the television, in the shop across the road. Can you really see the future? | Celui de la télé, dans le magasin d'en face. Tu vois vraiment l'avenir ?
+!met_boy line [sad] Not any more. | Plus maintenant.
+let met_boy 1
 end
 when talk lady
-say lady The lady with the yellow bag | La dame au sac jaune : Good morning! Lovely sunshine, isn't it? | Bonjour ! Quel beau soleil, n'est-ce pas ?
-say desiris [surprised>smile] DESIRIS WINTER | DESIRIS WINTER : ...Good morning. Nobody ever says that to me. | ...Bonjour. On ne me dit jamais ça.
+?met_lady say lady The lady with the yellow bag | La dame au sac jaune : Still sunny! Make the most of it, both of you. | Toujours du soleil ! Profitez-en bien, toutes les deux.
+!met_lady say lady The lady with the yellow bag | La dame au sac jaune : Good morning! Lovely sunshine, isn't it? | Bonjour ! Quel beau soleil, n'est-ce pas ?
+!met_lady say desiris [surprised>smile] DESIRIS WINTER | DESIRIS WINTER : ...Good morning. Nobody ever says that to me. | ...Bonjour. On ne me dit jamais ça.
+let met_lady 1
 end
 when talk hurried
-say hurried A man in a hurry | Un homme pressé : Sorry, I'm late. I am always late. | Pardon, je suis en retard. Je suis toujours en retard.
+?met_hurried say hurried A man in a hurry | Un homme pressé : Missed it. Now I am early for tomorrow. | Encore raté. Maintenant, je suis en avance pour demain.
+!met_hurried say hurried A man in a hurry | Un homme pressé : Sorry, I'm late. I am always late. | Pardon, je suis en retard. Je suis toujours en retard.
+let met_hurried 1
 end
 when talk man2
-say man2 A passer-by | Un passant : The square? The little street, opposite the crossing. You can't miss it: there is a lady with wings. | La grande place ? La petite rue, en face du passage piéton. Vous ne pouvez pas la rater : il y a une dame avec des ailes.
+?met_man2 say man2 A passer-by | Un passant : Did you find the lady? At least that one stays where she is. | Vous l'avez trouvée, la dame ? Au moins, elle, elle ne bouge pas.
+!met_man2 say man2 A passer-by | Un passant : The square? The little street, opposite the crossing. You can't miss it: there is a lady with wings. | La grande place ? La petite rue, en face du passage piéton. Vous ne pouvez pas la rater : il y a une dame avec des ailes.
+let met_man2 1
+end
+when talk brolly
+?met_brolly say brolly A man with an umbrella | Un homme au parapluie : Still nothing. I don't like it. | Toujours rien. Je n'aime pas ça.
+!met_brolly say brolly A man with an umbrella | Un homme au parapluie : It is going to rain. | Il va pleuvoir.
+!met_brolly line [doubt] There is not one cloud. | Il n'y a pas un nuage.
+!met_brolly say brolly A man with an umbrella | Un homme au parapluie : Exactly. That is how it begins. | Justement. C'est comme ça que ça commence.
+let met_brolly 1
+end
+when talk offduty
+?met_offduty say offduty A nurse, on her day off | Une infirmière, en congé : Don't stay out too late. I am not working tonight. | Ne rentrez pas trop tard. Ce soir, je ne travaille pas.
+!met_offduty say offduty A nurse, on her day off | Une infirmière, en congé : Both of you, outside! That is nice to see. | Toutes les deux, dehors ! Ça fait plaisir à voir.
+!met_offduty say desiris [calm] DESIRIS WINTER | DESIRIS WINTER : It is big, outside. | C'est grand, dehors.
+let met_offduty 1
+end
+when talk sponge
+?met_sponge say sponge Somebody with a box | Quelqu'un avec une boîte : It is more of a cream now. | Maintenant, c'est plutôt une crème.
+!met_sponge say sponge Somebody with a box | Quelqu'un avec une boîte : Careful! It is a cake. | Attention ! C'est un gâteau.
+!met_sponge line [surprised] Where? | Où ça ?
+!met_sponge say sponge Somebody with a box | Quelqu'un avec une boîte : In the box. Well, it was a cake. I ran. | Dans la boîte. Enfin, c'était un gâteau. J'ai couru.
+let met_sponge 1
+end
+when talk tourist
+?met_tourist say tourist Somebody with a map | Quelqu'un avec un plan : I found the station! I missed the train. | J'ai trouvé la gare ! J'ai raté le train.
+!met_tourist say tourist Somebody with a map | Quelqu'un avec un plan : Excuse me! The station, please? | Pardon ! La gare, s'il vous plaît ?
+!met_tourist say desiris [cold] DESIRIS WINTER | DESIRIS WINTER : What is a station? | Qu'est-ce que c'est, une gare ?
+!met_tourist say tourist Somebody with a map | Quelqu'un avec un plan : Ah. You are not from here either. | Ah. Vous non plus, vous n'êtes pas d'ici.
+let met_tourist 1
+end
+when talk crossword
+?met_crossword say crossword Somebody with a pencil | Quelqu'un avec un crayon : Four letters. It falls and never hurts itself. Don't tell me! | En cinq lettres. Elle tombe sans jamais se faire mal. Ne me dites rien !
+?met_crossword say desiris [smile] DESIRIS WINTER | DESIRIS WINTER : Snow. | Neige.
+!met_crossword say crossword Somebody with a pencil | Quelqu'un avec un crayon : Four letters. One always goes back to it. | En six lettres. On y revient toujours.
+!met_crossword say desiris [calm] DESIRIS WINTER | DESIRIS WINTER : Home. | Maison.
+!met_crossword say crossword Somebody with a pencil | Quelqu'un avec un crayon : ...Home. It fits. Thank you. | ...Maison. Ça rentre. Merci.
+let met_crossword 1
+end
+when talk phones
+?met_phones say phones A girl with something on her ears | Une fille avec quelque chose sur les oreilles : I can't hear you! It's the best bit! | J'entends rien ! C'est le meilleur moment !
+!met_phones say phones A girl with something on her ears | Une fille avec quelque chose sur les oreilles : What? | Quoi ?
+!met_phones line [doubt] We did not say anything. | Nous n'avons rien dit.
+!met_phones say phones A girl with something on her ears | Une fille avec quelque chose sur les oreilles : WHAT? | QUOI ?
+!met_phones say desiris [cold] DESIRIS WINTER | DESIRIS WINTER : She has two cushions on her ears. | Elle a deux coussins sur les oreilles.
+let met_phones 1
+end
+when talk postie
+?met_postie say postie The postwoman | La factrice : Still nothing. Enjoy it! | Toujours rien. Profitez-en !
+!met_postie say postie The postwoman | La factrice : Seventh floor, both of you? Nothing today. The bills are for tomorrow. | Septième étage, toutes les deux ? Rien aujourd'hui. Les factures, c'est pour demain.
+!met_postie line [doubt] What are bills? | Qu'est-ce que c'est, des factures ?
+!met_postie say postie The postwoman | La factrice : That's the spirit. | Voilà. C'est exactement ce qu'il faut répondre.
+let met_postie 1
+end
+when talk leash
+?met_leash say leash Somebody with a lead in their hand | Quelqu'un avec une laisse à la main : He went home by himself. It is me they are looking for. | Il est rentré tout seul. C'est moi qu'on cherche.
+!met_leash say leash Somebody with a lead in their hand | Quelqu'un avec une laisse à la main : Have you seen a dog? | Vous n'avez pas vu un chien ?
+!met_leash line [worried] What is he like? | Il est comment ?
+!met_leash say leash Somebody with a lead in their hand | Quelqu'un avec une laisse à la main : Tired, I hope. I am. | Fatigué, j'espère. Moi, je le suis.
+let met_leash 1
 end
 when talk lady2
-say lady2 A passer-by | Une passante : Nice pyjamas. Very brave. | Joli pyjama. C'est courageux.
-line [angry] It is not mine. | Il n'est pas à moi.
+?met_lady2 say lady2 A passer-by | Une passante : Still in pyjamas! Good for you. | Toujours en pyjama ! Vous avez bien raison.
+!met_lady2 say lady2 A passer-by | Une passante : Nice pyjamas. Very brave. | Joli pyjama. C'est courageux.
+!met_lady2 line [angry] It is not mine. | Il n'est pas à moi.
+let met_lady2 1
 end
 end
 
@@ -3761,14 +3832,31 @@ wear gown
 clare -3.9 4.5 180
 actor desiris wheel -3.9 3.7 180
 push desiris
+# four ways along the street, three people on each: they go by one after the other (`turn`), so that one does not meet the same one at every step
 actor hurried citya -5.5 0 0
-fly hurried -5.5 -46 -5.5 8 0 27
-actor lady cityb -2.7 0 180
-fly lady -3.3 9 -3.3 -46 0 24
+fly hurried -5.5 -46 -5.5 8 0 27 turn 3 0
+actor postie cityb -5.5 0 0
+fly postie -5.5 -46 -5.5 8 0 27 turn 3 1
+actor phones citye -5.5 0 0
+fly phones -5.5 -46 -5.5 8 0 27 turn 3 2
+actor lady cityb -3.3 0 0
+fly lady -3.3 9 -3.3 -46 0 24 turn 3 0
+actor leash citya -3.3 0 0
+fly leash -3.3 9 -3.3 -46 0 24 turn 3 1
+actor offduty cityc -3.3 0 0
+fly offduty -3.3 9 -3.3 -46 0 24 turn 3 2
 actor man2 citya 8.6 0 0
-fly man2 8.6 9 8.6 -50 0 31
+fly man2 8.6 9 8.6 -50 0 31 turn 3 0
+actor crossword cityd 8.6 0 0
+fly crossword 8.6 9 8.6 -50 0 31 turn 3 1
+actor sponge citye 8.6 0 0
+fly sponge 8.6 9 8.6 -50 0 31 turn 3 2
 actor lady2 cityb 6.6 0 0
-fly lady2 6.6 -50 6.6 9 0 28
+fly lady2 6.6 -50 6.6 9 0 28 turn 3 0
+actor tourist citya 6.6 0 0
+fly tourist 6.6 -50 6.6 9 0 28 turn 3 1
+actor brolly citya 6.6 0 0
+fly brolly 6.6 -50 6.6 9 0 28 turn 3 2
 camera 7.4 .235 follow
 allow
 bars 1

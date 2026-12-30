@@ -23,7 +23,7 @@
 //   leap dye x0 z0 x1 z1         the same, a gutter of dye          river VAR x0 z0 x1 z1   twice as wide: nobody leaps over it; it runs dry once VAR = 1
 //   bloom x z [size]             a flower that follows Clare with its head (and turns its back to what is going to hurt her)
 //   ring R                       a fight inside a circle about the origin, until the next explore
-//   roam NAME r speed            size NAME k      lift NAME y      noshadow NAME      fly NAME x0 z0 x1 z1 y seconds [once [VIAX VIAZ y1]] (with these: on a curve, drawn by that point, and leaning into it)
+//   roam NAME r speed            size NAME k      lift NAME y      noshadow NAME      fly NAME x0 z0 x1 z1 y seconds [turn N K] (walks by once in N rounds, the Kth: the others are for other people) or [once [VIAX VIAZ y1]] (with these: on a curve, drawn by that point, and leaning into it)
 //   course x z x z ...           the way of a race
 //   game race NAME speed | rope N | statues NAME | targets N seconds      then VAR won is 1 or 0
 //   arcade moths|roofs|claw|ice   a machine of the arcade, played for good (arcade.cpp); then `won` and `points`; `waited`: the seconds Deborah has spent behind her
@@ -203,7 +203,7 @@ bool Director::placeCmd(const Cmd& c, bool& go) {   // true: it was one of ours.
     else if (o == "size") { if (Actor* t = actor(a(0))) t->scale = num(c, 1, 1); }
     else if (o == "lift") { if (Actor* t = actor(a(0))) t->lift = num(c, 1); }
     else if (o == "noshadow") { if (Actor* t = actor(a(0))) t->shadow = 0; }
-    else if (o == "fly") { if (Actor* t = actor(a(0))) { t->fly = true; t->homeX = num(c, 1); t->homeZ = num(c, 2); t->tx = num(c, 3); t->tz = num(c, 4); t->lift = num(c, 5, 6); t->flyT = num(c, 6, 40); t->flyAt = c.a.size() > 7 && c.a[7] == "once" ? now : -1; t->shadow = 0; t->curve = c.a.size() > 10; if (t->curve) { t->viaX = num(c, 8); t->viaZ = num(c, 9); t->lift0 = t->lift; t->lift1 = num(c, 10); } } }
+    else if (o == "fly") { if (Actor* t = actor(a(0))) { t->fly = true; t->homeX = num(c, 1); t->homeZ = num(c, 2); t->tx = num(c, 3); t->tz = num(c, 4); t->lift = num(c, 5, 6); t->flyT = num(c, 6, 40); t->flyAt = c.a.size() > 7 && c.a[7] == "once" ? now : -1; t->shadow = 0; if (c.a.size() > 9 && c.a[7] == "turn") { t->turns = std::max(1, (int)num(c, 8)); t->turn = (int)num(c, 9); } t->curve = c.a.size() > 10; if (t->curve) { t->viaX = num(c, 8); t->viaZ = num(c, 9); t->lift0 = t->lift; t->lift1 = num(c, 10); } } }
     else if (o == "course") { course.clear(); for (size_t i = 0; i + 1 < c.a.size(); i += 2) course.push_back({num(c, i), 0, num(c, i + 1)}); }
     else if (o == "dummy") { gfxNeedSheet(SH_GUARD, "guard"); straw.push_back(c); }
     else if (o == "game") { startGame(c); go = false; } else if (o == "arcade") { startArcade(a(0)); go = false; } else if (o == "reel") reelAt = now - num(c, 0); else if (o == "murmur") {}   /* read by arcade.cpp */
@@ -236,8 +236,10 @@ void Director::besideHer() { if (Actor* t = pushed.empty() ? nullptr : actor(pus
 static void curved(Actor& a, float u) {   // `fly … once VIAX VIAZ LIFT1`: she turns as she comes, and leans into it
     const float v = 1 - u; a.x = v * v * a.homeX + 2 * v * u * a.viaX + u * u * a.tx; a.z = v * v * a.homeZ + 2 * v * u * a.viaZ + u * u * a.tz; a.lift = a.lift0 + (a.lift1 - a.lift0) * u * u * (3 - 2 * u);
     auto dir = [&](float q) { return std::atan2((1 - q) * (a.viaX - a.homeX) + q * (a.tx - a.viaX), (1 - q) * (a.viaZ - a.homeZ) + q * (a.tz - a.viaZ)); }; a.yaw = dir(u); a.bank = clamp(std::remainder(dir(u + .01f) - dir(u - .01f), 2 * PI) * 6, -.45f, .45f); }
+const float OUT_OF_TOWN = 900;            // metres: where a passer-by waits for their turn
 void Director::wander(Actor& a) {   // those who live here do not stand still
     if (a.fly && inRule && a.name == ruleWho) { a.held += 1. / HZ; a.clip = "idle"; a.yaw = std::atan2(w.p.x - a.x, w.p.z - a.z); return; }   // a passer-by who has been spoken to
+    if (a.fly && a.turns > 1 && a.flyAt < 0 && (int)std::floor((now - a.held) / a.flyT) % a.turns != a.turn) { a.alpha = 0; a.x = a.homeX; a.z = OUT_OF_TOWN; return; }   // it is somebody else who goes by: one does not meet the same person at every step (the user: "elle est 3 fois sur le trottoir")
     if (a.fly) { if (a.lift <= 0 && real()) a.clip = "run";   /* they have legs */ float u = a.flyAt < 0 ? std::fmod((float)(now - a.held) / a.flyT, 1.f) : std::min(1.f, (float)(now - a.flyAt) / a.flyT), dx = a.tx - a.homeX, dz = a.tz - a.homeZ; a.x = a.homeX + dx * u; a.z = a.homeZ + dz * u; a.yaw = std::atan2(dx, dz); if (a.curve) curved(a, u); a.alpha = std::max(.02f, std::min(1.f, std::min(u, 1 - u) * 9)); return; }
     if (a.roam <= 0 || inRule || waitFor == W_GAME || std::hypot(a.tx - a.x, a.tz - a.z) > .05f) return; if (a.roamAt == 0) a.roamAt = now + 1 + std::fmod(std::fabs(a.homeX * 7 + a.homeZ * 3), 4.f); if (now < a.roamAt) return;
     int s = (int)(a.roamAt * 10); float t = hash2(s, (int)(a.homeX * 5)) * 2 * PI, r = a.roam * std::sqrt(hash2(s, 8)), x = a.homeX + std::sin(t) * r, z = a.homeZ + std::cos(t) * r; if (set.lanes.empty() || laneDist(set.lanes.data(), (int)set.lanes.size(), x, z) < -.4f) { a.tx = x; a.tz = z; } a.roamAt = now + 2 + 5 * hash2(s, 9); }

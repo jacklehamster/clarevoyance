@@ -27,6 +27,7 @@ TRAITS = dict(
     han=(ASIAN, None), sensei=(dict(ASIAN, mono=1), 'crop'), pupil=(dict(ASIAN, mono=1), 'fringe'), parent=(ASIAN, None), broth=(dict(ASIAN, mono=.6), 'crop'), waitress=(ASIAN, 'bang'), folds=(dict(ASIAN, mono=.5), None), steeps=(dict(ASIAN, mono=.4), 'bang'), lens=(ASIAN, 'swept'), token=(dict(ASIAN, mono=1), 'swept'), writes=(dict(ASIAN, mono=.3), 'bob'), eater=(dict(ASIAN, mono=.6), 'crop'), eater3=(dict(ASIAN, mono=1), None), icekid=(dict(ASIAN, mono=1), 'fringe'), draws=(ASIAN, 'bob'),
     guide=(dict(nose=.3), None), glacier=(dict(nose=.4), None), fruit=(dict(nose=.4), 'swept'), ducks=(dict(nose=.4), None), lovers=(dict(nose=.3), 'swept'), dino=(dict(nose=.2), 'bob'), cashier=(MIXED, None), flowers=(MIXED, None),
     child=(BLACK, None), champ=(BLACK, None), clerk=(BLACK, None), waiting2=(BLACK, 'curls'), slurp=(BLACK, 'close'), ballgame=(BLACK, 'curls'), mum=(BLACK, 'puff'), wants=(BLACK, 'puffs'), hosts=(BLACK, 'close'), early=(BLACK, None), torch=(BLACK, 'puff'), scissors=(BLACK, 'locs'), fiddler=(BLACK, None),
+    phones=(dict(ASIAN, mono=.4), 'bob'), leash=(BLACK, 'close'), offduty=(BLACK, 'puff'), tourist=(dict(ASIAN, mono=.7), 'fringe'), crossword=(dict(nose=.4), None), sponge=({}, 'curls'),
     squint=(MIXED, 'curls'), popcorn=(MIXED, None), wheelman=(dict(nose=.3), None), boy=({}, 'fringe'), castle=({}, 'bob'))
 def hues(n, B0):
     """the body they share, in their own colours"""
@@ -55,6 +56,10 @@ WHO.update(
     sock=dict(b='a', old=.2, jaw=8, down=0, tip=8, tie=0, stubble=.6, tilt=2), folds=dict(b='c', jaw=11, down=0, tip=6, old=.55, grey=.2, apron=0), broth=dict(b='k', old=.35, jaw=10, down=2, tip=6, band='#f0eee8', stubble=.5), slurp=dict(b='e', jaw=6, down=1, tip=4), alone=dict(b='d', old=.8, jaw=-3, down=9, glasses='square'),
     scissors=dict(b='b', jaw=-3, down=4, scarf='#d8507a'), curls=dict(b='c', jaw=3, down=0, loose=1, old=.15), steeps=dict(b='c', jaw=-2, down=5, glasses='round', freckles=20), rose=dict(b='j', old=.95, jaw=4, down=1, pearls=1), writes=dict(b='b', jaw=2, down=6, glasses='round', old=.15),
     token=dict(b='a', old=.3, jaw=2, down=6, goatee=1, tie=0, scarf='#4a2c6a'), champ=dict(b='e', jaw=-5, down=3, band='#c84a30'), torch=dict(b='b', jaw=4, down=0, badge=1, flower='#e04a4a'))
+# those who go by in the street
+WHO.update(
+    postie=dict(b='b', jaw=4, down=1, freckles=46, badge=1, scarf='#e0b83c'), phones=dict(b='e', jaw=-3, down=1, pads='#e8e4dc'), leash=dict(b='a', old=.3, jaw=5, down=5, tie=0, beard=1), offduty=dict(b='c', jaw=2, down=2, apron=0, flower='#f0d868'),
+    crossword=dict(b='d', old=.85, jaw=3, down=4, glasses='round', beard=.4), sponge=dict(b='e', jaw=3, down=0, freckles=40, scarf='#4a7a9a'), tourist=dict(b='a', old=.15, jaw=0, down=3, tie=0, glasses='square'), brolly=dict(b='a', old=.65, jaw=-3, down=9, tache=1.1, grey=.5, glasses='round'))
 # the museum, and the party on the seventh floor
 WHO.update(
     han=dict(b='l', old=.35, jaw=5, down=0, tip=2, glasses='round', scarf='#3f7a6c', grey=.15), draws=dict(b='e', kid=1, glasses='round', jaw=-2), hosts=dict(b='a', old=.3, jaw=13, down=2, tip=8, beard=1, tie=0, scarf='#e0743c'), dino=dict(b='e', kid=1, freckles=34, jaw=5, band='#5a9a4c'),
@@ -86,7 +91,8 @@ def muffler(c):
 def clothes(n, w, r):
     b = w['b']; tie = w.get('tie', 1); o = ''
     if b == 'a':
-        o = shirt('#e8ecf0', '#aab4c0') + (cloth('M306,556 L342,556 L336,584 L352,680 L326,700 L298,680 L312,584Z', '#7a2c38', '#3c1018') + cloth('M302,548 L346,548 L338,582 L310,582Z', '#8a3442', '#3c1018') if tie else fill('M268,512 C290,540 312,556 324,566 C340,552 356,530 366,504 L326,596Z', w['m']['sk2'])) + coat('', '', '#3c4452', '#181c26', 10) + folds('#3c4452') + lapels('#3c4452', '#181c26')
+        c, d = ('#3c4452', '#181c26') if not w['wear'] else (w['wear'], mix(w['wear'], '#0a0c14', .45))
+        o = shirt('#e8ecf0', '#aab4c0') + (cloth('M306,556 L342,556 L336,584 L352,680 L326,700 L298,680 L312,584Z', '#7a2c38', '#3c1018') + cloth('M302,548 L346,548 L338,582 L310,582Z', '#8a3442', '#3c1018') if tie else fill('M268,512 C290,540 312,556 324,566 C340,552 356,530 366,504 L326,596Z', w['m']['sk2'])) + coat('', '', c, d, 10) + folds(c) + lapels(c, d)
         return (o + collar('#e8ecf0', '#aab4c0') if not w.get('scarf') else o + muffler(w['scarf']))
     if b == 'b': c, d = ('#a34e3a', '#6c2c20') if not w['wear'] else (w['wear'], mix(w['wear'], '#0a0c14', .45)); o = shirt('#efe6cf', '#c8b894') + collar('#efe6cf', '#c4b592') + coat('', '', c, d) + folds(c) + lapels(c, d)
     if b == 'c':
@@ -231,4 +237,6 @@ def somebody(n, w, e, talk):
     ring = '<ellipse cx="203" cy="374" rx="8" ry="11" fill="none" stroke="#7a5a1e" stroke-width="3.4"/><ellipse cx="203" cy="374" rx="8" ry="11" fill="none" stroke="#e8c470" stroke-width="1.9"/>' if b == 'b' and not w.get('pearls') else ell(203, 368, 6, 6, '#d8ccc0') + ell(201, 366, 2.4, 2.4, '#ffffff') if w.get('pearls') else ''
     h = ear + head(m, e, talk) + ring + (glasses(w['glasses']) if w.get('glasses') else '') + h1
     if w.get('flower'): h += ''.join(turn(i * 72, 214, 262, ell(214, 246, 11, 15, mix(w['flower'], '#801830', .25)) + ell(214, 246, 9, 13, w['flower'])) for i in range(5)) + ell(214, 262, 7, 7, '#f0c040')
+    if w.get('pads'):      # music, for herself alone
+        c = w['pads']; h += line('M207,316 C178,200 216,96 312,93 C390,93 424,160 415,230', mix(c, '#000000', .45), 15) + line('M205,314 C177,200 215,93 311,90 C389,90 423,158 414,228', c, 9) + ell(206, 338, 25, 37, mix(c, '#000000', .62)) + ell(202, 337, 21, 33, c) + ell(199, 335, 12, 21, mix(c, '#000000', .22)) + ell(196, 326, 5, 9, '#ffffff', 'opacity=".5" ' + soft(3))
     return look_left(o + body + (badge() if w.get('badge') else '') + turn(3 + 2 * w.get('tilt', 0), 300, 430, h))
