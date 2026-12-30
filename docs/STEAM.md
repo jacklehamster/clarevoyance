@@ -89,7 +89,12 @@ Tout se lit en français et en anglais, et se change à tout moment.
 
 ## Tags
 
-Action-Adventure, Story Rich, Stylized, Atmospheric, Surreal, Fantasy, Magic, Female Protagonist, Difficult, Singleplayer, 3D, 2.5D, Third Person, Mystery, Dark Fantasy, Multiple Endings, Swordplay, Indie
+In this order: Exploration, Difficult, Action-Adventure, Female Protagonist, 2.5D, 3D, Third Person, Surreal, Swordplay, Multiple Endings, Story Rich, Action, Stylized, Dark Fantasy, Fantasy, Magic, Atmospheric, Mystery, Adventure, Singleplayer
+
+## Controllers and accessibility
+
+Told as it is: everything can be done with an Xbox pad (sound and full screen too: title and pause). PlayStation pads are named and should work, but nobody has tried one: tick them once somebody has.
+Accessibility: stereo sound, playable with the keyboard only, timed input without quick time events. Nothing else is true yet (no difficulty setting, no separate volumes, no way to stop the shaking of the camera).
 
 ## What Steam asks about AI (to be told as it is)
 

@@ -18,6 +18,7 @@ inline const Prompt PROMPTS[] = {
     {"walk", {"WASD / arrows", "LEFT STICK", "LEFT STICK", "LEFT STICK"}, {"ZQSD / flèches", "STICK GAUCHE", "STICK GAUCHE", "STICK GAUCHE"}},
     {"turn", {"Q / E", "LB / RB", "L1 / R1", "L / R"}, {"A / E", "LB / RB", "L1 / R1", "L / R"}},
     {"start", {"ESC", "START / MENU", "OPTIONS", "PLUS"}, {"ÉCHAP", "START / MENU", "OPTIONS", "PLUS"}},
+    {"full", {"F", "RS", "R3", "R STICK"}, {"F", "RS", "R3", "STICK R"}},
     {"back", {"ESC", "BACK / VIEW", "SHARE / CREATE", "MINUS"}, {"ÉCHAP", "BACK / VIEW", "SHARE / CREATE", "MOINS"}},
 };
 // Two sets of keys, both always alive; KEYSET says which one the screen names. TAB changes it (nextKeys), and so does using the other one.

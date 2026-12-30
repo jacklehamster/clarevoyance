@@ -542,7 +542,7 @@ void theStrawManIsWhereSheSaw() {
 
 // The screen speaks of what the player holds: no text names a key by itself, and every control has its word on every device.
 void theScreenNamesTheRightButton() {
-    CHECK(spell("{strike} - talk", D_KEYS, true) == "ESPACE - talk"); CHECK(spell("{dash}, then {bomb}", D_XBOX, false) == "B, then Y"); CHECK(spell("{bomb} {dash}", D_KEYS, true) == "Z X"); CHECK(spell("{sight}", D_KEYS, false) == "{sight}");   /* the Sight has no button any more */ CHECK(spell("{dash}", D_PS, true) == "ROND"); CHECK(spell("{strike}", D_SWITCH, false) == "B");
+    CHECK(spell("{strike} - talk", D_KEYS, true) == "ESPACE - talk"); CHECK(spell("{dash}, then {bomb}", D_XBOX, false) == "B, then Y"); CHECK(spell("{bomb} {dash}", D_KEYS, true) == "Z X"); CHECK(spell("{sight}", D_KEYS, false) == "{sight}");   /* the Sight has no button any more */ CHECK(spell("{dash}", D_PS, true) == "ROND"); CHECK(spell("{strike}", D_SWITCH, false) == "B"); CHECK(spell("{full}", D_KEYS, true) == "F"); CHECK(spell("{full}", D_PS, false) == "R3");
     KEYSET = 1; CHECK(spell("{walk}: {strike}, {bomb}, {dash}", D_KEYS, false) == "WASD: SPACE, P, O"); CHECK(spell("{strike}", D_XBOX, false) == "A"); KEYSET = 0; CHECK(spell("{walk}", D_KEYS, true) == "FLÈCHES");   // whoever walks with WASD has O and P beside each other
     // Q and E turn; TAB goes from the arrows to WASD, to ZQSD, and back; whoever types on an AZERTY keyboard is recognised
     CHECK(spell("{turn}", D_KEYS, false) == "Q / E"); nextKeys(); CHECK(spell("{walk} {turn}", D_KEYS, true) == "WASD Q / E"); nextKeys(); CHECK(spell("{walk} {turn} {dash} {bomb}", D_KEYS, true) == "ZQSD A / E O P"); nextKeys(); CHECK(spell("{walk} {turn}", D_KEYS, false) == "ARROWS Q / E");
