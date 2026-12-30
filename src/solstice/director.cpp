@@ -157,6 +157,7 @@ bool Director::load(const char* path) {
         if (c.op == "block") { inner = 0; block = &blocks[c.a[0]]; block->clear(); continue; } if (block && c.op == "end" && !inner) { block = nullptr; continue; } if (block) { inner += c.op == "when" || c.op == "detail" ? 1 : c.op == "end" ? -1 : 0; block->push_back(c); continue; }
         if (c.op == "use") { auto b = blocks.find(c.a[0]); if (b == blocks.end()) fprintf(stderr, "story: no block '%s'\n", c.a[0].c_str()); else for (Cmd l : b->second) { l.when.insert(l.when.begin(), c.when.begin(), c.when.end()); cmds.push_back(l); } /* a condition before `use` is one before each line */ continue; }
         cmds.push_back(c); }
+    if (blocks.count("late")) lateSays = blocks["late"];
     if (!storyEnd) storyEnd = cmds.size();   // what follows is the world off the road
     if (handMesh >= 0) return true;
     { Builder b; Mat p{hex(0xf4ece4), M_PLAIN, .10f, 0, 0}, sl{hex(0xa01828), M_CLOTH, 0, 0, 0}, g{hex(0xe0a840), M_PLAIN, .2f, 0, 0}; b.ball({0, .34f, .02f}, {1.02f, .36f, 1.00f}, 22, p); for (int k = 0; k < 4; k++) { float x = -.69f + k * .46f, L = k == 0 ? 1.62f : k == 3 ? 1.55f : 1.92f; V3 root{x, .36f, -.55f}, mid{x * 1.10f, .40f, -.45f - L * .55f}, tip{x * 1.16f, .20f, -.35f - L * .86f}; b.tube(root, mid, .25f, .215f, 14, p, false); b.ball(mid, {.222f, .222f, .222f}, 14, p); b.tube(mid, tip, .215f, .175f, 14, p, false); b.ball(tip, {.18f, .175f, .20f}, 14, p); } { V3 root{.62f, .32f, .15f}, mid{1.22f, .33f, -.28f}, tip{1.44f, .22f, -.78f}; b.tube(root, mid, .30f, .23f, 14, p, false); b.ball(mid, {.235f, .235f, .235f}, 14, p); b.tube(mid, tip, .23f, .18f, 14, p, false); b.ball(tip, {.185f, .18f, .20f}, 14, p); } b.tube({0, .5f, .4f}, {0, 5.5f, 3.6f}, .62f, 2.1f, 32, sl, false); b.tube({0, .62f, .5f}, {0, 1.0f, .75f}, .74f, .80f, 32, g, false); handMesh = gfxMesh(b.v, b.i); }
@@ -610,6 +611,7 @@ void Director::trail(Frame& f) {
     wakes = next; }
 
 void Director::compose(Frame& f, int, int) {
+    if (lateNow()) { lateFrame(f); ui(f); return; }
     f = set.look; if (setId == SET_LAKE) f.mirrorSky = iceK; f.time = (float)(now - gaze.lost); f.lights = set.lights; const World* W = &w; if (mode == M_REWIND && !past.empty()) W = &past[(size_t)clamp(rewindPos, 0, past.size() - 1.f)]; const Player& p = W->p;
     { const float part = W == &w && mode == M_PLAY && (w.p.sight || w.peace) ? (w.tick % SIGHT_SLOW) / (float)SIGHT_SLOW : 0; B.set(*W, part); for (int q = 0; q < vis.n; q++) ghosts[q].set(vis.at[q], part); }   // slowed, the world still moves in every picture
     // camera
@@ -635,7 +637,7 @@ void Director::compose(Frame& f, int, int) {
 // ---------------------------------------------------------------- words and signs
 static const int SANS = 3;
 float Director::text(Frame& f, int face, float size, float x, float y, const std::string& s, V4 col, int align, int maxc) {
-    if (real()) { face = SANS; size *= .86f; }     // printed, not sewn; the letters are wider
+    if (real() || lateNow()) { face = SANS; size *= .86f; }     // printed, not sewn; the letters are wider
     const Font& F = gfxFont(face); std::vector<uint32_t> u = utf8(s); auto gl = [&](uint32_t c) { const Glyph* g = F.find(c); return g ? g : F.find('?'); }; float wd = 0; for (uint32_t c : u) if (const Glyph* g = gl(c)) wd += g->adv * size; if (!f.ui.capacity()) f.ui.reserve(400); float px = align == 1 ? x - wd * .5f : align == 2 ? x - wd : x; if (col.w <= 0) return wd; int n = 0;
     for (uint32_t c : u) { if (maxc >= 0 && n++ >= maxc) break; const Glyph* g = gl(c); if (!g) continue; if (c != ' ') { UiQuad q{px + g->xo * size, y + g->yo * size, g->w * size, g->h * size, g->u0, g->v0, g->u1, g->v1, {0, 0, .02f, col.w * .75f}, 0, 0}; q.x += size * .045f; q.y += size * .055f; f.ui.push_back(q); q.x -= size * .045f; q.y -= size * .055f; q.col = col; q.par = face == 2 ? 1.f : 0.f; f.ui.push_back(q); } px += g->adv * size; } return wd; }
 std::vector<std::string> Director::wrap(int face, float size, const std::string& s, float width) { std::vector<std::string> o; std::istringstream is(s); std::string w1, line; Frame d; while (is >> w1) { std::string t = line.empty() ? w1 : line + " " + w1; if (text(d, face, size, 0, 0, t, {0, 0, 0, 0}) > width && !line.empty()) { o.push_back(line); line = w1; } else line = t; } if (!line.empty()) o.push_back(line); return o; }
@@ -674,7 +676,7 @@ void Director::ui(Frame& f) {
         text(f, 0, 28, 640, 620, t, A(PALE, c * (.75f + .25f * std::sin((float)now * 2.4f))), 1); if (unlocked > 0 || canGoOn()) text(f, 0, 19, 640, 652, tr("LEFT / RIGHT: choose a chapter", "GAUCHE / DROITE : choisir un chapitre"), A(DIM, c), 1); text(f, 0, 18, 640, 692, device == D_KEYS ? tr("L: français     M: sound     TAB: keys ({walk}, {strike}, {bomb})     headphones recommended", "L : English     M : son     TAB : touches ({walk}, {strike}, {bomb})     casque recommandé") : tr("{back}: français     {bomb}: sound     ", "{back} : English     {bomb} : son     ") + (silent ? tr("click once for the sound", "clique une fois pour le son") : tr("headphones recommended", "casque recommandé")), A(DIM, c), 1); return; }
     auto cardShade = [&](float a) { rect(0, 370, 1280, 190, {.004f, .007f, .03f, .72f * a}, 5); rect(0, 370, 1280, -190, {.004f, .007f, .03f, .72f * a}, 5); };   // so that a title can be read on snow, too
     if (mode == M_CREDITS) { creditsUi(f); return; }
-    if (mode == M_OVER) { overUi(f); return; }
+    if (mode == M_OVER) { if (late.on) lateUi(f); else overUi(f); return; }
     if ((mode == M_DYING || mode == M_REWIND) && overWords(f)) return;
     if (mode == M_DYING || mode == M_REWIND) { float a = mode == M_DYING ? clamp((modeT - .35f) * 3, 0, 1) : clamp(1.6f - modeT, 0, 1); static const char* EN[5] = {"No. That is not how it happens.", "No. Not that one, either.", "I see it. I refuse it.", "Again. From the first stitch.", "That thread ends there. I take another."}; static const char* FR[5] = {"Non. Ce n'est pas comme ça que ça se passe.", "Non. Celui-là non plus.", "Je le vois. Je le refuse.", "Encore. Depuis le premier point.", "Ce fil s'arrête là. J'en prends un autre."}; int i = std::max(0, refused - 1) % 5; text(f, 1, 42, 640, 350, tr(EN[i], FR[i]), A(PALE, a), 1); return; }
     if (real()) {                                  // a film of our days: white letters, no frame, no gold

@@ -141,14 +141,17 @@ void guitar(Busk& q) {
 void busker(float dt) {
     static const int AIR[32] = {12, 99, 15, 14, 12, 99, 7, 99, 8, 99, 12, 10, 8, 99, 5, 99, 7, 99, 10, 12, 15, 99, 14, 12, 10, 99, 14, 10, 7, 99, 99, 99};
     for (int k = 0; k < 3; k++) { Busk& q = busks[k]; q.to -= q.to * dt / BUSK_FALL; q.gain += (q.to - q.gain) * dt * 4; if ((q.t -= dt) > 0) continue; if (k == 0) { guitar(q); continue; } if (k == 2) { piano(q); continue; } q.t += BUSK_BEAT[k]; const int s = q.step++ % 32; if (q.gain < .01f) continue; if (AIR[s] != 99) play(I_BOW, hz((float)AIR[s]), .055f * q.gain, q.pan, BUSK_BEAT[k] * (AIR[(s + 1) % 32] == 99 ? 1.9f : 1.05f), 0, 0, .5f); } }
+float flat = 0, flatTo = 0, flatAt = 0; const float FLAT_LOUD = .050f, PIP_T = .13f, PIP_EDGE = .006f; struct Pip { float left = 0, len = 1, hz = 988, g = 0, pan = 0, at = 0; } pip;   // the long note, and the short ones: the same voice, that of a machine
 void ambience(float* o) {
     if (din != dinTo) { dinGain -= 1.f / (SR * DIN_FADE); if (dinGain <= 0) { dinGain = 0; din = dinTo; dinT = 0; passIn = .6f; chirpIn = 1.5f; hornIn = 11; motorT = -1; motorIn = 8; brakeIn = 15; bikeIn = 6; dovesIn = 3.5f; steamIn = 4; cupIn = .8f; gameIn = 1; for (Pass& p : pass) p.on = false; } } else if (din && dinGain < 1) dinGain = std::min(1.f, dinGain + 1.f / (SR * DIN_FADE));
     roll += (rollTo - roll) * .0009f; rollTo -= rollTo / (SR * ROLL_FALL);
     const float dt = 1.f / SR; float g = dinGain * dinLevel, n0 = rnd(), n1 = rnd(), l = 0, r = 0; const double was = dinT; dinT += dt; auto due = [&](double every, double at) { return std::floor((dinT - at) / every) > std::floor((was - at) / every) && dinT > at; };
-    if (din == DIN_ROOM) {
+    flat += (flatTo - flat) * .004f; if (flat > .0005f) { flatAt += 988 * dt; flatAt -= std::floor(flatAt); const float y = (std::sin(TAU * flatAt) + .22f * std::sin(TAU * 2 * flatAt) + .08f * std::sin(TAU * 3 * flatAt)) * FLAT_LOUD * flat; l += y * .8f; r += y; }
+    if (pip.left > 0) { pip.left -= dt; pip.at += pip.hz * dt; pip.at -= std::floor(pip.at); const float e = std::min(1.f, std::min(pip.left, pip.len - pip.left) / PIP_EDGE), y = (std::sin(TAU * pip.at) + .22f * std::sin(TAU * 2 * pip.at) + .08f * std::sin(TAU * 3 * pip.at)) * FLAT_LOUD * pip.g * std::max(0.f, e); l += y * std::sqrt(.5f * (1 - pip.pan)) * 1.3f; r += y * std::sqrt(.5f * (1 + pip.pan)) * 1.3f; }
+    if (din == DIN_ROOM || din == DIN_LATE) {
         for (int k = 0; k < 3; k++) { hum[k] += 50.f * (k + 1) * dt; hum[k] -= std::floor(hum[k]); } float tube = std::sin(TAU * hum[1]) * .010f + std::sin(TAU * hum[0]) * .006f + std::pow(std::fabs(std::sin(TAU * hum[1])), 24.f) * .008f;   // the neon tubes
         float slow = .8f + .2f * std::sin((float)dinT * .37f); l += low[0].run(n0, 60, 340) * .20f * slow + tube; r += low[1].run(n1, 60, 340) * .20f * slow + tube; l += air2[0].run(n1, 900, 2400) * .010f; r += air2[1].run(n0, 900, 2400) * .010f;   // the air that is pumped in
-        if (due(BEEP_EVERY, .5)) { play(I_CHOIR, 988, .016f * g, .55f, .13f, 0, 0, .5f); }                                      // a heart, somewhere, on a screen
+        if (din == DIN_ROOM && due(BEEP_EVERY, .5)) { play(I_CHOIR, 988, .016f * g, .55f, .13f, 0, 0, .5f); }                                      // a heart, somewhere, on a screen
         if (due(2.7, 1.1)) play(I_TONE, 1250, .020f * g, -.5f, .05f, 1.7f, 0, .7f);                                              // a tap that drips
         if (due(17, 6)) { play(I_NOISE, 260, .16f * g, .75f, .5f, .5f, 0, .9f); play(I_DRUM, 74, .10f * g, .75f, .4f, .8f, 0, .9f); } // a door, two corridors away
     } else if (din == DIN_STREET) {
@@ -268,6 +271,7 @@ bool synthOpen() { SDL_AudioSpec w{}, h{}; w.freq = SR; w.format = AUDIO_F32SYS;
 void synthMusic(int t) { Lock l; nextTune = t; }
 void synthMood(float i, float m) { moodTo = i; muffleTo = m; }
 void synthDread(float level) { Lock l; dreadTo = level; }
+void synthFlat(float level) { Lock l; flatTo = level; }
 void synthDin(int d, float level) { Lock l; dinTo = d; dinLevel = level; }
 void synthBusk(int who, float gain, float pan) { Lock l; Busk& q = busks[std::max(0, std::min(2, who))]; q.to = std::max(q.to, gain); q.pan = pan; }
 void synthRoll(float speed) { Lock l; rollTo = std::max(rollTo, std::min(5.f, speed)); }
@@ -315,6 +319,8 @@ void synthSfx(int s, float g, float pan, float p) {
     case SFX_MAT: play(I_DRUM, 82 * p, .60f * g, pan, .20f, .7f, 0, .3f); play(I_NOISE, 1100 * p, .34f * g, pan, .10f, .5f, 0, .3f); break;   // somebody comes down on straw
     case SFX_FLAP: play(I_NOISE, 260 * p, .5f * g, pan, .34f, .45f, .10f, .4f); play(I_DRUM, 44 * p, .22f * g, pan, .3f, .6f, 0, .3f); break;
     case SFX_CHAIN: for (int k = 0; k < 7; k++) if (Voice* v = play(I_TICK, 1000, (.10f + .08f * std::fabs(rnd())) * g, pan + .1f * rnd(), .05f, 0, 0, .3f)) v->t = -(.035f * k + .012f * rnd()); play(I_BELL, (980 + 120 * rnd()) * p, .035f * g, pan, .35f, 1, 0, .4f); break;
+    case SFX_PIP: pip.left = pip.len = PIP_T; pip.hz = 988 * p; pip.g = g; pip.pan = pan; break;                                           // a heart, on a machine
+    case SFX_CLICK: play(I_TICK, 1500, .30f * g, pan, .04f, 0, 0, .25f); play(I_DRUM, 240, .12f * g, pan, .05f, .5f, 0, .25f); break;   // a switch
     case SFX_HEART: play(I_DRUM, 46, .8f * g, 0, .35f, .1f, 0, .1f); break;
     case SFX_BARE: { float e = dinTo == DIN_ROOM ? .45f : .06f; p *= 1 + .10f * rnd(); play(I_DRUM, 104 * p, .13f * g, pan, .11f, .5f, 0, e); play(I_NOISE, 1500 * p, .15f * g, pan, .055f, .3f, 0, e); play(I_NOISE, 3300 * p, .035f * g, pan, .10f, .5f, 0, e); break; }   // the flat of the foot, then the skin that comes off the floor
     case SFX_SHOE: { float e = dinTo == DIN_ROOM ? .5f : .10f; p *= 1 + .06f * rnd(); play(I_TICK, 1200, .26f * g, pan, .05f, 0, 0, e); play(I_DRUM, 190 * p, .12f * g, pan, .07f, .6f, 0, e); if (Voice* v = play(I_NOISE, 2100 * p, .07f * g, pan, .06f, .5f, 0, e)) v->t = -.075f; break; }   // the heel, then the sole

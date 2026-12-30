@@ -186,7 +186,7 @@ balance: $(SOL_BIN)
 # Where the time of a picture goes, place by place, in milliseconds (ARGS="--only 7,8"): 16.7 is 60 pictures a second. Alone on the computer, or the numbers are wrong
 speed: $(SOL_BIN)
 	python3 scripts/speed.py $(ARGS)
-test-solstice: $(SOL_CHAPTERS:%=test-solstice-%) test-end-solstice-1 test-end-solstice-2 test-end-solstice-3 test-places-solstice test-side-solstice test-door-solstice test-mill-solstice test-memory-solstice test-sound-solstice test-marks-solstice
+test-solstice: $(SOL_CHAPTERS:%=test-solstice-%) test-end-solstice-1 test-end-solstice-2 test-end-solstice-3 test-places-solstice test-side-solstice test-door-solstice test-mill-solstice test-late-solstice test-memory-solstice test-sound-solstice test-marks-solstice
 	@echo "Solstice: every chapter can be finished"
 
 # The duel with Desiris is meant to be lost a few times: what is tested is that it ends.
@@ -213,6 +213,13 @@ test-sound-solstice: tests/sound/sound_solstice.cpp src/stage/synth.cpp src/stag
 
 # Out by the door of the Haberdasher every time: what was refused is never shown again at once, and the
 # last scene, with all fourteen things in it, comes only to whoever has never taken any.
+# The game over after the White City: she stands still until the thread breaks, the ward is shown, and one leaves for the title.
+test-late-solstice: $(SOL_BIN)
+	@mkdir -p $(TEST_DIR)/solstice/late
+	@SOL_BOT=4 SOL_SEED=1 SOL_CHAPTER=9 SOL_MARK="9 fight 1 0 0 0 0 0" SOL_VARS="giveup=1;" SOL_SHOTS=$(TEST_DIR)/solstice/late SOL_TIME=119 SOL_EVERY=9999 SOL_W=320 ./$(SOL_BIN) > $(TEST_DIR)/solstice/late.log 2>&1
+	@tail -1 $(TEST_DIR)/solstice/late.log
+	@grep -q "^NOTE over" $(TEST_DIR)/solstice/late.log && test $$(grep -c "^VOICE doctor" $(TEST_DIR)/solstice/late.log) = 2 && grep -q "^END.*mode=0.*gl=0" $(TEST_DIR)/solstice/late.log && ! grep -q "sheet\|missing" $(TEST_DIR)/solstice/late.log
+
 # The mill of the great field: in by its arch, the ear between the stones, up to the balcony, and on to the bridge.
 test-mill-solstice: $(SOL_BIN)
 	@mkdir -p $(TEST_DIR)/solstice/mill

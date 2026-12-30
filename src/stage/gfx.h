@@ -142,6 +142,7 @@ int  gfxMesh(const std::vector<Vtx>& v, const std::vector<uint32_t>& idx, int re
 int  gfxFace(const char* name);                 // loads art/solstice/face_<name>.png once; -1 if missing (<name>_b: the medallion, <name>_h: the map of the hair)
 int  gfxArcana(const char* name);               // loads art/solstice/arc_<name>.png once (tools/faces/arcana.py)
 void gfxNeedSheet(int id, const char* name);   // loads art/solstice/<name>_{c,n}.png once
+std::vector<int> gfxSheets();                 // those that are needed now
 void gfxDropSheets();                          // forget all (chapter change)
 bool gfxSheetReady(int id);
 void gfxStampSnow(V3 p, float r, float depth, float yaw, float aspect); // footprints

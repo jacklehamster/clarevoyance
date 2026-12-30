@@ -9,8 +9,8 @@ enum Tune { TUNE_NONE, TUNE_DREAM, TUNE_ROAD, TUNE_COURT, TUNE_LAKE, TUNE_BRIDGE
     TUNE_TAKES, TUNE_ARMY = TUNE_TAKES, TUNE_FALL, TUNE_COUNT };   // from TUNE_KNIGHTS on: a band for each (BANDS in songs.h, same order); from TUNE_TAKES on: the recordings (TAKES)
 enum Sfx { SFX_SWING, SFX_LAND, SFX_HIT, SFX_KILL, SFX_HURT, SFX_DASH, SFX_SLIP, SFX_WIND, SFX_STRIKE, SFX_SHOOT, SFX_SLAM, SFX_STEP, SFX_SHATTER, SFX_ICE, SFX_EVADE, SFX_CLANG, SFX_SIGHT, SFX_SIGHT_OFF, SFX_REWIND, SFX_SEW, SFX_VOICE, SFX_UI, SFX_BELL, SFX_HEART,
     SFX_BARE, SFX_SHOE, SFX_JOINT, SFX_TEAR, SFX_DOUSE, SFX_LAUGH, SFX_SHRIEK,
-    SFX_ROAR, SFX_FLAME, SFX_FLAP, SFX_CHAIN, SFX_BITE, SFX_SLURP, SFX_MAT, SFX_HARP, SFX_LEAVES, SFX_SPRAY };              // the other world: a bare foot, a heel, a wheel over a joint of the pavement, cloth that rips
-enum Din { DIN_NONE, DIN_ROOM, DIN_STREET, DIN_WAKE, DIN_CAFE, DIN_STUDIO, DIN_HIFI, DIN_MARKET, DIN_PARK, DIN_SEA, DIN_WIND, DIN_HALL, DIN_WIRE, DIN_HOME, DIN_WASH, DIN_FILM, DIN_ARCADE };            // what a place sounds like when nobody plays: a hospital ward, a street; or what one hears of oneself, waking up
+    SFX_ROAR, SFX_FLAME, SFX_FLAP, SFX_CHAIN, SFX_BITE, SFX_SLURP, SFX_MAT, SFX_HARP, SFX_LEAVES, SFX_SPRAY, SFX_PIP, SFX_CLICK };              // the other world: a bare foot, a heel, a wheel over a joint of the pavement, cloth that rips
+enum Din { DIN_NONE, DIN_ROOM, DIN_STREET, DIN_WAKE, DIN_CAFE, DIN_STUDIO, DIN_HIFI, DIN_MARKET, DIN_PARK, DIN_SEA, DIN_WIND, DIN_HALL, DIN_WIRE, DIN_HOME, DIN_WASH, DIN_FILM, DIN_ARCADE, DIN_LATE };            // what a place sounds like when nobody plays: a hospital ward, a street; or what one hears of oneself, waking up
 bool synthSongs();                                    // reads the files of songs.h; before synthOpen
 bool synthOpen();
 struct SongNote { float beat; int key, track; };
@@ -18,6 +18,7 @@ void synthNotes(int song, std::vector<SongNote>& out);   // the notes of one of 
 void synthMusic(int tune);
 void synthMood(float intensity, float muffle);        // 0 calm .. 1 battle; muffle 0..1 (the Sight, dreams)
 void synthSfx(int s, float gain = 1, float pan = 0, float pitch = 1);
+void synthFlat(float level);                           // one long note, as long as it is asked for: a heart that has stopped, on a machine
 void synthDin(int din, float level = 1);               // it replaces the music there; level 0..1
 void synthBusk(int who, float gain, float pan);        // somebody plays in the street, over there: 0 a guitar, 1 a violin, 2 an electric piano; to be said again at each tick, louder as one comes nearer
 void synthDread(float level);                         // the night around her: a low thread of sound, wood that creaks, and the music farther away; 0..1

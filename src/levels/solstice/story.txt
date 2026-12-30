@@ -418,6 +418,12 @@ turn 0
 stance nothing
 end
 
+# TOO LATE (the user's idea, src/solstice/late.cpp): what whoever dies for good after the White City sees. These two lines are said by the kind man, nobody else speaks.
+block late
+say doctor [worried] The doctor | Le docteur : Clarisse! Stay with me! | Clarisse ! Restez avec moi !
+say doctor [sad] The doctor | Le docteur : One hour too long. | Une heure de trop.
+end
+
 block threads
 place between between
 path -2.6 3.4 2.6 3.4 3.6

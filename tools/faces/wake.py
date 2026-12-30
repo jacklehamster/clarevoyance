@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""wake.py OUTDIR [letters] - they struggle to wake up, just before the modern world (chapter 8): arc_wake_a.jpg .. _f.jpg (make arcana).
+"""wake.py OUTDIR [letters] - they struggle to wake up, just before the modern world (chapter 8): arc_wake_a.jpg .. _g.jpg (make arcana).
 
 Their faces of over there (gown, wheel), as near as the screen allows, on a white pillow under a hard lamp; a wire on each temple.
 Nobody ever says what it is."""
@@ -42,7 +42,8 @@ PAGES = dict(
     c=('gown', dict(E['pain'], open=.30, low=.3, sweat=1), -40, 3.3, (0, -30), (420, 90), 3, .25),
     d=('wheel', dict(E['pain'], open=.34, low=.3), 34, 3.3, (0, -30), (560, 90), 4, .25),
     e=('wheel', dict(E['surprised'], open=.74, lid=-.14, inner=-3), 12, 3.3, (0, -72), (520, 60), 5, .35),
-    f=('gown', dict(E['surprised'], open=.80, lid=-.12, inner=-3), -8, 3.4, (0, -76), (460, 60), 6, .45))
+    f=('gown', dict(E['surprised'], open=.80, lid=-.12, inner=-3), -8, 3.4, (0, -76), (460, 60), 6, .45),
+    g=('gown', dict(open=0, inner=2, outer=-1, arch=.1, mouth='calm', sweat=0), -58, 2.7, (26, 6), (330, 60), 7))                 # she does not struggle any more (the last game over, src/solstice/late.cpp)
 def photo(out):
     """the picture of last summer (chapter 8, the photographer): the two of them, happy, somewhere neither remembers; on the wood of a counter"""
     r = np.random.RandomState(11); W, H = 700, 520; y, x = np.mgrid[0:H, 0:W].astype(float); hz = 250; sky = np.stack([.62 + .22 * y / hz, .76 + .12 * y / hz, .90 + .02 * y / hz], -1); sea = np.stack([.30 + .10 * (y - hz) / 90, .52 + .08 * (y - hz) / 90, .62 + .02 * (y - hz) / 90], -1); sand = np.stack([.86 + 0 * y, .76 + 0 * y, .58 + 0 * y], -1)
@@ -53,7 +54,7 @@ def photo(out):
     card = Image.new('RGBA', (W + 44, H + 118), (243, 240, 231, 255)); card.paste(shot, (22, 22)); d = ImageDraw.Draw(card); d.rectangle((21, 21, W + 22, H + 22), outline=(196, 190, 176, 255))
     yy, xx = np.mgrid[0:PH_, 0:PW_].astype(float); g = np.zeros((PH_, PW_)); [g.__iadd__(.05 * np.sin(yy / r.uniform(3, 16) + 1.6 * np.sin(xx / r.uniform(90, 260) + r.uniform(0, 6)))) for _ in range(9)]; lit = .62 + .42 * np.exp(-((xx - 700) / 620) ** 2 - ((yy - 60) / 480) ** 2); wood = np.clip((np.array([.40, .27, .17]) * (1 + g[..., None])) * lit[..., None], 0, 1); out_ = Image.fromarray(np.uint8(wood * 255)).convert('RGBA')
     c = card.resize((int(card.width * .92), int(card.height * .92)), Image.LANCZOS).rotate(4, Image.BICUBIC, expand=True); at = ((PW_ - c.width) // 2, (PH_ - c.height) // 2 + 6); m = Image.new('L', (PW_, PH_)); m.paste(c.split()[3], (at[0] - 8, at[1] + 12)); m = m.filter(ImageFilter.GaussianBlur(11)).point(lambda v: int(v * .6)); out_.paste((14, 9, 6, 255), (0, 0), m); out_.alpha_composite(c, (max(0, at[0]), max(0, at[1])), (max(0, -at[0]), max(0, -at[1]))); f = f'{out}/arc_photo.jpg'; out_.convert('RGB').save(f, quality=84, optimize=True); print(f, os.path.getsize(f))
-def main(out, only='abcdefp'):
+def main(out, only='abcdefgp'):
     if 'p' in only: photo(out)
     for n in only.replace('p', ''): f = f'{out}/arc_wake_{n}.jpg'; page(*PAGES[n]).save(f, quality=84, optimize=True); print(f, os.path.getsize(f))
 if __name__ == '__main__': main(sys.argv[1], *(sys.argv[2:3]))

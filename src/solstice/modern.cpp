@@ -128,11 +128,11 @@ void street(Set& s, Builder& b) {
 // ---------------------------------------------------------------- the ward
 namespace {
 const V3 HER_BED{3.2f, 0, -9.65f};
-void bed(Builder& b, V3 p, float yaw, bool open) {
+void bed(Builder& b, V3 p, float yaw, bool open, int rails = 3) {   // rails: 1 on its left, 2 on its right
     M4 save = b.xf; b.xf = b.xf * translate(p) * rotY(yaw); Mat steel = mt(0xb4babd, M_METAL), sheet = mt(0xeef0ee, M_FABRIC), blanket = mt(0x8fb0b4, M_FABRIC), plastic = mt(0xd4d8d6, M_LACQUER), rubber = mt(0x26282a);
     b.box({0, .42f, 0}, {.44f, .035f, 1.0f}, steel); loft(b, {{-1.0f, .54f, .40f, .06f}, {-.97f, .54f, .455f, .085f}, {.97f, .54f, .455f, .085f}, {1.0f, .54f, .40f, .06f}}, .28f, sheet, 20); loft(b, {{-.94f, .66f, .20f, .02f}, {-.88f, .67f, .30f, .065f}, {-.68f, .68f, .33f, .085f}, {-.50f, .66f, .29f, .055f}, {-.44f, .65f, .18f, .02f}}, .55f, sheet, 18);
     float z0 = open ? .25f : -.28f; loft(b, {{z0 - .02f, .60f, .44f, .05f}, {z0, .585f, .485f, .075f}, {z0 + .15f, .575f, .49f, .085f}, {.95f, .575f, .49f, .080f}, {1.02f, .54f, .46f, .05f}}, .26f, blanket, 24); if (open) loft(b, {{.02f, .66f, .30f, .02f}, {.10f, .67f, .45f, .05f}, {.24f, .67f, .47f, .05f}, {.33f, .65f, .36f, .02f}}, .6f, blanket, 18);
-    for (int q = -1; q <= 1; q += 2) { loft(b, {{q * 1.06f - .025f, .66f, .42f, .20f}, {q * 1.06f - .015f, .66f, .46f, .24f}, {q * 1.06f + .015f, .66f, .46f, .24f}, {q * 1.06f + .025f, .66f, .42f, .20f}}, .35f, plastic, 20); for (int k = 0; k < 3; k++) b.tube({q * .52f, .62f + k * .12f, -.55f}, {q * .52f, .62f + k * .12f, .25f}, .012f, .012f, 7, steel); for (float z : {-.55f, .25f}) b.tube({q * .52f, .45f, z}, {q * .52f, .88f, z}, .014f, .014f, 7, steel); for (float z : {-.85f, .85f}) { b.tube({q * .38f, .12f, z}, {q * .38f, .42f, z}, .022f, .022f, 8, steel); b.tube({q * .38f - .025f, .075f, z}, {q * .38f + .025f, .075f, z}, .075f, .075f, 14, rubber); } }
+    for (int q = -1; q <= 1; q += 2) { loft(b, {{q * 1.06f - .025f, .66f, .42f, .20f}, {q * 1.06f - .015f, .66f, .46f, .24f}, {q * 1.06f + .015f, .66f, .46f, .24f}, {q * 1.06f + .025f, .66f, .42f, .20f}}, .35f, plastic, 20); if (rails & (q < 0 ? 1 : 2)) { for (int k = 0; k < 3; k++) b.tube({q * .52f, .62f + k * .12f, -.55f}, {q * .52f, .62f + k * .12f, .25f}, .012f, .012f, 7, steel); for (float z : {-.55f, .25f}) b.tube({q * .52f, .45f, z}, {q * .52f, .88f, z}, .014f, .014f, 7, steel); } for (float z : {-.85f, .85f}) { b.tube({q * .38f, .12f, z}, {q * .38f, .42f, z}, .022f, .022f, 8, steel); b.tube({q * .38f - .025f, .075f, z}, {q * .38f + .025f, .075f, z}, .075f, .075f, 14, rubber); } }
     b.xf = save; }
 void curtain(Builder& b, V3 a, V3 z, float y0, float y1, const Mat& m) { const int n = 44; V3 d = z - a, side = norm(V3{d.z, 0, -d.x}); auto P = [&](int k) { float t = (float)k / n; return a + d * t + side * (.07f * std::sin(k * 1.25f) + .02f * std::sin(k * .37f)); }; for (int k = 0; k < n; k++) { V3 p = P(k), q = P(k + 1); b.quad({p.x, y0, p.z}, {q.x, y0, q.z}, {q.x, y1, q.z}, {p.x, y1, p.z}, m); } }
 void monitor(Builder& b, V3 p, bool live) {
@@ -141,7 +141,7 @@ void monitor(Builder& b, V3 p, bool live) {
 void drip(Builder& b, V3 p) { Mat steel = mt(0xb0b6ba, M_METAL); b.tube(p + V3{0, .05f, 0}, p + V3{0, 1.95f, 0}, .013f, .011f, 8, steel); for (int k = 0; k < 5; k++) { float a = k * 2 * PI / 5; b.tube(p + V3{0, .12f, 0}, p + V3{std::sin(a) * .26f, .05f, std::cos(a) * .26f}, .012f, .010f, 6, steel); } b.tube(p + V3{-.13f, 1.93f, 0}, p + V3{.13f, 1.93f, 0}, .009f, .009f, 6, steel); loft(b, {{p.z - .02f, 1.72f, .01f, .10f}, {p.z, 1.72f, .065f, .13f}, {p.z + .02f, 1.72f, .01f, .10f}}, .5f, mt(0xdfe8ea, M_LACQUER), 12); }
 }  // namespace
 
-void ward(Set& s, Builder& b) {
+void ward(Set& s, Builder& b, bool night) {
     Frame& f = s.look; f = Frame(); f.real = f.indoor = true; s.round = 8; s.snow = false; f.stars = f.moonDisc = f.snowfall = f.shafts = f.air = f.aurora = 0; f.mirror = .9f;
     f.skyTop = {.13f, .30f, .66f}; f.skyHor = {.62f, .72f, .84f}; f.moonDir = {.42f, .58f, -.70f}; f.moonCol = {3.4f, 2.95f, 2.3f}; f.ambUp = {.36f, .41f, .46f}; f.ambDown = {.25f, .245f, .23f}; f.fogCol = {.72f, .76f, .80f}; f.fogDen = .004f; f.fogH = 0; f.post.exposure = .95f; f.post.vignette = .32f; f.post.grain = .5f;
     const float H = 5.4f, BACK = -10.9f, W = 12.2f; Mat lino = mt(0xc4cac4, M_LINO), low = mt(0x9fb8ae, M_LACQUER), high = mt(0xe6e4dc, M_RENDER), white = mt(0xf0f0ec), steel = mt(0xb0b6ba, M_METAL), wood = mt(0xb08a5c, M_BARK), shade = mt(0xffffff, M_UNSEEN), dark = mt(0x2a2c2e), cloth = mt(0xc2d4cf, M_FABRIC);
@@ -152,17 +152,24 @@ void ward(Set& s, Builder& b) {
     for (int q = -1; q <= 1; q += 2) { M4 sv = b.xf; b.xf = translate({q * W, 0, 0}) * rotY(q * -PI / 2); Hole all{-16, 0, 10.9f, H}; pane(b, all.x0, all.y0, all.x1, all.y1, 0, high); b.box({-2.5f, .68f, .012f}, {13.4f, .68f, .012f}, low); b.box({-2.5f, 1.38f, .02f}, {13.4f, .025f, .02f}, white); b.box({-2.5f, .06f, .025f}, {13.4f, .06f, .02f}, mt(0x6a7a74)); b.box({0, H * .5f, -.3f}, {15, H * .5f, .1f}, shade);
         float dx = q * -5.2f; b.box({dx, 1.15f, .03f}, {.98f, 1.15f, .035f}, white); b.box({dx, 1.12f, .07f}, {.88f, 1.10f, .025f}, wood); b.box({dx, 1.12f, .098f}, {.006f, 1.10f, .003f}, dark); for (int j = -1; j <= 1; j += 2) { b.box({dx + j * .44f, 1.62f, .10f}, {.16f, .30f, .006f}, mt(0x0, M_GLASS)); b.box({dx + j * .10f, 1.05f, .11f}, {.02f, .12f, .02f}, steel); } b.box({dx, 2.52f, .06f}, {.42f, .13f, .05f}, mt(0x2f9a5c, M_MATT, .35f)); b.xf = sv; }
     // four beds; she wakes in the one that is seen from its side (story.txt, chapter 8)
+    if (night) {   // the last game over: two beds side by side, nothing between them; the rest of the room is empty
+        bed(b, {.62f, 0, -9.5f}, 0, true, 0); bed(b, {-.62f, 0, -9.5f}, 0, true, 1); monitor(b, {1.62f, 0, -10.2f}, false); monitor(b, {-1.66f, 0, -10.2f}, false); drip(b, {2.05f, 0, -10.35f}); drip(b, {-2.05f, 0, -10.3f});
+        f.skyTop = {.012f, .020f, .050f}; f.skyHor = {.050f, .065f, .12f}; f.moonCol = {.20f, .27f, .44f}; f.ambUp = {.080f, .100f, .130f}; f.ambDown = {.045f, .050f, .055f}; f.fogCol = {.05f, .06f, .09f}; f.post.exposure = 1.0f; f.post.vignette = .75f; s.lights.push_back({{.3f, 3.0f, -8.4f}, V3{.95f, .98f, 1.0f}, 5.2f, 0, false}); s.lights.push_back({{6.2f, 2.2f, -5.8f}, V3{1.1f, .85f, .55f}, 5.0f, 0, false});
+    } else {
     for (int q = -1; q <= 1; q += 2) { if (q > 0) { bed(b, HER_BED, PI / 2, true); for (int k = -1; k <= 1; k++) s.solids.push_back({HER_BED.x + k * .75f, HER_BED.z, .62f}); monitor(b, {HER_BED.x - .45f, 0, -10.55f}, true); drip(b, {HER_BED.x + .35f, 0, -10.5f}); } else { bed(b, {-3.0f, 0, -9.5f}, 0, false); s.solids.push_back({-3.0f, -9.5f, 1.0f}); s.solids.push_back({-3.0f, -8.7f, .7f}); monitor(b, {-4.0f, 0, -10.2f}, true); drip(b, {-2.15f, 0, -10.1f}); } bed(b, {q * 9.9f, 0, 1.4f}, q > 0 ? -PI / 2 : PI / 2, false); s.solids.push_back({q * 9.9f, 1.4f, 1.0f}); monitor(b, {q * 11.2f, 0, .3f}, false);
         V3 t{q > 0 ? 1.60f : -1.75f, 0, q > 0 ? -9.9f : -10.35f}; b.box(t + V3{0, .40f, 0}, {.24f, .36f, .22f}, mt(0xdcdcd4, M_LACQUER)); b.box(t + V3{0, .775f, 0}, {.27f, .018f, .25f}, wood); for (int k = 0; k < 2; k++) b.box(t + V3{0, .55f - k * .28f, .225f}, {.07f, .010f, .012f}, steel); b.tube(t + V3{.08f, .79f, .02f}, t + V3{.08f, .90f, .02f}, .032f, .036f, 12, mt(0xcfe0e4, M_LACQUER)); curtain(b, {q * 4.75f, 0, -10.6f}, {q * 4.75f, 0, -9.0f}, .35f, 2.65f, cloth); b.tube({q * 4.75f, 2.68f, -10.8f}, {q * 4.75f, 2.68f, -7.3f}, .015f, .015f, 8, steel); b.tube({q * 4.75f, 2.68f, -7.3f}, {q * 4.75f, H, -7.3f}, .010f, .010f, 6, steel); }
+    }
     { V3 c{3.0f, 3.9f, BACK + .06f}; b.tube(c, c + V3{0, 0, .05f}, .34f, .34f, 30, dark); b.tube(c + V3{0, 0, .05f}, c + V3{0, 0, .055f}, .31f, .31f, 30, white); for (int k = 0; k < 12; k++) { float a = k * PI / 6; b.box(c + V3{std::sin(a) * .26f, std::cos(a) * .26f, .06f}, {.007f, .022f, .003f}, dark, 0, 0, -a); } b.box(c + V3{0, .10f, .065f}, {.008f, .13f, .003f}, dark); b.box(c + V3{.07f, 0, .065f}, {.085f, .010f, .003f}, dark); }
     // a cupboard of files, a sink, tubes of cold light
     { V3 p{-11.7f, 0, -7.4f}; b.box(p + V3{0, 1.0f, 0}, {.38f, 1.0f, 1.1f}, mt(0xc8ccc8, M_LACQUER)); for (int k = 0; k < 4; k++) for (int j = -1; j <= 1; j += 2) { b.box(p + V3{.385f, .30f + k * .46f, j * .54f}, {.006f, .205f, .51f}, mt(0xd6dad6, M_LACQUER)); b.box(p + V3{.40f, .36f + k * .46f, j * .54f}, {.012f, .010f, .10f}, steel); } }
-    { V3 p{11.75f, .85f, -7.0f}; loft(b, {{p.z - .30f, .82f, .20f, .05f}, {p.z - .26f, .82f, .30f, .10f}, {p.z + .26f, .82f, .30f, .10f}, {p.z + .30f, .82f, .20f, .05f}}, .5f, white, 16); (void)p; }
-    for (int q = -1; q <= 1; q++) { b.box({q * 5.5f, 4.55f, -7.5f}, {.95f, .04f, .16f}, white); b.box({q * 5.5f, 4.50f, -7.5f}, {.90f, .012f, .12f}, mt(0xf4faff, M_MATT, 1.0f)); for (int j = -1; j <= 1; j += 2) b.tube({q * 5.5f + j * .8f, 4.59f, -7.5f}, {q * 5.5f + j * .8f, H, -7.5f}, .006f, .006f, 5, steel); }
-    s.lights.push_back({{0, 4.3f, -5.5f}, V3{.55f, .60f, .66f}, 12, 0, false});
+    if (!night) { V3 p{11.75f, .85f, -7.0f}; loft(b, {{p.z - .30f, .82f, .20f, .05f}, {p.z - .26f, .82f, .30f, .10f}, {p.z + .26f, .82f, .30f, .10f}, {p.z + .30f, .82f, .20f, .05f}}, .5f, white, 16); (void)p; }
+    for (int q = -1; q <= 1; q++) { b.box({q * 5.5f, 4.55f, -7.5f}, {.95f, .04f, .16f}, white); b.box({q * 5.5f, 4.50f, -7.5f}, {.90f, .012f, .12f}, mt(0xf4faff, M_MATT, night ? .06f : 1.0f)); for (int j = -1; j <= 1; j += 2) b.tube({q * 5.5f + j * .8f, 4.59f, -7.5f}, {q * 5.5f + j * .8f, H, -7.5f}, .006f, .006f, 5, steel); }
+    if (!night) s.lights.push_back({{0, 4.3f, -5.5f}, V3{.55f, .60f, .66f}, 12, 0, false});
     // what there is outside
     b.ground(-60, -70, 60, BACK - 1, 6, [](float, float) { return -7.f; }, mt(0x6e6e70, M_TAR)); for (int k = -3; k <= 3; k++) { b.xf = translate({k * 6.f, -7, -33}); house(b, (k + 7) % 4, 3); } b.xf = save;
 }
+
+Set lateWard() { Set s; Builder b; ward(s, b, true); s.mesh = gfxMesh(b.v, b.i); return s; }
 
 // ---------------------------------------------------------------- inside the shops
 namespace town {

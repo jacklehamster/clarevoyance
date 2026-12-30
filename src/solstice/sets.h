@@ -22,7 +22,8 @@ struct Set {
     int cars = -1;                        // the street: its first solid of a car, three for each
     int wire = -1; std::vector<Piece> pieces;   // edges only; what is still standing (city.cpp)
 };
-void street(Set& s, st::Builder& b); void ward(Set& s, st::Builder& b);   // modern.cpp (the shops: shops.h): the other world (what: cafe, photo, hifi)
+void street(Set& s, st::Builder& b); void ward(Set& s, st::Builder& b, bool night = false);   // modern.cpp (the shops: shops.h): the other world (what: cafe, photo, hifi)
 // `dream`: the plaza as Clare dreams it, the lab as the Doctor shows it. Reuses mesh slot `mesh`.
 Set buildSet(int id, bool dream, int mesh);
+Set lateWard();                                           // the ward at night, two beds side by side (late.cpp)
 }  // namespace sol

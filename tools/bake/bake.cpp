@@ -81,12 +81,13 @@ struct Pose {
   V root{0,0,0}; float lean=0,twist=0,roll=0; float headP=0,headY=0;
   V hR{-.26f,.62f,.05f},hL{.26f,.62f,.05f}; V fR{-.09f,0,0},fL{.09f,0,0};
   V wd{-.1f,-.6f,.6f}; float cape=0,hair=0,ph=0; float glow=1; float open=0;
+  V eR,eL;               // where the elbows point; nothing: outwards and back
   V nR,nL,mR,mL,tR,tL;   // only the bear has two heads: their necks, their mouths, the way they turn
 };
 static Pose lerp(const Pose&a,const Pose&b,float t){ Pose o; 
   #define L(f) o.f=mix(a.f,b.f,t)
   #define F(f) o.f=mixf(a.f,b.f,t)
-  L(root);F(lean);F(twist);F(roll);F(headP);F(headY);L(hR);L(hL);L(fR);L(fL);L(wd);F(cape);F(hair);F(ph);F(glow);F(open);L(nR);L(nL);L(mR);L(mL);L(tR);L(tL); return o; }
+  L(root);F(lean);F(twist);F(roll);F(headP);F(headY);L(hR);L(hL);L(fR);L(fL);L(wd);F(cape);F(hair);F(ph);F(glow);F(open);L(eR);L(eL);L(nR);L(nL);L(mR);L(mL);L(tR);L(tL); return o; }
 
 struct Body { float hs; V pelvis,chest,neck,head; V cx,cy,cz; V hx,hy,hz; V shR,shL,elR,elL,haR,haL,hipR,hipL,knR,knL,anR,anL,wd; float s; };
 static V ik(V a,V&c,float l1,float l2,V hint){ V d=c-a; float L=len(d); if(L>l1+l2-.001f){c=a+d*((l1+l2-.001f)/L);d=c-a;L=len(d);} V n=norm(d);
@@ -104,7 +105,7 @@ static Body solve(const Pose&p,const Build&bd){
   b.head=b.neck+H({0,bd.headR*1.12f*bd.hs,.02f}); b.hx=b.hx*bd.hs;b.hy=b.hy*bd.hs;b.hz=b.hz*bd.hs;
   b.shR=b.chest+R({-bd.shW,.03f,0}); b.shL=b.chest+R({bd.shW,.03f,0});
   b.haR=p.root+p.hR; b.haL=p.root+p.hL;
-  b.elR=ik(b.shR,b.haR,bd.arm,bd.arm,V{-.6f,-.5f,-.8f}); b.elL=ik(b.shL,b.haL,bd.arm,bd.arm,V{.6f,-.5f,-.8f});
+  b.elR=ik(b.shR,b.haR,bd.arm,bd.arm,dot(p.eR,p.eR)>0?p.eR:V{-.6f,-.5f,-.8f}); b.elL=ik(b.shL,b.haL,bd.arm,bd.arm,dot(p.eL,p.eL)>0?p.eL:V{.6f,-.5f,-.8f});
   V rr{p.root.x*.0f,0,p.root.z*.0f}; (void)rr;
   b.hipR=b.pelvis+V{-.075f,-.02f,0}; b.hipL=b.pelvis+V{.075f,-.02f,0};
   b.anR=p.fR+V{0,.07f,0}; b.anL=p.fL+V{0,.07f,0};
@@ -473,14 +474,17 @@ static void limb(Model&m,V a,V c,V e,float r0,float r1,float r2,int up,int low){
 static void shoe(Model&m,V an,V kn,int c,float w=.040f){ (void)kn; m.group(.02f); m.cap(an+V{0,-.022f,-.035f},an+V{0,-.036f,.115f},w,w*.78f,c); m.cap(an,an+V{0,-.02f,.03f},w*.95f,w,c); }
 static void trunk(Model&m,const Body&b,int c,float chest,float waist,float hips){ m.group(.06f); m.ell(b.chest-b.cy*.04f,{chest,.175f,chest*.70f},c,b.cx,b.cy,b.cz); m.cap(mix(b.pelvis,b.chest,.42f),mix(b.pelvis,b.chest,.62f),waist,waist*1.04f,c); m.ell(b.pelvis+V{0,.02f,0},{hips,.125f,hips*.78f},c,b.cx,b.cy,b.cz); m.cap(b.shR-b.cy*.005f,b.shL-b.cy*.005f,.052f,.052f,c); }
 // Clare without her things: a hospital gown tied at the back, bare feet, her hair undone.
-static void gown(Model&m,const Pose&p){ Build bd=grown(.875f,.49f,.150f,.275f,.402f); Body b=solve(p,bd); Face f=face(m,0xe6b898,0x7a3a22,0xb4645a,0x34505e); int cl=m.mat(0xaecac6),cl2=m.mat(0x8fb2ae),hair=m.mat(0x9a3c1e),hair2=m.mat(0xb4552c),band=m.mat(0xf4f4ee);
+struct Night { int skin,brow,lip,eye,cl,cl2,hair,hair2,rug; };   // who sleeps in it
+static void nightgown(Model&m,const Pose&p,const Night&n){ Build bd=grown(.875f,.49f,.150f,.275f,.402f); Body b=solve(p,bd); Face f=face(m,n.skin,n.brow,n.lip,n.eye); int cl=m.mat(n.cl),cl2=m.mat(n.cl2),hair=m.mat(n.hair),hair2=m.mat(n.hair2),band=m.mat(0xf4f4ee);
   limb(m,b.hipR,b.knR,b.anR,.075f,.050f,.034f,f.skin,f.skin); limb(m,b.hipL,b.knL,b.anL,.075f,.050f,.034f,f.skin,f.skin); shoe(m,b.anR,b.knR,f.skin,.033f); shoe(m,b.anL,b.knL,f.skin,.033f);
   trunk(m,b,cl,.128f,.112f,.138f); m.group(.05f); V hem=mix((b.hipR+b.hipL)*.5f,(b.knR+b.knL)*.5f,.96f); m.skirt(b.pelvis+V{0,.04f,0},hem,.128f,.176f,cl); for(int k=0;k<7;k++){ float a=k*2*PI/7+.3f; V o=b.cx*sinf(a)+b.cz*cosf(a); m.group(.03f); m.cap(b.pelvis+o*.125f,hem+o*.172f+V{0,.02f,0},.012f,.024f,cl); }
   for(int q=0;q<2;q++){ V sh=q?b.shL:b.shR,e=q?b.elL:b.elR,h=q?b.haL:b.haR; m.group(.02f); m.cap(sh,mix(sh,e,.80f),.058f,.070f,cl); m.cap(mix(sh,e,.5f),e,.036f,.033f,f.skin); m.cap(e,h,.034f,.023f,f.skin); hand(m,e,h,f.skin); }
   m.group(0); for(int k=0;k<3;k++) m.cap(mix(b.chest,b.pelvis,k*.40f)-b.cz*(.105f-.003f*k)-b.cx*.035f,mix(b.chest,b.pelvis,k*.40f)-b.cz*(.107f-.003f*k)+b.cx*.035f,.007f,.007f,cl2); m.cap(mix(b.elL,b.haL,.86f),mix(b.elL,b.haL,.93f),.030f,.030f,band);
   head(m,b,f,false); m.group(.03f); m.ell(b.head+b.hy*.030f-b.hz*.020f,{.093f,.105f,.100f},hair,b.hx,b.hy,b.hz); for(int q=-1;q<=1;q+=2){ m.cap(b.head+b.hy*.112f+b.hz*.038f+b.hx*(q*.012f),b.head+b.hx*(q*.078f)+b.hy*.035f+b.hz*.055f,.028f,.022f,hair2); m.cap(b.head+b.hx*(q*.082f)+b.hy*.03f+b.hz*.040f,b.head+b.hx*(q*.088f)-b.hy*.20f+b.hz*.030f,.026f,.015f,q>0?hair:hair2); }
   { Body c=b; c.cx=b.hx;c.cz=b.hz; m.group(.03f); strands(m,c,p,b.head-b.hz*.060f+b.hy*.02f,.075f,6,.44f,.040f,.020f,p.hair*.7f,.06f,hair,hair2,.10f,.03f);}
-  int rug=m.mat(0x8fb0b4),fold=m.mat(0xeef0ee); if(p.open>.5f){ m.group(.06f); V a=b.pelvis+V{0,.02f,.02f},k=mix(b.knR,b.knL,.5f)+V{0,.02f,0},e=mix(b.anR,b.anL,.5f)+V{0,.02f,.06f}; for(int q=-1;q<=1;q++){ V o{q*.15f,-.035f*q*q,0}; m.cap(a+o,k+o,.120f,.105f,rug); m.cap(k+o,e+o,.105f,.085f,rug); } m.group(.02f); m.cap(a+V{-.22f,.075f,-.03f},a+V{.22f,.075f,-.03f},.055f,.055f,fold); } }
+  int rug=m.mat(n.rug),fold=m.mat(0xeef0ee); if(p.open>.5f){ m.group(.06f); V a=b.pelvis+V{0,.02f,.02f},k=mix(b.knR,b.knL,.5f)+V{0,.02f,0},e=mix(b.anR,b.anL,.5f)+V{0,.02f,.06f}; for(int q=-1;q<=1;q++){ V o{q*.15f,-.035f*q*q,0}; m.cap(a+o,k+o,.120f,.105f,rug); m.cap(k+o,e+o,.105f,.085f,rug); } m.group(.02f); m.cap(a+V{-.22f,.075f,-.03f},a+V{.22f,.075f,-.03f},.055f,.055f,fold); } }
+static void gown(Model&m,const Pose&p){ nightgown(m,p,{0xe6b898,0x7a3a22,0xb4645a,0x34505e,0xaecac6,0x8fb2ae,0x9a3c1e,0xb4552c,0x8fb0b4}); }
+static void dozes(Model&m,const Pose&p){ nightgown(m,p,{0xe8cfc4,0x9a8c7c,0xb0706c,0x4a6a80,0xb8c4d0,0x98a8b8,0xd9d2c4,0xece7dc,0x8fb0b4}); }   // Deborah, in the bed beside hers (the last game over, late.cpp)
 // What they eat at the ramen shop: a bowl held in the left hand, two sticks in the right one, and noodles from the bowl to the sticks (mR.y 1: to her mouth). `mR.x` > .5: she is eating.
 // The bowl is as large as those on the tables, wide open, with a pale rim, and one sees what is in it: small and round, it looked like an apple (the user).
 static void ramen(Model&m,const Pose&p,V r,V l,V mouth,int skin){ int bowl=m.mat(0xb02e26),in=m.mat(0xb87838),stick=m.mat(0x6a3c1e),nood=m.mat(0xf0d890,.05f),rim=m.mat(0xf2eadc),egg=m.mat(0xfaf6ea),yolk=m.mat(0xf0a030),weed=m.mat(0x1c3026),leek=m.mat(0x6aa04a); if(p.mR.x<.5f) return;
@@ -541,7 +545,7 @@ static void doctor(Model&m,const Pose&p){ Build bd=grown(.945f,.53f,.176f,.300f,
   m.group(0); V c=b.chest+b.cz*.104f; m.cap(c+b.cy*.085f-b.cz*.020f,c-b.cy*.09f,.038f,.012f,shirt); m.cap(c+b.cy*.070f+b.cz*.006f,c-b.cy*.09f+b.cz*.010f,.012f,.016f,tie); for(int q=-1;q<=1;q+=2){ m.cap(c+b.cy*.115f+b.cx*(q*.050f)-b.cz*.030f,c-b.cy*.11f+b.cx*(q*.014f)+b.cz*.006f,.019f,.012f,coat2); m.ell(b.pelvis+b.cz*.138f+b.cx*(q*.045f)+V{0,.13f,0},{.010f,.010f,.007f},gold); }
   for(int q=0;q<2;q++){ V sh=q?b.shL:b.shR,e=q?b.elL:b.elR,h=q?b.haL:b.haR; m.group(.02f); m.cap(sh,e,.059f,.049f,coat); m.cap(e,mix(e,h,.90f),.047f,.038f,coat); m.group(0); m.cap(mix(e,h,.89f),mix(e,h,.96f),.035f,.034f,shirt); hand(m,e,h,f.skin); }
   head(m,b,f,true); m.group(.025f); m.ell(b.head+b.hy*.046f-b.hz*.026f,{.083f,.086f,.093f},hair,b.hx,b.hy,b.hz); for(int q=-2;q<=2;q++) m.cap(b.head+b.hx*(q*.027f)+b.hy*(.104f-.007f*q*q)+b.hz*.052f,b.head+b.hx*(q*.030f)+b.hy*(.085f-.006f*q*q)-b.hz*.070f,.020f,.024f,q&1?hair2:hair);
-  m.group(0); for(int q=-1;q<=1;q+=2){ m.cap(b.head-b.hy*.038f+b.hz*.097f,b.head-b.hy*.045f+b.hx*(q*.028f)+b.hz*.090f,.010f,.006f,hair2); V e=b.head+b.hx*(q*.032f)+b.hy*.012f+b.hz*.100f; for(int k=0;k<10;k++){ const float a=k*PI/5,a2=a+PI/5; m.cap(e+b.hx*(.023f*cosf(a))+b.hy*(.021f*sinf(a)),e+b.hx*(.023f*cosf(a2))+b.hy*(.021f*sinf(a2)),.0032f,.0032f,gold); } } }
+  m.group(0); for(int q=-1;q<=1;q+=2){ m.cap(b.head-b.hy*.038f+b.hz*.097f,b.head-b.hy*.045f+b.hx*(q*.028f)+b.hz*.090f,.010f,.006f,hair2); const bool off=p.open>.5f; V e=off?b.haL+V{q*.030f,-.050f,.045f}:b.head+b.hx*(q*.032f)+b.hy*.012f+b.hz*.100f,ex=off?V{1,0,0}:b.hx,ey=off?V{0,1,0}:b.hy; const float gr=off?.0046f:.0032f; /* open: he holds them in his hand */ for(int k=0;k<10;k++){ const float a=k*PI/5,a2=a+PI/5; m.cap(e+ex*(.023f*cosf(a))+ey*(.021f*sinf(a)),e+ex*(.023f*cosf(a2))+ey*(.021f*sinf(a2)),gr,gr,gold); } } }
 // The people of the street. There are two of them.
 static void city(Model&m,const Pose&p,int v){ if(v>1){ folk(m,p,v); return; } Build bd=v?grown(.875f,.49f,.150f,.275f,.402f):grown(.935f,.53f,.188f,.300f,.432f); Body b=solve(p,bd); Face f=face(m,v?0xa8744e:0xd8a888,v?0x20140f:0x4a3424,v?0x8a3c38:0xb07868,0x2a1c14); int coat=m.mat(v?0x9c4a38:0x343c48),leg=m.mat(v?0x2c3e5a:0x2a303a),sho=m.mat(v?0xe4e2dc:0x1c1614),hair=m.mat(v?0x1e1412:0x4c3524),shirt=m.mat(v?0xe6dcc0:0xe4e8ee),thing=m.mat(v?0xd0a628:0x101216),scr=m.mat(0xa0d0f0,.7f),tie=m.mat(v?0xd0a628:0x6a2430);
   limb(m,b.hipR,b.knR,b.anR,v?.080f:.086f,v?.052f:.062f,v?.038f:.052f,leg,leg); limb(m,b.hipL,b.knL,b.anL,v?.080f:.086f,v?.052f:.062f,v?.038f:.052f,leg,leg); shoe(m,b.anR,b.knR,sho,v?.036f:.040f); shoe(m,b.anL,b.knL,sho,v?.036f:.040f);
@@ -1108,7 +1112,12 @@ static vector<Actor> cast(){
   { Clip c{"idle",{}}; for(int k=0;k<4;k++){ Pose q; q.ph=k/4.f; q.open=1; q.lean=sinf(q.ph*2*PI); c.f.push_back(q); } out.push_back({"afloat",afloat,{c}}); }
   // the doctor of chapter 7 and 8: his hands one on the other in front of him; `reach` holds one out, palm up
   { Style s; s.restR={-.035f,.93f,.235f};s.restL={.045f,.925f,.225f};s.hair=.04f;s.stride=.30f; Clip i=idle(s,4),w=walk(s,"run",8,.05f,true,true); Pose r=rest(s),o=r; o.hR={-.16f,1.12f,.50f};o.lean=.10f;o.headP=.12f; Pose o2=o; o2.hR={-.16f,1.14f,.52f};o2.lean=.12f; Pose n=r; n.headP=.34f;n.lean=.05f;
-    out.push_back({"doctor",doctor,{tall(i,.945f,.436f),tall(w,.945f,.436f),tall(keys("reach",{lerp(r,o,.5f),o,o2},{1,1,1}),.945f,.436f),tall(keys("bow",{n},{1}),.945f,.436f)}}); }
+    out.push_back({"doctor",doctor,{tall(i,.945f,.436f),tall(w,.945f,.436f),tall(keys("reach",{lerp(r,o,.5f),o,o2},{1,1,1}),.945f,.436f),tall(keys("bow",{n},{1}),.945f,.436f)}});
+    // too late (late.cpp): he sits down on the edge of her bed, takes his glasses off, and holds his forehead
+    const float BED=.66f,HIP=.945f; Pose d=r; d.root={0,(BED-HIP)*.5f,-.06f}; d.lean=.42f; d.headP=.20f; d.fR={-.11f,0,.24f}; d.fL={.12f,0,.20f}; d.hR={-.22f,.96f,.24f}; d.hL={.24f,.94f,.22f}; Pose g=d; g.root={0,BED-HIP,-.10f}; g.lean=.16f; g.headP=.22f; g.fR={-.12f,0,.40f}; g.fL={.13f,0,.36f}; g.hR={-.15f,1.02f,.34f}; g.hL={.15f,1.02f,.34f};
+    Pose u=g; u.lean=.22f; u.headP=.26f; u.hR={-.075f,1.575f,.215f}; u.hL={.075f,1.575f,.215f}; u.eR={-.5f,-1,.1f}; u.eL={.5f,-1,.1f}; Pose v=g; v.open=1; v.lean=.40f; v.headP=.44f; v.hR={-.17f,1.02f,.36f}; v.hL={.13f,1.00f,.46f}; Pose z=v; z.lean=.56f; z.headP=.62f; z.hR={-.040f,1.470f,.455f}; z.eR={-.35f,-1,.1f}; z.hL={.15f,.98f,.46f}; Pose z2=z; z2.lean=.59f; z2.headP=.66f; z2.hR={-.040f,1.445f,.465f};
+    out.push_back({"late",doctor,{keys("sit",{d,g},{1,1}),keys("off",{u,v},{1,1}),keys("grief",{z,z2},{1,1})}}); }
+  { Style s; const float BED=.70f,HIP=.875f; Pose l=rest(s); l.open=1; l.root={0,BED+.02f-HIP,-.02f}; l.lean=-1.46f; l.headP=-.62f; l.headY=.35f; l.eR={-1,-.1f,-.2f}; l.fR={-.08f,BED-.04f,.74f}; l.fL={.08f,BED-.04f,.74f}; l.hR={-.27f,.81f,.02f}; l.hL={.70f,.81f,-.24f}; l.hair=0; Pose g=l; g.headP=-.78f; g.headY=-.12f; g.hR={-.27f,.81f,.04f}; g.hL={.27f,.81f,.04f}; g.eL={1,-.1f,-.2f}; out.push_back({"dozes",dozes,{keys("abed",{l},{1})}}); out.push_back({"gone",gown,{keys("abed",{g},{1})}}); }
   // the teacher of the dojo: hands on his belt; on guard, a fist held out, a bow
   { Style s; s.restR={-.10f,.96f,.22f};s.restL={.10f,.96f,.22f};s.hair=.0f;s.stride=.30f; Clip i=idle(s,4),w=walk(s,"run",8,.16f,false,false); Pose r=rest(s),g=r; g.fR={-.16f,0,-.24f};g.fL={.13f,0,.26f};g.root={0,-.10f,0};g.hR={-.17f,1.02f,.16f};g.hL={.10f,1.24f,.42f};g.twist=-.35f; Pose k=g; k.root={0,-.12f,.12f};k.hR={-.03f,1.26f,.62f};k.hL={.19f,1.0f,.10f};k.twist=.45f;k.lean=.08f;k.fL.z=.42f; Pose n=r; n.hR={-.20f,.80f,.14f};n.hL={.20f,.80f,.14f};n.lean=.42f;n.headP=.30f;
     out.push_back({"sensei",sensei,{tall(i,.90f,.414f),tall(w,.90f,.414f),tall(keys("guard",{lerp(r,g,.5f),g},{1,1}),.90f,.414f),tall(keys("strike",{g,lerp(g,k,.6f),k,k,g},{1,1,1,1,1}),.90f,.414f),tall(keys("bow",{n},{1}),.90f,.414f)}}); }
