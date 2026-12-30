@@ -109,6 +109,7 @@ int gfxMesh(const std::vector<Vtx>& v, const std::vector<uint32_t>& idx, int reu
     glEnableVertexAttribArray(0); glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, sizeof(Vtx), (void*)0); glEnableVertexAttribArray(1); glVertexAttribPointer(1, 3, GL_FLOAT, GL_FALSE, sizeof(Vtx), (void*)12); glEnableVertexAttribArray(2); glVertexAttribPointer(2, 4, GL_UNSIGNED_BYTE, GL_TRUE, sizeof(Vtx), (void*)24); glEnableVertexAttribArray(3); glVertexAttribPointer(3, 4, GL_UNSIGNED_BYTE, GL_TRUE, sizeof(Vtx), (void*)28); glBindVertexArray(0); return id;
 }
 bool gfxSheetReady(int id) { return sheetLayer.count(id) > 0; }
+static int drawnOn[SHEET_LAYERS], askedAt[SHEET_LAYERS], asked = 0;   // what lies on each layer (id + 1; 0: nothing), needed or not, and when it was last asked for: whoever comes back is not read again (Clare is in every place)
 void gfxDropSheets() { sheetLayer.clear(); }
 static int picture(const std::string& name) {
     static std::vector<std::pair<std::string, GLuint>> all; for (size_t i = 0; i < all.size(); i++) if (all[i].first == name) return (int)all[i].second; int w, h, n; std::string p = dir + "/" + name + ".png"; unsigned char* px = stbi_load(p.c_str(), &w, &h, &n, 4); if (!px) px = stbi_load((dir + "/" + name + ".jpg").c_str(), &w, &h, &n, 4);   /* what is not drawn in flat colours */ if (!px) { fprintf(stderr, "picture missing %s\n", p.c_str()); return -1; }
@@ -116,7 +117,9 @@ static int picture(const std::string& name) {
 int gfxFace(const char* name) { return picture(std::string("face_") + name); }
 int gfxArcana(const char* name) { return picture(std::string("arc_") + name); }
 void gfxNeedSheet(int id, const char* name) {
-    if (sheetLayer.count(id)) return; int layer = (int)sheetLayer.size(); if (layer >= SHEET_LAYERS) { fprintf(stderr, "too many sheets: %s\n", name); return; } sheetLayer[id] = layer;
+    if (sheetLayer.count(id)) return; if ((int)sheetLayer.size() >= SHEET_LAYERS) { fprintf(stderr, "too many sheets: %s\n", name); return; }
+    int layer = -1; bool there = false; for (int k = 0; k < SHEET_LAYERS && !there; k++) { bool used = false; for (const auto& s : sheetLayer) used |= s.second == k; if (used) continue; if (drawnOn[k] == id + 1) { layer = k; there = true; } else if (layer < 0 || askedAt[k] < askedAt[layer]) layer = k; }   // else the one that nobody has asked for since the longest time
+    sheetLayer[id] = layer; askedAt[layer] = ++asked; if (there) return; drawnOn[layer] = id + 1;
     if (!strcmp(name, "dollb")) name = "dollr"; if (!strcmp(name, "giantb")) name = "giantr";   // the twins: one drawing, two threads
     for (int k = 0; k < 2; k++) { int w, h, n; std::string p = dir + "/" + name + (k ? "_n.png" : "_c.png"); unsigned char* px = stbi_load(p.c_str(), &w, &h, &n, k ? 2 : 1); if (!px) { fprintf(stderr, "sheet missing %s\n", p.c_str()); continue; } bindTex(0, GL_TEXTURE_2D_ARRAY, k ? nrmArr : colArr); glPixelStorei(GL_UNPACK_ALIGNMENT, 1); h = std::min(h, LAYER_H * (k ? 1 : sol::CELL_FINE));
         if (!k) glTexSubImage3D(GL_TEXTURE_2D_ARRAY, 0, 0, 0, layer, w, h, 1, GL_RED, GL_UNSIGNED_BYTE, px);
