@@ -23,6 +23,7 @@
 //   barkfall NAME WHO : TEXT (said after a defeat in the fight, chase or finale that follows; several: one per defeat, in order)
 //   beside NAME (that actor walks at her side; beside nothing: no longer)
 //   iced, sunk, vision, ride, toss, lastflake, puppets: what becomes of those she has beaten (after.cpp)
+//   theend (one word in the middle of the black picture)
 //   thetitle (back to the title: the end of what follows the credits)
 //   stand D (Clare walks to D metres beside the boss)     turn N (the camera swings round to its Nth quarter)     collapse (in `wires`: the town behind falls to pieces)
 //   allow [move strike bomb dash sight]           meter 0..1 (sight: the Sight may lie on the ground, once the meter is full: World::gem)          hold 0|1 (foes stand still)
@@ -187,7 +188,7 @@ void Director::startChapter(int n, bool fresh) {   // not fresh: somebody goes o
     if ((n > 0 || !fresh) && rec.empty()) {   // the dream was skipped: dream a plain one, so that the last night still has its answer
         recCutX = 1.3f; recCutZ = -4.5f; for (int i = 0; i < 240; i++) { float u = std::min(1.f, i / 200.f); rec.push_back({1.6f - .4f * u, 6 - 9.1f * u, PI, P_FREE, 0}); } }
     for (size_t i = 0; i < cmds.size(); i++) if (cmds[i].op == "chapter" && atoi(cmds[i].a[0].c_str()) == n) { pc = i; break; } unlocked = std::max(unlocked, n); resume = n; if (fresh) run(); }
-void Director::title() { if (epilogue) mark = Bookmark(); epilogue = false; advice = Advice(); useSet(SET_ROAD, false); paused = leaving = false; lens = Lens(); page = Page(); din = -1; show = Show(); lowK = 0; waveT = -1; if (recording) { recording = false; rec.clear(); } finaleT = -1; rewindK = 0; for (int q = 0; q < 2; q++) { tagEn[q].clear(); tagFr[q].clear(); } hintEn.clear(); hintFr.clear(); mode = M_TITLE; modeT = 0; menu = canGoOn() ? unlocked + 1 : resume; sure = false; w.p.x = 0; w.p.z = 1; w.p.yaw = -.42f; sewn = 0; sewTo = 1; sewSpeed = .22f; bars = barsTo = 0; fade = {0, 0, 0, 1}; fadeTo = {0, 0, 0, 0}; fadeSpeed = .8f; camDist = camDistTo = 8.2f; camPitch = camPitchTo = .16f; camMode = 1; camFix = camAt = {-1.9f, 1.75f, .2f}; synthMusic(TUNE_KNIGHTS); }
+void Director::title() { if (epilogue) mark = Bookmark(); epilogue = false; endAt = -1; advice = Advice(); useSet(SET_ROAD, false); paused = leaving = false; lens = Lens(); page = Page(); din = -1; show = Show(); lowK = 0; waveT = -1; if (recording) { recording = false; rec.clear(); } finaleT = -1; rewindK = 0; for (int q = 0; q < 2; q++) { tagEn[q].clear(); tagFr[q].clear(); } hintEn.clear(); hintFr.clear(); mode = M_TITLE; modeT = 0; menu = canGoOn() ? unlocked + 1 : resume; sure = false; w.p.x = 0; w.p.z = 1; w.p.yaw = -.42f; sewn = 0; sewTo = 1; sewSpeed = .22f; bars = barsTo = 0; fade = {0, 0, 0, 1}; fadeTo = {0, 0, 0, 0}; fadeSpeed = .8f; camDist = camDistTo = 8.2f; camPitch = camPitchTo = .16f; camMode = 1; camFix = camAt = {-1.9f, 1.75f, .2f}; synthMusic(TUNE_KNIGHTS); }
 void Director::unplugged() { device = D_KEYS; if (mode == M_PLAY) paused = true; }
 // It never leaves the game: somebody pressed it twice by accident and lost their chapter. One leaves by choosing to, in the pause.
 // Leaving the game itself is only offered on the title, and asked first. A browser has its own way to shut a page.
@@ -281,6 +282,7 @@ bool Director::exec(const Cmd& c) {
     else if (o == "slip") { slips = rushes = 0; enterWait(W_SLIP); checkpoint(); return false; }
     else if (o == "finale") { finaleT = 0; enterWait(W_FINALE); checkpoint(); return false; }
     else if (o == "ending") { enterWait(W_ENDING); return false; }
+    else if (o == "theend") endAt = now;
     else if (o == "thetitle") { title(); return false; }
     else if (o == "credits") { mode = M_CREDITS; modeT = 0; finished = true; resume = 0; mark = Bookmark(); synthMusic(TUNE_KNIGHTS_END); return false; }
     else if (bool go = true; placeCmd(c, go)) return go;
@@ -716,6 +718,7 @@ void Director::ui(Frame& f) {
         const std::string who = me ? "CLARE" : tr(c.whoEn, c.whoFr); float nw = text(f, 2, 20, 0, 0, who, {0, 0, 0, 0}) + 34, nx = two && !me ? cx + wd / 2 - 24 - nw : cx - wd / 2 + 24; rect(nx, y0 - 15, nw, 30, {.012f, .020f, .065f, 1}, 6); rect(nx + 2, y0 - 13, nw - 4, 26, A(hue, .9f), 6, 1.4f); text(f, 2, 20, nx + 17, y0 + 7, who, hue);
         float y = y0 + 48; for (const std::string& l : L) { text(f, 0, 29, cx - wd / 2 + 35, y, l, PALE, 0, std::max(0, shown)); shown -= (int)utf8(l).size() + 1; y += 37; } if (shown > 2) rect(cx + wd / 2 - 30, y0 + h - 27 + 2 * std::sin((float)now * 5), 11, 11, GOLDT, 4); return; }
     if (barkT > 0) { float a = clamp(barkT * 2, 0, 1), y = 606 - (thinkT > 0 ? 44 : 0);   /* low: up there it would hide whoever is speaking, and her hands */ const float bx = now - yellAt < 1.4 ? 400.f : 640.f;   /* beside a face, not on it (shout.cpp) */ text(f, 2, 17, bx, y - 32, tr(barkWhoEn, barkWhoFr), A(GOLDT, a), 1); text(f, 1, 28, bx, y, tr(barkEn, barkFr), A(PALE, a), 1); }
+    if (endAt >= 0) text(f, 2, 64, 640, 378, tr("The End", "Fin"), A(PALE, (float)(now - endAt) * .8f), 1);
     if (thinkT > 0) { std::vector<std::string> L = wrap(1, 29, tr(thinkEn, thinkFr), 900); for (size_t i = 0; i < L.size(); i++) text(f, 1, 29, 640, 620 - 36.f * (L.size() - 1 - i), L[i], A(PALE, clamp(thinkT, 0, 1)), 1); }
     adviceUi(f); if (hintT > 0 && w.ally && !w.slapT && !wordless() && !advice.on) {   // small, beside her lives: never over what one is looking at (the user: "évite les notices qui cachent l'écran")
         const float a = clamp(hintT, 0, 1) * clamp((11 - hintT) * 2, 0, 1); const std::vector<std::string> L = wrap(0, HINT_PX, tr(hintEn, hintFr), HINT_W); float wd = 0; for (const auto& l : L) wd = std::max(wd, text(f, 0, HINT_PX, 0, 0, l, {0, 0, 0, 0}));

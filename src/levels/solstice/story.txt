@@ -6312,6 +6312,6 @@ wait .1
 page off
 music none
 wait 1.2
-think She thinks that it is over. | Elle croit que c'est fini.
-wait 3.6
+theend
+wait 4.2
 thetitle

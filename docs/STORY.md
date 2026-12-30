@@ -337,7 +337,7 @@ It still lies on the stones of the palace.
 
 Amblico comes alone, at night, to throw it to the bottom of the lake. Skivana is behind
 him, as the first time. "Put it on. Just once. Just to see." The old guards get up and
-kneel. His eyes open, and there is a flame in them. *She thinks that it is over.*
+kneel. His eyes open, and there is a flame in them. *The End.*
 
 The next story begins there, with the two children whom Clare grew up with.
 
