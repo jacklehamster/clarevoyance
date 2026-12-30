@@ -3428,6 +3428,8 @@ camera 13 .60 follow
 allow move strike bomb dash sight
 meter .6
 mercy 1
+# her lake breaks under the bombs here too, and the holes are in the way of Clare alone: Desiris glides over them (the user asked for it)
+ice 1
 music duel_ice
 unsay
 bossbar DESIRIS WINTER | DESIRIS WINTER
@@ -3444,6 +3446,7 @@ barkhp 4 desiris DESIRIS WINTER | DESIRIS WINTER : Why... won't you... FALL? | P
 fight
 music none
 allow
+ice 0
 bars 1
 camera 9 .38 follow
 stand 2.4

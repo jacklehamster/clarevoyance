@@ -515,6 +515,12 @@ void spiroloLearns() {
         CHECK(winds > 0); return trips; };
     CHECK(run(false, 0) > 0); CHECK(run(true, 0) == 0); CHECK(run(true, 1) > 0);
 }
+// A bomb leaves a hole in the ice of the lake, in the duel with Desiris too: it stuns her all the same, but the hole is in the way of Clare alone (the user wants it so).
+void theHolesAreForClareAlone() {
+    { World w; w.ice = 1; w.b.round = 10; w.p.x = 6; w.p.z = 6; w.spawn(K_DESIRIS, 0, -6); Haz& h = w.h[0]; h = Haz(); h.on = 1; h.kind = H_HOLE; h.x = 6; h.z = 6; h.r = 1.15f; h.t = 600; w.step(Input(), nullptr); CHECK(w.hurtsTaken == 1); }
+    { World w; w.ice = 1; w.b.round = 10; w.p.z = 6; Enemy* e = w.spawn(K_DESIRIS, 0, -3, 36); CHECK(e != nullptr); const int hp = e->hp; int held = 0; for (int i = 0; i < 60 * 12; i++) { w.p.inv = 999; Haz& h = w.h[0]; h = Haz(); h.on = 1; h.kind = H_HOLE; h.x = e->x; h.z = e->z; h.r = 1.15f; h.t = 500; w.step(Input(), nullptr); held += e->st == E_STUN; } CHECK(held == 0 && e->hp == hp); }
+    { World w; w.ice = 1; w.b.round = 10; w.p.z = 6; Enemy* e = w.spawn(K_DESIRIS, 0, -3, 36); for (int i = 0; i < 40; i++) w.step(Input(), nullptr); Bomb& q = w.o[0]; q = Bomb(); q.on = 1; q.x = e->x; q.z = e->z; q.t = 1; w.step(Input(), nullptr); bool hole = false; for (const Haz& h : w.h) hole |= h.on && h.kind == H_HOLE; CHECK(hole); CHECK(e->st == E_STUN || e->dazed()); }
+}
 void desirisHelpsWhoeverInsists() {
     for (int help = 0; help < 2; help++) { World w; w.ice = 1; w.help = (uint8_t)help; w.p.x = 0; w.p.z = 5; w.p.hp = 99; Enemy* e = w.spawn(K_SPIROLO, 0, -4); CHECK(e != nullptr); int holes = 0, trips = 0; bool under = false;
         for (int i = 0; i < 60 * 30; i++) { std::vector<Ev> ev; w.p.inv = 999; w.step(Input(), &ev); for (const Ev& q : ev) { if (q.k == EV_HOLE) { holes++; under |= std::hypot(q.x - w.p.x, q.z - w.p.z) < 1.4f; } trips += q.k == EV_TRIP; } }
@@ -726,6 +732,7 @@ void test_solstice() {
         {"desirisHelpsWhoeverInsists", desirisHelpsWhoeverInsists},
         {"theIceHolds", theIceHolds},
         {"spiroloLearns", spiroloLearns},
+        {"theHolesAreForClareAlone", theHolesAreForClareAlone},
         {"theRibbonsHold", theRibbonsHold},
         {"theStrawManIsWhereSheSaw", theStrawManIsWhereSheSaw},
         {"theRushGoesThrough", theRushGoesThrough},
