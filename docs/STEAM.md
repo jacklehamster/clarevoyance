@@ -93,7 +93,7 @@ Action-Adventure, Story Rich, Stylized, Atmospheric, Surreal, Fantasy, Magic, Fe
 
 ## What Steam asks about AI (to be told as it is)
 
-Pre-generated: This game was made with an AI assistant (Claude), under the direction of its author. The assistant wrote the program and, with the author, the texts and their translation. The drawings, the bodies and the stitches are not made by an image generator: they are drawn by programs that the assistant wrote and that the author directed and corrected. The short voices of some passers-by are synthetic (Piper). The music is composed by the author.
+Pre-generated: This game was made with an AI assistant (Claude), under the direction of its author. The assistant wrote the program and, with the author, the texts and their translation. The drawings, the bodies and the stitches are not made by an image generator: they are drawn by programs that the assistant wrote and that the author directed and corrected. The voices of some secondary characters are synthetic (made beforehand with Piper, an open speech program). The music is composed by the author.
 
 Live-generated: none. Nothing is generated while one plays, and the game never goes online.
 
@@ -108,8 +108,9 @@ Live-generated: none. Nothing is generated while one plays, and the game never g
 
 - `docs/steam/*.png`: `tools/steam` (`big.py`, `spell.py`, `logo.py`, `cap.py`). On the cover ONLY, Clare has no braid, Desiris is darker, and her
   spell is a needle of ice with its thread of light (`COVER=1`): with a braid, pale hair and a snowflake, the user found that they looked a little like Frozen.
-- `docs/steam/screenshots`: English, and `_french`. First the ghosts, then the scarecrow with his sickle, the whale, the twins.
-- the trailer: `tools/steam/trailer.py` (its films are too big for the repository). The music strikes as the sickle falls; it ends with the man who is "not from here", and then the title.
+- Steam wants the title on at least a third of each capsule: `logo.py` sews taller letters for the tall pictures (`logo_v`, `logo_l`).
+- `docs/steam/screenshots`: English, and `_french`. First the whale, then the ghosts, the scarecrow with his sickle, the twins.
+- the trailer: `tools/steam/trailer.py` (its films are too big for the repository). The music is the game's own, Knights, in bars that do not repeat (136 to 167, then 200 to 207: the user found bars 176 and after repetitive), and it strikes as the sickle falls. Then silence: the man who is "not from here" says his two lines WHOLE, aloud, and he alone (the user's idea), and then the title. The user loves the silence and the end: keep them.
 
 ## What only the author can do
 

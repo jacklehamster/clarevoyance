@@ -31,8 +31,8 @@ def tone(im,mul=(1,1,1),dark=0,floor=(14,8,40),start=.45,amount=.8):
 def put(o,m,x,y,glow=(255,190,110),g=18,shade=.55):
     a=m.split()[3]; pad=g*4; q=Image.new('L',(m.width+2*pad,m.height+2*pad)); q.paste(a,(pad,pad)); b=q.filter(ImageFilter.GaussianBlur(g)); sh=Image.new('RGB',q.size,(10,5,30)); o.paste(sh,(x-pad+g//2,y-pad+g//2),b.point(lambda v:int(v*shade)))
     e=ImageChops.subtract(q.filter(ImageFilter.GaussianBlur(max(1,g//4))),q).point(lambda v:min(255,int(v*1.5))); o.paste(Image.new('RGB',q.size,glow),(x-pad,y-pad),e); o.paste(m.convert('RGB'),(x,y),a)
-def title(o,w,cx,bottom,stack=False):
-    t=logo_s if stack else logo_w; t=t.resize((int(w),int(t.height*w/t.width)),L); x=int(cx-w/2); y=int(bottom-t.height); a=t.split()[3]; g=max(4,int(w/60)); q=Image.new('L',(t.width+g*8,t.height+g*8)); q.paste(a,(g*4,g*4)); o.paste(Image.new('RGB',q.size,(8,4,28)),(x-g*4,y-g*4),q.filter(ImageFilter.GaussianBlur(g)).point(lambda v:int(v*.75))); o.paste(t.convert('RGB'),(x,y),a)
+def title(o,w,cx,bottom,stack=False,t=None):
+    t=t or (logo_s if stack else logo_w); t=t.resize((int(w),int(t.height*w/t.width)),L); x=int(cx-w/2); y=int(bottom-t.height); a=t.split()[3]; g=max(4,int(w/60)); q=Image.new('L',(t.width+g*8,t.height+g*8)); q.paste(a,(g*4,g*4)); o.paste(Image.new('RGB',q.size,(8,4,28)),(x-g*4,y-g*4),q.filter(ImageFilter.GaussianBlur(g)).point(lambda v:int(v*.75))); o.paste(t.convert('RGB'),(x,y),a)
 def floor(o,start,amount=.8,end=1):
     a=np.array(o,np.float32); h=a.shape[0]; t=(np.clip((np.arange(h)/h-start)/(end-start),0,1)**.9*amount).clip(0,1)[:,None,None]; return Image.fromarray((a*(1-t)+np.array((12,7,36))*t).astype(np.uint8))
 def man(o,h,x,y,day=(255,238,206)):
@@ -51,16 +51,16 @@ def three(o,hc,xc,yc,hd,xd,yd,hm=0,ym=0,xm=None,gx=-.10,gy=-.03,fade=None,sp=Non
     man(o,hm,(o.width*.5 if xm is None else xm)-hm*.415,ym)
     if fade: o=floor(o,*fade)
     sew_on(o,'D',int(hd),xd,yd); sew_on(o,'C',int(hc),xc,yc); return spell(o,*sp) if sp else o
-def wide(w,h,lw,lb,sx=.618,sy=.60,sh=.56,xm=.462,xc=.0,xd=.60,hc=1.02,hd=.95,yc=.08,yd=.055,hm=.95,ym=-.01):
-    o=tone(back(w,h,cx=.35),start=.5,amount=.6); o=three(o,h*hc,w*xc,h*yc,h*hd,w*xd,h*yd,h*hm,h*ym,w*xm,sp=(h*sh,w*sx,h*sy)); o=floor(o,.60,.97); title(o,w*lw,w*.5,h*lb); return o
-def header(): return wide(920*2,430*2,.64,.965).resize((920,430),L)
-def main(): return wide(1232*2,706*2,.72,.955,xc=-.055,xd=.575,hc=.93,hd=.88,yd=.115,yc=.13,hm=.90,ym=.0,sx=.615,sy=.605,sh=.52,xm=.455).resize((1232,706),L)
+def wide(w,h,lw,lb,lo,dark=(.52,1.,.86),sx=.618,sy=.60,sh=.56,xm=.462,xc=.0,xd=.60,hc=1.02,hd=.95,yc=.08,yd=.055,hm=.95,ym=-.01):
+    o=tone(back(w,h,cx=.35),start=.5,amount=.6); o=three(o,h*hc,w*xc,h*yc,h*hd,w*xd,h*yd,h*hm,h*ym,w*xm,sp=(h*sh,w*sx,h*sy)); o=floor(o,*dark); title(o,w*lw,w*.5,h*lb,t=lo); return o
+def header(): return wide(920*2,430*2,.93,.975,logo_h,dark=(.55,1.,.87),hc=.86,hd=.80,yc=.02,yd=.0,hm=.78,xc=.03,xd=.60,sx=.60,sy=.44,sh=.44,xm=.47).resize((920,430),L)
+def main(): return wide(1232*2,706*2,.93,.97,logo_m,xc=-.02,xd=.575,hc=.82,hd=.78,yd=.045,yc=.055,hm=.80,ym=-.01,sx=.60,sy=.47,sh=.44,xm=.46).resize((1232,706),L)
 def small():
     w,h=924,348; o=tone(back(w,h,cx=.5),(.62,.55,.75),start=.3,amount=.6); title(o,w*.975,w*.5,h*.5+(w*.975*logo_w.height/logo_w.width)/2); return o.resize((462,174),L)
-def tall(w,h,lw,lb,hc=.62,yc=.235,hm=.56,ym=.0,xc=-.13,xd=.43,sx=.475,sy=.585):
-    o=tone(back(w,h,cx=.12),start=.4,amount=.5); o=three(o,h*hc,w*xc,h*yc,h*hc*.97,w*xd,h*(yc-.005),h*hm,h*ym,fade=(ym+hm*.84,1.0,ym+hm*.99),sp=(h*.46,w*sx,h*sy)); o=floor(o,.62,1.0,.82); title(o,w*lw,w*.5,h*lb,True); return o
-def vertical(): return tall(748*2,896*2,.95,.965).resize((748,896),L)
-def library(): return tall(600*2,900*2,.95,.955,hc=.55,yc=.275,hm=.53,ym=.02,xc=-.14,xd=.41).resize((600,900),L)
+def tall(w,h,lw,lb,dark=(.53,1.,.68),hc=.62,yc=.235,hm=.56,ym=.0,xc=-.13,xd=.43,sx=.475,sy=.585,lo=None):
+    o=tone(back(w,h,cx=.12),start=.4,amount=.5); o=three(o,h*hc,w*xc,h*yc,h*hc*.97,w*xd,h*(yc-.005),h*hm,h*ym,fade=(ym+hm*.84,1.0,ym+hm*.99),sp=(h*.46,w*sx,h*sy)); o=floor(o,*dark); title(o,w*lw,w*.5,h*lb,t=lo or logo_v); return o
+def vertical(): return tall(748*2,896*2,.95,.975,hc=.56,yc=.135,hm=.49,ym=-.03,sy=.455,xc=-.10,xd=.45).resize((748,896),L)
+def library(): return tall(600*2,900*2,.95,.975,dark=(.51,1.,.655),hc=.50,yc=.155,hm=.43,ym=.004,xc=-.11,xd=.43,sy=.445,lo=logo_l).resize((600,900),L)
 def hero():
     w,h=3840,1240; o=tone(back(w,h,cx=.5,top=.0),start=.6,amount=.5); return three(o,h*1.0,w*.215,h*.10,h*.98,w*.51,h*.09,h*.90,h*.0,xm=w*.492,sp=(h*.50,w*.508,h*.775))
 def background(): return tone(back(1438,810,cx=.4),(.42,.36,.62),start=.2,amount=.85)
@@ -69,5 +69,5 @@ def icon(n=512):
     e=np.array(m.filter(ImageFilter.GaussianBlur(1)),np.float32); y,x=np.mgrid[0:s,0:s]; ring=Image.new('L',(s,s),0); ImageDraw.Draw(ring).rounded_rectangle((24,24,s-24,s-24),200,outline=255,width=34); k=(np.sin((x+y*.9)*2*np.pi/46)*.5+.5)[...,None]; col=np.array((120,70,20))*(1-k)+np.array((250,200,100))*k; o.paste(Image.fromarray(col.astype(np.uint8)),(0,0),ring); o.putalpha(m); return o.resize((n,n),L)
 ALL=dict(header_920x430=header,small_462x174=small,main_1232x706=main,vertical_748x896=vertical,library_600x900=library,hero_3840x1240=hero,background_1438x810=background,icon_512=icon)
 if __name__=='__main__':
-    logo_w=Image.open('logo.png'); logo_s=Image.open('logo_stack.png')
+    logo_w=Image.open('logo.png'); logo_s=Image.open('logo_stack.png'); logo_h,logo_m,logo_v,logo_l=[Image.open(f'logo_{k}.png') for k in 'hmvl']
     for n in sys.argv[1:] or ALL: ALL[n]().save(f'out/{n}.png'); print(n)

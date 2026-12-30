@@ -15,7 +15,7 @@ PART=2/4 makes one quarter of them, to run four side by side."""
 import io, json, os, re, subprocess, sys, tempfile, wave
 import numpy as np
 from piper_tts import PiperVoice, SynthesisConfig
-from lines import lines, clip
+from lines import lines, clip, WHOLE
 MODEL = dict(fr='fr_FR-mls-medium', en='en_GB-vctk-medium')
 SAMPLE = dict(fr='Bonjour, je vous attendais depuis ce matin.', en='Good morning, I have been waiting for you.')
 # who: (f woman, m man, c child, from the lowest voice 0 to the highest 1, how fast, how much higher than the speaker really is)
@@ -40,6 +40,7 @@ def say(v, text, who, slow=1.0):
     with wave.open(b, 'wb') as w: v.synthesize_wav(text, w, syn_config=SynthesisConfig(speaker_id=who, length_scale=slow, noise_scale=.6, noise_w_scale=.7))
     b.seek(0)
     with wave.open(b) as w: return np.frombuffer(w.readframes(w.getnframes()), np.int16).astype(np.float32) / 32768, w.getframerate()
+SHORT = 60                                # letters: a longer sentence needs no tail
 TAIL = 'je vous attendais depuis ce matin, et je suis bien content de vous revoir ici.'
 RULER, TRIES, MORE, NEAR, WRONG = dict(fr='Thomas', en='Daniel'), 4, 16, .70, .90      # still farther than NEAR after TRIES: go on, up to MORE; farther than WRONG: rather silent
 def within(v, text, who, slow):
@@ -56,6 +57,15 @@ def within(v, text, who, slow):
         if j - i >= 7 and .4 * want < i < 2.2 * want: out.append(a[:(i + 5) * h])
         i = max(j, i + 1)
     return out
+PAUSE = .42                              # seconds, between two sentences of somebody who says all of his line
+def best_of(v, words, who, slow, lang, models):
+    r = kept(words, lang, models); hz = v.config.sample_rate; best = (9, None)
+    for t in range(MORE):
+        if t >= TRIES and best[0] < NEAR: break
+        for x in within(v, words, who, slow) if lang == 'fr' and len(words) < SHORT else [say(v, words, who, slow)[0]]:
+            x = trim(x, hz); d = far(shape(x), r)
+            if d < best[0]: best = (d, x)
+    return best
 def ruler(text, lang):
     with tempfile.TemporaryDirectory() as d:
         subprocess.run(['say', '-v', RULER[lang], '-o', d + '/r.wav', '--data-format=LEI16@22050', text], check=True)
@@ -98,12 +108,11 @@ if __name__ == '__main__':
             text, words = (fr, b) if lang == 'fr' else (en, a)
             if not words or (only and n not in only) or q % parts != part - 1: continue
             words = re.sub(r'\bShh+\b', 'Shush', words).lstrip('. ')          # it would spell the letters
-            _, _, speed, up = CAST[n]; r = kept(words, lang, models); hz = v.config.sample_rate; best = (9, None)
-            for t in range(MORE):
-                if t >= TRIES and best[0] < NEAR: break
-                for x in within(v, words, who[n], up / speed) if lang == 'fr' else [say(v, words, who[n], up / speed)[0]]:
-                    x = trim(x, hz); d = far(shape(x), r)
-                    if d < best[0]: best = (d, x)
+            _, _, speed, up = CAST[n]; hz = v.config.sample_rate
+            if n in WHOLE:                               # sentence by sentence: the best try of each
+                got = [best_of(v, p.strip(), who[n], up / speed, lang, models) for p in re.findall(r'[^.!?]+[.!?]+', words)]; gap = np.zeros(int(PAUSE * hz * up), np.float32)
+                best = (max(d for d, _ in got), None if any(x is None for _, x in got) else np.concatenate([y for _, x in got for y in (x, gap)][:-1]))
+            else: best = best_of(v, words, who[n], up / speed, lang, models)
             d, x = best; worst.append((d, lang, n, words))
             f = f'{out}/{clip(lang, text)}.mp3'
             if x is None or d > WRONG:
