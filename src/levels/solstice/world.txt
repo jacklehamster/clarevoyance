@@ -2411,13 +2411,9 @@ page off
 wait .6
 !dad page dad
 !dad wait .5
-!dad think There is a black ribbon across the corner. And a candle, blown out. | Il y a un ruban noir en travers du coin. Et une bougie éteinte.
+!dad think Somebody has put a ribbon on it. It is pretty. | Quelqu'un y a mis un ruban. C'est joli.
 !dad wait 4.0
 !dad page off
-!dad wait .5
-!dad say desiris [sad] DESIRIS WINTER | DESIRIS WINTER : One puts it there for those who will not come back. | On le met pour ceux qui ne reviendront pas.
-!dad wait .6
-!dad line [sad] Then he is dead here too. | Alors il est mort ici aussi.
 !dad wait .9
 bars 0
 let dad 1

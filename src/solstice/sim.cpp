@@ -722,8 +722,10 @@ bool wave(World& w, Enemy& e, const Enemy& m, std::vector<Ev>* ev) {
     if (e.st != E_ENTER && e.wary <= 0) for (const Haz& h : w.h) if (h.on && h.kind == H_RING && !icy(w, h) && ringAt(h) > 0 && h.t > RING_T - SAME_WAVE + 1) { e.wary = SAME_WAVE; if (e.x0++ % WAVE_FELLS == WAVE_FELLS - 1) break;
         const int in = std::max(HER_GLIDE, (int)((hyp(e.x - h.x, e.z - h.z) - ringAt(h) + RING_FROM) / RING_SPEED * HZ));   /* RING_FROM: hers is that wide as it leaves */ face(e, m.x, m.z); set(e, E_WIND); e.atk = ANSWERS; hazard(w, e.x, e.z, RING_FAR, RING_T + in, H_RING, (int)(&e - w.e)); return true; }
     if (m.st != E_STUN || m.t < FROZEN - SHOCK_WARN || e.st == E_ENTER) return false; if (e.st != E_MOVE) set(e, E_MOVE); face(e, m.x, m.z); if (d < ICE_BREAKS) go(w, e, dx / d, dz / d, HUNT_SPEED); return true; }
-void beside(World& w, int i, std::vector<Ev>* ev) {
-    Enemy& e = w.e[i]; Player& p = w.p; e.t++; if (e.cd > 0) e.cd--; Enemy* k = nullptr; for (Enemy& o : w.e) if (o.on && !o.lie && !o.nobody() && o.st != E_DEAD && o.kind != K_BONE) k = &o; const bool hers = k && k->kind == K_MAD;
+Enemy* herFoe(World& w) { Enemy* k = nullptr; for (Enemy& o : w.e) if (o.on && !o.lie && !o.nobody() && !o.friendly() && o.st != E_DEAD && o.kind != K_BONE) k = &o; return k; }   // the one whom she fights beside Clare
+bool inTheAir(const Enemy& e) { return e.st == E_HURT && e.t < HER_FLIES; }
+void fightsOn(World& w, int i, std::vector<Ev>* ev) {
+    Enemy& e = w.e[i]; Player& p = w.p; e.t++; if (e.cd > 0) e.cd--; Enemy* k = herFoe(w); const bool hers = k && k->kind == K_MAD;
     if (e.st == E_IDLE || !k || w.truce || p.st == P_DEAD) { w.herT = 0; e.evade = 0; if (k) face(e, k->x, k->z); if (e.st != E_IDLE) set(e, E_MOVE); return; }
     if (e.st == E_HURT) { if (e.t < HER_FLIES) { const float u = 1 - e.t / (float)HER_FLIES; e.x += e.tx * u; e.z += e.tz * u; keepIn(w.b, e.x, e.z, E_R); } if (e.t >= (hers ? HER_KNEELS_FURIOUS : HER_KNEELS)) { set(e, E_MOVE); e.cd = hers ? 0 : ALLY_REST; } return; }
     if (e.evade > 0) { const float q = 1.f / e.evade--; e.x += (e.tx - e.x) * q; e.z += (e.tz - e.z) * q; face(e, k->x, k->z); return; }
@@ -743,6 +745,8 @@ void beside(World& w, int i, std::vector<Ev>* ev) {
     case E_WIND: if (e.t >= ALLY_WIND) { set(e, E_STRIKE); emit(ev, EV_HOLE, e.tx, e.tz); } return;
     case E_STRIKE: if (e.t >= 12) set(e, E_RECOVER); return;
     default: if (e.t >= ALLY_REST) { set(e, E_MOVE); e.cd = ALLY_CD; } return; } }
+
+void beside(World& w, int i, std::vector<Ev>* ev) { fightsOn(w, i, ev); Enemy& e = w.e[i]; const Enemy* k = herFoe(w); if (k && k->kind == K_MAD && !inTheAir(e)) face(e, k->x, k->z); }   // whatever she is doing, she looks at the Doctor: this fight is hers
 
 // The great techniques: patterns that look at nobody. Whatever Clare does, they fall where they were going to fall: every ghost is golden.
 const int READ_TIMES = 7, READ_GAP = 38, READ_FAST = 28, READ_STEPS = 3, READ_LATE = 5; const float READ_R = 1.15f;   // the King: how often he reads her, ticks between, and once he is half beaten; swords along the way she goes, ticks from one to the next
@@ -801,7 +805,7 @@ void lies(World& w) {
     const LieBody b = lieBody(w, w.lieTrue, v.gap); he->x = b.x; he->z = b.z; }
 void grandStep(World& w, std::vector<Ev>* ev) {
     if (w.grand == K_DESIRIS && slapStep(w, ev)) return;
-    const int t = w.grandT++, kind = w.grand; for (Enemy& e : w.e) if (e.on) { if (e.flash > 0) e.flash--; if (e.seen > 0) e.seen--; if (e.evade > 0) e.evade--; if (e.st == E_DEAD) { if (++e.t > 80) e.on = 0; } else face(e, w.p.x, w.p.z); }
+    const int t = w.grandT++, kind = w.grand; for (Enemy& e : w.e) if (e.on) { if (e.flash > 0) e.flash--; if (e.seen > 0) e.seen--; if (e.evade > 0) e.evade--; if (e.st == E_DEAD) { if (++e.t > 80) e.on = 0; } else if (const Enemy* m = e.friendly() ? herFoe(w) : nullptr) { if (!inTheAir(e)) face(e, m->x, m->z); } else face(e, w.p.x, w.p.z); }   // an enemy looks at Clare; Desiris never takes her eyes off whoever she fights (the user)
     if (kind == K_DESIRIS && t < grandLast(kind, w.grandVar) + GRAND_LEAD) iceBlow(w, ev);
     const float cx = w.b.round > 0 ? 0 : (w.b.x0 + w.b.x1) * .5f, cz = w.b.round > 0 ? 0 : (w.b.z0 + w.b.z1) * .5f, hx = w.b.round > 0 ? w.b.round : (w.b.x1 - w.b.x0) * .5f, hz = w.b.round > 0 ? w.b.round : (w.b.z1 - w.b.z0) * .5f;
     if (kind == K_AMBLICO) lies(w);

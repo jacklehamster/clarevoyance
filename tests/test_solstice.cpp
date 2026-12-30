@@ -294,6 +294,13 @@ void theDoctorIsDrivenIntoTheCold() {
     std::printf("solstice: of 108 waves of the Doctor, Desiris answers %d and %d throw her; standing still Clare is wounded %d times and held %d times out of 72; leaping, nothing touches her %d times out of 36 (wounded %d); %d times he is rattled\n", answers, thrown, wounds, held, over, cut, rattled);
     CHECK(thrown >= 24); CHECK(answers >= 60); CHECK(wounds > 60); CHECK(held > 20); CHECK(over >= 24); CHECK(cut <= 2); CHECK(rattled >= 40); (void)both; }
 
+// This fight is hers: whatever Desiris is doing, and all through the great technique, she looks at the Doctor and never at Clare. (Only while she flies backwards she does not turn in the air.)
+void sheNeverLooksAway() {
+    int seen = 0, grand = 0, floor = 0; for (int seed = 1; seed <= 6; seed++) { World w; w.rng = seed * 7919; w.b.round = 9; w.p.z = 4; w.spawn(K_MAD, 0, -3); w.join(-4, -2);
+        for (int i = 0; i < 90 * HZ; i++) { if (i % (30 * HZ) == 8 * HZ) w.startGrand(K_MAD, i > 40 * HZ); w.p.hp = PLAYER_HP; w.e[0].hp = w.e[0].hpMax; w.step(mashPlay(w), nullptr); const Enemy &m = w.e[0], &e = w.e[1]; if (e.st == E_HURT && e.t < 30) continue; seen++; grand += w.grand != 0; floor += e.st == E_HURT;
+            CHECK(std::fabs(std::remainder(e.yaw - std::atan2(m.x - e.x, m.z - e.z), 6.2831853f)) < .2f); } }
+    std::printf("solstice: Desiris looks at the Doctor for %d ticks, %d of them in the great technique, %d on the ground\n", seen, grand, floor); CHECK(grand > 3000 && floor > 1000); }
+
 // Darius and his cat. The man is not the wizard: struck at, he draws back (he runs, he never vanishes) and the ground throws Clare on her back. The cat strolls about as long as nobody minds him;
 // struck, he stays near his man, and nothing reaches him in that circle.
 void theCatIsTheWizard() {
@@ -767,6 +774,7 @@ void test_solstice() {
         {"nobodyTouchesHiri", nobodyTouchesHiri},
         {"theWitchAndTheDoctor", theWitchAndTheDoctor},
         {"theDoctorIsDrivenIntoTheCold", theDoctorIsDrivenIntoTheCold},
+        {"sheNeverLooksAway", sheNeverLooksAway},
         {"theCatIsTheWizard", theCatIsTheWizard},
         {"theBoarBreaksItself", theBoarBreaksItself},
         {"theBearSleepsByHalves", theBearSleepsByHalves}, {"theWolfFearsTheLight", theWolfFearsTheLight},
