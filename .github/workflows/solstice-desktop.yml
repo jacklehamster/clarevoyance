@@ -48,9 +48,9 @@ jobs:
       - name: A software OpenGL, for this machine only
         shell: bash
         run: |
-          /c/msys64/usr/bin/bash -lc "pacman -Sy --noconfirm mingw-w64-x86_64-mesa"
+          /c/msys64/usr/bin/bash -lc "pacman -Sy --noconfirm mingw-w64-ucrt-x86_64-mesa"
           mkdir try && cp -r Solstice/. "try/"
-          cp /c/msys64/mingw64/bin/*.dll try/
+          cp /c/msys64/ucrt64/bin/*.dll try/
       - name: Play it
         shell: bash
         env: { SOL_MUTE: 1, GALLIUM_DRIVER: llvmpipe }
