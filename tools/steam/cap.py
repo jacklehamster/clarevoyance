@@ -1,5 +1,5 @@
 """Every picture of the store, from the game's own portraits (the user: they are the best of its art). cap.py [name...]
-Work in an empty folder: big.py clare determined C.png, clare surprised G.png (both with ALONE=1), desiris calm D.png, doctor calm M.png, then
+Work in an empty folder: big.py clare determined C.png, clare surprised G.png (both with ALONE=1), desiris calm D.png, doctor calm M.png, spell.py H.png, then
 logo.py, and one frame of the sunset (chapter 0, `place edge`), 3840 wide and without text, as f/sky/s00390.png."""
 import sys, warnings; warnings.filterwarnings('ignore')
 from PIL import Image, ImageFilter, ImageChops, ImageDraw
@@ -38,23 +38,31 @@ def floor(o,start,amount=.8,end=1):
 def man(o,h,x,y,day=(255,238,206)):
     """the elegant man: nobody sewed him. No cord; a daylight that is not of this sky"""
     m=bust('M',int(h)); x,y=int(x),int(y); g=max(4,int(h/22)); a=m.split()[3]; q=Image.new('L',(m.width+g*8,m.height+g*8)); q.paste(a,(g*4,g*4)); e=q.filter(ImageFilter.GaussianBlur(g*1.5)); o.paste(Image.new('RGB',q.size,(26,10,62)),(x-g*4,y-g*4),e.point(lambda v:int(v*.9))); w=max(1,int(h/260)); e=q.filter(ImageFilter.GaussianBlur(w*2)); o.paste(Image.new('RGB',q.size,day),(x-g*4,y-g*4),e.point(lambda v:min(255,int(v*1.2)))); o.paste(m.convert('RGB'),(x,y),a)
-def three(o,hc,xc,yc,hd,xd,yd,hm=0,ym=0,xm=None,gx=-.10,gy=-.03,fade=None):
+def spell(o,h,x,y):
+    """the hand of Desiris (spell.py), open round a snowflake: h, how tall the picture of the hand is; x, y: where the flake turns"""
+    m=Image.open('H.png'); k=h/m.height; m=m.resize((int(m.width*k),int(h)),L); fx,fy=int(300/960*m.width),int(250/688*m.height); X,Y=int(x-fx),int(y-fy); n=int(h*.40); q=int(h*.95)
+    d=Image.new('L',(m.width,m.height)); d.paste(m.split()[3]); sh=Image.new('L',o.size); sh.paste(d,(X+int(h*.012),Y+int(h*.016))); sh=sh.filter(ImageFilter.GaussianBlur(h*.022)); o.paste(Image.new('RGB',o.size,(14,8,46)),(0,0),sh.point(lambda v:int(v*.6)))
+    o.paste(m.convert('RGB'),(X,Y),m.split()[3]); f=Image.open('H_flake.png').resize((n,n),L); box=(int(x)-q//2,int(y)-q//2)
+    a=Image.new('L',(q,q)); a.paste(f,((q-n)//2,(q-n)//2)); r=Image.radial_gradient('L').resize((q,q)).point(lambda v:int(max(0,1-v/180)**2.0*200)); g=ImageChops.add(a.filter(ImageFilter.GaussianBlur(h*.022)).point(lambda v:min(255,int(v*2.0))),r)
+    dk=Image.radial_gradient('L').resize((q,q)).point(lambda v:int(max(0,1-v/170)**1.2*210)); o.paste(Image.new('RGB',(q,q),(22,14,78)),box,dk); o.paste(m.convert('RGB'),(X,Y),m.split()[3])      # a little night round it, behind her fingers
+    base=o.crop((box[0],box[1],box[0]+q,box[1]+q)); lit=ImageChops.screen(base,Image.merge('RGB',[g.point(lambda v,c=c:int(v*c)) for c in (.42,.72,1)])); lit.paste((244,252,255),(0,0),a); o.paste(lit,box); return o
+def three(o,hc,xc,yc,hd,xd,yd,hm=0,ym=0,xm=None,gx=-.10,gy=-.03,fade=None,sp=None):
     """the two of them, and he in the middle, behind. (Her ghost was tried beside her: too small to be understood, the user found)"""
     man(o,hm,(o.width*.5 if xm is None else xm)-hm*.415,ym)
     if fade: o=floor(o,*fade)
-    sew_on(o,'D',int(hd),xd,yd); sew_on(o,'C',int(hc),xc,yc); return o
-def wide(w,h,lw,lb,xc=.0,xd=.59,hc=1.02,hd=.97,yc=.08,yd=.055,hm=1.04,ym=-.01):
-    o=tone(back(w,h,cx=.35),start=.5,amount=.6); o=three(o,h*hc,w*xc,h*yc,h*hd,w*xd,h*yd,h*hm,h*ym); o=floor(o,.56,.95); title(o,w*lw,w*.5,h*lb); return o
+    sew_on(o,'D',int(hd),xd,yd); sew_on(o,'C',int(hc),xc,yc); return spell(o,*sp) if sp else o
+def wide(w,h,lw,lb,sx=.618,sy=.60,sh=.56,xm=.462,xc=.0,xd=.60,hc=1.02,hd=.95,yc=.08,yd=.055,hm=.95,ym=-.01):
+    o=tone(back(w,h,cx=.35),start=.5,amount=.6); o=three(o,h*hc,w*xc,h*yc,h*hd,w*xd,h*yd,h*hm,h*ym,w*xm,sp=(h*sh,w*sx,h*sy)); o=floor(o,.60,.97); title(o,w*lw,w*.5,h*lb); return o
 def header(): return wide(920*2,430*2,.64,.965).resize((920,430),L)
-def main(): return wide(1232*2,706*2,.72,.955,xc=-.05,xd=.56,hc=.93,hd=.88,yd=.115,yc=.13,hm=.98,ym=-.01).resize((1232,706),L)
+def main(): return wide(1232*2,706*2,.72,.955,xc=-.055,xd=.575,hc=.93,hd=.88,yd=.115,yc=.13,hm=.90,ym=.0,sx=.615,sy=.605,sh=.52,xm=.455).resize((1232,706),L)
 def small():
     w,h=924,348; o=tone(back(w,h,cx=.5),(.62,.55,.75),start=.3,amount=.6); title(o,w*.975,w*.5,h*.5+(w*.975*logo_w.height/logo_w.width)/2); return o.resize((462,174),L)
-def tall(w,h,lw,lb,hc=.62,yc=.235,hm=.56,ym=.0,xc=-.13,xd=.43):
-    o=tone(back(w,h,cx=.12),start=.4,amount=.5); o=three(o,h*hc,w*xc,h*yc,h*hc*.97,w*xd,h*(yc-.005),h*hm,h*ym,fade=(ym+hm*.84,1.0,ym+hm*.99)); o=floor(o,.62,1.0,.82); title(o,w*lw,w*.5,h*lb,True); return o
+def tall(w,h,lw,lb,hc=.62,yc=.235,hm=.56,ym=.0,xc=-.13,xd=.43,sx=.475,sy=.585):
+    o=tone(back(w,h,cx=.12),start=.4,amount=.5); o=three(o,h*hc,w*xc,h*yc,h*hc*.97,w*xd,h*(yc-.005),h*hm,h*ym,fade=(ym+hm*.84,1.0,ym+hm*.99),sp=(h*.46,w*sx,h*sy)); o=floor(o,.62,1.0,.82); title(o,w*lw,w*.5,h*lb,True); return o
 def vertical(): return tall(748*2,896*2,.95,.965).resize((748,896),L)
 def library(): return tall(600*2,900*2,.95,.955,hc=.55,yc=.275,hm=.53,ym=.02,xc=-.14,xd=.41).resize((600,900),L)
 def hero():
-    w,h=3840,1240; o=tone(back(w,h,cx=.5,top=.0),start=.6,amount=.5); return three(o,h*1.0,w*.215,h*.10,h*.98,w*.51,h*.09,h*1.04,-h*.01,xm=w*.495)
+    w,h=3840,1240; o=tone(back(w,h,cx=.5,top=.0),start=.6,amount=.5); return three(o,h*1.0,w*.215,h*.10,h*.98,w*.51,h*.09,h*.90,h*.0,xm=w*.492,sp=(h*.60,w*.508,h*.70))
 def background(): return tone(back(1438,810,cx=.4),(.42,.36,.62),start=.2,amount=.85)
 def icon(n=512):
     s=1024; o=tone(back(s,s,cx=.02,zoom=1.0),(.9,.85,1),start=.5,amount=.5); sew_on(o,'C',1380,-150,40); m=Image.new('L',(s,s),0); ImageDraw.Draw(m).rounded_rectangle((24,24,s-24,s-24),200,fill=255); r=logo.rope_frame(s,24,200) if hasattr(logo,'rope_frame') else None
