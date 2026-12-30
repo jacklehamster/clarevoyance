@@ -32,7 +32,7 @@ def line(t,size,track,dark,light,shade=(8,6,28)):
 def crop(a): im=Image.fromarray(a.clip(0,255).astype(np.uint8),'RGBA'); return im.crop(im.getbbox())
 def make(size=300,stack=False):
     top=crop(line('CLAREVOYANCE',size,size*.02,(150,158,214),(255,252,240))); s2=int(size*.50); bot=crop(line('SOLSTICE',s2,s2*.62,(176,92,20),(255,214,110)))
-    if stack: top=crop(line('CLARE',size,size*.02,(150,158,214),(255,252,240))); mid=crop(line('VOYANCE',int(size*.735),size*.012,(150,158,214),(255,252,240))); bot=crop(line('SOLSTICE',int(size*.40),size*.17,(176,92,20),(255,214,110))); parts=[top,mid,bot]; gap=[-.02,.06]
+    if stack: s2=int(size*.80); bot=crop(line('SOLSTICE',s2,s2*.42,(176,92,20),(255,214,110))); parts=[top,bot]; gap=[.05]      # for the tall pictures: the name is never cut in two (the user)
     else: parts=[top,bot]; gap=[.0]
     W=max(p.width for p in parts); H=sum(p.height for p in parts)+int(sum(gap)*size); o=Image.new('RGBA',(W,H)); y=0
     for p,g in zip(parts,gap+[0]): o.alpha_composite(p,((W-p.width)//2,y)); y+=p.height+int(g*size)

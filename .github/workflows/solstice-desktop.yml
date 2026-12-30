@@ -22,7 +22,10 @@ jobs:
       - name: Build
         shell: cmd
         run: |
-          for /f "usebackq delims=" %%i in (`"%ProgramFiles(x86)%\Microsoft Visual Studio\Installer\vswhere.exe" -latest -property installationPath`) do call "%%i\VC\Auxiliary\Build\vcvars64.bat"
+          for /f "usebackq delims=" %%i in (`"%ProgramFiles(x86)%\Microsoft Visual Studio\Installer\vswhere.exe" -latest -property installationPath`) do set "VS=%%i"
+          call "%VS%\VC\Auxiliary\Build\vcvars64.bat"
+          if exist "%VS%\VC\Tools\Llvm\x64\bin\clang-cl.exe" set "PATH=%VS%\VC\Tools\Llvm\x64\bin;%PATH%"
+          clang-cl --version
           cmake -S packaging/solstice -B build-win -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_CXX_COMPILER=clang-cl -DCMAKE_TOOLCHAIN_FILE="%VCPKG_INSTALLATION_ROOT%/scripts/buildsystems/vcpkg.cmake" -DVCPKG_TARGET_TRIPLET=x64-windows-static || exit /b 1
           cmake --build build-win || exit /b 1
           dumpbin /dependents build-win\solstice.exe

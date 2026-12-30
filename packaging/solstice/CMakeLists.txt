@@ -18,7 +18,8 @@ if (WIN32)
     find_package(GLEW REQUIRED)
     add_executable(solstice WIN32 ${SOURCES} solstice.rc)
     target_link_libraries(solstice PRIVATE GLEW::GLEW)
-    target_compile_definitions(solstice PRIVATE _CRT_SECURE_NO_WARNINGS NOMINMAX _USE_MATH_DEFINES)
+    target_compile_definitions(solstice PRIVATE _CRT_SECURE_NO_WARNINGS NOMINMAX _USE_MATH_DEFINES
+        _ALLOW_COMPILER_AND_STL_VERSION_MISMATCH)   # the clang of GitHub's machine may be older than its library
     # the manifest is ours (accents in the name of a Windows user must not lose the saves)
     target_link_options(solstice PRIVATE /MANIFEST:NO)
 else()
