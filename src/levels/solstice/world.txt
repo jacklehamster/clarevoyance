@@ -680,10 +680,10 @@ gate -15 -5.6 100 under : Under the lake | Sous le lac
 !skiv noshadow s1
 !skiv actor s2 skiv 3.8 -7.4 -30
 !skiv noshadow s2
-!skiv actor s3 skiv 4 -1.6 -100
+!skiv actor skiv skiv 4 -1.6 -100
 !skiv actor s4 skiv -3.6 -1.4 100
 !skiv noshadow s4
-?skiv actor s3 skiv 1.6 -16.6 -20
+?skiv actor skiv skiv 1.6 -16.6 -20
 thread well -13.6 -8.2
 ?skiv thread skiv -1.4 -18.4
 ?flake ?voice when near 0 4.9 1.2
@@ -691,8 +691,8 @@ say desiris [cold>doubt] DESIRIS | DESIRIS : It is cold down there. Not my cold.
 end
 !skiv when near 0 0 3
 line [doubt] Who is there? | Qui est là ?
-say s3 SOMEONE | QUELQU'UN : Me. Me. Me. And me. | Moi. Moi. Moi. Et moi.
-say s3 SOMEONE | QUELQU'UN : Talk to the real one. If you get it wrong, you start again. That is how we played, with my brother. | Parle à la vraie. Si tu te trompes, tu recommences. C'est comme ça qu'on jouait, avec mon frère.
+say skiv SOMEONE | QUELQU'UN : Me. Me. Me. And me. | Moi. Moi. Moi. Et moi.
+say skiv SOMEONE | QUELQU'UN : Talk to the real one. If you get it wrong, you start again. That is how we played, with my brother. | Parle à la vraie. Si tu te trompes, tu recommences. C'est comme ça qu'on jouait, avec mon frère.
 end
 !skiv when talk s1
 think Cold. Nothing under her feet. | Froid. Rien sous ses pieds.
@@ -709,25 +709,25 @@ think My hand goes through her. She has no shadow. | Ma main passe au travers. E
 sfx rewind
 clare 0 4.6 180
 end
-!skiv when talk s3
+!skiv when talk skiv
 line [calm] You. You are the only one who weighs anything. | Toi. Tu es la seule qui pèse quelque chose.
-say s3 SKIVANA | SKIVANA : I hate that. You always win. You never even count to the end. | Je déteste ça. Tu gagnes toujours. Tu ne comptes même pas jusqu'au bout.
+say skiv [smirk] SKIVANA | SKIVANA : I hate that. You always win. You never even count to the end. | Je déteste ça. Tu gagnes toujours. Tu ne comptes même pas jusqu'au bout.
 line [surprised] Skivana? You were four years old. | Skivana ? Tu avais quatre ans.
-say s3 SKIVANA | SKIVANA : I was behind the well. Nobody came to find me. You had both gone home. | J'étais derrière le puits. Personne n'est venu me chercher. Vous étiez rentrés, tous les deux.
-say s3 SKIVANA | SKIVANA : So I told Amblico things. About you. One a day. It takes surprisingly little. | Alors j'ai raconté des choses à Amblico. Sur toi. Une par jour. Il en faut étonnamment peu.
+say skiv [sad] SKIVANA | SKIVANA : I was behind the well. Nobody came to find me. You had both gone home. | J'étais derrière le puits. Personne n'est venu me chercher. Vous étiez rentrés, tous les deux.
+say skiv [smirk] SKIVANA | SKIVANA : So I told Amblico things. About you. One a day. It takes surprisingly little. | Alors j'ai raconté des choses à Amblico. Sur toi. Une par jour. Il en faut étonnamment peu.
 line [sad] Skivana. Found you. | Skivana. Trouvée.
 wait .8
-say s3 SKIVANA | SKIVANA : ...You are eleven years late. | ...Tu as onze ans de retard.
+say skiv [sad] SKIVANA | SKIVANA : ...You are eleven years late. | ...Tu as onze ans de retard.
 line [smile] I know. Everyone tells me. | Je sais. Tout le monde me le dit.
 let skiv
 gone s1
 gone s2
 gone s4
-move s3 1.6 -16.6 2.4
+move skiv 1.6 -16.6 2.4
 thread skiv -1.4 -18.4
 end
-?skiv when talk s3
-say s3 SKIVANA | SKIVANA : I am counting. Go and hide. Somewhere easy, please. | Je compte. Va te cacher. Un endroit facile, s'il te plaît.
+?skiv when talk skiv
+say skiv [smile] SKIVANA | SKIVANA : I am counting. Go and hide. Somewhere easy, please. | Je compte. Va te cacher. Un endroit facile, s'il te plaît.
 end
 explore
 

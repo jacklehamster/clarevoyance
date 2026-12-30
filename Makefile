@@ -186,7 +186,7 @@ balance: $(SOL_BIN)
 # Where the time of a picture goes, place by place, in milliseconds (ARGS="--only 7,8"): 16.7 is 60 pictures a second. Alone on the computer, or the numbers are wrong
 speed: $(SOL_BIN)
 	python3 scripts/speed.py $(ARGS)
-test-solstice: $(SOL_CHAPTERS:%=test-solstice-%) test-end-solstice-1 test-end-solstice-2 test-end-solstice-3 test-places-solstice test-side-solstice test-door-solstice test-mill-solstice test-late-solstice test-memory-solstice test-sound-solstice test-marks-solstice
+test-solstice: $(SOL_CHAPTERS:%=test-solstice-%) test-end-solstice-1 test-end-solstice-2 test-end-solstice-3 test-places-solstice test-side-solstice test-door-solstice test-mill-solstice test-late-solstice test-crown-solstice test-memory-solstice test-sound-solstice test-marks-solstice
 	@echo "Solstice: every chapter can be finished"
 
 # The duel with Desiris is meant to be lost a few times: what is tested is that it ends.
@@ -273,6 +273,13 @@ test-end-solstice-%: $(SOL_BIN)
 	@tail -1 $(TEST_DIR)/solstice/after$*.log
 	@grep -q "again=1 finished=1 gl=0" $(TEST_DIR)/solstice/after$*.log
 
+# What follows the credits is played to its last picture, and then comes the title.
+test-crown-solstice: $(SOL_BIN)
+	@mkdir -p $(TEST_DIR)/solstice/crown
+	@SOL_BOT=1 SOL_AFTER=1 SOL_EPILOGUE=1 SOL_CHAPTER=13 SOL_SHOTS=$(TEST_DIR)/solstice/crown SOL_TIME=75 SOL_EVERY=10 ./$(SOL_BIN) > $(TEST_DIR)/solstice/crown.log 2>&1
+	@tail -1 $(TEST_DIR)/solstice/crown.log
+	@grep -q "END .* mode=0 .* op=thetitle .* gl=0" $(TEST_DIR)/solstice/crown.log && ! grep -q "missing\|no face\|too many" $(TEST_DIR)/solstice/crown.log
+
 # Redraw the faces of the dialogues, lit (needs Chrome, Pillow, numpy and scipy), and the index of their expressions.
 faces: build/carve
 	python3 tools/faces/relief.py
@@ -298,6 +305,7 @@ arcana: build/carve
 	for s in c d; do for n in man; do cp build/arcana/$${n}_$$s.png art/solstice/arc_$${n}_$$s.png; done; done
 	python3 tools/faces/wake.py art/solstice
 	python3 tools/faces/mirror.py art/solstice
+	python3 tools/faces/heir.py art/solstice
 	python3 tools/faces/fallen.py art/solstice
 	python3 tools/faces/lastking.py art/solstice
 	cd tools/faces && python3 poppet.py ../../art/solstice

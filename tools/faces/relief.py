@@ -42,7 +42,7 @@ def stars():
 
 # The look of each one. Nobody here is innocent: heavy lids, the inner corner low, the outer one high, the iris bitten by the lid.
 #   tall: height of the eye; slant: outer corner up; open: how far the lid goes up; low: how far the lower lid does; lid: the inner end hangs; brow: its inner end comes down; iris: its size
-GAZE = dict(captain=dict(tall=.94, slant=5, open=.80, low=.18, lid=-.20, brow=8, iris=.90), wick=dict(tall=.92, slant=0, open=.82, low=.10, lid=.05, brow=0, iris=.96),
+GAZE = dict(skiv=dict(tall=.84, slant=7, open=.80, low=.16, lid=-.18, brow=5, iris=.94), captain=dict(tall=.94, slant=5, open=.80, low=.18, lid=-.20, brow=8, iris=.90), wick=dict(tall=.92, slant=0, open=.82, low=.10, lid=.05, brow=0, iris=.96),
             mercer=dict(tall=.80, slant=6, open=.70, low=.16, lid=-.16, brow=3, iris=.94), clare=dict(tall=.84, slant=5, open=.88, low=.10, lid=-.12, brow=4, iris=.96), desiris=dict(tall=.80, slant=6, open=.80, low=.14, lid=-.16, brow=6, iris=.92), king=dict(tall=.92, slant=7, open=.84, low=.20, lid=-.22, brow=8, iris=.90),
             cat=dict(tall=1, slant=4, open=.58, low=.12, lid=-.16, brow=0, iris=.92), hiri=dict(tall=.86, slant=7, open=.84, low=.16, lid=-.18, brow=5, iris=.90), spirolo=dict(tall=.92, slant=4, open=.80, low=.16, lid=-.22, brow=7, iris=.80),
             amblico=dict(tall=.82, slant=7, open=.78, low=.16, lid=-.20, brow=8, iris=.92), seam=dict(tall=.80, slant=8, open=.74, low=.16, lid=-.18, brow=8, iris=.88), mad=dict(tall=.96, slant=5, open=.92, low=.16, lid=-.24, brow=10, iris=.70), man=dict(tall=1, slant=3, open=.84, low=.14, lid=-.14, brow=5, iris=.94))
@@ -51,15 +51,15 @@ def stare(name, x, e):
     g = GAZE.get(name)
     if not g: return e
     k = TENDER.get(x, 1); wide = e['open'] > .06; return dict(e, open=e['open'] * (1 - (1 - g['open']) * k) if wide else e['open'], low=e['low'] + g['low'] * k, lid=e['lid'] + g['lid'] * k, inner=e['inner'] - g['brow'] * k, outer=e['outer'] + g['brow'] * .6 * k, drop=e['drop'] + g['brow'] * .5 * k, iris=e['iris'] * (1 - (1 - g['iris']) * k))
-FACE_POLY = {}; STAGE = ['back']; IRIS = {}; NOW = ['']; TURN = dict(captain=2, wick=4, mercer=3, clare=-3, desiris=4, king=2, hiri=2, spirolo=5, amblico=4, mad=3, man=3, dollr=-2, dollb=-2)
+FACE_POLY = {}; STAGE = ['back']; IRIS = {}; NOW = ['']; TURN = dict(skiv=-3, captain=2, wick=4, mercer=3, clare=-3, desiris=4, king=2, hiri=2, spirolo=5, amblico=4, mad=3, man=3, dollr=-2, dollb=-2)
 # where the light comes from, everyone being drawn looking to the right: right, down, towards us
-LAMP = dict(captain=(.74, -.48, .56), wick=(.70, -.38, .66), mercer=(.80, -.10, .52), clare=(.76, -.46, .52), desiris=(.84, -.34, .44), king=(.13, -.82, .43), cat=(.80, -.40, .46), hiri=(.62, -.62, .50), spirolo=(.82, -.36, .46),
+LAMP = dict(skiv=(.80, -.36, .46), captain=(.74, -.48, .56), wick=(.70, -.38, .66), mercer=(.80, -.10, .52), clare=(.76, -.46, .52), desiris=(.84, -.34, .44), king=(.13, -.82, .43), cat=(.80, -.40, .46), hiri=(.62, -.62, .50), spirolo=(.82, -.36, .46),
             dollr=(.70, -.44, .56), dollb=(.70, -.44, .56), amblico=(.84, -.32, .40), seam=(.40, -.66, .60), mad=(.42, .70, .52), man=(.80, -.42, .42))      # Dr. Mad is lit from below, by what he brews
 GLOBE = dict(guard=(300, 300, 150))     # he is a lantern: the light is his own head
 # what is left of the colours in the shadow
-DARK = dict(captain=(.48, .46, .64), wick=(.66, .52, .56), mercer=(.52, .46, .68), clare=(.66, .58, .74), desiris=(.58, .61, .86), king=(.47, .37, .48), cat=(.54, .52, .78), hiri=(.60, .48, .56), spirolo=(.46, .60, .70), dollr=(.64, .54, .72), dollb=(.64, .54, .72),
+DARK = dict(skiv=(.56, .44, .66), captain=(.48, .46, .64), wick=(.66, .52, .56), mercer=(.52, .46, .68), clare=(.66, .58, .74), desiris=(.58, .61, .86), king=(.47, .37, .48), cat=(.54, .52, .78), hiri=(.60, .48, .56), spirolo=(.46, .60, .70), dollr=(.64, .54, .72), dollb=(.64, .54, .72),
             amblico=(.50, .44, .70), seam=(.62, .50, .60), mad=(.52, .58, .62), man=(.55, .44, .60), guard=(.42, .38, .60))
-BACK_LIGHT = dict(captain=(1., .42, .12), wick=(1., .62, .22), mercer=(.55, .65, 1.), clare=(.25, .55, 1.), desiris=(.4, .8, 1.1), king=(.9, .28, .12), cat=(.2, .8, .6), hiri=(1., .5, .15), spirolo=(.2, .9, .7), dollr=(.9, .2, .3), dollb=(.9, .2, .3), amblico=(.6, .25, 1.), seam=(.9, .5, .2), mad=(.3, .9, .5), man=(.9, .15, .2), guard=(0, 0, 0))
+BACK_LIGHT = dict(skiv=(1., .25, .6), captain=(1., .42, .12), wick=(1., .62, .22), mercer=(.55, .65, 1.), clare=(.25, .55, 1.), desiris=(.4, .8, 1.1), king=(.9, .28, .12), cat=(.2, .8, .6), hiri=(1., .5, .15), spirolo=(.2, .9, .7), dollr=(.9, .2, .3), dollb=(.9, .2, .3), amblico=(.6, .25, 1.), seam=(.9, .5, .2), mad=(.3, .9, .5), man=(.9, .15, .2), guard=(0, 0, 0))
 for d_ in (GAZE, TURN, LAMP, DARK, BACK_LIGHT): d_['kingbare'] = d_['king']      # the same man, once his crown has fallen
 for n_, g_ in base.kings.P7.items():      # the portraits of the long gallery: one chandelier for all of them, and their own colour behind
     LAMP[n_] = (.62, -.62, .50); DARK[n_] = (.52, .44, .56); q_ = [int(g_['coat'][0][i:i + 2], 16) / 255 for i in (1, 3, 5)]; BACK_LIGHT[n_] = tuple(1.1 * v / max(q_) * (.35 + .65 * v / max(q_)) for v in q_)

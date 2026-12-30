@@ -248,3 +248,4 @@ side place, and goes through every gate of the road) and `tests/test_solstice.cp
 | S117 | Who made it | The credits, second page. | Story, characters, staging and art direction: Vincent; drawings and programming: Claude; music: Vincent. |
 | S118 | The scarecrow | The end of the great field, on the way to the exit. | He was already near the oak. He lifts his sickle over Clare, cuts an ear of maize, and gives it to her. |
 | S119 | A program of its own | The Windows and Mac builds (`packaging/solstice`), or `SOL_QUIT=1 make solstice`. | Full screen the first time, F changes it and it is remembered. ESC on the title asks before leaving. Switching to another window opens the pause. |
+| S120 | After the credits | Finish the story and press the sword on the credits (straight to it: `SOL_EPILOGUE=1`, with `SOL_SHOTS`). | Amblico comes to throw the King's crown away, Skivana is behind him, the old guards kneel, and a flame lights up in his eyes. Then the title. |

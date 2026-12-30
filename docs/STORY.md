@@ -329,6 +329,18 @@ it — not with power, just with stillness — until it melts.*
 
 *She almost smiles.*
 
+### After the credits
+
+King Donovan never had any power, and that was true. But his crown had one: it is what
+told him where people would go, and the old guards swore their oath to it, not to him.
+It still lies on the stones of the palace.
+
+Amblico comes alone, at night, to throw it to the bottom of the lake. Skivana is behind
+him, as the first time. "Put it on. Just once. Just to see." The old guards get up and
+kneel. His eyes open, and there is a flame in them. *She thinks that it is over.*
+
+The next story begins there, with the two children whom Clare grew up with.
+
 ---
 
 ## Desiris Winter — Character Background

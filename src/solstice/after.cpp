@@ -14,6 +14,8 @@
 //   lastflake X Z [s]        one single snowflake falls there, very slowly; lastflake off
 //   crown                    the King's crown falls from his head, rings on the stones, rolls towards Clare and turns until it lies still (the user's
 //                            idea). He stays where he is, bareheaded from there on (bodies: Director::draw; face: showBust), and has one blow left
+//   crown at X Z | crown on NAME   it lies there already; that actor has it: on the ground as they stoop, in their hands, then on their head (after the credits)
+//   rise NAME                a heap of bones (`pose NAME die`) gets up
 //   crown gone               he comes undone; the crown stays
 //   puppets up|cut 0|cut 1|off   the two giants of the bridge, hanging from the hands of the twins; the threads of one are let go
 #include <algorithm>
@@ -42,6 +44,9 @@ Lies crownAt(V3 a, V3 b, float t) {
     else if (t < t4) { const float u = (t - t3) / ROLLS, go = u * (2 - u) * .92f + .08f * u; q.p = a + way * (.34f + .66f * go); q.p.x += std::sin(u * PI) * .16f; q.lean = whole - (PI / 2 - LEAN) * u * u; q.spin = .66f * go * std::hypot(way.x, way.z) / CROWN_R; }
     else { const float u = clamp((t - t4) / SPINS, 0, 1); q.p = b; q.lean = LEAN * std::pow(1 - u, .62f); q.yaw = yaw + 2 * PI * TURNS * (.18f * u + .82f * u * u * u); q.spin = .66f * std::hypot(way.x, way.z) / CROWN_R - 2 * PI * TURNS * (.18f * u + .82f * u * u * u) * .93f; }
     q.p.y += CROWN_R * std::fabs(std::sin(q.lean)); return q; }
+// Where the crown is, in the hands of somebody who picks it up and puts it on: it follows what they do.
+const float CROWN_TAKES = .16f;                                // how fast it goes from the one place to the next, a step
+V3 crownOf(const Actor& a) { const bool down = a.clip == "stoop", hands = a.clip == "hold", up = a.clip == "puts"; const float ahead = down ? .44f : hands ? .30f : up ? .10f : .09f, y = down ? .16f : hands ? .76f : up ? 1.62f : 1.60f; return {a.x + std::sin(a.yaw) * ahead, y, a.z + std::cos(a.yaw) * ahead}; }
 float at(const Cmd& c, size_t i, float d = 0) { return i < c.a.size() ? (float)atof(c.a[i].c_str()) : d; }
 }  // namespace
 
@@ -55,7 +60,10 @@ bool Director::afterCmd(const Cmd& c) {
     if (o == "vision") { if (a) { a->vision = true; a->alphaTo = at(c, 1, 1); } return true; }
     if (o == "ride") { if (a) a->rides = true; return true; }
     if (o == "toss") { if (a) { a->rides = false; a->fromX = a->x; a->fromZ = a->z; a->fromY = a->lift; a->tossX = at(c, 1); a->tossZ = at(c, 2); a->tossH = at(c, 3, 1); a->tossT = std::max(.1f, at(c, 4, .7f)); a->tossed = 0; } return true; }
+    if (o == "rise") { if (a) { a->rises = 0; synthSfx(SFX_JOINT, .8f, clamp(a->x / 4, -.8f, .8f), .8f + .1f * std::fabs(a->x)); } return true; }
     if (o == "crown") {
+        if (who == "at") { crown = Crown(); crown.on = true; crown.t = 99; crown.from = {at(c, 1) - 1, 0, at(c, 2)}; crown.to = {at(c, 1), 0, at(c, 2)}; return true; }
+        if (who == "on") { crown.who = c.a.size() > 1 ? c.a[1] : ""; crown.at = crown.to + V3{0, .05f, 0}; return true; }
         if (who == "gone") { bust[1].on = false; for (Enemy& e : w.e) if (e.on && e.kind == K_KING && !e.lie) { Actor k; k.name = "king"; k.sheet = SH_KING; k.x = k.tx = e.x; k.z = k.tz = e.z; k.yaw = e.yaw; k.clip = "bare"; k.clipAt = now; k.alphaTo = 0; actors.push_back(k); burst({e.x, 1, e.z}, 50, {1.8f, 1.2f, .5f, 0}, 2, 1, 2); e.on = 0; } return true; }
         for (const Enemy& e : w.e) if (e.on && e.kind == K_KING && !e.lie) { const float s = w.p.x < e.x ? -1.f : 1.f; crown = Crown(); crown.on = true; crown.from = {e.x + s * .12f, 0, e.z + .05f}; crown.to = {(e.x + w.p.x) * .5f, 0, std::max(e.z, w.p.z) + ASIDE}; synthSfx(SFX_SWING, .3f, 0, 1.6f); camMode = 1; camFix = {(e.x + w.p.x) * .5f, .75f, (e.z + w.p.z) * .5f}; break; }   // he stays: he has one blow left, and gives it bareheaded (bareClip)
         return true; }
@@ -72,6 +80,8 @@ void Director::afterTick() {
         if (a.rides && crab.on) { a.x = a.tx = crab.x; a.z = a.tz = crab.z; a.lift = walkerY(crab.up * STAND_T) + WALKER_SEAT; a.shadow = 0; }
         if (a.tossed >= 0) { a.tossed += DT; const float u = std::min(1.f, a.tossed / a.tossT); a.x = a.tx = a.fromX + (a.tossX - a.fromX) * u; a.z = a.tz = a.fromZ + (a.tossZ - a.fromZ) * u; a.lift = a.fromY * (1 - u * u) + 4 * a.tossH * TOSS_G * u * (1 - u); if (u >= 1) { a.tossed = -1; a.lift = 0; a.shadow = 1; thud(a); } } }
     actors.erase(std::remove_if(actors.begin(), actors.end(), [](const Actor& a) { return a.sink >= DROWNED - .01f; }), actors.end());
+    for (Actor& a : actors) if (a.rises >= 0 && (a.rises += DT) > RISING) { a.rises = -1; a.clip = "idle"; a.clipAt = now; }
+    if (!crown.who.empty()) if (const Actor* a = actor(crown.who)) crown.at = crown.at + (crownOf(*a) - crown.at) * CROWN_TAKES;
     if (fell >= 0) fell += DT;
     if (crown.on) { crown.t += DT; const float t1 = CROWN_G, t2 = t1 + HOP1, t3 = t2 + HOP2, t4 = t3 + ROLLS, was = crown.t - DT, pan = clamp((crown.to.x - w.p.x) / 6, -.5f, .5f); int k = 0; for (float at_ : {t1, t2, t3}) { if (was < at_ && crown.t >= at_) { synthSfx(SFX_CLANG, k ? .55f - .2f * k : .9f, pan, 2.1f + .25f * k); synthSfx(SFX_BELL, k ? .25f : .5f, pan, 2.6f + .3f * k); if (!k) { shake = std::max(shake, .25f); burst(crownAt(crown.from, crown.to, t1).p, 12, {2.6f, 1.7f, .5f, 0}, 2.2f, 1, 1.6f); } } k++; }
         if (crown.t > t3 && crown.t < t4 && (int)(crown.t * 7) != (int)(was * 7)) synthSfx(SFX_CLANG, .12f, pan, 2.9f);
@@ -87,7 +97,7 @@ void Director::afterBody(const Actor& a, Sprite& s) const {
     if (a.vision) { s.ghost = .7f * s.tint.w; s.certain = 1; s.tint = {1.75f, .98f, .30f, 1}; s.shadow = 0; if (omen.house && !omen.burns) { s.tint = omenCol(); s.certain = s.tint.x > s.tint.z; } } }
 
 void Director::afterDraw(Frame& f) {
-    if (crown.on) { const Lies q = crownAt(crown.from, crown.to, crown.t); f.draws.push_back({thingMesh(TM_CROWN), translate(q.p) * rotY(q.yaw) * rotZ(q.lean) * rotY(q.spin) * scale({CROWN_R, CROWN_R, CROWN_R}), {1, 1, 1, 0}}); f.lights.push_back({q.p + V3{0, .5f, .4f}, V3{1.5f, 1.05f, .4f}, 2.6f, 0, false}); Fx e; e.c = {q.p.x, .012f, q.p.z}; e.u = {CROWN_R * 1.5f, 0, 0}; e.v = {0, 0, CROWN_R * 1.5f}; e.kind = FX_BLOB; e.col = {.002f, .003f, .012f, .7f * clamp(1.2f - q.p.y, 0, 1)}; f.fx.push_back(e); }
+    if (crown.on) { Lies q = crownAt(crown.from, crown.to, crown.t); if (!crown.who.empty()) if (const Actor* a = actor(crown.who)) q = {crown.at, a->yaw, 0, 0}; f.draws.push_back({thingMesh(TM_CROWN), translate(q.p) * rotY(q.yaw) * rotZ(q.lean) * rotY(q.spin) * scale({CROWN_R, CROWN_R, CROWN_R}), {1, 1, 1, 0}}); f.lights.push_back(epilogue ? Light{q.p + V3{0, .16f, .30f}, V3{1.0f, .66f, .24f}, 2.4f, 0, false} : Light{q.p + V3{0, .5f, .4f}, V3{1.5f, 1.05f, .4f}, 2.6f, 0, false});   /* alone in the dark, it is the only light, and a low one */ Fx e; e.c = {q.p.x, .012f, q.p.z}; e.u = {CROWN_R * 1.5f, 0, 0}; e.v = {0, 0, CROWN_R * 1.5f}; e.kind = FX_BLOB; e.col = {.002f, .003f, .012f, .7f * clamp(1.2f - q.p.y, 0, 1)}; f.fx.push_back(e); }
     const float t = (float)now; const V3 right{std::cos(f.camYaw), 0, -std::sin(f.camYaw)}, up{0, 1, 0}, fwd = norm(V3{f.at.x - f.eye.x, 0, f.at.z - f.eye.z});
     auto quad = [&](V3 c, V3 u, V3 v, int kind, V4 col, V4 par = {}) { Fx e; e.c = c; e.u = u; e.v = v; e.kind = kind; e.col = col; e.par = par; f.fx.push_back(e); }; auto flat = [&](V3 c, float r, int kind, V4 col, V4 par = {}) { quad(c, {r, 0, 0}, {0, 0, r}, kind, col, par); };
     for (const Actor& a : actors) {

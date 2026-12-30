@@ -372,6 +372,7 @@ def dollb(e, talk): return look_left(doll(e, talk, '#f03a4a', '#221a34', '#f0445
 @cast('amblico', ['calm', 'smirk', 'sad', 'angry', 'smile'])
 def amblico(e, talk):
     r = random.Random(4); m = dict(MAN, face=skull(1, 7, 2), skin='#f6e4ee', sk2='#cfb0d0', sk3='#7d5292', blush='#d86a9a', white='#fdf8ff', ew=31, eh=20, ir=15.5, slant=5, lash='#2a1240', lw=6.5, wing=.18, iris=('#3a1070', '#9a3ad8', '#f4a8ff'), brow='#8a78ac', bw=7, mw=19, lip='#b0607e', lipi='#5a2048', lipo=.45, undero=.32)
+    if e.get('fire'): m.update(iris=('#3a0a04', '#c8400c', '#ffb040'))      # after the credits (heir.py)
     hair, back = ('#5c4c88', '#a898d0', '#d8ccf2', '#ffffff'), ('#352a5c', '#6a5a9a', '#9484c0', '#c4b8e6')
     o = medallion(lambda i: line('M282,128 Q300,108 318,128 Q300,146 282,128', '#d88aff', 2) + (ell(300, 128, 5, 5, '#d88aff') if i % 2 else line('M294,122 L306,134 M306,122 L294,134', '#d88aff', 2)), 14, '#241040')   # eyes: one true, one false
     o += fan([(260, 150), (150, 200), (196, 340), (150, 470)], [(320, 180), (240, 270), (250, 380), (228, 480)], 6, 44, back, r) + fan([(380, 180), (440, 260), (410, 360), (436, 460)], [(350, 200), (396, 300), (376, 380), (396, 470)], 3, 36, back, r) + neck(m, 4)
@@ -673,3 +674,17 @@ if __name__ == '__main__':
         from concurrent.futures import ProcessPoolExecutor   # processes, not threads: each needs its own count of names
         with ProcessPoolExecutor(3) as pool: list(pool.map(sheet, a or list(CAST)))
         index()
+# Amblico's younger sister: his hair, his brow, and eyes that have waited behind a well for eleven years. At the end too, so that nobody else changes place
+@cast('skiv', ['calm', 'smile', 'smirk', 'sad', 'surprised'])
+def skiv(e, talk):
+    r = random.Random(23); hair, back = ('#5e4e80', '#ab9acb', '#dccff0', '#ffffff'), ('#362a54', '#6c5b92', '#9686ba', '#c6bae2')
+    m = dict(WOMAN, face=skull(-3, 2, -3), skin='#f8e6ec', sk2='#d6b8cc', sk3='#8a5c88', blush='#e0789a', white='#fdf8fb', ew=32, eh=23, ir=16.5, slant=8, lash='#2e1030', lw=7.5, wing=.42, iris=('#4a0c34', '#b4246c', '#ffa4cc'), brow='#8f7aac', bw=5, bu=16, mx=319, my=399, mw=15, lip='#a82c54', lipi='#521230', lipo=.74, undero=.28)
+    o = medallion(lambda i: line('M282,146 V112 A18,18 0 0 1 318,112 V146', '#e8a0c0', 2) + (line('M290,146 V116 A10,10 0 0 1 310,116 V146', '#e8a0c0', 1.6) if i % 2 else ell(300, 128, 4, 4, '#e8a0c0')), 14, '#2c0c24', '#d8c4dc')      # a well, seen from behind it
+    o += fan([(250, 150), (146, 210), (172, 380), (150, 500)], [(320, 180), (240, 270), (246, 400), (226, 520)], 7, 48, back, r) + fan([(380, 180), (450, 260), (420, 390), (446, 500)], [(350, 200), (400, 300), (380, 400), (396, 516)], 4, 42, back, r) + neck(m, -4)
+    o += cloth('M240,480 H360 L352,700 H250Z', '#4a1438', '#200818')
+    o += cloth('M236,486 C186,508 134,528 110,566 L82,700 H306 C296,620 276,550 236,486Z', '#8e2458', '#460e30', 'M110,566 C140,600 150,650 150,700 H82Z') + cloth('M364,486 C414,508 466,528 490,566 L518,700 H296 C304,620 326,550 364,486Z', '#7a1c4a', '#380a26', 'M440,520 C474,534 500,580 518,700 H450Z')
+    o += cloth('M250,446 C268,464 334,468 350,448 L368,496 C340,530 264,528 234,494Z', '#4a1438', '#260a20') + braid('M236,494 C266,526 338,528 366,496', 5, '#e8dcf0') + braid('M300,520 V700', 4, '#e8dcf0') + gem(300, 522, 9, 11, '#ff5a9a')
+    h = head(m, e, talk) + fan([(296, 132), (206, 116), (176, 200), (190, 380)], [(296, 140), (262, 148), (218, 206), (206, 330)], 6, 34, hair, r) + fan([(300, 132), (398, 112), (434, 206), (416, 380)], [(300, 140), (364, 152), (396, 206), (402, 330)], 6, 32, hair, r)
+    for p, w in (([(296, 138), (262, 170), (236, 206), (222, 262)], 26), ([(298, 138), (276, 176), (262, 214), (250, 262)], 24), ([(299, 138), (292, 180), (288, 220), (280, 268)], 22), ([(301, 138), (312, 180), (318, 220), (316, 266)], 22), ([(302, 138), (334, 176), (350, 214), (352, 262)], 24), ([(304, 138), (360, 166), (382, 210), (386, 268)], 26), ([(284, 134), (204, 128), (176, 230), (188, 320), (194, 380), (206, 420), (232, 440)], 28), ([(316, 134), (402, 128), (430, 230), (416, 320), (410, 380), (398, 420), (372, 440)], 26)): h += rib(p, w, hair, r)      # a fringe cut straight, as for a child
+    for s_ in (-1, 1): h += rib([(300 + s_ * 108, 176), (300 + s_ * 150, 150), (300 + s_ * 176, 196), (300 + s_ * 150, 246)], 20, hair, r) + ell(300 + s_ * 112, 178, 9, 9, '#460e30') + ell(300 + s_ * 112, 178, 6, 6, '#d8407c')
+    return look_left(o + turn(-3, 300, 430, h))

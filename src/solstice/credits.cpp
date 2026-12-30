@@ -35,5 +35,5 @@ void Director::creditsUi(Frame& f) {
     } else { text(f, 2, 40, 640, 150, tr("THE MUSIC", "LA MUSIQUE"), A(PALE, u * 1.2f * out), 1); text(f, 0, 22, 640, 186, tr("all of it by Vincent", "entièrement de Vincent"), A(GOLDT, (u - .3f) * 1.2f * out), 1);
         const int n = SONG_COUNT + TAKE_COUNT; for (int i = 0; i < n; i++) { const char* title = i < SONG_COUNT ? SONGS[i].title : TAKES[i - SONG_COUNT].title; const Heard& at = i < SONG_COUNT ? SONG_AT[i] : TAKE_AT[i - SONG_COUNT]; const float a = clamp((u - .7f - i * LINE_EVERY) * 1.4f, 0, 1) * out, y = 252 + i * 39.f;
             const float wide = text(f, 1, 25, 0, 0, title, {0, 0, 0, 0}); text(f, 1, 25, 612 - wide, y, title, A(PALE, a)); f.ui.push_back({636, y - 11, 8, 8, 0, 0, 1, 1, A(THREAD, a), 4, 0}); text(f, 0, 21, 668, y, tr(at.en, at.fr), A(DIM, a)); } }
-    if (modeT > LEAVE_AFTER) text(f, 0, 24, 640, 660, tr("{strike} - Back to the title", "{strike} - Retour au titre"), A(PALE, .75f + .25f * std::sin((float)now * 3)), 1); }
+    if (modeT > LEAVE_AFTER) text(f, 0, 24, 640, 660, tr("{strike} - Continue", "{strike} - Continuer"), A(PALE, .75f + .25f * std::sin((float)now * 3)), 1); }
 }  // namespace sol
