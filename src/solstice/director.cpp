@@ -95,6 +95,7 @@ const float AFTER_FIGHT = 24;             // seconds without drums once the last
 const int HELP_AFTER = 4;                 // defeats in one fight before the wounds stay, and Desiris helps
 const float CAM_STEP = PI / 4;                        // the camera turns by eighths (the user: "on peut voir les choses d'un angle un peu biais")
 const float KNEES = .3f;   // in the clip where a soldier falls: the moment when he is on his knees
+const float ICE_CALM = .08f, ICE_FIGHT = .02f, ICE_EASE = .02f;   // how much of the aurora and of the moon is seen in the ice of her lake: all but nothing in a fight, where one reads the ground
 const float HINT_PX = 20, HINT_ROW = 25, HINT_W = 640, HINT_RIGHT = 1256, HINT_FOOT = 710;   // a hint: in the corner on the right, on the line of her lives
 const int TURN_HOLD = 13;                             // ticks before a key that is still pressed goes on turning
 const float TURN_EASE = .10f, TURN_AHEAD = CAM_STEP * .5f, TURN_PACE = TURN_AHEAD * TURN_EASE, TURN_NEAR = .15f;   // held: it turns at one even pace (a whole turn in less than three seconds), and always comes to rest on an eighth
@@ -411,7 +412,7 @@ void Director::waitStep(const Keys& k, const Input& in) {
 void Director::tick(const Keys& k0) {
     synthPause(paused); Keys k = k0; if (paused) { if (k.lang) french = !french; if (k.up || k.down || k.turnL || k.turnR) { if (sure) sure = false; else pick = (pick + (k.down || k.turnR ? 1 : P_PICKS - 1)) % P_PICKS; synthSfx(SFX_UI, 1, 0, pick ? .8f : 1.2f); }
         if (k.ok) { synthSfx(SFX_UI); if (pick == P_AGAIN && !sure && canGoOn()) { sure = true; return; }   /* from the start of the chapter: she is asked first */ const int n = chapter, what = pick; paused = sure = false; pick = P_STAY; if (what != P_STAY) title(); if (what == P_AGAIN) { synthSfx(SFX_BELL, .6f); startChapter(n); } } return; }
-    now += DT; modeT += DT; if (k.lang) french = !french; duelTick(); dreadTick(); walkerTick(); afterTick(); omenTick(); dragonTick(); supperTick(); zenTick(); worksTick(); tarnTick(); seepTick(); rimeTick(); maizeTick(); scareTick(); tombTick(); calm = w.foes() || waitFor == W_FIGHT || w.chase || w.p.st == P_STRIKE ? 0 : calm + 1; if (calm > CALM_T) sheathe();
+    now += DT; modeT += DT; if (k.lang) french = !french; duelTick(); dreadTick(); walkerTick(); afterTick(); omenTick(); dragonTick(); supperTick(); zenTick(); worksTick(); tarnTick(); seepTick(); rimeTick(); maizeTick(); scareTick(); tombTick(); calm = w.foes() || waitFor == W_FIGHT || w.chase || w.p.st == P_STRIKE ? 0 : calm + 1; if (calm > CALM_T) sheathe(); iceK += ((calm ? ICE_CALM : ICE_FIGHT) - iceK) * ICE_EASE;
     // things that move whatever happens
     camDist = ease(camDist, camDistTo, .035f); camPitch = ease(camPitch, camPitchTo, .035f); camUp = ease(camUp, camMode == 2 ? 0 : camUpTo, .03f); bars = ease(bars, barsTo, .07f); if (sewn < sewTo) sewn = std::min(sewTo, sewn + sewSpeed * DT); else sewn = std::max(sewTo, sewn - sewSpeed * DT);
     float fs = fadeSpeed * DT; auto ap = [&](float& a, float b) { a += clamp(b - a, -fs, fs); }; if (fadeTo.w > fade.w) { fade.x = fadeTo.x; fade.y = fadeTo.y; fade.z = fadeTo.z; } ap(fade.w, fadeTo.w); shake = std::max(0.f, shake - DT * 2.6f); aberr = std::max(0.f, aberr - DT * 2.2f); if (cardT >= 0) { cardT += DT; if (cardT > CARD_T) cardT = -1; }
@@ -603,7 +604,7 @@ void Director::trail(Frame& f) {
     wakes = next; }
 
 void Director::compose(Frame& f, int, int) {
-    f = set.look; f.time = (float)(now - gaze.lost); f.lights = set.lights; const World* W = &w; if (mode == M_REWIND && !past.empty()) W = &past[(size_t)clamp(rewindPos, 0, past.size() - 1.f)]; const Player& p = W->p;
+    f = set.look; if (setId == SET_LAKE) f.mirrorSky = iceK; f.time = (float)(now - gaze.lost); f.lights = set.lights; const World* W = &w; if (mode == M_REWIND && !past.empty()) W = &past[(size_t)clamp(rewindPos, 0, past.size() - 1.f)]; const Player& p = W->p;
     { const float part = W == &w && mode == M_PLAY && (w.p.sight || w.peace) ? (w.tick % SIGHT_SLOW) / (float)SIGHT_SLOW : 0; B.set(*W, part); for (int q = 0; q < vis.n; q++) ghosts[q].set(vis.at[q], part); }   // slowed, the world still moves in every picture
     // camera
     V3 want = camMode == 1 ? camFix : V3{p.x, 1 + herGround(p.x, p.z), p.z}; if (camMode == 2) for (const SoftEnemy& e : B.e) if (e.on && !e.lie && !e.friendly()) { want = V3{(e.x * .6f + p.x * .4f), 1, (e.z * .6f + p.z * .4f)}; } if (camMode == 0 && mode == M_PLAY) { V3 c{0, 0, 0}; int n = 0; for (const SoftEnemy& e : B.e) if (e.on && e.st != E_DEAD && !e.unseen() && std::hypot(e.x - p.x, e.z - p.z) < 11) { c = c + V3{e.x, 0, e.z}; n++; } if (n) { c = c * (1.f / n); want = V3{ease(p.x, c.x, .28f), 1, ease(p.z, c.z, .28f)}; } else if (w.ally) { want.x += p.hx * 34; want.z += p.hz * 34 - (camQ % 8 == 0 ? .9f : 0); } } if (giants && w.chase) want.z -= 1.4f; if (camMode == 0 && set.round > 0) want = want * .85f + V3{0, .15f, 0}; if (setId == SET_BRIDGE && camMode == 0) want.x *= .5f;

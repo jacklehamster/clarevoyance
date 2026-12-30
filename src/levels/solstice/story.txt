@@ -827,9 +827,9 @@ allow move strike bomb dash sight
 meter .6
 music beast
 bossbar THE UNSEWN ONE | LA DÉCOUSUE
-hint It runs straight ahead, and cannot stop. Stay on its path until the last moment, then {dash} aside | Elle court tout droit, et ne sait pas s'arrêter. Reste sur son chemin jusqu'au dernier moment, puis {dash} sur le côté
-hint2 Its hide turns the blade. Let it break itself on the edge of the road: THEN strike ({strike}) | Sa peau détourne la lame. Laisse-la se briser au bord de la route : ALORS frappe ({strike})
-hint2 A leap OVER it sharpens the sword: that cut always goes through. A bomb as it RUNS trips it ({bomb}) | Un bond PAR-DESSUS elle aiguise l'épée : ce coup-là passe toujours. Une bombe pendant qu'elle COURT la fait trébucher ({bomb})
+hint It runs straight ahead, and cannot stop. Stay on its path until the last moment, then LEAP aside | Elle court tout droit, et ne sait pas s'arrêter. Reste sur son chemin jusqu'au dernier moment, puis BONDIS sur le côté
+hint2 Its hide turns the blade. Let it break itself on the edge of the road: THEN ATTACK | Sa peau détourne la lame. Laisse-la se briser au bord de la route : ALORS ATTAQUE
+hint2 A leap OVER it sharpens the sword: that cut always goes through. A bomb as it RUNS trips it | Un bond PAR-DESSUS elle aiguise l'épée : ce coup-là passe toujours. Une bombe pendant qu'elle COURT la fait trébucher
 hint2 What falls out of it dies in one cut. Do not let them surround you | Ce qui tombe d'elle meurt d'un seul coup. Ne te laisse pas entourer
 hinthp 13 boar It runs TWICE now. Do not strike after the first | Elle court DEUX fois, maintenant. Ne frappe pas après la première
 fight
@@ -944,7 +944,7 @@ bars 0
 allow move strike bomb dash sight
 camera 12.5 .44 follow
 onward A village | Un village
-hintrisk {dash}: LEAP from one sheet to the next | {dash} : BONDIS d'un drap à l'autre
+hintrisk LEAP from one sheet to the next | BONDIS d'un drap à l'autre
 !lines1 when near 0 -21 3.6
 let lines1
 think They are not here to guard the washing. | Ils ne sont pas là pour surveiller le linge.
@@ -958,7 +958,7 @@ hint On the RIGHT: more sheets, and somebody shooting at them | À DROITE : d'au
 end
 when near 23 -22 1.5
 think Bales of cloth. They push them down when they see me. | Des ballots d'étoffe. Ils les poussent dès qu'ils me voient.
-hintrisk LEAP over what rolls ({dash}) | BONDIS par-dessus ce qui roule ({dash})
+hintrisk LEAP over what rolls | BONDIS par-dessus ce qui roule
 end
 !lines2 when near 23 -48.2 2.6
 let lines2
@@ -1141,7 +1141,7 @@ drill 2
 spawn brute 0 -12
 spawn guard -2 -11
 spawn archer 2.4 -11.4
-hint The guard strikes TWICE in a row now. Wait for the second blow; or stun him first: {bomb} | Le garde frappe DEUX fois de suite, maintenant. Attends le second coup ; ou étourdis-le d'abord : {bomb}
+hint The guard strikes TWICE in a row now. Wait for the second blow; or stun him first with a BOMB | Le garde frappe DEUX fois de suite, maintenant. Attends le second coup ; ou étourdis-le d'abord avec une BOMBE
 fight
 drill 1
 # ------------------------------------------------------------ what she sees is not always a blow (the user's idea): GOLD is certain, BLUE can still change
@@ -1273,7 +1273,7 @@ line [surprised] What was that? | C'était quoi, ça ?
 !early !gone camera 10 .56 follow
 !early !gone fade 0 0 0 0 .4
 !early !gone hintrisk A mark on the floor: a beam will fall there in one second. She is at the back, behind the blocked door | Une marque par terre : une poutre va y tomber dans une seconde. Elle est au fond, derrière la porte bloquée
-!early !gone hint2 The door at the back is blocked: a BOMB ({bomb}) opens it | La porte du fond est bloquée : une BOMBE ({bomb}) l'ouvre
+!early !gone hint2 The door at the back is blocked: a BOMB opens it | La porte du fond est bloquée : une BOMBE l'ouvre
 !early !gone allow move strike bomb dash sight
 !early !gone doom 42
 !early !gone near -2.0 -7.0 1.5
@@ -1413,8 +1413,8 @@ music duel_chain
 unsay
 bossbar THE CAPTAIN | LE CAPITAINE
 bark captain THE CAPTAIN | LE CAPITAINE : In line! | Dans le rang !
-hint2 When he flies off on his chain, his ghost shows where he will land. A BOMB there ({bomb}) | Quand il s'envole au bout de sa chaîne, son fantôme montre où il va retomber. Une BOMBE à cet endroit ({bomb})
-hint2 The chain sweeps the whole circle: leap over it ({dash}) | La chaîne balaie tout le cercle : bondis par-dessus ({dash})
+hint2 When he flies off on his chain, his ghost shows where he will land. A BOMB there | Quand il s'envole au bout de sa chaîne, son fantôme montre où il va retomber. Une BOMBE à cet endroit
+hint2 The chain sweeps the whole circle: LEAP over it | La chaîne balaie tout le cercle : BONDIS par-dessus
 hint2 The discs in a line on the ground: that is where the dragon will breathe | Les disques en ligne, par terre : c'est là que le dragon va cracher
 barkfell captain [angry] THE CAPTAIN | LE CAPITAINE : On my knees? ME? Burn everything! | À genoux ? MOI ? Brûle tout !
 barkfell captain [pain] THE CAPTAIN | LE CAPITAINE : Nobody has ever thrown me down twice! | Personne ne m'a jamais mis par terre deux fois !
@@ -1451,7 +1451,7 @@ line [calm] It is waiting. | Il attend.
 bars 0
 camera 11.5 .30 follow 1.2
 allow move strike
-hint Go to the chain, near the well, and cut it ({strike}) | Va jusqu'à la chaîne, près du puits, et coupe-la ({strike})
+hint Go to the chain, near the well, and cut it | Va jusqu'à la chaîne, près du puits, et coupe-la
 near 3.6 -3.0 1.6
 struck 4.4 -3.6
 allow
@@ -1597,7 +1597,7 @@ end
 let bw1
 music road
 hint They keep away, and throw fire. ONE cut, and they burn | Ils gardent leurs distances et jettent du feu. UN coup, et ils brûlent
-hintslip On fire, they throw themselves at you: let them come, then LEAP ({dash}) | En feu, ils se jettent sur toi : laisse-les venir, puis BONDIS ({dash})
+hintslip On fire, they throw themselves at you: let them come, then LEAP | En feu, ils se jettent sur toi : laisse-les venir, puis BONDIS
 allow move strike bomb dash sight
 gone p1
 gone p2
@@ -1610,7 +1610,7 @@ end
 !bw2 when near 8 -43.4 3.4
 let bw2
 music beast
-hintrisk It leaves fire behind it. LEAP over the flames ({dash}) | Elle laisse du feu derrière elle. BONDIS par-dessus les flammes ({dash})
+hintrisk It leaves fire behind it. LEAP over the flames | Elle laisse du feu derrière elle. BONDIS par-dessus les flammes
 allow move strike bomb dash sight
 spawn grub 8 -47.8
 fight
@@ -1723,7 +1723,7 @@ think Paws. Melted into the rock. Something small walked here while it was still
 end
 !cr1 when near 13 -16.6 2.2
 let cr1
-hintrisk Boulders come down. Step to one side, or {dash} | Des rochers dévalent. Écarte-toi, ou {dash}
+hintrisk Boulders come down. Step to one side, or LEAP | Des rochers dévalent. Écarte-toi, ou BONDIS
 end
 !cr2 when near 16.8 -23.6 1.3
 let cr2
@@ -1747,7 +1747,7 @@ end
 let cr5
 camera 13.5 .34 follow
 think There is no other way. | Il n'y a pas d'autre chemin.
-hintrisk {dash} towards a stone: it holds for a moment, then it sinks. Do not stay | {dash} vers une pierre : elle tient un instant, puis elle coule. Ne reste pas
+hintrisk LEAP towards a stone: it holds for a moment, then it sinks. Do not stay | BONDIS vers une pierre : elle tient un instant, puis elle coule. Ne reste pas
 end
 !cr6 when near 6.1 -96.3 2.4
 let cr6
@@ -1813,7 +1813,7 @@ bossbar THE SORCERER | LE SORCIER
 hint Fire falls where the circles are. Keep moving, and find out who is casting | Le feu tombe dans les cercles. Reste en mouvement, et trouve qui jette les sorts
 hint2 Strike at Darius and he draws back, then the ground throws you on your back. And not a scratch on him | Frappe Darius : il recule, puis le sol te jette sur le dos. Et lui, pas une égratignure
 hint2 The man in red shows his GHOST to everybody. So who is hiding his? | L'homme en rouge montre son FANTÔME à tout le monde. Alors, qui cache le sien ?
-hint2 The CAT! Nothing reaches him in the green circle of Darius. But he likes to go for a walk: {strike} | Le CHAT ! Dans le cercle vert de Darius, rien ne l'atteint. Mais il aime se promener : {strike}
+hint2 The CAT! Nothing reaches him in the green circle of Darius. But he likes to go for a walk: ATTACK him then | Le CHAT ! Dans le cercle vert de Darius, rien ne l'atteint. Mais il aime se promener : ATTAQUE à ce moment-là
 hinthp 19 mochi He is wary now. Leave him alone, and he will stroll off again | Il se méfie, maintenant. Laisse-le tranquille, et il repartira se promener
 barkhp 17 mochi THE CAT | LE CHAT : Ow! My EAR! | Aïe ! Mon OREILLE !
 arcanahp 14 mochi man RAIN OF FIRE | PLUIE DE FEU
@@ -2069,7 +2069,7 @@ onward Smoke, up there | De la fumée, là-haut
 think Everything is too tall here. | Tout est trop grand, ici.
 wait 3
 bark mochi MOCHI | MOCHI : It is you who are small. I am used to it. | C'est toi qui es petite. Moi, j'ai l'habitude.
-hint {dash}: LEAP over what lies across the way | {dash} : BONDIS par-dessus ce qui barre le chemin
+hint LEAP over what lies across the way | BONDIS par-dessus ce qui barre le chemin
 when talk kp
 !kp say kp [calm>surprised] THE MOTH KEEPER | LE GARDIEN DE MITES : In, in! They eat the night. If I do not bring them home, there are holes in it. | On rentre, on rentre ! Elles mangent la nuit. Si je ne les couche pas, elle est pleine de trous.
 !kp line [doubt] Did a man come by here, with a cat? | Un homme est passé par ici, avec un chat ?
@@ -2356,10 +2356,10 @@ bars 0
 allow move strike bomb dash sight
 camera 13.5 .175 follow
 onward The top | Le sommet
-hintrisk {dash}: LEAP over the cracks | {dash} : BONDIS par-dessus les crevasses
+hintrisk LEAP over the cracks | BONDIS par-dessus les crevasses
 when near 12 -17.4 1.8
 think The mountain throws its snow at us. | La montagne nous jette sa neige.
-hintrisk LEAP over what rolls ({dash}), or let it go by | BONDIS par-dessus ce qui roule ({dash}), ou laisse passer
+hintrisk LEAP over what rolls, or let it go by | BONDIS par-dessus ce qui roule, ou laisse passer
 end
 when talk keep
 !keep say keep [calm>surprised] THE KEEPER OF THE PASS | LA GARDIENNE DU COL : I count those who go up. Two, tonight. And one behind. | Je compte ceux qui montent. Deux, cette nuit. Et un derrière.
@@ -2592,7 +2592,7 @@ bars 0
 allow move strike bomb dash sight
 camera 12.5 .30 follow
 onward The gates of the city | Les portes de la ville
-hintrisk The marks on the ground warn you one second before. Wait, pass, or LEAP over it ({dash}) | Les marques par terre préviennent une seconde avant. Attends, passe, ou BONDIS par-dessus ({dash})
+hintrisk The marks on the ground warn you one second before. Wait, pass, or LEAP over it | Les marques par terre préviennent une seconde avant. Attends, passe, ou BONDIS par-dessus
 !zen1 when near 0 -6 2.6
 let zen1
 think They have their eyes shut. | Ils ont les yeux fermés.
@@ -2726,8 +2726,8 @@ helper 3 -3 1
 hint Her blows fall inside the circles: get out of them in time | Ses coups tombent dans les cercles : sors-en à temps
 hint2 Nobody has ever touched her. And her hands never touch you, either... So who strikes? | Personne ne l'a jamais touchée. Et ses mains ne te touchent jamais non plus... Alors, qui frappe ?
 hint2 When a blow falls, look at the PLACE, not at her | Quand un coup tombe, regarde l'ENDROIT, pas elle
-hint2 Look at the snow: somebody leaves steps in it. Strike THERE, where the blow has just fallen ({strike}) | Regarde la neige : quelqu'un y laisse des pas. Frappe LÀ, où le coup vient de tomber ({strike})
-hinthp 19 helper Two INVISIBLE servants! Dodge, then strike where the blow fell. Or a bomb into the circle: it STUNS them, then {strike} | Deux serviteurs INVISIBLES ! Esquive, puis frappe là où le coup est tombé. Ou une bombe dans le cercle : elle les ÉTOURDIT, puis {strike}
+hint2 Look at the snow: somebody leaves steps in it. ATTACK there, where the blow has just fallen | Regarde la neige : quelqu'un y laisse des pas. ATTAQUE là où le coup vient de tomber
+hinthp 19 helper Two INVISIBLE servants! Dodge, then ATTACK where the blow fell. Or a BOMB into the circle: it stuns them | Deux serviteurs INVISIBLES ! Esquive, puis ATTAQUE là où le coup est tombé. Ou une BOMBE dans le cercle : elle les étourdit
 arcanahp 14 helper hiri THE HANDS OF GOD | LES MAINS DE DIEU
 barkhp 11 helper HIRI | HIRI : You are striking the air. The AIR! Stop that! | Tu frappes dans le vide. Le VIDE ! Arrête ça !
 arcanahp 8 helper hiri:1 THE OVATION | L'OVATION
@@ -2935,7 +2935,7 @@ wait 1.6
 bars 0
 allow move strike bomb dash sight
 camera 11.5 .45 follow
-hint This is where they dye the King's cloth. leap ({dash}) over the gutters | C'est ici qu'on teint l'étoffe du Roi. Bondis ({dash}) par-dessus les rigoles
+hint This is where they dye the King's cloth. LEAP over the gutters | C'est ici qu'on teint l'étoffe du Roi. BONDIS par-dessus les rigoles
 when near 0 34.6 1.2
 think These flowers were not facing this way when I came in. | Ces fleurs n'étaient pas tournées par ici quand je suis entrée.
 end
@@ -2962,7 +2962,7 @@ allow move strike bomb dash sight
 spawn guard -17 28.6
 spawn lancer -13.4 27.6
 fight
-hint {bomb}: a BOMB on the mended wall | {bomb} : une BOMBE sur le mur recousu
+hint A BOMB on the mended wall | Une BOMBE sur le mur recousu
 end
 ?sluice when near -16 22.6 1.5
 allow
@@ -3028,11 +3028,11 @@ allow move strike bomb dash sight
 meter .6
 music beast
 bossbar THE HALF-SLEEPER | LA DEMI-DORMEUSE
-hint She rears up: leap ({dash}) out of the circle. Her paws get stuck in the mud: THEN strike ({strike}) | Elle se dresse : bondis ({dash}) hors du cercle. Ses pattes restent prises dans la boue : ALORS frappe ({strike})
-hint2 The other head breathes in: feed her a BOMB ({bomb}) | L'autre tête aspire : donne-lui une BOMBE à avaler ({bomb})
+hint She rears up: LEAP out of the circle. Her paws get stuck in the mud: THEN ATTACK | Elle se dresse : BONDIS hors du cercle. Ses pattes restent prises dans la boue : ALORS ATTAQUE
+hint2 The other head breathes in: feed her a BOMB | L'autre tête aspire : donne-lui une BOMBE à avaler
 hint2 Her hide turns the blade while she can move. Strike when she is stuck, or out of breath | Sa peau détourne la lame tant qu'elle peut bouger. Frappe quand elle est prise, ou à bout de souffle
-hint2 Stand between two jets of dye, or leap ({dash}) through them | Tiens-toi entre deux jets de teinture, ou bondis ({dash}) au travers
-hinthp 15 bear Both heads are awake, and she drops: leap ({dash}) OVER the wave | Les deux têtes sont réveillées. Bondis ({dash}) PAR-DESSUS l'onde
+hint2 Stand between two jets of dye, or LEAP through them | Tiens-toi entre deux jets de teinture, ou BONDIS au travers
+hinthp 15 bear Both heads are awake, and she drops: LEAP over the wave | Les deux têtes sont réveillées. BONDIS par-dessus l'onde
 mercy 1
 fight
 allow
@@ -3081,11 +3081,11 @@ camera 11.5 .5 follow
 sew 1 1.6
 allow move strike bomb dash sight
 think Tombs. None of them has a name. | Des tombes. Aucune n'a de nom.
-hint Fallen stones: a BOMB clears them ({bomb}) | Un éboulis : une BOMBE le dégage ({bomb})
+hint Fallen stones: a BOMB clears them | Un éboulis : une BOMBE le dégage
 !crank when near -1 2 3
 camera 15.5 .56 follow
 think That wheel lifts the bars. I cannot reach it. | Cette roue lève la grille. Je ne peux pas l'atteindre.
-hint A BOMB on the moving tray ({bomb}): it bursts ONE SECOND later. The ring shows where the tray will be then | Une BOMBE sur le plateau qui bouge ({bomb}) : elle éclate UNE SECONDE après. L'anneau montre où sera le plateau à ce moment-là
+hint A BOMB on the moving tray: it bursts ONE SECOND later. The ring shows where the tray will be then | Une BOMBE sur le plateau qui bouge : elle éclate UNE SECONDE après. L'anneau montre où sera le plateau à ce moment-là
 end
 explore at 0 -16 0
 sew 0 .9
@@ -3117,7 +3117,7 @@ under maze1
 use doorin
 !wrongdoors think Three doors. Narrow stones, and nothing under them. | Trois portes. Des pierres étroites, et rien dessous.
 ?wrongdoors think I fell. I am still in one piece. | Je suis tombée. Je suis encore entière.
-?wrongdoors hint It is too dark in there. A BOMB would light it ({bomb}) | Il fait trop noir là-dedans. Une BOMBE éclairerait ({bomb})
+?wrongdoors hint It is too dark in there. A BOMB would light it | Il fait trop noir là-dedans. Une BOMBE éclairerait
 explore at 5.9 -3.6 0 secret
 sew 0 .7
 wait .7
@@ -3136,7 +3136,7 @@ portal bad 0 -5.2
 portal bad 6.4 -3.2
 under maze1
 use doorin
-?wrongdoors hint It is too dark in there. A BOMB would light it ({bomb}) | Il fait trop noir là-dedans. Une BOMBE éclairerait ({bomb})
+?wrongdoors hint It is too dark in there. A BOMB would light it | Il fait trop noir là-dedans. Une BOMBE éclairerait
 explore at -6.4 -2.8 0 secret
 sew 0 .7
 wait .7
@@ -3217,10 +3217,10 @@ allow move strike bomb dash sight
 meter .5
 music beast
 bossbar THE WOLF IN THE WALL | LE LOUP DANS LE MUR
-hint He bites straight ahead: step aside, then strike ({strike}) while he is out of breath | Il mord droit devant lui : écarte-toi, puis frappe ({strike}) pendant qu'il reprend son souffle
-hint2 When he puts the lights out: a BOMB near his eyes ({bomb}). He cannot bear the light | Quand il éteint tout : une BOMBE près de ses yeux ({bomb}). Il ne supporte pas la lumière
+hint He bites straight ahead: step aside, then ATTACK while he is out of breath | Il mord droit devant lui : écarte-toi, puis ATTAQUE pendant qu'il reprend son souffle
+hint2 When he puts the lights out: a BOMB near his eyes. He cannot bear the light | Quand il éteint tout : une BOMBE près de ses yeux. Il ne supporte pas la lumière
 hint2 In the dark, watch the marks on the ground: that is where he will bite | Dans le noir, regarde les marques par terre : c'est là qu'il va mordre
-hinthp 12 maw He lets himself fall: leap ({dash}) OVER the wave | Il se laisse tomber : bondis ({dash}) PAR-DESSUS l'onde
+hinthp 12 maw He lets himself fall: LEAP over the wave | Il se laisse tomber : BONDIS par-dessus l'onde
 fight
 sword in
 music none
@@ -3353,9 +3353,9 @@ meter .6
 ice 1
 music duel_ice
 bossbar SPIROLO | SPIROLO
-hint {bomb}: your BOMBS break the ice. Leave a hole on his LINE. When he is stuck in it, hit him! | {bomb} : tes BOMBES brisent la glace. Laisse un trou sur sa LIGNE. Quand il est coincé dedans, frappe-le !
+hint Your BOMBS break the ice. Leave a hole on his LINE. When he is stuck in it, ATTACK! | Tes BOMBES brisent la glace. Laisse un trou sur sa LIGNE. Quand il est coincé dedans, ATTAQUE !
 barkhp 11 spirolo SPIROLO | SPIROLO : Onceonceonce! Iseetheholesnow! | Unefoisuneseulefois ! Jevoislestrousmaintenant !
-hinthp 11 spirolo He runs where there is NO hole now. Wait until he has chosen his line, THEN break the ice on it: {bomb} | Il court là où il n'y a PAS de trou, maintenant. Attends qu'il ait choisi sa ligne, PUIS brise la glace dessus : {bomb}
+hinthp 11 spirolo He runs where there is NO hole now. Wait until he has chosen his line, THEN break the ice on it with a BOMB | Il court là où il n'y a PAS de trou, maintenant. Attends qu'il ait choisi sa ligne, PUIS brise la glace dessus avec une BOMBE
 barkhp 5 spirolo SPIROLO | SPIROLO : Icanseeyourthoughts they are SO SLOW! | Jevoistespensées elles sont SI LENTES !
 fight
 # --- the one who never stopped (the user asked for a scene here): the ice climbs, and for the first time he sees something fall
@@ -3434,10 +3434,10 @@ music duel_ice
 unsay
 bossbar DESIRIS WINTER | DESIRIS WINTER
 hint2 Just AFTER a spell she needs a moment: a WHITE ring at her feet. That is when to come close | Juste APRÈS un sort, il lui faut un instant : un cercle BLANC à ses pieds. C'est là qu'il faut approcher
-hint2 A bomb stuns her: {bomb} at her ghost, then {strike} | Une bombe l'étourdit : {bomb} sur son fantôme, puis {strike}
-hint2 {dash} over a spell, then strike: a cut after a leap is stronger | {dash} par-dessus un sort, puis frappe : un coup après l'élan est plus fort
+hint2 A BOMB at her ghost stuns her. Then ATTACK | Une BOMBE sur son fantôme l'étourdit. Ensuite, ATTAQUE
+hint2 LEAP over a spell, then ATTACK: a cut after a leap is stronger | BONDIS par-dessus un sort, puis ATTAQUE : un coup après l'élan est plus fort
 arcanahp 31 desiris desiris THE FIRST WINTER | LE PREMIER HIVER
-hinthp 23 desiris The small pieces hold you for a moment, the big ones too long. Free in time? {dash} over her blow, then {strike} | Les petits morceaux te tiennent un instant, les gros trop longtemps. Libre à temps ? {dash} par-dessus son coup, puis {strike}
+hinthp 23 desiris The small pieces hold you for a moment, the big ones too long. Free in time? LEAP over her blow, then ATTACK | Les petits morceaux te tiennent un instant, les gros trop longtemps. Libre à temps ? BONDIS par-dessus son coup, puis ATTAQUE
 barkhp 26 desiris DESIRIS WINTER | DESIRIS WINTER : You do not scream. The others all screamed. | Tu ne cries pas. Les autres criaient tous.
 arcanahp 22 desiris desiris:1 THE FIRST WINTER | LE PREMIER HIVER
 arcanahp 14 desiris desiris:1 THE FIRST WINTER | LE PREMIER HIVER
@@ -3904,11 +3904,11 @@ allow move strike bomb dash sight
 meter 1
 music duel_glass
 bossbar DR. MAD | DR. MAD
-hint Up there, nothing reaches him. His machine has to sit down before he can attack: {strike} then! | Là-haut, rien ne l'atteint. Sa machine doit s'asseoir pour qu'il attaque : {strike} à ce moment-là !
+hint Up there, nothing reaches him. His machine has to sit down before he can attack: ATTACK then! | Là-haut, rien ne l'atteint. Sa machine doit s'asseoir pour qu'il attaque : ATTAQUE à ce moment-là !
 hint2 Struck, it strides straight away from you. Push it onto the frost of Desiris: its feet will freeze | Frappée, elle s'éloigne droit devant toi. Pousse-la sur le givre de Desiris : ses pattes vont geler
-hint2 Frozen, he is yours: {strike}, then get away before he breaks the ice | Gelé, il est à toi : {strike}, puis écarte-toi avant qu'il ne brise la glace
-hint2 A bomb under its legs brings it down: {bomb} | Une bombe sous ses pattes la fait tomber : {bomb}
-hint2 The beam turns round the room: leap over it ({dash}) | Le rayon tourne autour de la pièce : saute par-dessus ({dash})
+hint2 Frozen, he is yours: ATTACK, then get away before he breaks the ice | Gelé, il est à toi : ATTAQUE, puis écarte-toi avant qu'il ne brise la glace
+hint2 A BOMB under its legs brings it down | Une BOMBE sous ses pattes la fait tomber
+hint2 The beam turns round the room: LEAP over it | Le rayon tourne autour de la pièce : BONDIS par-dessus
 barkdown clare CLARE | CLARE : Desiris! | Desiris !
 barkdown desiris DESIRIS | DESIRIS : He threw GLASS at me. | Il m'a lancé du VERRE dessus.
 barkdown desiris DESIRIS | DESIRIS : I am not hurt. I am offended. | Je ne suis pas blessée. Je suis vexée.
@@ -4154,7 +4154,7 @@ think Little doll, little doll, walk for us! | Petite poupée, petite poupée, m
 bars 0
 allow move dash
 camera 13.5 .40 follow
-hintrisk RUN. Read where the hands will fall. {dash}: leap over the holes | COURS. Regarde où les mains vont tomber. {dash} : saute par-dessus les trous
+hintrisk RUN. Read where the hands will fall. LEAP over the holes | COURS. Regarde où les mains vont tomber. BONDIS par-dessus les trous
 barkfall desiris DESIRIS | DESIRIS : Those are not giants. I have made giants. Giants do not giggle. | Ce ne sont pas des géantes. J'en ai fabriqué, des géants. Un géant, ça ne glousse pas.
 barkfall desiris DESIRIS | DESIRIS : Look where they WILL fall. You are the one who sees, are you not? | Regarde où elles VONT tomber. C'est toi qui vois, non ?
 chase 1
@@ -4187,7 +4187,7 @@ trap spool 1.2 -118 1.2 -82 405 135 6.8
 trap spool 0 -118 0 -82 405 270 6.8
 reach -90
 think Little doll, little doll, catch our ball! | Petite poupée, petite poupée, attrape notre ballon !
-hintrisk They are rolling balls at you. Step aside, or {dash} over them | Elles font rouler des ballons vers toi. Écarte-toi, ou saute par-dessus : {dash}
+hintrisk They are rolling balls at you. Step aside, or LEAP over them | Elles font rouler des ballons vers toi. Écarte-toi, ou BONDIS par-dessus
 reach -117.5
 # the last: she runs
 trap off
@@ -4195,7 +4195,7 @@ lamps 1
 giants 1
 sfx slam
 think Little doll, little doll, run for us! | Petite poupée, petite poupée, cours pour nous !
-hintrisk RUN. Look where the hands will fall. {dash}: leap over the holes | COURS. Regarde où les mains vont tomber. {dash} : saute par-dessus les trous
+hintrisk RUN. Look where the hands will fall. LEAP over the holes | COURS. Regarde où les mains vont tomber. BONDIS par-dessus les trous
 bark desiris DESIRIS | DESIRIS : The bridge is coming undone. Run! | Le pont se défait. Cours !
 chase 4
 poppet 6
@@ -4417,7 +4417,7 @@ bars 0
 firewheel off
 camera 13 .34 follow
 allow move strike bomb dash sight
-hintrisk The burning wheel is coming: RUN ahead of it, down to the wall of straw! {dash}: over the logs | La roue en feu arrive : COURS devant elle, jusqu'au mur de paille ! {dash} : par-dessus les troncs
+hintrisk The burning wheel is coming: RUN ahead of it, down to the wall of straw! LEAP over the logs | La roue en feu arrive : COURS devant elle, jusqu'au mur de paille ! BONDIS par-dessus les troncs
 trap spool 0 9.2 0 -50 32000 1 5.1
 doom 19
 near 0 -46.6 2.6
@@ -4537,7 +4537,7 @@ drill 2
 spawn brute 0 -64.4
 spawn guard -4.6 -62
 spawn guard 4.6 -62
-hint The guards strike TWICE in a row. A bomb first: {bomb}. Then the sword: {strike} | Les gardes frappent DEUX fois de suite. Une bombe d'abord : {bomb}. Puis l'épée : {strike}
+hint The guards strike TWICE in a row. A BOMB first, then ATTACK | Les gardes frappent DEUX fois de suite. Une BOMBE d'abord, puis ATTAQUE
 fight 1
 spawn lancer -5.4 -56
 spawn lancer 5.4 -56
@@ -5378,7 +5378,7 @@ gone p1
 spawn glut -1.0 -13.2
 music court
 camera 12 .36 follow
-hint When he JUMPS: out of the circle, then LEAP over the wave ({dash}). He cannot get up again | Quand il SAUTE : sors du cercle, puis BONDIS par-dessus la vague ({dash}). Il ne peut plus se relever
+hint When he JUMPS: out of the circle, then LEAP over the wave. He cannot get up again | Quand il SAUTE : sors du cercle, puis BONDIS par-dessus la vague. Il ne peut plus se relever
 allow move strike bomb dash sight
 fight
 actor p1 glut -3.05 -11.4 38
@@ -5435,7 +5435,7 @@ spawn spouse -1.5 -67.6
 spawn consort 1.5 -67.6
 music court
 camera 12.5 .38 follow
-hint They hate each other more than you: stay between them, and LEAP ({dash}) | Ils se détestent plus qu'ils ne te détestent : reste entre eux, et BONDIS ({dash})
+hint They hate each other more than you: stay between them, and LEAP | Ils se détestent plus qu'ils ne te détestent : reste entre eux, et BONDIS
 allow move strike bomb dash sight
 fight
 actor p4 spouse -3.05 -65.4 38
@@ -5615,9 +5615,9 @@ allow move strike bomb dash sight
 meter 1
 music duel_king
 bossbar KING DONOVAN | LE ROI DONOVAN
-hint Desiris lays FROST between you and him. Stand behind it: when he crosses it, he freezes. Then {strike}! | Desiris pose du GIVRE entre lui et toi. Reste derrière : s'il le traverse, il gèle. Alors {strike} !
-hint2 Do not run around the frost. Let him come THROUGH it, then strike as much as you can | Ne contourne pas le givre. Laisse-le venir AU TRAVERS, puis frappe autant que tu peux
-hint2 He never sees BOMBS coming either: {bomb} at his ghost, then {strike} | Il ne voit pas venir les BOMBES non plus : {bomb} sur son fantôme, puis {strike}
+hint Desiris lays FROST between you and him. Stand behind it: when he crosses it, he freezes. Then ATTACK! | Desiris pose du GIVRE entre lui et toi. Reste derrière : s'il le traverse, il gèle. Alors ATTAQUE !
+hint2 Do not run around the frost. Let him come THROUGH it, then ATTACK as much as you can | Ne contourne pas le givre. Laisse-le venir AU TRAVERS, puis ATTAQUE autant que tu peux
+hint2 He never sees BOMBS coming either: one on his ghost, then ATTACK | Il ne voit pas venir les BOMBES non plus : une sur son fantôme, puis ATTAQUE
 bark desiris DESIRIS | DESIRIS : Stand behind my frost. Try to look afraid. | Reste derrière mon givre. Essaie d'avoir l'air effrayée.
 barkdown clare CLARE | CLARE : Get up! | Relevez-vous !
 barkdown desiris DESIRIS | DESIRIS : He turned his back to you. Did you at least use it? | Il te tournait le dos. Tu en as profité, au moins ?
@@ -5713,7 +5713,7 @@ camera 12 .50 follow
 allow move strike bomb dash sight
 music duel_alone
 bossbar KING DONOVAN | LE ROI DONOVAN
-hint He is faster, and you see less far. Keep away, let him strike, THEN {strike} | Il est plus rapide, et tu vois moins loin. Garde tes distances, laisse-le frapper, PUIS {strike}
+hint He is faster, and you see less far. Keep away, let him strike, THEN ATTACK | Il est plus rapide, et tu vois moins loin. Garde tes distances, laisse-le frapper, PUIS ATTAQUE
 arcanahp 12 king read:1 EACH OF YOUR STEPS | CHACUN DE TES PAS
 barkhp 17 king KING DONOVAN | LE ROI DONOVAN : Why are they looking at me like that? | Qu'est-ce qu'ils ont à me regarder comme ça ?
 barkhp 7 king KING DONOVAN | LE ROI DONOVAN : ...I did not foresee that. | ...Ça, je ne l'avais pas prévu.

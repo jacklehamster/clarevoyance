@@ -105,7 +105,7 @@ struct Frame {
     float snowfall = 1, snowUp = 0, snowLate = 0, wind = .3f; V3 snowCol{1, 1, 1};
     float stars = 1, aurora = 0; float moonDisc = 1; float dusk = 0;   // dusk: the great sunset, painted with the needle, instead of the two colours of the sky
    
-    float mirror = 0;                          // reflective floor at y = 0
+    float mirror = 0, mirrorSky = 1;                          // reflective floor at y = 0; how much of the sky is seen in it
     float groundY = 0;
     float bend = 0;                           // the ground bends away from Clare (a small planet), or rises round her (< 0). A mesh seen so must be cut fine (Builder::fine)
     float hollow = 0;                         // behind the crack: 1, there is no sky ahead (z < 0); up to 2, it falls to pieces behind too

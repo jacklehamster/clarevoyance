@@ -94,7 +94,7 @@ bool gauze(vec3 P,vec3 E,float grow){ if(uGauze.w<.5||P.y<.45) return false; vec
 void main(){
   if(uReal>.5&&(int(vM.x)==24||!torn(vP,uSew))) discard; float SEWN=uReal>.5?clamp(uSew.w*2.6-.1,0.,1.):uSew.w;
   if(uReal<.5&&uFlip<.5&&gauze(vP,uEye,0.)) discard;
-  if(uFlip>0.&&vP.y<-.02) discard;
+  if(uFlip>0.&&vP.y<.012) discard;   // the ice itself is not in its own image: it would hide everything
   vec3 ey=uEye; if(uFlip>0.) ey.y=-ey.y; vec3 g=normalize(cross(dFdx(vP),dFdy(vP))); if(dot(g,ey-vP)<0.) g=-g; vec3 n=normalize(vN); if(dot(n,g)<0.) n=-n; int m=int(vM.x); bool ground=m==5||m==6||m==9||m==10||m==12||m==13||m==21;
   // the plane the thread lies in
   vec3 ag=abs(g); vec3 U=vec3(1,0,0),W=vec3(0,1,0); if(ground||ag.y>.72) W=vec3(0,0,1); else if(ag.x>ag.z) U=vec3(0,0,1);
@@ -156,7 +156,7 @@ void main(){
   if(m==10&&em>0.){ em=0.; float ht=smoothstep(.17,.0,path+(vn(cw*2.+uTime*.12)-.5)*.10)+.85*smoothstep(.50,.80,vn(cw*.23+vec2(uTime*.07,uTime*.045))*.7+vn(cw*.8-vec2(uTime*.05,0.))*.35); ht=clamp(ht,0.,1.3)*(.86+.14*sin(uTime*1.3+pid*30.)); cc=(mix(vec3(.052,.016,.022)*(.6+.8*pid),vec3(.95,.085,.012),smoothstep(.0,.5,ht))+vec3(1.9,.62,.09)*smoothstep(.45,1.1,ht))*(.62+.6*id)*body+thread*D*2.; }
   if(em*uLit>0.){ em*=uLit; float fl=m==7?(.8+.25*vn(vec2(uTime*5.+c.x*3.,c.y*4.))):1.; cc+=alb*em*fl*(m==7?(.35+.95*pow(rnd,2.)*(.6+.8*id)):body); }
   cc*=mix(.22,1.,mix(1.,edge,.85));
-  if((m==6||m==10)&&uFlip<=0.&&uMirrorK>0.){ float fr=.12+.88*pow(1.-max(0.,V.y),3.); vec2 suv=gl_FragCoord.xy/uRes+vec2(cx*.0025+(id-.5)*.010,(k.y-.5)*.002); vec3 r=texture(uMirror,clamp(suv,.001,.999)).rgb; if(m==10&&alb.g<.5) r*=vec3(1.05,.52,.56); float sn=iceSnow; cc=mix(cc,r*(.45+.55*rnd),clamp(fr*1.25*(m==6?1.-sn:1.),0.,.8)); }
+  if((m==6||m==10)&&uFlip<=0.&&uMirrorK>0.){ float fr=.12+.88*pow(1.-max(0.,V.y),3.); vec2 suv=gl_FragCoord.xy/uRes+vec2(cx*.0025+(id-.5)*.010,(k.y-.5)*.002); vec3 r=texture(uMirror,clamp(suv,.001,.999)).rgb; if(m==10&&alb.g<.5) r*=vec3(1.05,.52,.56); float sn=iceSnow; cc=mix(cc,r*(.45+.55*rnd),clamp(fr*1.25*(m==6?1.-sn:1.),0.,.8)); if(m==6) cc+=r*(.62+.30*rnd)*(.26*(1.-sn)+.02)*(1.-fr); }   // ice: what stands on it is seen in it, from above too (it is dark: the image is laid over it, it does not hide the cracks)
   cc=mix(cc,uTint.rgb,uTint.a); cc=sighted(cc); o=vec4(fogged(cc,vP),1.);
 }
 )";
@@ -177,7 +177,7 @@ float swell(vec2 q,float t){ return vn(q*vec2(.42,.60)+vec2(t*.22,t*.42))*1.5+vn
 in vec3 vP,vN,vL; in vec4 vC; flat in vec4 vM; layout(location=0) out vec4 o;
 uniform vec4 uSew,uGauze; uniform sampler2D uMirror; uniform vec2 uRes; uniform float uMirrorK,uFlip,uIndoor;
 vec3 bump(vec3 n,float h){ vec3 a=dFdx(vP),b=dFdy(vP),r=cross(b,n),q=cross(n,a); float D=dot(a,r); return normalize(abs(D)*n-sign(D)*(dFdx(h)*r+dFdy(h)*q)); }
-void main(){ int m=int(vM.x); if(m==24||torn(vP,uSew)||(uFlip>0.&&vP.y<-.02)) discard; vec3 E=uEye; if(uFlip>0.) E.y=-E.y;
+void main(){ int m=int(vM.x); if(m==24||torn(vP,uSew)||(uFlip>0.&&vP.y<.012)) discard; vec3 E=uEye; if(uFlip>0.) E.y=-E.y;
  if(uFlip<.5&&uGauze.w>.5&&vP.y>.45){ vec3 d=uGauze.xyz+vec3(0.,1.05,0.)-E; float L=length(d); d/=L; float u=dot(vP-E,d); if(u<L-.75&&length(vP-E-d*u)<.45+.5*h21(gl_FragCoord.xy)) discard; }   // what hides her is thinned out like a double exposure
  vec3 g=normalize(cross(dFdx(vP),dFdy(vP))); if(dot(g,E-vP)<0.) g=-g; vec3 n=normalize(vN); if(dot(n,g)<0.) n=-n; vec3 V=normalize(E-vP),ag=abs(g); vec3 U=vec3(1,0,0),W=vec3(0,1,0); if(ag.y>.72) W=vec3(0,0,1); else if(ag.x>ag.z) U=vec3(0,0,1);
  vec2 uv=vec2(dot(vP,U),dot(vP,W)); float px=length(fwidth(uv)); vec3 alb=vC.rgb*vC.rgb; float ro=.9,f0=.03,wet=0.,h=0.,em=vM.y*4.,thin=0.,flat_=0.; float grain=vn(uv*170.)*smoothstep(.010,.002,px)+.5*smoothstep(.002,.010,px); float dirt=fbm(uv*.55+3.);
@@ -200,7 +200,7 @@ void main(){ int m=int(vM.x); if(m==24||torn(vP,uSew)||(uFlip>0.&&vP.y<-.02)) di
  else if(m==23){ alb*=.55+.8*vn(uv*vec2(26.,5.)); h=vn(uv*vec2(26.,5.))*.01; }                                                  // bark
  else if(m==25){ // water: it has no colour of its own, or nearly. What one sees is the sky, broken by the waves, and the sun in pieces
   vec2 q=vP.xz; float t=uTime,far=smoothstep(.01,.30,px); vec2 e=vec2(.07+px,0.); vec2 gr=(vec2(swell(q+e.xy,t)-swell(q-e.xy,t),swell(q+e.yx,t)-swell(q-e.yx,t)))/(2.*e.x)*mix(.16,.07,far); n=normalize(vec3(-gr.x,1.,-gr.y)); vec3 R=reflect(-V,n); R.y=abs(R.y)+.015; R=normalize(R);
-  float k=vM.y>0.?-vM.y-vP.z:9.,sh=moonShadow(vP+vec3(0,.07,0)); vec3 deep=mix(alb*vec3(1.9,2.3,1.9)+vec3(.05,.07,.05),alb,smoothstep(.3,9.,k)); vec3 c=deep*(uAmbUp*1.1+uMoonCol*(.12+.5*max(0.,uMoonDir.y))*mix(.5,1.,sh)); float fr=.03+.97*pow(1.-max(0.,dot(n,V)),4.5); c=mix(c,heaven(R)*.92,clamp(fr,0.,1.)); c+=uMoonCol*sh*(pow(max(0.,dot(R,uMoonDir)),420.)*5.+pow(max(0.,dot(R,uMoonDir)),40.)*.18);
+  float k=vM.y>0.?-vM.y-vP.z:9.,sh=moonShadow(vP+vec3(0,.07,0)); vec3 deep=mix(alb*vec3(1.9,2.3,1.9)+vec3(.05,.07,.05),alb,smoothstep(.3,9.,k)); vec3 c=deep*(uAmbUp*1.1+uMoonCol*(.12+.5*max(0.,uMoonDir.y))*mix(.5,1.,sh)); float fr=.03+.97*pow(1.-max(0.,dot(n,V)),4.5); vec3 up=heaven(R); if(vP.y>-.1&&vM.y<=0.&&uFlip<=0.&&uMirrorK>0.){ up=texture(uMirror,clamp(gl_FragCoord.xy/uRes+n.xz*vec2(.10,.16),.001,.999)).rgb; fr=max(fr,.38); } c=mix(c,up*.92,clamp(fr,0.,1.));   /* a pond: the trees and the people are in it */ c+=uMoonCol*sh*(pow(max(0.,dot(R,uMoonDir)),420.)*5.+pow(max(0.,dot(R,uMoonDir)),40.)*.18);
   if(vM.y>0.){ float w=k+1.3*vn(vec2(q.x*.16,t*.12))+.5*vn(vec2(q.x*.7,3.)),run=.45*sin(t*.55); float lace=vn(q*3.1+vec2(0.,t*.2))*.6+vn(q*8.5)*.4; float f=smoothstep(1.1,.0,abs(w-1.0-run))*.95; f+=smoothstep(.55,.0,abs(fract(w/4.6+t*.055)-.5)*4.6)*smoothstep(15.,3.,w)*step(1.8,w)*(.35+.65*smoothstep(.35,.7,vn(vec2(q.x*.23,floor(w/4.6+t*.055)*7.)))); f*=smoothstep(.30,.62,lace+f*.25); c=mix(c,vec3(.95,.97,.98)*(uAmbUp*1.2+uMoonCol*(.15+.6*uMoonDir.y)),clamp(f,0.,.95)); }
   o=vec4(fogged(c,vP),1.); return; }
  else if(m==26){ // grass: blades, the two directions of the mower, a daisy here and there
@@ -343,7 +343,7 @@ in vec2 q; in float vA; layout(location=0) out vec4 o; uniform vec3 uCol; void m
 static const char* VS_FULL = R"(out vec2 uv; void main(){ vec2 p=vec2(float((gl_VertexID<<1)&2),float(gl_VertexID&2)); uv=p; gl_Position=vec4(p*2.-1.,1.,1.); })";
 
 static const char* FS_SKY = R"(
-in vec2 uv; layout(location=0) out vec4 o; uniform mat4 uInv; uniform vec3 uEye,uTop,uHor,uMoonCol; uniform float uStars,uAurora,uDisc,uFlip; uniform float uSight,uReal,uDusk;
+in vec2 uv; layout(location=0) out vec4 o; uniform mat4 uInv; uniform vec3 uEye,uTop,uHor,uMoonCol; uniform float uStars,uAurora,uDisc,uFlip; uniform float uSight,uReal,uDusk,uGlaze;
 // A sunset painted with the needle: each stitch has one colour, the one of the sky at its middle. h: how high, w: how near the sun
 vec3 dyed(float h){ const vec3 C[8]=vec3[8](vec3(1.55,.98,.36),vec3(1.38,.62,.17),vec3(1.12,.29,.13),vec3(.78,.12,.20),vec3(.42,.07,.29),vec3(.17,.06,.31),vec3(.045,.05,.22),vec3(.012,.018,.09)); const float H[8]=float[8](.05,.105,.15,.195,.25,.315,.41,.60); vec3 c=C[0]; for(int i=1;i<8;i++) c=mix(c,C[i],smoothstep(H[i-1],H[i],h)); return c; }
 float wisp(vec2 p){ return vn(p)*.55+vn(p*vec2(2.1,2.3)+7.)*.29+vn(p*vec2(4.7,4.1)+19.)*.16; }
@@ -364,7 +364,7 @@ void main(){ vec4 a=uInv*vec4(uv*2.-1.,1.,1.); vec3 d=normalize(a.xyz/a.w-uEye);
  vec2 g=floor(s*1.7); vec2 f=fract(s*1.7)-.5-(h22(g)-.5)*.5; float hs=h21(g+7.); if(hs>.72&&uStars>0.){ float z=(.08+.16*fract(hs*37.)); vec2 r=vec2(f.x+f.y,f.x-f.y)*.7071; float st=max(max(step(abs(f.x),.018)*step(abs(f.y),z),step(abs(f.y),.018)*step(abs(f.x),z)),max(step(abs(r.x),.013)*step(abs(r.y),z*.6),step(abs(r.y),.013)*step(abs(r.x),z*.6))); c+=vec3(.95,.90,.75)*st*uStars*(uDusk>0.?smoothstep(.22,.46,d.y)*1.5:1.)*(.55+.45*sin(uTime*1.3+hs*90.)); }
  vec3 mr=normalize(cross(vec3(0,1,0),uMoonDir)),mu=cross(uMoonDir,mr); vec2 mp=vec2(dot(d,mr),dot(d,mu))*step(0.,dot(d,uMoonDir))+step(dot(d,uMoonDir),0.)*9.; float r=length(mp); float R=uDusk>0.?.098:.085; if(uDusk>0.&&uDisc>0.&&r<R*1.4){ float ring=fract(r/R*13.),an=atan(mp.x,mp.y),seam=step(.10,fract(an*5.+floor(r/R*13.)*.5)); vec3 hot=mix(vec3(1.75,.42,.12),vec3(2.0,1.35,.50),smoothstep(-.8,.7,mp.y/R)); if(r<R) c=hot*(.72+.28*sqrt(max(0.,1.-pow(ring*2.-1.,2.))))*(.82+.18*seam)*uDisc; else { float g=(r/R-1.)/.4; c+=vec3(1.3,.62,.20)*(1.-g)*(1.-g)*(.55+.45*step(.4,fract(an*64./6.2832))); } } else if(uDusk<=0.&&uDisc>0.&&r<R*1.75){ float an=atan(mp.x,mp.y); float ring=fract(r/R*11.); float seam=step(.12,fract(an*4.+floor(r/R*11.)*.5)); if(r<R) c=vec3(2.3,1.75,.85)*(.35+.65*sqrt(max(0.,1.-pow(ring*2.-1.,2.))))*(.55+.45*seam)*uDisc; else if(fract(an*24./6.2832)<.32&&r>R*1.12&&r<R*(mod(floor(an*24./6.2832),2.)>.5?1.7:1.4)) c+=vec3(1.5,1.1,.5)*uDisc; }
  if(uAurora>0.){ for(int i=0;i<3;i++){ float fi=float(i); float tx=floor(s.x*7.+fi*.33); float y=2.4+1.5*fi+1.1*sin(tx*.12698+uTime*.22+fi*2.)+.5*sin(tx*.31746-uTime*.3); float dd=s.y-y; float ln=2.+3.*h21(vec2(tx,fi)); float cur=step(0.,dd)*step(dd,ln)*(1.-dd/ln); float e=fract(s.x*7.+fi*.33)*2.-1.; cur*=sqrt(max(0.,1.-e*e))*(.4+.6*h21(vec2(tx,fi+3.))); c+=mix(vec3(.08,1.,.55),vec3(.65,.22,1.),clamp(dd/3.5,0.,1.))*cur*uAurora*(.75-.15*fi); } }
- float gl=dot(c,vec3(.25,.6,.15)); c=mix(c,vec3(.30,.34,.72)*gl*.55,uSight); o=vec4(c,1.); }
+ float gl=dot(c,vec3(.25,.6,.15)); c=mix(c,vec3(.30,.34,.72)*gl*.55,uSight); if(uFlip>0.) c*=uGlaze; o=vec4(c,1.); }
 )";
 
 static const char* FS_AIR = R"(
