@@ -1410,11 +1410,11 @@ fade 0 0 0 1 .5
 wait .7
 push nothing
 stance away
-actor desiris wheel 3.0 -3.42 0
-actor her eats 2.12 -2.6 78
+actor desiris wheel 4.02 -2.6 270
+actor her eats 2.10 -2.6 90
 pose desiris eat
 pose her eat
-camera 3.3 .16 2.65 -2.75 0
+camera 3.3 .20 3.05 -2.6 0
 fade 0 0 0 0 .7
 wait 1.1
 sfx slurp
@@ -1449,6 +1449,13 @@ actor desiris wheel 1.7 -1.6 0
 push desiris
 camera 7.6 .27 follow
 fade 0 0 0 0 .7
+say broth The cook | Le cuisinier : Twenty-two, please. | Vingt-deux, s'il vous plaît.
+say desiris [cold] DESIRIS WINTER | DESIRIS WINTER : Twenty-two what? | Vingt-deux quoi ?
+line [doubt] There are pictures in this wallet. On paper. With numbers on them. | Il y a des images, dans ce portefeuille. En papier. Avec des chiffres.
+sfx page
+say broth The cook | Le cuisinier : Perfect. And three for you. | Parfait. Et trois pour vous.
+say desiris [surprised] DESIRIS WINTER | DESIRIS WINTER : You give him a picture, and he gives us soup? | Tu lui donnes une image, et il nous donne de la soupe ?
+line [smile] And he gives me three coins back. Don't say anything. | Et il me rend trois pièces. Ne dites rien.
 say broth The cook | Le cuisinier : And a box for later. You always come back at eleven at night, and I am closed. | Et une boîte pour plus tard. Vous revenez toujours à onze heures du soir, et je suis fermé.
 take noodles
 let boxed 1
@@ -1461,11 +1468,11 @@ fade 0 0 0 1 .5
 wait .7
 push nothing
 stance away
-actor desiris wheel 3.0 -3.42 0
-actor her eats 2.12 -2.6 78
+actor desiris wheel 4.02 -2.6 270
+actor her eats 2.10 -2.6 90
 pose desiris eat
 pose her eat
-camera 3.3 .16 2.65 -2.75 0
+camera 3.3 .20 3.05 -2.6 0
 fade 0 0 0 0 .7
 wait 1.1
 sfx slurp
@@ -1489,6 +1496,8 @@ actor desiris wheel 1.7 -1.6 0
 push desiris
 camera 7.6 .27 follow
 fade 0 0 0 0 .7
+say desiris [calm] DESIRIS WINTER | DESIRIS WINTER : Give him a picture. | Donne-lui une image.
+say broth The cook | Le cuisinier : No, no. This one is on me. | Non, non. Celui-là, c'est pour moi.
 bars 0
 end
 when talk slurp
