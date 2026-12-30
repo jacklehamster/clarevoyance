@@ -259,6 +259,7 @@ test-end-solstice-%: $(SOL_BIN)
 # Redraw the faces of the dialogues, lit (needs Chrome, Pillow, numpy and scipy), and the index of their expressions.
 faces: build/carve
 	python3 tools/faces/relief.py
+	python3 tools/faces/lips.py
 
 # Draw the great techniques again (arc_<name>_a.png, _b.png).
 # Hands are posed 3D hands lit by the power they hold (tools/faces/lit: carve.cpp says where the form is, light.py draws it

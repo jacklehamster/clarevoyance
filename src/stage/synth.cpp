@@ -1,4 +1,5 @@
 // synth.cpp — see synth.h.
+#include <algorithm>
 #include "synth.h"
 #include "songs.h"
 #include "midi.h"
@@ -238,12 +239,24 @@ void synthRender(float* out, int frames) {
         aside += ((paused ? PAUSED : 1) - aside) * PAUSE_EASE; now += 1.0 / SR; } }
 bool slurp(const char* path, std::vector<unsigned char>& d) { FILE* f = std::fopen(path, "rb"); if (!f) return false; unsigned char b[4096]; size_t n; while ((n = std::fread(b, 1, sizeof b, f)) > 0) d.insert(d.end(), b, b + n); std::fclose(f); return !d.empty(); }
 static bool deaf = false;
+// ---- the mouth of whoever is heard, read from the recording itself: the more sound between 450 and 1300 Hz, the more it is open (an A has much of it, an I or
+// an M hardly any); against it, what is above 1700 Hz says whether the lips are drawn wide (I, E) or rounded (O, OU). Known in advance, so nothing lags behind.
+struct Lip { float open, wide; }; static std::vector<Lip> lips; static const float LIPS_HZ = 100, LIPS_AHEAD = .03f, LIPS_SOFT = 2.2f;   // so many times a second; the mouth is ready a little before the sound; how soft it moves, in those steps
+static void readLips(const std::vector<float>& pcm, int hz) {
+    const size_t n = (size_t)(pcm.size() * LIPS_HZ / hz) + 1; std::vector<float> a(n, 0.f), i(n, 0.f), all(n, 0.f); auto k = [&](float f) { return 1 - std::exp(-6.2832f * f / hz); };
+    const float k1 = k(450), k2 = k(1300), k3 = k(1700), k4 = k(3400); float p1 = 0, p2 = 0, q1 = 0, q2 = 0, r1 = 0, r2 = 0, u1 = 0, u2 = 0;
+    for (size_t s = 0; s < pcm.size(); s++) { const float x = pcm[s]; p1 += (x - p1) * k1; p2 += (p1 - p2) * k1; q1 += (x - q1) * k2; q2 += (q1 - q2) * k2; r1 += (x - r1) * k3; r2 += (r1 - r2) * k3; u1 += (x - u1) * k4; u2 += (u1 - u2) * k4; const size_t c = std::min(n - 1, (size_t)(s * LIPS_HZ / hz)); const float mid = q2 - p2, high = u2 - r2; a[c] += mid * mid; i[c] += high * high; all[c] += x * x; }
+    auto soften = [&](std::vector<float>& v) { std::vector<float> o(n); for (size_t c = 0; c < n; c++) { float t = 0, w = 0; for (int d = -7; d <= 7; d++) { const long e = (long)c + d; if (e < 0 || e >= (long)n) continue; const float g = std::exp(-.5f * d * d / (LIPS_SOFT * LIPS_SOFT)); t += g * std::sqrt(v[e]); w += g; } o[c] = t / w; } v = o; };
+    soften(a); soften(i); soften(all); auto top = [&](std::vector<float> v) { const size_t at = (size_t)(.93f * (n - 1)); std::nth_element(v.begin(), v.begin() + at, v.end()); return std::max(1e-5f, v[at]); }; const float ta = top(a), ti = top(i), tl = top(all);
+    lips.assign(n, Lip{0, 0}); for (size_t c = 0; c < n; c++) { const float o = a[c] / ta, h = i[c] / ti, l = all[c] / tl; lips[c].open = std::min(1.22f, std::max(0.f, 1.12f * std::pow(o, .62f) + .16f * std::min(1.f, l * 1.5f) - .10f)); lips[c].wide = std::max(-1.f, std::min(1.f, (h - o) * 1.6f)) * std::min(1.f, l * 3); } }
 // ---- a few words, said by somebody: the whole file is small enough to be decoded at once
 bool synthVoice(const char* path, float gain, float pan) {
     std::vector<unsigned char> d; if (deaf || !slurp(path, d)) return false; Said q; q.gl = VOICE_GAIN * gain * std::sqrt(.5f * (1 - pan)); q.gr = VOICE_GAIN * gain * std::sqrt(.5f * (1 + pan)); mp3dec_t m; mp3dec_init(&m); static mp3d_sample_t out[MINIMP3_MAX_SAMPLES_PER_FRAME];
     for (size_t at = 0; at < d.size();) { mp3dec_frame_info_t f{}; const int n = mp3dec_decode_frame(&m, d.data() + at, (int)(d.size() - at), out, &f); if (!f.frame_bytes) break; at += f.frame_bytes; if (n > 0) q.hz = f.hz; for (int i = 0; i < n; i++) q.pcm.push_back(out[i * f.channels] / 32768.f); }
-    if (q.pcm.empty()) return false; Lock l; std::swap(said, q); return true; }
-void synthHush() { Lock l; said.leaves = true; }
+    if (q.pcm.empty()) return false; readLips(q.pcm, q.hz); Lock l; std::swap(said, q); return true; }
+void synthHush() { lips.clear(); Lock l; said.leaves = true; }
+float synthSaid() { if (!dev) return -1; Lock l; return (float)(said.at / said.hz); }
+bool synthLips(float at, float& open, float& wide) { const float u = std::max(0.f, (at + LIPS_AHEAD) * LIPS_HZ); const size_t i = (size_t)u; if (i + 1 >= lips.size()) { open = wide = 0; return false; } const float k = u - i; open = lips[i].open + (lips[i + 1].open - lips[i].open) * k; wide = lips[i].wide + (lips[i + 1].wide - lips[i].wide) * k; return true; }
 void synthNotes(int song, std::vector<SongNote>& out) { out.clear(); if (song < 0 || song >= SONG_COUNT) return; for (const auto& l : songs[song].at) for (const MidiNote& n : l) out.push_back({n.at / (float)songs[song].ticks, n.key, n.track}); }
 bool synthSongs() {
     bool all = true; Lock l;

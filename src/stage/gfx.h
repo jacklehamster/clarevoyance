@@ -62,6 +62,7 @@ struct Portrait {
     float patch[4] = {}, now[2] = {}, was[2] = {}, mix = 1;      // the moving part of the face, its picture for this expression and for the last one
     float medal = 260, face = 300;               // the height of the two middles
     float sewn = 1, lit = 1, talk = 0, fade = 0; bool flip = false;   // fade: the shoulders melt away below; flip: looks the other way
+    float open = 0, wide = 0, jaw[2] = {}, lips[4] = {};         // somebody who is heard: how far the mouth is open now (0: as drawn), rounded -1 .. 1 drawn wide; where the picture with the mouth open is in the sheet; the mouth: its middle, the line between the lips, half its width, how far down it opens
     float phase = 0, wind = 1, breath = 1, glow = 0, spin = 0; int kind = 1, motes = 40; V3 mote{1, .8f, .4f}, key{1, 1, 1};   // kind: see VS_DUST
 };
 

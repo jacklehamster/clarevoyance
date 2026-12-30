@@ -22,6 +22,8 @@ void synthDin(int din, float level = 1);               // it replaces the music 
 void synthBusk(int who, float gain, float pan);        // somebody plays in the street, over there: 0 a guitar, 1 a violin, 2 an electric piano; to be said again at each tick, louder as one comes nearer
 void synthDread(float level);                         // the night around her: a low thread of sound, wood that creaks, and the music farther away; 0..1
 void synthRoll(float speed);                           // a wheelchair, in units a second; to be said again at each tick
+float synthSaid();                                                // how many seconds of it have been heard; less than 0: nobody listens (no sound card, a film)
+bool synthLips(float at, float& open, float& wide);               // the mouth that says it, after so many seconds: open 0..1, rounded -1 .. 1 drawn wide; false: it is over
 bool synthVoice(const char* path, float gain, float pan);   // somebody says a few words (a small mp3 file); false: there is no such file
 void synthHush();                                     // and stops, softly
 void synthMute(bool m);

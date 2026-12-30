@@ -469,12 +469,15 @@ vec2 bend(vec2 p){ float t=uTime+uLife.x; vec2 s=p; float br=sin(t*1.35)*uAt.x,c
 )"
 static const char* VS_BUST = R"(layout(location=0) in vec2 aQ; uniform vec4 uRect; uniform vec2 uScreen; out vec2 vP; void main(){ vP=mix(vec2(-30.,-30.),vec2(630.,680.),aQ); vec2 s=uRect.xy+(uRect.w>.5?vec2(600.-vP.x,vP.y):vP)*uRect.z; gl_Position=vec4(s.x/uScreen.x*2.-1.,1.-s.y/uScreen.y*2.,0.,1.); })";
 static const char* FS_BUST = BUST_WARP R"(
-in vec2 vP; layout(location=0) out vec4 o; uniform sampler2D uSheet,uBack; uniform vec4 uCut,uPatch,uK; uniform vec3 uKey; uniform vec2 uSize; uniform float uPass,uSpin;   // uK: new expression 0..1, sewn 0..1, lit 0..1
+in vec2 vP; layout(location=0) out vec4 o; uniform sampler2D uSheet,uBack; uniform vec4 uCut,uPatch,uK,uLips,uOpen; uniform vec3 uKey; uniform vec2 uSize; uniform float uPass,uSpin;   // uK: new expression 0..1, sewn 0..1, lit 0..1
 vec4 on(vec4 a,vec4 b){ return b+a*(1.-b.a); }
 vec4 part(vec4 c,vec2 s,vec2 at){ vec2 q=s-uPatch.xy; if(q.x<.5||q.y<.5||q.x>uPatch.z-.5||q.y>uPatch.w-.5) return c; return on(c,texture(uSheet,(at+q)/uSize)); }
+// the mouth of somebody who is heard: the picture with the mouth open, whose lower lip is brought up or down to where it is now; the skin under it gives, and nothing moves outside
+vec4 says(vec4 c,vec2 s){ float o=uOpen.z,H=uLips.w,b=H*o,E=H*1.7; vec2 d=s-uLips.xy; float w=smoothstep(1.,.78,length(vec2(d.x/(uLips.z*1.7),(d.y-H*.45)/(H*1.35)))); if(w<=0.) return c;
+ float y=d.y<=0.?d.y:d.y<b?d.y*H/b:d.y<E?H+(d.y-b)*(E-H)/(E-b):d.y,k=1.-smoothstep(uLips.z*.9,uLips.z*1.7,abs(d.x)); vec2 r=uLips.xy+vec2(d.x/(1.+.16*uOpen.w*k),y); return mix(c,part(texture(uSheet,r/uSize),r,uOpen.xy),w*smoothstep(.06,.30,o)); }
 void main(){ float t=uTime+uLife.x; vec4 c=vec4(0);
  if(uPass<.5){ vec2 q=vP-vec2(300.,uAt.z)-vec2(3.*sin(t*.61),2.*sin(t*.41+1.)); float r=length(q); if(r>262.) discard; vec2 u=mat2(cos(uSpin),sin(uSpin),-sin(uSpin),cos(uSpin))*q+vec2(300.,uAt.z); c=texture(uBack,u/vec2(600.,680.)); float an=atan(q.y,q.x); float gold=smoothstep(.35,.8,max(c.r,max(c.g,c.b))); c.rgb*=.86+gold*(1.3*pow(max(0.,cos((an-t*.55)*.5)),40.)+.8*pow(max(0.,cos((an+t*.38+2.)*.5)),60.)); c.rgb+=c.a*uKey*.05*smoothstep(250.,60.,r); c*=smoothstep(0.,.7,uK.y); }
- else { vec2 s=bend(vP); if(s.x<.5||s.y<.5||s.x>599.4||s.y>679.4) discard; vec4 b=texture(uSheet,s/uSize); c=part(b,s,uCut.xy); if(uK.x<1.) c=mix(part(b,s,uCut.zw),c,uK.x); if(c.a<.004) discard;
+ else { vec2 s=bend(vP); if(s.x<.5||s.y<.5||s.x>599.4||s.y>679.4) discard; vec4 b=texture(uSheet,s/uSize); c=part(b,s,uCut.xy); if(uK.x<1.) c=mix(part(b,s,uCut.zw),c,uK.x); if(uOpen.z>.02) c=says(c,s); if(c.a<.004) discard;
   float R=(s.x*.9+s.y*.42)/4.,rw=floor(R),y=fract(R)*2.-1.,X=(s.y*.9-s.x*.42)/26.+h21(vec2(rw,3.)),x=fract(X);
   c.rgb*=.90+.16*sqrt(max(0.,1.-y*y))-.10*smoothstep(.06,0.,min(x,1.-x));
   vec2 hr=hairAt(s); float hair=hr.x*smoothstep(.6,1.,c.a); if(hair>.05){ vec2 d=(lock(s).gb-.498)*2.; d/=max(length(d),.2); float th=0.; for(int i=-5;i<=5;i++) th+=vn((s+d*float(i)*2.6)/1.5); th=smoothstep(.38,.66,th/11.);   // single threads, lying the way the hair falls
