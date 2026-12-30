@@ -526,12 +526,12 @@ onward Farther down | Plus bas
 fade 0 0 0 0 .7
 sew 1 1.6
 think My father built all this. Under our house, at night, and he never told me. | C'est mon père qui a construit tout ça. Sous notre maison, la nuit, sans me le dire.
-hint A mark on the ground: it falls there in ONE SECOND. Wait, then cross | Une marque par terre : ça tombe là dans UNE SECONDE. Attends, puis passe
+hintrisk A mark on the ground: it falls there in ONE SECOND. Wait, then cross | Une marque par terre : ça tombe là dans UNE SECONDE. Attends, puis passe
 when near 1.0 -12.2 1.8
 think A knot in his blue. If I fall, it will hold me. | Un nœud, dans son bleu. Si je tombe, il me retiendra.
 end
 when near 9 -21.4 1.4
-hint A line on the ground: an ARROW. Between two of them, you are safe | Une ligne par terre : une FLÈCHE. Entre deux lignes, tu ne crains rien
+hintrisk A line on the ground: an ARROW. Between two of them, you are safe | Une ligne par terre : une FLÈCHE. Entre deux lignes, tu ne crains rien
 end
 when near 7.6 -33 1.3
 think Shears. One second. Everything down here is one second late. | Des ciseaux. Une seconde. Ici, tout a une seconde de retard.
@@ -575,7 +575,7 @@ fade 0 0 0 0 .7
 sew 1 1.6
 when near 0 6.6 1.6
 think A red thread, turning. Like the hand of a clock. | Un fil rouge qui tourne. Comme l'aiguille d'une horloge.
-hint Go through, and LEAP over the thread when it reaches you | Traverse, et BONDIS par-dessus le fil quand il arrive sur toi
+hintrisk Go through, and LEAP over the thread when it reaches you | Traverse, et BONDIS par-dessus le fil quand il arrive sur toi
 end
 detail d_desk -1.2 -18.2 2.0
 think A chair, a bowl, two spoons. He was waiting for me to be old enough. | Une chaise, un bol, deux cuillères. Il attendait que je sois assez grande.
@@ -632,7 +632,7 @@ hint Go near one stone: {bomb}. It stays down for a moment. RUN onto the other |
 end
 ?stones when near 0 -10 1.4
 think Something is rolling. Something large. | Quelque chose roule. Quelque chose de gros.
-hint Run from hole to hole, on the LEFT, then on the RIGHT. Or LEAP over it | Cours d'abri en abri, à GAUCHE, puis à DROITE. Ou BONDIS par-dessus
+hintrisk Run from hole to hole, on the LEFT, then on the RIGHT. Or LEAP over it | Cours d'abri en abri, à GAUCHE, puis à DROITE. Ou BONDIS par-dessus
 end
 when near 0 -45 2.4
 think Only somebody who sees the future can cross this. He built it for me. | Il faut voir l'avenir pour traverser ça. Il l'a construit pour moi.
@@ -944,7 +944,7 @@ bars 0
 allow move strike bomb dash sight
 camera 12.5 .44 follow
 onward A village | Un village
-hint {dash}: LEAP from one sheet to the next | {dash} : BONDIS d'un drap à l'autre
+hintrisk {dash}: LEAP from one sheet to the next | {dash} : BONDIS d'un drap à l'autre
 !lines1 when near 0 -21 3.6
 let lines1
 think They are not here to guard the washing. | Ils ne sont pas là pour surveiller le linge.
@@ -958,7 +958,7 @@ hint On the RIGHT: more sheets, and somebody shooting at them | À DROITE : d'au
 end
 when near 23 -22 1.5
 think Bales of cloth. They push them down when they see me. | Des ballots d'étoffe. Ils les poussent dès qu'ils me voient.
-hint LEAP over what rolls ({dash}) | BONDIS par-dessus ce qui roule ({dash})
+hintrisk LEAP over what rolls ({dash}) | BONDIS par-dessus ce qui roule ({dash})
 end
 !lines2 when near 23 -48.2 2.6
 let lines2
@@ -1272,7 +1272,7 @@ line [surprised] What was that? | C'était quoi, ça ?
 !early !gone pose wick cough
 !early !gone camera 10 .56 follow
 !early !gone fade 0 0 0 0 .4
-!early !gone hint A mark on the floor: a beam will fall there in one second. She is at the back, behind the blocked door | Une marque par terre : une poutre va y tomber dans une seconde. Elle est au fond, derrière la porte bloquée
+!early !gone hintrisk A mark on the floor: a beam will fall there in one second. She is at the back, behind the blocked door | Une marque par terre : une poutre va y tomber dans une seconde. Elle est au fond, derrière la porte bloquée
 !early !gone hint2 The door at the back is blocked: a BOMB ({bomb}) opens it | La porte du fond est bloquée : une BOMBE ({bomb}) l'ouvre
 !early !gone allow move strike bomb dash sight
 !early !gone doom 42
@@ -1610,7 +1610,7 @@ end
 !bw2 when near 8 -43.4 3.4
 let bw2
 music beast
-hint It leaves fire behind it. LEAP over the flames ({dash}) | Elle laisse du feu derrière elle. BONDIS par-dessus les flammes ({dash})
+hintrisk It leaves fire behind it. LEAP over the flames ({dash}) | Elle laisse du feu derrière elle. BONDIS par-dessus les flammes ({dash})
 allow move strike bomb dash sight
 spawn grub 8 -47.8
 fight
@@ -1619,7 +1619,7 @@ think Even the caterpillars... What does he want with a burnt wood? | Même les 
 end
 !bw3 when near 6.86 -55.0 2.2
 let bw3
-hint They spit, they stop, they start again. Go through when they get their breath back | Elles crachent, s'arrêtent, recommencent. Passe quand elles reprennent leur souffle
+hintrisk They spit, they stop, they start again. Go through when they get their breath back | Elles crachent, s'arrêtent, recommencent. Passe quand elles reprennent leur souffle
 end
 !bw4 when near -4 -77.6 3.2
 let bw4
@@ -1723,7 +1723,7 @@ think Paws. Melted into the rock. Something small walked here while it was still
 end
 !cr1 when near 13 -16.6 2.2
 let cr1
-hint Boulders come down. Step to one side, or {dash} | Des rochers dévalent. Écarte-toi, ou {dash}
+hintrisk Boulders come down. Step to one side, or {dash} | Des rochers dévalent. Écarte-toi, ou {dash}
 end
 !cr2 when near 16.8 -23.6 1.3
 let cr2
@@ -1741,13 +1741,13 @@ music road
 end
 !cr4 when near -6 -47.6 2.2
 let cr4
-hint It throws stones. Look at the ground, not at the sky | Elle jette des pierres. Regarde le sol, pas le ciel
+hintrisk It throws stones. Look at the ground, not at the sky | Elle jette des pierres. Regarde le sol, pas le ciel
 end
 !cr5 when near 6 -71 3.2
 let cr5
 camera 13.5 .34 follow
 think There is no other way. | Il n'y a pas d'autre chemin.
-hint {dash} towards a stone: it holds for a moment, then it sinks. Do not stay | {dash} vers une pierre : elle tient un instant, puis elle coule. Ne reste pas
+hintrisk {dash} towards a stone: it holds for a moment, then it sinks. Do not stay | {dash} vers une pierre : elle tient un instant, puis elle coule. Ne reste pas
 end
 !cr6 when near 6.1 -96.3 2.4
 let cr6
@@ -1962,7 +1962,7 @@ think Legs. The rest is up there. | Des pattes. Le reste est là-haut.
 wait 2.6
 bark mochi MOCHI | MOCHI : The Tall Ones. They have never looked down. Nobody has told them that there is a down. | Les Hautes. Elles n'ont jamais regardé en bas. Personne ne leur a dit qu'il y en avait un.
 wait 2.2
-hint A circle: a foot will come down there, one second later | Un cercle : un pied va s'y poser, une seconde plus tard
+hintrisk A circle: a foot will come down there, one second later | Un cercle : un pied va s'y poser, une seconde plus tard
 wait 1.4
 camera 14 .20 follow
 end
@@ -2356,10 +2356,10 @@ bars 0
 allow move strike bomb dash sight
 camera 13.5 .175 follow
 onward The top | Le sommet
-hint {dash}: LEAP over the cracks | {dash} : BONDIS par-dessus les crevasses
+hintrisk {dash}: LEAP over the cracks | {dash} : BONDIS par-dessus les crevasses
 when near 12 -17.4 1.8
 think The mountain throws its snow at us. | La montagne nous jette sa neige.
-hint LEAP over what rolls ({dash}), or let it go by | BONDIS par-dessus ce qui roule ({dash}), ou laisse passer
+hintrisk LEAP over what rolls ({dash}), or let it go by | BONDIS par-dessus ce qui roule ({dash}), ou laisse passer
 end
 when talk keep
 !keep say keep [calm>surprised] THE KEEPER OF THE PASS | LA GARDIENNE DU COL : I count those who go up. Two, tonight. And one behind. | Je compte ceux qui montent. Deux, cette nuit. Et un derrière.
@@ -2592,7 +2592,7 @@ bars 0
 allow move strike bomb dash sight
 camera 12.5 .30 follow
 onward The gates of the city | Les portes de la ville
-hint The marks on the ground warn you one second before. Wait, pass, or LEAP over it ({dash}) | Les marques par terre préviennent une seconde avant. Attends, passe, ou BONDIS par-dessus ({dash})
+hintrisk The marks on the ground warn you one second before. Wait, pass, or LEAP over it ({dash}) | Les marques par terre préviennent une seconde avant. Attends, passe, ou BONDIS par-dessus ({dash})
 !zen1 when near 0 -6 2.6
 let zen1
 think They have their eyes shut. | Ils ont les yeux fermés.
@@ -4154,7 +4154,7 @@ think Little doll, little doll, walk for us! | Petite poupée, petite poupée, m
 bars 0
 allow move dash
 camera 13.5 .40 follow
-hint RUN. Read where the hands will fall. {dash}: leap over the holes | COURS. Regarde où les mains vont tomber. {dash} : saute par-dessus les trous
+hintrisk RUN. Read where the hands will fall. {dash}: leap over the holes | COURS. Regarde où les mains vont tomber. {dash} : saute par-dessus les trous
 barkfall desiris DESIRIS | DESIRIS : Those are not giants. I have made giants. Giants do not giggle. | Ce ne sont pas des géantes. J'en ai fabriqué, des géants. Un géant, ça ne glousse pas.
 barkfall desiris DESIRIS | DESIRIS : Look where they WILL fall. You are the one who sees, are you not? | Regarde où elles VONT tomber. C'est toi qui vois, non ?
 chase 1
@@ -4169,7 +4169,7 @@ chase 1
 reach -47.6
 # their second game: they clap, both at once
 think Little doll, little doll, clap with us! | Petite poupée, petite poupée, tape dans nos mains !
-hint They clap together: both sides, the middle, both sides, the middle | Elles tapent ensemble : les côtés, le milieu, les côtés, le milieu
+hintrisk They clap together: both sides, the middle, both sides, the middle | Elles tapent ensemble : les côtés, le milieu, les côtés, le milieu
 poppet 0
 chase 3
 reach -66
@@ -4187,7 +4187,7 @@ trap spool 1.2 -118 1.2 -82 405 135 6.8
 trap spool 0 -118 0 -82 405 270 6.8
 reach -90
 think Little doll, little doll, catch our ball! | Petite poupée, petite poupée, attrape notre ballon !
-hint They are rolling balls at you. Step aside, or {dash} over them | Elles font rouler des ballons vers toi. Écarte-toi, ou saute par-dessus : {dash}
+hintrisk They are rolling balls at you. Step aside, or {dash} over them | Elles font rouler des ballons vers toi. Écarte-toi, ou saute par-dessus : {dash}
 reach -117.5
 # the last: she runs
 trap off
@@ -4195,7 +4195,7 @@ lamps 1
 giants 1
 sfx slam
 think Little doll, little doll, run for us! | Petite poupée, petite poupée, cours pour nous !
-hint RUN. Look where the hands will fall. {dash}: leap over the holes | COURS. Regarde où les mains vont tomber. {dash} : saute par-dessus les trous
+hintrisk RUN. Look where the hands will fall. {dash}: leap over the holes | COURS. Regarde où les mains vont tomber. {dash} : saute par-dessus les trous
 bark desiris DESIRIS | DESIRIS : The bridge is coming undone. Run! | Le pont se défait. Cours !
 chase 4
 poppet 6
@@ -4417,7 +4417,7 @@ bars 0
 firewheel off
 camera 13 .34 follow
 allow move strike bomb dash sight
-hint The burning wheel is coming: RUN ahead of it, down to the wall of straw! {dash}: over the logs | La roue en feu arrive : COURS devant elle, jusqu'au mur de paille ! {dash} : par-dessus les troncs
+hintrisk The burning wheel is coming: RUN ahead of it, down to the wall of straw! {dash}: over the logs | La roue en feu arrive : COURS devant elle, jusqu'au mur de paille ! {dash} : par-dessus les troncs
 trap spool 0 9.2 0 -50 32000 1 5.1
 doom 19
 near 0 -46.6 2.6

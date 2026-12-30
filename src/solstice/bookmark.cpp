@@ -35,7 +35,7 @@ void Director::bookmark(const std::string& s) {
     mark = Bookmark(); Bookmark m; std::istringstream i(s); if (!(i >> m.chapter >> m.op >> m.nth >> m.done >> m.north >> m.placed >> m.x >> m.z)) return; i >> m.at >> m.left; if (!landmark(m.op) || m.op == "chapter") return;
     int n = 0; const size_t from = chapterAt(m.chapter); for (size_t k = from; k < storyEnd && (k == from || cmds[k].op != "chapter"); k++) if (cmds[k].op == m.op && ++n == m.nth) { m.pc = k; mark = m; return; } }   // the story has changed too much: nothing is kept
 
-void Director::unsay() { hintT = 0; hintEn.clear(); hintFr.clear(); slipEn.clear(); slipFr.clear(); nextHints.clear(); for (int q = 0; q < 2; q++) { tagEn[q].clear(); tagFr[q].clear(); } }   // the advice of a moment that is over
+void Director::unsay() { advice = Advice(); hintT = 0; hintEn.clear(); hintFr.clear(); slipEn.clear(); slipFr.clear(); nextHints.clear(); for (int q = 0; q < 2; q++) { tagEn[q].clear(); tagFr[q].clear(); } }   // the advice of a moment that is over
 // Everything that was set up before that moment, at once and in silence.
 void Director::seek(size_t to) {
     size_t from = chapterAt(chapter); for (size_t i = from; i < to; i++) if (cmds[i].op == "set" || cmds[i].op == "place") from = i;
