@@ -15,6 +15,7 @@ const float P_SPEED = 4.3f / HZ, P_R = .30f, E_R = .38f, DASH_SPEED = 15.5f / HZ
 const int   DASH_T = 15, DASH_FULL = 11, DASH_CD = 20, SWING_T = 15, FINISH_T = 34, COMBO_T = 34, INV_T = 66;
 const int   HEAVY = 2;                          // knots of life a heavy blow undoes (lance, hammer, rock, King)
 const float HELP_NEAR = 1.5f;                   // Desiris never opens the ice nearer than this to Clare
+const int WAVE_HOLDS = 32, RATTLED = 40;         // ticks: how long Desiris' wave holds Clare; how much later the Doctor casts once it has reached him
 const float FALL_R = .45f;                      // this near the middle of a hole in the ice, Clare falls in too
 const float PROVOKED = 6.f;                     // a cut that lands on nobody calls the nearest foe within this many metres
 const float ECHO_R = .95f;                    // how near a waiting blow one must pass (GF_ECHO)
@@ -277,7 +278,7 @@ const int HER_TURN = 2, HER_GLIDE = 15, HER_FLIES = 20, HER_LIES = 78, HER_KNEEL
 Enemy* friendUp(World& w) { for (Enemy& q : w.e) if (q.on && q.friendly()) return q.st == E_MOVE || q.st == E_RECOVER ? &q : nullptr; return nullptr; }
 // What is thrown at everybody (a wave, a circle, a blade in the air) does not spare her either: whatever passes where she stands throws her on her back.
 void floored(World& w, float x, float z, float reach, float wide, std::vector<Ev>* ev) {   // from (x,z), whatever is at `reach` metres, give or take `wide`
-    for (Enemy& q : w.e) if (q.on && q.friendly() && q.st != E_HURT && q.st != E_IDLE && q.st != E_ENTER && q.evade <= 0 && !w.truce) { const float dx = q.x - x, dz = q.z - z, d = hyp(dx, dz), v = HER_THROWN * 2 / HER_FLIES; if (std::fabs(d - reach) > wide + E_R) continue;
+    for (Enemy& q : w.e) if (q.on && q.friendly() && q.st != E_HURT && q.st != E_IDLE && q.st != E_ENTER && q.evade <= 0 && !(q.atk == 3 && (q.st == E_WIND || q.st == E_STRIKE) && q.wary > 0) /* she is answering it */ && !w.truce) { const float dx = q.x - x, dz = q.z - z, d = hyp(dx, dz), v = HER_THROWN * 2 / HER_FLIES; if (std::fabs(d - reach) > wide + E_R) continue;
         for (Haz& h : w.h) if (h.on && h.kind == H_FROST && h.t > 0) h.on = 0;   /* she had not finished */ w.herT = 0; bool mad = false; for (const Enemy& o : w.e) mad |= o.on && o.kind == K_MAD; if (!mad) w.herN |= 1; /* a fall is a fall: she glides aside from his next blow (the Doctor counts otherwise) */ q.tx = d > .05f ? dx / d * v : 0; q.tz = d > .05f ? dz / d * v : v; set(q, E_HURT); emit(ev, EV_DOWN, q.x, q.z); } }
 Enemy* herTurn(World& w, const Enemy& e) { Enemy* q = friendUp(w); if (!q || w.herT > 0 || hyp(q->x - e.x, q->z - e.z) > HER_WITHIN || (e.kind == K_MAD ? w.blowN++ % HIS_ROUND == 0 : ++w.blowN < HER_TURN)) return nullptr; if (e.kind != K_MAD) w.blowN = 0; return q; }
 // The rage of whoever has been thrown to the ground and has no great technique: blow after blow, each soon. One leaps over it, and that sharpens the next cut.
@@ -711,11 +712,15 @@ void hunts(World& w, int i, Enemy& m, std::vector<Ev>* ev) {
         for (int q = -HUNT_FAN; q <= HUNT_FAN; q++) shoot(w, e.x + e.dx * .5f, e.z + e.dz * .5f, std::sin(e.yaw + q * .16f), std::cos(e.yaw + q * .16f), HUNT_ICE, 3, i); emit(ev, EV_SHOOT, e.x, e.z, K_DESIRIS); return;
     case E_STRIKE: if (e.t >= 9) set(e, E_RECOVER); return;
     default: if (e.t >= BLOW_REST) { set(e, E_MOVE); e.cd = HUNT_REST; } return; } }
-// It is her ice: she knows when it is about to break. She draws back in time, and glides over every other wave; the others throw her.
-const float WAVE_NEAR = .8f, ICE_BREAKS = 3.3f; const int SAME_WAVE = 90;
+// It is her ice: she knows when it is about to break, and draws back in time. Then she ANSWERS his wave with one of hers (the user's idea): it leaves her feet as his reaches her, so that wherever Clare stands his comes first
+// (the way round by Desiris is never the shorter one) and nobody is held by the ice and then struck by the wave it was meant for. Hers wounds nobody: it holds Clare for a moment (WAVE_HOLDS), and it rattles him (RATTLED): she is on Clare's side,
+// and as dangerous for her as he is. One wave in WAVE_FELLS throws her on her back before she can answer.
+const float ICE_BREAKS = 3.3f; const int SAME_WAVE = 90, WAVE_FELLS = 3, ANSWERS = 3;   // ANSWERS: `atk`, her arms are up
 bool wave(World& w, Enemy& e, const Enemy& m, std::vector<Ev>* ev) {
     const float dx = e.x - m.x, dz = e.z - m.z, d = std::fmax(.1f, hyp(dx, dz));
-    for (const Haz& h : w.h) if (h.on && h.kind == H_RING && e.wary <= 0) { const float gap = hyp(e.x - h.x, e.z - h.z) - ringAt(h); if (ringAt(h) <= 0 || gap < 0 || gap > WAVE_NEAR) continue; e.wary = SAME_WAVE; if (!(e.x0++ & 1)) continue; e.tx = m.x + dx / d * ALLY_FAR * .5f; e.tz = m.z + dz / d * ALLY_FAR * .5f; keepIn(w.b, e.tx, e.tz, E_R); set(e, E_MOVE); e.evade = HER_GLIDE; emit(ev, EV_GLIDE, e.x, e.z); return true; }
+    if (e.st == E_WIND && e.atk == ANSWERS) { face(e, m.x, m.z); for (const Haz& h : w.h) if (h.on && icy(w, h) && ringAt(h) < 0) return true; set(e, E_STRIKE); emit(ev, EV_SLAM, e.x, e.z, H_RING + 100); return true; }
+    if (e.st != E_ENTER && e.wary <= 0) for (const Haz& h : w.h) if (h.on && h.kind == H_RING && !icy(w, h) && ringAt(h) > 0 && h.t > RING_T - SAME_WAVE + 1) { e.wary = SAME_WAVE; if (e.x0++ % WAVE_FELLS == WAVE_FELLS - 1) break;
+        const int in = std::max(HER_GLIDE, (int)((hyp(e.x - h.x, e.z - h.z) - ringAt(h) + RING_FROM) / RING_SPEED * HZ));   /* RING_FROM: hers is that wide as it leaves */ face(e, m.x, m.z); set(e, E_WIND); e.atk = ANSWERS; hazard(w, e.x, e.z, RING_FAR, RING_T + in, H_RING, (int)(&e - w.e)); return true; }
     if (m.st != E_STUN || m.t < FROZEN - SHOCK_WARN || e.st == E_ENTER) return false; if (e.st != E_MOVE) set(e, E_MOVE); face(e, m.x, m.z); if (d < ICE_BREAKS) go(w, e, dx / d, dz / d, HUNT_SPEED); return true; }
 void beside(World& w, int i, std::vector<Ev>* ev) {
     Enemy& e = w.e[i]; Player& p = w.p; e.t++; if (e.cd > 0) e.cd--; Enemy* k = nullptr; for (Enemy& o : w.e) if (o.on && !o.lie && !o.nobody() && o.st != E_DEAD && o.kind != K_BONE) k = &o; const bool hers = k && k->kind == K_MAD;
@@ -978,6 +983,8 @@ void World::stepWorld(std::vector<Ev>* ev) {
         if (q.kind == H_EMBER) { if (q.t <= 0) { q.on = 0; continue; } if (hyp(p.x - q.x, p.z - q.z) < q.r + P_R * .35f) hurtPlayer(*this, q.x, q.z, ev); for (Enemy& x : e) if (x.on && x.kind == K_MATCH && !x.fear && x.st != E_DEAD && x.st != E_IDLE && hyp(x.x - q.x, x.z - q.z) < q.r) hurtEnemy(*this, x, 1, q.x, q.z, true, ev); continue; }
         if (q.kind == H_FROST) { if (q.t < -FROST_T) { q.on = 0; continue; } if (q.t <= 0) for (Enemy& x : e) if (x.on && !x.lie && !x.nobody() && x.kind != K_BONE /* they have nothing left to be cold with */ && x.st != E_DEAD && x.st != E_STUN && !(x.kind == K_MAD && x.evade > 0 && x.x0 != 1) /* he steps over it, unless he was driven there */ && hyp(x.x - q.x, x.z - q.z) < q.r + (x.kind == K_MAD ? FEET_R : 0)) { x.st = E_STUN; x.t = 0; if (x.kind != K_MAD) x.evade = 0; x.x0 = 0; q.on = 0; emit(ev, EV_TRIP, x.x, x.z, x.kind); break; } continue; }
         if (q.kind == H_HOLE) { if (q.t <= 0) q.on = 0; else if (ice && p.st != P_DASH && hyp(p.x - q.x, p.z - q.z) < FALL_R) hurtPlayer(*this, q.x, q.z, ev); continue; }
+        if (q.kind == H_RING && icy(*this, q)) { const float R = ringAt(q), was = ringAt(q, q.t + 1.f); if (q.t <= 0 || truce || (R < 0 && (e[q.from].st != E_WIND || e[q.from].atk != ANSWERS))) { q.on = 0; continue; } if (R < 0) continue; if (std::fabs(hyp(p.x - q.x, p.z - q.z) - R) < RING_W + P_R * .5f) freeze(*this, WAVE_HOLDS, false, ev);
+            for (Enemy& x : e) if (x.on && x.kind == K_MAD && x.st != E_DEAD && x.st != E_STUN) { const float d = hyp(x.x - q.x, x.z - q.z); if (d <= R && d > was) { x.cd = (int16_t)(std::max<int>(x.cd, 0) + RATTLED); emit(ev, EV_SPAR, x.x, x.z, 2); } } continue; }
         if (q.kind == H_RING) { const float R = ringAt(q); if (q.t <= 0 || truce || (R < 0 && (q.from >= MAX_E || !e[q.from].on || (e[q.from].st != E_WIND && e[q.from].kind != K_MAD)))) { q.on = 0; continue; } if (R > 0 && std::fabs(hyp(p.x - q.x, p.z - q.z) - R) < RING_W + P_R * .5f) hurtPlayer(*this, q.x, q.z, ev); if (R > 0) floored(*this, q.x, q.z, R, RING_W * .5f, ev); continue; }
         if (q.from < MAX_E && (q.kind == H_DISC || q.kind == H_FIST) && q.t > 0 && (!e[q.from].on || (e[q.from].kind == K_BEAR ? e[q.from].st == E_STUN || e[q.from].st == E_IDLE || e[q.from].st == E_DEAD : e[q.from].kind == K_MAD ? e[q.from].st == E_DEAD : e[q.from].st != E_WIND && e[q.from].st != E_STRIKE))) { q.on = 0; continue; }     // the blow was interrupted (the cracks the bear makes still open while she catches her breath)
         if (q.kind == H_ICE) { if (q.t == 0) { const bool big = q.r > ICE_R; emit(ev, EV_SLAM, q.x, q.z, big ? H_ICE + 100 : H_ICE); if (hyp(p.x - q.x, p.z - q.z) < q.r + P_R * .5f) { freeze(*this, iceHolds(*this, big), big, ev); if (big && grand == K_DESIRIS && !slapT && p.held()) slapT = 1; } } if (q.t < -26) q.on = 0; continue; }
@@ -1039,6 +1046,7 @@ int stoneClock(const Stone& s, uint32_t wtick) { if (!s.every) return s.t ? s.t 
 float stoneDown(const Stone& s, float k) { if (k < s.hold) return 0; const float up = s.every ? s.every - STONE_RISES : s.hold + STONE_SINKS + STONE_UNDER; if (k > up) { const float u = std::fmin(1.f, (k - up) / STONE_RISES); return 1 - u * u * (3 - 2 * u); } const float u = std::fmin(1.f, (k - s.hold) / STONE_SINKS); return u * u; }
 bool bears(const Stone& s, uint32_t wtick) { const int k = stoneClock(s, wtick); return k < s.hold + STONE_GRACE || (s.every && k > s.every - STONE_RISES / 3); }
 void standIn(const Bounds& b, float& x, float& z) { keepIn(b, x, z, P_R); }
+bool icy(const World& w, const Haz& h) { return h.kind == H_RING && h.from < MAX_E && w.e[h.from].on && w.e[h.from].kind == K_DESIRIS; }
 float ringAt(const Haz&, float t) { return t > RING_T ? -1.f : RING_FROM + (RING_T - t) * RING_SPEED / HZ; }
 // The rope of light: it passes under everybody at the same moment, faster and faster. Where one stands changes nothing: one leaps.
 const int SKIP_AT[SKIP_N] = {150, 234, 318, 394, 466, 530, 590, 640};

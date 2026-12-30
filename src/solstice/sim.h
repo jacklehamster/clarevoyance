@@ -183,7 +183,7 @@ Input botPlay(World& w, const Vision& v);         // a decent player, for tests 
 Input mashPlay(World& w);                         // runs at the nearest foe and hammers the sword: the player the fights must refuse
 bool aimBomb(const World& now, const World& later, float& x, float& z);   // where a bomb thrown now would go; true if on a ghost
 void standIn(const Bounds& b, float& x, float& z);   // back to where Clare can stand
-float ringAt(const Haz& h, float t); inline float ringAt(const Haz& h) { return ringAt(h, h.t); }                      // how far the wave has gone (H_RING); under 0: she has not fallen yet
+float ringAt(const Haz& h, float t); inline float ringAt(const Haz& h) { return ringAt(h, h.t); } bool icy(const World& w, const Haz& h);   /* the wave is of ice: it is Desiris' answer to the Doctor's */                      // how far the wave has gone (H_RING); under 0: she has not fallen yet
 float whirlAt(const Enemy& e, float t); float flightAt(float t);        // which way the chain of the Captain points, t ticks into its sweep; how far he is along his swing (it draws back first)
 // THE SKIPPING ROPE (the user's idea): the twins hold a thread between them, and whoever crosses it is cut; then they walk slowly up to Clare and turn it, as for a game. As a great technique (K_DOLLR, var SKIPS) two giants turn a rope of light in the sky.
 const int   A_ROPE = 5, ROPE_TAUT = 62, ROPE_READY = 34, ROPE_T = 68, ROPE_TURNS = 4, SKIPS = 3, SKIP_N = 8; const float ROPE_HALF = 2.6f, ROPE_RAD = 1.15f, ROPE_LOW = .34f, ROPE_W = .13f, SKIP_HOP = .06f, SKIP_APART = 3.6f;   // which of their attacks; ticks to take their places, before it is taut; one turn; how many; half its length, how far it swings, below what height it cuts, how thick

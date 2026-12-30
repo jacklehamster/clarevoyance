@@ -62,4 +62,18 @@ void Director::spikesDraw(Frame& f) const {
         for (int i = 0; i < GEMS; i++) again(i, GEM_T, 0, [&](int q, int j, float v) { gem(q, j, v, melt); });
         for (int i = 0; i < HAIRS; i++) again(i, HAIR_T, 900, [&](int q, int j, float v) { hair(q, j, v, .8f * melt); });
         Fx g; g.c = {h.x, SKY * .32f, h.z}; g.u = right * (PLUME_R * 1.25f); g.v = {0, SKY * .32f, 0}; g.kind = FX_BEAM; g.col = V4{.30f, .75f, 1.15f, 0} * ((.025f + .8f * cold * u) * melt); g.par = {1.6f, .1f, 0, 0}; f.fx.push_back(g); } }
+// ---- the wave of Desiris (the user's idea): the Doctor's goes out in gold, hers answers it in ice. A crest of small crystals that leans the way it goes; where the two of them cross, they strike each other.
+// Before it leaves, pale circles round her feet say so. It wounds nobody: it is blue.
+const float CREST_GAP = .30f, CREST_H = .30f, OUT_OF_ROOM = 1.2f; const int CREST_MOST = 84, CLASH_GEMS = 7;
+bool Director::iceWave(Frame& f, const Soft<Haz>& h) const {
+    if (!icy(w, h)) return false; const float R = ringAt(h, h.t), t = (float)now, room = w.b.round > 0 ? w.b.round + OUT_OF_ROOM : 1e9f; auto ring = [&](float r, float wide, V4 c, float y) { Fx e; e.c = {h.x, y, h.z}; e.u = {r, 0, 0}; e.v = {0, 0, r}; e.kind = FX_RING; e.col = c; e.par = {wide / r, 0, 0, 0}; f.fx.push_back(e); };
+    if (R < 0) { for (int q = 1; q <= 2; q++) ring(q * 1.1f, .12f, V4{.35f, .95f, 1.5f, 0} * (.28f + .22f * std::sin(t * 11 - q * 1.6f)), .04f); f.lights.push_back({{h.x, .8f, h.z}, {.6f, 1.3f, 1.9f}, 3.0f, 0, false}); return true; }
+    const float left = w.b.round > 0 ? clamp((w.b.round + std::hypot(h.x, h.z) + .6f - R) / 1.6f, 0, 1) : clamp(h.t / 24.f, 0, 1); if (left <= 0) return true;
+    ring(R + .3f, .55f, V4{.75f, 1.8f, 2.7f, 0} * left, .05f);   // one ring and no more: his has two already
+    const int n = std::min(CREST_MOST, (int)(2 * PI * R / CREST_GAP)); for (int q = 0; q < n; q++) { const float a = (q + .6f * hash2(q, 5)) * 2 * PI / n, r = R + .16f * (hash2(q, 9) - .5f), x = h.x + std::sin(a) * r, z = h.z + std::cos(a) * r; if (std::hypot(x, z) > room) continue; const float H = CREST_H * (.55f + .8f * hash2(q, 13)) * left; f.draws.push_back({gemMesh(q % 3), translate({x, H * .45f, z}) * rotY(a) * rotX(.55f) * scale({H * .62f, H, H * .62f}), {1, 1, 1, 0}}); }
+    for (int q = 0; q < 6; q++) f.lights.push_back({{h.x + std::sin(q * PI / 3) * R, .6f, h.z + std::cos(q * PI / 3) * R}, V3{.6f, 1.5f, 2.4f} * left, 3.0f, 0, false});
+    for (const Soft<Haz>& o : B.h) if (o.on && o.kind == H_RING && !icy(w, o)) { const float Q = ringAt(o, o.t), dx = o.x - h.x, dz = o.z - h.z, d = std::hypot(dx, dz); if (Q <= 0 || d < .1f || d > R + Q || d < std::fabs(R - Q)) continue;      // two circles cross in two points
+        const float al = (d * d + R * R - Q * Q) / (2 * d), up = std::sqrt(std::max(0.f, R * R - al * al)); for (int s = -1; s <= 1; s += 2) { const float x = h.x + (dx * al - dz * up * s) / d, z = h.z + (dz * al + dx * up * s) / d; if (std::hypot(x, z) > room) continue;
+            f.lights.push_back({{x, .9f, z}, {2.6f, 2.8f, 3.0f}, 3.4f, 0, false}); for (int k = 0; k < CLASH_GEMS; k++) { const float v = std::fmod(t * 2.6f + hash2(k, 3), 1.f), a = 2 * PI * hash2(k + (int)(t * 2.6f + hash2(k, 3)) * 7, 21), size = .11f * (1 - v); f.draws.push_back({gemMesh(k % 3), translate({x + std::sin(a) * v * .8f, .2f + 1.7f * v, z + std::cos(a) * v * .8f}) * rotY(a + v * 8) * rotX(v * 5) * scale({size, size * 1.7f, size}), {1, 1, 1, 0}}); } } }
+    return true; }
 }  // namespace sol
