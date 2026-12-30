@@ -371,9 +371,9 @@ end
 ?f_turn when near 3.1 -1.6 2.4
 think The hoist is moving. It lifts sacks. I am lighter than a sack. | Le monte-charge bouge. Il soulève des sacs. Je suis plus légère qu'un sac.
 end
-?f_turn gate 3.1 -2.5 0 +f_up : Up there | Là-haut
+?f_turn gate 3.1 -2.5 0 +f_up door : Up there | Là-haut
 onward The road | La route
-explore at -3.2 -4.6 0
+explore at -3.2 -5.0 0 door
 fade 0 0 0 1 .7
 ?f_up sfx chain
 wait .9
@@ -4270,7 +4270,7 @@ path 0 -16 0 -168 8.4
 path 16 -16 16 -168 7.6
 path -16 -168 16 -168 7.6
 path 0 -168 0 -192 2.1
-path 0 -180 13 -186.4 1.7
+path 0 -180 13 -187 1.9
 prop kiteoak 5.5 -50 0 1
 prop teaparty 0 -110 200 1
 prop mill 13 -192 0 1
@@ -4336,9 +4336,9 @@ end
 let f_rain
 think It is going to rain. The swallows knew it before I did. | Il va pleuvoir. Les hirondelles l'ont su avant moi.
 end
-gate 13 -187 0 +f_mill : The mill | Le moulin
+gate 13 -188.5 0 +f_mill door : The mill | Le moulin
 explore -189
-sew 0 1.2
+!f_mill sew 0 1.2
 fade 0 0 0 1 .9
 wait 1.1
 fade 0 0 0 0 .1

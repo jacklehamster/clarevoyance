@@ -16,9 +16,10 @@ V4 clipAnim(int sheet, const char* name, double now, float age, float fps, float
 const int   LATE_FROM = 9;                                                                        // the first chapter after the White City
 const float STEP_T = 1.f / HZ;
 // when each thing happens, in seconds
-const float T_FACE = 4.4f, T_FLAT = 5.4f, T_RUNS = 6.2f, T_CALLS = 6.5f, T_THERE = 7.9f, T_TOUCH = 8.3f, T_TURNS = 10.2f, T_REACH = 10.6f, T_OFF = 11.3f, T_WALKS = 12.6f, T_SITS = 13.7f, T_DOWN = 14.1f, T_GLASSES = 14.9f, T_HOLDS = 15.7f, T_GRIEF = 16.7f, T_SAYS = 17.9f, T_HAPPENED = 21.4f, T_TITLE = 23.4f, T_ASKS = 24.4f;
-const float HEARTS[] = {.9f, 2.1f, 3.6f, 5.4f}, SAID = 2.6f;                                      // her last heartbeats; how long what he says stays written
-const float HER_HEART = 1.55f, HER_FIRST = .9f;                                                   // Deborah's: how often, and how long after the silence it is heard
+const float T_FACE = 9.6f, T_FLAT = 8.0f, T_RUNS = 12.3f, T_CALLS = 12.6f, T_THERE = 14.0f, T_TOUCH = 14.6f, T_TURNS = 19.0f, T_REACH = 21.2f, T_OFF = 24.0f, T_LETS = 25.2f, T_HANDS = 27.6f, T_BACK = 33.8f, T_WALKS = 34.6f, T_SITS = 36.0f, T_DOWN = 36.5f, T_GLASSES = 38.2f, T_HOLDS = 39.2f, T_GRIEF = 40.8f, T_SAYS = 42.6f, T_HAPPENED = 47.2f, T_TITLE = 50.0f, T_ASKS = 51.6f;
+// (slowly: the user found it too quick, and above all that he switched the machine off too soon. He looks for a pulse, he waits, his hand stays on the switch before he dares; then their two hands, alone)
+const float HEARTS[] = {1.3f, 2.5f, 3.9f, 5.7f, 8.0f}, SAID = 3.0f, FLAT_LOW = .38f;                               // her last heartbeats; how long what he says stays written
+const float HER_HEART = 1.55f, HER_FIRST = 1.6f;                                                  // Deborah's: how often, and how long after the silence it is heard
 const V3 BED_A{.62f, 0, -9.5f}, BED_B{-.62f, 0, -9.5f}, SCREEN_A{1.62f, 0, -10.2f}, SCREEN_B{-1.66f, 0, -10.2f};   // hers, Deborah's
 const V3 DOOR{6.4f, 0, -6.4f}, BESIDE{1.54f, 0, -9.15f}, EDGE{1.04f, 0, -8.50f};                   // he comes from there, stops here, sits down there
 const float LATE_YAW = .72f, LATE_PITCH = .34f, NEAR_D = 4.4f, FAR_D = 4.9f, STEPS = .80f;
@@ -28,7 +29,7 @@ bool Director::lateNow() const { return mode == M_OVER && late.on; }
 void Director::lateBegin() {
     late.on = chapter >= LATE_FROM && setId != SET_LAB; if (!late.on) return; if (late.set.mesh < 0) late.set = lateWard();
     late.kept = gfxSheets(); gfxDropSheets(); for (int s : {SH_GONE, SH_DOZES, SH_DOCTOR, SH_LATE}) gfxNeedSheet(s, SHEETS[s].name);
-    late.said = -1; late.trod = 0; page = Page(); page.name = "wake_g"; page.on = true; page.k = 1; gfxArcana("wake_g"); fade = {1, 1, 1, 1}; fadeTo = {0, 0, 0, 0}; fadeSpeed = .75f; shake = 0; synthDin(DIN_LATE, 1); }
+    late.said = -1; late.trod = 0; page = Page(); page.name = "wake_g"; page.on = true; page.k = 1; gfxArcana("wake_g"); fade = {1, 1, 1, 1}; fadeTo = {0, 0, 0, 0}; fadeSpeed = .42f; shake = 0; synthDin(DIN_LATE, 1); }
 
 void Director::lateEnd() {   // everything of here goes, and the sheets of the fight come back
     if (!late.on) return; late.on = false; late.seen++; page = Page(); synthFlat(0); synthDin(DIN_NONE); synthHush(); aloud = false; gfxDropSheets(); for (int s : late.kept) gfxNeedSheet(s, SHEETS[s].name); }
@@ -42,7 +43,7 @@ static Him himAt(float t) {
     if (t < T_TOUCH) return {BESIDE, -PI / 2, SH_DOCTOR, "idle", t, 4.5f, true};
     if (t < T_TURNS) return {BESIDE, -PI / 2, SH_DOCTOR, "reach", t - T_TOUCH, -8, true};
     if (t < T_REACH) return {BESIDE, -PI / 2, SH_DOCTOR, "bow", 0, 1, true};                     // he has understood
-    if (t < T_OFF + .5f) return {BESIDE, PI, SH_DOCTOR, "reach", t - T_REACH, -8, true};
+    if (t < T_LETS) return {BESIDE, PI, SH_DOCTOR, "reach", t - T_REACH, -8, true};
     if (t < T_WALKS) return {BESIDE, PI, SH_DOCTOR, "bow", 0, 1, true};
     if (t < T_SITS) { const float k = smooth((t - T_WALKS) / (T_SITS - T_WALKS)); return {BESIDE + (EDGE + V3{.18f, 0, 0} - BESIDE) * k, k < .5f ? way(BESIDE, EDGE) : PI / 2, SH_DOCTOR, "bow", 0, 1, true}; }
     if (t < T_GLASSES) return {EDGE, PI / 2, SH_LATE, "sit", t < T_DOWN ? 0.f : 1.f, 1, true};
@@ -52,7 +53,9 @@ static Him himAt(float t) {
 void Director::lateTick(const Keys& k) {
     const float was = modeT - STEP_T; auto passed = [&](float t) { return modeT >= t && was < t; };
     if (late.seen && k.ok && modeT > 1 && modeT < T_HAPPENED) { modeT = T_HAPPENED; page = Page(); synthHush(); aloud = false; return; }   // the second time one may go on at once
-    for (float h : HEARTS) if (h < T_FLAT && passed(h)) synthSfx(SFX_PIP, 1); synthFlat(modeT >= T_FLAT && modeT < T_OFF ? 1 : 0); if (passed(T_FACE)) page.on = false;
+    for (float h : HEARTS) if (h < T_FLAT && passed(h)) synthSfx(SFX_PIP, 1); synthFlat(modeT >= T_FLAT && modeT < T_OFF ? 1 - (1 - FLAT_LOW) * smooth(clamp((modeT - T_FACE) / 5, 0, 1)) : 0);   // it does not stop, but one gets used to it
+    if (passed(T_FACE)) page.on = false;
+    if (passed(T_HANDS)) { page = Page(); page.name = "wake_h"; page.on = true; gfxArcana("wake_h"); } if (passed(T_BACK)) page.on = false;   // what he sees before he sits down
     if (passed(T_OFF)) synthSfx(SFX_CLICK, 1); for (float t = T_OFF + HER_FIRST; t < modeT + 1; t += HER_HEART) if (passed(t)) synthSfx(SFX_PIP, .42f, -.35f, .89f);
     const Him a = himAt(was), b = himAt(modeT); if (a.on && b.on) if ((late.trod += len(b.at - a.at)) > STEPS) { late.trod = 0; synthSfx(SFX_SHOE, modeT < T_THERE ? .9f : .4f, clamp(b.at.x * .12f, -.6f, .6f)); }
     if (passed(T_DOWN)) synthSfx(SFX_MAT, .30f, 0, .7f); for (int q = 0; q < 2; q++) if (passed(q ? T_SAYS : T_CALLS) && q < (int)lateSays.size()) { voice(lateSays[q]); late.said = q; late.saidAt = modeT; } }

@@ -27,7 +27,7 @@ struct Part { st::V3 p, v; float life, max, size; st::V4 col; int kind; };
 // --- off the main road (places.cpp)
 enum ThingKind { TH_THREAD, TH_BELL, TH_SLAB, TH_CRACK, TH_CURTAIN, TH_ITEM, TH_GIFT, TH_SEAM, TH_BLOOM, TH_RIVER, TH_REST, TH_LOG, TH_RIP, TH_WIRE, TH_DYE, TH_WAY, TH_SLEEPER };
 struct Thing { int kind = 0; std::string name; float x = 0, z = 0, x1 = 0, z1 = 0, v = 0, lit = 0; int solid = -1, solids = 0; bool done = false; };
-struct Gate { std::vector<std::string> when; float x = 0, z = 0, yaw = 0; std::string to, en, fr; bool armed = true, secret = false; };
+struct Gate { std::vector<std::string> when; float x = 0, z = 0, yaw = 0; std::string to, en, fr; bool armed = true, secret = false, door = false; };   // door: a real door (or a hoist) stands there: no arch before it, only its name
 struct Rule { std::vector<std::string> when; bool talk = false, in = false, fired = false; std::string who, look; float x = 0, z = 0, r = 2; size_t pc = 0; double since = 0; };   // look: something to look at (details.cpp), and what remembers that she has
 enum GameKind { G_NONE, G_RACE, G_ROPE, G_STATUES, G_TARGETS };
 struct Game { int kind = G_NONE, goal = 1, score = 0, t = 0, turn = 0, wait = 60, leg = 0, mine = 1, since = 0;   // race: the point the other runs to, and hers
