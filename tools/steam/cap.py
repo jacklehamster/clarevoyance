@@ -1,6 +1,6 @@
 """Every picture of the store, from the game's own portraits (the user: they are the best of its art). cap.py [name...]
 Work in an empty folder: big.py clare determined C.png, clare surprised G.png (both with ALONE=1), desiris calm D.png (all with COVER=1), doctor calm M.png, spell.py H.png, then
-logo.py, and one frame of the sunset (chapter 0, `place edge`), 3840 wide and without text, as f/sky/s00390.png."""
+logo.py, and one frame of the sunset (chapter 0, `place edge`, `camera 14.5 .045 0 -5.6 2.6`), 3840 wide, without text nor Clare (`stance away`), as f/sky/s00390.png."""
 import sys, warnings; warnings.filterwarnings('ignore')
 from PIL import Image, ImageFilter, ImageChops, ImageDraw
 import numpy as np, logo
@@ -37,7 +37,9 @@ def floor(o,start,amount=.8,end=1):
     a=np.array(o,np.float32); h=a.shape[0]; t=(np.clip((np.arange(h)/h-start)/(end-start),0,1)**.9*amount).clip(0,1)[:,None,None]; return Image.fromarray((a*(1-t)+np.array((12,7,36))*t).astype(np.uint8))
 def man(o,h,x,y,day=(255,238,206)):
     """the elegant man: nobody sewed him. No cord; a daylight that is not of this sky"""
-    m=bust('M',int(h)); x,y=int(x),int(y); g=max(4,int(h/22)); a=m.split()[3]; q=Image.new('L',(m.width+g*8,m.height+g*8)); q.paste(a,(g*4,g*4)); e=q.filter(ImageFilter.GaussianBlur(g*1.5)); o.paste(Image.new('RGB',q.size,(26,10,62)),(x-g*4,y-g*4),e.point(lambda v:int(v*.9))); w=max(1,int(h/260)); e=q.filter(ImageFilter.GaussianBlur(w*2)); o.paste(Image.new('RGB',q.size,day),(x-g*4,y-g*4),e.point(lambda v:min(255,int(v*1.2)))); o.paste(m.convert('RGB'),(x,y),a)
+    m=bust('M',int(h)); x,y=int(x),int(y); lack=o.height-y-m.height
+    if 0<lack<h*.2: q=np.array(m); m=Image.fromarray(np.vstack([q[:-6],np.repeat(q[-7:-6],lack+6,0)]))      # his suit goes down to the edge of the picture
+    g=max(4,int(h/22)); a=m.split()[3]; q=Image.new('L',(m.width+g*8,m.height+g*8)); q.paste(a,(g*4,g*4)); e=q.filter(ImageFilter.GaussianBlur(g*1.5)); o.paste(Image.new('RGB',q.size,(26,10,62)),(x-g*4,y-g*4),e.point(lambda v:int(v*.9))); w=max(1,int(h/260)); e=q.filter(ImageFilter.GaussianBlur(w*2)); o.paste(Image.new('RGB',q.size,day),(x-g*4,y-g*4),e.point(lambda v:min(255,int(v*1.2)))); o.paste(m.convert('RGB'),(x,y),a)
 def spell(o,h,x,y):
     """the hand of Desiris (spell.py), open round a snowflake: h, how tall the picture of the hand is; x, y: where the flake turns"""
     m=Image.open('H.png'); k=h/m.height; m=m.resize((int(m.width*k),int(h)),L); fx,fy=int(300/960*m.width),int(250/688*m.height); X,Y=int(x-fx),int(y-fy); n=int(h*.40); q=int(h*.95)
@@ -61,8 +63,12 @@ def tall(w,h,lw,lb,dark=(.53,1.,.68),hc=.62,yc=.235,hm=.56,ym=.0,xc=-.13,xd=.43,
     o=tone(back(w,h,cx=.12),start=.4,amount=.5); o=three(o,h*hc,w*xc,h*yc,h*hc*.97,w*xd,h*(yc-.005),h*hm,h*ym,fade=(ym+hm*.84,1.0,ym+hm*.99),sp=(h*.46,w*sx,h*sy)); o=floor(o,*dark); title(o,w*lw,w*.5,h*lb,t=lo or logo_v); return o
 def vertical(): return tall(748*2,896*2,.95,.975,hc=.56,yc=.135,hm=.49,ym=-.03,sy=.455,xc=-.10,xd=.45).resize((748,896),L)
 def library(): return tall(600*2,900*2,.95,.975,dark=(.51,1.,.655),hc=.50,yc=.155,hm=.43,ym=.004,xc=-.11,xd=.43,sy=.445,lo=logo_l).resize((600,900),L)
+HERO_X,HERO_K,HERO_SKY=.133,.85,330      # where the three of them stand, how large, and where the sunset is cut
 def hero():
-    w,h=3840,1240; o=tone(back(w,h,cx=.5,top=.0),start=.6,amount=.5); return three(o,h*1.0,w*.215,h*.10,h*.98,w*.51,h*.09,h*.90,h*.0,xm=w*.492,sp=(h*.50,w*.508,h*.775))
+    """no words in it: Steam puts library_logo_1280.png over its lower left corner (the user: it covered somebody). Nobody stands there, only the forest and its lamps.
+    In a small window Steam cuts the sides: only the 1720 x 760 pixels in the middle are always seen, so the three faces are in them"""
+    w,h=3840,1240; k=HERO_K; X=lambda x:w*(HERO_X+k*x); Y=lambda y:h*(1-k*(1-y)-.055); o=tone(sky.crop((0,HERO_SKY,w,HERO_SKY+h)),start=.55,amount=.6)
+    return three(o,h*k,X(.215),Y(.10),h*k*.98,X(.51),Y(.09),h*k*.90,Y(.0),xm=X(.492),sp=(h*k*.50,X(.508),Y(.775)))
 def background(): return tone(back(1438,810,cx=.4),(.42,.36,.62),start=.2,amount=.85)
 def icon(n=512):
     s=1024; o=tone(back(s,s,cx=.02,zoom=1.0),(.9,.85,1),start=.5,amount=.5); sew_on(o,'C',1380,-150,40); m=Image.new('L',(s,s),0); ImageDraw.Draw(m).rounded_rectangle((24,24,s-24,s-24),200,fill=255); r=logo.rope_frame(s,24,200) if hasattr(logo,'rope_frame') else None
