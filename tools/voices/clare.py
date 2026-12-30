@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """clare.py MODELS OUT fr|en [HOW MANY] - the voice of Clare, for the trailer ONLY (the user: in the game she is never heard).
-Women of the models, young and clear, say her one line of the trailer; the ones who say it best (see make_voices.py) are kept: OUT/clare_<language>_<speaker>.wav"""
+Women of the models, young and clear, say her one line of the trailer; the ones who say it best (see make_voices.py) are kept: OUT/clare_<language>_<speaker>.wav. The user chose speaker 72 (fr) and 88 (en)."""
 import json, re, subprocess, sys
 import numpy as np
 from piper_tts import PiperVoice

@@ -73,4 +73,6 @@ if SONG: q = add('-ss', f'{FROM:.4f}', '-i', SONG); fil.append(f'[{q}:a]aresampl
 else:
     for i, (f, at) in enumerate(SAID): q = add('-i', f); fil.append(f'[{q}:a]aresample=48000,aformat=channel_layouts=stereo,volume=6dB,alimiter=limit=0.8:level=0,adelay={at*1000:.0f}:all=1[h{i}]')
     fil.append(f"[{k}:a]aresample=48000[s];[s]{''.join(f'[h{i}]' for i in range(len(SAID)))}amix=inputs={1+len(SAID)}:normalize=0:duration=first,loudnorm=I=-15:TP=-1.2:LRA=13,aresample=48000,afade=t=out:st={t-1.2:.2f}:d=1.2[a]")
+if os.environ.get('PICTURES'):           # a film already made, whose pictures are kept: only the sound is made again (a few seconds)
+    k = add('-i', os.environ['PICTURES']); subprocess.run(['ffmpeg', '-v', 'error', '-y', *inp, '-filter_complex', ';'.join(f for f in fil if f.split(']')[0].endswith(':a')), '-map', f'{k}:v', '-map', '[a]', '-c:v', 'copy', '-c:a', 'aac', '-b:a', '320k', '-movflags', '+faststart', '-t', f'{t:.3f}', OUT], check=True); sys.exit()
 subprocess.run(['ffmpeg', '-v', 'error', '-stats', '-y', *inp, '-filter_complex', ';'.join(fil), '-map', f'[w{len(over_)}]', '-map', '[a]', '-c:v', 'libx264', '-preset', 'fast', '-crf', '16', '-maxrate', '24M', '-bufsize', '40M', '-pix_fmt', 'yuv420p', '-r', '60', '-c:a', 'aac', '-b:a', '320k', '-movflags', '+faststart', '-t', f'{t:.3f}', OUT], check=True)
