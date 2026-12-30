@@ -53,7 +53,7 @@ public:
     void resumePlay() { paused = false; }
     bool canQuit = false, quits = false; void askToQuit(); void lookAway();   // an installed game: ESC on the title asks whether to leave it; the window is no longer in front: a pause
     void unplugged();                            // the pad in use is gone: wait for her
-    int  device = D_KEYS; bool silent = false;   // what the player holds (prompts.h); the browser still holds the sound back
+    int  device = D_KEYS; bool silent = false; std::string speed;   // speed: written in the corner (SOL_FPS). What the player holds (prompts.h); the browser still holds the sound back
     void tick(const Keys& k);                    // 1/60 s
     void compose(st::Frame& f, int w, int h);
     bool french = false; bool bot = false, masher = false, slowBot = false, stillBot = false, hastyBot = false, botHome = false, botStraight = false; Input slowIn; uint32_t luck = 0; bool hastyWas = false, hastySees = false; int unlocked = 0, resume = 0;   // resume: the chapter the title offers first

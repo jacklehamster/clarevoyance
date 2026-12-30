@@ -4,6 +4,8 @@
 #include "../engine/third_party/stb_image.h"
 #include "../solstice/sprite_index.h"
 #include "shaders.h"
+#include <chrono>
+#include <cstring>
 #include <algorithm>
 #include <cstdio>
 #include <cstring>
@@ -165,11 +167,17 @@ void arcana(const Arcana& a, float time) {
     pArcana.i("uArt0", 0); pArcana.i("uArt1", 1); glUniform4fv(pArcana.loc("uRect"), 2, v[0]); glUniform4fv(pArcana.loc("uHand"), 2, h[0]); glUniform4fv(pArcana.loc("uCol"), 2, c[0]); glUniform4fv(pArcana.loc("uDeep"), 2, d[0]); glUniform4fv(pArcana.loc("uLine"), 2 * ARC_LINES, l[0]); full(); glDisable(GL_BLEND);
 }
 }  // namespace
+static bool measured = false; static std::vector<Lap> laps; static std::chrono::steady_clock::time_point lapAt;
+void gfxMeasure(bool on) { measured = on; laps.clear(); } const std::vector<Lap>& gfxLaps() { return laps; }
+static void lap(const char* name) {   // glFinish: what was asked for until here is drawn before the clock is read
+    if (!measured) return; glFinish(); const auto n = std::chrono::steady_clock::now(); if (name) { const double ms = std::chrono::duration<double, std::milli>(n - lapAt).count(); bool had = false; for (Lap& l : laps) if (!std::strcmp(l.name, name)) { l.ms += ms; had = true; } if (!had) laps.push_back({name, ms}); } lapAt = n; }
+Load gfxLoad(const Frame& f) { Load l{0, 0, (int)f.sprites.size(), (int)f.lights.size(), (int)f.fx.size()}; for (const Draw& d : f.draws) if (meshes[d.mesh].n && !d.lines) { l.draws++; l.triangles += meshes[d.mesh].n / 3; } return l; }
 static bool photoAsked = false; static std::vector<unsigned char> photo;   // what the title shows of where she was
 void gfxPhoto() { photoAsked = true; }
 bool gfxPhotoTaken(std::vector<unsigned char>& rgb) { if (photo.empty()) return false; rgb.swap(photo); photo.clear(); return true; }
 int gfxHang(const unsigned char* rgb) { static GLuint t = 0; std::vector<unsigned char> px(PHOTO_W * PHOTO_H * 4, 255); for (int i = 0; i < PHOTO_W * PHOTO_H; i++) for (int k = 0; k < 3; k++) px[i * 4 + k] = rgb[i * 3 + k]; if (!t) t = tex2d(PHOTO_W, PHOTO_H, GL_RGBA8, GL_RGBA, GL_UNSIGNED_BYTE, GL_LINEAR); glActiveTexture(GL_TEXTURE0); glBindTexture(GL_TEXTURE_2D, t); glTexSubImage2D(GL_TEXTURE_2D, 0, 0, 0, PHOTO_W, PHOTO_H, GL_RGBA, GL_UNSIGNED_BYTE, px.data()); return (int)t; }
 void gfxRender(const Frame& f, unsigned fbo) {
+    lap(nullptr);
     // ---- footprints: fade slowly, and wipe the strip about to scroll into view
     glDisable(GL_CULL_FACE); static int tick = 0; tick++;
     { glBindFramebuffer(GL_FRAMEBUFFER, snowFbo); glViewport(0, 0, SNOWTEX, SNOWTEX); glDisable(GL_DEPTH_TEST);
@@ -187,20 +195,21 @@ void gfxRender(const Frame& f, unsigned fbo) {
     bindTex(4, GL_TEXTURE_2D, snowTex); glUseProgram(pMeshD.id); pMeshD.m("uVP", sm); pMeshD.f("uT", f.time); pMeshD.f2("uWind", wx, wz); pMeshD.f("uFlip", 0); drawMeshes(pMeshD, f);
     bindTex(2, GL_TEXTURE_2D_ARRAY, colArr); bindTex(3, GL_TEXTURE_2D_ARRAY, nrmArr); bindTex(PAL_UNIT, GL_TEXTURE_2D, palTex);
     if (!body.empty()) { glUseProgram(pSprD.id); sprUniforms(pSprD, f, sm); pSprD.f("uShadowPass", 1); pSprD.f("uFlip", 0); pSprD.v("uEyeV", f.eye); upload(sprVbo, body); glBindVertexArray(sprVao); glDrawArraysInstanced(GL_TRIANGLE_STRIP, 0, 4, (int)body.size()); }
-    glDisable(GL_POLYGON_OFFSET_FILL);
+    glDisable(GL_POLYGON_OFFSET_FILL); lap("shadow");
 
     float asp = outW / (float)outH; M4 view = lookAt(f.eye, f.at, V3{0, 1, 0}); M4 vp = perspective(f.fovY, asp, .3f, f.farZ) * view; M4 inv = inverse(vp); const V4 bendK{f.focus.x, f.focus.z, f.bend, BEND_FLAT};
     upload(sprVbo, solid);
+    auto sky = [&](bool flip) {   // last: it is only computed where nothing stands before it. It lies at the very bottom of the depth
+        glDisable(GL_BLEND); glDepthMask(GL_FALSE); glEnable(GL_DEPTH_TEST); glDepthFunc(GL_LEQUAL); glDepthRange(1, 1); glUseProgram(pSky.id); M4 iv = inv; pSky.m("uInv", iv); pSky.v("uEye", f.eye); pSky.v("uTop", f.skyTop); pSky.f("uDusk", f.dusk); pSky.v("uHor", f.skyHor); pSky.v("uMoonDir", md); pSky.v("uMoonCol", f.moonCol); pSky.f("uTime", f.time); pSky.f("uStars", f.stars); pSky.f("uAurora", f.aurora); pSky.f("uDisc", flip ? f.moonDisc * smooth(clamp((f.mirrorSky - .3f) * 2, 0, 1)) : f.moonDisc);   /* gold on the ground is danger: no moon in the ice while they fight */ pSky.f("uFlip", flip ? 1.f : 0.f); pSky.f("uGlaze", f.mirrorSky); pSky.f("uSight", f.post.sight); pSky.f("uReal", f.real ? 1.f : 0.f); pSky.f("uHollow", f.hollow); full(); glDepthRange(0, 1); };
     auto scene = [&](bool flip) {
-        glDisable(GL_BLEND); glDepthMask(GL_FALSE); glDisable(GL_DEPTH_TEST); glUseProgram(pSky.id); M4 iv = inv; pSky.m("uInv", iv); pSky.v("uEye", f.eye); pSky.v("uTop", f.skyTop); pSky.f("uDusk", f.dusk); pSky.v("uHor", f.skyHor); pSky.v("uMoonDir", md); pSky.v("uMoonCol", f.moonCol); pSky.f("uTime", f.time); pSky.f("uStars", f.stars); pSky.f("uAurora", f.aurora); pSky.f("uDisc", flip ? f.moonDisc * smooth(clamp((f.mirrorSky - .3f) * 2, 0, 1)) : f.moonDisc);   /* gold on the ground is danger: no moon in the ice while they fight */ pSky.f("uFlip", flip ? 1.f : 0.f); pSky.f("uGlaze", f.mirrorSky); pSky.f("uSight", f.post.sight); pSky.f("uReal", f.real ? 1.f : 0.f); pSky.f("uHollow", f.hollow); full();
-        glDepthMask(GL_TRUE); glEnable(GL_DEPTH_TEST); glDepthFunc(GL_LEQUAL); bindTex(1, GL_TEXTURE_2D, shadowTex); bindTex(4, GL_TEXTURE_2D, snowTex); bindTex(5, GL_TEXTURE_2D, flip ? snowTex : mirror.tex);
+        glDisable(GL_BLEND); glDepthMask(GL_TRUE); glEnable(GL_DEPTH_TEST); glDepthFunc(GL_LEQUAL); bindTex(1, GL_TEXTURE_2D, shadowTex); bindTex(4, GL_TEXTURE_2D, snowTex); bindTex(5, GL_TEXTURE_2D, flip ? snowTex : mirror.tex);
         if (!flip && !f.real) { glColorMask(GL_FALSE, GL_FALSE, GL_FALSE, GL_FALSE); glUseProgram(pSewn.id); pSewn.m("uVP", vp); pSewn.v("uBend", bendK); pSewn.f("uT", f.time); pSewn.f2("uWind", wx, wz); pSewn.f("uFlip", 0); pSewn.v("uSew", V4{f.focus.x, f.focus.z, f.sewR, f.sewn}); pSewn.f("uUnpick", f.unpickZ); pSewn.v("uEye", f.eye); pSewn.v("uGauze", V4{f.focus.x, f.focus.y, f.focus.z, f.gauze ? 1.f : 0.f}); drawMeshes(pSewn, f); glColorMask(GL_TRUE, GL_TRUE, GL_TRUE, GL_TRUE); }
         if (f.real) { glUseProgram(pReal.id); lightUniforms(pReal, f, L, sm); pReal.m("uVP", vp); pReal.v("uBend", bendK); pReal.f("uT", f.time); pReal.f2("uWind", wx, wz); pReal.f("uFlip", flip ? 1.f : 0.f); pReal.i("uMirror", 5); pReal.f2("uRes", (float)hdr.w, (float)hdr.h); pReal.f("uMirrorK", flip ? 0.f : f.mirror); pReal.f("uIndoor", f.indoor ? 1.f : 0.f); pReal.f("uHollow", f.hollow); pReal.v("uGauze", V4{f.focus.x, f.focus.y, f.focus.z, f.gauze ? 1.f : 0.f}); drawMeshes(pReal, f); }
         if (!f.real || f.sewn < .999f) { glUseProgram(pMesh.id); pMesh.f("uReal", f.real ? 1.f : 0.f); lightUniforms(pMesh, f, L, sm); pMesh.m("uVP", vp); pMesh.v("uBend", bendK); pMesh.f("uT", f.time); pMesh.f2("uWind", wx, wz); pMesh.f("uFlip", flip ? 1.f : 0.f); pMesh.i("uSnow", 4); pMesh.i("uMirror", 5); pMesh.v("uSnowR", V4{1 / SNOW_SPAN, 0, 0, 0}); pMesh.v("uSnowCol", f.snowCol); pMesh.f2("uRes", (float)hdr.w, (float)hdr.h); pMesh.v("uGauze", V4{f.focus.x, f.focus.y, f.focus.z, f.gauze ? 1.f : 0.f}); pMesh.f("uMirrorK", flip ? 0.f : f.mirror); pMesh.v("uSkyHor", f.skyHor); pMesh.f("uLit", f.lit); drawMeshes(pMesh, f); }
         if (!solid.empty()) { glUseProgram(pSpr.id); lightUniforms(pSpr, f, L, sm); sprUniforms(pSpr, f, vp); pSpr.v("uBend", bendK); pSpr.f("uWater", f.water); pSpr.f("uShadowPass", 0); pSpr.v("uGauze", V4{f.focus.x, f.focus.y, f.focus.z, f.gauze ? 1.f : 0.f}); pSpr.f("uReal", f.real && f.sewn > .5f ? 1.f : 0.f); pSpr.f("uFlip", flip ? 1.f : 0.f); pSpr.v("uEyeV", f.eye); pSpr.f("uPitch", BAKE_PITCH); pSpr.f2("uTexel", 1.f / LAYER_W, 1.f / LAYER_H); glBindVertexArray(sprVao); glDrawArraysInstanced(GL_TRIANGLE_STRIP, 0, 4, (int)solid.size()); }
     };
-    if (f.mirror > 0) { target(mirror); glDepthMask(GL_TRUE); glClear(GL_DEPTH_BUFFER_BIT); scene(true); }
-    target(hdr); glDepthMask(GL_TRUE); glClear(GL_DEPTH_BUFFER_BIT | GL_COLOR_BUFFER_BIT); scene(false);
+    if (f.mirror > 0) { target(mirror); glDepthMask(GL_TRUE); glClear(GL_DEPTH_BUFFER_BIT); scene(true); sky(true); lap("mirror"); }
+    target(hdr); glDepthMask(GL_TRUE); glClear(GL_DEPTH_BUFFER_BIT | GL_COLOR_BUFFER_BIT); scene(false); lap("scene"); sky(false); lap("sky");
 
     // ---- light laid over the scene
     glEnable(GL_BLEND); glBlendFunc(GL_ONE, GL_ONE_MINUS_SRC_ALPHA); glDepthMask(GL_FALSE);
@@ -211,22 +220,25 @@ void gfxRender(const Frame& f, unsigned fbo) {
     if (f.snowfall > 0) { glUseProgram(pSnowF.id); V3 fw = norm(f.at - f.eye), r = norm(cross(fw, V3{0, 1, 0})), u = cross(r, fw); pSnowF.m("uVP", vp); pSnowF.v("uCenter", V3{f.focus.x, f.groundY, f.focus.z}); pSnowF.v("uR", r); pSnowF.v("uU", u); pSnowF.f("uT", f.time - f.snowLate); pSnowF.f("uUp", f.snowUp); pSnowF.f("uWindK", f.wind); pSnowF.v("uBox", V3{34, 14, 34}); V3 sc = f.ambUp * 2.2f + f.moonCol * .55f; pSnowF.v("uCol", sc); glBindVertexArray(snowVao); glDrawArraysInstanced(GL_TRIANGLE_STRIP, 0, 4, (int)(3600 * f.snowfall)); }
     glDisable(GL_BLEND); glDisable(GL_DEPTH_TEST);
 
+    lap("overlay");
     // ---- air
     bindTex(6, GL_TEXTURE_2D, hdrDepth); bindTex(1, GL_TEXTURE_2D, shadowTex); target(air); glUseProgram(pAir.id); std::vector<Light> low = L; for (Light& l : low) l.pos.y -= sunk(f, l.pos); lightUniforms(pAir, f, low, sm);   /* a halo stays on its lamp */ pAir.i("uDepth", 6); pAir.m("uInv", inv); pAir.f("uShaftK", f.shafts); pAir.f("uAirK", f.air); pAir.f("uGround", f.groundY); full();
     target(air2); glUseProgram(pDown.id); pDown.i("uTex", 7); pDown.f("uFirst", 0); bindTex(7, GL_TEXTURE_2D, air.tex); pDown.f2("uPx", 1.f / air.w, 1.f / air.h); full();
+    lap("air");
     // ---- bloom
     GLuint src = hdr.tex; int sw = hdr.w, sh = hdr.h; for (int i = 0; i < BLOOM_LEVELS; i++) { target(bloomRt[i]); bindTex(7, GL_TEXTURE_2D, src); pDown.f("uFirst", i == 0 ? 1.f : 0.f); pDown.f2("uPx", 1.f / sw, 1.f / sh); full(); src = bloomRt[i].tex; sw = bloomRt[i].w; sh = bloomRt[i].h; }
     glUseProgram(pUp.id); pUp.i("uTex", 7); GLuint prev = bloomRt[BLOOM_LEVELS - 1].tex; int pw = bloomRt[BLOOM_LEVELS - 1].w, ph = bloomRt[BLOOM_LEVELS - 1].h; for (int i = BLOOM_LEVELS - 2; i >= 0; i--) { target(upRt[i]); glDisable(GL_BLEND); bindTex(7, GL_TEXTURE_2D, bloomRt[i].tex); pUp.f2("uPx", .5f / bloomRt[i].w, .5f / bloomRt[i].h); pUp.f("uK", 1); full(); glEnable(GL_BLEND); glBlendFunc(GL_ONE, GL_ONE_MINUS_SRC_ALPHA); bindTex(7, GL_TEXTURE_2D, prev); pUp.f2("uPx", 1.f / pw, 1.f / ph); pUp.f("uK", .62f); full(); glDisable(GL_BLEND); prev = upRt[i].tex; pw = upRt[i].w; ph = upRt[i].h; }
 
+    lap("bloom");
     // ---- composite
     glBindFramebuffer(GL_FRAMEBUFFER, fbo); glViewport(0, 0, outW, outH); glUseProgram(pPost.id); bindTex(0, GL_TEXTURE_2D, hdr.tex); bindTex(1, GL_TEXTURE_2D, upRt[0].tex); bindTex(2, GL_TEXTURE_2D, bloomRt[0].tex); bindTex(3, GL_TEXTURE_2D, bloomRt[1].tex); bindTex(4, GL_TEXTURE_2D, air2.tex); pPost.i("uHdr", 0); pPost.i("uBloom", 1); pPost.i("uSoft", 2); pPost.i("uSoft2", 3); pPost.i("uAir", 4); pPost.i("uDepth", 6); const Post& P = f.post; pPost.m("uInv", inv); pPost.v("uEye", f.eye); pPost.f("uTime", f.time); pPost.v("uP0", V4{P.exposure, P.bloom, P.vignette, P.aberration}); pPost.v("uP1", V4{P.focus, P.dof, P.sight, P.rewind}); pPost.v("uP2", V4{P.grain, P.letterbox, f.real ? 1.f : 0.f, 0}); pPost.v("uFade", P.fade); pPost.v("uLift", P.lift); pPost.v("uGain", P.gain); pPost.f2("uRes", (float)outW, (float)outH); full();
-    if (photoAsked) { photoAsked = false; static GLuint t = 0, b = 0; if (!t) { glActiveTexture(GL_TEXTURE0);   /* the unit that is given back below: left on another one, the picture would be read while it is drawn, and WebGL draws nothing */ t = tex2d(PHOTO_W, PHOTO_H, GL_RGBA8, GL_RGBA, GL_UNSIGNED_BYTE, GL_LINEAR); glGenFramebuffers(1, &b); glBindFramebuffer(GL_FRAMEBUFFER, b); glFramebufferTexture2D(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_2D, t, 0); bindTex(0, GL_TEXTURE_2D, hdr.tex); }
+    lap("composite"); if (photoAsked) { photoAsked = false; static GLuint t = 0, b = 0; if (!t) { glActiveTexture(GL_TEXTURE0);   /* the unit that is given back below: left on another one, the picture would be read while it is drawn, and WebGL draws nothing */ t = tex2d(PHOTO_W, PHOTO_H, GL_RGBA8, GL_RGBA, GL_UNSIGNED_BYTE, GL_LINEAR); glGenFramebuffers(1, &b); glBindFramebuffer(GL_FRAMEBUFFER, b); glFramebufferTexture2D(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_2D, t, 0); bindTex(0, GL_TEXTURE_2D, hdr.tex); }
         glBindFramebuffer(GL_FRAMEBUFFER, b); glViewport(0, 0, PHOTO_W, PHOTO_H); full(); std::vector<unsigned char> px(PHOTO_W * PHOTO_H * 4); glPixelStorei(GL_PACK_ALIGNMENT, 1); glReadPixels(0, 0, PHOTO_W, PHOTO_H, GL_RGBA, GL_UNSIGNED_BYTE, px.data()); photo.resize(PHOTO_W * PHOTO_H * 3); for (int i = 0; i < PHOTO_W * PHOTO_H; i++) for (int k = 0; k < 3; k++) photo[i * 3 + k] = px[i * 4 + k]; glBindFramebuffer(GL_FRAMEBUFFER, fbo); glViewport(0, 0, outW, outH); }
     if (f.arcana.in > 0) arcana(f.arcana, f.time);
     if (!f.ui.empty()) { std::vector<UiI> v; for (const UiQuad& q : f.ui) v.push_back({{q.x, q.y, q.w, q.h}, {q.u0, q.v0, q.u1, q.v1}, {q.col.x, q.col.y, q.col.z, q.col.w}, {q.kind, q.par, q.kind == 4 ? q.u0 : 0, 0}}); glEnable(GL_BLEND); glBlendFunc(GL_ONE, GL_ONE_MINUS_SRC_ALPHA);
         for (size_t a = 0; a < v.size();) { if (v[a].p[0] == UI_PORTRAIT) { portrait(f.portraits[(size_t)v[a].p[1]], f.time); a++; continue; } const bool pic = v[a].p[0] == UI_PICTURE; size_t b = pic ? a + 1 : a; while (!pic && b < v.size() && v[b].p[0] != UI_PORTRAIT && v[b].p[0] != UI_PICTURE) b++;   // in the order they were asked for
             upload(uiVbo, std::vector<UiI>(v.begin() + a, v.begin() + b)); glUseProgram(pUi.id); bindTex(0, GL_TEXTURE_2D, pic ? (GLuint)v[a].p[1] : fontTex); pUi.i("uFont", 0); pUi.f2("uScreen", 1280, 720); pUi.f("uTime", f.time); glBindVertexArray(uiVao); glDrawArraysInstanced(GL_TRIANGLE_STRIP, 0, 4, (int)(b - a)); a = b; }
         glDisable(GL_BLEND); }
-    glBindVertexArray(0);
+    glBindVertexArray(0); lap("ui");
 }
 }  // namespace st

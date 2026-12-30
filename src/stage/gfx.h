@@ -133,6 +133,8 @@ const int PHOTO_W = 320, PHOTO_H = 180;
 void gfxPhoto();                               // take a small picture of the next frame, without what is written over it
 bool gfxPhotoTaken(std::vector<unsigned char>& rgb);   // PHOTO_W x PHOTO_H, from the bottom up; true once for each
 int  gfxHang(const unsigned char* rgb);        // and put one up: a picture for a UiQuad of kind 8 (v0 = 1, v1 = 0)
+void gfxMeasure(bool on);                       // the cost of each pass, one after the other (it slows everything down: measures only)
+struct Lap { const char* name; double ms; }; const std::vector<Lap>& gfxLaps(); struct Load { int draws, triangles, sprites, lights, fx; }; Load gfxLoad(const Frame& f);
 void gfxFinish();                              // wait for the GPU (benchmarks only)
 int  gfxMesh(const std::vector<Vtx>& v, const std::vector<uint32_t>& idx, int reuse = -1);
 int  gfxFace(const char* name);                 // loads art/solstice/face_<name>.png once; -1 if missing (<name>_b: the medallion, <name>_h: the map of the hair)
