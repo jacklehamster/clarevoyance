@@ -3466,6 +3466,7 @@ actor doctor doctor 0 -7.5 0
 move doctor 0 -4.2 1.0
 camera 10 .30 0 -2
 say desiris [surprised>surprised] DESIRIS WINTER | DESIRIS WINTER : ...Who is that? | ...Qui est-ce ?
+heed doctor
 wait 1.4
 say doctor [calm] A MAN | UN HOMME : There you are, both of you. I have been looking for you for a long time. | Vous voilà, toutes les deux. Je vous cherche depuis longtemps.
 line [surprised] I didn't see him coming. I see EVERYTHING coming. | Je ne l'ai pas vu venir. Je vois TOUT venir.
@@ -3883,6 +3884,7 @@ allow
 bars 1
 sew 1 1.8
 wait 1.6
+heed mad
 say mad [surprised] DR. MAD | DR. MAD : Awake? Nobody wakes! It was PERFECT! | Réveillées ? Personne ne se réveille ! C'était PARFAIT !
 line [determined] Yes. That was the mistake. | Oui. C'était ça, l'erreur.
 line [surprised] That voice... The man on the lake. You said that you wanted to help us. | Cette voix... L'homme du lac. Vous disiez que vous vouliez nous aider.
@@ -3895,6 +3897,7 @@ move desiris -4.6 -2.6 4
 move mad 3.6 -2.2 2.4
 wait 1.9
 say mad [grin] DR. MAD | DR. MAD : Yours? Up there, madam, nobody has ever laid a hand on me! | À vous ? Là-haut, madame, personne n'a jamais posé la main sur moi !
+heed off
 gone mad
 boss mad 4.4 -2.4
 friend -4.6 -2.6
@@ -3944,6 +3947,7 @@ low .55 -3.4 7.8 2.2
 camera 9 .34 0 -3
 fade 0 0 0 0 .5
 wait .9
+heed mad
 walker falls
 toss mad .35 -2.7 .8 .9
 pose mad hurt -60
@@ -3972,6 +3976,7 @@ pose mad panic -70
 iced mad 2.0 .22
 sfx ice
 wait 2.6
+heed off
 low off
 pose desiris idle 90
 camera 8.5 .36 -1.6 -3
