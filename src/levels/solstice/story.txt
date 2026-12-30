@@ -544,13 +544,13 @@ allow move
 record 1
 hint {walk}: walk to the King | {walk} : marche vers le Roi
 near 1.5 -4.4 3.1
-allow move bomb
-hint {bomb}: throw the bomb at the figure | {bomb} : lance la bombe sur la silhouette
-struck
-record 0
 allow
 bars 1
-wait .35
+throws 1.5 -4.4
+wait .5
+record 0
+allow
+wait .3
 fade 1 1 1 0 .05
 sfx bell
 gone hood
