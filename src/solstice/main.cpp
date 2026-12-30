@@ -36,6 +36,7 @@
 #include <vector>
 #include "../engine/gl.h"
 #include "director.h"
+#include "fit.h"
 #define STB_IMAGE_IMPLEMENTATION
 #include "../engine/third_party/stb_image.h"
 #ifdef __EMSCRIPTEN__
@@ -54,7 +55,7 @@ extern "C" { __declspec(dllexport) unsigned long NvOptimusEnablement = 1; __decl
 #endif
 using namespace sol;
 namespace {
-SDL_Window* win = nullptr; SDL_GameController* pad = nullptr; Director game; Keys pressed; double acc = 0; float quality = 1, slow = 0; int timed = 0; Uint64 last = 0; int fbW = 0, fbH = 0, savedChapter = -1, savedResume = -1; bool savedFr = false; int savedKeys = 0, savedLayout = 0; bool running = true;
+SDL_Window* win = nullptr; SDL_GameController* pad = nullptr; Director game; Keys pressed; double acc = 0; Fit fit; float& quality = fit.quality; float slow = 0; int timed = 0; Uint64 last = 0; int fbW = 0, fbH = 0, savedChapter = -1, savedResume = -1; bool savedFr = false; int savedKeys = 0, savedLayout = 0; bool running = true;
 const double LATE = .025;   // a picture that took longer than this is seen as a jolt
 const float MAX_LINES = 900, MIN_LINES = 480; const int PAD_MOVED = 16000;   // of 32767
 const char* env(const char* n, const char* d = "") { const char* v = getenv(n); return v ? v : d; }
@@ -186,18 +187,8 @@ void resize() {
 #else
     SDL_GL_GetDrawableSize(win, &w, &h);
 #endif
-    if (w > 8 && h > 8 && (w != fbW || h != fbH)) { fbW = w; fbH = h; quality = std::min(1.f, MAX_LINES / h); st::gfxResize(w, h, quality); } }
-// A machine that cannot keep up gets fewer pixels, never fewer frames. If fewer
-// pixels do not help (a throttled tab, a slow display), the picture is given back.
-void adapt(double dt) {
-    static float before = 0; static int useless = 0;
-    if (dt > .1 || useless > 1) { slow = 0; timed = 0; return; }
-    slow += (float)dt; if (++timed < 50) return;
-    float mean = slow / timed; slow = 0; timed = 0;
-    if (before > 0 && mean > before * .94f && ++useless > 1) { quality = std::min(1.f, MAX_LINES / fbH); st::gfxResize(fbW, fbH, quality); return; }
-    before = 0;
-    if (mean > 1 / 55.f && quality * fbH > MIN_LINES) { before = mean; quality = std::max(MIN_LINES / fbH, quality * std::max(.72f, std::sqrt(1 / 62.f / mean))); st::gfxResize(fbW, fbH, quality); }
-}
+    if (w > 8 && h > 8 && (w != fbW || h != fbH)) { fbW = w; fbH = h; fit.full(std::min(1.f, MAX_LINES / h)); st::gfxResize(w, h, quality); } }
+void adapt(double dt) { if (fit.feed(dt, std::min(1.f, MAX_LINES / fbH), MIN_LINES / fbH)) st::gfxResize(fbW, fbH, quality); }   // fit.h
 const int THE_END = 13;   // the last chapter
 const int EDITION = 6, CAME_IN[EDITION - 2] = {4, 3, 3, 5};   // which chapter each edition brought: the white city, then the man with the cat, then the garden under the city, then the way home
 const int WAY_HOME = 5;   // the last of them took the thread of the chapter before it along: gift4 is given at the end of chapter 5 now
@@ -231,7 +222,7 @@ void frame() {
 #ifndef __EMSCRIPTEN__
     SDL_GL_SwapWindow(win);
 #endif
-    static std::string stood; static double arrived = 0; const std::string stands = game.where(); if (stands != stood) { if (!stood.empty()) { char b[160]; snprintf(b, sizeof b, "left %s secs=%.0f fps=%.0f late=%d lines=%.0f", stood.c_str(), game.now - arrived, here.rate(), here.late, quality * fbH); game.journal.push_back(b); } here = Smooth(); stood = stands; arrived = game.now; }   // how long she stayed in each place: where does one look for the way?
+    static std::string stood; static double arrived = 0; const std::string stands = game.where(); if (stands != stood) { if (!stood.empty()) { char b[160]; snprintf(b, sizeof b, "left %s secs=%.0f fps=%.0f late=%d lines=%.0f", stood.c_str(), game.now - arrived, here.rate(), here.late, quality * fbH); game.journal.push_back(b); } here = Smooth(); stood = stands; arrived = game.now; if (fit.again(std::min(1.f, MAX_LINES / fbH))) st::gfxResize(fbW, fbH, quality); }   // how long she stayed in each place: where does one look for the way?
     for (const std::string& l : game.journal) keep(l); game.journal.clear();
     if (game.unlocked != savedChapter) saveInt("chapter", savedChapter = game.unlocked); if (game.resume != savedResume) saveInt("resume", (savedResume = game.resume) + 1); if (KEYSET != savedKeys) saveInt("keys", savedKeys = KEYSET); if (LAYOUT != savedLayout) saveInt("layout", savedLayout = LAYOUT); if (game.french != savedFr) saveInt("french", savedFr = game.french); static int beat = 0; static std::string known = game.memory(); if (++beat % 30 == 0) { game.dates(); std::string m = game.memory(); if (m != known) saveStr("memory", known = m); static std::string was = game.bookmark(); const std::string at = game.bookmark(); if (at != was) saveStr("mark", was = at); } }
 }  // namespace

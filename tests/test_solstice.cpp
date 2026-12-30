@@ -6,6 +6,7 @@
 #include "../src/solstice/prompts.h"
 #include "../src/solstice/sim.h"
 #include "../src/solstice/between.h"
+#include "../src/solstice/fit.h"
 #include "../src/solstice/sets.h"
 #include "../src/solstice/face_index.h"
 #include "../src/stage/songs.h"
@@ -664,6 +665,19 @@ void theFirstCutIsTheOne() {
     { World w = world(1u << GF_SHEATH, K_GUARD); w.e[0].on = 0; w.p.drawn = 1; for (int i = 0; i < STILL_T * 2; i++) w.step(Input(), nullptr); CHECK(w.p.drawn == 1); }   // nobody to fight: it is not the thread that puts it back
 }
 
+// Fewer pixels, never fewer frames; and two bad seconds (a busy computer) must not switch that off for the rest of the game, nor leave the picture blurred.
+void aSlowMachineGetsFewerPixels() {
+    const float top = .8f, low = .45f; int changes = 0; double shown = 0;
+    // `cost`: seconds for a whole picture; `screen`: the least time between two
+    auto play = [&](Fit& f, double secs, double cost, double screen) { int n = 0; changes = 0; for (double t = 0; t < secs; n++) { const double dt = std::max(screen, cost * f.quality * f.quality / (top * top)); changes += f.feed(dt, top, low); t += dt; } shown = n / secs; };
+    Fit fast; fast.full(top); play(fast, 60, .009, 1 / 60.); CHECK(changes == 0 && fast.quality == top);
+    Fit weak; weak.full(top); play(weak, 10, .026, 1 / 60.); play(weak, 10, .026, 1 / 60.); CHECK(shown > 55 && weak.quality < top && weak.quality >= low);
+    Fit busy; busy.full(top); play(busy, 6, 0, 1 / 30.); CHECK(busy.quality == top);                                        // pixels were not to blame: given back
+    play(busy, 40, .026, 1 / 60.); play(busy, 10, .026, 1 / 60.); CHECK(shown > 55 && busy.quality < top);                  // and it still helps in a heavy place
+    for (int k = 0; k < 6; k++) { busy.again(top); play(busy, 5, .009, 1 / 60.); } CHECK(busy.quality == top);              // sharp again a few places later
+    Fit slow; slow.full(top); play(slow, 1200, 0, 1 / 30.); CHECK_MSG(changes <= 24, "a slow screen: the picture must not keep changing"); CHECK(slow.quality == top);
+}
+
 // The Sight slows the world, never the picture: whoever walks is drawn a little further in every one of them, and no clock ever jumps.
 void theSlowWorldIsSmooth() {
     World w; w.b.x0 = w.b.z0 = -20; w.b.x1 = w.b.z1 = 20; w.p.z = 9; w.canStrike = w.canDash = w.canBomb = 1; w.sightOk = 1; w.spawn(K_GUARD, -3, -8); w.spawn(K_LANCER, 3, -8); for (int i = 0; i < 70; i++) w.step(Input(), nullptr); w.p.sight = 1; w.p.meter = 1;
@@ -771,7 +785,7 @@ void test_solstice() {
         {"theOneOnHisKnees", theOneOnHisKnees},
         {"theStonesGiveWay", theStonesGiveWay},
         {"theFirstCutIsTheOne", theFirstCutIsTheOne},
-        {"theSlowWorldIsSmooth", theSlowWorldIsSmooth},
+        {"theSlowWorldIsSmooth", theSlowWorldIsSmooth}, {"aSlowMachineGetsFewerPixels", aSlowMachineGetsFewerPixels},
         {"threadsAreNoShortcut", threadsAreNoShortcut},
         {"theFleaMustStillRead", theFleaMustStillRead},
         {"noServantStaysWedged", noServantStaysWedged},
