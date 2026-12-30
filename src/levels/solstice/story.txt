@@ -3457,6 +3457,8 @@ say desiris [tired] DESIRIS WINTER | DESIRIS WINTER : So are you. | Toi aussi.
 wait .7
 # he seems to want to help them, and the player must believe it. He is not sewn: he is not from here.
 # They know nothing of a game: nobody says that word before the lady at the till. His name is said in the lab, and nowhere before
+# and the snow stops in the air, as long as he is there. Nobody says a word about it
+snowfall 0
 actor doctor doctor 0 -7.5 0
 move doctor 0 -4.2 1.0
 camera 10 .30 0 -2

@@ -12,7 +12,7 @@
 using namespace st;
 namespace sol {
 namespace {
-const float DT = 1.f / HZ;
+const float DT = 1.f / HZ, SNOW_STOPS = 1.2f;      // the snow slows down and stops (`snowfall 0`): how much of its speed in a second
 const float WALK_POOL = 4.4f, FIGHT_POOL = 6.6f, WALK_DARK = .97f, FIGHT_DARK = .86f, TALK_DARK = .92f;   // how far her light goes; how black it is beyond
 const float MOON_LEFT = .34f, SKY_LEFT = .42f, LAMP_LEFT = .62f, HER_LIGHT = .95f, HER_REACH = 6.5f;                 // what is left of the moon, of the sky and of the lamps when the night is at its blackest; her own light
 const float EASE = .025f, BRIGHT_LO = .16f, BRIGHT_HI = .30f;                                            // a place under a bright sky keeps its light
@@ -35,7 +35,7 @@ bool Director::woods() const { return !set.look.real && (place.empty() ? setId =
 void Director::dreadTick() {
     const Frame& L = set.look; const bool fight = w.chase || waitFor == W_FIGHT || waitFor == W_SLIP || waitFor == W_STRUCK || waitFor == W_FINALE, talk = bars > .4f; const float open = real() || L.real || atNine() ? 0 : 1 - sm((std::max(L.ambUp.x, L.ambUp.y) - BRIGHT_LO) / (BRIGHT_HI - BRIGHT_LO));
     auto to = [&](float& v, float t) { v += (t - v) * EASE; };
-    to(dreadK, (1 - (1 - SIGHT_LEFT) * sightK) * (mode == M_CREDITS ? 0 : open * (mode == M_TITLE ? .5f : fight ? FIGHT_DARK : talk ? TALK_DARK : WALK_DARK))); bool sleeper = false; for (const Enemy& e : w.e) sleeper |= e.on && e.kind == K_BEAR && e.st == E_IDLE; sleeper |= w.nTraps > 0; /* a trap must be seen */ to(pool, fight || sleeper || mode == M_TITLE ? FIGHT_POOL : WALK_POOL); lampsK += clamp(lampsTo - lampsK, -DT * LAMPS_OUT, DT * LAMPS_ON); to(boughK, fight || talk || mode != M_PLAY ? 0.f : 1.f);
+    to(dreadK, (1 - (1 - SIGHT_LEFT) * sightK) * (mode == M_CREDITS ? 0 : open * (mode == M_TITLE ? .5f : fight ? FIGHT_DARK : talk ? TALK_DARK : WALK_DARK))); bool sleeper = false; for (const Enemy& e : w.e) sleeper |= e.on && e.kind == K_BEAR && e.st == E_IDLE; sleeper |= w.nTraps > 0; /* a trap must be seen */ to(pool, fight || sleeper || mode == M_TITLE ? FIGHT_POOL : WALK_POOL); lampsK += clamp(lampsTo - lampsK, -DT * LAMPS_OUT, DT * LAMPS_ON); snowK += clamp(snowTo - snowK, -DT * SNOW_STOPS, DT * SNOW_STOPS); snowLate += DT * (1 - snowK); to(boughK, fight || talk || mode != M_PLAY ? 0.f : 1.f);
     const bool alone = mode == M_PLAY && !fight && !talk && w.ally && dreadK > .5f; to(watchK, alone ? 1.f : 0.f); synthDread(mode == M_PLAY && !show.on ? dreadK * (fight ? .35f : 1) : 0);
     const bool fresh = w.canStrike != could[0] || w.canBomb != could[1] || w.canDash != could[2] || w.p.hp != hadHp; could[0] = w.canStrike; could[1] = w.canBomb; could[2] = w.canDash; hadHp = w.p.hp; if (fight || fresh || w.nTraps || game.kind != G_NONE) hudAt = now; hudK += clamp((now - hudAt < 5 ? 1.f : 0.f) - hudK, -DT * 1.2f, DT * 4);   // what is of no use is not shown
     // a step too many
@@ -48,7 +48,7 @@ void Director::dreadTick() {
 }
 
 void Director::dreadLook(Frame& f) {
-    if (f.real || dreadK < .004f) return; const float t = (float)now; const V3 her{f.focus.x, 0, f.focus.z};
+    f.snowLate = snowLate; if (f.real || dreadK < .004f) return; const float t = (float)now; const V3 her{f.focus.x, 0, f.focus.z};
     f.lit = lampsK; f.dread = dreadK; f.pool = pool * (1 + .05f * std::sin(t * .7f) + .03f * std::sin(t * 1.9f)); auto left = [&](V3& c, float k) { c = c * (1 - (1 - k) * dreadK); }; left(f.moonCol, MOON_LEFT); left(f.ambUp, SKY_LEFT); left(f.ambDown, SKY_LEFT); left(f.fogCol, .30f); left(f.skyHor, .30f); left(f.skyTop, .40f);
     for (size_t i = 0; i < f.lights.size(); i++) { Light& l = f.lights[i]; if (i < set.lights.size()) { const float bad = h2((int)i, 71) < .4f ? .35f + .65f * sm(std::sin(t * 1.3f + i * 5) * 2 + std::sin(t * 7.1f + i) + 1.4f) : 1; l.col = l.col * lampsK; left(l.col, twin.on && (int)i == twin.lamp ? DOUBLE_LAMP : LAMP_LEFT * bad); } }   // some of the lamps are not well
     f.lights.push_back({{her.x, 1.7f, her.z}, V3{.86f, .84f, .80f} * (HER_LIGHT * dreadK), HER_REACH, .02f, false}); f.post.vignette = 1 + .15f * dreadK + .06f * std::sin(t * .9f) * dreadK; f.post.grain *= 1 + .5f * dreadK;
