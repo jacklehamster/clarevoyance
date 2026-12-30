@@ -16,6 +16,14 @@ def draw(name, e, talk=False):
         time.sleep(.1)
     c.terminate(); c.wait(); im = Image.open(d + '/p.png').convert('RGBA'); im.load(); shutil.rmtree(d, ignore_errors=True); return im
 b.HEAD['desiris'] = -44
+if os.environ.get('COVER'):      # on the cover only (the user: with a braid, pale hair and a snowflake, "they look a little like Frozen"): no braid, and the witch darker
+    c = inspect.getsource(b.clare).split('\n'); c = [l for l in c if not l.startswith('@cast') and 'for i in range(9): x, y, w = 228' not in l]; exec('\n'.join(c), b.__dict__)
+    q = inspect.getsource(b.desiris); q = q[q.index('def desiris'):]
+    for u, v in (("('#6c77bd', '#bccdf0', '#e9f3ff', '#ffffff')", "('#1d2147', '#66719f', '#b9c4e2', '#f4f8ff')"), ("('#3f4a92', '#7f93d2', '#aebfeb', '#dcebff')", "('#0e1130', '#2e3666', '#6673a6', '#b4c2e6')"), ("lip='#b83a68', lipi='#6d1c46'", "lip='#5c1a44', lipi='#2c0a26'"), ("brow='#8d86bb'", "brow='#2c2856'"), ("bw=5", "bw=6.5"),
+                 ("'#2b2a6b', '#171240'", "'#1a1838', '#0a081c'"), ("'#24235c', '#120e34'", "'#151330', '#080618'"), ("'#8c98cf', 44", "'#14142c', 44"), ("'#c3d0f0', 34", "'#26284c', 34"), ("mix('#9aa8da', '#ffffff', .62", "mix('#15162e', '#8d9ac8', .40"),
+                 ("(212, 196, 34, -48), (236, 164, 48, -30), (268, 142, 60, -14), (304, 130, 72, 0), (342, 132, 56, 13), (376, 148, 44, 28), (402, 176, 30, 46)", "(208, 200, 62, -62), (232, 166, 84, -40), (266, 142, 70, -18), (304, 130, 112, 0), (342, 132, 70, 17), (376, 148, 84, 38), (404, 180, 60, 60)"),
+                 ("'#e9fbff') + fill(f'M{x-2},{y-n} L{x+7}", "'#5a78b8') + fill(f'M{x-2},{y-n} L{x+7}"), ("'#6fc2ee') + line(f'M{x-7}", "'#141a40') + line(f'M{x-7}"), ("ice, 1.8))   #", "'#bfeaff', 1.5))   #"), ("line(d, '#d8f4ff', 4)", "line(d, '#1a2048', 5) + line(d, '#9fdcff', 1.4)")): assert u in q, u; q = q.replace(u, v)
+    exec(q, b.__dict__); b.CAST['clare'] = (b.CAST['clare'][0], b.__dict__['clare']); b.CAST['desiris'] = (b.CAST['desiris'][0], b.__dict__['desiris']); b.HEAD['desiris'] = -76
 name, x, out = sys.argv[1:4]; MOD = name in b.MODERN
 if MOD: draw(name, dict(b.E[x])).save(out); print(out); sys.exit()
 R.GLOW[name] = R.build(name); R.NOW[0] = name; e = R.stare(name, x, dict(b.E[x]))

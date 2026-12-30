@@ -39,5 +39,27 @@ def snow(size, turn=8, tilt=.80):
         for q, w in ((.17, .015), (.25, .010)): seg(pt(a, R_ * q), pt(a + math.pi / 3, R_ * q), n * w)
         w = n * .017; r.polygon([(tip[0], tip[1] - w * 1.6), (tip[0] + w, tip[1]), (tip[0], tip[1] + w * 1.6), (tip[0] - w, tip[1])], fill=255)
     return g.resize((size, size), Image.LANCZOS)
+def needle(n):
+    """a needle of ice, upright, and the thread of light in its eye. -> what it is made of (RGBA), what shines (L)"""
+    k = 3; N_ = n * k; im = Image.new('RGBA', (N_, N_)); g = Image.new('L', (N_, N_)); d = ImageDraw.Draw(im); e = ImageDraw.Draw(g); c = N_ / 2; H_ = N_ * .47; w = N_ * .030; tl = math.radians(9)
+    def pt(x, y): return c + x * math.cos(tl) - y * math.sin(tl), c + x * math.sin(tl) + y * math.cos(tl)
+    wide = lambda y: w * (1 - max(0, (y / H_ + .62) / 1.62) ** 1.5) if y > -.62 * H_ else w * math.sqrt(max(0, 1 - ((-y / H_ - .62) / .38) ** 2)) * 1.0
+    ys = np.linspace(-H_, H_, 120); turns = 2.35
+    def thread(front):
+        q = []
+        for a in np.linspace(0, 1, 420):
+            t = a * turns * 2 * math.pi + .5; y = -H_ * .66 + a * H_ * 1.45; r = N_ * (.03 + .20 * math.sin(math.pi * min(1, a * 1.02)) ** .8); q.append((pt(math.sin(t) * r, y + math.cos(t) * r * .26), math.cos(t) > 0))
+        for (p, f), (p2, _) in zip(q, q[1:]):
+            if f == front: d.line([p, p2], fill=(226, 246, 255, 255), width=int(N_ * .0085)); e.line([p, p2], fill=255, width=int(N_ * .012))
+    thread(False)
+    L_ = [pt(-wide(y), y) for y in ys]; R_ = [pt(wide(y), y) for y in ys]; M_ = [pt(-wide(y) * .15, y) for y in ys]
+    d.polygon(L_ + R_[::-1], fill=(20, 30, 90, 255)); o = N_ * .003
+    d.polygon(L_ + M_[::-1], fill=(206, 240, 255, 255)); d.polygon(M_ + R_[::-1], fill=(84, 142, 222, 255)); d.line(M_, fill=(255, 255, 255, 255), width=int(o * 1.4)); d.line(L_, fill=(18, 24, 82, 255), width=int(o * 1.6)); d.line(R_, fill=(18, 24, 82, 255), width=int(o * 1.6))
+    eye_ = [pt(math.cos(a) * w * .42, -H_ * .68 + math.sin(a) * H_ * .13) for a in np.linspace(0, 2 * math.pi, 40)]; d.polygon(eye_, fill=(12, 14, 58, 255)); d.line(eye_ + eye_[:1], fill=(240, 252, 255, 255), width=int(o * 1.5)); e.polygon(L_ + R_[::-1], fill=120)
+    thread(True)
+    for a, r, l, q in ((.5, .27, .055, 20), (2.2, .29, .040, -35), (3.6, .25, .050, 60), (4.3, .30, .035, 10), (5.6, .27, .045, -20)):      # splinters round it
+        x, y = math.cos(a) * r * N_, math.sin(a) * r * N_ * .8; t = math.radians(q); u = (math.sin(t) * l * N_, -math.cos(t) * l * N_); v = (-u[1] * .22, u[0] * .22); A_, B_, C_, D_ = [(c + x + p[0], c + y + p[1]) for p in (u, v, (-u[0] * .7, -u[1] * .7), (-v[0], -v[1]))]
+        d.polygon([A_, B_, C_], fill=(190, 232, 255, 255)); d.polygon([A_, D_, C_], fill=(70, 118, 204, 255)); d.line([A_, B_, C_, D_, A_], fill=(18, 24, 82, 255), width=int(o)); e.polygon([A_, B_, C_, D_], fill=110)
+    return im.resize((n, n), Image.LANCZOS), g.resize((n, n), Image.LANCZOS)
 if __name__ == '__main__':
-    o = float(os.environ.get('OPENED', .25)); im = Image.fromarray(np.clip(hand_(o), 0, 255).astype(np.uint8)); im.save(sys.argv[1]); snow(900).save(sys.argv[1].replace('.png', '_flake.png')); print(im.size)
+    o = float(os.environ.get('OPENED', .25)); im = Image.fromarray(np.clip(hand_(o), 0, 255).astype(np.uint8)); im.save(sys.argv[1]); a, b = needle(1100); a.save(sys.argv[1].replace('.png', '_needle.png')); b.save(sys.argv[1].replace('.png', '_glow.png')); print(im.size)

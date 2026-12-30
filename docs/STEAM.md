@@ -31,9 +31,86 @@ Never `journal` (it stays on the player's machine) nor `screen` (each screen has
 The modern world is a surprise: no text speaks of it; two or three pictures of it, ambiguous, at most. Nor who the killer of
 the dream is, nor what the King did.
 
-## Short description
+## Short description (300 signs at most)
 
-EN: She sees one second ahead. So does the King. An action adventure in an embroidered world, sewn stitch by stitch: read the ghosts of blows to come, leap, strike, and cross a kingdom where nothing happens as foreseen.
+EN: Clare sees every blow one second before it falls. Cross an embroidered world, sewn stitch by stitch, to save its King: read the ghosts of what is coming, leap, strike, throw your bombs into the future. Until somebody comes whom she had not seen coming.
 
-FR : Elle voit une seconde en avance. Le Roi aussi. Un jeu d'action et d'aventure dans un monde brodé, cousu point par point : lis le fantôme des coups à venir, bondis, frappe, et traverse un royaume où rien ne se passe comme prévu.
+FR : Clare voit chaque coup une seconde avant qu'il tombe. Traverse un monde brodé, cousu point par point, pour sauver son Roi : lis le fantôme de ce qui vient, bondis, frappe, lance tes bombes dans le futur. Jusqu'au jour où arrive quelqu'un qu'elle n'avait pas vu venir.
 
+## Long description
+
+### EN
+
+**She sees everything coming. Almost.**
+
+Clare was born with one second more than everybody else. She sees the sword before it falls, the arrow before it leaves. Tonight she has dreamed that the King will be killed, and she sets out, alone, to be there first.
+
+**Fight against the future**
+- Every blow shows its ghost one second before it lands. Read it, leap over it, answer.
+- The sword strikes now. The bomb goes off one second late: throw it where your enemy *will* be.
+- Great duels, each with its own rule: a champion nobody has ever touched, a wizard with a red cape and a small cat, two dolls as tall as towers who want to play, a clockwork seamstress who never changes her mind.
+- Arrows, WASD or ZQSD, or a gamepad. Three buttons, no more.
+
+**A world sewn stitch by stitch**
+- Roads of cloth, a sky in needle painting, snow in running stitch, a sunset in silk. Every place has the stitches of the one who sewed it.
+- Hills that open an eye, giants who walk on thimbles, a whale above the clouds, a scarecrow who lifts his sickle.
+- Close-ups in silk thread, for every face you will meet.
+
+**A story**
+- Fourteen chapters and two endings.
+- An ice witch who has not left her lake for a very long time, and who is not going to be nice about it.
+- Side roads, riddles, small games, and people who open their door. None of it is needed to finish.
+
+Everything can be read in English and in French, and changed at any time.
+
+### FR
+
+**Elle voit tout venir. Presque tout.**
+
+Clare est née avec une seconde de plus que les autres. Elle voit l'épée avant qu'elle tombe, la flèche avant qu'elle parte. Cette nuit elle a rêvé qu'on tuait le Roi, et elle part, seule, pour arriver la première.
+
+**Bats-toi contre le futur**
+- Chaque coup montre son fantôme une seconde avant de tomber. Lis-le, bondis par-dessus, réponds.
+- L'épée frappe maintenant. La bombe éclate avec une seconde de retard : lance-la là où l'ennemi *sera*.
+- De grands duels, chacun avec sa règle : une championne que personne n'a jamais touchée, un sorcier à cape rouge et son petit chat, deux poupées hautes comme des tours qui veulent jouer, une couturière mécanique qui ne change jamais d'avis.
+- Flèches, ZQSD ou WASD, ou manette. Trois boutons, pas plus.
+
+**Un monde cousu point par point**
+- Des routes d'étoffe, un ciel en peinture à l'aiguille, de la neige au point avant, un coucher de soleil en soie. Chaque lieu a les points de celui qui l'a cousu.
+- Des collines qui ouvrent un œil, des géants qui marchent sur des dés à coudre, une baleine au-dessus des nuages, un épouvantail qui lève sa serpe.
+- Des portraits en fil de soie pour chaque visage que tu croiseras.
+
+**Une histoire**
+- Quatorze chapitres et deux fins.
+- Une sorcière des glaces qui n'a pas quitté son lac depuis très longtemps, et qui ne compte pas être aimable.
+- Des chemins de traverse, des énigmes, de petits jeux, et des gens qui ouvrent leur porte. Rien de tout cela n'est nécessaire pour finir.
+
+Tout se lit en français et en anglais, et se change à tout moment.
+
+## Tags
+
+Action-Adventure, Story Rich, Stylized, Atmospheric, Surreal, Fantasy, Magic, Female Protagonist, Difficult, Singleplayer, 3D, 2.5D, Third Person, Mystery, Dark Fantasy, Multiple Endings, Swordplay, Indie
+
+## What Steam asks about AI (to be told as it is)
+
+Pre-generated: This game was made with an AI assistant (Claude), under the direction of its author. The assistant wrote the program and, with the author, the texts and their translation. The drawings, the bodies and the stitches are not made by an image generator: they are drawn by programs that the assistant wrote and that the author directed and corrected. The short voices of some passers-by are synthetic (Piper). The music is composed by the author.
+
+Live-generated: none. Nothing is generated while one plays, and the game never goes online.
+
+## Computers
+
+| | Minimum |
+|---|---|
+| Windows | Windows 10 (1903) 64 bits; 2 cores at 2 GHz; 4 GB of memory; a graphics card with OpenGL 3.3; 200 MB |
+| Mac | macOS 11; Intel or Apple silicon; 4 GB of memory; 200 MB |
+
+## The pictures and the trailer
+
+- `docs/steam/*.png`: `tools/steam` (`big.py`, `spell.py`, `logo.py`, `cap.py`). On the cover ONLY, Clare has no braid, Desiris is darker, and her
+  spell is a needle of ice with its thread of light (`COVER=1`): with a braid, pale hair and a snowflake, the user found that they looked a little like Frozen.
+- `docs/steam/screenshots`: English, and `_french`. First the ghosts, then the scarecrow with his sickle, the whale, the twins.
+- the trailer: `tools/steam/trailer.py` (its films are too big for the repository). The music strikes as the sickle falls; it ends with the man who is "not from here", and then the title.
+
+## What only the author can do
+
+The price, the date, the agreements, playing five minutes through Steam, "ready for review", the release. The page must have been visible for two weeks before the game comes out.
