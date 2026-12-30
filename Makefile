@@ -213,12 +213,12 @@ test-sound-solstice: tests/sound/sound_solstice.cpp src/stage/synth.cpp src/stag
 
 # Out by the door of the Haberdasher every time: what was refused is never shown again at once, and the
 # last scene, with all fourteen things in it, comes only to whoever has never taken any.
-# The game over after the White City: she stands still until the thread breaks, the ward is shown, and one leaves for the title.
+# The game over after the White City: she stands still until the thread breaks, the ward is shown, then the main menu, and from there one goes on with the same fight.
 test-late-solstice: $(SOL_BIN)
 	@mkdir -p $(TEST_DIR)/solstice/late
-	@SOL_BOT=4 SOL_SEED=1 SOL_CHAPTER=9 SOL_MARK="9 fight 1 0 0 0 0 0" SOL_VARS="giveup=1;" SOL_SHOTS=$(TEST_DIR)/solstice/late SOL_TIME=147 SOL_EVERY=9999 SOL_W=320 ./$(SOL_BIN) > $(TEST_DIR)/solstice/late.log 2>&1
+	@SOL_BOT=4 SOL_SEED=1 SOL_CHAPTER=9 SOL_MARK="9 fight 1 0 0 0 0 0" SOL_VARS="giveup=1;" SOL_PRESS="142 s" SOL_SHOTS=$(TEST_DIR)/solstice/late SOL_TIME=148 SOL_EVERY=9999 SOL_W=320 ./$(SOL_BIN) > $(TEST_DIR)/solstice/late.log 2>&1
 	@tail -1 $(TEST_DIR)/solstice/late.log
-	@grep -q "^NOTE over" $(TEST_DIR)/solstice/late.log && test $$(grep -c "^VOICE doctor" $(TEST_DIR)/solstice/late.log) = 2 && grep -q "^END.*mode=0.*gl=0" $(TEST_DIR)/solstice/late.log && ! grep -q "sheet\|missing" $(TEST_DIR)/solstice/late.log
+	@grep -q "^NOTE over" $(TEST_DIR)/solstice/late.log && test $$(grep -c "^VOICE doctor" $(TEST_DIR)/solstice/late.log) = 2 && grep -q "^END.*mode=1.*op=fight.*gl=0" $(TEST_DIR)/solstice/late.log && ! grep -q "sheet\|missing" $(TEST_DIR)/solstice/late.log
 
 # The mill of the great field: in by its arch, the ear between the stones, up to the balcony, and on to the bridge.
 test-mill-solstice: $(SOL_BIN)
@@ -297,7 +297,6 @@ arcana: build/carve
 	cd build/arcana && $(LIT)/first/poses.py king_d && cp king_d.png ../../art/solstice/arc_read_b.png && cp king_a.png ../../art/solstice/arc_read_a.png
 	for s in c d; do for n in man; do cp build/arcana/$${n}_$$s.png art/solstice/arc_$${n}_$$s.png; done; done
 	python3 tools/faces/wake.py art/solstice
-	python3 tools/faces/clasp.py art/solstice
 	python3 tools/faces/mirror.py art/solstice
 	python3 tools/faces/fallen.py art/solstice
 	python3 tools/faces/lastking.py art/solstice

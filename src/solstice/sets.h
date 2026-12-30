@@ -25,5 +25,6 @@ struct Set {
 void street(Set& s, st::Builder& b); void ward(Set& s, st::Builder& b, bool night = false);   // modern.cpp (the shops: shops.h): the other world (what: cafe, photo, hifi)
 // `dream`: the plaza as Clare dreams it, the lab as the Doctor shows it. Reuses mesh slot `mesh`.
 Set buildSet(int id, bool dream, int mesh);
+const st::V3 LATE_SEAT{1.50f, 0, -8.42f}; const float LATE_TURN = -.90f;   // the chair where he sits down there, and which way it is turned
 Set lateWard();                                           // the ward at night, two beds side by side (late.cpp)
 }  // namespace sol

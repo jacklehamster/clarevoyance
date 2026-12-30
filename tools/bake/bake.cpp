@@ -1115,9 +1115,10 @@ static vector<Actor> cast(){
   // the doctor of chapter 7 and 8: his hands one on the other in front of him; `reach` holds one out, palm up
   { Style s; s.restR={-.035f,.93f,.235f};s.restL={.045f,.925f,.225f};s.hair=.04f;s.stride=.30f; Clip i=idle(s,4),w=walk(s,"run",8,.05f,true,true); Pose r=rest(s),o=r; o.hR={-.16f,1.12f,.50f};o.lean=.10f;o.headP=.12f; Pose o2=o; o2.hR={-.16f,1.14f,.52f};o2.lean=.12f; Pose n=r; n.headP=.34f;n.lean=.05f;
     out.push_back({"doctor",doctor,{tall(i,.945f,.436f),tall(w,.945f,.436f),tall(keys("reach",{lerp(r,o,.5f),o,o2},{1,1,1}),.945f,.436f),tall(keys("bow",{n},{1}),.945f,.436f)}});
-    // too late (late.cpp): he sits down on the edge of her bed, takes his glasses off, and holds his forehead
-    const float BED=.66f,HIP=.945f; Pose d=r; d.root={0,(BED-HIP)*.5f,-.06f}; d.lean=.42f; d.headP=.20f; d.fR={-.11f,0,.24f}; d.fL={.12f,0,.20f}; d.hR={-.22f,.96f,.24f}; d.hL={.24f,.94f,.22f}; Pose g=d; g.root={0,BED-HIP,-.10f}; g.lean=.16f; g.headP=.22f; g.fR={-.12f,0,.40f}; g.fL={.13f,0,.36f}; g.hR={-.15f,1.02f,.34f}; g.hL={.15f,1.02f,.34f};
+    // too late (late.cpp): he sits down on a chair beside her bed, takes his glasses off, and holds his forehead
+    const float SEAT=.535f,HIP=.945f,LOW=.125f; Pose d=r; d.root={0,(SEAT-HIP)*.5f,-.06f}; d.lean=.42f; d.headP=.20f; d.fR={-.11f,0,.24f}; d.fL={.12f,0,.20f}; d.hR={-.22f,.96f,.24f}; d.hL={.24f,.94f,.22f}; Pose g=d; g.root={0,SEAT-HIP,-.10f}; g.lean=.16f; g.headP=.22f; g.fR={-.12f,0,.40f}; g.fL={.13f,0,.36f}; g.hR={-.15f,1.02f,.34f}; g.hL={.15f,1.02f,.34f};
     Pose u=g; u.lean=.22f; u.headP=.26f; u.hR={-.075f,1.575f,.215f}; u.hL={.075f,1.575f,.215f}; u.eR={-.5f,-1,.1f}; u.eL={.5f,-1,.1f}; Pose v=g; v.open=1; v.lean=.40f; v.headP=.44f; v.hR={-.17f,1.02f,.36f}; v.hL={.13f,1.00f,.46f}; Pose z=v; z.lean=.56f; z.headP=.62f; z.hR={-.040f,1.470f,.455f}; z.eR={-.35f,-1,.1f}; z.hL={.15f,.98f,.46f}; Pose z2=z; z2.lean=.59f; z2.headP=.66f; z2.hR={-.040f,1.445f,.465f};
+    d.hR.y-=LOW*.5f; d.hL.y-=LOW*.5f; for(Pose*q:{&g,&u,&v,&z,&z2}){ q->hR.y-=LOW; q->hL.y-=LOW; }
     out.push_back({"late",doctor,{keys("sit",{d,g},{1,1}),keys("off",{u,v},{1,1}),keys("grief",{z,z2},{1,1})}}); }
   { Style s; const float BED=.70f,HIP=.875f; Pose l=rest(s); l.open=1; l.root={0,BED+.02f-HIP,-.02f}; l.lean=-1.46f; l.headP=-.62f; l.fR={-.08f,BED-.04f,.74f}; l.fL={.08f,BED-.04f,.74f}; l.hair=0; Pose g=l;
     // they hold hands. They are only ever seen from one side, which is a drawing turned round as in a mirror: so here the arm that is held out is the OTHER one

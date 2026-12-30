@@ -25,14 +25,16 @@ float Director::dyingFor(float usual) const { return lastChance() && !overNow ? 
 float Director::goesBackTo() const { return lastChance() && !overNow ? past.size() * (1 - LAST_BACK) : 0; }
 
 bool Director::snaps() {   // time was going back, as each time
-    if (!overNow || modeT < SNAP_T) return false; mode = M_OVER; modeT = 0; overPick = 0; rewindK = 0; shake = .5f; fade = {1, 1, 1, .85f}; fadeTo = {0, 0, 0, 0}; fadeSpeed = 1.6f; synthSfx(SFX_TEAR, 1.2f, 0, .8f); synthSfx(SFX_SLAM, .8f, 0, .5f); synthMusic(TUNE_NONE); synthMood(0, 0); hintEn.clear(); hintFr.clear(); barkT = thinkT = 0; w.p.fell = 1; w.p.yaw = camYaw + 1.35f;   /* she lies across the picture */ note("over"); lateBegin();   /* after the White City it is not this picture that one sees, but late.cpp */ return true; }
+    if (!overNow || modeT < SNAP_T) return false; mode = M_OVER; modeT = 0; rewindK = 0; shake = .5f; fade = {1, 1, 1, .85f}; fadeTo = {0, 0, 0, 0}; fadeSpeed = 1.6f; synthSfx(SFX_TEAR, 1.2f, 0, .8f); synthSfx(SFX_SLAM, .8f, 0, .5f); synthMusic(TUNE_NONE); synthMood(0, 0); hintEn.clear(); hintFr.clear(); barkT = thinkT = 0; w.p.fell = 1; w.p.yaw = camYaw + 1.35f;   /* she lies across the picture */ note("over"); lateBegin();   /* after the White City it is not this picture that one sees, but late.cpp */ return true; }
 
 void Director::overTick(const Keys& k) {
     const float asks = late.on ? lateAsks() : OVER_ASKS; if (late.on) lateTick(k); sewTo = 0; sewSpeed = .34f; const auto passed = [&](float t) { return !late.on && modeT >= t && modeT - DT_OVER < t; }; if (passed(1.0f) || passed(2.3f)) synthSfx(SFX_HEART, passed(1.0f) ? .8f : .45f); if (flake && passed(OVER_CALL)) synthSfx(SFX_ICE, .22f, .1f, 1.8f); if (passed(OVER_TITLE)) synthSfx(SFX_BELL, .5f, 0, .5f);
-    if (modeT < asks) return; if (k.up || k.down || k.turnL || k.turnR) { overPick ^= 1; synthSfx(SFX_UI, 1, 0, overPick ? .8f : 1); }
-    if (!k.ok && !(bot && modeT > asks + OVER_BOT - OVER_ASKS)) return; const bool there = late.on; lateEnd(); if ((overPick && !bot) || (bot && var("giveup"))) { synthSfx(SFX_UI); overNow = false; title(); return; } if (there) { synthSfx(SFX_PIP, 1.2f); fade = {1, 1, 1, 1}; fadeTo = {0, 0, 0, 0}; fadeSpeed = 1.2f; }   /* her heart: it goes again */
-    // the same fight, from its beginning. Whoever has helped her goes on helping her; and the last chance comes one defeat sooner
-    overs++; overNow = false; deathsHere = 0; for (int& h : wounds) h = 0; twinsLeft = 0; synthSfx(SFX_SEW, 1); synthSfx(SFX_BELL, .6f); restore(); relearn(); sewn = .1f; sewTo = 1; sewSpeed = .9f; synthMusic(tune); synthMood(1, 0); }
+    if (modeT < asks || (!k.ok && !(bot && modeT > asks + OVER_BOT - OVER_ASKS))) return; lateEnd(); overNow = false; lost = {savePc, overs + 1};
+    if (!bot || var("giveup")) { synthSfx(SFX_UI); title(); return; }   // GAME OVER: the main menu, and nothing else (the user). Its first line is this fight, from its beginning (bookmark.cpp)
+    fightAgain(); synthSfx(SFX_SEW, 1); sewn = .1f; sewTo = 1; sewSpeed = .9f; synthMusic(tune); synthMood(1, 0); }   // a bot has no menu: it goes on at once
+
+void Director::fightAgain() {   // whoever has helped her goes on helping her; and the last chance comes one defeat sooner
+    overs = lost.n; deathsHere = 0; for (int& h : wounds) h = 0; twinsLeft = 0; restore(); relearn(); }
 
 void Director::overLook(Frame& f) {   // she lies there, small, and the light goes away
     if (mode != M_OVER) return; const float k = smooth(clamp(modeT / OVER_SLOW, 0, 1)), d = OVER_NEAR + (OVER_FAR - OVER_NEAR) * k, h = OVER_EYE + (OVER_HIGH - OVER_EYE) * k, s = std::sin(f.camYaw), c = std::cos(f.camYaw), j = std::sin(f.time * 77) * shake * .05f;
@@ -49,8 +51,7 @@ void Director::overUi(Frame& f) {
     const V4 GOLDT{.93f, .72f, .38f, 1}, PALE{.95f, .94f, .90f, 1}, DIM{.62f, .68f, .82f, 1}; auto A = [](V4 c, float a) { c.w *= clamp(a, 0, 1); return c; }; const float t = modeT;
     text(f, 1, 42, 640, 236, tr("This time, it happened.", "Cette fois, c'est arrivé."), A(PALE, (t - OVER_LINE) * 1.2f), 1);
     if (flake) { const float a = std::min((t - OVER_CALL) * 3, 1.f) * clamp((OVER_CALL + 2.4f - t) * 2, 0, 1); text(f, 0, 17, 640, 300, "DESIRIS", A({.60f, .84f, 1, 1}, a), 1); text(f, 1, 30, 640, 334, "Clare ?", A(PALE, a), 1); }
-    text(f, 2, 58, 640, 170, "GAME OVER", A(GOLDT, (t - OVER_TITLE) * 1.5f), 1); if (t < OVER_ASKS) return; const float a = clamp((t - OVER_ASKS) * 2, 0, 1);
-    for (int i = 0; i < 2; i++) { const bool on = overPick == i; const std::string s = i ? tr("Leave for the title (you will come back here)", "Quitter vers le titre (tu reviendras ici)") : tr("Fight again, from the beginning", "Reprendre ce combat, depuis le début"); text(f, 0, on ? 26 : 22, 640, 622 + i * 38.f, on ? tr("{strike} - ", "{strike} - ") + s : s, A(on ? PALE : DIM, a), 1); } }
+    text(f, 2, 58, 640, 170, "GAME OVER", A(GOLDT, (t - OVER_TITLE) * 1.5f), 1); text(f, 0, 22, 640, 650, tr("{strike} - Main menu", "{strike} - Menu principal"), A(DIM, (t - OVER_ASKS) * 2), 1); }
 
 bool Director::overWords(Frame& f) {   // instead of what she says each time
     if (!lastChance()) return false; const V4 PALE{.95f, .94f, .90f, 1}; auto A = [&](float a) { V4 c = PALE; c.w = clamp(a, 0, 1); return c; };

@@ -169,7 +169,7 @@ void ward(Set& s, Builder& b, bool night) {
     b.ground(-60, -70, 60, BACK - 1, 6, [](float, float) { return -7.f; }, mt(0x6e6e70, M_TAR)); for (int k = -3; k <= 3; k++) { b.xf = translate({k * 6.f, -7, -33}); house(b, (k + 7) % 4, 3); } b.xf = save;
 }
 
-Set lateWard() { Set s; Builder b; ward(s, b, true); s.mesh = gfxMesh(b.v, b.i); return s; }
+Set lateWard() { Set s; Builder b; ward(s, b, true); chair(b, LATE_SEAT, LATE_TURN, mt(0xc08a54, M_LACQUER), mt(0xaab4ba, M_METAL)); s.mesh = gfxMesh(b.v, b.i); return s; }
 
 // ---------------------------------------------------------------- inside the shops
 namespace town {
