@@ -7,8 +7,9 @@ LG, CL, OUT = sys.argv[1:4]; SONG = sys.argv[4] if len(sys.argv) > 4 else None; 
 U = 6 * 60 / 172; P0 = float(os.environ.get('P0', .15))        # two bars of the music, and where the first one begins
 FONT = os.environ.get('FONT', '/System/Library/Fonts/Supplemental/STIXTwoText.ttf')
 # clip, from, how many bars, words
+# `square` (teasers/sq_wide.txt): the white city, ONE shot, from far, among the others (the user: "plusieurs scènes du jeu, et elle incluse, parce que vue de loin ça n'a pas l'air de clocher")
 BARS = [('road', .0, 1.5, ('She sees every blow\none second before it falls', 'Elle voit chaque coup\nune seconde avant qu’il tombe')), ('road', 5.0, 1.5, ('The sword strikes now.\nThe bomb, where he will be.', 'L’épée frappe maintenant.\nLa bombe, là où il sera.')),
-        ('edge', 2.3, 1.25, ('A world sewn stitch by stitch', 'Un monde cousu point par point')), ('tall', .3, .75, None), ('river', 1.0, .5, None), ('whale3', 3.3, 1.5, ('Fourteen chapters', 'Quatorze chapitres')), ('sickle', 7.49 + .25 * U, 1, None),      # he lifts his sickle, and the music strikes with him
+        ('edge', 2.3, 1.25, ('A world sewn stitch by stitch', 'Un monde cousu point par point')), ('tall', .3, .75, None), ('river', 1.0, .5, None), ('square', 2.7, .75, ('Fourteen chapters', 'Quatorze chapitres', .75)), ('whale3', 4.87, .75, None), ('sickle', 7.49 + .25 * U, 1, None),      # he lifts his sickle, and the music strikes with him
         ('dragon', .6, .75, None), ('darius', 1.35, 1.75, None), ('darius', 5.2, .75, None), ('bear', .3, .75, None), ('loom', .8, 1, None), ('twins', .9, 1.5, None), ('rope', 1.6, 1.5, None), ('winter', .7, 2.25, None), ('winter', 5.7, .75, None), ('ice', 2.2, 1.0, None)]
 # which bars of Knights: from 136 to 167 as the user wrote them, then 200 to 207, when everybody plays (it was 176 to 215 at first: the same four bars again and again)
 SCORE = ['0 from 16 136', '0 hop 16 168 200']
@@ -43,7 +44,7 @@ for i, (n, a, u, w) in enumerate(BARS):
     l = u * U; b = t
     if first: l += P0; t = 0; b = 0; first = False
     l = round((t + l) * 60) / 60 - t; cut(n, a, l, ',fade=t=in:st=0:d=0.35' if i == 0 else '')
-    if w: over_.append((w[FR], b + .25, b + l - .12))
+    if w: over_.append((w[FR], b + .25, b + l + (w[2] * U if len(w) > 2 else 0) - .12))      # a third value: how many more bars the words stay
     if n == 'twins': cue += [f'{b+.6:.3f} sfx 29 .5']
     if n == 'winter' and u * U > 4: cue += [f'{b:.3f} sfx 13 .5', f'{b+3.0:.3f} sfx 12 .8']
     if n == 'darius' and u * U > 2: cue += [f'{b+.2:.3f} sfx 32 .5']

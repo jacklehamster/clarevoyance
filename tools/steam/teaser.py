@@ -105,10 +105,6 @@ if what == 'dolls':
     for a, b in CUTS: at.append(t); take('dolls', a - F0, b - a, ',fade=t=in:st=0:d=0.8' if not t else ''); S.put(fade(g[int((a - F0) * HZ):int((b - F0) * HZ)], .01, .02), t, 1.1); t += b - a
     m = tube(['0 mood 1 0', '0 music 24'], t + 1); q = int(at[3] * HZ); S.put(fade(m[:q], 1.5, .02), 0, .8); S.put(fade(low(m[q:int(t * HZ)], 420), .02, .01), at[3], .8)      # with the lamps the music goes far away
     end = t; black(1.9); r = t + 1.9; black(5.4); T = r + 5.4; S.a[int(end * HZ):] = 0; S.put(tube(['0 music 0', '0.05 sfx 29 1 -.6 1', '0.55 sfx 29 1 .6 1.12'], 1.8), end + .35, 1.2); title(r, 5.4, None); S.put(fade(tube(['0 mood 1 0', '0 music 24'], 5.6)[:int(5.4 * HZ)], .6, 2), r, .75); LOUD = -18
-if what == 'square':
-    # THE SQUARE: two places of the sewn world, then, with no word about it, somewhere else. Deborah's piano goes on as if nothing had happened (BAR: one bar of it)
-    BAR = 3.; F0 = .5; take('w_tarn', 0, BAR, ',fade=t=in:st=0:d=0.8'); take('w_rime', 0, BAR); take('sq_wide', 0, 3 * BAR); take('sq_low', 0, 2 * BAR + .6, f',fade=t=out:st={2 * BAR}:d=0.6'); r = 7 * BAR + .6; black(5.6); T = r + 5.6
-    S = Track(T); S.put(fade(tube(['0 mood 1 0', '0 piano 1'], T), .01, 2.4), 0, 1); g = raw(f'{TAKES}/sq_wide.raw'); S.put(fade(g[:int(3 * BAR * HZ)], .02, .05), 2 * BAR, .55); g = raw(f'{TAKES}/sq_low.raw'); S.put(fade(g[:int(2 * BAR * HZ)], .05, 1.5), 5 * BAR, .55); title(r, 5.6, None, 1060); LOUD = -18
 # ---- put together
 fil.append(''.join(f'[v{i}]' for i in range(len(seg))) + f'concat=n={len(seg)}:v=1:a=0[w0]')
 for i, (im, a, b, fi, fo) in enumerate(laid):
