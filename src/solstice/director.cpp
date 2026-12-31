@@ -411,7 +411,7 @@ void Director::finaleTick() {
 void Director::waitStep(const Keys& k, const Input& in) {
     bool go = k.ok; switch (waitFor) {
     case W_TIME: if ((waitT -= DT) <= 0) waitFor = W_NONE; break;
-    case W_LINE: { const Cmd& c = cmds[curLine]; size_t n = utf8(tr(c.en, c.fr)).size(); float shown = (float)(now - lineAt) * TYPE_CPS; if (shown < n && now - lastBlip > .075) { lastBlip = now; uint32_t h = 7; for (char q : c.whoEn) h = h * 31 + q; if (!real()) synthSfx(SFX_VOICE, .55f, 0, c.op == "line" ? 1.5f : .7f + (h % 9) * .16f); } if (now - lineAt < LINE_GUARD || now - foughtAt < FIGHT_GUARD) go = false; if (bot && now - lineAt > (epilogue ? n / TYPE_CPS + 1.8 : .5)) go = true; /* it is filmed: one must have the time to read */ if (go) { if (shown < n && !bot) lineAt = now - 1000; else { waitFor = W_NONE; curLine = -1; } } break; }
+    case W_LINE: { const Cmd& c = cmds[curLine]; size_t n = utf8(tr(c.en, c.fr)).size(); float shown = (float)(now - lineAt) * TYPE_CPS; if (shown < n && now - lastBlip > .075) { lastBlip = now; uint32_t h = 7; for (char q : c.whoEn) h = h * 31 + q; if (!real()) synthSfx(SFX_VOICE, .55f, 0, c.op == "line" ? 1.5f : .7f + (h % 9) * .16f); } if (now - lineAt < LINE_GUARD || now - foughtAt < FIGHT_GUARD) go = false; if (bot && now - lineAt > (epilogue || botReads ? n / TYPE_CPS + 1.8 : .5)) go = true; /* it is filmed: one must have the time to read */ if (go) { if (shown < n && !bot) lineAt = now - 1000; else { waitFor = W_NONE; curLine = -1; } } break; }
     case W_REACH: if (w.p.z < reachZ) waitFor = W_NONE; break;
     case W_NEAR: if (std::hypot(w.p.x - nearX, w.p.z - nearZ) < nearR) waitFor = W_NONE; break;
     case W_STRUCK: if (struck) waitFor = W_NONE; break;

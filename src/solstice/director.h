@@ -43,7 +43,7 @@ struct Dragon { static const int N = 23, COLLAR = 3, WINGS = 7; enum Way { HOVER
 void royalClip(const Enemy& e, float t, float her, st::Sprite& s, const char*& c, float& fps, float& age); int kindNamed(const std::string& s); float captHeight(const Enemy& e, float t); const char* captClip(const Enemy& e); void boneClip(const Enemy& e, double now, const char*& c, float& fps, float& age); void emberClip(const Enemy& e, double now, st::Sprite& s, const char*& c, float& fps, float& age); st::V4 clipAnim(int sheet, const char* name, double now, float age, float fps, float* loop);   // how high the Captain hangs from his chain; what he is doing
 class Director {
 public:
-    bool botEats = false; std::vector<std::string> journal; std::string build;   // what main.cpp keeps on this machine (Director::note); when this program was made
+    bool botEats = false, botReads = false; std::vector<std::string> journal; std::string build;   // what main.cpp keeps on this machine (Director::note); when this program was made
     std::string gallery;   // two portraits to look at, for tests: name:expression,name:expression
     bool load(const char* path);
     void title();
