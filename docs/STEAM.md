@@ -36,9 +36,9 @@ the dream is, nor what the King did.
 
 ## Short description (300 signs at most)
 
-EN: Clare sees every blow one second before it falls. Cross an embroidered world, sewn stitch by stitch, to save its King: read the ghosts of what is coming, leap, strike, throw your bombs into the future. Until somebody comes whom she had not seen coming.
+EN: Clare sees every blow one second before it falls. Cross an embroidered world, sewn stitch by stitch, to save its King: read the ghosts of what is coming, leap, strike, throw your bombs into the future. Until an ice witch stands in her way, and somebody whom she had not seen coming.
 
-FR : Clare voit chaque coup une seconde avant qu'il tombe. Traverse un monde brodé, cousu point par point, pour sauver son Roi : lis le fantôme de ce qui vient, bondis, frappe, lance tes bombes dans le futur. Jusqu'au jour où arrive quelqu'un qu'elle n'avait pas vu venir.
+FR : Clare voit chaque coup une seconde avant qu'il tombe. Traverse un monde brodé, cousu point par point, pour sauver son Roi : lis le fantôme de ce qui vient, bondis, frappe, lance tes bombes dans le futur. Jusqu'à la sorcière des glaces, et à quelqu'un qu'elle n'avait pas vu venir.
 
 ## Long description
 
@@ -46,13 +46,18 @@ FR : Clare voit chaque coup une seconde avant qu'il tombe. Traverse un monde bro
 
 **She sees everything coming. Almost.**
 
-Clare was born with one second more than everybody else. She sees the sword before it falls, the arrow before it leaves. Tonight she has dreamed that the King will be killed, and she sets out, alone, to be there first.
+Clare is clairvoyant: she was born with one second more than everybody else. She sees the sword before it falls, the arrow before it leaves. Tonight she has dreamed that the King will be killed, and she sets out, alone, to be there first.
 
 **Fight against the future**
 - Every blow shows its ghost one second before it lands. Read it, leap over it, answer.
 - The sword strikes now. The bomb goes off one second late: throw it where your enemy *will* be.
 - Great duels, each with its own rule: a champion nobody has ever touched, a wizard with a red cape and a small cat, two dolls as tall as towers who want to play, a clockwork seamstress who never changes her mind.
 - Arrows, WASD or ZQSD, or a gamepad. Three buttons, no more.
+
+**An ice witch**
+- Desiris Winter has not left her frozen lake for a very long time, and she is not going to be nice about it.
+- She opens her hand, a snowflake turns above it, and everything in sight freezes: you too.
+- The hardest duel of the game is hers, and it is only the beginning of the two of you.
 
 **A world sewn stitch by stitch**
 - Roads of cloth, a sky in needle painting, snow in running stitch, a sunset in silk. Every place has the stitches of the one who sewed it.
@@ -61,7 +66,6 @@ Clare was born with one second more than everybody else. She sees the sword befo
 
 **A story**
 - Fourteen chapters.
-- An ice witch who has not left her lake for a very long time, and who is not going to be nice about it.
 - Side roads, riddles, small games, and people who open their door. None of it is needed to finish.
 
 Everything can be read in English and in French, and changed at any time.
@@ -70,13 +74,18 @@ Everything can be read in English and in French, and changed at any time.
 
 **Elle voit tout venir. Presque tout.**
 
-Clare est née avec une seconde de plus que les autres. Elle voit l'épée avant qu'elle tombe, la flèche avant qu'elle parte. Cette nuit elle a rêvé qu'on tuait le Roi, et elle part, seule, pour arriver la première.
+Clare est clairvoyante : elle est née avec une seconde de plus que les autres. Elle voit l'épée avant qu'elle tombe, la flèche avant qu'elle parte. Cette nuit elle a rêvé qu'on tuait le Roi, et elle part, seule, pour arriver la première.
 
 **Bats-toi contre le futur**
 - Chaque coup montre son fantôme une seconde avant de tomber. Lis-le, bondis par-dessus, réponds.
 - L'épée frappe maintenant. La bombe éclate avec une seconde de retard : lance-la là où l'ennemi *sera*.
 - De grands duels, chacun avec sa règle : une championne que personne n'a jamais touchée, un sorcier à cape rouge et son petit chat, deux poupées hautes comme des tours qui veulent jouer, une couturière mécanique qui ne change jamais d'avis.
 - Flèches, ZQSD ou WASD, ou manette. Trois boutons, pas plus.
+
+**Une sorcière des glaces**
+- Desiris Winter n'a pas quitté son lac gelé depuis très longtemps, et elle ne compte pas être aimable.
+- Elle ouvre la main, un flocon tourne au-dessus, et tout ce qu'elle voit gèle : toi aussi.
+- Le duel le plus dur du jeu est le sien, et ce n'est que le début de votre histoire à toutes les deux.
 
 **Un monde cousu point par point**
 - Des routes d'étoffe, un ciel en peinture à l'aiguille, de la neige au point avant, un coucher de soleil en soie. Chaque lieu a les points de celui qui l'a cousu.
@@ -85,7 +94,6 @@ Clare est née avec une seconde de plus que les autres. Elle voit l'épée avant
 
 **Une histoire**
 - Quatorze chapitres.
-- Une sorcière des glaces qui n'a pas quitté son lac depuis très longtemps, et qui ne compte pas être aimable.
 - Des chemins de traverse, des énigmes, de petits jeux, et des gens qui ouvrent leur porte. Rien de tout cela n'est nécessaire pour finir.
 
 Tout se lit en français et en anglais, et se change à tout moment.
@@ -126,15 +134,26 @@ Live-generated: none. Nothing is generated while one plays, and the game never g
 
 ### The short films
 
-The user asked for several more, "sans gameplay ça va". Three, of about half a minute each, in two languages (`tools/steam/teaser.py second|door|nope en|fr OUT.mp4`); their scenes are story files of their own (`tools/steam/teasers`, `SOL_STORY=`):
-- ONE SECOND (`second.txt`): only her face. She feels it, and one second later it happens; the last time we are not told what.
-- THE DOOR (`door.txt`): what follows them in chapter 4 has the voice of her father, and hums Knights with its last note too late. Its voice is read, never heard.
-- NOT LIKE THAT (`nope1.txt`, `nope2.txt`, `nope3.txt`): she falls, refuses it, and the same second is played again. `SOL_BOT=4 SOL_LEARN=n`: she stands still until that defeat, then fights well. It stops when the dragon breathes in.
+The user asked for several more, "sans gameplay ça va". The first two (ONE SECOND, her face only; THE DOOR, the voice in chapter 4) told a story with WORDS, and the user did not understand them: "montrer de l'histoire avec des actions c'est mieux... si c'est mystérieux et je comprends rien, ça va, du moment que ça montre quelque chose de beau. Si c'est mystérieux et c'est du texte à lire, c'est meh". They are withdrawn from the page (`second.txt`, `door.txt`, `teaser.py second|door`: kept, not used). So: NOTHING TO READ but the title. One file for both languages.
+- THE WAY (`teaser.py way`; its scenes are cut out of `story.txt` by `walk.py`): she runs north, always at the same place in the picture, seen by the same camera, and every two bars of Knights the whole world is another one: seventeen places. Bars 100 to 143, which no trailer uses.
+- THE DOLLS (`teaser.py dolls`, `silent.py dolls`): the bridge, their hands, their giggles, the doll of Clare and its needle; then the lamps go out, and one only hears them. It does not show that they are small.
+- THE WHALE (`teaser.py whale`, `silent.py whale`): the bench, the cat that is stroked, and the whale. She comes sooner than in the game.
+- NOT LIKE THAT (`teaser.py nope en|fr`, `teasers/nope1.txt` to `nope3.txt`): she falls, refuses it, and the same second is played again. In two languages, because of her one sentence. It stops when the dragon breathes in.
 
-Rules: nothing on the modern world, nor who the King or the killer is, nor "two endings"; no platform and no date; few words. The command `close` shows a portrait as large as the picture; `bigsheet.py` (`F=2`) draws the sheet for it.
+WHOEVER PLAYS IN A FILM MUST PLAY WELL (the user, who saw at once that Clare stood still so as to lose: "faut donner l'impression que tu joues au jeu, assez bien, et reproduire le scénario voulu... t'es un directeur, t'as tes robots acteurs"). So robots are CAST: `cast.py` makes many of them play the same scene as well as they can, each with other luck and one life only (`SOL_LIVES=1`), and the best defeats are kept; after it the same robot plays perfectly (`SOL_LEARN=1`). On the lava (`Director::rash`) the mistake is a player's: she leaps well, but on a stone that is going down. `SOL_CLEAN=1` hides hearts, keys and arches.
 
-They are on YouTube, unlisted, and on the page of the demo (itch.io), English / French: One Second `QbQIcy0grtA` / `8yHR-EyPf5w`, The Door `fBa51HwWbXk` / `-3MsNJnc8Yg`, Not Like That `FxjgFVnqddE` / `7TF7jnjfxww`.
+Rules: nothing on the modern world, nor who the King or the killer is, nor "two endings"; no platform and no date.
+
+They are on YouTube, unlisted, and on the page of the demo (itch.io): Not Like That https://youtu.be/n0VF-uJ6lMY (French: https://youtu.be/1vrXfr3UR3E), The Dolls https://youtu.be/ritLvJUt-JQ, The Way https://youtu.be/NVHZSdaWAxo, The Whale https://youtu.be/_Xkh1BNFIn4. The first ones (One Second, The Door, the older Not Like That) are no longer on the page; they are still on YouTube, unlisted.
 
 ## What only the author can do
 
 The place of the logo (placement tool), the price, the date, the agreements, playing five minutes through Steam (and then: does the save follow from one computer to the other? only after that may the page say "Steam Cloud"), "ready for review", the release. The page must have been visible for two weeks before the game comes out.
+
+## The calendar proposed (2026-12-31, not decided)
+
+1. Now: the place of the logo, the planned date, then the store page goes to review. "Coming soon" for about four weeks: that is when people put it on their wishlist.
+2. Meanwhile: five minutes played through Steam, the price, then the build goes to review (the slowest step: start it early).
+3. Release on Tuesday, February 9, 2027, with a small discount. Not after February 16: a game must be 30 days old for the Spring Sale (March 18 to 25).
+4. Witch Fest, April 22 to 26, 2027: games that are already out are welcome. The page must make it plain that there is a witch in it: hence Desiris in both descriptions. Clarevoyance 2 can be there beside it.
+5. A demo on Steam is an app of its own (free): it can be added to the same page.
