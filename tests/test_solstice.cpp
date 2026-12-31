@@ -690,6 +690,13 @@ void theOneOnHisKnees() {
     { World w = world(); Input in; in.bomb = true; for (int i = 0; i < 600; i++) w.step(i ? Input() : in, nullptr); CHECK(w.e[0].on && w.e[0].st == E_IDLE); }
     { World w = world(); Input in; in.strike = true; for (int i = 0; i < 40; i++) w.step(i ? Input() : in, nullptr); CHECK(w.foes() == 0); } }
 
+// The chair with wheels turns on the spot, and whoever pushes it walks round behind it (the user: "faut tourner autour de la chaise, pas autour de Clare").
+void theChairTurnsOnTheSpot() {
+    World w; w.b.x0 = w.b.z0 = -20; w.b.x1 = w.b.z1 = 20; w.chair = .7f; w.p.dx = 0; w.p.dz = -1; const float cx = w.p.x + w.p.dx * w.chair, cz = w.p.z + w.p.dz * w.chair; Input back; back.mz = 1; back.mx = .02f; float far = 0; int turned = 0;
+    for (int i = 0; i < 60 && !turned; i++) { w.step(back, nullptr); if (w.p.dz < -.2f) far = std::max(far, std::hypot(w.p.x + w.p.dx * w.chair - cx, w.p.z + w.p.dz * w.chair - cz)); if (w.p.dz > .99f) turned = i; } CHECK(far < .02f); CHECK(turned > 15 && turned < 50);
+    for (int i = 0; i < 60; i++) w.step(back, nullptr); CHECK(w.p.z > cz + 1);   // then it rolls
+    const Solid wall[1] = {{w.p.x, w.p.z + 4, .5f, false}}; w.b.solids = wall; w.b.n = 1; for (int i = 0; i < 200; i++) { w.step(back, nullptr); CHECK(std::hypot(w.p.x + w.p.dx * w.chair - wall[0].x, w.p.z + w.p.dz * w.chair - wall[0].z) > .5f + .30f); } }
+
 // The platforms: a leap goes up one storey and lands on the table; two storeys are a wall; over the edge one comes down, unhurt.
 void aLeapGoesUpOneStorey() {
     World w; w.b.x0 = w.b.z0 = -20; w.b.x1 = w.b.z1 = 20; w.canDash = 1; w.nDecks = 2; w.decks[0] = {0, 0, 1.2f, 1}; w.decks[1] = {0, -3.6f, 1.2f, 2}; w.p.z = 3; w.p.dx = 0; w.p.dz = -1; const int hp = w.p.hp;
@@ -862,7 +869,7 @@ void test_solstice() {
         {"theBlowThatWaits", theBlowThatWaits},
         {"eachThreadIsOneThing", eachThreadIsOneThing},
         {"theOneOnHisKnees", theOneOnHisKnees},
-        {"theStonesGiveWay", theStonesGiveWay}, {"aLeapGoesUpOneStorey", aLeapGoesUpOneStorey},
+        {"theStonesGiveWay", theStonesGiveWay}, {"aLeapGoesUpOneStorey", aLeapGoesUpOneStorey}, {"theChairTurnsOnTheSpot", theChairTurnsOnTheSpot},
         {"theFirstCutIsTheOne", theFirstCutIsTheOne},
         {"theSlowWorldIsSmooth", theSlowWorldIsSmooth}, {"aSlowMachineGetsFewerPixels", aSlowMachineGetsFewerPixels},
         {"threadsAreNoShortcut", threadsAreNoShortcut},

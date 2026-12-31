@@ -2487,6 +2487,7 @@ fade 0 0 0 1 .9
 wait 1.1
 
 # ------------------------------------------------------------ the tall caps (docs/specs/platforms.md): he has seen a she-cat, and Clare has to climb
+?iscat skip pastcaps
 place caps wilds THE TALL CAPS | LES GRANDS CHAPEAUX
 path 0 9 0 -6 2.4
 path 1 -14 1 -14 8.6
@@ -2581,6 +2582,8 @@ explore -36 -6
 sew 0 1.2
 fade 0 0 0 1 .9
 wait 1.1
+
+label pastcaps
 
 # ------------------------------------------------------------ the last house
 place wayhouse halt THE LAST HOUSE | LA DERNIÈRE MAISON

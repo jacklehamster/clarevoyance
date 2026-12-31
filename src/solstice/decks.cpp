@@ -10,7 +10,7 @@
 #include <cmath>
 using namespace st;
 namespace sol {
-const float DT_DECK = 1.f / HZ, HOP_T = .46f, HOP_H = .75f, FALLS = .30f;                               // one leap of the cat; how high it goes; how fast she comes down, per tick and per metre left
+const float DT_DECK = 1.f / HZ, HOP_T = .46f, HOP_H = .75f, FALLS = .17f;                               // one leap of the cat; how high it goes; how fast she comes down, per tick: the camera must be able to follow
 const float ROMP_RUN = 3.3f, ROMP_LOOK = 4.5f, ROMP_OVER = 5.1f, ROMP_ALL = 5.6f, ROMP_V = 1.75f, ROMP_BEHIND = 1.15f, ROMP_IN = .62f;   // they run; they look at each other; one leaps over the other; and again. Radians a second; how far behind; how near the rim
 
 bool Director::deckCmd(const Cmd& c) {
@@ -25,7 +25,7 @@ void Director::layDecks() {   // the place has just been built
     for (const Prop& q : props) if (q.kind.compare(0, 3, "cap") == 0 && w.nDecks < MAX_DECK) w.decks[w.nDecks++] = {q.x, q.z, q.s, (int8_t)atoi(q.kind.c_str() + 3)}; }
 
 void Director::deckTick() {
-    if (!w.nDecks) { deckY = 0; return; } const float to = w.storey(); if (w.p.st == P_DASH && w.p.lvlTo >= 0) deckY = to; else if (deckY > to + .01f) { deckY = std::max(to, deckY - FALLS * std::max(.35f, deckY - to)); if (deckY <= to + .01f) { deckY = to; synthSfx(SFX_LAND, .55f, 0, 1.2f); } } else deckY = to;
+    if (!w.nDecks) { deckY = 0; return; } const float to = w.storey(); if (w.p.st == P_DASH && w.p.lvlTo >= 0) deckY = to; else if (deckY > to + .01f) { deckY = std::max(to, deckY - FALLS); if (deckY <= to + .01f) { deckY = to; synthSfx(SFX_LAND, .55f, 0, 1.2f); } } else deckY = to;
     for (size_t i = 0; i < hops.size();) { Hops& h = hops[i]; Actor* a = actor(h.who); if (!a || h.at >= h.path.size()) { hops.erase(hops.begin() + (long)i); continue; }
         const Deck& d = w.decks[std::min(h.path[h.at], w.nDecks - 1)]; h.t += DT_DECK; const float u = clamp(h.t / HOP_T, 0, 1), y = d.h * STOREY; a->x = a->tx = h.from.x + (d.x - h.from.x) * u; a->z = a->tz = h.from.z + (d.z - h.from.z) * u; a->lift = std::max(.001f, h.from.y + (y - h.from.y) * u + HOP_H * 4 * u * (1 - u)); a->yaw = std::atan2(d.x - h.from.x, d.z - h.from.z); a->clip = "run"; a->clipAt = now;
         if (u >= 1) { synthSfx(SFX_LAND, .25f, clamp((d.x - w.p.x) / 9, -1, 1), 1.9f); h.from = {d.x, y, d.z}; h.t = -.10f; if (++h.at >= h.path.size()) { a->clip = a->still = "idle"; a->lift = y; } }

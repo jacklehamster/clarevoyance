@@ -33,12 +33,14 @@ SOL_OBJ  := $(SOL_SRC:src/%.cpp=build/obj/%.o)
 SOL_BIN  := build/solstice
 SOL_WOBJ := $(SOL_SRC:src/%.cpp=build/obj-wasm/%.o)
 SOL_WCXX := -std=c++17 -O2 -ffp-contract=off -sUSE_SDL=2
+# The third package, solstice.town.data: the white city, its voices, and the life they may have there
+TOWN := vo_* cla[123]_* deb[123]_* close[ab]_* city?_* wheel*_* gown_*
 SOL_WASM := $(SOL_WCXX) -sMIN_WEBGL_VERSION=2 -sMAX_WEBGL_VERSION=2 \
             -sINITIAL_MEMORY=268435456 -sALLOW_MEMORY_GROWTH=1 -sSTACK_SIZE=1048576 \
-            --preload-file art/solstice --exclude-file '*/face_*' --exclude-file '*/arc_*' --exclude-file '*/vo_*' --exclude-file '*/cla[123]_*' --exclude-file '*/deb[123]_*' --exclude-file '*/close[ab]_*' --preload-file src/levels/solstice \
-            --shell-file web/solstice.html --pre-js web/pre.js --pre-js build/obj-wasm/drawings.js
+            --preload-file art/solstice --exclude-file '*/face_*' --exclude-file '*/arc_*' $(foreach g,$(TOWN),--exclude-file '*/$(g)') --preload-file src/levels/solstice \
+            --shell-file web/solstice.html --pre-js web/pre.js --pre-js build/obj-wasm/drawings.js --pre-js build/obj-wasm/town.js
 # Cloudflare Pages refuses a file of more than 25 MiB (the whole deployment then fails, silently): the portraits and the
-# pages of the great techniques go in a package of their own. `make build-solstice-wasm` stops if one grows too big again.
+# pages of the great techniques go in a package of their own, and so does the white city (TOWN). `make build-solstice-wasm` stops if one grows too big again.
 PAGES_MAX := 26214400
 
 SRC      := $(wildcard src/engine/*.cpp) $(wildcard src/game/*.cpp)
@@ -386,12 +388,13 @@ build/obj-wasm/%.o: src/%.cpp $(SOL_HDR)
 
 $(WASM_OUT)/solstice.html: $(SOL_WOBJ) web/solstice.html web/pre.js $(wildcard art/solstice/*) $(wildcard src/levels/solstice/*)
 	@mkdir -p $(WASM_OUT)
-	bash -c '$(EMSDK_ENV) && $${EMSDK_PYTHON:-python3} $$(dirname $$(which emcc))/tools/file_packager.py $(WASM_OUT)/solstice.drawings.data --preload art/solstice/face_* art/solstice/arc_* $(wildcard art/solstice/vo_*) $(wildcard art/solstice/cla[123]_*) $(wildcard art/solstice/deb[123]_*) $(wildcard art/solstice/close[ab]_*) --js-output=build/obj-wasm/drawings.js'
+	bash -c '$(EMSDK_ENV) && $${EMSDK_PYTHON:-python3} $$(dirname $$(which emcc))/tools/file_packager.py $(WASM_OUT)/solstice.drawings.data --preload art/solstice/face_* art/solstice/arc_* --js-output=build/obj-wasm/drawings.js'
+	bash -c '$(EMSDK_ENV) && $${EMSDK_PYTHON:-python3} $$(dirname $$(which emcc))/tools/file_packager.py $(WASM_OUT)/solstice.town.data --preload $(foreach g,$(TOWN),$(wildcard art/solstice/$(g))) --js-output=build/obj-wasm/town.js'
 	bash -c '$(EMSDK_ENV) && emcc $(SOL_WASM) $(SOL_WOBJ) -o $@'
 
 build-solstice-wasm: $(WASM_OUT)/solstice.html
 	python3 scripts/check_size.py $(PAGES_MAX) $(WASM_OUT)
-	python3 scripts/check_packed.py art/solstice $(WASM_OUT)/solstice.js
+	python3 scripts/check_packed.py art/solstice src/levels/solstice $(WASM_OUT)/solstice.js
 
 # The free demo: the same program, fewer files (scripts/make_demo.py). It is a page of its own, ready to be zipped for itch.io.
 DEMO     := build/demo
