@@ -1589,7 +1589,7 @@ explore
 
 # What Deborah does after having waited behind Clarisse; the table with two seats.
 block sulks
-?waited>=30 !sulk let sulkn 1
+?waited>=16 !sulk let sulkn 1
 ?sulkn !sulk let left_her 1
 ?left_her !sulk push nothing
 ?left_her !sulk move desiris 1.75 -3.2 1.1
@@ -1598,8 +1598,8 @@ block sulks
 ?left_her !sulk wait .9
 ?left_her !sulk line [surprised] ...Desiris? | ...Desiris ?
 ?left_her !sulk let sulk 1
-!waited>=30 say desiris [tired] DESIRIS WINTER | DESIRIS WINTER : Have you finished? | Tu as fini ?
-?sulk>=2 ?waited>=30 say desiris [calm] DESIRIS WINTER | DESIRIS WINTER : And who won? The insects? | Et qui a gagné ? Les insectes ?
+!waited>=16 say desiris [tired] DESIRIS WINTER | DESIRIS WINTER : Have you finished? | Tu as fini ?
+?sulk>=2 ?waited>=16 say desiris [calm] DESIRIS WINTER | DESIRIS WINTER : And who won? The insects? | Et qui a gagné ? Les insectes ?
 end
 block table
 !played bars 1
@@ -1640,15 +1640,15 @@ unseen claw
 actor ice gown -.7 -1.45 0
 unseen ice
 camera 7.6 .25 follow
-murmur 12 [tired] Is it nearly over? | C'est bientôt fini ?
-murmur 24 [tired] I have counted the little lights. Forty-two. | J'ai compté les petites lumières. Quarante-deux.
-murmur 36 [cold] I have counted them again. | Je les ai recomptées.
-murmur 50 [cold] Don't mind me. | Ne t'occupe pas de moi.
-murmur 66 [sad] I used to have a castle. People were afraid of me. | J'avais un château. Les gens avaient peur de moi.
-murmur 86 [sad] ... | ...
-murmur 110 [tired] A little boy has just asked me whether I was in the queue. | Un petit garçon vient de me demander si je faisais la queue.
-murmur 140 [cold] There. You have died again. I say it with no pleasure at all. | Voilà. Tu es encore morte. Je le dis sans aucun plaisir.
-murmur 180 [sad] When you are eighty, I shall still be here, behind you. | Quand tu auras quatre-vingts ans, je serai toujours là, derrière toi.
+murmur 7 [tired] Is it nearly over? | C'est bientôt fini ?
+murmur 15 [tired] I have counted the little lights. Forty-two. | J'ai compté les petites lumières. Quarante-deux.
+murmur 24 [cold] I have counted them again. | Je les ai recomptées.
+murmur 35 [cold] Don't mind me. | Ne t'occupe pas de moi.
+murmur 48 [sad] I used to have a castle. People were afraid of me. | J'avais un château. Les gens avaient peur de moi.
+murmur 64 [sad] ... | ...
+murmur 82 [tired] A little boy has just asked me whether I was in the queue. | Un petit garçon vient de me demander si je faisais la queue.
+murmur 104 [cold] There. You have died again. I say it with no pleasure at all. | Voilà. Tu es encore morte. Je le dis sans aucun plaisir.
+murmur 132 [sad] When you are eighty, I shall still be here, behind you. | Quand tu auras quatre-vingts ans, je serai toujours là, derrière toi.
 !arc bars 1
 !arc wait 1.6
 !arc say desiris [pain] DESIRIS WINTER | DESIRIS WINTER : What a noise! | Quel vacarme !

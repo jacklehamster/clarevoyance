@@ -32,6 +32,7 @@ void roundTable(Set& s, Builder& b, V3 p, const Mat& top, const Mat& steel, cons
 void counter(Set& s, Builder& b, float x0, float x1, float z, const Mat& front, const Mat& top);
 }  // namespace town
 bool inTown(const std::string& theme);                                      // city.cpp: the places of the White City
+void balloonsDraw(st::Frame& f, double now);
 void townPlace(Set& s, st::Builder& b, const std::string& theme);
 void wires(Set& s, st::Builder& b);                                         // what is behind the crack
 float standsAt(const std::string& theme, float x, float z);                 // how high the ground is there: the beach, the ramp of the museum
