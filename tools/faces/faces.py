@@ -29,7 +29,7 @@ CHROME = '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'
 W, H = 600, 680                      # one bust, in pixels
 BACK, MAP = (300, 340), (150, 170)   # the medallion (it is out of focus, behind) and the map of the hair
 LAYER = ['bust']                     # which of the three pictures is being drawn
-RIGHT = ('clare', 'gown')            # who looks to the right; the others are mirrored
+RIGHT = ('clare', 'gown', 'cla1', 'cla2', 'cla3')            # who looks to the right; the others are mirrored
 VX, VY, ZOOM = 60, 88, 1.25          # what of the 600 x 690 drawing is in the picture, and how much larger
 PX, PW, PH = 168, 264, 262           # the part of it that moves, in pixels
 FACE_TOP = 234                       # where that part starts, in the drawing
@@ -259,14 +259,25 @@ def head(m, e, talk):
     return o
 PLAIN = dict(ew=29, eh=16.5, ir=13.4, wing=0, bu=13, white='#ece4de', lipo=.80, blush='#d8806c')   # a real face, but HERS: her own features where they are in the other world, only the eyes a little smaller (the user: "faire ressembler leur visage un peu plus a l'originale")
 def neck(m, w=0): d = f'M{262-w},388 C{262-w},430 {258-w},456 {236-w},478 L300,560 L{366+w},482 C{346+w},462 {342+w},440 {342+w},404Z'; return (cloth(d, m['skin'], m['sk2']) + f'<clipPath id="nk"><path d="{d}"/></clipPath><g clip-path="url(#nk)">' + fill(f'M{250-w},380 C{280-w},440 320,462 {352+w},440 V380Z', m['sk3'], 'opacity=".62" ' + soft(9)) + line('M292,452 L284,500 M330,456 L322,500', m['sk3'], 5, 'opacity=".25" ' + soft(5)) + '</g>') if REAL[0] else cloth(d, m['skin'], m['sk2'], f'M{262-w},396 C290,430 320,450 {342+w},440 L{342+w},404 L300,380Z')
+LIFE = [None]                                    # a whole life in the white city: who they have become (HERS, near the end of the cast)
 def hospital(c='#bcd6cf', d='#86aaa6', w=0):
-    """the plain gown of the white city, tied at the neck"""
+    """the plain gown of the white city, tied at the neck; or their own clothes, later on"""
+    if LIFE[0]: return LIFE[0]['wear'](w)
     o = cloth(f'M{236-w},474 C180,506 118,520 88,566 C68,600 62,650 58,700 H542 C538,648 532,600 510,564 C480,518 420,506 {364+w},476 C346,520 256,520 {236-w},474Z', c, d, 'M430,512 C480,530 528,574 542,700 H440Z')
     if REAL[0]:                             # cotton washed a hundred times: a hem, some folds, small faded dots
         col = f'M{236-w},474 C256,520 346,520 {364+w},476'; o += ''.join(ell(x + (y // 26 % 2) * 14, y, 1.5, 1.5, d, 'opacity=".55"') for y in range(530, 700, 26) for x in range(92 + max(0, 575 - y) // 1, 520 - max(0, 575 - y) // 2, 28))
         for q, k in (('M150,560 C190,590 200,640 190,700', 14), ('M246,540 C240,590 252,640 244,700', 11), ('M352,540 C366,590 350,640 360,700', 11), ('M452,556 C420,590 408,640 418,700', 14), ('M286,560 C300,600 292,650 300,700', 8)): o += line(q, d, k, 'opacity=".42" ' + soft(9)) + line(q, '#ffffff', k * .5, f'opacity=".28" transform="translate({-k*.9:.0f},0)" ' + soft(5))
         return o + line(col, d, 13, 'opacity=".5" ' + soft(3)) + line(col, mix(c, '#ffffff', .25), 7) + line(col, mix(c, d, .35), 1, 'transform="translate(0,3)"')
     return o + line(f'M{236-w},474 C256,520 346,520 {364+w},476', '#eef8f4', 9) + line(f'M{236-w},474 C256,520 346,520 {364+w},476', d, 1.6) + ''.join(line(f'M{x},{y} l7,7 M{x+7},{y} l-7,7', d, 1.8) for y in range(548, 700, 34) for x in range(100 + (y // 34 % 2) * 22, 510, 44))
+def short(p, cut):
+    """a lock of long hair, once it has been cut (1: under the jaw; 2: at the ear, and drawn back)"""
+    end = 420 if cut == 1 else 330
+    if max(y for _, y in p) <= end + 20: return p
+    q = [a for a in p if a[1] <= end]; n = len(p) - len(q); x, y = q[-1]; side = -1 if x < 300 else 1
+    return q + [(x + side * ((-10 if cut == 1 else 4) * (i + 1) / n), y + (end - y) * (i + 1) / n + (6 if cut == 1 else 0)) for i in range(n)]
+def behindhead(cut, back, r):
+    if cut == 1: return fan([(250, 150), (150, 200), (166, 330), (196, 442)], [(330, 170), (250, 260), (256, 360), (252, 446)], 6, 50, back, r) + fan([(380, 180), (440, 240), (424, 340), (410, 440)], [(350, 200), (400, 280), (384, 370), (370, 442)], 4, 42, back, r)
+    return fan([(250, 150), (170, 200), (180, 300), (206, 350)], [(330, 170), (250, 240), (240, 320), (240, 356)], 5, 44, back, r) + fan([(380, 180), (430, 230), (420, 300), (408, 350)], [(350, 200), (400, 260), (388, 320), (378, 352)], 3, 38, back, r)
 def look_left(o): return f'<g transform="translate(600,0) scale(-1,1)">{o}</g>'
 
 # ------------------------------------------------------------------ the cast
@@ -281,8 +292,10 @@ def clare(e, talk, plain=False):
         marks=brush([(228, 360), (236, 367), (244, 372), (253, 375)], 2.6, '#d98a78', .5) + brush([(237, 375), (240, 370), (243, 366), (245, 361)], 1.9, '#d98a78', .5))
     hair, back = ('#7a1710', '#d23c1a', '#f4702f', '#ffc27a'), ('#4d0f14', '#93220f', '#c23e1c', '#e8763a')
     if plain: m.update(PLAIN, slant=6, ey=320, skin='#f3d0b8', sk2='#e0ae92', sk3='#a8624c', lash='#2e1614', iris=('#1c2c5a', '#3a68b4', '#8cc0e4'), brow='#8c3a1e', lip='#c4625c', lipi='#702c2c', freckles=46, marks=''.join(line(q, '#b0665a', w_, 'opacity=".8" ' + soft(1)) for q, w_ in (('M228,360 Q240,370 253,375', 2.6), ('M237,375 L245,361', 1.9)))); hair, back = ('#561409', '#a02c12', '#d2542a', '#f0a070'), ('#3a0e08', '#74200e', '#9c3a1c', '#c06038')
+    long = not LIFE[0] or LIFE[0]['cut'] == 0
+    if LIFE[0]: hair, back = LIFE[0]['hair'], LIFE[0]['back']; m.update(LIFE[0]['m']); m['marks'] += folk.age(m, LIFE[0]['age']) if LIFE[0]['age'] else ''
     o = medallion(lambda i: line('M300,146 V112' if i % 2 else 'M300,146 C292,134 292,122 300,107 C308,122 308,134 300,146', GOLD, 2) + ell(300, 101, 2.4, 2.4, '#ffe9a8'), 24)   # the sun that comes back
-    o += fan([(250, 150), (140, 190), (176, 400), (96, 600)], [(330, 170), (250, 260), (262, 450), (214, 640)], 7, 54, back, r) + fan([(380, 180), (446, 260), (404, 400), (462, 590)], [(350, 200), (400, 300), (372, 420), (404, 620)], 4, 44, back, r) + neck(m)
+    o += (fan([(250, 150), (140, 190), (176, 400), (96, 600)], [(330, 170), (250, 260), (262, 450), (214, 640)], 7, 54, back, r) + fan([(380, 180), (446, 260), (404, 400), (462, 590)], [(350, 200), (400, 300), (372, 420), (404, 620)], 4, 44, back, r) if long else behindhead(LIFE[0]['cut'], back, r)) + neck(m)
     if plain: o += hospital()
     else:
         o += cloth('M228,478 C260,520 320,530 372,482 L396,700 H206Z', '#f7ecd6', '#d9c3a8', 'M330,520 L372,482 L396,700 H340Z')
@@ -291,8 +304,9 @@ def clare(e, talk, plain=False):
         o += cloth('M222,508 C196,484 214,446 250,440 C262,476 282,506 302,530 C268,534 240,526 222,508Z', '#4472d4', '#2c4f9e') + cloth('M382,508 C402,482 384,452 350,446 C342,478 324,506 302,530 C334,532 364,526 382,508Z', '#3560bd', '#213f86') + gem(303, 536, 9, 11, '#2f8fe0')
     h = head(m, e, talk) + fan([(336, 130), (222, 104), (178, 190), (196, 320)], [(336, 138), (280, 140), (226, 196), (222, 300)], 7, 34, hair, r) + fan([(336, 130), (408, 122), (430, 206), (410, 316)], [(336, 138), (372, 156), (392, 206), (402, 292)], 4, 28, hair, r)
     for p, w in (([(338, 140), (346, 186), (366, 226), (392, 268)], 26), ([(334, 140), (290, 172), (256, 222), (236, 296)], 30), ([(338, 140), (340, 190), (348, 234), (336, 282)], 20), ([(334, 138), (306, 182), (292, 232), (264, 288)], 28), ([(336, 138), (322, 186), (318, 236), (300, 282)], 24),
-                 ([(326, 130), (226, 120), (184, 200), (192, 300), (198, 372), (218, 400), (180, 500)], 30), ([(328, 134), (250, 136), (214, 210), (210, 300), (208, 360), (230, 396), (212, 452)], 18), ([(344, 132), (396, 136), (414, 210), (410, 300), (408, 360), (398, 396), (424, 470)], 20)): h += rib(p, w, hair, r)
+                 ([(326, 130), (226, 120), (184, 200), (192, 300), (198, 372), (218, 400), (180, 500)], 30), ([(328, 134), (250, 136), (214, 210), (210, 300), (208, 360), (230, 396), (212, 452)], 18), ([(344, 132), (396, 136), (414, 210), (410, 300), (408, 360), (398, 396), (424, 470)], 20)): h += rib(p if long else short(p, LIFE[0]['cut']), w, hair, r)
     o += turn(-3, 300, 430, h)
+    if not long: return o
     for i in range(9): x, y, w = 228 - i * 2.2 + 6 * math.sin(i * .6), 452 + i * 21, 20 - i * .9; o += rib([(x + w, y - 16), (x + w * .8, y + 4), (x + 2, y + 12), (x - w * .35, y + 22)], w, hair, r, 'leaf') + rib([(x - w, y - 6), (x - w * .8, y + 14), (x - 2, y + 22), (x + w * .35, y + 32)], w, hair, r, 'leaf')
     return o
 
@@ -301,8 +315,10 @@ def desiris(e, talk, plain=False):
     r = random.Random(3); m = dict(WOMAN, face=skull(0, 6, 0), skin='#fbeaf0', sk2='#dcc3e2', sk3='#9474b4', blush='#f08fae', white='#fbfcff', ew=33, eh=22, ir=17, nx=263, fx=356, slant=8, lash='#2a1d52', lw=8, wing=.55, iris=('#23418e', '#35a5cf', '#c8fbff'), bu=17, bw=5, brow='#8d86bb', mx=320, my=401, mw=16, lip='#b83a68', lipi='#6d1c46', lipo=.80, undero=.26, under='M196,150 H404 V214 C330,200 270,240 232,320 L196,350Z', marks=ell(286, 384, 1.8, 1.8, '#6d4a86'))
     hair, back, ice = ('#6c77bd', '#bccdf0', '#e9f3ff', '#ffffff'), ('#3f4a92', '#7f93d2', '#aebfeb', '#dcebff'), '#2a3f86'
     if plain: m.update(PLAIN, ew=30, eh=16, slant=12, skin='#f0dcd6', sk2='#d6bcc0', sk3='#94707c', lash='#2e2430', iris=('#1c3a5c', '#3f8fb8', '#b4e2f0'), brow='#8c8694', lip='#b2505e', lipi='#6a2c3c', marks=ell(286, 384, 1.7, 1.7, '#5a3a40', 'opacity=".85"'), under='M196,150 H404 V214 C330,200 270,240 232,320 L196,350Z', undero=.30); hair, back = ('#7c8094', '#bcc0d0', '#e0e2ec', '#ffffff'), ('#5a5e74', '#8c90a6', '#b2b6c8', '#d4d8e6')
+    long = not LIFE[0] or LIFE[0]['cut'] == 0
+    if LIFE[0]: hair, back = LIFE[0]['hair'], LIFE[0]['back']; m.update(LIFE[0]['m']); m['marks'] += folk.age(m, LIFE[0]['age']) if LIFE[0]['age'] else ''
     o = medallion(lambda i: line('M300,146 V104 M300,124 l-12,-11 M300,124 l12,-11 M300,135 l-9,-8 M300,135 l9,-8', '#a9dcff', 2) + ell(300, 101, 2.6, 2.6, '#fff'), 12, '#1b1c4e', '#c9d8ee')   # a flake
-    o += fan([(260, 150), (120, 200), (200, 400), (92, 560)], [(320, 180), (230, 270), (270, 430), (180, 650)], 7, 56, back, r) + fan([(380, 180), (450, 270), (392, 400), (470, 600)], [(350, 200), (404, 300), (366, 430), (420, 640)], 4, 40, back, r)
+    o += fan([(260, 150), (120, 200), (200, 400), (92, 560)], [(320, 180), (230, 270), (270, 430), (180, 650)], 7, 56, back, r) + fan([(380, 180), (450, 270), (392, 400), (470, 600)], [(350, 200), (404, 300), (366, 430), (420, 640)], 4, 40, back, r) if long else behindhead(LIFE[0]['cut'], back, r)
     o += cloth('M268,390 C268,440 264,472 222,500 L300,640 L388,500 C348,476 338,446 338,408Z', m['skin'], m['sk2'], 'M268,398 C292,436 320,456 338,444 L338,408 L300,380Z')
     if plain: o += hospital('#c8d2dc', '#8fa0b4', 8)
     else:
@@ -313,7 +329,7 @@ def desiris(e, talk, plain=False):
                 x, y = at(t); x -= s * v * 9; y -= v * 20; a = math.radians(r.uniform(-34, 34)) - 1.15 * v + (0 if v > 0 else .9); n = r.uniform(15, 27)
                 for k in range(6): b = a + (k - 2.5) * .13; ux, uy = s * math.cos(b) * .9, math.sin(b); o += line(f'M{x:.1f},{y:.1f} q{ux*n*.5-uy*3:.1f},{uy*n*.5-4:.1f} {ux*n:.1f},{uy*n:.1f}', mix('#9aa8da', '#ffffff', .62 + v * .35 + r.uniform(-.25, .25)), 1.5)
     h = head(m, e, talk) + fan([(352, 128), (420, 122), (434, 214), (408, 330)], [(352, 136), (378, 156), (394, 206), (400, 290)], 4, 28, hair, r) + fan([(352, 128), (220, 96), (172, 196), (200, 330)], [(352, 136), (290, 132), (224, 196), (220, 300)], 8, 34, hair, r)
-    for p, w in (([(352, 134), (300, 150), (236, 212), (222, 330)], 34), ([(352, 134), (324, 164), (276, 216), (236, 300)], 28), ([(354, 134), (366, 170), (388, 214), (398, 282)], 22), ([(340, 130), (230, 112), (180, 200), (190, 310), (198, 400), (240, 430), (172, 560)], 34), ([(342, 134), (262, 134), (212, 210), (208, 310), (206, 390), (246, 430), (214, 520)], 20), ([(362, 130), (410, 140), (424, 220), (414, 310), (404, 390), (386, 420), (428, 540)], 22)): h += rib(p, w, hair, r)
+    for p, w in (([(352, 134), (300, 150), (236, 212), (222, 330)], 34), ([(352, 134), (324, 164), (276, 216), (236, 300)], 28), ([(354, 134), (366, 170), (388, 214), (398, 282)], 22), ([(340, 130), (230, 112), (180, 200), (190, 310), (198, 400), (240, 430), (172, 560)], 34), ([(342, 134), (262, 134), (212, 210), (208, 310), (206, 390), (246, 430), (214, 520)], 20), ([(362, 130), (410, 140), (424, 220), (414, 310), (404, 390), (386, 420), (428, 540)], 22)): h += rib(p if long else short(p, LIFE[0]['cut']), w, hair, r)
     if plain: return look_left(o + turn(4, 300, 430, h))
     for x, y, n, a in ((212, 196, 34, -48), (236, 164, 48, -30), (268, 142, 60, -14), (304, 130, 72, 0), (342, 132, 56, 13), (376, 148, 44, 28), (402, 176, 30, 46)): h += turn(a, x, y, fill(f'M{x-7},{y+4} L{x-2},{y-n} L{x},{y+6}Z', '#e9fbff') + fill(f'M{x-2},{y-n} L{x+7},{y+4} L{x},{y+6}Z', '#6fc2ee') + line(f'M{x-7},{y+4} L{x-2},{y-n} L{x+7},{y+4}', ice, 1.8))   # a diadem of ice, thin as thorns
     d = 'M206,206 C236,150 290,130 330,134 C372,138 398,160 410,190'; h += line(d, ice, 7) + line(d, '#d8f4ff', 4) + fill('M352,140 L359,154 L352,174 L345,154Z', '#5fd0f5') + line('M352,140 L359,154 L352,174 L345,154Z', ice, 1.8) + ell(350, 152, 1.6, 3, '#fff')
@@ -454,6 +470,24 @@ def wheelg(e, talk):
         a = x + q * w; b = x - q * w; d = f'M{b},{y-8} C{b},{y-h+2} {x-q*w*.4:.0f},{y-h} {x+q*w*.35:.0f},{y-h-2} C{x+q*w*.8:.0f},{y-h-4} {a+q*3},{y-h-3} {a+q*5},{y-h+5} C{a+q*3},{y+4} {x+q*w*.7:.0f},{y+h} {x},{y+h} C{x-q*w*.7:.0f},{y+h} {b},{y+14} {b},{y-8}Z'
         o += fill(d, '#dcecf8', 'opacity=".12"') + fill(f'M{x-w*.5:.0f},{y-h*.7:.0f} L{x-w*.05:.0f},{y-h*.75:.0f} L{x-w*.45:.0f},{y+h*.6:.0f} L{x-w*.78:.0f},{y+h*.2:.0f}Z', '#ffffff', 'opacity=".20"') + line(d, '#000000', 5, 'opacity=".16" transform="translate(1,5)" ' + soft(3)) + line(d, '#25304c', 5.4) + line(d, '#8ca0d0', 1.3, 'opacity=".75" transform="translate(-.6,-1.2)"')
     bridge = 'M267,317 Q275,309 283,317'; return real(desiris, e, talk) + o + line(bridge, '#25304c', 5) + line(bridge, '#8ca0d0', 1.2, 'opacity=".75" transform="translate(0,-1.2)"') + line('M362,297 L368,298', '#25304c', 5)
+# A WHOLE LIFE (docs/specs/a-whole-life.md): the same two, in their own clothes, some months later; grown women; very old. Their bodies: `CLA`, `DEB` in tools/bake/bake.cpp (the same colours).
+def own_(c, d, inside, edge, scarf=None, buttons=0):
+    def f(w): o = ('' if w else fill('M350,462 L384,484 L352,540 L322,556 L316,524Z', '#e8bf9f')) + folk.shirt(inside, edge) + folk.coat('', '', c, d, w) + folk.folds(c) + (folk.muffler(scarf) if scarf else folk.collar(inside, edge)); return o + ''.join(ell(318 - i, 604 + i * 38, 4.4, 4.4, '#b08a4a') for i in range(buttons))
+    return f
+RED_, PALE_ = (('#561409', '#a02c12', '#d2542a', '#f0a070'), ('#3a0e08', '#6e1c0e', '#a03a1a', '#c86838')), (('#7c8094', '#bcc0d0', '#e0e2ec', '#ffffff'), ('#5a5e74', '#8c90a6', '#b4b8ca', '#dcdfea'))
+WHITE_ = (('#a09e9a', '#d4d2ce', '#f0efec', '#ffffff'), ('#6a6764', '#94918c', '#bab7b2', '#dedbd6')); DARKER = (('#4a1008', '#8c2610', '#ba4822', '#e09064'), ('#300b06', '#5c170c', '#8a3216', '#b05a30')); ASH = (('#746e66', '#b0a898', '#d6cebe', '#fbf6ea'), ('#544f48', '#827a6c', '#aca290', '#d2c8b6'))
+OLD = dict(sk2='#cfa68e', lip='#a8625c', brow='#a49e96', freckles=60, eh=12.5, ew=28, lash='#6a5a54', lipo=.4)
+HERS = dict(cla1=(RED_, 0, 0, {}, own_('#4a6e9c', '#22385a', '#f0ece0', '#bcb6a4')), cla2=(DARKER, 1, .28, {}, own_('#3a4866', '#1a2136', '#c8ccd4', '#8a90a0', '#b03a30')), cla3=(WHITE_, 2, 1.9, dict(OLD), own_('#56708c', '#2c3e54', '#e6dcc8', '#b4a88e', None, 3)),
+            deb1=(PALE_, 0, 0, {}, own_('#8f86b8', '#4e4874', '#f2efe6', '#bcb8aa')), deb2=(ASH, 1, .28, {}, own_('#23605e', '#0e302f', '#e8dcc4', '#b4a686')), deb3=(WHITE_, 2, 1.9, dict(sk2='#c8aea6', lip='#9c6260', brow='#aeaaa4', eh=11.5, ew=27, lash='#6a5e62', lipo=.4), own_('#5c5670', '#302c40', '#c9b8a0', '#8e7e68', '#c9b8a0')))
+def older(n, f):
+    pal, cut, years, m, wear = HERS[n]
+    def g(e, talk):
+        LIFE[0] = dict(hair=pal[0], back=pal[1], cut=cut, age=years, m=m, wear=wear)
+        try: return f(e, talk)
+        finally: LIFE[0] = None
+    return g
+for n_ in HERS: cast(n_, ['calm', 'smile', 'sad', 'surprised', 'worried', 'shut'] if n_[0] == 'c' else ['calm', 'smile', 'sad', 'surprised', 'tired', 'shy'])(older(n_, gown if n_[0] == 'c' else wheelg))
+MODERN += list(HERS)
 @cast('guard', ['calm', 'pain'])
 def guard(e, talk):
     hurt = e['crease'] > .5; glow = '#ffb84a' if not hurt else '#ff8a5a'; body = 'M300,150 C392,150 418,230 414,300 C410,376 372,430 300,434 C228,430 190,376 186,300 C182,230 208,150 300,150Z'; u, g = new(), new()

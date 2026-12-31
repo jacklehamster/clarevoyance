@@ -2318,6 +2318,30 @@ end
 explore
 
 # Clarisse's home. Everything in it has been used by somebody. Nothing says that it is false; the more one looks, the more one wants to stay.
+# whoever lies down here wakes up here: life.txt
+block sleep
+allow
+bars 1
+music none
+stance away
+actor her gown 6.02 .60 0
+pose her abed
+noshadow her
+camera 4.6 .30 5.0 .5
+wait 1.6
+fade 0 0 0 1 1.7
+wait 2.1
+camera 7.8 .24 follow
+add life 1
+let eve 0
+let home 1
+?life==1 let age 1
+?life==4 let age 2
+?life==7 let age 3
+?life==6 go day6
+!life==6 go morning
+end
+
 place flat flat CLARISSE'S HOME | CHEZ CLARISSE
 build
 wear gown
@@ -2513,13 +2537,19 @@ let towels 1
 say desiris [surprised] DESIRIS WINTER | DESIRIS WINTER : What do you want to do with that? | Que veux-tu faire de ça ?
 line [calm] I don't know yet. | Je ne sais pas encore.
 end
-when talk bed
+!bed1 when talk bed
 bars 1
 think The bed is made. I am so tired. | Le lit est fait. Je suis si fatiguée.
 wait 2.8
 say desiris [calm] DESIRIS WINTER | DESIRIS WINTER : Lie down. I will watch the door. | Allonge-toi. Je surveille la porte.
 line [worried] If I fall asleep here, it is here that I will wake up. | Si je m'endors ici, c'est ici que je me réveillerai.
 bars 0
+let bed1 1
+end
+?bed1 when talk bed
+bars 1
+line [shut] ...Just for a moment. | ...Juste un instant.
+use sleep
 end
 ?dad !stay when near 0 2.2 1.5
 bars 1

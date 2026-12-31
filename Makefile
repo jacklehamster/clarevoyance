@@ -35,7 +35,7 @@ SOL_WOBJ := $(SOL_SRC:src/%.cpp=build/obj-wasm/%.o)
 SOL_WCXX := -std=c++17 -O2 -ffp-contract=off -sUSE_SDL=2
 SOL_WASM := $(SOL_WCXX) -sMIN_WEBGL_VERSION=2 -sMAX_WEBGL_VERSION=2 \
             -sINITIAL_MEMORY=268435456 -sALLOW_MEMORY_GROWTH=1 -sSTACK_SIZE=1048576 \
-            --preload-file art/solstice --exclude-file '*/face_*' --exclude-file '*/arc_*' --exclude-file '*/vo_*' --preload-file src/levels/solstice \
+            --preload-file art/solstice --exclude-file '*/face_*' --exclude-file '*/arc_*' --exclude-file '*/vo_*' --exclude-file '*/cla[123]_*' --exclude-file '*/deb[123]_*' --preload-file src/levels/solstice \
             --shell-file web/solstice.html --pre-js web/pre.js --pre-js build/obj-wasm/drawings.js
 # Cloudflare Pages refuses a file of more than 25 MiB (the whole deployment then fails, silently): the portraits and the
 # pages of the great techniques go in a package of their own. `make build-solstice-wasm` stops if one grows too big again.
@@ -174,7 +174,7 @@ solstice: $(SOL_BIN)
 # The bot plays every chapter, without a window. Each chapter is its own test, so
 # `make -j4 test-solstice` runs them side by side. Fails if one cannot be finished.
 SOL_CHAPTERS := 0 1 2 3 4 5 6 7 8 9 10 11 12 13
-SOL_PLACES := woods glade camp library fair attic under market whale well home reverse woods+ fair+ attic+ whale+ well+ home+ reverse+ cafe photo hifi bakery optic toys dojo laundry ramen hair tearoom arcade cinema square museum stalls lobby corridor party flat buffet roof park beach pier outskirts beach-g optic-g   # +: later in the story; -g: Deborah has her glasses
+SOL_PLACES := woods glade camp library fair attic under market whale well home reverse woods+ fair+ attic+ whale+ well+ home+ reverse+ cafe photo hifi bakery optic toys dojo laundry ramen hair tearoom arcade cinema square museum stalls lobby corridor party flat buffet roof park beach pier outskirts beach-g optic-g day1 day2 day3 day4 day5 day7 day8   # +: later in the story; -g: Deborah has her glasses
 SOL_SIDES := 1 5 8 9 10 11
 SOL_LATER := threads=8;twins=1;truth=1;mochi=2;skiv=1;raced=1;bells=1;hiri=1;slabs=1;flake=1;voice=1;
 .PHONY: speed balance
@@ -363,7 +363,7 @@ build/obj-wasm/%.o: src/%.cpp $(SOL_HDR)
 
 $(WASM_OUT)/solstice.html: $(SOL_WOBJ) web/solstice.html web/pre.js $(wildcard art/solstice/*) $(wildcard src/levels/solstice/*)
 	@mkdir -p $(WASM_OUT)
-	bash -c '$(EMSDK_ENV) && $${EMSDK_PYTHON:-python3} $$(dirname $$(which emcc))/tools/file_packager.py $(WASM_OUT)/solstice.drawings.data --preload art/solstice/face_* art/solstice/arc_* $(wildcard art/solstice/vo_*) --js-output=build/obj-wasm/drawings.js'
+	bash -c '$(EMSDK_ENV) && $${EMSDK_PYTHON:-python3} $$(dirname $$(which emcc))/tools/file_packager.py $(WASM_OUT)/solstice.drawings.data --preload art/solstice/face_* art/solstice/arc_* $(wildcard art/solstice/vo_*) $(wildcard art/solstice/cla[123]_*) $(wildcard art/solstice/deb[123]_*) --js-output=build/obj-wasm/drawings.js'
 	bash -c '$(EMSDK_ENV) && emcc $(SOL_WASM) $(SOL_WOBJ) -o $@'
 
 build-solstice-wasm: $(WASM_OUT)/solstice.html
