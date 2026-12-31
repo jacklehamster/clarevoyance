@@ -255,3 +255,8 @@ side place, and goes through every gate of the road) and `tests/test_solstice.cp
 | S124 | The short films | `docs/STEAM.md`, "The short films"; `tools/steam/walk.py`, `silent.py`, `cast.py`, `teaser.py` | THE WAY, THE DOLLS and THE WHALE: nothing to read. NOT LIKE THAT: a robot that plays well loses to one mistake, and the same second is played again. |
 | S125 | The lava takes the stone and Clare | die on the lake of chapter 3; `lavaUnder`, `missedClock` in `lava.cpp` | The stone goes right under, she with it; the one she has missed does not come up under her. Time goes back: both come up again. |
 | S126 | The whale is sharp | the bench, end of chapter 4 (`PASS_BLUR`) | From the pass one looks at what is far: the distance is hardly blurred. |
+| S127 | A whole life, and the third way | `docs/specs/a-whole-life.md`; `make test-life-solstice test-third-solstice` | Sleep twice in the bed of the flat: eight mornings, they grow up, marry, have Lou, grow old, and leave. Then a green light behind Clare at the very end. |
+| S128 | The duel of the cat | chapter 3; `theCatIsTheWizard` | Outside the green circle every cut goes in; three diamonds, the big one, his incantation; a bomb puts the circle out for two seconds; whoever strikes at Darius falls away from the cat. |
+| S129 | A game over throws the saved place away | `over.cpp`; `make test-late-solstice` | From the title one begins that chapter again. |
+| S130 | Leaving from the pause | `SOL_QUIT=1`, ESC (installed game only) | The last line of the pause leaves the game, and asks first. |
+| S131 | The tall caps | chapter 4, after the valley; `SOL_MARK="4 place 3 0 0 0 0 0"`; `aLeapGoesUpOneStorey` | Mochi runs after a she-cat; one leaps from cap to cap, the camera goes up; she carries him down. |

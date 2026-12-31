@@ -81,7 +81,7 @@ static const char* FS_DEPTH = R"(void main(){} )";
 static const char* FS_SEWN = R"(
 in vec3 vP; uniform vec4 uSew; uniform float uUnpick; uniform vec3 uEye;
 uniform vec4 uGauze; // xyz: Clare, w: 1 when what hides her comes undone to a few threads
-bool gauze(vec3 P,vec3 E,float grow){ if(uGauze.w<.5||P.y<.45) return false; vec3 d=uGauze.xyz+vec3(0.,1.05,0.)-E; float L=length(d); d/=L; float u=dot(P-E,d); if(u>L-.75) return false; float r=length(P-E-d*u)-grow; return r<.72||(r<1.0&&fract(P.y*7.+P.x*.6)>.30); }
+bool gauze(vec3 P,vec3 E,float grow){ if(uGauze.w<.5||P.y<uGauze.y+.45) return false; vec3 d=uGauze.xyz+vec3(0.,1.05,0.)-E; float L=length(d); d/=L; float u=dot(P-E,d); if(u>L-.75) return false; float r=length(P-E-d*u)-grow; return r<.72||(r<1.0&&fract(P.y*7.+P.x*.6)>.30); }
 void main(){ if(gauze(vP,uEye,.08)||uSew.w<1.||length(vP.xz-uSew.xy)>uSew.z-6.5||vP.z>uUnpick-3.) discard; } )";
 
 static const char* FS_MESH = R"(
@@ -90,7 +90,7 @@ in vec3 vP,vN,vL; in vec4 vC; flat in vec4 vM; layout(location=0) out vec4 o;
 uniform vec4 uTint,uSew; uniform float uUnpick,uLit; uniform sampler2D uSnow,uMirror; uniform vec4 uSnowR; uniform vec3 uSnowCol; uniform vec2 uRes; uniform float uMirrorK,uFlip; uniform vec3 uSkyHor;
 float snowH(vec2 p){ return texture(uSnow,p*uSnowR.x).r; }
 uniform vec4 uGauze; // xyz: Clare, w: 1 when what hides her comes undone to a few threads
-bool gauze(vec3 P,vec3 E,float grow){ if(uGauze.w<.5||P.y<.45) return false; vec3 d=uGauze.xyz+vec3(0.,1.05,0.)-E; float L=length(d); d/=L; float u=dot(P-E,d); if(u>L-.75) return false; float r=length(P-E-d*u)-grow; return r<.72||(r<1.0&&fract(P.y*7.+P.x*.6)>.30); }
+bool gauze(vec3 P,vec3 E,float grow){ if(uGauze.w<.5||P.y<uGauze.y+.45) return false; vec3 d=uGauze.xyz+vec3(0.,1.05,0.)-E; float L=length(d); d/=L; float u=dot(P-E,d); if(u>L-.75) return false; float r=length(P-E-d*u)-grow; return r<.72||(r<1.0&&fract(P.y*7.+P.x*.6)>.30); }
 void main(){
   if(uReal>.5&&(int(vM.x)==24||!torn(vP,uSew))) discard; float SEWN=uReal>.5?clamp(uSew.w*2.6-.1,0.,1.):uSew.w;
   if(uReal<.5&&uFlip<.5&&gauze(vP,uEye,0.)) discard;

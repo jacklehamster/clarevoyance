@@ -25,13 +25,13 @@ float Director::dyingFor(float usual) const { return lastChance() && !overNow ? 
 float Director::goesBackTo() const { return lastChance() && !overNow ? past.size() * (1 - LAST_BACK) : 0; }
 
 bool Director::snaps() {   // time was going back, as each time
-    if (!overNow || modeT < SNAP_T) return false; mode = M_OVER; modeT = 0; rewindK = 0; shake = .5f; fade = {1, 1, 1, .85f}; fadeTo = {0, 0, 0, 0}; fadeSpeed = 1.6f; synthSfx(SFX_TEAR, 1.2f, 0, .8f); synthSfx(SFX_SLAM, .8f, 0, .5f); synthMusic(TUNE_NONE); synthMood(0, 0); hintEn.clear(); hintFr.clear(); barkT = thinkT = 0; w.p.fell = 1; w.p.yaw = camYaw + 1.35f;   /* she lies across the picture */ note("over"); lateBegin();   /* after the White City it is not this picture that one sees, but late.cpp */ return true; }
+    if (!overNow || modeT < SNAP_T) return false; mode = M_OVER; modeT = 0; rewindK = 0; shake = .5f; fade = {1, 1, 1, .85f}; fadeTo = {0, 0, 0, 0}; fadeSpeed = 1.6f; synthSfx(SFX_TEAR, 1.2f, 0, .8f); synthSfx(SFX_SLAM, .8f, 0, .5f); synthMusic(TUNE_NONE); synthMood(0, 0); hintEn.clear(); hintFr.clear(); barkT = thinkT = 0; w.p.fell = 1; w.p.yaw = camYaw + 1.35f;   /* she lies across the picture */ note("over"); if (!bot || var("giveup")) mark = Bookmark();   /* what was saved is gone, even if the game is shut now (the user) */ lateBegin();   /* after the White City it is not this picture that one sees, but late.cpp */ return true; }
 
 void Director::overTick(const Keys& k) {
     const float asks = late.on ? lateAsks() : OVER_ASKS; if (late.on) lateTick(k); sewTo = 0; sewSpeed = .34f; const auto passed = [&](float t) { return !late.on && modeT >= t && modeT - DT_OVER < t; }; if (passed(1.0f) || passed(2.3f)) synthSfx(SFX_HEART, passed(1.0f) ? .8f : .45f); if (flake && passed(OVER_CALL)) synthSfx(SFX_ICE, .22f, .1f, 1.8f); if (passed(OVER_TITLE)) synthSfx(SFX_BELL, .5f, 0, .5f);
-    if (modeT < asks || (!k.ok && !(bot && modeT > asks + OVER_BOT - OVER_ASKS))) return; lateEnd(); overNow = false; lost = {savePc, overs + 1};
-    if (!bot || var("giveup")) { synthSfx(SFX_UI); title(); return; }   // GAME OVER: the main menu, and nothing else (the user). Its first line is this fight, from its beginning (bookmark.cpp)
-    fightAgain(); synthSfx(SFX_SEW, 1); sewn = .1f; sewTo = 1; sewSpeed = .9f; synthMusic(tune); synthMood(1, 0); }   // a bot has no menu: it goes on at once
+    if (modeT < asks || (!k.ok && !(bot && modeT > asks + OVER_BOT - OVER_ASKS))) return; lateEnd(); overNow = false;
+    if (!bot || var("giveup")) { synthSfx(SFX_UI); title(); return; }   // GAME OVER: the main menu, and nothing else; the saved place is thrown away, and one begins this chapter again (both: the user)
+    lost = {savePc, overs + 1}; fightAgain(); synthSfx(SFX_SEW, 1); sewn = .1f; sewTo = 1; sewSpeed = .9f; synthMusic(tune); synthMood(1, 0); }   // a bot has no menu: it goes on at once
 
 void Director::fightAgain() {   // whoever has helped her goes on helping her; and the last chance comes one defeat sooner
     overs = lost.n; deathsHere = 0; for (int& h : wounds) h = 0; twinsLeft = 0; restore(); relearn(); }

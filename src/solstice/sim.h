@@ -46,7 +46,7 @@ const int   FELL_T = 46, FELL_FLY = 16, FELL_UP = 35, RAGE = 3; const float FELL
 const int   FIRST_K = 2, FIRST_MORE = 5, STILL_T = 120;
 const int   TOUGH = 18, TOUGH_FROM = 2;   // the great ones of the later chapters are ready for her: each thread of MIGHT she holds past the second makes them this much (%) harder to wear down. Common soldiers are not
 const uint32_t MIGHT = 1u << GF_STRIDE | 1u << GF_AGAIN | 1u << GF_REACH | 1u << GF_FORCE | 1u << GF_VOLLEY | 1u << GF_ECHO | 1u << GF_FIRST | 1u << GF_SHEATH;   // those that make her stronger; the others never make a duel longer
-const float CIRCLE_R = 2.1f, PUSH_R = 3.0f;    // round Darius nothing reaches the cat; how far he throws back whoever comes too near
+const int   CIRCLE_OUT = 135; const float CIRCLE_R = 2.1f, PUSH_R = 3.0f;    // round Darius nothing reaches the cat; how far he throws back whoever comes too near
 const int   PUSH_SHOWN = 50;                   // from the finger he lifts to the end of the blow
 const int   PIN_WARN = 84, PIN_LIES = 16;   // the doll of Clare: seen so long before it is done; how much longer than after a blow she then lies there (one second and a little in all)
 const int   HURT_T = 18, FALL_T = 48;          // a blow, and one that throws her on her back
@@ -81,6 +81,7 @@ struct Player {
     float x = 0, z = 0, yaw = 3.14159f, vx = 0, vz = 0, dx = 0, dz = -1, hx = 0, hz = 0;  // hx,hz: habit (smoothed velocity)
     uint8_t st = P_FREE, swing = 0, sight = 0; uint8_t air = 0, fell = 0, hasty = 0, pinned = 0, stone = 0, burnt = 0;   /* stone: the one she stands on, counted from 1; burnt: she has fallen into the lava */    /* pinned: so many ticks more on her back (the doll of the twins) */   /* hasty: this leap came with no pause after the last one (GF_AGAIN): it saves her, but sharpens nothing */ int16_t t = 0, hp = PLAYER_HP, top = PLAYER_HP /* as many as she can have: throwing a great one to the ground gives her one back */, inv = 0, dashCd = 0, buffer = 0, slipT = 0, edge = 0, combo = 0, comboT = 0, bombCd = 0;
     float meter = 0;                            // the Sight, 0..1
+    int8_t lvl = 0, lvlTo = -1;                 // the storey she stands on; the one where this leap will land (-1: she is not leaping)
     uint32_t gifts = 0; bool has(int g) const { return gifts >> g & 1; }
     float blast() const { return BOMB_R * (has(GF_BLAST) ? BLAST_K : 1); }   // how wide her bombs burst
     int16_t iced = 0, tug = 0, wish = 0; uint8_t tries = 0; bool held() const { return st == P_ICE; }   // how long the ice holds her; tug: she pulls at it (tries: 0 to walk, 1 to strike, 2 to leap, 3 to throw), and the picture must show it; wish: a leap asked for just before it gives
@@ -101,6 +102,9 @@ float laneDist(const Lane* l, int n, float x, float z, float* nx = nullptr, floa
 
 // THE LAKE OF LAVA (the user's idea; lava.cpp): stones to leap on, that sink under whoever stands on them. A leap towards a stone lands on its middle;
 // a leap where there is none ends in the lava, and time goes back to the shore. They are part of the World, so they come back with it.
+// PLATFORMS (docs/specs/platforms.md, decks.cpp): round, one above the other. A leap goes up ONE storey; one comes down by walking off the edge.
+const int MAX_DECK = 14; const float STOREY = 1.0f;
+struct Deck { float x = 0, z = 0, r = 1; int8_t h = 1; };
 struct Stone { float x = 0, z = 0, r = 1; int16_t hold = 90, every = 0, at = 0, t = 0; };   // hold: ticks it bears her. every: it goes down and comes up in its own time, whoever stands on it; t: ticks since her foot touched it
 const int MAX_STONE = 24, STONE_GRACE = 10, STONE_SINKS = 34, STONE_UNDER = 170, STONE_RISES = 46;   // it still bears her for a moment as it goes; how long it takes to go under, stays there, comes back
 const float STONE_DEEP = 1.15f;                // how deep it goes
@@ -144,7 +148,7 @@ const float MAW_SHY = 4.6f, MAW_BITE = 5.0f;   // MAW_BITE: how far one bite car
 struct World {
     uint32_t tick = 0, wtick = 0, rng = 1;
     Player p; Enemy e[MAX_E]; Cut c[MAX_CUT]; Bomb o[MAX_BOMB]; Echo waits[MAX_ECHO]; Shot s[MAX_SHOT]; Haz h[MAX_HAZ];
-    Bounds b; const Trap* traps = nullptr; int nTraps = 0; Stone stones[MAX_STONE]; uint8_t nStones = 0;
+    Bounds b; const Trap* traps = nullptr; int nTraps = 0; Stone stones[MAX_STONE]; uint8_t nStones = 0; Deck decks[MAX_DECK]; uint8_t nDecks = 0; float storey() const;   /* how high her feet are, on the platforms */
     uint8_t ice = 0, sightOk = 0, canStrike = 1, canDash = 1, canBomb = 1, mercy = 0, ally = 0, lies = 0, chase = 0, truce = 0, help = 0, peace = 0;   // peace: she looks at the great lake, and everything is as slow as in the Sight (tarn.cpp); help: Desiris breaks the ice for her, or freezes the Doctor, after too many defeats; truce: nobody attacks; ally: Clare is the player's to move; mercy: the King, Desiris, Mochi or the Seamstress stops there, at that many knots; lies: false Amblicos to keep up
     uint8_t gem = 0, gemN = 0; float gemX = 0, gemZ = 0;   // the Sight is a thing on the ground (a blue ball of thread): it lies there once her meter is full and there is somebody to fight, and walking over it slows the world. No button
     uint8_t grand = 0, grandVar = 0; int16_t grandT = 0; int16_t slapT = 0; float slapV = 0;   uint8_t bitten = 0;   /* how many times her ice has bitten his machine since he struck his button */ float iceX = 0, iceZ = 0;   /* where the flake burst: the pieces come from there */   /* a big piece holds Clare: Desiris walks up to her, slowly, and slaps her; ticks since, and how fast she walks */ float grandX = 0, grandZ = 0;   // a great technique is under way: the kind of whoever casts it, since when, from where
@@ -163,6 +167,7 @@ struct World {
     float lieX = 0, lieZ = 0, lieCX = 0, lieCZ = 0, lieA = 0; uint8_t lieTrue = 0;   // the garden of lies: where the ten swords cross, the middle of the ring, its first angle, which of the ten is him
     void getUp(std::vector<Ev>* ev);             // the one who was thrown to the ground stands again, and answers
     void startGrand(int kind, int var = 0);      // `var`: which of his great patterns (Hiri has three)                  // everybody holds still while the great pattern of `kind` falls; then he is out of breath
+    bool circleOut(const Enemy& cat) const; bool catHides() const;   // a bomb has put the circle of Darius out for CIRCLE_OUT ticks
     bool sheltered(const Enemy& e) const;       // the cat, in the circle of his man: nothing reaches him there
     int  foes() const;                          // living enemies that count
     void step(const Input& in, std::vector<Ev>* ev);          // one player tick (and maybe a world tick)
@@ -177,6 +182,7 @@ struct Vision { World at[4]; int when[4]; int n = 0, far = HORIZON; /* how far s
 bool stopsCuts(const Enemy& e);                    // one of those who stop a plain cut
 void train(Enemy& e, int drill);   // a soldier who has just come: how well trained
 float royalHeight(const Enemy& e, float t);   // the long gallery: how high they are in the air
+int deckAt(const World& w, float x, float z, int most = 99);   // the highest storey there, but no higher than that; 0: the ground
 bool guarded(int kind);   // the great ones: whoever has the three diamonds
 float opening(const World& w, const Enemy& e);   // 0: her cut would be stopped; else how much is left of the moment in which it goes in, 1..0
 int phaseLen(const Enemy& e);                    // ticks the current wind-up / strike / recovery lasts

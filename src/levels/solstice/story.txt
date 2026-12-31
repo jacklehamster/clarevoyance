@@ -1982,7 +1982,7 @@ set orchard
 music court
 clare 0 7.6 180
 boss man 0 -2.6
-boss mochi 0 -2.6 20
+boss mochi 0 -2.6 34
 hold 1
 camera 15 .34 0 0
 allow
@@ -2014,14 +2014,14 @@ bossbar THE SORCERER | LE SORCIER
 hint Fire falls where the circles are. Keep moving, and find out who is casting | Le feu tombe dans les cercles. Reste en mouvement, et trouve qui jette les sorts
 hint2 Strike at Darius and he draws back, then the ground throws you on your back. And not a scratch on him | Frappe Darius : il recule, puis le sol te jette sur le dos. Et lui, pas une égratignure
 hint2 The man in red shows his GHOST to everybody. So who is hiding his? | L'homme en rouge montre son FANTÔME à tout le monde. Alors, qui cache le sien ?
-hint2 The CAT! Nothing reaches him in the green circle of Darius. But he likes to go for a walk: ATTACK him then | Le CHAT ! Dans le cercle vert de Darius, rien ne l'atteint. Mais il aime se promener : ATTAQUE à ce moment-là
-hinthp 19 mochi He is wary now. Leave him alone, and he will stroll off again | Il se méfie, maintenant. Laisse-le tranquille, et il repartira se promener
-barkhp 17 mochi THE CAT | LE CHAT : Ow! My EAR! | Aïe ! Mon OREILLE !
-arcanahp 14 mochi man RAIN OF FIRE | PLUIE DE FEU
-barkhp 11 mochi DARIUS | DARIUS : Kitty, do not stand under my spells. | Minou, ne reste pas sous mes sorts.
-arcanahp 7 mochi man RAIN OF FIRE | PLUIE DE FEU
-barkhp 6 mochi THE CAT | LE CHAT : Four kingdoms, child! FOUR! | Quatre royaumes, petite ! QUATRE !
-barkhp 3 mochi DARIUS | DARIUS : Tremble! ...Are you all right, kitty? | Tremble ! ...Ça va, minou ?
+hint2 The CAT! ATTACK him when he goes for a walk. If he hides in the green circle, a BOMB puts it out | Le CHAT ! ATTAQUE-le quand il se promène. S'il se cache dans le cercle vert, une BOMBE l'éteint
+hinthp 31 mochi He hides in the green circle now. A BOMB puts it out: ATTACK then | Il se cache dans le cercle vert, maintenant. Une BOMBE l'éteint : ATTAQUE alors
+barkhp 28 mochi THE CAT | LE CHAT : Ow! My EAR! | Aïe ! Mon OREILLE !
+arcanahp 24 mochi man RAIN OF FIRE | PLUIE DE FEU
+barkhp 19 mochi DARIUS | DARIUS : Kitty, do not stand under my spells. | Minou, ne reste pas sous mes sorts.
+arcanahp 12 mochi man RAIN OF FIRE | PLUIE DE FEU
+barkhp 9 mochi THE CAT | LE CHAT : Four kingdoms, child! FOUR! | Quatre royaumes, petite ! QUATRE !
+barkhp 5 mochi DARIUS | DARIUS : Tremble! ...Are you all right, kitty? | Tremble ! ...Ça va, minou ?
 fight
 music none
 allow
@@ -2336,6 +2336,102 @@ when talk post
 let post
 end
 explore -77.4 3
+sew 0 1.2
+fade 0 0 0 1 .9
+wait 1.1
+
+# ------------------------------------------------------------ the tall caps (docs/specs/platforms.md): he has seen a she-cat, and Clare has to climb
+place caps wilds THE TALL CAPS | LES GRANDS CHAPEAUX
+path 0 9 0 -6 2.4
+path 1 -14 1 -14 8.6
+path 0 -20 0 -20 7.6
+path -6 -24 -6 -39.5 2.4
+cap 3.0 -9.0 1.25 1
+cap 5.6 -11.6 1.2 2
+cap 3.6 -14.6 1.2 3
+cap .4 -16.2 1.2 4
+cap -2.6 -18.4 1.25 5
+cap 1.4 -21.2 2.5 6
+prop tree -9.6 -11 0 1.4
+prop lamp -8.2 -27 90
+prop cairn -8.6 -33 0 .8
+build
+rest 0 6
+music garden
+clare 0 7.4 180
+actor mochi cat -1 7.2 180
+size mochi 1.1
+beside mochi
+actor minou minou 3.0 -9.0 -20
+allow move dash
+camera 12.5 .23 follow
+fade 0 0 0 0 1
+sew 1 2.4
+onward Smoke, up there | De la fumée, là-haut
+near 0 -1.6 2.2
+beside
+allow
+bars 1
+camera 8.5 .16 1.6 -6 .6
+move mochi 1.0 -5.6 2.6
+wait 1.7
+move minou 3.2 -8.4 .8
+wait 1.5
+hops minou 1 2 3 4 5
+wait .8
+move mochi 2.4 -7.4 4.4
+wait .5
+hops mochi 0 1 2 3 4 5
+wait 1.0
+line [surprised] Mochi! | Mochi !
+wait 1.4
+bars 0
+romp minou mochi 1.4 -21.2 2.5
+allow move dash
+camera 11.5 .27 follow
+goal Fetch Mochi | Va chercher Mochi
+hint LEAP from one cap to the next | BONDIS d'un chapeau à l'autre
+near 1.4 -21.2 2.3
+unsay
+allow
+bars 1
+camera 8.5 .20 follow
+wait 6.4
+romp off
+pose mochi idle
+pose minou idle
+move mochi clare 1.0 1.6
+wait 1.6
+say mochi [calm>smile] MOCHI | MOCHI : I was asking the way. | Je demandais le chemin.
+line [smile] Of course you were. | Bien sûr.
+fade 0 0 0 1 .35
+wait .4
+gone mochi
+wear carries
+fade 0 0 0 0 .4
+wait 1.2
+move minou clare .9 .8
+wait 2.2
+bars 0
+allow move
+camera 11.5 .27 follow
+goal Take him down | Redescends avec lui
+near -6 -25.4 2.0
+allow
+bars 1
+wait .5
+fade 0 0 0 1 .3
+wait .35
+wear clare
+actor mochi cat -5.1 -26 180
+size mochi 1.1
+beside mochi
+fade 0 0 0 0 .4
+wait 1.4
+bars 0
+allow move strike bomb dash sight
+camera 12.5 .23 follow
+explore -36 -6
 sew 0 1.2
 fade 0 0 0 1 .9
 wait 1.1
@@ -4054,7 +4150,8 @@ wait .3
 fade .2 1 .5 0 1.6
 wait 2.4
 say desiris [surprised] DESIRIS | DESIRIS : ...Where are the fields? | ...Où sont les champs ?
-line [determined] You see it. | Tu le vois.
+!lived line [determined] You see it. | Tu le vois.
+?lived line [calm] You see it. | Tu le vois.
 !lived say desiris [pain] DESIRIS | DESIRIS : I see badly. It is my head. It is the accident. | Je vois mal. C'est ma tête. C'est l'accident.
 ?lived say desiris [calm] DESIRIS | DESIRIS : I see badly. It is my age. | Je vois mal. C'est l'âge.
 bars 0
@@ -4523,7 +4620,8 @@ arcanahp 10 dollr twins:2 THE LAST GAME | LE DERNIER JEU
 hint2 The ring comes just AFTER their blow, after a BOMB, and after a leap THROUGH a blow | Le cercle vient juste APRÈS leur coup, après une BOMBE, ou après un bond À TRAVERS un coup
 barkdoll desiris DESIRIS | DESIRIS : The doll again! Strike the one who holds it, before she does it! | Encore la poupée ! Frappe celle qui la tient, avant qu'elle le fasse !
 barkdoll dollb THE BLACK TWIN | LA JUMELLE NOIRE : Where shall I put the needle? | Je la plante où, l'aiguille ?
-barkfall desiris DESIRIS | DESIRIS : Get up. They are children. Loud ones. | Relève-toi. Ce sont des enfants. Bruyantes, en plus.
+!lived barkfall desiris DESIRIS | DESIRIS : Get up. They are children. Loud ones. | Relève-toi. Ce sont des enfants. Bruyantes, en plus.
+?lived barkfall desiris DESIRIS | DESIRIS : Get up. Slowly. ...Why did I say slowly? | Relève-toi. Doucement. ...Pourquoi est-ce que j'ai dit doucement ?
 barkfall desiris DESIRIS | DESIRIS : They mirror each other. When you dodge one, look at the OTHER. | Elles se reflètent. Quand tu en esquives une, regarde l'AUTRE.
 barkfall desiris DESIRIS | DESIRIS : Again. I held a lake still. You can stay on your feet. | Encore. J'ai tenu un lac immobile. Tu peux bien tenir debout.
 fight
@@ -5323,7 +5421,8 @@ say amb [sad>determined] AMBLICO | AMBLICO : There never was a traitor. There is
 let truth
 wait .8
 say desiris [sad>tears] DESIRIS | DESIRIS : ...I heard. | ...J'ai entendu.
-say desiris [calm>determined] DESIRIS | DESIRIS : Cry on the way. You have somewhere to be, and for once you are early. | Pleure en marchant. On t'attend quelque part, et pour une fois, tu es en avance.
+!lived say desiris [calm>determined] DESIRIS | DESIRIS : Cry on the way. You have somewhere to be, and for once you are early. | Pleure en marchant. On t'attend quelque part, et pour une fois, tu es en avance.
+?lived say desiris [sad>worried] DESIRIS | DESIRIS : Cry as long as you like. I am not looking. ...I am here. | Pleure autant que tu veux. Je ne regarde pas. ...Je suis là.
 bars 0
 allow move strike bomb dash sight
 camera 12.5 .50 follow
@@ -5507,7 +5606,8 @@ line And she never changes her mind. She cannot change anything that she is abou
 line [sad] Everyone has been lying to me. She can't. | Tout le monde me ment. Elle, elle ne peut pas.
 say desiris [cold>doubt] DESIRIS | DESIRIS : I have not lied to you. I said that I hated you. It was true at the time. | Moi, je ne t'ai pas menti. J'ai dit que je te détestais. C'était vrai, à ce moment-là.
 line [smile] And now? | Et maintenant ?
-say desiris [cold>smile] DESIRIS | DESIRIS : Now mind the thread. | Maintenant, regarde le fil.
+!lived say desiris [cold>smile] DESIRIS | DESIRIS : Now mind the thread. | Maintenant, regarde le fil.
+?lived say desiris [shy] DESIRIS | DESIRIS : Now... mind the thread. Please. | Maintenant... regarde le fil. S'il te plaît.
 walk 0 2.6
 gone sm
 boss seam 0 -5.6 32
@@ -5575,7 +5675,8 @@ wait .6
 line [smile] Good thing I am not a machine. | Heureusement que je ne suis pas une machine.
 say desiris [calm>calm] DESIRIS | DESIRIS : She never changed her mind. I was like that, for a long time. It is very restful, and nobody comes to see you. | Elle n'a jamais changé d'avis. J'ai été comme ça, longtemps. C'est très reposant, et personne ne vient te voir.
 line [smile] I came. | Moi, je suis venue.
-say desiris [smile] DESIRIS | DESIRIS : You were on your way somewhere else. | Tu allais ailleurs.
+!lived say desiris [smile] DESIRIS | DESIRIS : You were on your way somewhere else. | Tu allais ailleurs.
+?lived say desiris [shy] DESIRIS | DESIRIS : You stayed, above all. ...No. Nothing. Walk. | Tu es restée, surtout. ...Non. Rien. Avance.
 bars 0
 allow move strike bomb dash sight
 camera 12.5 .50 follow
@@ -5853,7 +5954,8 @@ barkhp 62 king KING DONOVAN | LE ROI DONOVAN : Your father stepped back, too. Ju
 barkfall desiris DESIRIS | DESIRIS : He knows where you will step. He does not know that I am counting his steps. | Il sait où tu vas poser le pied. Il ne sait pas que je compte ses pas, à lui.
 barkfall desiris DESIRIS | DESIRIS : He reads where you are going. So go somewhere else. | Il lit où tu vas. Alors va ailleurs.
 barkfall desiris DESIRIS | DESIRIS : He has studied you for years. He has had no time to study the two of us. | Il t'étudie depuis des années. Nous deux, il n'a pas eu le temps.
-barkfall desiris DESIRIS | DESIRIS : Get up, Clare. I did not give that snowflake to someone who stays down. | Relève-toi, Clare. Je n'ai pas donné ce flocon à quelqu'un qui reste par terre.
+!lived barkfall desiris DESIRIS | DESIRIS : Get up, Clare. I did not give that snowflake to someone who stays down. | Relève-toi, Clare. Je n'ai pas donné ce flocon à quelqu'un qui reste par terre.
+?lived barkfall desiris DESIRIS | DESIRIS : Get up. I have already watched you lie there without moving. Once is enough. | Relève-toi. Je t'ai déjà regardée dormir sans bouger. Une fois suffit.
 mercy 38
 fight
 music none
@@ -5880,7 +5982,8 @@ flake 0
 actor desiris desiris 3.2 -1.2 -120
 wait .8
 say desiris [cold>surprised] DESIRIS WINTER | DESIRIS WINTER : Equally. I hate everyone EQUALLY. You never listen. | Autant. Je déteste tout le monde AUTANT. Vous n'écoutez jamais.
-line [surprised] You left your lake! | Vous avez quitté votre lac !
+!lived line [surprised] You left your lake! | Vous avez quitté votre lac !
+?lived line [surprised] You left... you left your lake! | Tu as quitté ton... votre lac !
 say desiris [calm>smile] DESIRIS | DESIRIS : That snowflake is a door. You have carried it on your sleeve for days. Did you think that it was jewellery? | Ce flocon est une porte. Tu le portes sur ta manche depuis des jours. Tu croyais que c'était un bijou ?
 say king [surprised>determined] KING DONOVAN | LE ROI DONOVAN : You were not part of the plan. | Vous n'étiez pas prévue.
 say desiris [cold>determined] DESIRIS | DESIRIS : No. Nobody asked me. It is rather the story of my life. | Non. Personne ne m'a demandé mon avis. C'est un peu l'histoire de ma vie.
@@ -5905,9 +6008,12 @@ hint Desiris lays FROST between you and him. Stand behind it: when he crosses it
 hint2 Do not run around the frost. Let him come THROUGH it, then ATTACK as much as you can | Ne contourne pas le givre. Laisse-le venir AU TRAVERS, puis ATTAQUE autant que tu peux
 hint2 He never sees BOMBS coming either: one on his ghost, then ATTACK | Il ne voit pas venir les BOMBES non plus : une sur son fantôme, puis ATTAQUE
 bark desiris DESIRIS | DESIRIS : Stand behind my frost. Try to look afraid. | Reste derrière mon givre. Essaie d'avoir l'air effrayée.
-barkdown clare CLARE | CLARE : Get up! | Relevez-vous !
-barkdown desiris DESIRIS | DESIRIS : He turned his back to you. Did you at least use it? | Il te tournait le dos. Tu en as profité, au moins ?
-barkdown desiris DESIRIS | DESIRIS : I am only resting. On the floor. | Je me repose. Par terre.
+!lived barkdown clare CLARE | CLARE : Get up! | Relevez-vous !
+?lived barkdown clare CLARE | CLARE : Don't move! I am coming! | Ne bouge pas ! J'arrive !
+!lived barkdown desiris DESIRIS | DESIRIS : He turned his back to you. Did you at least use it? | Il te tournait le dos. Tu en as profité, au moins ?
+?lived barkdown desiris DESIRIS | DESIRIS : He was aiming at me. So not at you. Perfect. | C'est moi qu'il visait. Donc pas toi. Parfait.
+!lived barkdown desiris DESIRIS | DESIRIS : I am only resting. On the floor. | Je me repose. Par terre.
+?lived barkdown desiris DESIRIS | DESIRIS : Behind me! ...Sorry. It is a habit. | Derrière moi ! ...Pardon. C'est l'habitude.
 arcanahp 72 king read EACH OF YOUR STEPS | CHACUN DE TES PAS
 arcanahp 50 king read:1 EACH OF YOUR STEPS | CHACUN DE TES PAS
 arcanahp 32 king read:1 EACH OF YOUR STEPS | CHACUN DE TES PAS
@@ -5916,7 +6022,8 @@ barkhp 40 king DESIRIS | DESIRIS : He is looking at me. Now, Clare. | C'est moi 
 barkfall desiris DESIRIS | DESIRIS : He wakes more of them each time you lie down. I suggest that you stop lying down. | Il en réveille davantage chaque fois que tu t'allonges. Je te suggère d'arrêter de t'allonger.
 barkfall desiris DESIRIS | DESIRIS : My frost does nothing to them. They have nothing left to be cold with. | Mon givre ne leur fait rien. Ils n'ont plus rien pour avoir froid.
 barkfall desiris DESIRIS | DESIRIS : There are so many that I cannot see what they will do. Neither can you. Watch their arms. | Ils sont si nombreux que je ne vois plus ce qu'ils vont faire. Toi non plus. Regarde leurs bras.
-barkfall desiris DESIRIS | DESIRIS : I did not cross a kingdom to watch you lie down. | Je n'ai pas traversé un royaume pour te regarder t'allonger.
+!lived barkfall desiris DESIRIS | DESIRIS : I did not cross a kingdom to watch you lie down. | Je n'ai pas traversé un royaume pour te regarder t'allonger.
+?lived barkfall desiris DESIRIS | DESIRIS : Not here. Not now. Not before me. Get up. | Pas ici. Pas maintenant. Pas avant moi. Relève-toi.
 barkfall desiris DESIRIS | DESIRIS : One of them is playing the harp. Badly. I would like to finish this before he starts again. | L'un d'eux joue de la harpe. Mal. J'aimerais qu'on en finisse avant qu'il recommence.
 barkfall desiris DESIRIS | DESIRIS : Behind the frost, Clare. BEHIND. It is a simple word. | Derrière le givre, Clare. DERRIÈRE. C'est un mot simple.
 barkfall desiris DESIRIS | DESIRIS : He has studied you for years. He has had one minute to study the two of us. | Il t'étudie depuis des années. Nous deux, il n'a eu qu'une minute.
@@ -6102,6 +6209,9 @@ line [smile] I know. You would have aimed well, too. | Je sais. Et tu aurais bie
 say desiris [sad>sad] DESIRIS | DESIRIS : When Aiden died I froze everything, so that nothing would ever happen again. Tonight something happened. I was lying in the middle of it. | Quand Aiden est mort, j'ai tout gelé, pour que plus rien n'arrive. Ce soir, il est arrivé quelque chose. Et j'étais allongée au milieu.
 line [smile] And? | Et alors ?
 say desiris [cold>smile] DESIRIS | DESIRIS : Loud. Badly lit. ...Keep the snowflake. Doors are useful. | Bruyant. Mal éclairé. ...Garde le flocon. Une porte, ça sert.
+?lived say desiris [shy] DESIRIS | DESIRIS : And your scarf. | Et ton écharpe.
+?lived line [surprised] I have not got a scarf. | Je n'ai pas d'écharpe.
+?lived say desiris [cold] DESIRIS | DESIRIS : That is what I am saying. | C'est bien ce que je dis.
 friendgone
 flake 2
 wait .8
@@ -6244,6 +6354,8 @@ line [smile] Morning. The longest night is over. | Le matin. La plus longue nuit
 line [smile] I left the sword at the King's feet. I have no use for it now. | J'ai laissé l'épée aux pieds du Roi. Je n'en ai plus besoin.
 line I look for the next second, out of habit. | Je cherche la seconde suivante, par habitude.
 line [doubt] There are two of me. | Je me vois. Deux fois.
+?lived wait .5
+?lived line [surprised] And behind me, in the snow, something green. | Et derrière moi, dans la neige, quelque chose de vert.
 fork 1
 line Neither is certain. | Aucune des deux n'est certaine.
 line [shut] How restful. | Comme c'est reposant.
@@ -6251,7 +6363,9 @@ bars 0
 allow move
 camera 12 .42 follow
 hint Left, the North: someone waits in the snow. Right, home | À gauche, le Nord : quelqu'un attend dans la neige. À droite, la maison
+?lived shine 0 5.2 green
 ending
+?lived shine off
 allow
 sew 0 1.6
 wait 1.7
@@ -6312,6 +6426,87 @@ home wait .6
 home line [calm] There is still a snowflake on my sleeve. | Il y a toujours un flocon sur ma manche.
 home say desiris [cold>smile] DESIRIS | DESIRIS : Hide and seek. At your age. | Cache-cache. À ton âge.
 home say desiris [calm>smile] DESIRIS | DESIRIS : Finish your game. Then come north. I know how to wait, and you are learning to be on time. | Finis ta partie. Ensuite, viens au nord. Moi, je sais attendre, et toi, tu apprends à être à l'heure.
+# THE THIRD WAY (the user's idea; docs/specs/a-whole-life.md): only for whoever has lived a whole life in the White City, and turns round here.
+# No word of love, nothing that says what they are for each other. She plays the tune of the synthesizer on the buttons of his machine.
+third let age 0
+third unsay
+third set lab
+third wear bare
+third music none
+third flake 0
+third clare 0 4.6 180
+third actor desiris desiris 0 -6.9 180
+third camera 11 .20 follow 1
+third bars 1
+third sew 1 3
+third wait 2.2
+third line [surprised] Our footsteps are still in the dust. | Nos pas sont encore dans la poussière.
+third music sea
+third wait 3.4
+third line [surprised] Somebody is playing. On the buttons of his machine. | Quelqu'un joue. Sur les boutons de sa machine.
+third bars 0
+third allow move
+third near 0 -6.6 2.6
+third allow
+third bars 1
+third clare .95 -5.4 200
+third camera 5.4 .14 .3 -6.2 .5
+third music none
+third wait .9
+third say desiris [calm] DESIRIS | DESIRIS : There is a note missing. | Il manque une note.
+third line [calm] The low one. | La grave.
+third wait .7
+third actor desiris desiris -.25 -6.5 40
+third wait .8
+third say desiris [cold] DESIRIS | DESIRIS : I came to see whether it was really broken. | Je suis venue voir si elle était bien cassée.
+third line [calm] So did I. | Moi aussi.
+third wait 1.1
+third say desiris [cold>surprised] DESIRIS | DESIRIS : Is it? | Elle l'est ?
+third line [calm] Yes. | Oui.
+third say desiris [calm] DESIRIS | DESIRIS : Good. | Tant mieux.
+third wait 1.6
+third say desiris [sad>sad] DESIRIS | DESIRIS : ...It is a pity. | ...C'est dommage.
+third wait 1.3
+third say desiris [shy] DESIRIS | DESIRIS : I put out two cups. Every morning. I do not even drink tea. | Je sors deux tasses. Tous les matins. Je ne bois même pas de thé.
+third line [sad] I leave some room on the left. For the wheels. | Moi, je laisse de la place, à gauche. Pour les roues.
+third wait 1.4
+third say desiris [calm] DESIRIS | DESIRIS : It was false. | C'était faux.
+third line [calm] Yes. | Oui.
+third wait .9
+third say desiris [sad>sad] DESIRIS | DESIRIS : All of it. | Entièrement.
+third wait 1.0
+third line [shut] Yes. | Oui.
+third wait .6
+third fade 0 0 0 1 .6
+third wait .8
+third stance away
+third gone desiris
+third actor her closea .42 -5.6 270
+third actor she closeb -.42 -5.6 90
+third camera 3.9 .06 0 -5.6 .1
+third fade 0 0 0 0 1.4
+third wait 2.4
+third pose her close
+third wait .8
+third pose she close
+third sfx slip
+third wait 2.0
+third move her .30 -5.6 .10 back
+third move she -.30 -5.6 .10 back
+third wait 1.4
+third music sea
+third pose she lean
+third wait .5
+third pose her lean
+third move her .235 -5.6 .10 back
+third move she -.235 -5.6 .10 back
+third wait 4.6
+third fade 0 0 0 1 2.4
+third wait 3.4
+third line [surprised] I had seen nothing coming. | Je n'ai rien vu venir.
+third wait .7
+third say she [shy] DESIRIS | DESIRIS : Neither had I. | Moi non plus.
+third wait 1.6
 wait 1.5
 # ... and one more room, for whoever never took anything
 ?untouched bars 1
