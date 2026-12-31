@@ -2781,12 +2781,13 @@ fade 0 0 0 1 .7
 wait .9
 music sea
 ?sees let dry 1
-let sees 0
 push nothing
 gone runner
 stance away
+# (the empty chair keeps the drawing with the glasses, or this place would need one drawing too many, and she would float unseen)
 actor desiris wheel 1.6 -4.4 30
 pose desiris empty
+let sees 0
 actor both carry 0 -5.0 180
 pose both run
 move both 0 -8.9 .8
@@ -2800,8 +2801,10 @@ block seafloat
 fade 0 0 0 1 .7
 wait .9
 gone both
+?dry let sees 1
 actor desiris wheel 7 1.6 30
 pose desiris empty
+let sees 0
 actor swims afloat .45 -9.7 0
 lift swims -.24
 noshadow swims

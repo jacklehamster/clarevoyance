@@ -173,7 +173,7 @@ solstice: $(SOL_BIN)
 # The bot plays every chapter, without a window. Each chapter is its own test, so
 # `make -j4 test-solstice` runs them side by side. Fails if one cannot be finished.
 SOL_CHAPTERS := 0 1 2 3 4 5 6 7 8 9 10 11 12 13
-SOL_PLACES := woods glade camp library fair attic under market whale well home reverse woods+ fair+ attic+ whale+ well+ home+ reverse+ cafe photo hifi bakery optic toys dojo laundry ramen hair tearoom arcade cinema square museum stalls lobby corridor party flat buffet roof park beach pier outskirts   # +: later in the story
+SOL_PLACES := woods glade camp library fair attic under market whale well home reverse woods+ fair+ attic+ whale+ well+ home+ reverse+ cafe photo hifi bakery optic toys dojo laundry ramen hair tearoom arcade cinema square museum stalls lobby corridor party flat buffet roof park beach pier outskirts beach-g optic-g   # +: later in the story; -g: Deborah has her glasses
 SOL_SIDES := 1 5 8 9 10 11
 SOL_LATER := threads=8;twins=1;truth=1;mochi=2;skiv=1;raced=1;bells=1;hiri=1;slabs=1;flake=1;voice=1;
 .PHONY: speed balance
@@ -198,7 +198,7 @@ test-solstice-%: $(SOL_BIN)
 	@mkdir -p $(TEST_DIR)/solstice/$*
 	@SOL_BOT=1 SOL_ONE=1 SOL_CHAPTER=$* SOL_SHOTS=$(TEST_DIR)/solstice/$* SOL_TIME=$(or $(SOL_LONG_$*),400) SOL_EVERY=20 ./$(SOL_BIN) > $(TEST_DIR)/solstice/$*.log 2>&1
 	@tail -1 $(TEST_DIR)/solstice/$*.log
-	@grep -q "finished=1 gl=0" $(TEST_DIR)/solstice/$*.log
+	@grep -q "finished=1 gl=0" $(TEST_DIR)/solstice/$*.log && ! grep "too many sheets" $(TEST_DIR)/solstice/$*.log
 
 # Whoever leaves in the middle of a chapter comes back to the same moment: from every landmark that the bot met, the story goes on.
 test-marks-solstice: $(SOL_CHAPTERS:%=test-marks-solstice-%)
@@ -248,9 +248,9 @@ test-places-solstice: $(SOL_PLACES:%=test-place-solstice-%)
 # for every loose end of one side place; fails if something cannot be reached.
 test-place-solstice-%: $(SOL_BIN)
 	@mkdir -p $(TEST_DIR)/solstice/place-$*
-	@SOL_BOT=1 SOL_PLACE=$(subst +,,$*) SOL_VARS="$(if $(findstring +,$*),$(SOL_LATER))" SOL_SHOTS=$(TEST_DIR)/solstice/place-$* SOL_TIME=400 SOL_EVERY=15 SOL_W=640 ./$(SOL_BIN) > $(TEST_DIR)/solstice/place-$*.log 2>&1
+	@SOL_BOT=1 SOL_PLACE=$(subst -g,,$(subst +,,$*)) SOL_VARS="$(if $(findstring +,$*),$(SOL_LATER))$(if $(findstring -g,$*),sees=1;)" SOL_SHOTS=$(TEST_DIR)/solstice/place-$* SOL_TIME=400 SOL_EVERY=15 SOL_W=640 ./$(SOL_BIN) > $(TEST_DIR)/solstice/place-$*.log 2>&1
 	@grep "^PLACE\|^GAME\|story:\|world:" $(TEST_DIR)/solstice/place-$*.log; tail -1 $(TEST_DIR)/solstice/place-$*.log
-	@grep -q "finished=1 gl=0" $(TEST_DIR)/solstice/place-$*.log && ! grep -q "cannot reach\|GAME lost\|story:\|world:" $(TEST_DIR)/solstice/place-$*.log
+	@grep -q "finished=1 gl=0" $(TEST_DIR)/solstice/place-$*.log && ! grep -q "cannot reach\|GAME lost\|story:\|world:\|too many sheets" $(TEST_DIR)/solstice/place-$*.log
 
 SOL_SIDE_LONG_8 := 800   # there are many doors in the White City
 # Through every gate of a chapter, back again, and on to the end of it.
@@ -265,6 +265,7 @@ test-side-solstice-%: $(SOL_BIN)
 	@mkdir -p $(TEST_DIR)/solstice/side$*
 	@SOL_BOT=1 SOL_SIDE=1 SOL_ONE=1 SOL_CHAPTER=$* SOL_SHOTS=$(TEST_DIR)/solstice/side$* SOL_TIME=$(or $(firstword $(SOL_SIDE_LONG_$*)),400) SOL_EVERY=20 ./$(SOL_BIN) > $(TEST_DIR)/solstice/side$*.log 2>&1
 	@grep "^SIDE" $(TEST_DIR)/solstice/side$*.log; tail -1 $(TEST_DIR)/solstice/side$*.log
+	@! grep "too many sheets" $(TEST_DIR)/solstice/side$*.log
 	@grep -q "finished=1 gl=0" $(TEST_DIR)/solstice/side$*.log && test `grep -c "^SIDE" $(TEST_DIR)/solstice/side$*.log` = $(SOL_GATES_$*)
 
 test-end-solstice-%: $(SOL_BIN)
