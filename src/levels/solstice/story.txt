@@ -6137,6 +6137,37 @@ beside mochi
 walk 0 -46
 sew 0 2.6
 wait 2.8
+# she stops at the door and does not go in: the next morning, home is still one of two roads. What comes home here is his satchel
+place homedoor lane THE DOOR | LA PORTE
+path 0 4 0 -9 2.6
+prop satchel .95 -8.5 -30 1
+prop house 0 -12 0 1.6
+prop swing -6.2 -7.5 30 .9
+prop tree 6.8 -10 0 1.2
+prop stub 4.2 -3.5 0 1
+build
+wear bare
+lamps 0
+clare -.35 -6.7 180
+flake 1
+actor mochi cat -1.5 -6.2 150
+allow
+bars 1
+camera 9.0 .15 -.1 -7.0 .45
+sfx land
+sew 1 2.2
+wait 3.2
+line [tears] There. You are home. | Voilà. Tu es rentré.
+wait 1.8
+pose mochi idle 60
+say mochi [calm>calm] MOCHI | MOCHI : You are not going in? | Tu n'entres pas ?
+face 0
+line [smile] Soon. First I want to see the morning come. | Bientôt. Je veux d'abord voir venir le matin.
+wait 1.2
+camera 14.5 .10 0 -6.6 1.5
+wait 3.4
+sew 0 2.4
+wait 2.6
 lamps 1
 
 # ============================================================ 13. NORTH
