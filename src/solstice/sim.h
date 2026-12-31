@@ -25,6 +25,7 @@ const int   CUT_T = 6;                         // from the press to the blade: a
 const int   COMBO = 3;                         // cuts in a row; the last one is wide, and leaves her open
 const int   MAX_BOMB = 8, BOMB_CD = 105, BOMB_FLY = 22;   // ticks before the next bomb; ticks in the air
 const float BOMB_R = 1.75f, BOMB_FAR = 5.5f;    // how wide it bursts; how far she throws
+const int   THREAD_CLOCK = 97, THREAD_LONG = 100;   // Haz::from of the thread of the dungeon: the hand of a clock, one single thread that turns for ever, always the same way (the user: each turn used to begin somewhere else, "en plein milieu le trait rouge il reset"); so many half turns before its count is wound up again, which nobody can see
 const int   THREAD_WAIT = 45, THREAD_TURN = 75; // the Seamstress pulls her thread taut, then it makes half a turn
 const int   FROZEN = 104;                       // ticks: how long the ice of Desiris holds the machine of the Doctor
 const int   STAND_T = 16, STRIDE_T = 30;        // the walking machine of the Doctor: ticks to stand up or to sit down (Enemy::evade counts them for him: 0, it sits); ticks of the long stride that takes him away from a blade
@@ -191,6 +192,7 @@ extern const int SKIP_AT[SKIP_N];                                        // when
 inline float ropeTurn(int t) { return t * 6.28318f / ROPE_T; }           // 0: on the ground
 float skipTurn(float t);                                                 // the same, for the giants
 int   skipNext(int t);                                                   // ticks before it passes, 999: never again
+inline bool threadLive(const Haz& h, float t) { return h.from == THREAD_CLOCK || t <= THREAD_TURN; }                             // does it cut now, or is it only being pulled taut
 float threadAngle(const Haz& h, float t); inline float threadAngle(const Haz& h) { return threadAngle(h, h.t); }                  // where the turning thread points now (H_THREAD)
 void foresee(const World& now, Vision& out, bool deep);
 // The garden of lies: ten of him in a ring around Clare, ten swords one after the other, and one of them is real: his body has a shadow, and so has his sword.

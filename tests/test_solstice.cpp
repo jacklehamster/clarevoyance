@@ -714,6 +714,15 @@ void theMachinesWarnFirst() {
         std::printf("solstice: %s strikes %d ticks after the warning; %d of 12 leaps go over\n", m.what, clock, over); }
 }
 
+// The turning thread of the dungeon is the hand of a clock: one single line, never gone, never anywhere else, always the same way; and one can leap over it.
+void theHandOfTheClock() {
+    Trap t{TR_THREAD, 0, 0, 0, 0, 120, 0, 6.2f}; auto room = [&](float x, float z) { World w; w.b.x0 = w.b.z0 = -40; w.b.x1 = w.b.z1 = 40; w.p.x = x; w.p.z = z; w.traps = &t; w.nTraps = 1; w.canDash = 1; return w; };
+    World w = room(0, 20); float was = 0; const float step = 3.14159265f / t.every; int bad = 0; for (int i = 0; i < 2 * t.every * THREAD_LONG; i++) { w.step(Input(), nullptr); int n = 0; float a = 0; for (const Haz& h : w.h) if (h.on && h.kind == H_THREAD) { n++; a = threadAngle(h); } if (n != 1 || (i && std::fabs(std::remainder(a - was - step, 3.14159265f)) > .004f)) bad++; was = a; } CHECK(bad == 0);
+    int over = 0, stood = 0, wait = 0, longest = 0; for (int from = 0; from < t.every; from += 5) { World q = room(0, 5); q.wtick = (uint32_t)from; for (int i = 0; i < t.every; i++) q.step(Input(), nullptr); stood += q.hurtsTaken > 0; bool ok = false; for (int at = 0; at < t.every && !ok; at += 2) { World l = room(0, 9); l.wtick = (uint32_t)from; for (int i = 0; i < 6 * HZ && l.p.z > -7; i++) { Input in; in.mz = -1; for (int k = 0; k < 8; k++) if (i == at + k * 34) in.dash = true; l.step(in, nullptr); } ok = !l.hurtsTaken && l.p.z <= -7; } over += ok; wait = ok ? 0 : wait + 5; longest = std::max(longest, wait); }
+    CHECK(stood == t.every / 5); CHECK(longest <= HZ / 2);   // outside the circle one may wait for the right moment: never more than half a second of it
+    std::printf("solstice: the red thread is one line that never stops; %d of %d moments to run in, %d ticks to wait at most\n", over, t.every / 5, longest);
+}
+
 // A blow that waits (THE CLOCK HAND): it takes whoever walks into it, half as hard, and only once.
 void theBlowThatWaits() {
     World w; w.b.x0 = w.b.z0 = -30; w.b.x1 = w.b.z1 = 30; w.canStrike = w.canDash = w.canBomb = 1; w.p.gifts = 1u << GF_ECHO; w.p.dz = -1; w.p.dx = 0; w.spawn(K_BRUTE, 0, -12, 40); auto still = [&] { w.e[0].st = E_IDLE; w.e[0].t = 0; };
@@ -787,6 +796,7 @@ void test_solstice() {
         {"theOldGuardIsNoArmy", theOldGuardIsNoArmy}, {"theLastQuarterIsTheirs", theLastQuarterIsTheirs}, {"aMatchBurnsAtTheFirstTouch", aMatchBurnsAtTheFirstTouch}, {"theCaterpillarLeavesFire", theCaterpillarLeavesFire}, {"theHeadsStopAndGoOn", theHeadsStopAndGoOn}, {"theBurntWoodIsRead", theBurntWoodIsRead},
         {"onlyReadingBeatsTheMachine", onlyReadingBeatsTheMachine},
         {"theMachinesWarnFirst", theMachinesWarnFirst},
+        {"theHandOfTheClock", theHandOfTheClock},
         {"theFloorCarriesHer", theFloorCarriesHer},
         {"theBlowThatWaits", theBlowThatWaits},
         {"eachThreadIsOneThing", eachThreadIsOneThing},
