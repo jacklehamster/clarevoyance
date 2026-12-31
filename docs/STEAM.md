@@ -150,7 +150,7 @@ They are on YouTube, unlisted, and on the page of the demo (itch.io): Not Like T
 
 The place of the logo (placement tool), the price, the date, the agreements, playing five minutes through Steam (and then: does the save follow from one computer to the other? only after that may the page say "Steam Cloud"), "ready for review", the release. The page must have been visible for two weeks before the game comes out.
 
-## The calendar proposed (2026-12-31, not decided)
+## The calendar (the user said yes to 9 February 2027; it is entered on Steam)
 
 1. Now: the place of the logo, the planned date, then the store page goes to review. "Coming soon" for about four weeks: that is when people put it on their wishlist.
 2. Meanwhile: five minutes played through Steam, the price, then the build goes to review (the slowest step: start it early).
