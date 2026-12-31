@@ -20,7 +20,7 @@ void Director::catTick() {
         bool his = false; for (const Enemy& e : w.e) his |= e.on && e.kind == K_MOCHI; if (his && w.truce) { if (w.spared) vars["catfriend"] = 1; else vars.erase("catfriend"); if (bot) printf("CAT %s\n", w.spared ? "spared" : "beaten"); }
         if (his && w.calm == CALM_RAIN && !show.on && !w.grand) for (const HpBark& b : hpBarks) if (cmds[b.cmd].op == "arcanahp" && cmds[b.cmd].a[1] == NAME) { startArcana(cmds[b.cmd].a[2], b.cmd, true); break; }   // the great rain of fire, and not a spark of it on her
     }
-    if (!var("catgoes") || chapter < HE_GOES) return;
+    if (!var("catgoes") || chapter < HE_GOES || w.cat.on) return;
     const bool there = !place.empty() && place != "between" && !real() && !set.look.real && dress != SH_KID && bossEn.empty() && !w.chase; Actor* c = actor(NAME);
     if (!c) { if (!there || waitFor != W_EXPLORE || inRule) return; Actor t; t.name = NAME; t.sheet = SH_CAT; t.scale = BIG; t.x = t.tx = w.p.x + std::cos(camYaw) * SIDE; t.z = t.tz = w.p.z - std::sin(camYaw) * SIDE; t.yaw = w.p.yaw; t.alpha = .01f; t.sewing = COMES; t.speed = PACE; t.clipAt = now; t.shadow = 1; gfxNeedSheet(SH_CAT, "cat"); actors.push_back(t); catOwn = true; return; }
     if (!catOwn || !beside.empty()) return; c->alphaTo = there ? 1 : 0; if (waitFor != W_EXPLORE) return;   // he sits, and looks on

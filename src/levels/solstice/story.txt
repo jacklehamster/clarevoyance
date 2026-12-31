@@ -604,6 +604,92 @@ say man [doubt] DARIUS | DARIUS : There is nothing in my hands. There never was.
 say mochi [smug] MOCHI | MOCHI : You were selling combs at a fair. With hair like that, I chose you at once. | Tu vendais des peignes, sur une foire. Avec des cheveux pareils, je t'ai choisi tout de suite.
 end
 
+# THE GAME OF THE CAT (catgame.cpp; the user's idea): the player is the cat, and only he knows. She does not hear him: he never speaks to her. No duel in the orchard: Darius looks for his cat, and lifts his finger.
+# `finger fires 7`: the player makes it rain fire, or does not. The end of the demo is his too (`catends`).
+block catorchard
+set orchard
+music court
+clare 0 7.6 180
+actor man man 0 -2.6 0
+let fires 0
+allow
+bars 1
+camera 13 .34 0 2
+fade 0 0 0 0 1
+sew 1 2.4
+wait 2.6
+camera 8.2 .26 -.5 -.4
+walk -2.0 .5
+say man [surprised] DARIUS | DARIUS : Kitty! Three days I have been looking for you! | Minou ! Trois jours que je te cherche !
+line [doubt] Is he yours? | Il est à vous ?
+say man [smirk] DARIUS | DARIUS : He comes to all my battles. Watch. I close my eyes, I raise one finger, and it rains fire. | Il vient à toutes mes batailles. Regarde. Je ferme les yeux, je lève un doigt, et il pleut du feu.
+pose man cast
+finger fires 7
+wait .7
+?fires pose man idle
+?fires say man [smirk] DARIUS | DARIUS : There. I do not even get tired. | Voilà. Ça ne me fatigue même pas.
+?fires line [surprised] ... | ...
+!fires pose man hands
+!fires say man [doubt] DARIUS | DARIUS : ...Usually, it rains fire. | ...D'habitude, il pleut du feu.
+!fires line [shut] ... | ...
+line [worried] Somebody is coming. | Quelqu'un vient.
+bars 0
+camera 13 .50 follow
+allow move strike bomb dash
+spawn guard -5 -6
+spawn guard 5 -6
+spawn guard 0 -8
+spawn lancer 6 2
+spawn archer -7 3
+fight
+wait .8
+spawn brute 0 -8
+spawn guard -6 2
+spawn guard 6 2
+fight
+music after
+wait 1.2
+allow
+bars 1
+camera 8.2 .26 -.5 -.4
+walk -2.0 .5
+pose man idle
+say man [doubt] DARIUS | DARIUS : Those are from the palace. A man there asked me to stop you too. I never saw his face. | Ceux-là viennent du palais. Moi aussi, un homme de là-bas m'a demandé de t'arrêter. Je n'ai jamais vu son visage.
+say man [doubt] DARIUS | DARIUS : In exchange, he was going to tell me where the cat's family lives. | En échange, il devait me dire où vit la famille du chat.
+line [surprised] The cat has a family? | Le chat a une famille ?
+say man [smile] DARIUS | DARIUS : On the back of a whale that flies and never lands. That is what they say at the fair. She scrapes her belly on a pass, behind the great plain. | Sur le dos d'une baleine qui vole et ne se pose jamais. C'est ce qu'on raconte à la foire. Elle se gratte le ventre sur un col, derrière la grande plaine.
+line [smile] She goes over my roof at night. I will take him home. | Elle passe au-dessus de mon toit, la nuit. Je vais le ramener.
+say man [smile] DARIUS | DARIUS : She will drop you wherever you like. And be careful: when he walks beside you, it is you who are following him. | Elle te déposera où tu veux. Et fais attention : quand il marche à côté de toi, c'est toi qui le suis.
+sew 0 1.4
+fade 0 0 0 1 1.2
+wait 1.5
+end
+block catend
+let hisvoice 1
+camera 7 .30 -9.9 -5
+walk -3.4 -1.6
+wait 1.2
+say c1 AN OLD CAT | UNE VIEILLE CHATTE : You are late. | Tu es en retard.
+say mochi [surprised] MOCHI | MOCHI : ...I was with somebody. | ...J'étais avec quelqu'un.
+say c1 [cold] AN OLD CAT | UNE VIEILLE CHATTE : Does she know? | Elle sait ?
+say mochi [calm] MOCHI | MOCHI : No. She thinks that she is very good with a sword. | Non. Elle croit qu'elle est très forte à l'épée.
+say c1 [smug] AN OLD CAT | UNE VIEILLE CHATTE : And is she? | Et elle l'est ?
+say mochi [smug] MOCHI | MOCHI : ...A little. | ...Un peu.
+wait .8
+say mochi [sad>smile] MOCHI | MOCHI : She scratches me behind the ear. | Elle me gratte derrière l'oreille.
+wait .9
+let hisvoice 2
+line [smile] Cat? Are you coming? | Le chat ? Tu viens ?
+camera 10 .34 follow
+wait 2.6
+sew 0 2.2
+fade 0 0 0 1 1.6
+wait 1.8
+theend
+wait 5
+catends
+end
+
 # ============================================================ 0. THE EVE
 # The dream first; then the neighbour's house, where Clare has lived since; her father's bombs, in the attic; a stairway inside the
 # wall; and what he built down there, THE LINING: machines that all strike one second after they have said so (`trap`, dungeon.cpp).
@@ -853,7 +939,12 @@ build
 wear bare
 trap thread 0 0 0 0 120 0 6.2
 rest 1.4 7.0
-rest 1.9 -19.6
+!bell rest 1.9 -19.6
+?bell rest -2.6 -16
+?bell actor belldoor cat 1.75 -19.35 -40
+?bell unseen belldoor
+?bell actor cat0 cat 1.1 -19.75 -10
+?bell size cat0 1.1
 trap needles -1.5 -11.4 1.5 -11.4 150 0
 trap shears -1.7 -23 1.7 -23 160 60
 trap needles -1.5 -25.6 1.5 -25.6 150 40
@@ -870,6 +961,9 @@ hintrisk Go through, and LEAP over the thread when it reaches you | Traverse, et
 end
 detail d_desk -1.2 -18.2 2.0
 think A chair, a bowl, two spoons. He was waiting for me to be old enough. | Une chaise, un bol, deux cuillères. Il attendait que je sois assez grande.
+end
+?bell when talk belldoor
+takesbell
 end
 explore -27
 sew 0 .8
@@ -1161,7 +1255,7 @@ explore -47.5
 sew 0 1.2
 wait 1.2
 let visit 1
-use threads
+!iscat use threads
 
 # ============================================================ 2. THE LANTERNMAN'S VILLAGE
 chapter 2 THE LANTERNMAN'S VILLAGE | LE VILLAGE DU LANTERNIER
@@ -1810,7 +1904,7 @@ explore -13.4
 sew 0 1.2
 wait 1.2
 let visit 2
-use threads
+!iscat use threads
 
 # ============================================================ 3. THE MAN WITH THE CAT
 chapter 3 THE MAN WITH THE CAT | L'HOMME AU CHAT
@@ -2067,6 +2161,7 @@ explore -160.4 0
 sew 0 1.2
 fade 0 0 0 1 .8
 wait 1.2
+?iscat skip catorchard
 
 set orchard
 music court
@@ -2139,6 +2234,10 @@ say man [smile] DARIUS | DARIUS : ...Go home, kitty. I will leave the door open.
 sew 0 1.4
 fade 0 0 0 1 1.2
 wait 1.5
+!iscat skip wayhome
+label catorchard
+?iscat use catorchard
+label wayhome
 
 # ============================================================ 4. THE WAY HOME
 # The user asked for a long road with the cat: plains, a mountain, wild plants, creatures, houses where somebody opens the door.
@@ -2196,7 +2295,7 @@ wait 4.9
 wait 3.6
 line [surprised] I did not know that there was so much of it. | Je ne savais pas qu'il y en avait autant.
 say mochi [calm] MOCHI | MOCHI : So much of what? | Autant de quoi ?
-line [smile] World. | De monde.
+!iscat line [smile] World. | De monde.
 say mochi [smug] MOCHI | MOCHI : On foot, there is even more. | À pied, il y en a encore plus.
 bars 0
 allow move strike bomb dash sight
@@ -2504,6 +2603,7 @@ unseen voice
 say voice [calm>tears] THE VOICE | LA VOIX : Open the door, little one. I have brought you something. | Ouvre, petite. Je t'ai rapporté quelque chose.
 wait 1
 say mochi [cold>doubt] MOCHI | MOCHI : Your father never knocked. He hummed. | Ton père ne frappait jamais. Il chantonnait.
+?iscat line [worried] My father never knocked. He hummed. | Mon père ne frappait jamais. Il chantonnait.
 wait 1.8
 think Outside, something begins to hum. | Dehors, quelque chose se met à chantonner.
 sfx bell
@@ -2600,7 +2700,7 @@ sew 1 2.6
 wait 1.4
 line [surprised] The clouds are underneath. | Les nuages sont en dessous.
 say mochi [sad>smile] MOCHI | MOCHI : I used to fall asleep to that sound. | Je m'endormais avec ce bruit-là.
-line [doubt] There is no sound. | Il n'y a pas de bruit.
+!iscat line [doubt] There is no sound. | Il n'y a pas de bruit.
 say mochi [calm>smile] MOCHI | MOCHI : Exactly. | Justement.
 bars 0
 allow move strike bomb dash sight
@@ -2638,7 +2738,8 @@ bars 1
 camera 9 .16 -3 -63.6
 wait .6
 say mochi [sad>sad] MOCHI | MOCHI : Two kingdoms I took for him. For an address he had in his pocket. | Je lui ai pris deux royaumes. Pour une adresse qu'il avait dans sa poche.
-line [determined] Come. We are nearly there. | Venez. On y est presque.
+!iscat line [determined] Come. We are nearly there. | Venez. On y est presque.
+?iscat line [determined] Come, cat. We are nearly there. | Viens, le chat. On y est presque.
 bars 0
 allow move strike bomb dash sight
 camera 13.5 .175 follow
@@ -2650,7 +2751,7 @@ bars 1
 camera 9 .12 -3 -91.4
 walk -3.4 -91.4
 say mochi [sad>worried] MOCHI | MOCHI : And what if they have moved? | Et s'ils avaient déménagé ?
-line [smile] With the whale? | Avec la baleine ?
+!iscat line [smile] With the whale? | Avec la baleine ?
 say mochi [calm>smile] MOCHI | MOCHI : ...True. They are far too lazy. | ...C'est vrai. Ils sont bien trop paresseux.
 fade 0 0 0 1 .8
 wait 1
@@ -2734,6 +2835,7 @@ hint {walk}: follow Mochi | {walk} : suis Mochi
 near -8 -4.8 2.4
 allow
 bars 1
+?iscat use catend
 walk -8.3 -4.2
 camera 8.5 .36 -9.4 -5
 say c1 AN OLD CAT | UNE VIEILLE CHATTE : You are late. | Tu es en retard.

@@ -19,7 +19,7 @@ const float OVER_NEAR = 2.7f, OVER_FAR = 6.6f, OVER_EYE = .42f, OVER_HIGH = 1.5f
 bool Director::greatFight() const {   // somebody whose name is on the screen, and who is not the King
     if (waitFor != W_FIGHT || bossEn.empty()) return false; for (const Enemy& e : save.e) if (e.on && e.kind == K_KING) return false; return true; }
 int  Director::lastAt() const { return std::max(LAST_LEAST, LAST_AT - overs); }
-bool Director::lastChance() const { return deathsHere >= lastAt() && greatFight(); }
+bool Director::lastChance() const { return deathsHere >= lastAt() && greatFight() && !hisGame(); }
 int  Director::livesLeft() const { return lastChance() ? std::max(1, baseHp() - LAST_LOST) : hpMax; }
 float Director::dyingFor(float usual) const { return lastChance() && !overNow ? usual + LAST_READ : usual; }
 float Director::goesBackTo() const { return lastChance() && !overNow ? past.size() * (1 - LAST_BACK) : 0; }

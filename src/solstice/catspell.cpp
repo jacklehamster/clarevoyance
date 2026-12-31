@@ -19,7 +19,8 @@ const float PUSH_WIDE = 3.0f, PUSH_V = .15f;
 const float EXCUSED = 6, SEEN = 52, FADES = 7.5f / HZ, FULL = 100, AFTER = 30; const int  JUST_NOW = 55;     // suspicion: what a spell with an excuse costs, one without; how it fades; when somebody comes; what is left afterwards. How long a cut of hers is an excuse
 const float SHE_FIGHTS = 3.3f, BLAST_NEAR = 2.6f, NOTICES = 11, FACING = .15f, CLOSE = 1.6f;                 // how near her the spell must fall; or her bomb; from how far they see him, and in front of them (cosine); nearer than that, always
 const int   HUNTS = 300;                                                                                    // ticks: then they think of something else
-const float BODY = .24f, LEASH = 10.5f, GONE = 14;                                                          // how thick he is; he never goes farther from Clare; farther than that he is simply there again
+const int   SHE_SEES = 30;                                                                                  // of a hundred blows that she could leap over
+const float BODY = .24f, LEASH = 8.5f, GONE = 14;                                                          // how thick he is; he never goes farther from Clare; farther than that he is simply there again
 float hyp(float a, float b) { return std::sqrt(a * a + b * b); }
 void tell(std::vector<Ev>* ev, int a, float x, float z) { if (ev) ev->push_back({(uint8_t)EV_CAT, x, z, a}); }
 bool lives(const Enemy& e) { return e.on && !e.lie && !e.friendly() && !e.nobody() && !e.knelt && e.st != E_DEAD && e.st != E_IDLE; }
@@ -79,6 +80,10 @@ void catStep(World& w, const Input& in, std::vector<Ev>* ev) {
     else { c.vx *= .88f; c.vz *= .88f; if (c.t >= HURT_LONG) { c.st = CAT_FREE; c.t = 0; } }
     c.x += c.vx; c.z += c.vz; if (c.st != CAT_LEAP && !(w.b.nLava && laneDist(w.b.lava, w.b.nLava, c.x, c.z) < 0)) standIn(w.b, c.x, c.z);   // lava does nothing to him: his prints are in that rock (chapter 3)
     const float dx = c.x - w.p.x, dz = c.z - w.p.z, d = hyp(dx, dz); if (d > GONE) catBeside(w); else if (d > LEASH && c.st != CAT_LEAP) { c.x = w.p.x + dx / d * LEASH; c.z = w.p.z + dz / d * LEASH; } }
+
+// Clare, when nobody plays her. She misses some of what is coming, so that she needs somebody.
+Input clareAlone(World& w, const Vision& v) {
+    Input in = botPlay(w, v); CatMe& c = w.cat; if (in.dash && !c.leapt) c.saw2 = (int)(((uint32_t)(w.tick / 7 + 11) * 2654435761u >> 16) % 100) < SHE_SEES; c.leapt = in.dash; return in.dash && !c.saw2 ? mashPlay(w) : in; }
 
 // The robot that plays him in the tests: he stays behind Clare, helps when nobody can tell, and leaps when somebody comes for him.
 Input catPlay(const World& w) {

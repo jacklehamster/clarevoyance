@@ -146,7 +146,7 @@ enum CatSt : uint8_t { CAT_FREE, CAT_LEAP, CAT_CASTS, CAT_HURT };
 enum CatEv : uint8_t { CE_LEAPS, CE_FIRE, CE_PUSH, CE_HURT, CE_SLIPS, CE_LOOKS, CE_HUNTED, CE_CALM };   // Ev::a of EV_CAT
 const int FROM_CAT = 96; const float CAT_LOOKS = 42;   // Haz::from of his fire; from so much suspicion on, they turn their heads to him
 struct CatMe {   // sus: how much they suspect him; since: ticks since Clare struck; hunter, hunt: who comes for him, for how long; struck: he has struck; last: whose shots may still reach him; shoved: whom he has just thrown on their back; saw: somebody looked at him as he cast; lost: how often he has been hit
-    float x = 0, z = 0, yaw = 0, vx = 0, vz = 0, dx = 0, dz = -1, sus = 0, px = 0, pz = 0; int16_t t = 0, fire = 0, push = 0, inv = 0, rest = 0, hunt = 0, since = 999, shove = 0, lastT = 0, lost = 0; uint32_t shoved = 0; uint8_t on = 0, st = 0, spell = 0, hunter = 0, struck = 0, saw = 0, last = 0; float height() const; };
+    float x = 0, z = 0, yaw = 0, vx = 0, vz = 0, dx = 0, dz = -1, sus = 0, px = 0, pz = 0; int16_t t = 0, fire = 0, push = 0, inv = 0, rest = 0, hunt = 0, since = 999, shove = 0, lastT = 0, lost = 0; uint32_t shoved = 0; uint8_t on = 0, st = 0, spell = 0, hunter = 0, struck = 0, saw = 0, last = 0, leapt = 0, saw2 = 1; float height() const; };   // leapt, saw2: Clare's own mind (clareAlone)
 struct World {
     uint32_t tick = 0, wtick = 0, rng = 1;
     Player p; Enemy e[MAX_E]; Cut c[MAX_CUT]; Bomb o[MAX_BOMB]; Echo waits[MAX_ECHO]; Shot s[MAX_SHOT]; Haz h[MAX_HAZ];
@@ -197,6 +197,7 @@ bool guarded(int kind);   // the great ones: whoever has the three diamonds
 float opening(const World& w, const Enemy& e);   // 0: her cut would be stopped; else how much is left of the moment in which it goes in, 1..0
 int phaseLen(const Enemy& e);                    // ticks the current wind-up / strike / recovery lasts
 Input botPlay(World& w, const Vision& v);         // a decent player, for tests and the attract mode
+Input clareAlone(World& w, const Vision& v);     // Clare in the game of the cat (catspell.cpp): she sees most blows, not all of them
 Input mashPlay(World& w);                         // runs at the nearest foe and hammers the sword: the player the fights must refuse
 bool aimBomb(const World& now, const World& later, float& x, float& z);   // where a bomb thrown now would go; true if on a ghost
 void standIn(const Bounds& b, float& x, float& z);   // back to where Clare can stand
