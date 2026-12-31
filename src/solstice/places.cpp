@@ -38,6 +38,8 @@
 //   about NAME EN | FR           what Clare thinks of it, when she looks at it in the bag
 //   meal NAME ... end            it can be eaten, from the bag; what is said then, wherever they are
 //   take NAME                    they carry it from now on
+//   go PLACE                     somewhere else, with no door to open (they have slept)      named EN | FR   another title for this place, this time
+//   ?var==n                      a condition: exactly n
 //   stay VAR                     the next `explore` does not end before VAR is set: nothing is shut, somebody calls her back (the clinic: the lady at the till)
 //   onward TITLE                 what is written on the next of those arches
 //   trap KIND x0 z0 x1 z1 every at [v]   a machine that strikes in its own time (sim.h, TrapKind; dungeon.cpp): needles|arrow|shears|spool|thread; ticks
@@ -124,7 +126,7 @@ int Director::var(const std::string& n) const { if (n == "flake" && flake) retur
     if (n == "untouched") return giftsNow() == 0 && var("no11");                                                       // to the very end
     auto i = vars.find(n); return i == vars.end() ? 0 : i->second; }
 bool Director::holds(const std::vector<std::string>& w1) const {
-    for (const std::string& s : w1) { std::string n = s.substr(1); int want = 1; size_t p = n.find(">="); if (p != std::string::npos) { want = atoi(n.c_str() + p + 2); n = n.substr(0, p); } if ((var(n) >= want) != (s[0] == '?')) return false; }
+    for (const std::string& s : w1) { std::string n = s.substr(1); int want = 1; size_t p = n.find("=="); if (p != std::string::npos) { if ((var(n.substr(0, p)) == atoi(n.c_str() + p + 2)) != (s[0] == '?')) return false; continue; } p = n.find(">="); if (p != std::string::npos) { want = atoi(n.c_str() + p + 2); n = n.substr(0, p); } if ((var(n) >= want) != (s[0] == '?')) return false; }
     return true; }
 // Each thing remembers in which chapter it happened (`@name`): whoever plays a chapter again goes back to before it, and people meet her for the first time. What is hers stays hers: the loose ends, and what the Haberdasher gave.
 static bool hersForGood(const std::string& v) { return v.compare(0, 2, "t_") == 0 || v == "threads" || v.compare(0, 4, "gift") == 0 || v == "left" || (v.compare(0, 2, "no") == 0 && v.size() > 2 && isdigit((unsigned char)v[2])); }
@@ -197,6 +199,9 @@ bool Director::placeCmd(const Cmd& c, bool& go) {   // true: it was one of ours.
     else if (o == "let") { vars[a(0)] = (int)num(c, 1, 1); if (a(0) == "sees") for (Actor& t : actors) if ((t.sheet == SH_WHEEL || t.sheet == SH_WHEELG) && t.clip != "empty") { t.sheet = var("sees") ? SH_WHEELG : SH_WHEEL; gfxNeedSheet(t.sheet, SHEETS[t.sheet].name); } }   /* her glasses: on, or off; an empty chair stays as it is (one drawing less: they are counted) */
     else if (o == "turn") camQ = 2 * (int)num(c, 0);   // the story counts in quarters
     else if (o == "collapse") { fallAt = now; fallen = 0; }
+    else if (o == "go") { travelTo = a(0); travelT = TRAVEL_T; w.ally = 0; fadeTo = {0, 0, 0, 1}; fadeSpeed = 1.2f / TRAVEL_T; go = false; }   // somewhere else, at once: after a night, for example
+    else if (o == "snows") set.look.snowfall = num(c, 0);
+    else if (o == "named") { placeEn = c.en; placeFr = c.fr; }
     else if (o == "cross") {   // the main road goes on from here: whatever was waiting there is over
         if (!stash.on || chapter == 1) { printf("PLACE %s crossed\n", place.c_str()); finished = true; return true; } pc = stash.pc; stash.on = false; place.clear(); inRule = false; pushed.clear(); gates.clear(); rules.clear(); hintEn.clear(); hintFr.clear(); hintT = 0; }
     else if (o == "add") vars[a(0)] += (int)num(c, 1, 1);
@@ -403,6 +408,10 @@ void Director::placeBot(Keys& k) {
     if (!place.empty() && botSide && stash.on && !botBeen.empty() && std::count(botBeen.begin(), botBeen.end(), botBeen.back()) < 2) {   /* the second time, she goes on */ for (Gate& g : gates) if (g.to == "back") go(g.x, g.z, .5f); return; }
     if (place.empty() && !stayFor.empty() && !var(stayFor)) { for (Rule& r : rules) if (!r.talk && !r.fired && !r.when.empty() && holds(r.when)) { if (!go(r.x, r.z, r.r * .6f)) { lost("where they are called back"); r.fired = true; } return; }   /* out first, like anybody */ for (Rule& r : rules) if (r.talk && !r.fired && holds(r.when) && !r.when.empty()) if (Actor* a = actor(r.who)) { const int l = listener(); if (l >= 0 && rules[l].who == r.who) { k.ok = true; botHeld = Input(); } else if (!go(a->x, a->z, 1.7f)) lost("talk " + r.who); return; } lost("whoever calls them back"); return; }
     if (place.empty()) { if (botSide) for (Gate& g : gates) if (g.to != ONWARD && holds(g.when) && std::find(botBeen.begin(), botBeen.end(), g.to) == botBeen.end()) { if (!go(g.x, g.z, .5f)) { lost("gate " + g.to); botBeen.push_back(g.to); } return; } for (Gate& g : gates) if (g.to == ONWARD) { go(g.x, g.z - .5f, .9f); return; } const std::string on = towards(); if (!on.empty()) { for (Gate& g : gates) if (g.to == on) { if (!go(g.x, g.z, .5f)) lost("gate " + on); return; } } lost("the way on"); return; }   // by the arch, as a player would
+    if (var("longlife") && stash.on && (place == "flat" || place == "morning" || place.compare(0, 3, "day") == 0)) {   // (`longlife`: a hook for the tests) she stays: the bed every evening
+        if (place == "flat" || (place == "morning" && var("eve"))) for (Rule& r : rules) if (r.talk && !r.fired && r.who == "bed" && holds(r.when)) if (Actor* a = actor(r.who)) { const int l = listener(); if (l >= 0 && rules[l].who == r.who) { k.ok = true; botHeld = Input(); } else if (!go(a->x, a->z, 1.2f)) lost("the bed"); return; }
+        if (place != "morning") for (Rule& r : rules) if (!r.fired && holds(r.when) && !r.talk) { if (!go(r.x, r.z, r.r * .6f)) lost("the scene of the day"); return; } else if (!r.fired && holds(r.when) && !r.when.empty() && r.when[0] == "!eve") if (Actor* a = actor(r.who)) { const int l = listener(); if (l >= 0 && rules[l].who == r.who) { k.ok = true; botHeld = Input(); } else if (!go(a->x, a->z, 1.7f)) lost("talk " + r.who); return; }
+        for (Gate& g : gates) if (holds(g.when) && (place == "morning" ? !var("eve") : g.to == "morning")) { if (!go(g.x, g.z, .5f)) lost("gate " + g.to); return; } }
     if (stash.on && chapter != 1) if (const std::string on = towards(); !on.empty()) { for (Gate& g : gates) if (g.to == on) { if (!go(g.x, g.z, .5f)) lost("gate " + on); return; } }   // on her way out of the town
     for (Thing& t : things) { std::string id = "thing " + t.name + std::to_string(t.kind); if (std::find(botLost.begin(), botLost.end(), id) != botLost.end()) continue; if (t.kind == TH_THREAD || t.kind == TH_ITEM || (t.kind == TH_REST && t.v == 0)) { if (go(t.x, t.z, .6f)) return; } if (t.kind == TH_SEAM && w.canStrike) { const float mx = (t.x + t.x1) / 2, mz = (t.z + t.z1) / 2; if (std::hypot(mx - w.p.x, mz - w.p.z) < 1.6f) { k.in.strike = w.p.st == P_FREE; botHeld = Input(); return; } if (go(mx, mz, 1.5f)) return; } }
     if (melody.size() > 1 && !var(melody[0])) for (Thing& t : things) if (t.kind == TH_BELL && t.name == melody[heard + 1]) { if (std::hypot(t.x - w.p.x, t.z - w.p.z) < 1.5f) { k.in.strike = w.p.st == P_FREE; return; } if (go(t.x, t.z, 1.2f)) return; }

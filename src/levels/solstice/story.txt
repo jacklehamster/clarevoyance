@@ -4055,7 +4055,8 @@ fade .2 1 .5 0 1.6
 wait 2.4
 say desiris [surprised] DESIRIS | DESIRIS : ...Where are the fields? | ...Où sont les champs ?
 line [determined] You see it. | Tu le vois.
-say desiris [pain] DESIRIS | DESIRIS : I see badly. It is my head. It is the accident. | Je vois mal. C'est ma tête. C'est l'accident.
+!lived say desiris [pain] DESIRIS | DESIRIS : I see badly. It is my head. It is the accident. | Je vois mal. C'est ma tête. C'est l'accident.
+?lived say desiris [calm] DESIRIS | DESIRIS : I see badly. It is my age. | Je vois mal. C'est l'âge.
 bars 0
 allow move
 hint {walk}: straight on | {walk} : tout droit
@@ -4080,8 +4081,10 @@ collapse
 wait 5.0
 say desiris [surprised] DESIRIS | DESIRIS : The tower. The market. | La tour. Le marché.
 wait 2.2
-say desiris [pain] DESIRIS | DESIRIS : No. Not the kitchen. | Non. Pas la cuisine.
-line [sad] I am sorry. | Pardon.
+!lived say desiris [pain] DESIRIS | DESIRIS : No. Not the kitchen. | Non. Pas la cuisine.
+?lived say desiris [surprised] DESIRIS | DESIRIS : Lou. | Lou.
+!lived line [sad] I am sorry. | Pardon.
+?lived line [sad] She left on Sunday. She was not there. | Elle est partie dimanche. Elle n'était pas là.
 wait 3.4
 say desiris [sad] DESIRIS | DESIRIS : There were people there, Clare. | Il y avait des gens, là-bas, Clare.
 ?sees wait 1.6
@@ -4091,12 +4094,15 @@ fade 0 0 0 1 1.2
 wait 1.4
 turn 0
 # the same room, as it is
+let age 0
 set lab
 sew 0
 fade 0 0 0 0 0
 music mirror
-clare 3 -6.8 0
-actor desiris desiris -3 -6.8 0
+!lived clare 3 -6.8 0
+?lived clare 1.5 -6.6 0
+!lived actor desiris desiris -3 -6.8 0
+?lived actor desiris desiris -1.5 -6.6 0
 actor mad mad 0 -1.4 180
 walker 4.4 -2.4 200
 camera 10.5 .42 0 -3.6
@@ -4105,14 +4111,36 @@ bars 1
 sew 1 1.8
 wait 1.6
 heed mad
-say mad [surprised] DR. MAD | DR. MAD : Awake? Nobody wakes! It was PERFECT! | Réveillées ? Personne ne se réveille ! C'était PARFAIT !
-line [determined] Yes. That was the mistake. | Oui. C'était ça, l'erreur.
+!lived say mad [surprised] DR. MAD | DR. MAD : Awake? Nobody wakes! It was PERFECT! | Réveillées ? Personne ne se réveille ! C'était PARFAIT !
+?lived say mad [surprised] DR. MAD | DR. MAD : Awake? After a whole HOUR? Nobody comes back after an hour! | Réveillées ? Au bout d'une HEURE ? Personne ne revient au bout d'une heure !
+!lived line [determined] Yes. That was the mistake. | Oui. C'était ça, l'erreur.
 line [surprised] That voice... The man on the lake. You said that you wanted to help us. | Cette voix... L'homme du lac. Vous disiez que vous vouliez nous aider.
 say mad [grin>angry] DR. MAD | DR. MAD : The good suit! The sad eyes! "Forgive me"! I practise in front of a mirror! | Le beau costume ! Les yeux tristes ! « Pardonnez-moi » ! Je m'entraîne devant un miroir !
-say mad [calm] DR. MAD | DR. MAD : But she was happy in there! I have the figures! | Mais elle était heureuse, là-dedans ! J'ai les chiffres !
+!lived say mad [calm] DR. MAD | DR. MAD : But she was happy in there! I have the figures! | Mais elle était heureuse, là-dedans ! J'ai les chiffres !
+?lived say mad [grin] DR. MAD | DR. MAD : Well, come on! Scream! They all scream! A whole life in one hour, and then NOTHING! It drives them MAD! | Eh bien, allez-y ! Hurlez ! Ils hurlent tous ! Une vie entière en une heure, et puis PLUS RIEN ! Ça les rend FOUS !
+?lived wait 1.8
+?lived line [surprised] My hands. They do not hurt any more. | Mes mains. Elles ne me font plus mal.
+?lived wait .5
+?lived say desiris [surprised] DESIRIS | DESIRIS : Your hair is red. | Tu as les cheveux roux.
+?lived line [surprised] You are standing up. | Tu es debout.
+?lived wait 1.3
+?lived say mad [surprised] DR. MAD | DR. MAD : ...They are not screaming. Why are they not SCREAMING? | ...Elles ne hurlent pas. Pourquoi est-ce qu'elles ne HURLENT pas ?
+?lived say desiris [calm] DESIRIS | DESIRIS : We have had time to get used to it. | On a eu le temps de s'y faire.
+?lived move desiris -.5 -5.0 1.7
+?lived wait 1.0
+?lived line [determined] Behind me. | Derrière moi.
+?lived walk .7 -4.2
+?lived say desiris [cold] DESIRIS | DESIRIS : No. You, behind. | Non. Toi, derrière.
+?lived wait .9
+?lived line [surprised] ...Sorry. It is a habit. | ...Pardon. C'est l'habitude.
+?lived say desiris [shy] DESIRIS | DESIRIS : ...Yes. With me too. | ...Oui. Moi aussi.
+?lived wait .6
+?lived say mad [grin>angry] DR. MAD | DR. MAD : Stop LOOKING at each other! It is in none of my notes! | Mais arrêtez de vous REGARDER ! Ce n'est dans aucune de mes notes !
 wait .5
-say desiris [sad] DESIRIS | DESIRIS : I was at home. | J'étais chez moi.
-say desiris [angry>determined] DESIRIS | DESIRIS : He took it from me. He is mine, Clare. | Il me l'a pris. Il est à moi, Clare.
+!lived say desiris [sad] DESIRIS | DESIRIS : I was at home. | J'étais chez moi.
+?lived say desiris [calm] DESIRIS | DESIRIS : There was a child, over there. | Il y avait une enfant, là-bas.
+!lived say desiris [angry>determined] DESIRIS | DESIRIS : He took it from me. He is mine, Clare. | Il me l'a pris. Il est à moi, Clare.
+?lived say desiris [cold>determined] DESIRIS | DESIRIS : I should like to have a word with you about her. | J'aimerais vous parler d'elle.
 move desiris -4.6 -2.6 4
 move mad 3.6 -2.2 2.4
 wait 1.9
@@ -4133,18 +4161,24 @@ hint2 Frozen, he is yours: ATTACK, then get away before he breaks the ice | Gel�
 hint2 A BOMB under its legs brings it down | Une BOMBE sous ses pattes la fait tomber
 hint2 The beam turns round the room: LEAP over it | Le rayon tourne autour de la pièce : BONDIS par-dessus
 barkdown clare CLARE | CLARE : Desiris! | Desiris !
-barkdown desiris DESIRIS | DESIRIS : He threw GLASS at me. | Il m'a lancé du VERRE dessus.
+!lived barkdown desiris DESIRIS | DESIRIS : He threw GLASS at me. | Il m'a lancé du VERRE dessus.
+?lived barkdown desiris DESIRIS | DESIRIS : Do not come! Look at him, not at me! | Ne viens pas ! Regarde-le, lui, pas moi !
 barkdown desiris DESIRIS | DESIRIS : I am not hurt. I am offended. | Je ne suis pas blessée. Je suis vexée.
-arcanahp 15 mad mad/fury THE RED BUTTON / THE WORST WINTER | LE BOUTON ROUGE / LE PIRE HIVER
-barkhp 15 mad DESIRIS | DESIRIS : Get away from him, Clare. And away from ME. | Écarte-toi de lui, Clare. Et de MOI.
-arcanahp 9 mad mad/fury THE RED BUTTON / THE WORST WINTER | LE BOUTON ROUGE / LE PIRE HIVER
-arcanahp 4 mad mad/fury THE RED BUTTON / THE WORST WINTER | LE BOUTON ROUGE / LE PIRE HIVER
+!lived arcanahp 15 mad mad/fury THE RED BUTTON / THE WORST WINTER | LE BOUTON ROUGE / LE PIRE HIVER
+?lived arcanahp 15 mad mad/desiris THE RED BUTTON / WINTER, VERY CALMLY | LE BOUTON ROUGE / L'HIVER, TRÈS CALMEMENT
+!lived barkhp 15 mad DESIRIS | DESIRIS : Get away from him, Clare. And away from ME. | Écarte-toi de lui, Clare. Et de MOI.
+?lived barkhp 15 mad DESIRIS | DESIRIS : My ice sees nobody, Clare. Please. Go farther away. | Ma glace ne voit personne, Clare. S'il te plaît. Va plus loin.
+!lived arcanahp 9 mad mad/fury THE RED BUTTON / THE WORST WINTER | LE BOUTON ROUGE / LE PIRE HIVER
+?lived arcanahp 9 mad mad/desiris THE RED BUTTON / WINTER, VERY CALMLY | LE BOUTON ROUGE / L'HIVER, TRÈS CALMEMENT
+!lived arcanahp 4 mad mad/fury THE RED BUTTON / THE WORST WINTER | LE BOUTON ROUGE / LE PIRE HIVER
+?lived arcanahp 4 mad mad/desiris THE RED BUTTON / WINTER, VERY CALMLY | LE BOUTON ROUGE / L'HIVER, TRÈS CALMEMENT
 hint2 When they both cast: his lightning runs in lines, her ice falls everywhere | Quand ils lancent leur sort tous les deux : ses éclairs vont en ligne, la glace de Desiris tombe partout
 barkheld mad DR. MAD | DR. MAD : Ice?! On my MACHINE?! Which button is it for ICE?! | De la glace ?! Sur ma MACHINE ?! C'est quel bouton, pour la GLACE ?!
 barkheld mad DR. MAD | DR. MAD : My legs! She has frozen my LEGS! | Mes pattes ! Elle a gelé mes PATTES !
 barkheld desiris DESIRIS | DESIRIS : He is stuck, Clare. STRIKE him! | Il est coincé, Clare. FRAPPE !
 barkheld mad DR. MAD | DR. MAD : Walk! WALK, I tell you! Nurse! NURSE! | Marche ! Mais MARCHE donc ! Infirmière ! INFIRMIÈRE !
-barkhp 17 mad DESIRIS | DESIRIS : Come DOWN from there! | DESCENDS de là !
+!lived barkhp 17 mad DESIRIS | DESIRIS : Come DOWN from there! | DESCENDS de là !
+?lived barkhp 17 mad DESIRIS | DESIRIS : Mind your knee! ...No. Nothing. | Attention à ton genou ! ...Non. Rien.
 barkhp 13 mad DESIRIS | DESIRIS : Push him towards ME. Not towards the wall. | Pousse-le vers MOI. Pas vers le mur.
 barkhp 7 mad DR. MAD | DR. MAD : Subjects do not COOPERATE! It is in none of my notes! | Des sujets ne COOPÈRENT pas ! Ce n'est dans aucune de mes notes !
 barkhp 3 mad DR. MAD | DR. MAD : You could go back! I kept the street warm for you! | Vous pourriez y retourner ! J'ai gardé la rue au chaud !
@@ -4202,16 +4236,25 @@ pose desiris idle 90
 camera 8.5 .36 -1.6 -3
 walk -2.4 -3.4
 face 60
-line [doubt] Do you feel better? | Tu te sens mieux ?
-say desiris [cold] DESIRIS | DESIRIS : No. | Non.
-wait .8
-say desiris [smile>smile] DESIRIS | DESIRIS : ...A little. | ...Un peu.
-move desiris -1.2 -1.9 1.1
-wait .6
-line [smile] We know each other's step, now. | On connaît le pas de l'autre, maintenant.
-wait .5
-line [calm] You're standing. | Tu es debout.
-say desiris [sad] DESIRIS | DESIRIS : Yes. | Oui.
+!lived line [doubt] Do you feel better? | Tu te sens mieux ?
+?lived line [worried] You are hurt. | Tu es blessée.
+?lived say desiris [surprised] DESIRIS | DESIRIS : No. You are. | Non. C'est toi.
+?lived wait .5
+?lived think She lifted her hand towards my cheek. Then she put it away. | Elle a levé la main vers ma joue. Puis elle l'a rangée.
+?lived wait 3.6
+?lived say desiris [shy] DESIRIS | DESIRIS : ...I was looking for my glasses. | ...Je cherchais mes lunettes.
+?lived line [calm] You do not wear any. | Tu n'en portes pas.
+?lived wait .6
+?lived say desiris [sad] DESIRIS | DESIRIS : No. | Non.
+!lived say desiris [cold] DESIRIS | DESIRIS : No. | Non.
+!lived wait .8
+!lived say desiris [smile>smile] DESIRIS | DESIRIS : ...A little. | ...Un peu.
+!lived move desiris -1.2 -1.9 1.1
+!lived wait .6
+!lived line [smile] We know each other's step, now. | On connaît le pas de l'autre, maintenant.
+!lived wait .5
+!lived line [calm] You're standing. | Tu es debout.
+!lived say desiris [sad] DESIRIS | DESIRIS : Yes. | Oui.
 sew 0 1.6
 wait 1.7
 # the lake again
@@ -4225,6 +4268,12 @@ bars 1
 sew 1 2.5
 wait 1.8
 line [calm] The same night. The snow hasn't even covered our footsteps. | La même nuit. La neige n'a même pas recouvert nos pas.
+?lived say desiris [calm] DESIRIS | DESIRIS : One hour. | Une heure.
+?lived wait 1.1
+?lived say desiris [surprised] DESIRIS | DESIRIS : Two sugars. | Deux sucres.
+?lived line [surprised] What? | Quoi ?
+?lived say desiris [shy] DESIRIS | DESIRIS : Nothing. | Rien.
+?lived wait .8
 say desiris [sad>sad] DESIRIS | DESIRIS : The man I loved crossed this lake to reach me. His name was Aiden. | L'homme que j'aimais a traversé ce lac pour me rejoindre. Il s'appelait Aiden.
 ?crash line [doubt] Aiden. The one on the frozen road? | Aiden. Celui de la route gelée ?
 ?crash say desiris [cold] DESIRIS | DESIRIS : There was no road. There was a lake. | Il n'y avait pas de route. Il y avait un lac.
@@ -4238,8 +4287,13 @@ say desiris [calm] DESIRIS | DESIRIS : I know. I will not thank you, and I will 
 wait .6
 say desiris [sad>sad] DESIRIS | DESIRIS : My hands are cold. | J'ai les mains froides.
 wait .8
-line [smile] And what had come back to you, about me? | Et ce qui t'était revenu, sur moi ?
-say desiris [shy] DESIRIS | DESIRIS : It was false. All of it. | C'était faux. Entièrement.
+!lived line [smile] And what had come back to you, about me? | Et ce qui t'était revenu, sur moi ?
+?lived line [sad] And Lou? | Et Lou ?
+!lived say desiris [shy] DESIRIS | DESIRIS : It was false. All of it. | C'était faux. Entièrement.
+?lived say desiris [sad] DESIRIS | DESIRIS : She never existed. | Elle n'a jamais existé.
+?lived line [sad] I know. | Je sais.
+?lived wait 1.2
+?lived say desiris [sad] DESIRIS | DESIRIS : She had her scarf. I looked. | Elle avait son écharpe. J'ai regardé.
 wait .7
 say desiris [shy] DESIRIS | DESIRIS : Go away. | Va-t'en.
 wait .5

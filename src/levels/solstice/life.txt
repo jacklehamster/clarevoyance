@@ -1,0 +1,706 @@
+# life.txt - A WHOLE LIFE (docs/specs/a-whole-life.md): whoever lies down on the bed of Clarisse's flat wakes up there, and again,
+# and again. Nobody says that it is possible, nobody asks for it. `life` is which morning it is (1 to 8), `eve` that the day is over,
+# `age` what they have become (their clothes, their hair: Director::aged). Every evening there are two ways: the bed, or the end of
+# the road. Rules of the user: NO WORD OF LOVE, nothing that names what they are for each other; it is seen in what they DO.
+# Deborah never admits that the town could be false, not even at the very end. Clare never says it either, and that is the point.
+
+# (`block sleep`, what happens on the bed, is in world.txt, just before the flat)
+place morning flat CLARISSE'S HOME | CHEZ CLARISSE
+build
+?eve named THAT EVENING | CE SOIR-LÀ
+!eve ?life==1 named THE NEXT MORNING | LE LENDEMAIN
+!eve ?life==2 named THE FIRST SNOW | LA PREMIÈRE NEIGE
+!eve ?life==3 named THREE YEARS LATER | TROIS ANS PLUS TARD
+!eve ?life==4 named TEN YEARS LATER | DIX ANS PLUS TARD
+!eve ?life==5 named THAT SUMMER | CET ÉTÉ-LÀ
+!eve ?life==7 named TWENTY YEARS LATER | VINGT ANS PLUS TARD
+!eve ?life==8 named MUCH LATER | BIEN PLUS TARD
+wear gown
+allow move
+music none
+let vinyl 0
+clare 4.6 1.0 270
+!eve ?life==1 gate 0 3.6 180 day1 : The market | Le marché
+!eve ?life==2 gate 0 3.6 180 day2 : The square | La grande place
+!eve ?life==3 gate 0 3.6 180 day3 : The dojo | Le dojo
+!eve ?life==4 gate 0 3.6 180 day4 : The pier | La jetée
+!eve ?life==5 gate 0 3.6 180 day5 : The beach | La plage
+!eve ?life==7 gate 0 3.6 180 day7 : Downstairs | En bas
+!eve ?life==8 gate 0 3.6 180 day8 : The road | La route
+?eve gate 0 3.6 180 roadout : Out, to the end of the road | Dehors, jusqu'au bout de la route
+actor bed gown 5.3 .4 0
+unseen bed
+actor record gown 5.6 -4.3 0
+unseen record
+actor hoop gown -5.9 .75 0
+unseen hoop
+?eve actor desiris wheel -3.15 .75 90
+?eve pose desiris play
+!eve actor desiris wheel 4.35 .35 80
+camera 7.8 .24 follow
+?eve wait .6
+?eve ?life==1 think Her lips are still swollen. She plays all the same. | Elle a encore les lèvres gonflées. Elle joue quand même.
+?eve ?life==2 think She has put my gloves to dry with hers. | Elle a mis mes gants à sécher avec les siens.
+?eve ?life==3 think I have the key of the dojo in my pocket. I keep checking that it is there. | J'ai la clef du dojo dans la poche. Je vérifie tout le temps qu'elle y est.
+?eve ?life==4 think She has unpacked her suitcase. I had not even seen that it was packed. | Elle a défait sa valise. Je n'avais même pas vu qu'elle était faite.
+?eve ?life==5 think There is sand in the bed, in the piano, in the tea. | Il y a du sable dans le lit, dans le piano, dans le thé.
+?eve ?life==7 think Three cups on the table. I put one away. | Trois tasses sur la table. J'en range une.
+!eve wait .1
+!eve allow
+!eve bars 1
+!eve fade 0 0 0 1 0
+!eve stance away
+!eve actor her gown 6.02 .60 0
+!eve pose her abed
+!eve noshadow her
+!eve camera 4.6 .30 5.0 .5
+!eve wait .7
+!eve fade 0 0 0 0 1.8
+!eve wait 2.6
+!eve ?life==1 line [shut] ...The snow. The lake. | ...La neige. Le lac.
+!eve ?life==1 line [surprised] The ceiling. | Le plafond.
+!eve ?life==1 say desiris [smile] DESIRIS | DESIRIS : You slept for twelve hours. You snore. | Tu as dormi douze heures. Tu ronfles.
+!eve ?life==1 line [worried] We are still here. | On est encore là.
+!eve ?life==1 say desiris [calm] DESIRIS | DESIRIS : Where should we be? | Où veux-tu qu'on soit ?
+!eve ?life==1 say desiris [smile] DESIRIS | DESIRIS : There were clothes in the cupboard. Yours fit you. Mine fit me. | Il y avait des habits dans l'armoire. Les tiens te vont. Les miens me vont.
+!eve ?life==1 say desiris [calm] DESIRIS | DESIRIS : Get up. I want strawberries. | Lève-toi. Je veux des fraises.
+!eve ?life==2 say desiris [calm] DESIRIS | DESIRIS : It is snowing. | Il neige.
+!eve ?life==2 line [surprised] Is it you? | C'est vous ?
+!eve ?life==2 say desiris [smile] DESIRIS | DESIRIS : No. It does it all by itself, here. | Non. Ici, ça tombe tout seul.
+!eve ?life==2 say desiris [calm] DESIRIS | DESIRIS : Take me to the lady with the wings. There is something I have to do. | Emmène-moi voir la dame aux ailes. J'ai quelque chose à faire.
+!eve ?life==3 say desiris [tired] DESIRIS | DESIRIS : You are late. The whole class is waiting for you. | Tu es en retard. Toute la classe t'attend.
+!eve ?life==3 line [smile] It is you who stopped the alarm. | C'est toi qui as éteint le réveil.
+!eve ?life==3 say desiris [smile] DESIRIS | DESIRIS : You were smiling. I waited for the end. | Tu souriais. J'ai attendu la fin.
+!eve ?life==4 say desiris [calm] DESIRIS | DESIRIS : There is a letter for me. | J'ai reçu une lettre.
+!eve ?life==4 line [calm] Is it good news? | Une bonne nouvelle ?
+!eve ?life==4 say desiris [sad] DESIRIS | DESIRIS : I will tell you at the sea. It is Sunday. | Je te dirai ça à la mer. C'est dimanche.
+!eve ?life==5 say desiris [surprised] DESIRIS | DESIRIS : You are still in bed? | Tu es encore au lit ?
+!eve ?life==5 line [worried] What time is it? | Il est quelle heure ?
+!eve ?life==5 say desiris [smile] DESIRIS | DESIRIS : The time at which everybody is on the beach but you. | L'heure où tout le monde est sur la plage, sauf toi.
+!eve ?life==7 say desiris [calm] DESIRIS | DESIRIS : She has made her bed. She never makes her bed. | Elle a fait son lit. Elle ne fait jamais son lit.
+!eve ?life==7 line [sad] It is today. | C'est aujourd'hui.
+!eve ?life==7 say desiris [tired] DESIRIS | DESIRIS : She said that we need not come down. | Elle a dit que ce n'était pas la peine de descendre.
+!eve ?life==7 line [calm] We are coming down. | On descend.
+!eve ?life==8 say desiris [calm] DESIRIS | DESIRIS : You took a long time to open your eyes. | Tu as mis longtemps à ouvrir les yeux.
+!eve ?life==8 line [shut] It was snowing. I was standing on a lake, and you were in front of me. | Il neigeait. J'étais debout sur un lac, et tu étais en face.
+!eve ?life==8 line [calm] You wanted to keep me there for ever. | Tu voulais me garder pour toujours.
+!eve ?life==8 wait .9
+!eve ?life==8 say desiris [smile] DESIRIS | DESIRIS : Well, that is done. | Eh bien, c'est fait.
+!eve ?life==8 wait 1.2
+!eve ?life==8 say desiris [calm] DESIRIS | DESIRIS : The weather is fine. Take me to see the fields. | Il fait beau. Emmène-moi voir les champs.
+!eve actor her gown 5.15 .70 270
+!eve pose her edge
+!eve wait 1.6
+!eve unseen her
+!eve stance nothing
+!eve clare 4.75 1.0 270
+!eve camera 7.8 .24 follow
+!eve wait .5
+!eve push desiris
+!eve bars 0
+!eve allow move
+?eve when talk bed
+use sleep
+end
+!eve when talk bed
+think I have only just got up. | Je viens de me lever.
+end
+?eve when talk hoop
+!life>=6 think The embroidery. I add three stitches to it, every evening. It is not finished. | La broderie. J'y ajoute trois points, chaque soir. Elle n'est pas finie.
+?life>=7 think It is finished. There are three of them on the road, now. | Elle est finie. Elles sont trois sur la route, maintenant.
+end
+?eve !vinyl when talk record
+let vinyl 1
+pose desiris idle
+sfx shoe
+music fall
+end
+?eve ?vinyl when talk record
+let vinyl 0
+sfx shoe
+music none
+pose desiris play
+end
+explore
+
+# 1. strawberries: what she remembered of herself was true
+place day1 stalls THE MARKET | LE MARCHÉ
+build
+wear gown
+allow move
+clare 0 3.4 180
+gate 0 6.0 180 morning : Home | Chez nous
+actor desiris wheel 0 2.6 180
+push desiris
+actor fruit citye -6.6 -1.5 90
+actor flowers cityb 6.6 -2.7 -90
+actor books cityd -6.6 -7.8 90
+actor guitarist busker 2.7 -13.3 -20
+actor buyer citya -1.8 -12 0
+fly buyer -1.9 5 -1.9 -35 0 30
+camera 9.4 .13 follow 1.2
+!eve when talk fruit
+bars 1
+say fruit [smile] The fruit seller | Le marchand de fruits : The two of the seventh floor! In real clothes! Taste, taste! | Les deux du septième ! Avec de vrais habits ! Goûtez, goûtez !
+say desiris [calm] DESIRIS | DESIRIS : Strawberries. They make my lips swell. I should like to know whether it is true. | Des fraises. Elles me font gonfler les lèvres. Je voudrais savoir si c'est vrai.
+line [worried] And if it is? | Et si c'est vrai ?
+say desiris [calm] DESIRIS | DESIRIS : Then all the rest is, too. | Alors tout le reste l'est aussi.
+wait 1.8
+say desiris [surprised] DESIRIS | DESIRIS : ...They are sweet. | ...C'est sucré.
+wait 1.6
+line [surprised] Your lips! | Vos lèvres !
+say desiris [smile] DESIRIS | DESIRIS : Hah! I thold you tho! | Ha ! Ve te l'avais dit !
+wait .6
+think She laughed until she cried. I have never seen anybody so happy to be ill. | Elle a ri aux larmes. Je n'ai jamais vu quelqu'un d'aussi content d'être malade.
+bars 0
+let eve 1
+hint Home is behind you | La maison est derrière toi
+end
+!eve when talk flowers
+say flowers The flower seller | La fleuriste : You are new here? No? It's funny, I'd have said so. | Vous êtes nouvelles ? Non ? C'est drôle, j'aurais dit que si.
+end
+?eve when talk flowers
+say flowers The flower seller | La fleuriste : Is she all right, your friend? Give her this. It does nothing, but it's pretty. | Ça va, votre amie ? Donnez-lui ça. Ça ne soigne rien, mais c'est joli.
+end
+when talk books
+say books The bookseller | Le bouquiniste : I have a new one, with a murder in a lift. Page ten, I leave it blank for you. | J'en ai un nouveau, avec un meurtre dans un ascenseur. La page dix, je vous la laisse blanche.
+end
+explore
+
+# 2. the slope of the museum: she goes up alone, and Clare has to keep her hands in her pockets
+place day2 square THE SQUARE | LA GRANDE PLACE
+build
+snows .8
+wear gown
+allow move
+clare 0 -22.6 180
+gate 15.3 -20 -90 morning : Home | Chez nous
+actor desiris wheel 0 -23.4 180
+push desiris
+actor guide cityb 6.6 -28.6 -60
+actor sitter cityd -9.0 -27.6 60
+camera 9.0 .15 follow 1.5
+wait .1
+allow
+bars 1
+wait 1.4
+say desiris [calm] DESIRIS | DESIRIS : Stop here. Take your hands away. | Arrête-toi là. Enlève tes mains.
+line [worried] It is steep. And there is snow on it. | Ça monte. Et il y a de la neige.
+say desiris [calm] DESIRIS | DESIRIS : I know. I have been looking at it since the first day. | Je sais. Je la regarde depuis le premier jour.
+push nothing
+camera 11.6 .12 .5 -32.4 1.3
+move desiris 0 -31.4 1.5
+wait .8
+walk 1.3 -26.4
+face 200
+wait 5.4
+move desiris 0 -34.6 .7
+wait 4.4
+sfx slip
+move desiris 0 -31.9 1.9 back
+wait .5
+walk .9 -28.0
+face 190
+line [surprised] Deborah! | Attention !
+wait 1.4
+say desiris [tired] DESIRIS | DESIRIS : Don't you move. | Toi, tu ne bouges pas.
+think My hands are in my pockets. They do not want to stay there. | J'ai les mains dans les poches. Elles ne veulent pas y rester.
+wait .8
+move desiris 0 -36.2 .75
+wait 5.8
+wait 1.2
+move desiris 0 -41.6 .8
+wait 7.0
+sfx bell
+wait .5
+actor desiris wheel 0 -41.6 0
+bars 0
+allow move
+camera 9.0 .16 follow 1.5
+hint {walk}: go up to her | {walk} : monte la rejoindre
+near 0 -40.4 1.6
+allow
+bars 1
+clare .95 -40.6 235
+actor desiris wheel -.35 -41.5 25
+camera 4.8 .12 .3 -41 2.4
+say desiris [smile] DESIRIS | DESIRIS : Well? | Alors ?
+wait .5
+line [smile] You have frost in your hair, Deborah. | Tu as du givre dans les cheveux.
+wait 1.1
+say desiris [surprised] DESIRIS | DESIRIS : You have never called me that. | Tu m'as dit « tu ».
+line [surprised] Ah. | Ah.
+wait .9
+say desiris [shy] DESIRIS | DESIRIS : My hands are cold. | J'ai les mains froides.
+think I gave her my gloves. She kept them on until the spring. | Je lui ai donné mes gants. Elle les a gardés jusqu'au printemps.
+wait 2.6
+actor desiris wheel 0 -40.0 0
+clare 0 -40.8 0
+push desiris
+bars 0
+let eve 1
+allow move
+camera 9.0 .16 follow 1.5
+hint Home is on the right, after the lady with the wings | La maison est à droite, après la dame aux ailes
+when talk guide
+say guide The guide | La guide : Nobody ever goes up alone in the snow. I was counting with you. | Personne ne monte seul quand il neige. Je comptais avec vous.
+end
+when talk sitter
+say sitter The old gentleman | Le vieux monsieur : I bet a coffee that she would do it. I drink alone, but I have won. | J'avais parié un café qu'elle y arriverait. Je bois seul, mais j'ai gagné.
+end
+explore
+
+# 3. Tom has grown up, and for the first time somebody touches her: she had not seen it coming, and she is glad
+place day3 dojo THE DOJO | LE DOJO
+build
+wear gown
+allow move
+clare 2.3 1.45 270
+gate 3.95 1.45 -90 morning : Home | Chez nous
+actor desiris wheel 1.7 1.45 270
+push desiris
+actor sensei sensei 2.7 -2.6 -60
+actor tom pupil -.72 -1.7 90
+actor pupil pupil -2.9 -2.5 70
+actor pupil2 pupil -3.1 -.7 95
+size pupil .76
+size pupil2 .72
+camera 7.6 .27 follow
+!eve when talk tom
+bars 1
+say tom [smile] Tom | Tom : Good evening! Today, I'll touch you. | Bonsoir ! Aujourd'hui, je vous touche.
+line [smile] You have been saying that for three years. | Tu dis ça depuis trois ans.
+fade 0 0 0 1 .4
+wait .5
+push nothing
+stance away
+actor desiris wheel 2.35 .55 250
+actor tom pupil -.72 -1.7 90
+actor her gi .72 -1.7 270
+camera 4.6 .13 0 -1.6 0
+fade 0 0 0 0 .5
+wait .7
+pose tom bow
+pose her bow
+wait 1.1
+pose tom guard
+pose her guard
+wait .8
+move tom -.36 -1.7 4 back
+pose tom strike
+sfx whoosh
+wait .18
+pose her block
+sfx mat
+wait .7
+move tom -.72 -1.7 3 back
+pose tom guard
+pose her guard
+wait .7
+move tom -.36 -1.7 4 back
+pose tom strike
+sfx whoosh
+wait .16
+pose her block
+sfx mat
+wait .6
+move tom -.72 -1.7 3 back
+pose tom guard
+pose her guard
+wait .35
+move tom -.34 -1.7 6 back
+pose tom strike
+sfx whoosh
+wait .12
+sfx mat
+shake .25
+pose her hurt
+move her 1.15 -1.7 3
+wait .5
+pose her sat
+sfx mat
+wait .8
+pose tom idle
+say tom [calm] Tom | Tom : I've touched you! ...Did I hurt you? | Je vous ai touchée ! ...Je vous ai fait mal ?
+wait .5
+line [surprised] I had seen nothing coming. | Je n'ai rien vu venir.
+wait .9
+line [smile] Nothing at all. | Mais rien du tout.
+say sensei [calm] The teacher | Le maître : In the old days, that made you sad. | Avant, ça te rendait triste.
+line [calm] In the old days, I always knew the end. | Avant, je connaissais toujours la fin.
+wait .5
+say sensei [smile] The teacher | Le maître : You will lock up. Here is the key. No, keep it. | Tu fermeras. Voilà la clef. Non, garde-la.
+fade 0 0 0 1 .5
+wait .6
+gone her
+stance nothing
+actor desiris wheel 1.6 1.45 270
+clare 2.2 1.45 270
+push desiris
+camera 7.6 .27 follow
+fade 0 0 0 0 .5
+wait .6
+say desiris [smile] DESIRIS | DESIRIS : You are going to have a blue cheek. | Tu vas avoir la joue bleue.
+line [smile] Yes! | Oui !
+bars 0
+let eve 1
+end
+?eve when talk tom
+say tom Tom | Tom : I won't sleep tonight. | Je ne vais pas dormir, ce soir.
+end
+when talk sensei
+!eve say sensei The teacher | Le maître : They hold themselves straight because you do. Go on, they are waiting. | Ils se tiennent droit parce que tu te tiens droit. Va, ils attendent.
+?eve say sensei The teacher | Le maître : Thirty years that I have had that key. My pocket feels light. | Trente ans que j'avais cette clef. Ma poche est toute légère.
+end
+explore
+
+# 4. a room four streets away, and a step that is no longer there
+place day4 pier THE PIER | LA JETÉE
+build
+wear gown
+allow move
+clare 0 -18.6 180
+gate 0 -15.4 180 morning : Home | Chez nous
+actor desiris wheel 0 -19.4 180
+push desiris
+actor angler cityd 1.5 -26.4 70
+actor runs citye -1.3 -22 180
+size runs .78
+fly runs -1.3 -17 -1.3 -52 0 13
+camera 10.5 .10 follow 1.9
+when talk angler
+!eve say angler The angler | Le pêcheur : You two again. Every Sunday, whatever the weather. | Encore vous deux. Tous les dimanches, par tous les temps.
+!eve say desiris [calm] DESIRIS | DESIRIS : She likes the sea. | Elle aime la mer.
+!eve line [surprised] It is you who like the sea. | C'est toi qui aimes la mer.
+!eve say angler The angler | Le pêcheur : Been married long? | Mariées depuis longtemps ?
+!eve line [surprised] Us? No! | Nous ? Non !
+!eve say desiris [shy] DESIRIS | DESIRIS : No. | Non.
+!eve say angler The angler | Le pêcheur : Ah. | Ah.
+?eve say angler The angler | Le pêcheur : I'm not saying anything any more. | Moi, je ne dis plus rien.
+end
+!eve when near 0 -34 2.4
+bars 1
+camera 6.4 .10 0 -34.6 .6
+wait 1.6
+say desiris [calm] DESIRIS | DESIRIS : They are giving me a room. Next to the music school. There are no steps. | On me donne une chambre. À côté de l'école de musique. Il n'y a pas de marches.
+wait 1.1
+line [calm] That is good. | C'est bien.
+say desiris [calm] DESIRIS | DESIRIS : That is what I told myself. | C'est ce que je me suis dit.
+wait 1.3
+line [sad] Is it far? | C'est loin ?
+say desiris [sad] DESIRIS | DESIRIS : Four streets. | Quatre rues.
+wait 1.6
+line [worried] I took the bathroom step away. Yesterday. With a hammer. | J'ai enlevé la marche de la salle de bain. Hier. Au marteau.
+wait .9
+say desiris [surprised] DESIRIS | DESIRIS : So that was the noise. | C'était donc ça, le bruit.
+wait 1.5
+say desiris [shy] DESIRIS | DESIRIS : Then there is no use in my going. | Alors ça ne sert à rien que je parte.
+line [shut] No. None. | Non. À rien.
+wait 1.0
+think She put her hand on mine, on the handle. It was cold. We did not talk about it. | Elle a posé sa main sur la mienne, sur la poignée. Elle était froide. On n'en a pas parlé.
+wait 5.2
+bars 0
+camera 10.5 .10 follow 1.9
+let eve 1
+end
+explore
+
+# 5. the beach, with everybody
+place day5 beach THE BEACH | LA PLAGE
+build
+wear gown
+allow move
+clare 0 6.2 180
+gate 0 8.0 180 morning : Home | Chez nous
+actor desiris wheel 0 5.4 180
+push desiris
+actor cashier cityb 0 -3.0 0
+actor sensei sensei -3.2 -1.6 60
+actor tom pupil -2.5 .3 90
+actor angler cityd 3.0 -1.7 -60
+actor books cityd -4.4 .2 80
+actor fruit citye 2.6 .2 -90
+actor flowers cityb 4.0 .6 -90
+actor icekid citye -3.4 1.6 110
+size icekid .84
+actor guitarist busker 4.9 -2.8 -40
+camera 11 .10 follow 1.5
+!eve when near 0 -.4 1.7
+allow
+bars 1
+fade 0 0 0 1 .4
+wait .5
+push nothing
+actor desiris wheel -.80 -1.55 75
+clare .62 -1.55 275
+camera 5.6 .13 0 -1.9 -.1
+fade 0 0 0 0 .5
+wait 1.4
+say cashier [smile] The lady at the till | La caissière : Ten years that I have been running after you two. "Miss! Your things!" | Dix ans que je vous cours après. « Mademoiselle ! Vos affaires ! »
+say cashier [calm] The lady at the till | La caissière : Clarisse Martin. Deborah Lambert. This time, have you got everything? | Clarisse Martin. Deborah Lambert. Cette fois, vous n'oubliez rien ?
+wait .6
+line [surprised] ...The rings. | ...Les bagues.
+say desiris [smile] DESIRIS | DESIRIS : Of course. | Évidemment.
+wait .8
+line [calm] Wait. I always have some thread on me. | Attends. J'ai toujours du fil sur moi.
+wait .6
+think Once round her finger. A knot, the one my father made. | Un tour autour de son doigt. Un nœud, celui de mon père.
+wait 3.8
+say desiris [surprised] DESIRIS | DESIRIS : It is blue. | Il est bleu.
+line [calm] It is the one that holds. | C'est celui qui tient.
+wait 1.2
+say cashier [worried] The lady at the till | La caissière : Now, somebody has to say yes. | Il faut que quelqu'un dise oui, maintenant.
+say desiris [shy] DESIRIS | DESIRIS : She has already said it. With a hammer. | Elle l'a déjà dit. Avec un marteau.
+wait .5
+say cashier [surprised] The lady at the till | La caissière : ...I'll write that down. | ...Je vais noter ça.
+sfx bell
+music sea
+wait .8
+say tom [smile] Tom | Tom : Make her dance! | Faites-la danser !
+say desiris [surprised] DESIRIS | DESIRIS : We do not know how. | On ne sait pas.
+fade 0 0 0 1 .3
+wait .35
+clare 0 -.2 180
+actor desiris wheel 0 -1.0 180
+push desiris
+actor cashier cityb .6 -3.4 0
+camera 9.0 .17 0 -.6 .4
+fade 0 0 0 0 .5
+bars 0
+allow move
+hint {walk}: turn round and round with her | {walk} : tourne avec elle
+wait 13
+hint
+bars 1
+allow
+say desiris [smile] DESIRIS | DESIRIS : My head is spinning. | J'ai la tête qui tourne.
+line [smile] Mine too. | Moi aussi.
+bars 0
+allow move
+camera 11 .10 follow 1.5
+let eve 1
+end
+?eve when talk angler
+say angler The angler | Le pêcheur : I had said nothing. | Moi, je n'avais rien dit.
+end
+?eve when talk cashier
+say cashier [smile] The lady at the till | La caissière : Go home. And take your shoes, they are over there. | Rentrez. Et prenez vos chaussures, elles sont là-bas.
+end
+?eve when talk sensei
+say sensei The teacher | Le maître : I do not cry. It is the sand. | Je ne pleure pas. C'est le sable.
+end
+explore
+
+# 6. a child, who only comes near when nobody looks at her
+place day6 flat SOMEBODY AT THE DOOR | QUELQU'UN À LA PORTE
+build
+wear gown
+allow move
+music none
+let lou1 0
+let lou2 0
+clare .4 .7 0
+actor desiris wheel -.9 .8 20
+actor lou citye .1 2.7 180
+size lou .62
+actor lady2 cityb 1.0 3.0 190
+actor hoop gown -5.9 .75 0
+unseen hoop
+camera 7.0 .22 follow
+wait .1
+allow
+bars 1
+wait 1.4
+say lady2 A lady with a file | Une dame avec un dossier : This is Lou. She does not talk much. That is all she has with her. | Voilà Lou. Elle ne parle pas beaucoup. C'est tout ce qu'elle a avec elle.
+say desiris [smile] DESIRIS | DESIRIS : Good morning, Lou. | Bonjour, Lou.
+wait .8
+move lou 3.7 2.1 3.2
+wait 1.3
+say lady2 A lady with a file | Une dame avec un dossier : ...I'll leave you. | ...Je vous laisse.
+gone lady2
+move desiris -2.6 1.0 1.4
+wait .8
+bars 0
+allow move
+!lou1 when near 3.7 2.1 2.0
+let lou1 1
+move lou -5.3 -2.7 3.6
+wait .9
+think She has run away. Like a bird. | Elle s'est sauvée. Comme un oiseau.
+end
+?lou1 !lou2 when near -5.3 -2.7 2.1
+let lou2 1
+move lou 2.7 -3.5 3.6
+wait .7
+say desiris [calm] DESIRIS | DESIRIS : Stop looking at her, Clare. Do something else. | Arrête de la regarder, Clare. Fais autre chose.
+hint The embroidery is still on the wall, near the piano | La broderie est toujours au mur, près du piano
+end
+?lou2 when talk hoop
+allow
+bars 1
+clare -5.0 .75 270
+camera 5.4 .20 -4.6 .9
+page hoop
+wait 1.0
+think The girl with the hat. I have never finished it. | La fille au chapeau. Je ne l'ai jamais finie.
+wait 2.6
+page off
+move lou -4.0 -1.0 1.1
+wait 5.6
+move lou -4.3 .1 .7
+wait 2.4
+say lou [calm] Lou | Lou : Who's the girl? | C'est qui, la fille ?
+wait .4
+line [surprised] ...Somebody I knew. | ...Quelqu'un que j'ai connu.
+say lou [worried] Lou | Lou : Where is she going? | Elle va où ?
+line [smile] Sit down. It is a long story. | Assieds-toi. C'est une longue histoire.
+fade 0 0 0 1 1.2
+wait 2.2
+line [calm] ...and on the lake there lived a lady of ice, who kept everybody. | ...et sur le lac, il y avait une dame de glace, qui gardait tout le monde.
+say lou [worried] Lou | Lou : Is she wicked? | Elle est méchante ?
+say desiris [calm] DESIRIS | DESIRIS : Very. | Très.
+line [smile] Her hands are cold, that is all. | Elle a froid aux mains, c'est tout.
+say lou [calm] Lou | Lou : And then? | Et après ?
+line [calm] Then they walked together, to the end of a road. | Après, elles ont marché ensemble, jusqu'au bout d'une route.
+say lou [worried] Lou | Lou : And they died? | Et elles sont mortes ?
+wait .7
+line [surprised] No. | Non.
+line [smile] They went home. | Elles sont rentrées chez elles.
+wait .8
+say lou [smile] Lou | Lou : ...Again. | ...Encore.
+wait 1.2
+camera 7.8 .24 follow
+stance nothing
+add life 1
+let eve 0
+let age 3
+go morning
+end
+explore
+
+# 7. she leaves. The man of the lift still presses the button
+place day7 lobby THE TOWER | LA TOUR
+build
+wear gown
+allow move
+clare 0 -4.0 0
+gate 0 -6.0 0 morning : Lift: 7th floor | Ascenseur : 7e étage
+actor desiris wheel 0 -3.2 0
+push desiris
+actor waits cityb -3.2 -3.6 120
+actor loug cityb .2 2.2 180
+camera 8.4 .20 follow
+when talk waits
+say waits Somebody waiting for the lift | Quelqu'un qui attend l'ascenseur : I press it every time. It still changes nothing. | J'appuie à chaque fois. Ça ne change toujours rien.
+end
+!eve when near .2 1.6 2.3
+allow
+bars 1
+camera 6.0 .15 .1 1.2 .2
+say loug [smile] Lou | Lou : I had said that you needn't come down. | J'avais dit que ce n'était pas la peine de descendre.
+say desiris [calm] DESIRIS | DESIRIS : We were passing by. | On passait.
+say loug [smile] Lou | Lou : In slippers? | En pantoufles ?
+wait .6
+say desiris [sad] DESIRIS | DESIRIS : Have you got your scarf? | Tu as ton écharpe ?
+say loug [calm] Lou | Lou : Yes. | Oui.
+line [worried] Have you got your scarf? | Tu as ton écharpe ?
+say loug [smile] Lou | Lou : YES. | OUI.
+wait .5
+say loug [calm] Lou | Lou : I'll be back on Sunday. I promise. | Je reviens dimanche. Je te promets.
+wait .7
+line [sad] Do not promise. Be on time, that is all. | Ne promets pas. Sois à l'heure, c'est tout.
+move loug .2 4.4 1.1
+wait 1.5
+move loug .2 3.9 .8
+wait .7
+say loug [sad] Lou | Lou : The girl with the hat. How does it end? | La fille au chapeau. Ça finit comment ?
+wait .6
+line [smile] I do not know. I have not seen the end yet. | Je ne sais pas. Je n'ai pas encore vu la fin.
+move loug .2 6.0 1.2
+wait 1.2
+gone loug
+sfx bell
+wait 1.6
+say desiris [calm] DESIRIS | DESIRIS : You are crying. | Tu pleures.
+line [shut] It is the draught. | C'est le courant d'air.
+bars 0
+allow move
+camera 8.4 .20 follow
+let eve 1
+end
+explore
+
+# 8. the line has been there all along
+place day8 outskirts THE ROAD | LA ROUTE
+build
+wear gown
+allow move
+clare 0 2.2 180
+actor desiris wheel 0 1.4 180
+push desiris
+camera 10.0 .09 follow 1.6
+!old1 when near 0 -9 3.4
+let old1 1
+say desiris [smile] DESIRIS | DESIRIS : It smells of cut grass. As on the first day. | Ça sent l'herbe coupée. Comme le premier jour.
+line [calm] There was nobody here. | Il n'y avait personne.
+say desiris [smile] DESIRIS | DESIRIS : There was you and me. | Il y avait nous.
+end
+!old2 when near .35 -26.6 6.8
+let old2 1
+allow
+bars 1
+camera 7.6 .13 follow
+wait .8
+line [calm] It is still there. | Il est toujours là.
+say desiris [calm] DESIRIS | DESIRIS : What is? | Quoi donc ?
+line [calm] The green line. At the end of the road. | Le trait vert. Au bout de la route.
+wait 1.0
+say desiris [surprised] DESIRIS | DESIRIS : Since when? | Depuis quand ?
+line [sad] Since the first day. I see it from the window, every morning. | Depuis le premier jour. Je le vois de la fenêtre, tous les matins.
+wait 1.6
+say desiris [surprised] DESIRIS | DESIRIS : You never told me anything. | Tu ne m'as jamais rien dit.
+line [smile] You were happy here. | Tu étais bien, ici.
+wait 1.8
+say desiris [shy] DESIRIS | DESIRIS : And you? | Et toi ?
+wait .7
+line [shut] So was I. | Moi aussi.
+wait 1.8
+say desiris [smile] DESIRIS | DESIRIS : There is no line, Clare. Go on, push. If there is nothing, you owe me an ice cream. | Il n'y a pas de trait, Clare. Vas-y, pousse. S'il n'y a rien, tu me dois une glace.
+line [smile] Strawberry. | À la fraise.
+bars 0
+allow move
+end
+?old2 when near .35 -31.9 1.6
+let lived 1
+allow
+sfx tear
+fade .2 1 .5 1 .25
+wait .4
+cross
+end
+explore
+
+# every evening before that one: the bed, or this
+place roadout outskirts THE END OF THE ROAD | LE BOUT DE LA ROUTE
+build
+wear gown
+allow move
+clare 0 5.2 180
+gate 0 7.6 180 morning : Home | Chez nous
+actor desiris wheel 0 4.4 180
+push desiris
+camera 10.5 .09 follow 1.6
+when near .35 -24 5.6
+bars 1
+line [worried] The green line. If I walk into it, there will be no other morning. | Le trait vert. Si j'entre dedans, il n'y aura pas d'autre matin.
+say desiris [calm] DESIRIS | DESIRIS : There is no line. It is late. Shall we go home? | Il n'y a pas de trait. Il est tard. On rentre ?
+bars 0
+end
+when near .35 -31.9 1.6
+allow
+sfx tear
+fade .2 1 .5 1 .25
+wait .4
+cross
+end
+explore

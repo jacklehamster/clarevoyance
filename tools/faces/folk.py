@@ -28,6 +28,7 @@ TRAITS = dict(
     guide=(dict(nose=.3), None), glacier=(dict(nose=.4), None), fruit=(dict(nose=.4), 'swept'), ducks=(dict(nose=.4), None), lovers=(dict(nose=.3), 'swept'), dino=(dict(nose=.2), 'bob'), cashier=(MIXED, None), flowers=(MIXED, None),
     child=(BLACK, None), champ=(BLACK, None), clerk=(BLACK, None), waiting2=(BLACK, 'curls'), slurp=(BLACK, 'close'), ballgame=(BLACK, 'curls'), mum=(BLACK, 'puff'), wants=(BLACK, 'puffs'), hosts=(BLACK, 'close'), early=(BLACK, None), torch=(BLACK, 'puff'), scissors=(BLACK, 'locs'), fiddler=(BLACK, None),
     phones=(dict(ASIAN, mono=.4), 'bob'), leash=(BLACK, 'close'), offduty=(BLACK, 'puff'), tourist=(dict(ASIAN, mono=.7), 'fringe'), crossword=(dict(nose=.4), None), sponge=({}, 'curls'),
+    lou=(MIXED, 'curls'), loug=(MIXED, 'curls'), tom=({}, 'fringe'),
     squint=(MIXED, 'curls'), popcorn=(MIXED, None), wheelman=(dict(nose=.3), None), boy=({}, 'fringe'), castle=({}, 'bob'))
 def hues(n, B0):
     """the body they share, in their own colours"""
@@ -64,9 +65,11 @@ WHO.update(
 WHO.update(
     han=dict(b='l', old=.35, jaw=5, down=0, tip=2, glasses='round', scarf='#3f7a6c', grey=.15), draws=dict(b='e', kid=1, glasses='round', jaw=-2), hosts=dict(b='a', old=.3, jaw=13, down=2, tip=8, beard=1, tie=0, scarf='#e0743c'), dino=dict(b='e', kid=1, freckles=34, jaw=5, band='#5a9a4c'),
     popcorn=dict(b='b', jaw=7, down=1, flower='#f0d048', loose=1), knows=dict(b='d', old=.9, jaw=2, down=5, glasses='square', beard=.5), quiet=dict(b='a', jaw=-4, down=6, tie=0, freckles=18, scarf='#5c7a9c'))
+# a whole life in the white city (life.txt)
+WHO.update(lou=dict(b='e', kid=1, jaw=-3, freckles=14), loug=dict(b='b', jaw=0, down=3, scarf='#4a6e9c', freckles=14), tom=dict(b='i', jaw=5, down=4, freckles=30))
 # Dr. Mad as he wants to be seen (end of chapter 7, chapter 8): the same man, the same tie, the same gold and the same green eyes, but combed, trimmed, grave
 WHO['doctor'] = dict(b='h', old=.55, jaw=-2, down=9, tip=-2, glasses='round', tache=.75)
-ASK = dict(doctor=['calm', 'worried', 'sad', 'smile', 'surprised'], cashier=['calm', 'smile', 'worried', 'sad', 'surprised'])      # the others: calm, smile
+ASK = dict(lou=['calm', 'smile', 'worried', 'surprised'], loug=['calm', 'smile', 'sad'], doctor=['calm', 'worried', 'sad', 'smile', 'surprised'], cashier=['calm', 'smile', 'worried', 'sad', 'surprised'])      # the others: calm, smile
 def enrol(g):
     """add them to the cast of faces.py, whose tools (g) they are drawn with"""
     globals().update({k: v for k, v in g.items() if not k.startswith('__')})
