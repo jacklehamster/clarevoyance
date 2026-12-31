@@ -152,8 +152,8 @@ The place of the logo (placement tool), the price, the date, the agreements, pla
 
 ## The calendar (the user said yes to 9 February 2027; it is entered on Steam)
 
-State on 31 December 2026: the store page is in the queue of the review (3 to 5 business days); build 27808566, Windows and Mac, is the one of the default branch.
-Before the build can be sent to review (up to 14 business days): the price, and five minutes played through Steam, both by the user.
+State on 31 December 2026: the store page is in the queue of the review (3 to 5 business days); build 27812549 (commit c90e443, the final version, with the cat; Windows and Mac) is the one of the default branch since that day; the request for its review is filled in, not sent: two declarations are for the author (the name is final; the game was tried through Steam on another PC). The price is set (6.99).
+The review of the build takes up to 14 business days; a newer build may be uploaded meanwhile, and afterwards.
 
 1. Now: the place of the logo, the planned date, then the store page goes to review. "Coming soon" for about four weeks: that is when people put it on their wishlist.
 2. Meanwhile: five minutes played through Steam, the price, then the build goes to review (the slowest step: start it early).
