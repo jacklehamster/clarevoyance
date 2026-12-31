@@ -6,7 +6,7 @@
 namespace sol {
 using namespace st;
 namespace {
-const float FIRST_PAGE = 9, MAKERS_PAGE = 10, MUSIC_PAGE = 18, PAGE_FADE = .8f, LINE_EVERY = .22f, LEAVE_AFTER = 3;   // seconds; the three pages take turns
+const float FIRST_PAGE = 9, MAKERS_PAGE = 10, MUSIC_PAGE = 18, DEMO_PAGE = 20, PAGE_FADE = .8f, LINE_EVERY = .22f, LEAVE_AFTER = 3;   // seconds; the three pages take turns
 struct Heard { const char *en, *fr; };
 // Who did what. The drawings are made by programs, but somebody looked at every hand and said what was wrong: that is art direction, and it is theirs.
 struct Maker { Heard what, who; };
@@ -19,9 +19,11 @@ static_assert(sizeof SONG_AT / sizeof *SONG_AT == SONG_COUNT && sizeof TAKE_AT /
 const V4 GOLDT{.93f, .72f, .38f, 1}, PALE{.95f, .94f, .90f, 1}, DIM{.62f, .68f, .82f, 1}, THREAD{.55f, .85f, 1, 1};
 V4 A(V4 c, float a) { c.w *= clamp(a, 0, 1); return c; }
 }  // namespace
+void Director::goesOn(Frame& f) { if (modeT > LEAVE_AFTER) text(f, 0, 24, 640, 660, demo ? tr("{strike} - Back to the title", "{strike} - Revenir au titre") : tr("{strike} - Continue", "{strike} - Continuer"), A(PALE, .75f + .25f * std::sin((float)now * 3)), 1); }
 void Director::creditsUi(Frame& f) {
     f.ui.push_back({0, 0, 1280, 720, 0, 0, 1, 1, {.004f, .007f, .03f, .72f * clamp(modeT * .5f, 0, 1)}, 1, 0});
-    const float t = std::fmod(modeT, FIRST_PAGE + MAKERS_PAGE + MUSIC_PAGE); const int page = t < FIRST_PAGE ? 0 : t < FIRST_PAGE + MAKERS_PAGE ? 1 : 2; const float u = t - (page > 0 ? FIRST_PAGE : 0) - (page > 1 ? MAKERS_PAGE : 0), out = clamp(((page == 0 ? FIRST_PAGE : page == 1 ? MAKERS_PAGE : MUSIC_PAGE) - u) / PAGE_FADE, 0, 1);
+    if (demo) { const float t = std::fmod(modeT, DEMO_PAGE + MAKERS_PAGE); if (t < DEMO_PAGE) { demoUi(f, t, clamp((DEMO_PAGE - t) / PAGE_FADE, 0, 1)); goesOn(f); return; } }   // the demo has no songs to name and no end: only what is ahead, then who made it
+    const float t = demo ? FIRST_PAGE + std::fmod(modeT, DEMO_PAGE + MAKERS_PAGE) - DEMO_PAGE : std::fmod(modeT, FIRST_PAGE + MAKERS_PAGE + MUSIC_PAGE); const int page = t < FIRST_PAGE ? 0 : t < FIRST_PAGE + MAKERS_PAGE ? 1 : 2; const float u = t - (page > 0 ? FIRST_PAGE : 0) - (page > 1 ? MAKERS_PAGE : 0), out = clamp(((page == 0 ? FIRST_PAGE : page == 1 ? MAKERS_PAGE : MUSIC_PAGE) - u) / PAGE_FADE, 0, 1);
     if (page == 1) { text(f, 2, 40, 640, 150, tr("WHO MADE IT", "QUI L'A FAIT"), A(PALE, u * 1.2f * out), 1); int i = 0;
         for (const Maker& m : MAKERS) { const float a = clamp((u - .6f - i * LINE_EVERY * 1.6f) * 1.4f, 0, 1) * out, y = 262 + i++ * 58.f; const std::string what = tr(m.what.en, m.what.fr); const float wide = text(f, 0, 22, 0, 0, what, {0, 0, 0, 0}); text(f, 0, 22, 612 - wide, y, what, A(DIM, a)); f.ui.push_back({636, y - 11, 8, 8, 0, 0, 1, 1, A(THREAD, a), 4, 0}); text(f, 1, 27, 668, y, tr(m.who.en, m.who.fr), A(PALE, a)); } }
     else if (page == 0) { const float s = u * .6f, a = clamp(s - .4f, 0, 1) * out;
@@ -35,5 +37,5 @@ void Director::creditsUi(Frame& f) {
     } else { text(f, 2, 40, 640, 150, tr("THE MUSIC", "LA MUSIQUE"), A(PALE, u * 1.2f * out), 1); text(f, 0, 22, 640, 186, tr("all of it by Vincent", "entièrement de Vincent"), A(GOLDT, (u - .3f) * 1.2f * out), 1);
         const int n = SONG_COUNT + TAKE_COUNT; for (int i = 0; i < n; i++) { const char* title = i < SONG_COUNT ? SONGS[i].title : TAKES[i - SONG_COUNT].title; const Heard& at = i < SONG_COUNT ? SONG_AT[i] : TAKE_AT[i - SONG_COUNT]; const float a = clamp((u - .7f - i * LINE_EVERY) * 1.4f, 0, 1) * out, y = 252 + i * 39.f;
             const float wide = text(f, 1, 25, 0, 0, title, {0, 0, 0, 0}); text(f, 1, 25, 612 - wide, y, title, A(PALE, a)); f.ui.push_back({636, y - 11, 8, 8, 0, 0, 1, 1, A(THREAD, a), 4, 0}); text(f, 0, 21, 668, y, tr(at.en, at.fr), A(DIM, a)); } }
-    if (modeT > LEAVE_AFTER) text(f, 0, 24, 640, 660, tr("{strike} - Continue", "{strike} - Continuer"), A(PALE, .75f + .25f * std::sin((float)now * 3)), 1); }
+    goesOn(f); }
 }  // namespace sol

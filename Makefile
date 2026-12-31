@@ -205,6 +205,26 @@ test-marks-solstice: $(SOL_CHAPTERS:%=test-marks-solstice-%)
 test-marks-solstice-%: test-solstice-%
 	@scripts/test_marks.sh ./$(SOL_BIN) $(TEST_DIR)/solstice/marks-$* 1 $(TEST_DIR)/solstice/$*.log
 
+# The demo, with its own files only: every chapter ends, every place can be visited, and nothing is asked for that it does not have.
+DEMO_CHAPTERS := 0 1 2 3 4
+DEMO_PLACES   := woods glade camp library market whale home
+DEMO_RUN      = cd $(DEMO) && SOL_BOT=1 SOL_EVERY=20 SOL_W=640
+DEMO_BAD      := missing\|story:\|world:\|too many sheets\|no statues
+test-demo-solstice: $(DEMO_CHAPTERS:%=test-demo-chapter-%) $(DEMO_PLACES:%=test-demo-place-%)
+	@echo "The demo can be finished"
+demo-files: $(SOL_BIN)
+	@python3 scripts/make_demo.py $(DEMO)
+test-demo-chapter-%: demo-files
+	@mkdir -p $(DEMO)/test/$*
+	@$(DEMO_RUN) SOL_SIDE=$(if $(filter 1,$*),1) SOL_ONE=1 SOL_CHAPTER=$* SOL_SHOTS=test/$* SOL_TIME=500 $(CURDIR)/$(SOL_BIN) > test/$*.log 2>&1
+	@tail -1 $(DEMO)/test/$*.log
+	@grep -q "finished=1 gl=0" $(DEMO)/test/$*.log && ! grep "$(DEMO_BAD)" $(DEMO)/test/$*.log
+test-demo-place-%: demo-files
+	@mkdir -p $(DEMO)/test/$*
+	@$(DEMO_RUN) SOL_PLACE=$* SOL_SHOTS=test/$* SOL_TIME=400 $(CURDIR)/$(SOL_BIN) > test/$*.log 2>&1
+	@tail -1 $(DEMO)/test/$*.log
+	@grep -q "finished=1 gl=0" $(DEMO)/test/$*.log && ! grep "$(DEMO_BAD)\|cannot reach" $(DEMO)/test/$*.log
+
 # Every noise at every edge of the screen: none may leave the game silent.
 test-sound-solstice: tests/sound/sound_solstice.cpp src/stage/synth.cpp src/stage/synth.h src/stage/songs.h src/stage/midi.h
 	@mkdir -p $(TEST_DIR)
@@ -348,6 +368,16 @@ $(WASM_OUT)/solstice.html: $(SOL_WOBJ) web/solstice.html web/pre.js $(wildcard a
 build-solstice-wasm: $(WASM_OUT)/solstice.html
 	python3 scripts/check_size.py $(PAGES_MAX) $(WASM_OUT)
 	python3 scripts/check_packed.py art/solstice $(WASM_OUT)/solstice.js
+
+# The free demo: the same program, fewer files (scripts/make_demo.py). It is a page of its own, ready to be zipped for itch.io.
+DEMO     := build/demo
+DEMO_WEB := $(DEMO)/web
+build-demo-solstice: $(SOL_WOBJ)
+	python3 scripts/make_demo.py $(DEMO)
+	@mkdir -p $(DEMO_WEB)
+	sed -e 's/<title>.*<.title>/<title>Clarevoyance: Solstice (demo)<\/title>/' -e '/id="back"/d' web/solstice.html > $(DEMO)/page.html
+	bash -c '$(EMSDK_ENV) && emcc $(SOL_WCXX) -sMIN_WEBGL_VERSION=2 -sMAX_WEBGL_VERSION=2 -sINITIAL_MEMORY=268435456 -sALLOW_MEMORY_GROWTH=1 -sSTACK_SIZE=1048576 --preload-file $(DEMO)/art@art --preload-file $(DEMO)/src@src --shell-file $(DEMO)/page.html --pre-js web/pre.js $(SOL_WOBJ) -o $(DEMO_WEB)/index.html'
+	python3 scripts/check_size.py $(PAGES_MAX) $(DEMO_WEB)
 
 run-wasm: build-wasm
 	bash -c '$(EMSDK_ENV) && emrun $(WASM_OUT)/stress.html'

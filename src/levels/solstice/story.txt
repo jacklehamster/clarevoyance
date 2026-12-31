@@ -2452,6 +2452,8 @@ allow
 bars 1
 camera 6.4 .30 2.6 .5
 line [tears] ...Papa? | ...Papa ?
+actor voice knot 4.6 .9 -90
+unseen voice
 say voice [calm>tears] THE VOICE | LA VOIX : Open the door, little one. I have brought you something. | Ouvre, petite. Je t'ai rapporté quelque chose.
 wait 1
 say mochi [cold>doubt] MOCHI | MOCHI : Your father never knocked. He hummed. | Ton père ne frappait jamais. Il chantonnait.

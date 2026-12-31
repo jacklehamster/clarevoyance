@@ -63,7 +63,7 @@ public:
     std::string where() const { return onTitle() ? "title" : (place.empty() ? std::string("road") : place) + " ch=" + std::to_string(chapter); }   // for the journal
     bool paused = false; int turned = 0;   // in eighths: how each place opens, to film it aslant (SOL_TURN)
     bool lowDuels = false;   // the fights seen from near the ground: a trial
-    int  refused = 0; bool finished = false;
+    int  refused = 0; bool finished = false; bool demo = false; int lastChapter() const;   // demo.cpp
     double now = 0, keysAt = -99;                // TAB: when the keys were changed, so that the screen says so
     void pace(bool last = false);   // pace.cpp: what happens to her, for scripts/pacing.py
     std::string status() const;
@@ -150,7 +150,7 @@ private:
     // a scene looked at from the ground (arcana.cpp), for as long as the story wants
     struct Lens { bool on = false; st::V3 at, to; float d = 4, dTo = 4, h = 1, hTo = 1, k = 0; } lens; bool slapLow = false; void lensLook(st::Frame& f); void thud(const Actor& a);
 
-    struct Page { std::string name; bool on = false, cut = false; float k = 0, t = 0; } page; void creditsUi(st::Frame& f); void pageUi(st::Frame& f);   // a drawing over the whole screen, still and silent (`page NAME`)
+    struct Page { std::string name; bool on = false, cut = false; float k = 0, t = 0; } page; void creditsUi(st::Frame& f); void demoUi(st::Frame& f, float u, float out); void goesOn(st::Frame& f); void pageUi(st::Frame& f);   // a drawing over the whole screen, still and silent (`page NAME`)
 
     // the journal: how each fight went, for whoever balances the game. main.cpp keeps it on this machine, and it is sent to nobody
     struct Tally { int hurts = 0, cuts = 0, refused = 0, leaps = 0, slips = 0, bombs = 0, sights = 0, arcanas = 0; double since = 0; } tally; void note(const char* what); void tell(const Ev& e); void theyStay(); std::string vigil; float vigilT = 0, vigilSecs = 0; size_t vigilPc = 0; bool stared() const { if (vigil.empty()) return false; for (const Enemy& e : w.e) if (e.on && e.knelt) return true; return vigilT < vigilSecs; }   // soldiers who only look (`vigil`)
