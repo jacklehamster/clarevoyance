@@ -1,0 +1,95 @@
+"""teaser.py second|door|nope en|fr OUT.mp4 - the three short films beside the trailer (the user asked for several, "sans gameplay ça va"; three advisers, then a choice):
+  second  ONE SECOND: only her face. She feels it, and one second later it happens; the third time we are not told what
+  door    THE DOOR: something knocks at night, with the voice of her father. It hums Knights, and the last note comes too late
+  nope    NOT LIKE THAT: she falls, refuses it, and the same second is played again; it stops when the dragon breathes in
+The scenes are tools/steam/teasers/*.txt, filmed by the program (TAKES/<name>.mp4 at 60 a second, <name>.raw what it sounds like). One film for both languages:
+the words are laid over it here. Nothing in them comes from after chapter 4. TUBE is tools/steam/sound.cpp, compiled; LOGO, SKY: the title and the sunset."""
+import sys, os, subprocess, tempfile
+import numpy as np
+from PIL import Image, ImageDraw, ImageFont, ImageFilter
+from scipy import signal
+what, LG, OUT = sys.argv[1:4]; FR = LG == 'fr'; E = os.environ; TAKES, TUBE, GAME, LOGO, SKY = (E[k] for k in ('TAKES', 'TUBE', 'GAME', 'LOGO', 'SKY')); HZ, D = 48000, tempfile.mkdtemp(); rng = np.random.default_rng(4)
+FONT = '/System/Library/Fonts/Supplemental/STIXTwoText.ttf'; SLANT = '/System/Library/Fonts/Supplemental/STIXTwoText-Italic.ttf'
+run = lambda *a, **k: subprocess.run([str(x) for x in a], check=True, **k)
+# ---- what is heard
+def raw(p): return signal.resample_poly(np.fromfile(p, np.float32).reshape(-1, 2), 160, 147).astype(np.float32)
+def tube(cues, secs):
+    open(D + '/c.txt', 'w').write('\n'.join(cues) + '\n'); run(os.path.abspath(TUBE), D + '/c.txt', D + '/o.raw', secs, cwd=GAME, stdout=subprocess.DEVNULL); return raw(D + '/o.raw')
+class Track:
+    def __init__(s, secs): s.a = np.zeros((int(secs * HZ) + HZ, 2), np.float32)
+    def put(s, x, at, gain=1, pan=0):
+        x = np.asarray(x, np.float32); x = np.stack([x, x], 1) if x.ndim == 1 else x; i = int(at * HZ); n = min(len(x), len(s.a) - i); s.a[i:i + n] += x[:n] * gain * np.array([min(1, 1 - pan), min(1, 1 + pan)], np.float32)
+def fade(x, a=.01, b=.01): x = x.copy(); n, m = int(a * HZ), int(b * HZ); x[:n] *= np.linspace(0, 1, n)[:, None] if x.ndim > 1 else np.linspace(0, 1, n); x[-m:] *= np.linspace(1, 0, m)[:, None] if x.ndim > 1 else np.linspace(1, 0, m); return x
+def low(x, f, o=2): return signal.sosfilt(signal.butter(o, f, 'low', fs=HZ, output='sos'), x, axis=0)
+def knock(hard=1.):                       # knuckles on thick wood: a few dull modes, and the room behind them
+    t = np.arange(int(.9 * HZ)) / HZ; x = sum(g * np.sin(2 * np.pi * f * (1 + rng.uniform(-.01, .01)) * t + rng.uniform(0, 1)) * np.exp(-t * d) for f, d, g in ((92, 16, 1.), (147, 22, .8), (231, 30, .55), (388, 46, .30), (610, 70, .16), (1130, 120, .07)))
+    x += low(rng.standard_normal(len(t)), 900 + 900 * hard) * np.exp(-t * 150) * 1.6; e = np.zeros(int(1.6 * HZ)); e[:len(x)] = x
+    for dt, g in ((.031, .22), (.047, .17), (.083, .12), (.127, .08), (.190, .05)): k = int(dt * HZ); e[k:k + len(x)] += low(x, 1400) * g
+    return e * .55 * hard
+def hum(notes, beat):                     # a man who hums, mouth shut, behind a door; notes: (beat, key, beats)
+    T = max(a + l for a, k, l in notes) * beat + 1; n = int(T * HZ); f = np.zeros(n); g = np.zeros(n); t = np.arange(n) / HZ
+    for a, k, l in notes: i, j = int(a * beat * HZ), int((a + l) * beat * HZ); f[i:] = 440 * 2 ** ((k - 69) / 12); g[i:j] = 1
+    k = int(.045 * HZ); f = np.convolve(np.pad(f, (k, k), 'edge'), np.ones(2 * k + 1) / (2 * k + 1), 'valid'); m = signal.windows.hann(int(.16 * HZ)); g = signal.fftconvolve(g, m / m.sum(), 'same')
+    slow = low(rng.standard_normal(n), 3) * 60; f = f * (1 + .006 * np.sin(2 * np.pi * 4.9 * t) + .002 * slow); ph = 2 * np.pi * np.cumsum(f) / HZ; x = sum(a * np.sin(q * ph) for q, a in ((1, 1.), (2, .42), (3, .16), (4, .10), (5, .03))) + low(rng.standard_normal(n), 500) * .10
+    x = low(x * g, 620, 3); w = np.zeros(n + HZ); w[:n] = x
+    for dt, q in ((.043, .25), (.071, .2), (.113, .14), (.171, .1), (.26, .06)): i = int(dt * HZ); w[i:i + n] += x * q
+    return w * .30
+def wind(secs):
+    n = int(secs * HZ); t = np.arange(n) / HZ; o = []
+    for c in range(2): a = rng.standard_normal(n); o.append(signal.sosfilt(signal.butter(2, (180, 520), 'band', fs=HZ, output='sos'), a) * (.5 + .5 * np.sin(2 * np.pi * t / 7.3 + c * .6) * np.sin(2 * np.pi * t / 4.1)) + low(a, 90) * 1.2)
+    return np.stack(o, 1) * .10
+# ---- what is read
+def words(t, x, y, size=64, italic=True, align='center', shade=.75):
+    im = Image.new('L', (1920, 1080)); f = ImageFont.truetype(SLANT if italic and os.path.exists(SLANT) else FONT, size); ImageDraw.Draw(im).multiline_text((x, y), t, font=f, fill=255, anchor='mm', align=align, spacing=18)
+    s = im.filter(ImageFilter.GaussianBlur(16)).point(lambda v: min(255, int(v * 2.6))); o = Image.new('RGBA', im.size, (8, 6, 24, 255)); o.putalpha(s.point(lambda v: int(v * shade))); p = Image.new('RGBA', im.size, (250, 242, 226, 255)); p.putalpha(im); o.alpha_composite(p); return o
+inp, fil, seg, laid = [], [], [], []
+def add(*a): inp.extend(str(x) for x in a); return sum(1 for x in inp if x == '-i') - 1
+def take(n, a, l, more=''): k = add('-ss', f'{a:.4f}', '-t', f'{l + .1:.4f}', '-i', f'{TAKES}/{n}.mp4'); fil.append(f'[{k}:v]setpts=PTS-STARTPTS,fps=60,tpad=stop_mode=clone:stop_duration=0.3,trim=0:{l:.4f},setpts=PTS-STARTPTS{more},setsar=1,format=yuv420p[v{len(seg)}]'); seg.append(l)
+def black(l): fil.append(f'color=c=0x04040a:s=1920x1080:r=60:d={l:.4f},setsar=1,format=yuv420p[v{len(seg)}]'); seg.append(l)
+def say(t, a, b, *w, i=.35, o=.35, **k): laid.append((words(t[FR], *w, **k), a, b, i, o))
+def still(p, l, zoom=.00022): k = add('-loop', 1, '-framerate', 60, '-t', f'{l:.3f}', '-i', p); fil.append(f"[{k}:v]zoompan=z='1.0+on*{zoom}':x='iw/2-iw/zoom/2':y='ih/2-ih/zoom/2':d=1:s=1920x1080:fps=60,trim=0:{l:.4f},setpts=PTS-STARTPTS,setsar=1,format=yuv420p[v{len(seg)}]"); seg.append(l)
+def title(at, l, line, wide=1180, gap=.3):         # the name, and one line under it
+    lo = Image.open(LOGO).convert('RGBA'); lo = lo.crop(lo.split()[3].point(lambda v: 255 if v > 90 else 0).getbbox()); lo = lo.resize((wide, int(lo.height * wide / lo.width)), Image.LANCZOS); o = Image.new('RGBA', (1920, 1080)); y = 500 - lo.height // 2; sh = Image.new('L', o.size); sh.paste(lo.split()[3], (960 - wide // 2, y + 6)); sh = sh.filter(ImageFilter.GaussianBlur(26)).point(lambda v: min(255, int(v * 1.5))); o.paste((14, 6, 40, 255), (0, 0), sh); o.alpha_composite(lo, (960 - wide // 2, y)); laid.append((o, at + gap, at + l + .1, .8, .01)); laid.append((words(line[FR], 960, y + lo.height + 96, 46, False), at + gap + 1.1, at + l + .1, .8, .01))
+DEMO = ('Play the free demo', 'Joue à la démo gratuite')
+
+if what == 'second':
+    F0, CUT = .9, 21.55                               # the film begins at F0; there it goes black, one second after her tears
+    L = CUT - F0; take('second', 0, L, ',fade=t=in:st=0:d=0.8'); black(2.2); q = L + 2.2; black(3.4); r = q + 3.4; black(5.8); T = r + 5.8; at = lambda s: s - F0
+    say(('She is\none second\nahead of you.', 'Elle a\nune seconde\nd’avance sur toi.'), at(2.2), at(5.7), 1575, 520, 72)
+    say(('She has never been wrong.', 'Elle ne s’est jamais trompée.'), q, q + 3.1, 960, 520, 72); title(r, 5.8, DEMO)
+    S = Track(T); g = raw(f'{TAKES}/second.raw'); n = int(at(20.55) * HZ); S.put(fade(g[:n], .8, .12), 0, 1.2); S.put(wind(at(20.55)) * .5, 0, 1); S.a[n:] = 0            # with her tears, everything is silent
+    S.put(tube(['0 music 0', '0.05 sfx 23 1'], 2), at(20.75), .9); S.put(tube(['0 music 0', '0.02 sfx 22 1', '.9 mood .6 0', '.9 music 10'], 5.8), r, 1); LOUD = -18
+if what == 'door':
+    F0 = 2.5; NIGHT = ",eq=brightness=-.015:contrast=1.06:saturation=.86,colorbalance=rs=-.05:bs=.09:rm=-.05:bm=.05"; DARK = NIGHT + ',vignette=PI/4.2'
+    c = 2.6; cuts = [(c, 5.0, 1), (c + 5, 2.6, 0), (c + 7.6, 4.4, 1), (c + 12, 4.6, 0), (c + 16.6, 6.4, 1), (c + 23, 2.8, 0), (c + 25.9, 1.3, 0), (c + 27.2, .9, 1)]; black(2.5); t = 2.5; at = []
+    for a, l, dark in cuts: at.append(t); take('door', a + .034 - F0, l - .034, DARK if dark else NIGHT); t += l - .034
+    end = t; black(2.0); r = t + 2.0; black(5.6); T = r + 5.6
+    say(('“Clare?\nIt is cold\nout here.”', '« Clare ?\nIl fait froid,\ndehors. »'), at[0] + 1.5, at[0] + 4.7, 1500, 470); say(('...Papa?', '...Papa ?'), at[1] + .75, at[1] + 2.5, 1575, 540, 76, i=.2, o=.1)
+    say(('“Open the door,\nlittle one. I have\nbrought you\nsomething.”', '« Ouvre, petite.\nJe t’ai rapporté\nquelque chose. »'), at[2] + .3, at[2] + 4.2, 1500, 470); say(('Your father\nnever knocked.', 'Ton père\nne frappait\njamais.'), at[3] + .3, at[3] + 2.5, 400, 520, 72, o=.15); say(('He hummed.', 'Il chantonnait.'), at[3] + 2.65, at[3] + 4.5, 400, 520, 72, i=.2, o=.1)
+    say(('One note\ntoo late.', 'Avec une note\nde retard.'), at[5] + .35, at[5] + 2.75, 400, 520, 72, o=.1); title(r, 5.6, DEMO)
+    S = Track(T); S.put(fade(wind(end), 1.2, .02), 0, 2.4); g = raw(f'{TAKES}/door.raw'); S.put(g[:int((end - 2.5) * HZ)], 2.5, 1.5)
+    for q, w in ((1.0, .9), (1.52, .85), (2.04, 1.)): S.put(knock(w), q, 1.25, .25)
+    S.put(hum([(0, 52, .8), (1, 52, .8), (2, 50, .5), (2.5, 48, .5), (4.35, 50, 2.0)], .86), at[4] + .7, .36, .2)          # Knights, as it is written (bar 26): the last note should have come at 3
+    S.put(tube(['0 music 0', '0.02 sfx 23 1'], 1.2), at[6] + .1, .8); S.put(knock(1.7), end - .02, 1.5, 0); S.a[int((end + 1.2) * HZ):] = 0; S.put(fade(wind(5.6), 1.5, 2) * .8, r, 1); S.put(tube(['0 music 0', '0.02 sfx 22 1'], 5.4), r, .8); LOUD = -22
+if what == 'nope':
+    # what the program writes in the picture is in one language: <name>f are the French takes
+    # the takes: from where in the program, when she dies, when time goes back, when it is over, where the second try is left
+    q = 'f' if FR else ''; LAKE, FIVE, DRAG = dict(n='lake' + q, f0=.5, a=.55, die=4.40, back=5.55, on=7.25, z=11.35), dict(n='five' + q, f0=2.9, a=3.0, die=7.36, back=8.51, on=10.21, z=16.8), dict(n='drag' + q, f0=31.0, a=31.35, z=33.2); STOP = 3.0
+    m = tube(['0 mood 1 0', '0 music 21'], 40)[int(.4 * HZ):]; p = 0.; T0 = 0; S = Track(60); t = 0.
+    for s in (LAKE, FIVE):
+        take(s['n'], s['a'] - s['f0'], s['z'] - s['a']); g = raw(f"{TAKES}/{s['n']}.raw"); S.put(fade(g[int((s['a'] - s['f0']) * HZ):int((s['z'] - s['f0']) * HZ)], .01, .03), t, .85); d, b, o = (t + s[k] - s['a'] for k in ('die', 'back', 'on'))
+        n = int((d - t) * HZ); S.put(fade(m[int(p * HZ):int(p * HZ) + n], .01, .02), t, 1); p += n / HZ; u = m[int(p * HZ):int((p + .5) * HZ)]; S.put(fade(low(u, 500), .01, .45), d, .9)       # it stops, as under water
+        l = o - b; u = m[int(max(0, p - 2 * l) * HZ):int(p * HZ)][::-1][::2]; S.put(fade(u, .25, .02), b, .55); e = t + s['z'] - s['a']; n = int((e - o) * HZ); S.put(fade(m[int(p * HZ):int(p * HZ) + n], .005, .005), o, 1); p += n / HZ; t = e
+    l = DRAG['z'] - DRAG['a']; take(DRAG['n'], DRAG['a'] - DRAG['f0'], l); g = raw(f'{TAKES}/{DRAG["n"]}.raw'); S.put(fade(g[int(.35 * HZ):int(2.2 * HZ)], .01, .005), t, .85); n = int(l * HZ); S.put(fade(m[int(p * HZ):int(p * HZ) + n], .005, .005), t, 1); p += l; t += l
+    f = D + '/f.png'; run('ffmpeg', '-v', 'error', '-y', '-ss', f"{DRAG['z'] - DRAG['f0'] - .017:.3f}", '-i', f'{TAKES}/{DRAG["n"]}.mp4', '-frames:v', 1, f); im = Image.open(f).convert('RGB'); q = np.asarray(im, float) / 255; y = q @ [.3, .59, .11]; q = (y[..., None] * .55 + q * .45) * [.84, .90, 1.34]; im = Image.fromarray((np.clip(q, 0, 1) * 255).astype(np.uint8)).resize((2880, 1620), Image.LANCZOS); im.save(f); still(f, STOP, .00035)       # the next second is held
+    say(('One second.\nWhat do you do?', 'Une seconde.\nTu fais quoi ?'), t + .55, t + STOP - .05, 960, 250, 84, i=.25, o=.05); S.put(tube(['0 music 0', '0.05 sfx 23 1', '1.05 sfx 23 1', '2.05 sfx 23 1'], 3), t + .1, 1.3); t += STOP
+    r = t; im = Image.open(SKY).convert('RGB').resize((2304, 1296), Image.LANCZOS); im.save(D + '/s.png'); still(D + '/s.png', 5.4); title(r, 5.4, DEMO, gap=.05); T = r + 5.4; S.put(fade(m[int(p * HZ):int((p + 5.4) * HZ)], .003, 1.8), r, 1); LOUD = -15
+# ---- put together
+fil.append(''.join(f'[v{i}]' for i in range(len(seg))) + f'concat=n={len(seg)}:v=1:a=0[w0]')
+for i, (im, a, b, fi, fo) in enumerate(laid):
+    x, y, *_ = q = im.getbbox(); im.crop(q).save(f'{D}/w{i}.png'); k = add('-loop', 1, '-framerate', 60, '-t', f'{b - a:.3f}', '-i', f'{D}/w{i}.png'); fil.append(f'[{k}:v]format=rgba,fade=t=in:st=0:d={fi}:alpha=1,fade=t=out:st={b - a - fo:.3f}:d={fo}:alpha=1,setpts=PTS+{a:.3f}/TB[t{i}]'); fil.append(f'[w{i}][t{i}]overlay={x}:{y}:eof_action=pass[w{i + 1}]')
+fil.append(f'[w{len(laid)}]fade=t=out:st={T - .8:.3f}:d=0.8[z]')
+S.a[:int(T * HZ)].tofile(D + '/a.raw')        # one gain for the whole film: silence must stay silence
+e = subprocess.run(['ffmpeg', '-hide_banner', '-f', 'f32le', '-ar', str(HZ), '-ac', '2', '-i', D + '/a.raw', '-af', 'ebur128', '-f', 'null', '-'], capture_output=True, text=True).stderr; I = float(e.rsplit('I:', 1)[1].split()[0]); print('was %.1f LUFS, wanted %d, highest %.2f' % (I, LOUD, abs(S.a).max()))
+k = add('-f', 'f32le', '-ar', HZ, '-ac', 2, '-i', D + '/a.raw'); fil.append(f'[{k}:a]volume={LOUD - I:.2f}dB,alimiter=limit=0.85:level=false:attack=2:release=80,afade=t=out:st={T - 1.2:.2f}:d=1.2[a]')
+run('ffmpeg', '-v', 'error', '-y', *inp, '-filter_complex', ';'.join(fil), '-map', '[z]', '-map', '[a]', '-c:v', 'libx264', '-preset', 'fast', '-crf', 19, '-maxrate', '13M', '-bufsize', '26M', '-pix_fmt', 'yuv420p', '-r', 60, '-c:a', 'aac', '-b:a', '256k', '-movflags', '+faststart', '-t', f'{T:.3f}', OUT); print(what, LG, 'length %.2f' % T, os.path.getsize(OUT) >> 20, 'MB')

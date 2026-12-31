@@ -1,0 +1,54 @@
+# THE DOOR: the night in the last house (chapter 4), told by the door and two faces. Nothing is written by the program: the words are laid over the film (teaser.py)
+chapter 4 THE DOOR | LA PORTE
+set plaza
+place wayroom house
+room -9 -3.4 4.6 9
+prop pane -1.6 -3.42 0 .9
+prop table -.2 -.3 0 1
+prop bowl -.72 -.05 0 1
+prop bowl .32 -.55 0 1
+prop bowl .30 .02 0 1
+prop chair -1.7 -.3 90
+prop chair 1.35 -.3 -90
+prop shelf 3.5 -3.1 0 .7
+prop door 4.62 .9 -90 .85
+build
+close cut
+music none
+lamps 0
+sew 1 .01
+stance away
+clare -3.4 .9 90
+actor mochi cat 2.7 1.0 90
+size mochi 1.1
+allow
+turn -1
+bars 0
+camera 5.2 .09 3.4 .9
+fade 0 0 0 1 .01
+wait 2.6
+fade 0 0 0 0 .5
+camera 4.3 .09 3.5 .9
+wait 5
+close clare worried 1.45 -5 -93 .8 .004
+wait .7
+close clare tears
+wait 1.9
+close off
+wait 4.4
+close cat cold 1.42 420 -60 .8 .004
+camera 3.6 .08 3.6 .9
+wait 4.6
+close off
+wait 6.4
+close cat sad 1.42 420 -60 .7 .004
+camera 2.7 .06 3.9 .9
+wait 2.8
+close off
+wait .1
+close clare surprised 1.45 -5 -93 .6 .004
+wait 1.3
+close off
+wait .9
+fade 0 0 0 1 .01
+wait 30

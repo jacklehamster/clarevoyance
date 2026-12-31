@@ -1,0 +1,64 @@
+# NOT LIKE THAT, 2: the lake of lava. On the third stone she waits, and it sinks; then she does not wait (SOL_BOT=4 SOL_LEARN=1)
+chapter 3 B | B
+set plaza
+place crater crater
+path 0 9 0 -8 2.4
+path 0 -8 13 -16 2.3
+path 13 -16 13 -32 2.3
+path 16.4 -24 16.4 -24 1.8
+path 13 -32 -4 -40 2.2
+path -6 -42 -6 -42 5.4
+path -6 -47 -6 -60 2.3
+path -6 -60 6 -68 2.2
+path 6 -72 6 -72 4.4
+path 6.1 -96.3 6.1 -96.3 3.0
+path 7.6 -124.5 7.6 -124.5 4.2
+path 7.6 -128 2 -140 2.3
+path 2 -143 2 -143 5.4
+path 0 -148 0 -162 2.3
+prop lava 6 -87 0 12.6
+prop lava 6 -100 0 14
+prop lava 7 -112 0 12.4
+prop lava -13 -26 0 6.5
+prop lava 24 -36 0 5.5
+prop lava -17 -54 0 7
+prop lava 12 -52 0 6
+prop lava -10 -132 0 7
+prop paws 1.1 -2.2 -170 1
+prop comb 17.1 -23.4 -60 1.5
+prop paws 7.6 -120.8 180 1
+prop singe -1.4 3 0 .8
+prop singe -8.6 -44.6 0 1.1
+prop singe 4 -141 30 1
+build
+stone 6 -79.2 1.12 96
+stone 8.5 -81.7 1.05 96
+stone 8.5 -85.1 1.05 96
+stone 6.1 -87.5 1.05 96
+stone 6.1 -90.9 1.05 96
+stone 1.8 -100.6 1.05 66
+stone 1.8 -104 1.0 66
+stone 4.2 -106.4 1.1 180
+stone 7.6 -106.4 1.05 150 240 0
+stone 10 -108.8 1.1 180
+stone 10 -112.2 1.05 150 240 110
+stone 7.6 -114.6 1.0 66
+stone 7.6 -118 1.05 66
+trap spool 11.9 -31.4 11.9 -14.6 440 0 7.5
+trap spool 14.1 -31.4 14.1 -14.6 440 220 7.5
+trap needles -7.8 -49.5 -4.2 -49.5 180 0
+trap needles -4.2 -52 -7.8 -52 180 60
+trap needles -7.8 -54.5 -4.2 -54.5 180 120
+trap needles -4.2 -57 -7.8 -57 180 0
+trap needles -7.8 -59.5 -4.2 -59.5 180 60
+trap beam 9.6 -87.6 3 -87.6 260 0 46
+trap beam 4.6 -104 -1.4 -104 260 130 46
+rest 8.8 -71.4
+sew 1 .01
+music none
+clare 8.0 -71.6 180
+camera 9.5 .36 follow
+fade 0 0 0 0 .01
+allow move strike bomb dash sight
+explore -160.4 0
+wait 30

@@ -1,0 +1,19 @@
+# NOT LIKE THAT, 1: five soldiers. She does not move, and falls; time goes back; the same second again, and this time she reads it (SOL_BOT=4 SOL_LEARN=2)
+chapter 1 A | A
+set road
+leap log -6.3 -34.6 6.3 -34.2
+leap rip -6.3 -45.4 6.3 -45.8
+sew 1 .01
+music none
+clare 0 -25 180
+camera 9.6 .34 follow
+fade 0 0 0 0 .01
+drill 1
+allow move strike bomb dash sight
+spawn guard -3 -28.5
+spawn guard 3 -28.5
+spawn guard -2 -31.5
+spawn lancer 2 -32
+spawn lancer 0 -30.5
+fight
+wait 30

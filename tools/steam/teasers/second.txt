@@ -1,0 +1,56 @@
+# ONE SECOND: only her face. She feels it, and one second later it happens. The third time we are not told what. (teaser.py; the words are laid over the film)
+chapter 2 ONE SECOND | UNE SECONDE
+set plaza
+place hamlet hamlet
+path 0 17 0 2 2.0
+path 0 -5 0 -5 6.6
+path 0 -11 0 -27 2.1
+prop house 6.6 6.2 -84 1.1
+prop house 7.4 -1.6 -80 1.1
+prop house 7.0 -9.6 -84 1
+prop house 1.2 -15 0 1.2
+prop house -4.6 -9.6 60 1
+prop lamp 3.9 9.4 -90
+prop lamp 4.3 3.4 -90
+prop lamp 4.3 -2.6 -90
+prop lamp 3.9 -8.0 -90
+prop lamp .4 -11.4 90
+prop lamp -.6 -4.0 90
+prop lamp -.9 2.6 90
+prop well 2.4 -6.4 0 .8
+build
+lamps 1
+sew 1 .01
+music none
+stance away
+clare 0 14 180
+allow
+bars 0
+camera 13 .10 1.2 4
+close clare shut 1.45 -5 -93 1 .004
+wait 1
+fade 0 0 0 0 1.2
+wait 5
+close clare calm
+wait 2.4
+close clare surprised
+wait 1
+lamps 0
+close clare surprised 1.45 -5 -93 .45
+wait 1.6
+close clare calm
+wait 2.2
+close clare smile
+wait 1
+close cat smug .98 742 60 1
+wait 2.6
+close cat off
+close clare calm
+wait 3.4
+close clare worried
+wait .35
+close clare tears
+wait 1.0
+fade 0 0 0 1 .01
+close off
+wait 12

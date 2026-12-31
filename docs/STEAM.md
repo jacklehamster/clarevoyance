@@ -121,6 +121,17 @@ Live-generated: none. Nothing is generated while one plays, and the game never g
 - `docs/steam/screenshots`: English, and `_french`. First the whale, then the ghosts, the scarecrow with his sickle, the twins.
 - `trailer_1920x1080.jpg`: the still of the trailers, the middle of `hero_3840x1240.png` (the one Steam picks by itself is dark, with nobody in it).
 - the trailer: `tools/steam/trailer.py` (its films are too big for the repository). The music is the game's own, Knights, in bars that do not repeat (136 to 167, then 200 to 207: the user found bars 176 and after repetitive), and it strikes as the sickle falls. Then silence: the man who is "not from here" says his two lines WHOLE, aloud (the user's idea), Clare answers him with a voice that she has IN THE TRAILER ONLY (the user found it odd that he spoke alone; `clare_<language>.mp3`, `tools/voices/clare.py`), and then the title. Never announce "two endings", here nor on the page: it is no strong point, only two ways at the end (the user). The user loves the silence and the end: keep them.
+- the thumbnails of the two trailers: `tools/steam/flag.py FOLDER` (the still, and a small sewn flag in the corner that YouTube leaves free: the user could not tell the two languages apart).
+- `demo/`: six pictures of the free demo, for the text of its page on itch.io (its theme hides the column of the screenshots). All of them come from chapters 0 to 4.
+
+### The short films
+
+The user asked for several more, "sans gameplay ça va". Three, of about half a minute each, in two languages (`tools/steam/teaser.py second|door|nope en|fr OUT.mp4`); their scenes are story files of their own (`tools/steam/teasers`, `SOL_STORY=`):
+- ONE SECOND (`second.txt`): only her face. She feels it, and one second later it happens; the last time we are not told what.
+- THE DOOR (`door.txt`): what follows them in chapter 4 has the voice of her father, and hums Knights with its last note too late. Its voice is read, never heard.
+- NOT LIKE THAT (`nope1.txt`, `nope2.txt`, `nope3.txt`): she falls, refuses it, and the same second is played again. `SOL_BOT=4 SOL_LEARN=n`: she stands still until that defeat, then fights well. It stops when the dragon breathes in.
+
+Rules: nothing on the modern world, nor who the King or the killer is, nor "two endings"; no platform and no date; few words. The command `close` shows a portrait as large as the picture; `bigsheet.py` (`F=2`) draws the sheet for it.
 
 ## What only the author can do
 

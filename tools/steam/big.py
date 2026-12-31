@@ -28,11 +28,13 @@ name, x, out = sys.argv[1:4]; MOD = name in b.MODERN
 if MOD: draw(name, dict(b.E[x])).save(out); print(out); sys.exit()
 R.GLOW[name] = R.build(name); R.NOW[0] = name; e = R.stare(name, x, dict(b.E[x]))
 if len(sys.argv) > 4: e.update(eval('dict(' + sys.argv[4] + ')'))
-im = draw(name, e); s, Z, parts, plain = R.GLOW[name]; z = lambda a: np.clip(N.zoom(a.astype(float), F, order=1, grid_mode=True, mode='nearest'), 0, None)
+im = draw(name, e, bool(os.environ.get('TALK'))); s, Z, parts, plain = R.GLOW[name]; z = lambda a: np.clip(N.zoom(a.astype(float), F, order=1, grid_mode=True, mode='nearest'), 0, None)
 R.GLOW[name] = (N.gaussian_filter(z(s), F * .5), None, {k: N.gaussian_filter(z(v), F * .35) for k, v in parts.items()}, None)
 H, W = b.H * F, b.W * F; R.YY, R.XX = [g / F for g in np.mgrid[0:H, 0:W].astype(np.float32)]
+if name == 'cat': R.STARS = np.array(Image.fromarray((R.STARS * 255).clip(0, 255).astype(np.uint8)).resize((W, H), Image.BICUBIC), float) / 255
 if name == 'desiris': R.FROST = np.array(Image.fromarray((R.FROST * 255).clip(0, 255).astype(np.uint8)).resize((W, H), Image.BICUBIC), float) / 255
 q = R.rim; R.rim = lambda al, dx, dy, r=2.: q(al, dx * F, dy * F, r * F)
 src = inspect.getsource(R.light).replace('(-8, 78)', f'({-8*F}, {78*F})').replace('iterations=4', f'iterations={4*F}').replace(', .8), 0, 1); dark', f', {.8*F}), 0, 1); dark')
+src = src.replace('float) > 127) * 1.; g = (h', f'float) > 127) * 1.; h = (N.zoom(h, {F}, order=1, grid_mode=True, mode="nearest") > .5) * 1.; g = (h')      # the hat of the cat
 if os.environ.get('ALONE'): src = src.replace("if name == 'clare':", "if False:")
 exec(src, R.__dict__); R.light(name, im).save(out); print(out)
