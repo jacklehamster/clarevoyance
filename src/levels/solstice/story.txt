@@ -425,6 +425,7 @@ fade 0 0 0 1 1.0
 wait 1.2
 turn 0
 stance nothing
+let feat_balcony 1
 end
 
 # TOO LATE (the user's idea, src/solstice/late.cpp): what whoever dies for good after the White City sees. These two lines are said by the kind man, nobody else speaks.
@@ -685,6 +686,7 @@ wait 2.6
 sew 0 2.2
 fade 0 0 0 1 1.6
 wait 1.8
+let feat_catend 1
 theend
 wait 5
 catends
@@ -6664,6 +6666,7 @@ third line [surprised] I had seen nothing coming. | Je n'ai rien vu venir.
 third wait .7
 third say she [shy] DESIRIS | DESIRIS : Neither had I. | Moi non plus.
 third wait 1.6
+third let feat_third 1
 wait 1.5
 # ... and one more room, for whoever never took anything
 ?untouched bars 1
@@ -6747,6 +6750,7 @@ wait 1.5
 ?untouched wait .8
 ?untouched sew 0 2.4
 ?untouched wait 2.6
+?untouched let feat_untouched 1
 credits
 
 # ---------------------------------------------------------------- after the credits (the user's idea): the King had no power, his crown did.

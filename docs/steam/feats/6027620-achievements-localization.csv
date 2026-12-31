@@ -1,0 +1,51 @@
+api_name,field,english,french
+EVE,name,One Second Ahead,Une seconde d'avance
+EVE,description,"Finish ""The Eve"".",Termine « La veille ».
+ROAD,name,Straight On,Tout droit
+ROAD,description,"Finish ""The Road"".",Termine « La route ».
+CAPTAIN,name,The Chain,La chaîne
+CAPTAIN,description,"Finish ""The Lanternman's Village"".",Termine « Le village du Lanternier ».
+SORCERER,name,The Finger and the Eyes,Le doigt et les yeux
+SORCERER,description,"Finish ""The Man with the Cat"".",Termine « L'homme au chat ».
+WAY_HOME,name,Nobody Says a Word,Personne ne dit rien
+WAY_HOME,description,"Finish ""The Way Home"".",Termine « Le chemin de la maison ».
+HANDS,name,Look at the Snow,Regarde la neige
+HANDS,description,"Finish ""The Hands of God"".",Termine « Les mains de Dieu ».
+GARDEN,name,"Sleep, Both of You","Dormez, toutes les deux"
+GARDEN,description,"Finish ""The Garden under the City"".",Termine « Le jardin sous la ville ».
+LAKE,name,The First Snowflake,Le premier flocon
+LAKE,description,"Finish ""The Lake"".",Termine « Le lac ».
+CITY,name,The Way Out,La sortie
+CITY,description,The road went on a little longer.,La route continuait encore un peu.
+BRIDGE,name,"Little Doll, Little Doll","Petite poupée, petite poupée"
+BRIDGE,description,"Finish ""The Bridge"".",Termine « Le pont ».
+LIAR,name,Two Chairs,Deux chaises
+LIAR,description,"Finish ""The One Who Lies"".",Termine « Celui qui ment ».
+CLOCKWORK,name,No Next Second,Pas de seconde d'après
+CLOCKWORK,description,"Finish ""The One Who Cannot Lie"".",Termine « Celle qui ne peut pas mentir ».
+SOLSTICE,name,The Longest Night,La nuit la plus longue
+SOLSTICE,description,"Finish ""Solstice"".",Termine « Solstice ».
+NORTH,name,North,Le Nord
+NORTH,description,Finish the story.,Termine l'histoire.
+IN_TIME,name,In Time,À temps
+IN_TIME,description,You saw a house on fire. You ran.,Tu as vu une maison en feu. Tu as couru.
+UNHURT,name,One Second Is Enough,Une seconde suffit
+UNHURT,description,Win a great duel without losing a life.,Gagne un grand duel sans perdre une seule vie.
+BALCONY,name,From Up There,Vu d'en haut
+BALCONY,description,See the great field from the mill.,Regarde le grand champ depuis le moulin.
+H_LANTERN,name,The Lantern,La lanterne
+H_LANTERN,description,It went out by itself.,Elle s'est éteinte toute seule.
+H_CAT,name,He Noticed,Il l'a remarqué
+H_CAT,description,Cats notice everything.,Les chats remarquent tout.
+H_NOBODY,name,Nobody Saw Anything,Personne n'a rien vu
+H_NOBODY,description,She is very good with a sword.,Elle est très forte à l'épée.
+H_DOOR,name,"No, Thank You",Non merci
+H_DOOR,description,Nothing was missing.,Il ne manquait rien.
+H_LIFE,name,A Little Longer,Encore un peu
+H_LIFE,description,There was no hurry.,Rien ne pressait.
+H_SNOW,name,Neither Had I,Moi non plus
+H_SNOW,description,It was snowing.,Il neigeait.
+H_SEA,name,Happy Holidays,Bonnes vacances
+H_SEA,description,The water was good.,Elle était bonne.
+H_GUARD,name,Stubborn,Têtue
+H_GUARD,description,They kept getting up.,Ils n'arrêtaient pas de se lever.

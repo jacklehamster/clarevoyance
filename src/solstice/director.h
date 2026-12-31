@@ -44,6 +44,7 @@ void royalClip(const Enemy& e, float t, float her, st::Sprite& s, const char*& c
 const float DYING_TIME = 1.15f;   // seconds between her fall and the moment when time goes back
 class Director {
 public:
+    std::vector<std::string> earned; void feats(); bool mayTell() const;   // the achievements (feats.h)
     bool botEats = false, botReads = false; std::vector<std::string> journal; std::string build;   // what main.cpp keeps on this machine (Director::note); when this program was made
     std::string gallery;   // two portraits to look at, for tests: name:expression,name:expression
     bool load(const char* path);

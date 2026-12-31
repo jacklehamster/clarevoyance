@@ -55,6 +55,7 @@
 //   A line starting with "north", "home" or "third" only runs in that ending (third: behind her, for whoever has `lived` in the White City).
 //   ?var !var ?var>=n before a line: only if so. Gates, side places, puzzles and games: see places.cpp
 #include "director.h"
+#include "feats.h"
 #include <algorithm>
 #include <cmath>
 #include <cstdio>
@@ -295,7 +296,7 @@ bool Director::exec(const Cmd& c) {
     else if (o == "ending") { enterWait(W_ENDING); return false; }
     else if (o == "theend") endAt = now;
     else if (o == "thetitle") { title(); return false; }
-    else if (o == "credits") { if (var("catgoes")) vars["bell"] = 1;   /* the small door of the dungeon (cat.cpp) */ mode = M_CREDITS; modeT = 0; finished = true; resume = 0; mark = Bookmark(); synthMusic(TUNE_KNIGHTS_END); return false; }
+    else if (o == "credits") { if (var("catgoes")) vars["bell"] = 1;   /* the small door of the dungeon (cat.cpp) */ if (!hisGame()) vars["feat_end"] = 1; mode = M_CREDITS; modeT = 0; finished = true; resume = 0; mark = Bookmark(); synthMusic(TUNE_KNIGHTS_END); return false; }
     else if (bool go = true; placeCmd(c, go)) return go;
     else fprintf(stderr, "story: unknown command '%s'\n", o.c_str());
     return true; }
@@ -329,6 +330,10 @@ void Director::theyStay() { int n = 0; for (Enemy& e : w.e) if (e.on && !e.frien
 void Director::note(const char* what) {
     int held = 0, hp = 0; for (uint32_t g = giftsNow(); g; g &= g - 1) held++; for (const Enemy& e : w.e) if (e.on && !e.lie && !e.friendly() && e.kind != K_MAN && e.st != E_DEAD) hp += e.hp;
     char b[420]; snprintf(b, sizeof b, "%s ch=%d at=%s:%.0f,%.0f step=%d who='%s' secs=%.0f deaths=%d hurts=%d cuts=%d refused=%d leaps=%d slips=%d bombs=%d sights=%d arcanas=%d gifts=%d hp=%d/%d foe=%d", what, chapter, place.empty() ? "road" : place.c_str(), w.p.x, w.p.z, (int)savePc, bossEn.c_str(), now - tally.since, deathsHere, tally.hurts, tally.cuts, tally.refused, tally.leaps, tally.slips, tally.bombs, tally.sights, tally.arcanas, held, w.p.hp, hpMax, hp); journal.push_back(b); if (bot) printf("NOTE %s\n", b); }
+// The achievements (feats.h): earned as soon as it is true, but told to Steam, which shows them in a corner, only when nothing is broken by it:
+// never in a fight, in a scene, nor in the white city, where NOTHING may say that it is a game. They wait until one is out.
+void Director::feats() { for (const Feat& f : FEATS) { if (std::find(earned.begin(), earned.end(), f.id) != earned.end()) continue; if (f.var ? var(f.var) < f.at : unlocked < f.at) continue; earned.push_back(f.id); if (bot) printf("FEAT %s\n", f.id); } }
+bool Director::mayTell() const { return mode == M_CREDITS || mode == M_TITLE || (mode == M_PLAY && !set.look.real && barsTo < .5f && waitFor != W_FIGHT && waitFor != W_LINE); }
 void Director::tell(const Ev& e) {
     switch (e.k) { case EV_HURT: tally.hurts++; break; case EV_HIT: tally.cuts++; break; case EV_CLINK: case EV_CLANG: tally.refused += e.a != 99; break; case EV_DASH: tally.leaps++; break; case EV_SLIP: tally.slips++; break; case EV_THROW: tally.bombs++; break; case EV_SIGHT_ON: tally.sights++; break; case EV_DEATH: note("defeat"); break; default: break; } }
 
@@ -431,7 +436,7 @@ void Director::waitStep(const Keys& k, const Input& in) {
     case W_WALK: waitT -= DT; if (std::hypot(w.p.x - walkX, w.p.z - walkZ) < .15f || waitT <= 0) waitFor = W_NONE; break;
     case W_FIGHT: if (!vigil.empty()) { bool woken = false; for (const Enemy& e : w.e) woken |= e.on && !e.friendly() && !e.knelt && (e.st != E_IDLE || e.dazed()); if (woken) { vigilT = vigilSecs; for (Enemy& e : w.e) if (e.on && !e.friendly() && e.st == E_IDLE) { e.st = E_ENTER; e.t = 0; } }
             else { const bool early = vigilT > vigilSecs / 2; vigilT -= DT; if (early && vigilT <= vigilSecs / 2) { thinkEn = cmds[vigilPc].en; thinkFr = cmds[vigilPc].fr; thinkT = vigilSecs / 2; } if (vigilT <= 0) { vars[vigil] = 1; theyStay(); if (bot) printf("VIGIL %s\n", vigil.c_str()); vigil.clear(); } } }
-        if (w.foes() <= fightLeft || w.truce) { if (bot) printf("FIGHT ch=%d pc=%zu %.1f s, %d deaths\n", chapter, pc, now - fightSince, deathsHere); note("won"); waitFor = W_NONE; foughtAt = now; canRewind = false; hintT = std::min(hintT, .5f); hintEn.clear(); hintFr.clear(); slipEn.clear(); slipFr.clear(); nextHints.clear(); for (int q = 0; q < 2; q++) { tagEn[q].clear(); tagFr[q].clear(); } bossEn.clear(); hpBarks.clear(); fallNow.clear(); w.lies = 0; for (Enemy& e : w.e) if (e.on && e.lie) e.st = E_DEAD; for (Shot& s : w.s) s.on = 0; for (Haz& h : w.h) if (h.kind != H_HOLE) h.on = 0; for (Bomb& q : w.o) q.on = 0; for (Cut& q : w.c) if (q.foe) q.on = 0; if (w.p.sight) w.p.sight = 0; w.p.hp = (int16_t)(hpMax = baseHp()); if (setId == SET_ROAD) { w.b.z0 = boundsBack[0]; w.b.z1 = boundsBack[1]; } deathsHere = 0; marks.clear(); } break;
+        if (w.foes() <= fightLeft || w.truce) { if (bot) printf("FIGHT ch=%d pc=%zu %.1f s, %d deaths\n", chapter, pc, now - fightSince, deathsHere); if (!w.cat.on) { if (!bossEn.empty() && !tally.hurts && !deathsHere) vars["feat_unhurt"] = 1; if (chapter == 12 && var("kinglost") >= GUARD_LOST) vars["feat_guard"] = 1; } note("won"); waitFor = W_NONE; foughtAt = now; canRewind = false; hintT = std::min(hintT, .5f); hintEn.clear(); hintFr.clear(); slipEn.clear(); slipFr.clear(); nextHints.clear(); for (int q = 0; q < 2; q++) { tagEn[q].clear(); tagFr[q].clear(); } bossEn.clear(); hpBarks.clear(); fallNow.clear(); w.lies = 0; for (Enemy& e : w.e) if (e.on && e.lie) e.st = E_DEAD; for (Shot& s : w.s) s.on = 0; for (Haz& h : w.h) if (h.kind != H_HOLE) h.on = 0; for (Bomb& q : w.o) q.on = 0; for (Cut& q : w.c) if (q.foe) q.on = 0; if (w.p.sight) w.p.sight = 0; w.p.hp = (int16_t)(hpMax = baseHp()); if (setId == SET_ROAD) { w.b.z0 = boundsBack[0]; w.b.z1 = boundsBack[1]; } deathsHere = 0; marks.clear(); } break;
     case W_SLIP: if (slips > 0 || rushes >= 6) { waitFor = W_NONE; canRewind = false; hintEn.clear(); hintFr.clear(); hintT = 0; } break;      // through a blow; or she has clearly found the key
     case W_ENDING: if ((w.p.z < FORK_Z && std::fabs(w.p.x) > FORK_SIDE) || w.p.z < FORK_END) { north = w.p.x < 0 ? 1 : 2; fork = false; waitFor = W_NONE; } else if (var("lived") && w.p.z > FORK_BACK) { north = 3; fork = false; waitFor = W_NONE; } break;
     case W_EXPLORE: if (travelT <= 0 && (stayFor.empty() || var(stayFor)) && (w.p.z < reachZ || (exitAt.y > 0 && std::hypot(w.p.x - exitAt.x, w.p.z - exitAt.z) < EXIT_R))) { exitAt = {}; stayFor.clear(); waitFor = W_NONE; canRewind = false; hintEn.clear(); hintFr.clear(); hintT = 0; gates.clear(); rules.clear(); } break;

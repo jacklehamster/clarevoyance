@@ -262,3 +262,4 @@ side place, and goes through every gate of the road) and `tests/test_solstice.cp
 | S131 | The tall caps | chapter 4, after the valley; `SOL_MARK="4 place 3 0 0 0 0 0"`; `aLeapGoesUpOneStorey` | Mochi runs after a she-cat; one leaps from cap to cap, the camera goes up; she carries him down. |
 | S132 | The secret of the cat | `docs/specs/the-cat.md`; `make test-cat-solstice` | Chapter 3: stand still, and never wound him: they make peace and he goes with her. Finish with him, and a small door in the dungeon lets one play the cat, chapters 0 to 4, nine lives. |
 | S133 | The chair turns on the spot | the White City; `theChairTurnsOnTheSpot` | Clare walks round behind it; it only rolls the way it faces, and goes through nothing. |
+| S134 | The achievements of Steam | `make feats`; `FEAT` in the log of the bot (all 25 seen on 31 December 2026) | 25, nine of them hidden; never shown in the White City, in a scene or in a fight; nothing without Steam. |

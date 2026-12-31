@@ -1,0 +1,26 @@
+"api_name (required, unique; the name your game passes to the API)",setid (optional; the id of a set that already exists),"permission (one of Client, GameServer, OfficialGameServer)",spoiler (true or false),archived (true or false),"progress_stat_name (optional; the name of a stat that already exists, blank for no progress bar)","progress_stat_min (number, no lower than the stat's own min)","progress_stat_max (number, above min and no higher than the stat's own max)"
+EVE,,Client,false,false,,0,0
+ROAD,,Client,false,false,,0,0
+CAPTAIN,,Client,false,false,,0,0
+SORCERER,,Client,false,false,,0,0
+WAY_HOME,,Client,false,false,,0,0
+HANDS,,Client,false,false,,0,0
+GARDEN,,Client,false,false,,0,0
+LAKE,,Client,false,false,,0,0
+CITY,,Client,true,false,,0,0
+BRIDGE,,Client,false,false,,0,0
+LIAR,,Client,false,false,,0,0
+CLOCKWORK,,Client,false,false,,0,0
+SOLSTICE,,Client,false,false,,0,0
+NORTH,,Client,false,false,,0,0
+IN_TIME,,Client,false,false,,0,0
+UNHURT,,Client,false,false,,0,0
+BALCONY,,Client,false,false,,0,0
+H_LANTERN,,Client,true,false,,0,0
+H_CAT,,Client,true,false,,0,0
+H_NOBODY,,Client,true,false,,0,0
+H_DOOR,,Client,true,false,,0,0
+H_LIFE,,Client,true,false,,0,0
+H_SNOW,,Client,true,false,,0,0
+H_SEA,,Client,true,false,,0,0
+H_GUARD,,Client,true,false,,0,0

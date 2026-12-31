@@ -369,6 +369,10 @@ VPY ?= python3
 voices:
 	$(VPY) tools/voices/make_voices.py $(MODELS) art/solstice
 
+# The achievements of the Steam version: words, pictures, and the check that the game knows the same ones
+feats: build-solstice
+	python3 tools/steam/feats.py
+
 bake: tools/bake/bake.cpp
 	@mkdir -p build
 	$(CXX) -std=c++17 -O3 -ffast-math -Wno-deprecated -o build/bake $< && ./build/bake art/solstice

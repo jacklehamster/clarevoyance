@@ -1,2 +1,7 @@
 build/
 .claude/settings.local.json
+
+# The library of Valve: never in this repository, which is public
+steam_api*.dll
+libsteam_api.*
+steamworks_sdk*
