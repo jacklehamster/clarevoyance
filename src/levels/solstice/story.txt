@@ -514,6 +514,96 @@ sew 0 1.1
 wait 1.1
 end
 
+# How the duel of chapter 3 ends. The usual way: the cat has been beaten.
+block manfinds
+music none
+allow
+bars 1
+wait .7
+fade 0 0 0 1 .5
+wait .6
+pose mochi hurt
+pose man alone
+move man .35 -2.4 99
+move mochi 1.75 -1.5 99
+clare -1.45 -1.7 100
+wait .25
+pose man alone -25
+pose mochi hurt -60
+low .15 -2.2 4.1 1.02
+camera 8 .34 .2 -2
+fade 0 0 0 0 .9
+wait 1.2
+# The user asked for it: Darius looks at his hands, and understands that there is no magic in them. Silence, hardly a word.
+say man [cold] DARIUS | DARIUS : Enough! I raise one finger, and it rains fire. | Assez ! Je lève un doigt, et il pleut du feu.
+pose man cast
+wait 1.8
+say man [doubt] DARIUS | DARIUS : ...Nothing is falling. | ...Rien ne tombe.
+line [sad] It never was you. The sorcerer is your cat. | Ça n'a jamais été vous. Le sorcier, c'est votre chat.
+pose man hands
+wait 1.4
+page man_c
+sfx heart
+wait 3.2
+page man_d
+sfx heart
+wait 2.6
+page off
+wait 1
+pose man knees
+wait .4
+sfx land
+wait 1.4
+say man [doubt] DARIUS | DARIUS : Four kingdoms knelt before me. And there is nothing in my hands. There never was. | Quatre royaumes se sont mis à genoux devant moi. Et il n'y a rien dans mes mains. Il n'y a jamais rien eu.
+wait .8
+pose mochi recover -60
+music lake
+say man [surprised] DARIUS | DARIUS : Kitty... all that time, it was you? | Minou... tout ce temps, c'était toi ?
+say mochi [cold] MOCHI | MOCHI : It was me. While people looked at you, nobody looked at the cat. | C'était moi. Pendant qu'on te regardait, personne ne regardait le chat.
+low off
+say mochi [smug] MOCHI | MOCHI : You were selling combs at a fair. With hair like that, I chose you at once. | Tu vendais des peignes, sur une foire. Avec des cheveux pareils, je t'ai choisi tout de suite.
+end
+# THE PEACE (the user's secret, catpeace.cpp): she never hurt the cat, and she did not move. She KNEW that he was the sorcerer, and did not have the heart. It is said here, once it is done, and nowhere before.
+block catspeaks
+music none
+allow
+bars 1
+wait .9
+pose man knees
+sfx land
+camera 9 .30 follow
+wait 1.8
+say man [doubt] DARIUS | DARIUS : Why... does nothing... touch you? | Pourquoi... est-ce que rien... ne te touche ?
+pose mochi idle
+move mochi clare 1.35 2.1
+wait 3.6
+move mochi clare 1.35 9
+camera 6.2 .24 follow
+wait .8
+say mochi [calm] THE CAT | LE CHAT : You knew. | Tu avais deviné.
+line [calm] From the beginning. He has a ghost. You have none. | Depuis le début. Lui, il a un fantôme. Pas vous.
+say mochi [surprised>calm] THE CAT | LE CHAT : You had a sword, and bombs. You never touched me. | Tu avais une épée, et des bombes. Tu ne m'as pas touché.
+line [sad] I did not have the heart. | Je n'ai pas eu le cœur.
+wait .7
+say mochi [calm>smile] MOCHI | MOCHI : ...Mochi. My name is Mochi. | ...Mochi. Je m'appelle Mochi.
+music lake
+camera 8.5 .30 follow
+say man [surprised] DARIUS | DARIUS : Kitty... you can talk? All that time, it was you? | Minou... tu parles ? Tout ce temps, c'était toi ?
+pose man hands
+wait 1.3
+page man_c
+sfx heart
+wait 2.6
+page man_d
+sfx heart
+wait 2.4
+page off
+wait .8
+pose man knees
+say man [doubt] DARIUS | DARIUS : There is nothing in my hands. There never was. | Il n'y a rien dans mes mains. Il n'y a jamais rien eu.
+say mochi [smug] MOCHI | MOCHI : You were selling combs at a fair. With hair like that, I chose you at once. | Tu vendais des peignes, sur une foire. Avec des cheveux pareils, je t'ai choisi tout de suite.
+end
+
 # ============================================================ 0. THE EVE
 # The dream first; then the neighbour's house, where Clare has lived since; her father's bombs, in the attic; a stairway inside the
 # wall; and what he built down there, THE LINING: machines that all strike one second after they have said so (`trap`, dungeon.cpp).
@@ -2023,53 +2113,10 @@ arcanahp 7 mochi man RAIN OF FIRE | PLUIE DE FEU
 barkhp 6 mochi THE CAT | LE CHAT : Four kingdoms, child! FOUR! | Quatre royaumes, petite ! QUATRE !
 barkhp 3 mochi DARIUS | DARIUS : Tremble! ...Are you all right, kitty? | Tremble ! ...Ça va, minou ?
 fight
-music none
-allow
-bars 1
-wait .7
-fade 0 0 0 1 .5
-wait .6
-pose mochi hurt
-pose man alone
-move man .35 -2.4 99
-move mochi 1.75 -1.5 99
-clare -1.45 -1.7 100
-wait .25
-pose man alone -25
-pose mochi hurt -60
-low .15 -2.2 4.1 1.02
-camera 8 .34 .2 -2
-fade 0 0 0 0 .9
-wait 1.2
-# The user asked for it: Darius looks at his hands, and understands that there is no magic in them. Silence, hardly a word.
-say man [cold] DARIUS | DARIUS : Enough! I raise one finger, and it rains fire. | Assez ! Je lève un doigt, et il pleut du feu.
-pose man cast
-wait 1.8
-say man [doubt] DARIUS | DARIUS : ...Nothing is falling. | ...Rien ne tombe.
-line [sad] It never was you. The sorcerer is your cat. | Ça n'a jamais été vous. Le sorcier, c'est votre chat.
-pose man hands
-wait 1.4
-page man_c
-sfx heart
-wait 3.2
-page man_d
-sfx heart
-wait 2.6
-page off
-wait 1
-pose man knees
-wait .4
-sfx land
-wait 1.4
-say man [doubt] DARIUS | DARIUS : Four kingdoms knelt before me. And there is nothing in my hands. There never was. | Quatre royaumes se sont mis à genoux devant moi. Et il n'y a rien dans mes mains. Il n'y a jamais rien eu.
-wait .8
-pose mochi recover -60
-music lake
-say man [surprised] DARIUS | DARIUS : Kitty... all that time, it was you? | Minou... tout ce temps, c'était toi ?
-say mochi [cold] MOCHI | MOCHI : It was me. While people looked at you, nobody looked at the cat. | C'était moi. Pendant qu'on te regardait, personne ne regardait le chat.
-low off
-say mochi [smug] MOCHI | MOCHI : You were selling combs at a fair. With hair like that, I chose you at once. | Tu vendais des peignes, sur une foire. Avec des cheveux pareils, je t'ai choisi tout de suite.
-line [angry] Who told you to stop me? What did he promise you? | Qui vous a dit de m'arrêter ? Qu'est-ce qu'il vous a promis ?
+!catfriend use manfinds
+?catfriend use catspeaks
+!catfriend line [angry] Who told you to stop me? What did he promise you? | Qui vous a dit de m'arrêter ? Qu'est-ce qu'il vous a promis ?
+?catfriend line [worried] Who told you to stop me? What did he promise you? | Qui vous a dit de m'arrêter ? Qu'est-ce qu'il vous a promis ?
 say mochi [calm>surprised] MOCHI | MOCHI : A man from the palace. I never saw his face. He promised to tell me where my family is. | Un homme du palais. Je n'ai jamais vu son visage. Il a promis de me dire où est ma famille.
 say mochi [sad>worried] MOCHI | MOCHI : They live on the back of an enormous creature that flies and never lands. One evening I got off, to rule a little. When I looked up, they were gone. | Elle vit sur le dos d'une bête énorme, qui vole et ne se pose jamais. Un soir, je suis descendu régner un peu. Quand j'ai levé les yeux, elle était partie.
 say mochi [cold>worried] MOCHI | MOCHI : That man has no magic. He finds out what each of us is most afraid to lose, and he uses it. That is how he holds us all. | Cet homme n'a aucune magie. Il trouve ce que chacun a le plus peur de perdre, et il s'en sert. C'est comme ça qu'il nous tient tous.
@@ -2699,6 +2746,10 @@ say mochi [calm>surprised] MOCHI | MOCHI : Listen, seer. The man who sends us al
 say mochi [calm>doubt] MOCHI | MOCHI : He guesses everything that people are going to do. In front of him, do something you have not decided yet. | Il devine tout ce que les gens vont faire. Devant lui, fais une chose que tu n'as pas encore décidée.
 say mochi [cold>worried] MOCHI | MOCHI : We shall drop you at the gates of the city. And if you come to a lake, beware of the witch who lives there: even the palace could not buy her. She has nothing left to lose. | On te déposera aux portes de la ville. Et si tu arrives à un lac, méfie-toi de la sorcière qui y vit : même le palais n'a pas pu l'acheter. Elle n'a plus rien à perdre.
 let mochi 2
+?catfriend say mochi [calm>surprised] MOCHI | MOCHI : And I am coming with you. | Et moi, je viens avec toi.
+?catfriend line [surprised] You have only just come home. | Vous venez à peine de rentrer.
+?catfriend say mochi [smug>smile] MOCHI | MOCHI : You could not even strike at a cat. Somebody has to look after you. | Tu n'as même pas pu frapper un chat. Il faut bien que quelqu'un veille sur toi.
+?catfriend let catgoes
 say c1 [smug>smile] AN OLD CAT | UNE VIEILLE CHATTE : Drink your milk first, child. | Bois ton lait d'abord, petite.
 sew 0 1.6
 wait 1.7
@@ -6143,7 +6194,8 @@ camera 7.2 .15 .3 -36.0 .7
 walk -.35 -35.5
 wait .5
 line [surprised] Mochi? | Mochi ?
-say mochi [calm>surprised] MOCHI | MOCHI : We were flying over. I smelled something. | On passait au-dessus. J'ai senti quelque chose.
+?catgoes say mochi [calm>surprised] MOCHI | MOCHI : I smelled something. | J'ai senti quelque chose.
+!catgoes say mochi [calm>surprised] MOCHI | MOCHI : We were flying over. I smelled something. | On passait au-dessus. J'ai senti quelque chose.
 pose mochi idle -60
 wait .7
 say mochi [sad>worried] MOCHI | MOCHI : It still smells of him. Under the snow. | Ça sent encore lui. Sous la neige.

@@ -324,6 +324,27 @@ void theCatIsTheWizard() {
     CHECK(won[0] <= 1); CHECK(won[1] >= 10);
 }
 
+// The secret of the cat (catpeace.cpp): whoever does not move at all is missed by everything, very near, until Darius has no breath left; one move, and it begins again from nothing and they aim at her again; the cat wounded once, even stunned by a bomb, and there is no peace in that fight.
+void whoeverStandsStill() {
+    int near = 0, falls = 0, peace = 0, stops = 0, fewest = 99; float closest = 9, turned = 9;
+    for (int seed = 1; seed <= 12; seed++) { auto make = [&] { World w; w.rng = seed * 7919; w.b.round = 10; w.p.x = (seed % 5 - 2) * 1.5f; w.p.z = seed % 3 * 2.f; w.mercy = 1; w.canBomb = 1; w.spawn(K_MAN, 0, -3); w.spawn(K_MOCHI, 0, -3, 20); return w; };
+        { World w = make(); int i = 0, hp = 0; bool rain = false; const int was = stops; float from = 0; for (; i < 60 * HZ && !w.truce; i++) { w.p.hp = std::max<int16_t>(w.p.hp, 3); const int blows = w.hurtsTaken; const uint8_t st = w.p.st; if (w.calm == CALM_FROM + 60) hp = w.hurtsTaken; if (w.calm >= CALM_RAIN && !rain) { rain = true; w.startGrand(K_MOCHI); }
+                std::vector<Ev> ev; w.step(Input(), &ev); if (w.calm > CALM_FROM + THREAD_WAIT + THREAD_TURN) { CHECK(w.hurtsTaken == blows); CHECK(!(w.p.st == P_HURT && st != P_HURT)); }
+                for (const Haz& h : w.h) if (h.on && h.kind == H_THREAD && std::fabs(h.z) < 1 && w.calm) { const float a = threadAngle(h), off = std::fabs((w.p.x - w.knotX) * std::cos(a) - (w.p.z - w.knotZ) * std::sin(a)); if (h.t == THREAD_TURN + 1) from = a; CHECK(off > .4f); if (h.t == 1 && w.rests == 1) { stops++; turned = std::min(turned, std::fabs(a - from)); CHECK(off < .75f); } }   // the red thread lies just beside her
+                for (const Ev& e : ev) if (e.k == EV_SLAM && w.calm > CALM_FROM + 60) { const float r = e.a == H_FIRE ? 1.1f : e.a == H_PAW ? .8f : PUSH_R, d = std::hypot(e.x - w.p.x, e.z - w.p.z) - r; falls++; near += d < .5f; closest = std::min(closest, d); CHECK(d > .1f); } }
+            fewest = std::min(fewest, stops - was); (void)hp; peace += w.spared && w.truce && w.e[1].hp == w.e[1].hpMax; CHECK(i < 60 * HZ); }
+        { World w = make(); for (int i = 0; i < 15 * HZ; i++) { w.p.hp = PLAYER_HP; w.step(Input(), nullptr); } CHECK(w.calm > CALM_FROM); Input one; one.mx = .6f; w.step(one, nullptr); CHECK(w.calm <= 1);   // one step
+          int hit = 0; for (int i = 0; i < 40 * HZ; i++) { Input in; if (i % (2 * HZ) == 0) in.strike = true; w.p.hp = PLAYER_HP; const int n = w.hurtsTaken; const bool up = w.p.st != P_HURT; w.step(in, nullptr); hit += w.hurtsTaken > n || (up && w.p.st == P_HURT); } CHECK(hit > 0); CHECK(!w.truce && !w.spared); }
+        { World w = make(); w.p.x = 0; w.p.z = 6; bool lies = false; for (int i = 0; i < 25 * HZ && !lies; i++) { w.p.hp = PLAYER_HP; w.step(Input(), nullptr); for (const Haz& h : w.h) lies |= h.on && h.kind == H_THREAD && std::fabs(h.z) < 1 && h.t == 1; } CHECK(lies);   // it lies there: one step, and it goes on
+          Input one; one.mx = .2f; const int n = w.hurtsTaken; w.step(one, nullptr); for (int i = 0; i < THREAD_TURN + 4 && w.hurtsTaken == n; i++) { w.p.hp = PLAYER_HP; w.step(Input(), nullptr); } CHECK(w.hurtsTaken > n); }
+        for (int how = 0; how < 2; how++) { World w = make(); for (int i = 0; i < 10 * HZ; i++) { w.p.hp = PLAYER_HP; w.step(Input(), nullptr); } CHECK(!w.scorned);   // a bomb, or a cut
+          for (int k = 0; k < 20 * HZ && !w.scorned; k++) { w.p.hp = PLAYER_HP; Enemy& c = w.e[1]; w.e[0].x = 8; w.e[0].z = 0; if (how) { w.p.x = c.x; w.p.z = c.z + 1; w.p.dx = 0; w.p.dz = -1; } else if (!w.o[0].on) { w.o[0] = Bomb(); w.o[0].on = 1; w.o[0].t = 2; w.o[0].x = c.x; w.o[0].z = c.z; } Input in; in.strike = how && k % 20 == 0; w.step(in, nullptr); } CHECK(w.scorned);
+          for (int i = 0; i < 60 * HZ; i++) { w.p.hp = PLAYER_HP; w.step(Input(), nullptr); CHECK(w.calm == 0); } CHECK(!w.truce && !w.spared); } }
+    { World w; w.b.round = 10; w.p.z = 3; w.spawn(K_MAN, 0, -3); w.spawn(K_MOCHI, 0, -3, 20); for (int i = 0; i < 20 * HZ; i++) { w.p.hp = PLAYER_HP; Input in; const float dx = w.e[0].x - w.p.x, dz = w.e[0].z - w.p.z, d = std::hypot(dx, dz); in.mx = dx / d; in.mz = dz / d; in.strike = d < 1.8f && i % 9 == 0; w.step(in, nullptr); } if (w.e[1].hp == w.e[1].hpMax) CHECK(!w.scorned);   // Darius may be struck at: it changes nothing
+      for (int i = 0; i < 60 * HZ && !w.truce; i++) { w.p.hp = PLAYER_HP; w.step(Input(), nullptr); } if (!w.scorned) CHECK(w.spared); }
+    std::printf("solstice: she stands still: %d of 12 make peace; %d blows, %d %% within half a metre of her, the nearest at %.2f m; the red thread stops beside her %d times (%d at least), after %.0f degrees at least\n", peace, falls, 100 * near / std::max(1, falls), closest, stops, fewest, turned * 57.3f); CHECK(fewest >= 2); CHECK(turned * 57.3f > 165); CHECK(peace == 12); CHECK(near > falls / 5);
+}
+
 // The Unsewn One cannot stop: it runs until the edge of the world stops it, and only then does a plain cut go in. What falls out of it dies with it.
 void theBoarBreaksItself() {
     auto make = [](int seed) { World w; w.rng = seed * 7919; w.b.x0 = -6.2f; w.b.x1 = 6.2f; w.b.z0 = -8; w.b.z1 = 7; w.p.z = 5; w.canBomb = true; w.spawn(K_BOAR, 0, -5, 26); return w; };
@@ -793,7 +814,7 @@ void test_solstice() {
         {"theWitchAndTheDoctor", theWitchAndTheDoctor},
         {"theDoctorIsDrivenIntoTheCold", theDoctorIsDrivenIntoTheCold},
         {"sheNeverLooksAway", sheNeverLooksAway},
-        {"theCatIsTheWizard", theCatIsTheWizard},
+        {"theCatIsTheWizard", theCatIsTheWizard}, {"whoeverStandsStill", whoeverStandsStill},
         {"theBoarBreaksItself", theBoarBreaksItself},
         {"theBearSleepsByHalves", theBearSleepsByHalves}, {"theWolfFearsTheLight", theWolfFearsTheLight},
         {"theCaptainComesDownWhereSheSaw", theCaptainComesDownWhereSheSaw},

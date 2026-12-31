@@ -403,7 +403,7 @@ $(IMGDIFF): tools/imgdiff.c src/engine/third_party/stb_image.h
 # Unit tests: pure CPU (json parser, event system, determinism replay, scene
 # loading). Compiles the game layer only — no GL, no SDL, no window needed.
 # One object per file, so that `make -j4 test-unit` compiles side by side and only what changed.
-UNIT_OBJ := $(patsubst %.cpp,build/unit/%.o,$(TEST_SRC) $(GAME_SRC) src/solstice/sim.cpp)
+UNIT_OBJ := $(patsubst %.cpp,build/unit/%.o,$(TEST_SRC) $(GAME_SRC) src/solstice/sim.cpp src/solstice/catpeace.cpp src/solstice/catspell.cpp)
 build/unit/%.o: %.cpp $(wildcard src/solstice/*.h) $(wildcard src/stage/*.h) $(wildcard tests/*.h) $(wildcard src/game/*.h) $(wildcard src/engine/*.h)
 	@mkdir -p $(dir $@)
 	$(CXX) $(CXXFLAGS) -c $< -o $@
