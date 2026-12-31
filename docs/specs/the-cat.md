@@ -27,3 +27,19 @@ A secret, part of the free demo too, and a first look at Clarevoyance 2.
 
 ## Constraints
 No new key. Mochi never raises his paws; he sits upright and his eyes twinkle when he casts. He only speaks to people who matter. Deterministic. The demo has chapters 0 to 4 only (`scripts/make_demo.py`).
+
+## What exists (31 December 2026)
+Part A, whole. Part B, chapters 0 to 4. See the two paragraphs of CLAUDE.md, `catpeace.cpp`, `cat.cpp`, `catspell.cpp`, `catgame.cpp`; `make test-cat-solstice`.
+Decided on the way: a life goes when somebody strikes the cat AND when Clare falls (or one could let her die for nothing); Clare alone sees 30 % of the blows that she could leap over, so that she needs him; she waits for him when he is far behind, for eight seconds.
+
+## The later chapters, as the cat (a plan, nothing is built)
+Until then his game ends at the nest. To go on, `catend` becomes a scene in the middle: he stays, she calls, he goes with her; `catends` moves to the last chapter.
+- **5, Hiri.** He SEES the two servants: they are drawn for him alone, all through the duel. Clare strikes at the air; he throws down the one who is about to hit her. It is the chapter where being the cat changes everything.
+- **6, the garden, the bear.** The flowers turn their heads to him too. The bear is not fought: he sits on the paw of the head that is awake and purrs (the push, softly, in time with the breath), until both sleep. The tombs: he walks through the small holes and lights the doors from inside.
+- **7, the lake.** Desiris looks at HIM from the first moment. She is the only one who knows what he is, and she says nothing. Her flakes freeze Clare: his fire melts them.
+- **8, no White City.** Dr. Mad takes both of them; the cat stays alone in front of a machine that hums. The puzzle: two glass beds, and the green thread that goes from one to the other through the machine, broken in four places. He walks inside (low camera, between the wheels). Each piece is put back by one of his three spells: a wheel to push, a lamp to light with the fire, a gap to leap over while it turns. After each one, a sound comes out of the glass, and he does not know what it is: a street, a piano, the sea, two people laughing. At the fourth the lid opens, and they come out holding hands. They look at each other. He never learns what happened in there, and he does not ask. Then the fight with the machine on six legs, as it is.
+- **9, the bridge.** The giants do not see something so small. He walks in front, and Clare moves when they look at him.
+- **10, Amblico.** The false ones have no shadow and no smell: the cat only sees one of him. He must show Clare which, without anybody noticing (the fire falls on the true one).
+- **11, the Seamstress.** She counts everything, him too: she is the only one who is never deceived. His spells never have an excuse there, so he is hunted all along: a duel of leaps.
+- **12, the King.** He understands how Clare thinks, and he has never thought of the cat. The last blow falls because of a small push at the right moment; the King sees him, just then, and laughs.
+- **13, north or home.** On the path to her door, the present of her father: this time he is the one who lights it. His own last picture: Clare asleep, he sits at the window, and his eyes twinkle.

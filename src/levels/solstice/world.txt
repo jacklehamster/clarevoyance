@@ -626,7 +626,7 @@ fly w1 -34 -26 34 -18 3 70
 size w1 1.6
 actor w2 whale 0 10 0
 fly w2 30 -40 -40 -34 7 110
-?mochi>=2 actor cat cat -10.4 -6.4 20
+?mochi>=2 !catgoes actor cat cat -10.4 -6.4 20
 actor c1 cat -11.8 -5.4 60
 size c1 1.2
 actor c2 cat -9.6 -5 -20
@@ -644,9 +644,10 @@ end
 when talk c1
 !mochi>=2 say c1 AN OLD CAT | UNE VIEILLE CHATTE : I had a son. Too clever. He went down to rule something. | J'avais un fils. Trop malin. Il est descendu régner sur quelque chose.
 !mochi>=2 say c1 AN OLD CAT | UNE VIEILLE CHATTE : If you see him, in somebody's arms, tell him the milk is still warm. | Si tu le vois, dans les bras de quelqu'un, dis-lui que le lait est encore tiède.
-?mochi>=2 say c1 AN OLD CAT | UNE VIEILLE CHATTE : He says he had four kingdoms. He has not caught a single mouse. | Il dit qu'il a eu quatre royaumes. Il n'a pas attrapé une seule souris.
+?catgoes say c1 AN OLD CAT | UNE VIEILLE CHATTE : He left again, with a girl. He did not even finish his milk. | Il est reparti, avec une fille. Il n'a même pas fini son lait.
+?mochi>=2 !catgoes say c1 AN OLD CAT | UNE VIEILLE CHATTE : He says he had four kingdoms. He has not caught a single mouse. | Il dit qu'il a eu quatre royaumes. Il n'a pas attrapé une seule souris.
 end
-?mochi>=2 when talk cat
+?mochi>=2 !catgoes when talk cat
 say cat MOCHI | MOCHI : I have been told to go to bed. I have commanded armies. | On m'envoie au lit. J'ai commandé des armées.
 end
 when near 1 -17 2.4

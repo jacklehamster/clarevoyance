@@ -187,7 +187,7 @@ balance: $(SOL_BIN)
 # Where the time of a picture goes, place by place, in milliseconds (ARGS="--only 7,8"): 16.7 is 60 pictures a second. Alone on the computer, or the numbers are wrong
 speed: $(SOL_BIN)
 	python3 scripts/speed.py $(ARGS)
-test-solstice: $(SOL_CHAPTERS:%=test-solstice-%) test-end-solstice-1 test-end-solstice-2 test-end-solstice-3 test-places-solstice test-side-solstice test-door-solstice test-mill-solstice test-life-solstice test-third-solstice test-late-solstice test-crown-solstice test-memory-solstice test-sound-solstice test-marks-solstice
+test-solstice: $(SOL_CHAPTERS:%=test-solstice-%) test-end-solstice-1 test-end-solstice-2 test-end-solstice-3 test-places-solstice test-side-solstice test-door-solstice test-mill-solstice test-life-solstice test-third-solstice test-late-solstice test-crown-solstice test-memory-solstice test-sound-solstice test-cat-solstice test-marks-solstice
 	@echo "Solstice: every chapter can be finished"
 
 # The duel with Desiris is meant to be lost a few times: what is tested is that it ends.
@@ -261,6 +261,15 @@ test-mill-solstice: $(SOL_BIN)
 	@SOL_BOT=1 SOL_CHAPTER=9 SOL_VARS="tryarch=1;" SOL_SHOTS=$(TEST_DIR)/solstice/mill SOL_TIME=200 SOL_NEXT=6 SOL_EVERY=9999 SOL_W=320 ./$(SOL_BIN) > $(TEST_DIR)/solstice/mill.log 2>&1
 	@tail -1 $(TEST_DIR)/solstice/mill.log
 	@grep -q "MARK 9 set 1 .*f_mill=1.*f_turn=1.*f_up=1" $(TEST_DIR)/solstice/mill.log && ! grep -q "^story:\|^LOST" $(TEST_DIR)/solstice/mill.log
+
+# The secret of the cat: the bot makes peace with him by standing still; then the whole game of the cat, from the bell in the dungeon to his ending (chapters 0 to 4)
+test-cat-solstice: $(SOL_BIN)
+	@mkdir -p $(TEST_DIR)/solstice/cat
+	@SOL_BOT=1 SOL_ONE=1 SOL_CHAPTER=3 SOL_MARK="3 set 1 0 0 0 0 0" SOL_VARS="still=1;" SOL_SHOTS=$(TEST_DIR)/solstice/cat SOL_TIME=300 SOL_EVERY=9999 SOL_W=320 ./$(SOL_BIN) > $(TEST_DIR)/solstice/peace.log 2>&1
+	@grep -q "^CAT spared" $(TEST_DIR)/solstice/peace.log
+	@SOL_BOT=1 SOL_CHAPTER=0 SOL_VARS="bell=1;" SOL_SHOTS=$(TEST_DIR)/solstice/cat SOL_TIME=1800 SOL_EVERY=9999 SOL_W=320 ./$(SOL_BIN) > $(TEST_DIR)/solstice/cat.log 2>&1
+	@grep "^CAT" $(TEST_DIR)/solstice/cat.log | tail -1
+	@grep -q "^CAT home" $(TEST_DIR)/solstice/cat.log && ! grep -q "^MEMORY.*iscat" $(TEST_DIR)/solstice/cat.log && ! grep -q "too many sheets\|no label" $(TEST_DIR)/solstice/cat.log
 
 test-door-solstice: $(SOL_BIN)
 	@mkdir -p $(TEST_DIR)/solstice/door
@@ -417,7 +426,7 @@ $(IMGDIFF): tools/imgdiff.c src/engine/third_party/stb_image.h
 # Unit tests: pure CPU (json parser, event system, determinism replay, scene
 # loading). Compiles the game layer only — no GL, no SDL, no window needed.
 # One object per file, so that `make -j4 test-unit` compiles side by side and only what changed.
-UNIT_OBJ := $(patsubst %.cpp,build/unit/%.o,$(TEST_SRC) $(GAME_SRC) src/solstice/sim.cpp)
+UNIT_OBJ := $(patsubst %.cpp,build/unit/%.o,$(TEST_SRC) $(GAME_SRC) src/solstice/sim.cpp src/solstice/catpeace.cpp src/solstice/catspell.cpp)
 build/unit/%.o: %.cpp $(wildcard src/solstice/*.h) $(wildcard src/stage/*.h) $(wildcard tests/*.h) $(wildcard src/game/*.h) $(wildcard src/engine/*.h)
 	@mkdir -p $(dir $@)
 	$(CXX) $(CXXFLAGS) -c $< -o $@

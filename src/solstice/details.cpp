@@ -16,11 +16,11 @@ Mat mt(uint32_t c, Material m = M_PLAIN, float e = 0) { return {hex(c), m, e, 0,
 }  // namespace
 
 void Director::detailTick() {
-    const Rule* at = nullptr; if (mode == M_PLAY && waitFor == W_EXPLORE) for (const Rule& r : rules) if (!r.look.empty() && r.fired && now - r.since < LEAN_FOR && std::hypot(w.p.x - r.x, w.p.z - r.z) < r.r + LEAVES) at = &r;
+    const Rule* at = nullptr; if (mode == M_PLAY && waitFor == W_EXPLORE && !w.cat.on) for (const Rule& r : rules) if (!r.look.empty() && r.fired && now - r.since < LEAN_FOR && std::hypot(w.p.x - r.x, w.p.z - r.z) < r.r + LEAVES) at = &r;
     if (at) leanAt = {at->x, 0, at->z}; leanK += ((at ? 1.f : 0.f) - leanK) * STARE; }
 V3 Director::leanTo(float& d) const { if (leanK < .003f) return {0, 0, 0}; d *= 1 - LEAN_IN * leanK; return V3{leanAt.x - w.p.x, 0, leanAt.z - w.p.z} * (LEAN_TO * leanK); }
 void Director::detailDraw(Frame& f) const {
-    if (mode != M_PLAY || waitFor != W_EXPLORE || real()) return; const V3 right{std::cos(f.camYaw), 0, -std::sin(f.camYaw)}; const float t = (float)now;
+    if (mode != M_PLAY || waitFor != W_EXPLORE || real() || w.cat.on) return; const V3 right{std::cos(f.camYaw), 0, -std::sin(f.camYaw)}; const float t = (float)now;
     for (const Rule& r : rules) { if (r.look.empty() || r.fired || !holds(r.when)) continue; const float d = std::hypot(w.p.x - r.x, w.p.z - r.z); if (d > SEEN_FROM) continue; const float s = std::sin(t * 1.7f + r.x), k = (.35f + .65f * s * s) * clamp((SEEN_FROM - d) / 4, 0, 1);
         for (int q = 0; q < 3; q++) { Fx e; e.c = {r.x, 1.25f + .06f * std::sin(t * 1.3f + r.z), r.z}; e.u = right * (q == 0 ? .30f : q == 1 ? .035f : .10f); e.v = {0, q == 0 ? .035f : q == 1 ? .30f : .10f, 0}; e.kind = FX_GLOW; e.col = V4{1.9f, 2.0f, 2.3f, 0} * k; f.fx.push_back(e); } } }
 

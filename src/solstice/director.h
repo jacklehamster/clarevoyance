@@ -50,6 +50,7 @@ public:
     void title();
     void startChapter(int n, bool fresh = true);
     std::string bookmark() const; void bookmark(const std::string& s); bool canGoOn() const; void goOn(); bool poses() const; int photo = -1;   // where she was (bookmark.cpp): main.cpp keeps it
+    bool hisGame() const; std::string his(const char* what) const; void catResumes(const std::string& memory_, const std::string& mark_);   // the game of the cat keeps its own (catgame.cpp)
     bool choosing() const { return mode == M_TITLE || paused; }   // the arrows choose
     void escape();                               // once: pause; again: go on
     void resumePlay() { paused = false; }
@@ -119,6 +120,11 @@ private:
     struct Scare { double at = -99, taken = -99; float turn = 0, wake = 0; bool moved = false; } scare; bool scareCmd(const Cmd& c); void scareTick(); void scareDraw(st::Frame& f);   // scarecrow.cpp: he lifts his sickle
     void maizeEvent(const Ev& e); struct Field { std::vector<st::V3> flats, mown; st::V3 pup[2], to, from, trodden{0, 0, 99}, rustled{0, 0, 99}; bool pups = false, fleeing = false, dollGone = false; double giggled = -9, flushAt = -99; float rise = 0; } field; void maizeLook(float& d, float& pitch, float& up, st::V3& at); bool maizeCmd(const Cmd& c); void maizeTick(); void maizeDraw(st::Frame& f) const;   // maize.cpp: the great field
     Gaze gaze; bool tarnCmd(const Cmd& c); void tarnTick(); void tarnLook(float& d, float& pitch, float& yaw, float& up) const; bool tarnTrap(st::Frame& f, const Trap& q, float k) const; void tarnDraw(st::Frame& f) const;   // tarn.cpp
+    void catTick(); bool catStill() const; bool catOwn = false;
+    // the game of the cat (catgame.cpp)
+    struct Ninth { bool on = false; float t = 0; } ninth; std::string kept[2], finger; bool hisAgain = false, comes_ = false; int herJam = 0; float waited_ = 0, looks_[MAX_E] = {0}; double bellTaken = -99, pushedAt = -99;
+    bool alone() const, catDeaf(const Cmd& c) const, catFirst(const Keys& k), catUi(st::Frame& f, float hud); int catCmd(const Cmd& c); void catBegins(), catLeaves(), catJoins(), catLoses(const char* why), catDrives(Keys& k), catWaits(Input& in), catEv(const Ev& e, st::V3 p), catDraw(st::Frame& f), ninthLook(st::Frame& f); Input herFight(); st::V3 catLook(st::V3 want) const; float eyes(int i, float yaw);
+   // cat.cpp: Mochi, when he goes with her
     Tomb tomb; bool tombCmd(const Cmd& c); void tombEvent(const Ev& e); void tombTick(); bool tombBusy() const; bool tombBot(Keys& k); st::V3 trayAt(float t) const; void tombRock(st::Frame& f, const Thing& q) const; void tombDraw(st::Frame& f) const;   // tombs.cpp: under the city
     std::vector<Stroll> strolls; bool zenSaid = false; uint32_t zenHeard = 0; bool strollCmd(const Cmd& c); void zenTick(); void zenProof() const; bool zenTrap(st::Frame& f, const Trap& q, float k) const; void zenDraw(st::Frame& f) const;   // zen.cpp: the monks
     void royalShots(st::Frame& f) const;   // kings.cpp
