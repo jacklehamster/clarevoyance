@@ -133,6 +133,8 @@ The user asked for several more, "sans gameplay ça va". Three, of about half a 
 
 Rules: nothing on the modern world, nor who the King or the killer is, nor "two endings"; no platform and no date; few words. The command `close` shows a portrait as large as the picture; `bigsheet.py` (`F=2`) draws the sheet for it.
 
+They are on YouTube, unlisted, and on the page of the demo (itch.io), English / French: One Second `QbQIcy0grtA` / `8yHR-EyPf5w`, The Door `fBa51HwWbXk` / `-3MsNJnc8Yg`, Not Like That `FxjgFVnqddE` / `7TF7jnjfxww`.
+
 ## What only the author can do
 
 The place of the logo (placement tool), the price, the date, the agreements, playing five minutes through Steam (and then: does the save follow from one computer to the other? only after that may the page say "Steam Cloud"), "ready for review", the release. The page must have been visible for two weeks before the game comes out.
