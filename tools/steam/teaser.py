@@ -1,4 +1,4 @@
-"""teaser.py second|door|nope en|fr OUT.mp4 - the three short films beside the trailer (the user asked for several, "sans gameplay ça va"; three advisers, then a choice):
+"""teaser.py way|dolls|whale|nope|second|door en|fr OUT.mp4 - the three short films beside the trailer (the user asked for several, "sans gameplay ça va"; three advisers, then a choice):
   second  ONE SECOND: only her face. She feels it, and one second later it happens; the third time we are not told what
   door    THE DOOR: something knocks at night, with the voice of her father. It hums Knights, and the last note comes too late
   nope    NOT LIKE THAT: she falls, refuses it, and the same second is played again; it stops when the dragon breathes in
@@ -48,8 +48,9 @@ def take(n, a, l, more=''): k = add('-ss', f'{a:.4f}', '-t', f'{l + .1:.4f}', '-
 def black(l): fil.append(f'color=c=0x04040a:s=1920x1080:r=60:d={l:.4f},setsar=1,format=yuv420p[v{len(seg)}]'); seg.append(l)
 def say(t, a, b, *w, i=.35, o=.35, **k): laid.append((words(t[FR], *w, **k), a, b, i, o))
 def still(p, l, zoom=.00022): k = add('-loop', 1, '-framerate', 60, '-t', f'{l:.3f}', '-i', p); fil.append(f"[{k}:v]zoompan=z='1.0+on*{zoom}':x='iw/2-iw/zoom/2':y='ih/2-ih/zoom/2':d=1:s=1920x1080:fps=60,trim=0:{l:.4f},setpts=PTS-STARTPTS,setsar=1,format=yuv420p[v{len(seg)}]"); seg.append(l)
-def title(at, l, line, wide=1180, gap=.3):         # the name, and one line under it
-    lo = Image.open(LOGO).convert('RGBA'); lo = lo.crop(lo.split()[3].point(lambda v: 255 if v > 90 else 0).getbbox()); lo = lo.resize((wide, int(lo.height * wide / lo.width)), Image.LANCZOS); o = Image.new('RGBA', (1920, 1080)); y = 500 - lo.height // 2; sh = Image.new('L', o.size); sh.paste(lo.split()[3], (960 - wide // 2, y + 6)); sh = sh.filter(ImageFilter.GaussianBlur(26)).point(lambda v: min(255, int(v * 1.5))); o.paste((14, 6, 40, 255), (0, 0), sh); o.alpha_composite(lo, (960 - wide // 2, y)); laid.append((o, at + gap, at + l + .1, .8, .01)); laid.append((words(line[FR], 960, y + lo.height + 96, 46, False), at + gap + 1.1, at + l + .1, .8, .01))
+def title(at, l, line, wide=1180, gap=.3, mid=500):         # the name, and one line under it
+    lo = Image.open(LOGO).convert('RGBA'); lo = lo.crop(lo.split()[3].point(lambda v: 255 if v > 90 else 0).getbbox()); lo = lo.resize((wide, int(lo.height * wide / lo.width)), Image.LANCZOS); o = Image.new('RGBA', (1920, 1080)); y = mid - lo.height // 2; sh = Image.new('L', o.size); sh.paste(lo.split()[3], (960 - wide // 2, y + 6)); sh = sh.filter(ImageFilter.GaussianBlur(26)).point(lambda v: min(255, int(v * 1.5))); o.paste((14, 6, 40, 255), (0, 0), sh); o.alpha_composite(lo, (960 - wide // 2, y)); laid.append((o, at + gap, at + l + .1, .8, .01))
+    if line: laid.append((words(line[FR], 960, y + lo.height + 100, 60, False), at + gap + 1.1, at + l + .1, .8, .01))
 DEMO = ('Play the free demo', 'Joue à la démo gratuite')
 
 if what == 'second':
@@ -74,7 +75,9 @@ if what == 'door':
 if what == 'nope':
     # what the program writes in the picture is in one language: <name>f are the French takes
     # the takes: from where in the program, when she dies, when time goes back, when it is over, where the second try is left
-    q = 'f' if FR else ''; LAKE, FIVE, DRAG = dict(n='lake' + q, f0=.5, a=.55, die=4.40, back=5.55, on=7.25, z=11.35), dict(n='five' + q, f0=2.9, a=3.0, die=7.36, back=8.51, on=10.21, z=16.8), dict(n='drag' + q, f0=31.0, a=31.35, z=33.2); STOP = 3.0
+    q = 'f' if FR else ''; LAKE, FIVE, DRAG = dict(n='lake' + q, f0=.2, a=.3, die=3.02, back=4.19, on=5.70, z=12.2), dict(n='five' + q, f0=2.2, a=2.4, die=8.0, back=9.17, on=10.90, z=21.6), dict(n='drag', f0=31.0, a=31.05, z=32.7); STOP = 3.0
+    A, B = 7.6, 9.7; n = LAKE['n']; run('ffmpeg', '-v', 'error', '-y', '-i', f'{TAKES}/{n}.mp4', '-filter_complex', f'[0:v]split=3[x][y][z];[x]trim=0:{A},setpts=PTS-STARTPTS[a];[y]trim={A}:{B},setpts=(PTS-STARTPTS)/2[b];[z]trim={B},setpts=PTS-STARTPTS[c];[a][b][c]concat=n=3,fps=60', '-c:v', 'h264_videotoolbox', '-b:v', '70M', f'{TAKES}/{n}_r.mp4')       # on her stone she waits for the next one: twice as fast (whoever looks on must not think that nobody plays)
+    g = np.fromfile(f'{TAKES}/{n}.raw', np.float32).reshape(-1, 2); np.concatenate([g[:int((A + B) / 2 * 44100)], g[int(B * 44100):]]).tofile(f'{TAKES}/{n}_r.raw'); LAKE['n'] += '_r'; LAKE['z'] -= (B - A) / 2
     m = tube(['0 mood 1 0', '0 music 21'], 40)[int(.4 * HZ):]; p = 0.; T0 = 0; S = Track(60); t = 0.
     for s in (LAKE, FIVE):
         take(s['n'], s['a'] - s['f0'], s['z'] - s['a']); g = raw(f"{TAKES}/{s['n']}.raw"); S.put(fade(g[int((s['a'] - s['f0']) * HZ):int((s['z'] - s['f0']) * HZ)], .01, .03), t, .85); d, b, o = (t + s[k] - s['a'] for k in ('die', 'back', 'on'))
@@ -84,6 +87,24 @@ if what == 'nope':
     f = D + '/f.png'; run('ffmpeg', '-v', 'error', '-y', '-ss', f"{DRAG['z'] - DRAG['f0'] - .017:.3f}", '-i', f'{TAKES}/{DRAG["n"]}.mp4', '-frames:v', 1, f); im = Image.open(f).convert('RGB'); q = np.asarray(im, float) / 255; y = q @ [.3, .59, .11]; q = (y[..., None] * .55 + q * .45) * [.84, .90, 1.34]; im = Image.fromarray((np.clip(q, 0, 1) * 255).astype(np.uint8)).resize((2880, 1620), Image.LANCZOS); im.save(f); still(f, STOP, .00035)       # the next second is held
     say(('One second.\nWhat do you do?', 'Une seconde.\nTu fais quoi ?'), t + .55, t + STOP - .05, 960, 250, 84, i=.25, o=.05); S.put(tube(['0 music 0', '0.05 sfx 23 1', '1.05 sfx 23 1', '2.05 sfx 23 1'], 3), t + .1, 1.3); t += STOP
     r = t; im = Image.open(SKY).convert('RGB').resize((2304, 1296), Image.LANCZOS); im.save(D + '/s.png'); still(D + '/s.png', 5.4); title(r, 5.4, DEMO, gap=.05); T = r + 5.4; S.put(fade(m[int(p * HZ):int((p + 5.4) * HZ)], .003, 1.8), r, 1); LOUD = -15
+if what == 'way':
+    # THE WAY: her stride never stops, and at each cut the whole world is another one. Two bars of Knights for each; bars 100 to 143, quiet first, then everybody
+    U = 6 * 60 / 172; WORLDS = [('road', .5, 2), ('lines', .15, 1), ('burnt', .1, 1), ('clouds', .3, 1), ('lava', .3, 1), ('zen', .1, 1), ('wilds', .5, 1), ('tarn', .1, 1), ('plain', .3, 1), ('seep', .3, 1), ('maize', .3, 1), ('rime', .3, 1), ('bridge', .05, 1), ('works', .5, 1), ('kings', .3, 1), ('dolls', .1, 1), ('edge', .3, 4)]
+    S = Track(60); t = P = .15
+    for n, a, u in WORLDS:
+        l = U * u + (P if t == P else 0); take('w_' + n, a, l, ',fade=t=in:st=0:d=0.9' if n == 'road' else ''); t = P + sum(x[2] for x in WORLDS[:len(seg)]) * U
+        g = raw(f'{TAKES}/w_{n}.raw')[int(a * HZ):int((a + l) * HZ)]; S.put(fade(g, .02, .06), t - l, .55)
+    title(t - 2 * U, 2 * U + 3.2, None, 1060, mid=300); e = 3.2; fil[-1] = fil[-1].replace('stop_duration=0.3', 'stop_duration=4').replace(f'trim=0:{seg[-1]:.4f}', f'trim=0:{seg[-1] + e:.4f}'); seg[-1] += e; T = t + e
+    m = tube(['0 from 16 100', '0 mood 1 0', '0 music 16'], T + 1); S.put(fade(m[:int(T * HZ)], .003, 2.2), P, 1); LOUD = -15
+if what == 'whale':
+    # THE WHALE: they wait, she strokes the cat, and somebody very large goes by. The sound is the one of the game
+    T = 38.; take('whale', 0, T, ',fade=t=in:st=0:d=1.2'); S = Track(T); g = raw(f'{TAKES}/whale.raw'); S.put(wind(T) * .30, 0, 1); S.put(fade(g[:int(T * HZ)], .5, 1), 0, 1); title(T - 5.6, 5.6, None, 1060, mid=420); LOUD = -19
+if what == 'dolls':
+    # THE DOLLS: they are happy to have a visitor. In the end they blow out the lamps, and one only hears them
+    F0 = .3; CUTS = [(.3, 12.35), (16.75, 20.3), (24.35, 26.95), (29.3, 36.4)]; t = 0; S = Track(60); g = raw(f'{TAKES}/dolls.raw'); at = []
+    for a, b in CUTS: at.append(t); take('dolls', a - F0, b - a, ',fade=t=in:st=0:d=0.8' if not t else ''); S.put(fade(g[int((a - F0) * HZ):int((b - F0) * HZ)], .01, .02), t, 1.1); t += b - a
+    m = tube(['0 mood 1 0', '0 music 24'], t + 1); q = int(at[3] * HZ); S.put(fade(m[:q], 1.5, .02), 0, .8); S.put(fade(low(m[q:int(t * HZ)], 420), .02, .01), at[3], .8)      # with the lamps the music goes far away
+    end = t; black(1.9); r = t + 1.9; black(5.4); T = r + 5.4; S.a[int(end * HZ):] = 0; S.put(tube(['0 music 0', '0.05 sfx 29 1 -.6 1', '0.55 sfx 29 1 .6 1.12'], 1.8), end + .35, 1.2); title(r, 5.4, None); S.put(fade(tube(['0 mood 1 0', '0 music 24'], 5.6)[:int(5.4 * HZ)], .6, 2), r, .75); LOUD = -18
 # ---- put together
 fil.append(''.join(f'[v{i}]' for i in range(len(seg))) + f'concat=n={len(seg)}:v=1:a=0[w0]')
 for i, (im, a, b, fi, fo) in enumerate(laid):

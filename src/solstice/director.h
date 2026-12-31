@@ -41,6 +41,7 @@ const float WALKER_SAT = .26f, WALKER_UP = 2.45f, WALKER_SEAT = .34f; float walk
 struct Machine { bool on = false, wreck = false, high = false, staged = false; float x = 0, z = 0, yaw = 0, vx = 0, vz = 0, up = 0, tilt = 0; struct Foot { st::V3 from, to; float u = 1; } foot[6]; };
 struct Dragon { static const int N = 23, COLLAR = 3, WINGS = 7; enum Way { HOVER, TO, ROUND, FAR }; enum Chain { NO_CHAIN, HELD, PEG, CUT }; bool on = false, looks = false; int way = HOVER, chain = NO_CHAIN; st::V3 p[N], vel, goal, from, look, peg, spitTo, head{0, 0, 1}; float size = 1, r = 9, a = 0, u = 0, secs = 1, jaw = 0, flap = 0, spit = 0, roars = 0; std::string who, carries; };   // dragon.cpp
 void royalClip(const Enemy& e, float t, float her, st::Sprite& s, const char*& c, float& fps, float& age); int kindNamed(const std::string& s); float captHeight(const Enemy& e, float t); const char* captClip(const Enemy& e); void boneClip(const Enemy& e, double now, const char*& c, float& fps, float& age); void emberClip(const Enemy& e, double now, st::Sprite& s, const char*& c, float& fps, float& age); st::V4 clipAnim(int sheet, const char* name, double now, float age, float fps, float* loop);   // how high the Captain hangs from his chain; what he is doing
+const float DYING_TIME = 1.15f;   // seconds between her fall and the moment when time goes back
 class Director {
 public:
     bool botEats = false, botReads = false; std::vector<std::string> journal; std::string build;   // what main.cpp keeps on this machine (Director::note); when this program was made
@@ -63,7 +64,7 @@ public:
     std::string where() const { return onTitle() ? "title" : (place.empty() ? std::string("road") : place) + " ch=" + std::to_string(chapter); }   // for the journal
     bool paused = false; int turned = 0;   // in eighths: how each place opens, to film it aslant (SOL_TURN)
     bool lowDuels = false;   // the fights seen from near the ground: a trial
-    int  refused = 0, learns = 0;   /* SOL_LEARN */  bool finished = false; bool demo = false; int lastChapter() const;   // demo.cpp
+    int  refused = 0, learns = 0, lives = 0;   /* SOL_LEARN, SOL_LIVES */  bool finished = false, clean = false;   /* SOL_CLEAN */  bool demo = false; int lastChapter() const;   // demo.cpp
     double now = 0, keysAt = -99;                // TAB: when the keys were changed, so that the screen says so
     void pace(bool last = false);   // pace.cpp: what happens to her, for scripts/pacing.py
     std::string status() const;
@@ -124,7 +125,7 @@ private:
     struct Grind { bool on = false; float v = 0, turn = 0; int heard = 0; } grind; bool millCmd(const Cmd& c); void millTick(); void millDraw(st::Frame& f) const;   // mill.cpp: the mill at the end of the field
     std::vector<float> row; uint32_t workHeard = 0; bool worksCmd(const Cmd& c); void worksTick(); bool worksTrap(st::Frame& f, const Trap& q, float k) const; void worksDraw(st::Frame& f) const;   // works.cpp: the workshop
     bool emberTrap(st::Frame& f, const Trap& q, float k) const; void emberDraw(st::Frame& f) const; void emberEv(const Ev& e, st::V3 p, float pan);   // embers.cpp: the burnt wood
-    std::vector<Lane> pools; bool lavaCmd(const Cmd& c); void lavaEv(const Ev& e, st::V3 p, float pan); bool lavaTrap(st::Frame& f, const Trap& q, float k) const; void lavaDraw(st::Frame& f) const; bool hop(Input& in, bool& dash);   // lava.cpp: the mountain that burns
+    std::vector<Lane> pools; bool lavaCmd(const Cmd& c); void lavaEv(const Ev& e, st::V3 p, float pan); bool lavaTrap(st::Frame& f, const Trap& q, float k) const; void lavaDraw(st::Frame& f) const; float lavaLate() const; float lavaUnder(const World& W) const; bool rash() const; bool hop(Input& in, bool& dash);   // lava.cpp: the mountain that burns
     float leanK = 0; st::V3 leanAt; void detailTick(); void detailDraw(st::Frame& f) const; st::V3 leanTo(float& d) const;   // details.cpp: what there is to look at on the way
     bool aloud = false; double aloudAt = 0; bool mouthNow(float& open, float& wide) const;   // whoever is talking is also heard: the lips follow the voice (voice.cpp)
     void voice(const Cmd& c);   // voice.cpp: a few words said aloud, in the White City; and all that the kind man says, on the lake already

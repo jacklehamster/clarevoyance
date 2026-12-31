@@ -1,4 +1,4 @@
-# NOT LIKE THAT, 2: the lake of lava. On the third stone she waits, and it sinks; then she does not wait (SOL_BOT=4 SOL_LEARN=1)
+# NOT LIKE THAT, 2: the lake of lava. She leaps well, but on a stone that is going down (SOL_LEARN=1: Director::rash); then she waits for it
 chapter 3 B | B
 set plaza
 place crater crater
@@ -39,7 +39,7 @@ stone 6.1 -90.9 1.05 96
 stone 1.8 -100.6 1.05 66
 stone 1.8 -104 1.0 66
 stone 4.2 -106.4 1.1 180
-stone 7.6 -106.4 1.05 150 240 0
+stone 7.6 -106.4 1.05 150 240 20
 stone 10 -108.8 1.1 180
 stone 10 -112.2 1.05 150 240 110
 stone 7.6 -114.6 1.0 66
@@ -53,10 +53,10 @@ trap needles -4.2 -57 -7.8 -57 180 0
 trap needles -7.8 -59.5 -4.2 -59.5 180 60
 trap beam 9.6 -87.6 3 -87.6 260 0 46
 trap beam 4.6 -104 -1.4 -104 260 130 46
-rest 8.8 -71.4
+rest 8.0 -95.4
 sew 1 .01
 music none
-clare 8.0 -71.6 180
+clare 6.9 -96.0 180
 camera 9.5 .36 follow
 fade 0 0 0 0 .01
 allow move strike bomb dash sight

@@ -22,6 +22,7 @@ const float CRAGS_FROM = 17, CRAGS_TO = 74;                      // the rocks al
 const int   SIDES = 9, EMBERS = 46, PUFFS = 9;
 const float BOMB_UP = 11; const int BOMB_FALL = 30, BOMB_LIES = 26;   // what the mountain throws
 const int   RIDGE_IN = 7, RIDGE_OUT = 16;
+const float SWALLOWS = 2.0f, RISES_AGAIN = .35f;                 // how fast the lava takes her once the stone is under (metres a second); how long both take to come up again when time goes back
 const V4    SURE{1.7f, .74f, .20f, 0}, FIRE{3.2f, 1.25f, .34f, 1}, HOT{3.0f, .85f, .16f, 0};
 float sm(float x) { x = clamp(x, 0, 1); return x * x * (3 - 2 * x); }
 Mat rock(uint32_t c) { return {hex(c), M_STONE, 0, 0, 0}; }
@@ -81,9 +82,24 @@ bool Director::lavaTrap(Frame& f, const Trap& q, float k) const {
     if (g > q.v + RIDGE_OUT) return true; const float up = sm(std::min((g + 3) / RIDGE_IN, (q.v + RIDGE_OUT - g) / RIDGE_OUT)); const int n = std::max(2, (int)(L / .38f)); for (int j = 0; j < n; j++) { const float s = (.55f + .28f * hash2(j, 5) + .16f * std::sin(j * 1.1f + g * .16f)) * up; F.tongue(a + d * (L * (j + .5f) / n) + V3{0, -.12f, .10f * (hash2(j, 9) - .5f)}, s, j * 3.3f + a.x, 2.2f); }
     F.light(a + d * (L * .3f) + V3{0, .8f, .2f}, 1.1f * up, 5); F.light(a + d * (L * .7f) + V3{0, .8f, .2f}, 1.1f * up, 5); return true; }
 
+// When a stone has let her fall the world stands still, but the stone does not: it goes right down and takes her with it (it used to stop there, one
+// hand lower, and she was seen sinking THROUGH it: the user). As time goes back it comes up again. In ticks.
+float Director::lavaLate() const { if (!w.p.burnt) return 0; const float all = dyingFor(DYING_TIME) * HZ; return mode == M_DYING ? (float)modeT * HZ : mode == M_REWIND ? all * std::max(0.f, 1 - (float)modeT / RISES_AGAIN) : 0; }
+
+// The clock of the stone she has missed, while she dies: it goes on sinking, but does not come up again under her.
+static float missedClock(const Stone& s, uint32_t wtick, float late) { const float c = (float)stoneClock(s, wtick); return !s.every ? c + (s.t ? late : 0) : std::max(c, std::min(c + late, (float)(s.every - STONE_RISES - 1))); }
+
+// How far under her usual place she is drawn: on a stone that goes down, or gone into the lava.
+float Director::lavaUnder(const World& W) const {
+    if (!W.nStones) return 0; const Player& p = W.p; const float late = lavaLate();
+    for (int i = 0; i < W.nStones; i++) { const Stone& s = W.stones[i]; if (p.stone ? p.stone != i + 1 : !w.p.burnt || std::hypot(s.x - p.x, s.z - p.z) > s.r + .1f || p.st == P_DASH) continue;
+        const float down = stoneDown(s, missedClock(s, W.wtick, late)); return STONE_DEEP * down + (p.burnt || mode == M_REWIND ? SWALLOWS * std::max(0.f, late / HZ - STONE_SINKS / (float)HZ) : 0); }
+    return p.burnt ? .30f + SWALLOWS * late / HZ : 0; }
+
 void Director::lavaDraw(Frame& f) const {
-    if (theme != "crater") return; const float t = (float)now; Flames F{f, {std::cos(f.camYaw), 0, -std::sin(f.camYaw)}}; const World* W = &w; if (mode == M_REWIND && !past.empty()) W = &past[(size_t)clamp(rewindPos, 0, past.size() - 1.f)]; const Player& p = W->p; auto hot = [&](float x, float z) { return !pools.empty() && laneDist(pools.data(), (int)pools.size(), x, z) < -.6f && laneDist(set.lanes.data(), (int)set.lanes.size(), x, z) > .8f; };
-    for (int i = 0; i < W->nStones; i++) { const Stone& s = W->stones[i]; const float c = stoneClock(s, W->wtick) + (s.every || s.t ? B.k : 0), down = stoneDown(s, c), left = s.hold - c, warn = c < 0 || down > 0 || (s.every && c > s.hold) ? 0 : s.every ? clamp(1 - left / 45.f, 0, 1) : clamp(c / s.hold, 0, 1); const float sh = warn * warn * .035f + (down > 0 && down < 1 ? .03f : 0), y = -STONE_DEEP * down - (p.stone == i + 1 ? .03f : 0);
+    if (theme != "crater") return; const float t = (float)now; Flames F{f, {std::cos(f.camYaw), 0, -std::sin(f.camYaw)}}; const float late = lavaLate(); const World* W = &w; if (mode == M_REWIND && !past.empty()) W = &past[(size_t)clamp(rewindPos, 0, past.size() - 1.f)]; const Player& p = W->p; auto hot = [&](float x, float z) { return !pools.empty() && laneDist(pools.data(), (int)pools.size(), x, z) < -.6f && laneDist(set.lanes.data(), (int)set.lanes.size(), x, z) > .8f; };
+    for (int i = 0; i < W->nStones; i++) { const Stone& s = W->stones[i]; float c = stoneClock(s, W->wtick) + (s.every || s.t ? B.k + late : 0); if (late > 0 && std::hypot(s.x - p.x, s.z - p.z) < s.r + 1) c = missedClock(s, W->wtick, late);
+        const float down = stoneDown(s, c), left = s.hold - c, warn = c < 0 || down > 0 || (s.every && c > s.hold) ? 0 : s.every ? clamp(1 - left / 45.f, 0, 1) : clamp(c / s.hold, 0, 1); const float sh = warn * warn * .035f + (down > 0 && down < 1 ? .03f : 0), y = -STONE_DEEP * down - (p.stone == i + 1 ? .03f : 0);
         f.draws.push_back({part(P_STONE), translate({s.x + sh * std::sin(t * 61 + i), y, s.z + sh * std::sin(t * 53 + i * 2)}) * rotY(i * 1.7f) * rotZ(.10f * down * (i & 1 ? 1 : -1)) * scale({s.r, 1, s.r}), {1 + .5f * warn, 1 - .25f * warn, 1 - .45f * warn, 0}}); if (warn > .02f && down < .2f) F.flat({s.x, y + .02f, s.z}, i, s.r * .95f, s.r * .95f, FX_CRACK, V4{3.0f, .75f, .14f, 0} * (.25f + .9f * warn), {7, i * 3.7f, .4f, 0});   // it is giving way
         if (down > 0 && down < .95f) for (int j = 0; j < 5; j++) { const float a = j * 1.257f + i; F.tongue({s.x + std::sin(a) * s.r * 1.05f, LAVA_Y, s.z + std::cos(a) * s.r * 1.05f}, .34f * std::sin(down * PI), a, 2.2f); }
         if (std::hypot(s.x - p.x, s.z - p.z) < 9 && i % 2 == 0) F.light({s.x + 1.5f, .1f, s.z + .6f}, .42f, 4.6f); }
@@ -94,11 +110,14 @@ void Director::lavaDraw(Frame& f) const {
     // its smoke, lit from below
     const float cx = (set.x0 + set.x1) * .5f - 26, cz = set.z0 - CONE_AWAY; for (int j = 0; j < PUFFS; j++) { const float s = t * .021f + j / (float)PUFFS, u = s - std::floor(s); Fx e; const float R = 9 + 30 * u; e.c = {cx + 34 * u * u + 3 * std::sin(j * 2.f), CONE_H * .74f + 58 * u, cz}; e.u = F.right * R; e.v = {0, R * .72f, 0}; e.kind = FX_SMOKE; const V3 sc = lerp(V3{1.5f, .42f, .16f}, V3{.17f, .12f, .17f}, sm(u * 2.2f)); e.col = V4{sc.x, sc.y, sc.z, .8f * std::min(1.f, u * 6) * (1 - u)}; e.par = {j * 5.1f, j * 3.3f, 0, 0}; f.fx.push_back(e); } }
 
+// The films (SOL_LEARN): somebody who plays well, but has not looked whether the stone in front of them is going down.
+bool Director::rash() const { const int i = w.p.stone; return learns && refused < learns && i && i < w.nStones && w.stones[i].every; }
+
 // The visitor of the tests: from stone to stone, in the order in which they were laid.
 bool Director::hop(Input& in, bool& dash) {
     if (!w.nStones || w.p.burnt) return false; const Player& p = w.p; const float FAR = 4.5f, READY = .40f; dash = false; in.mx = in.mz = 0;
     auto bank = [&](const Stone& s, float& x, float& z) { float nx, nz; const float d = laneDist(set.lanes.data(), (int)set.lanes.size(), s.x, s.z, &nx, &nz), a = std::max(.01f, std::hypot(s.x - nx, s.z - nz)), r = a - d - .36f; x = nx + (s.x - nx) / a * r; z = nz + (s.z - nz) / a * r; return std::hypot(x - s.x, z - s.z); };
-    auto good = [&](const Stone& s) { const int k = stoneClock(s, w.wtick); return s.every ? k < s.hold - 50 || k > s.every - 12 : k < 0; }; auto leap = [&](float x, float z, bool now_) { const float ax = x - p.x, az = z - p.z, a = std::max(.01f, std::hypot(ax, az)); if (!now_ || p.dashCd > 0 || p.st != P_FREE) return; in.mx = ax / a; in.mz = az / a; dash = true; };
+    auto good = [&](const Stone& s) { if (rash()) return true; const int k = stoneClock(s, w.wtick); return s.every ? k < s.hold - 50 || k > s.every - 12 : k < 0; }; auto leap = [&](float x, float z, bool now_) { const float ax = x - p.x, az = z - p.z, a = std::max(.01f, std::hypot(ax, az)); if (!now_ || p.dashCd > 0 || p.st != P_FREE) return; in.mx = ax / a; in.mz = az / a; dash = true; };
     if (p.stone) { const int i = p.stone; float x, z; if (i < w.nStones && std::hypot(w.stones[i].x - p.x, w.stones[i].z - p.z) < FAR) leap(w.stones[i].x, w.stones[i].z, good(w.stones[i])); else { bank(w.stones[i - 1], x, z); leap(x, z, true); } return true; }
     for (int i = w.nStones - 1; i >= 0; i--) { float x, z; if (bank(w.stones[i], x, z) > FAR) continue; if (std::hypot(p.x - x, p.z - z) < READY) { leap(w.stones[i].x, w.stones[i].z, good(w.stones[i])); return true; } Input go; bool d = false; if (route(x, z, .3f, go, d)) { in = go; dash = d; return true; } } return false; }
 }  // namespace sol

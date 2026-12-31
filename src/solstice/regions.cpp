@@ -387,6 +387,7 @@ bool knownProp(const std::string& k) { for (const char* p : PROPS) if (k == p) r
 
 // Where the ground bends away (the user's own trick, from their engine): only where there is a horizon to see. How much: a metre lost, d metres away, is d*d times this.
 struct Bent { const char* name; float k; };
+const float PASS_BLUR = .16f;    // from up there one looks at what is far: the whale
 const float FIELD_BLUR = .36f;   // a little less than elsewhere (the user)
 const Bent BENDS[] = {{"kings", .0060f}, {"plain", .0055f}, {"rime", .0022f}, {"maize", .0011f}, {"feast", .0060f}, {"wilds", .0060f}, {"pass", .0030f}, {"beach", .0013f}, {"outskirts", .0012f}};
 const float BENT_FINE = 9;   // no side of a triangle longer than that, there
@@ -420,7 +421,7 @@ Set buildRegion(const std::string& name, const std::vector<Lane>& lanes, const s
     if (name == "crater") { crater(s, b, pools, 5); f.farZ = VISTA_FAR; f.snowCol = {.62f, .50f, .50f}; }
     if (name == "seep") { seep(s, b, 5); f.farZ = VISTA_FAR; f.mirror = 1; }
     if (name == "rime") { rime(s, b, 5); f.farZ = VISTA_FAR; f.moonDisc = 1.3f; }
-    if (name == "maize") { maize(s, b, 5); f.farZ = VISTA_FAR; f.post.dof = FIELD_BLUR; }
+    if (name == "pass") f.post.dof = PASS_BLUR; if (name == "maize") { maize(s, b, 5); f.farZ = VISTA_FAR; f.post.dof = FIELD_BLUR; }
     if (lake) { tarn(s, b, 5); f.farZ = VISTA_FAR; f.moonDisc = .9f; f.mirror = 1; }
     if (hanging) { vista(s, b, s.z1 + 24, 5, 11); f.farZ = VISTA_FAR; f.moonDisc = 1.6f; }
     f.bend = bendOf(name); if (f.bend != 0) b.fine(BENT_FINE); s.mesh = gfxMesh(b.v, b.i, mesh); return s; }
