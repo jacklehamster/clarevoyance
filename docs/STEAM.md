@@ -152,6 +152,9 @@ The place of the logo (placement tool), the price, the date, the agreements, pla
 
 ## The calendar (the user said yes to 9 February 2027; it is entered on Steam)
 
+State on 31 December 2026: the store page is in the queue of the review (3 to 5 business days); build 27808566, Windows and Mac, is the one of the default branch.
+Before the build can be sent to review (up to 14 business days): the price, and five minutes played through Steam, both by the user.
+
 1. Now: the place of the logo, the planned date, then the store page goes to review. "Coming soon" for about four weeks: that is when people put it on their wishlist.
 2. Meanwhile: five minutes played through Steam, the price, then the build goes to review (the slowest step: start it early).
 3. Release on Tuesday, February 9, 2027, with a small discount. Not after February 16: a game must be 30 days old for the Spring Sale (March 18 to 25).
