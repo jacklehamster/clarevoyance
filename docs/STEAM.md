@@ -23,8 +23,11 @@ gh workflow run solstice-desktop.yml
 Nothing else has to be installed. The Steam Deck runs the Windows version. The Mac version is not notarised by Apple
 (that takes a paid Apple developer account).
 
-Steam Cloud (Auto-Cloud, no code): the files `chapter resume edition memory mark photo keys layout french` of that folder.
-Never `journal` (it stays on the player's machine) nor `screen` (each screen has its own).
+Steam Cloud (Auto-Cloud, no code): the files `chapter resume edition memory mark photo french` of that folder.
+Never `journal` (it stays on the player's machine), nor `screen`, `keys`, `layout` (each machine has its own screen and keyboard).
+
+On Steam each system has its own depot: the Windows zip goes in the first one, the Mac zip in the second one. A new version is one
+build made of the two; nobody gets it before it is set live.
 
 ## What nobody may read on the page
 
@@ -116,8 +119,9 @@ Live-generated: none. Nothing is generated while one plays, and the game never g
 - `hero_3840x1240.png` (top of the library page) has no words: Steam lays `library_logo_1280.png` over its lower left corner, so nobody stands there (the user: the title covered somebody). In a small window Steam cuts the sides: only the 1720 x 760 pixels in the middle are always seen, so the three faces are in them. Placement tool: bottom left, a bit more than a quarter of the width.
 - Steam wants the title on at least a third of each capsule: `logo.py` sews taller letters for the tall pictures (`logo_v`, `logo_l`).
 - `docs/steam/screenshots`: English, and `_french`. First the whale, then the ghosts, the scarecrow with his sickle, the twins.
+- `trailer_1920x1080.jpg`: the still of the trailers, the middle of `hero_3840x1240.png` (the one Steam picks by itself is dark, with nobody in it).
 - the trailer: `tools/steam/trailer.py` (its films are too big for the repository). The music is the game's own, Knights, in bars that do not repeat (136 to 167, then 200 to 207: the user found bars 176 and after repetitive), and it strikes as the sickle falls. Then silence: the man who is "not from here" says his two lines WHOLE, aloud (the user's idea), Clare answers him with a voice that she has IN THE TRAILER ONLY (the user found it odd that he spoke alone; `clare_<language>.mp3`, `tools/voices/clare.py`), and then the title. Never announce "two endings", here nor on the page: it is no strong point, only two ways at the end (the user). The user loves the silence and the end: keep them.
 
 ## What only the author can do
 
-The price, the date, the agreements, playing five minutes through Steam, "ready for review", the release. The page must have been visible for two weeks before the game comes out.
+Publishing the settings (Steam refuses the Mac version before that), the place of the logo (placement tool), the price, the date, the agreements, playing five minutes through Steam (and then: does the save follow from one computer to the other? only after that may the page say "Steam Cloud"), "ready for review", the release. The page must have been visible for two weeks before the game comes out.
