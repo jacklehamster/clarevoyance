@@ -124,4 +124,4 @@ Live-generated: none. Nothing is generated while one plays, and the game never g
 
 ## What only the author can do
 
-Publishing the settings (Steam refuses the Mac version before that), the place of the logo (placement tool), the price, the date, the agreements, playing five minutes through Steam (and then: does the save follow from one computer to the other? only after that may the page say "Steam Cloud"), "ready for review", the release. The page must have been visible for two weeks before the game comes out.
+The place of the logo (placement tool), the price, the date, the agreements, playing five minutes through Steam (and then: does the save follow from one computer to the other? only after that may the page say "Steam Cloud"), "ready for review", the release. The page must have been visible for two weeks before the game comes out.
