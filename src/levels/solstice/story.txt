@@ -342,6 +342,7 @@ end
 detail m_pole 2.9 1.6 1.0
 think He has kept a hat for Sundays. | Il a gardé un chapeau pour le dimanche.
 end
+!f_turn hint The big stones, in the middle: what if she put some maize in? | Les grosses meules, au milieu : et si on y mettait du maïs ?
 !f_turn when near 0 .6 1.5
 hint {strike}: an ear of maize, between the stones | {strike} : un épi de maïs, entre les meules
 end
@@ -365,7 +366,14 @@ wait 3.6
 low off
 think The whole house has woken up. | Toute la maison s'est réveillée.
 wait 1.2
+# the hoist is shown, then it shines: the user had ground the maize and never found the way up
+camera 6.2 .20 2.6 -2.3 1.4
+sfx chain
+wait 2.6
 bars 0
+camera 9.4 .27 follow 1.2
+shine 3.1 -2.5
+hint The HOIST, at the back on the right: it goes UP | Le MONTE-CHARGE, au fond à droite : il MONTE
 allow move strike bomb dash
 end
 ?f_turn when near 3.1 -1.6 2.4
@@ -375,6 +383,7 @@ end
 onward The road | La route
 explore at -3.2 -5.0 0 door
 fade 0 0 0 1 .7
+shine off
 ?f_up sfx chain
 wait .9
 end
@@ -6007,7 +6016,12 @@ say king [surprised>calm] KING DONOVAN | LE ROI DONOVAN : You... did not throw a
 line [determined] I did. In my dream, the first night. | Si. Dans mon rêve, la première nuit.
 line [smile] My father's bombs always go off late. | Les bombes de mon père explosent toujours en retard.
 say king [smile>sad] KING DONOVAN | LE ROI DONOVAN : ...That is very good, Clare. | ...C'est très bien joué, Clare.
-wait .5
+wait .6
+line [calm] Where did you leave my father? | Où avez-vous laissé mon père ?
+say king [pain>worried] KING DONOVAN | LE ROI DONOVAN : On the path to your house. A hundred paces from the door. | Sur le chemin de ta maison. À cent pas de la porte.
+line [worried] A hundred paces. | Cent pas.
+say king [calm>tears] KING DONOVAN | LE ROI DONOVAN : He was running. He was late. | Il courait. Il était en retard.
+wait .9
 camera 5.2 .22 boss
 wait 1.6
 crown gone
@@ -6037,6 +6051,93 @@ flake 2
 wait .8
 sew 0 2.4
 wait 2.6
+
+# --- THE PATH TO HER DOOR (the user found the end too short after the King's fall, and asked for a word about her father). What she saw at nine was
+# true: he was coming home. His last bomb is in his satchel, the present of the button market; the player lights it, and it is late (salute.cpp)
+place homepath lane THE PATH TO THE HOUSE | LE CHEMIN DE LA MAISON
+path 0 2 0 -14 2.2
+path 0 -14 -1.4 -26 2.2
+path -1.4 -26 0 -38 2.6
+path 0 -38 0 -51 2.2
+prop satchel 1.15 -37.6 -24 1
+prop house 0 -56.2 0 1.35
+prop swing -5.6 -51.5 30 .9
+prop tree 6.4 -54 0 1.2
+prop rock -3.0 -20.5 0 .7
+prop stub 2.6 -9.5 0 1
+build
+wear bare
+music none
+lamps 0
+clare 0 1 180
+flake 1
+actor mochi cat .35 -36.9 60
+allow
+bars 1
+camera 11 .17 follow 1.4
+sew 1 2.6
+wait 2.8
+think A hundred paces from the door. | À cent pas de la porte.
+bars 0
+allow move
+near .2 -34.6 1.5
+allow
+bars 1
+camera 7.2 .15 .3 -36.0 .7
+walk -.35 -35.5
+wait .5
+line [surprised] Mochi? | Mochi ?
+say mochi [calm>surprised] MOCHI | MOCHI : We were flying over. I smelled something. | On passait au-dessus. J'ai senti quelque chose.
+pose mochi idle -60
+wait .7
+say mochi [sad>worried] MOCHI | MOCHI : It still smells of him. Under the snow. | Ça sent encore lui. Sous la neige.
+line [tears] It is his satchel. | C'est sa sacoche.
+say mochi [sad>surprised] MOCHI | MOCHI : The present from the button market. He took two hours to choose the button. | Le cadeau du marché aux boutons. Il a mis deux heures à choisir le bouton.
+sfx sew
+page present_
+wait 6.2
+page off
+wait 1.0
+say mochi [calm>tears] MOCHI | MOCHI : Well? It is this evening. | Eh bien ? C'est ce soir.
+wait .3
+bars 0
+camera 9.5 .13 follow 1.5
+face 180
+allow move bomb
+hint {bomb}: light it, together | {bomb} : allume-la, ensemble
+struck
+salute
+unsay
+allow
+bars 1
+wait 1.6
+walk -.35 -35.5
+face 180
+wait 1.9
+line [sad] Eleven years in the snow. It is dead. | Onze ans dans la neige. Elle est morte.
+say mochi [smug>doubt] MOCHI | MOCHI : Wait. It is one of your father's. | Attends. C'est une bombe de ton père.
+wait 1.5
+salute lit
+wait 1.6
+music home
+salute up
+bars 0
+camera 15 .055 0 -37.5 2.7
+wait 21.8
+bars 1
+camera 8.0 .15 0 -36.0 .9
+wait 2.0
+line [tears] You are late, Father. | Tu es en retard, papa.
+wait 1.4
+think What I saw was true. He was coming home. | Ce que j'avais vu était vrai. Il rentrait.
+wait 3.2
+salute off
+camera 10 .14 follow 1.6
+beside mochi
+walk 0 -46
+sew 0 2.6
+wait 2.8
+lamps 1
 
 # ============================================================ 13. NORTH
 chapter 13 NORTH | LE NORD
