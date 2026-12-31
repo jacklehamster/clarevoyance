@@ -6,6 +6,7 @@ SDL2     := $(shell sdl2-config --cflags --libs)
 UNAME_S  := $(shell uname -s)
 ifeq ($(UNAME_S),Darwin)
 GL_FLAGS := -framework OpenGL
+KEY_FLAGS := -framework ApplicationServices
 else
 GL_FLAGS := -lGL -lGLEW
 endif
@@ -163,7 +164,7 @@ build/obj/%.o: src/%.cpp $(SOL_HDR)
 	$(CXX) $(CXXFLAGS) $(shell sdl2-config --cflags) -c $< -o $@
 
 $(SOL_BIN): $(SOL_OBJ)
-	$(CXX) $(SOL_OBJ) $(SDL2) $(GL_FLAGS) -o $@
+	$(CXX) $(SOL_OBJ) $(SDL2) $(GL_FLAGS) $(KEY_FLAGS) -o $@
 
 build-solstice: $(SOL_BIN)
 

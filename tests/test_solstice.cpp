@@ -5,6 +5,7 @@
 
 #include "../src/solstice/prompts.h"
 #include "../src/solstice/sim.h"
+#include "../src/solstice/stuck.h"
 #include "../src/solstice/between.h"
 #include "../src/solstice/fit.h"
 #include "../src/solstice/sets.h"
@@ -714,6 +715,14 @@ void theMachinesWarnFirst() {
         std::printf("solstice: %s strikes %d ticks after the warning; %d of 12 leaps go over\n", m.what, clock, over); }
 }
 
+// A key that nobody holds any more is let go; one that is held never is; and a keyboard that never answers takes nothing away.
+void nobodyHoldsThatKey() {
+    unsigned char s[Stuck::KEYS] = {0}; const int DOWN = 81; Stuck q; auto turn = [&](int real, int n) { for (int i = 0; i < n; i++) q.check(s, DOWN, [&](int) { return real; }); };
+    s[DOWN] = 1; q.said(DOWN); turn(1, 60); CHECK(q.down(s, DOWN)); turn(0, 3); CHECK(q.down(s, DOWN)); turn(0, 20); CHECK(!q.down(s, DOWN));      // the event was lost
+    q.said(DOWN); CHECK(q.down(s, DOWN)); turn(1, 5); CHECK(q.down(s, DOWN)); q.all(s); CHECK(!q.down(s, DOWN)); q.said(DOWN); CHECK(q.down(s, DOWN));   // CMD, then the key repeats itself
+    Stuck mute; for (int i = 0; i < 600; i++) mute.check(s, DOWN, [](int) { return 0; }); CHECK(mute.down(s, DOWN)); for (int i = 0; i < 600; i++) mute.check(s, DOWN, [](int) { return -1; }); CHECK(mute.down(s, DOWN));
+}
+
 // The turning thread of the dungeon is the hand of a clock: one single line, never gone, never anywhere else, always the same way; and one can leap over it.
 void theHandOfTheClock() {
     Trap t{TR_THREAD, 0, 0, 0, 0, 120, 0, 6.2f}; auto room = [&](float x, float z) { World w; w.b.x0 = w.b.z0 = -40; w.b.x1 = w.b.z1 = 40; w.p.x = x; w.p.z = z; w.traps = &t; w.nTraps = 1; w.canDash = 1; return w; };
@@ -796,7 +805,7 @@ void test_solstice() {
         {"theOldGuardIsNoArmy", theOldGuardIsNoArmy}, {"theLastQuarterIsTheirs", theLastQuarterIsTheirs}, {"aMatchBurnsAtTheFirstTouch", aMatchBurnsAtTheFirstTouch}, {"theCaterpillarLeavesFire", theCaterpillarLeavesFire}, {"theHeadsStopAndGoOn", theHeadsStopAndGoOn}, {"theBurntWoodIsRead", theBurntWoodIsRead},
         {"onlyReadingBeatsTheMachine", onlyReadingBeatsTheMachine},
         {"theMachinesWarnFirst", theMachinesWarnFirst},
-        {"theHandOfTheClock", theHandOfTheClock},
+        {"theHandOfTheClock", theHandOfTheClock}, {"nobodyHoldsThatKey", nobodyHoldsThatKey},
         {"theFloorCarriesHer", theFloorCarriesHer},
         {"theBlowThatWaits", theBlowThatWaits},
         {"eachThreadIsOneThing", eachThreadIsOneThing},

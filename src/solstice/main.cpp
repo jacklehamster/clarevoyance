@@ -45,6 +45,7 @@
 #include "../engine/gl.h"
 #include "director.h"
 #include "fit.h"
+#include "stuck.h"
 #define STB_IMAGE_IMPLEMENTATION
 #include "../engine/third_party/stb_image.h"
 #ifdef __EMSCRIPTEN__
@@ -172,22 +173,27 @@ void use(SDL_GameController* c) {
     case SDL_CONTROLLER_TYPE_PS3: case SDL_CONTROLLER_TYPE_PS4: case SDL_CONTROLLER_TYPE_PS5: game.device = D_PS; break;
     case SDL_CONTROLLER_TYPE_NINTENDO_SWITCH_PRO: case SDL_CONTROLLER_TYPE_NINTENDO_SWITCH_JOYCON_LEFT: case SDL_CONTROLLER_TYPE_NINTENDO_SWITCH_JOYCON_RIGHT: case SDL_CONTROLLER_TYPE_NINTENDO_SWITCH_JOYCON_PAIR: game.device = D_SWITCH; break;
     default: game.device = padNamed(SDL_JoystickName(SDL_GameControllerGetJoystick(c))); } }
+Stuck stuck; struct Keyboard { const Uint8* raw; bool operator[](int k) const { return stuck.down(raw, k); } };   // what is really held
+const int HELD[] = {SDL_SCANCODE_UP, SDL_SCANCODE_DOWN, SDL_SCANCODE_LEFT, SDL_SCANCODE_RIGHT, SDL_SCANCODE_W, SDL_SCANCODE_A, SDL_SCANCODE_S, SDL_SCANCODE_D, SDL_SCANCODE_Q, SDL_SCANCODE_E, SDL_SCANCODE_X, SDL_SCANCODE_O, SDL_SCANCODE_SPACE};
 void poll() {
     SDL_Event e; while (SDL_PollEvent(&e)) switch (e.type) {
         case SDL_QUIT: running = false; break;
+        case SDL_WINDOWEVENT: if (e.window.event == SDL_WINDOWEVENT_FOCUS_LOST) { stuck.all(SDL_GetKeyboardState(nullptr));
 #ifndef __EMSCRIPTEN__
-        case SDL_WINDOWEVENT: if (e.window.event == SDL_WINDOWEVENT_FOCUS_LOST) game.lookAway(); break;
+            game.lookAway();
 #endif
-        case SDL_KEYDOWN: game.device = D_KEYS; if (!e.key.repeat) { learn(e.key.keysym.scancode, e.key.keysym.sym); key(e.key.keysym.sym == SDLK_m ? SDL_SCANCODE_M : e.key.keysym.scancode); } break;   /* M is not in the same place on a French keyboard */
+            } break;
+        case SDL_KEYUP: if (e.key.keysym.sym == SDLK_LGUI || e.key.keysym.sym == SDLK_RGUI) stuck.all(SDL_GetKeyboardState(nullptr)); stuck.said(e.key.keysym.scancode); break;   // stuck.h
+        case SDL_KEYDOWN: game.device = D_KEYS; stuck.said(e.key.keysym.scancode); if (!e.key.repeat) { learn(e.key.keysym.scancode, e.key.keysym.sym); key(e.key.keysym.sym == SDLK_m ? SDL_SCANCODE_M : e.key.keysym.scancode); } break;   /* M is not in the same place on a French keyboard */
         case SDL_MOUSEBUTTONDOWN: game.device = D_KEYS; if (e.button.button == SDL_BUTTON_LEFT) pressed.ok = true; break;   /* a click only says yes */
         case SDL_CONTROLLERDEVICEADDED: if (SDL_GameController* c = SDL_GameControllerOpen(e.cdevice.which)) use(c); break;
         case SDL_CONTROLLERDEVICEREMOVED: if (SDL_GameController* c = SDL_GameControllerFromInstanceID(e.cdevice.which)) { SDL_GameControllerClose(c); if (c == pad) { pad = nullptr; if (game.device != D_KEYS) game.unplugged(); } } break;
         case SDL_CONTROLLERAXISMOTION: if (std::abs((int)e.caxis.value) > PAD_MOVED) use(SDL_GameControllerFromInstanceID(e.caxis.which)); break;
         case SDL_CONTROLLERBUTTONDOWN: letSoundOut(); use(SDL_GameControllerFromInstanceID(e.cbutton.which)); switch (e.cbutton.button) { case SDL_CONTROLLER_BUTTON_A: case SDL_CONTROLLER_BUTTON_X: pressed.in.strike = pressed.ok = true; break; case SDL_CONTROLLER_BUTTON_Y: if (game.onTitle() || game.paused) st::synthMute(!st::synthMuted()); else pressed.in.bomb = true; break; case SDL_CONTROLLER_BUTTON_RIGHTSTICK: if (game.canQuit && (game.onTitle() || game.paused)) fill(!(SDL_GetWindowFlags(win) & SDL_WINDOW_FULLSCREEN_DESKTOP)); break;   /* whatever a key can set, a pad can too */ case SDL_CONTROLLER_BUTTON_B: if (game.onTitle()) game.askToQuit(); else pressed.in.dash = true; break; case SDL_CONTROLLER_BUTTON_START: if (game.onTitle()) pressed.ok = true; else if (game.paused) game.resumePlay(); else game.escape(); break; case SDL_CONTROLLER_BUTTON_BACK: if (game.onTitle()) pressed.lang = true; else game.escape(); break; case SDL_CONTROLLER_BUTTON_DPAD_UP: if (game.paused) pressed.up = true; break; case SDL_CONTROLLER_BUTTON_DPAD_DOWN: if (game.paused) pressed.down = true; break; case SDL_CONTROLLER_BUTTON_DPAD_LEFT: case SDL_CONTROLLER_BUTTON_LEFTSHOULDER: pressed.turnL = true; break; case SDL_CONTROLLER_BUTTON_DPAD_RIGHT: case SDL_CONTROLLER_BUTTON_RIGHTSHOULDER: pressed.turnR = true; break; } break; }
-    const Uint8* s = SDL_GetKeyboardState(nullptr); Input& in = pressed.in; in.mx = (float)((s[SDL_SCANCODE_D] || s[SDL_SCANCODE_RIGHT]) - (s[SDL_SCANCODE_A] || s[SDL_SCANCODE_LEFT])); in.mz = (float)((s[SDL_SCANCODE_S] || s[SDL_SCANCODE_DOWN]) - (s[SDL_SCANCODE_W] || s[SDL_SCANCODE_UP]));
+    const Uint8* raw = SDL_GetKeyboardState(nullptr); for (int k : HELD) stuck.check(raw, k, keyHeld); const Keyboard s{raw}; Input& in = pressed.in; in.mx = (float)((s[SDL_SCANCODE_D] || s[SDL_SCANCODE_RIGHT]) - (s[SDL_SCANCODE_A] || s[SDL_SCANCODE_LEFT])); in.mz = (float)((s[SDL_SCANCODE_S] || s[SDL_SCANCODE_DOWN]) - (s[SDL_SCANCODE_W] || s[SDL_SCANCODE_UP]));
     if (pad) { float x = SDL_GameControllerGetAxis(pad, SDL_CONTROLLER_AXIS_LEFTX) / 32767.f, y = SDL_GameControllerGetAxis(pad, SDL_CONTROLLER_AXIS_LEFTY) / 32767.f; if (x * x + y * y > .06f) { in.mx = x; in.mz = y; } static bool pushed = false; const bool push = std::fabs(x) > .6f; if (push && !pushed && game.choosing()) (x < 0 ? pressed.turnL : pressed.turnR) = true; pushed = push; static bool leant = false; const bool lean = std::fabs(y) > .6f; if (lean && !leant && game.paused) (y < 0 ? pressed.up : pressed.down) = true; leant = lean; } }
 void step() {
-    const Uint8* s = SDL_GetKeyboardState(nullptr); pressed.holding = s[SDL_SCANCODE_SPACE] || s[SDL_SCANCODE_X] || s[SDL_SCANCODE_O] || (pad && (SDL_GameControllerGetButton(pad, SDL_CONTROLLER_BUTTON_A) || SDL_GameControllerGetButton(pad, SDL_CONTROLLER_BUTTON_B) || SDL_GameControllerGetButton(pad, SDL_CONTROLLER_BUTTON_X)));
+    const Keyboard s{SDL_GetKeyboardState(nullptr)}; pressed.holding = s[SDL_SCANCODE_SPACE] || s[SDL_SCANCODE_X] || s[SDL_SCANCODE_O] || (pad && (SDL_GameControllerGetButton(pad, SDL_CONTROLLER_BUTTON_A) || SDL_GameControllerGetButton(pad, SDL_CONTROLLER_BUTTON_B) || SDL_GameControllerGetButton(pad, SDL_CONTROLLER_BUTTON_X)));
     auto down = [](SDL_GameControllerButton b) { return pad && SDL_GameControllerGetButton(pad, b); }; const bool left = s[SDL_SCANCODE_Q] || down(SDL_CONTROLLER_BUTTON_LEFTSHOULDER) || down(SDL_CONTROLLER_BUTTON_DPAD_LEFT), right = s[SDL_SCANCODE_E] || down(SDL_CONTROLLER_BUTTON_RIGHTSHOULDER) || down(SDL_CONTROLLER_BUTTON_DPAD_RIGHT); if (!pressed.turning) pressed.turning = (int)left - (int)right;
     game.tick(pressed); Input held = pressed.in; pressed = Keys(); pressed.in.mx = held.mx; pressed.in.mz = held.mz; }
 void resize() {
