@@ -1,6 +1,6 @@
 """rhymes.py FOLDER - the shots of the film RHYMES (tools/steam/teaser.py rhymes): a picture of the embroidered world, then the same idea in the white city
 (linen on a rope, linen behind a round window), and little by little the town takes the whole film. The user asked for it: "on prend plein de shots du jeu,
-mais le plus possible de white city, sans révélation". So nobody of the story is ever seen in the town, no shop shows the game, nothing is torn, and no word is said.
+mais le plus possible de white city, sans révélation". So nobody of the story is seen in the town before the very end, no shop shows the game, nothing is torn, and no word is said.
 Each file is a place cut out of story.txt or world.txt, seen by a camera that glides (`glide`). SOL_CLEAN=1. Prints NAME CHAPTER."""
 import sys, os, re
 OUT = sys.argv[1]; os.makedirs(OUT, exist_ok=True); STORY, WORLD = (open(f'src/levels/solstice/{f}.txt').read().split('\n') for f in ('story', 'world'))
@@ -20,7 +20,7 @@ TOWN = dict(
     cafe=('cafe', '5.2 .12 -1.6 -3.2 .2', '.14 0 0 -.1', ()), bakery=('bakery', '4.6 .12 -1.2 -3.8 .2', '.15 0 0 -.1', ()), maneki=('ramen', '1.7 .07 1.42 -3.0 .22', '0 0 0 -.07', ()), ramen=('ramen', '5.0 .12 .6 -2.8 .3', '-.15 0 0 -.1', ()),
     claw=('arcade', '3.6 .06 1.95 -4.3 .45', '0 0 0 -.16', ()), arcade=('arcade', '6.0 .12 -1.4 -3.6 .3', '-.16 0 0 -.1', ()), cinema=('cinema', '5.6 .10 -1.6 -4.4 .6', '.14 0 0 -.12', ()),
     square=('square', '15.5 .055 0 -5 4.2', '0 0 -.2 -.2', ()), birds=('square', '7 .03 5.1 -3 .9', '0 0 0 0', ('wait 1.4', 'clare 5.1 -3 180', 'glide -.25 0 0 0')), park=('park', '11 .05 0 -9 1.6', '.3 0 0 0', ()),
-    roof=('roof', '12 .10 0 -8 1.2', '.25 0 0 0', ()), pier=('pier', '11 .05 0 -14 1.9', '0 0 -.5 0', ()), corridor=('corridor', '8 .04 0 -8 .5', '0 0 -.5 0', ()), flat=('flat', '4.2 .14 4.9 -4.0 .1', '.12 0 0 -.1', ()), keys=('flat', '3.7 .12 -2.9 .2 .15', '.12 0 0 -.1', ()), last=('beach', '14 .04 5 -22 1.2', '.12 0 0 0 -17', ()),
+    roof=('roof', '12 .10 0 -8 1.2', '.25 0 0 0', ()), pier=('pier', '11 .05 0 -14 1.9', '0 0 -.5 0', ()), corridor=('corridor', '8 .04 0 -8 .5', '0 0 -.5 0', ()), flat=('flat', '4.2 .14 4.9 -4.0 .1', '.12 0 0 -.1', ()), keys=('flat', '3.7 .12 -2.9 .2 .15', '.12 0 0 -.1', ()), last=('beach', '14 .04 5 -22 1.2', '.12 0 0 0 -24.5 1.0', ()),
     film=('party', '6.4 .08 -1.4 -4 .6', '0 0 -.12 -.1', ()), road=('outskirts', '12 .05 0 -12 1.6', '0 0 -.6 0', ()), lobby=('lobby', '8 .06 0 -5 1.0', '.2 0 0 -.1', ()), buffet=('buffet', '7 .10 0 -4 .5', '.2 0 0 -.1', ()))
 CITY = dict(crossing=('12 .07 2 -14 1.4', '.0 0 -.3 0', ()), splash=('5.5 .07 2.0 -12 .6', '0 0 0 0', ()))
 WHALE = ('actor w1 whale 0 -320 0', 'size w1 17', 'fly w1 -50 -120 30 -60 22 24 once 34 -130 6')
@@ -39,3 +39,9 @@ write('bridge', 9, ['set bridge', 'clare 0 -30 180', 'stance away'] + end('11 .0
 for n, (ch, first, cam, gl, more) in WOOL.items():
     L, f = (STORY, first) if first else (WORLD, 'place market'); w = f.split(); t = next(l for l in L if l.startswith(f + ' ')).split()[2]; x = 0
     write(n, ch, ['set plaza', f'{f} {t}'] + [l for l in body(L, f) if not l.startswith(('firewheel', 'prop bales'))] + ['clare 0 %s 180' % ('-5.2' if n == 'cliff' else '30')] + ([] if n == 'cliff' else ['stance away']) + end(cam, gl, more))
+# She who made the music, at the end (the user: "j'aurais aimé voir Desiris dedans", then "on peut montrer both Desiris et Deborah"): one of them alone on her lake, from behind, as Clare was
+# in the first picture, and the other at her piano; then the same face twice (the second one is daylight.py)
+HER = ['set lake', 'clare 0 9 180', 'stance away']
+write('ice', 7, HER + ['actor desiris desiris 0 1.5 0'] + end('12 .06 0 1.5 2.0', '.10 0 0 -.14 180', ()))
+write('flake', 7, HER + ['actor desiris desiris 0 -2 0', 'bars 0', 'music none', 'sew 1 .01', 'fade 0 0 0 0 .01', 'camera 8 .05 0 -2 1', 'wait 2', 'arcana desiris  | ', 'wait 40'])
+write('plays', 8, ['set plaza', 'place flat flat'] + body(WORLD, 'place flat') + ['wear gown', 'clare 12 7 180', 'stance away', 'actor desiris wheel -3.15 .75 90', 'pose desiris play'] + end('3.7 .23 -2.7 .6 0', '.08 0 0 -.12 -50 1.2', ()))

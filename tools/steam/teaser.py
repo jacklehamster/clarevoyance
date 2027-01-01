@@ -3,7 +3,7 @@
   door    THE DOOR: something knocks at night, with the voice of her father. It hums Knights, and the last note comes too late
   nope    NOT LIKE THAT: she falls, refuses it, and the same second is played again; it stops when the dragon breathes in
 The scenes are tools/steam/teasers/*.txt, filmed by the program (TAKES/<name>.mp4 at 60 a second, <name>.raw what it sounds like). One film for both languages:
-the words are laid over it here. Nothing in them comes from after chapter 4. TUBE is tools/steam/sound.cpp, compiled; LOGO, SKY: the title and the sunset."""
+(rhymes also wants BURST: the second of flake.mp4 at which her flake bursts). The words are laid over it here. Nothing in them comes from after chapter 4. TUBE is tools/steam/sound.cpp, compiled; LOGO, SKY: the title and the sunset."""
 import sys, os, subprocess, tempfile
 import numpy as np
 from PIL import Image, ImageDraw, ImageFont, ImageFilter
@@ -99,15 +99,18 @@ if what == 'way':
 if what == 'rhymes':
     # RHYMES (the user: with the music of Deborah, many shots, as much as possible of the white city, nothing given away): a picture of the embroidered world, then the same idea in the town, and the town takes the whole film.
     # The piano is not regular, so the cuts are where it really plays: BARS is when each bar begins (the 16th step of `piano` in synth.cpp; half a bar: in between)
-    BARS = [.099, 2.087, 4.078, 6.066, 8.054, 10.063, 12.275, 14.260, 16.260, 18.268, 20.262, 22.277, 24.480, 26.482, 28.491, 30.491, 32.493, 34.482, 36.690, 38.702, 40.725, 42.719, 44.725, 46.727, 48.939, 50.942, 52.947, 54.947, 56.959, 58.958, 61.179, 63.184]; PRE = .35
+    BARS = [.099, 2.087, 4.078, 6.066, 8.054, 10.063, 12.275, 14.260, 16.260, 18.268, 20.262, 22.277, 24.480, 26.482, 28.491, 30.491, 32.493, 34.482, 36.690, 38.702, 40.725, 42.719, 44.725, 46.727, 48.939, 50.942, 52.947, 54.947, 56.959, 58.958, 61.179, 63.184, 65.187, 67.193, 69.207, 71.216, 73.424]; PRE = .35
     bar = lambda b: PRE + BARS[int(b)] + (b % 1) * (BARS[int(b) + 1] - BARS[int(b)])
     SHOTS = [('cliff', 0, 0), ('whalebones', 4, 1), ('fire', 6, 0), ('wheel', 7, 1), ('lines', 8, 0), ('laundry', 9, 1), ('rime', 10, 0), ('birds', 11, 1), ('walkers', 12, 0), ('film', 13, 1), ('cat', 14, 0), ('maneki', 15, 1), ('fair', 16, 0), ('stalls', 17, 1), ('square', 18, 1),
-             ('crossing', 20, 1), ('claw', 20.5, 1), ('bakery', 21, 1), ('cinema', 21.5, 1), ('buffet', 22, 1), ('toys', 22.5, 1), ('keys', 23, 1), ('bridge', 24, 0), ('pier', 25, 1), ('last', 27, 1)]
-    T = bar(30) + .6; S = Track(T + 1); cut = [0] + [round((bar(b) - .02) * 60) / 60 for _, b, _ in SHOTS[1:]] + [T]      # on a picture, just before the note
+             ('crossing', 20, 1), ('claw', 20.5, 1), ('bakery', 21, 1), ('cinema', 21.5, 1), ('buffet', 22, 1), ('toys', 22.5, 1), ('keys', 23, 1), ('bridge', 24, 0), ('pier', 25, 1), ('ice', 26, 0), ('plays', 27.5, 1), ('her', 29, 0)]      # after a silence her piano begins again at bar 30: that is where her flake bursts; its light becomes the sun, she becomes the other one, who opens her eyes (face.mp4: daylight.py; the two faces are at the same place to the line: MELT, how long it takes), and then only the sea is left
+    T = bar(35.5) + .9; S = Track(T + 1); BURST, MELT = float(E['BURST']), .7; GONE = .9; cut = [0] + [round((bar(b) - .02) * 60) / 60 for _, b, _ in SHOTS[1:]] + [T]      # on a picture, just before the note
     for (n, b, town), t, e in zip(SHOTS, cut, cut[1:]):
+        if n == 'her':
+            a = BURST - (bar(30) - .02 - t); q = BURST + 1.05 - a; gone = bar(33) - .02 - t; run('ffmpeg', '-v', 'error', '-y', '-ss', f'{a:.4f}', '-t', f'{q + MELT:.4f}', '-i', f'{TAKES}/flake.mp4', '-t', f'{gone + GONE - q:.4f}', '-i', f'{TAKES}/face.mp4', '-i', f'{TAKES}/last.mp4', '-filter_complex', f'[0:v]settb=1/60,fps=60[a];[1:v]settb=1/60,fps=60[b];[2:v]settb=1/60,fps=60[c];[a][b]xfade=transition=fade:duration={MELT}:offset={q:.4f}[d];[d][c]xfade=transition=fade:duration={GONE}:offset={gone:.4f}', '-c:v', 'libx264', '-crf', 12, '-preset', 'fast', '-pix_fmt', 'yuv420p', f'{TAKES}/her.mp4')
+            g = raw(f'{TAKES}/last.raw'); S.put(fade(g[:int((gone + GONE - q) * HZ)], MELT, GONE), t + q, .30); S.put(fade(g[:int((e - t - gone) * HZ)], GONE, .08), t + gone, .30)      # the sea is heard as soon as it is seen
         take(n, 0, e - t, ',fade=t=in:st=0:d=1.4' if not t else '')
         if town: g = raw(f'{TAKES}/{n}.raw')[:int((e - t) * HZ)]; S.put(fade(g, .04, .08), t, .30)        # the town has its own noises, very far under the piano; the cloth has none
-    title(bar(27.5), T - bar(27.5), None, 1160, mid=560, halo=(70, 1.25, (96, 40, 74))); S.put(fade(tube(['0 music 0', '0 piano 1'], T)[:int((T - PRE) * HZ)], .003, 3.0), PRE, 1); LOUD = -17
+    title(bar(33.5), T - bar(33.5), None, 1160, mid=560, halo=(70, 1.25, (96, 40, 74))); S.put(fade(tube(['0 music 0', '0 piano 1'], T)[:int((T - PRE) * HZ)], .003, 3.0), PRE, 1); LOUD = -17
 if what == 'whale':
     # THE WHALE: they wait, she strokes the cat, and somebody very large goes by. The sound is the one of the game
     T = 38.; take('whale', 0, T, ',fade=t=in:st=0:d=1.2'); S = Track(T); g = raw(f'{TAKES}/whale.raw'); S.put(wind(T) * .30, 0, 1); S.put(fade(g[:int(T * HZ)], .5, 1), 0, 1); title(T - 5.6, 5.6, None, 1060, mid=420); LOUD = -19

@@ -25,7 +25,7 @@ if os.environ.get('COVER'):      # on the cover only (the user: with a braid, pa
                  ("'#e9fbff') + fill(f'M{x-2},{y-n} L{x+7}", "'#5a78b8') + fill(f'M{x-2},{y-n} L{x+7}"), ("'#6fc2ee') + line(f'M{x-7}", "'#141a40') + line(f'M{x-7}"), ("ice, 1.8))   #", "'#bfeaff', 1.5))   #"), ("line(d, '#d8f4ff', 4)", "line(d, '#1a2048', 5) + line(d, '#9fdcff', 1.4)")): assert u in q, u; q = q.replace(u, v)
     exec(q, b.__dict__); b.CAST['clare'] = (b.CAST['clare'][0], b.__dict__['clare']); b.CAST['desiris'] = (b.CAST['desiris'][0], b.__dict__['desiris']); b.HEAD['desiris'] = -76
 name, x, out = sys.argv[1:4]; MOD = name in b.MODERN
-if MOD: draw(name, dict(b.E[x])).save(out); print(out); sys.exit()
+if MOD: draw(name, {**b.E[x], **(eval('dict(' + sys.argv[4] + ')') if len(sys.argv) > 4 else {})}).save(out); print(out); sys.exit()
 R.GLOW[name] = R.build(name); R.NOW[0] = name; e = R.stare(name, x, dict(b.E[x]))
 if len(sys.argv) > 4: e.update(eval('dict(' + sys.argv[4] + ')'))
 im = draw(name, e, bool(os.environ.get('TALK'))); s, Z, parts, plain = R.GLOW[name]; z = lambda a: np.clip(N.zoom(a.astype(float), F, order=1, grid_mode=True, mode='nearest'), 0, None)
