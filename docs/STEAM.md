@@ -145,7 +145,7 @@ WHOEVER PLAYS IN A FILM MUST PLAY WELL (the user, who saw at once that Clare sto
 
 Rules: nothing on the modern world, nor who the King or the killer is, nor "two endings"; no platform and no date.
 
-They are on YouTube and on the page of the demo (itch.io): Not Like That https://youtu.be/n0VF-uJ6lMY (French: https://youtu.be/1vrXfr3UR3E), The Dolls https://youtu.be/ritLvJUt-JQ, The Way https://youtu.be/NVHZSdaWAxo, The Whale https://youtu.be/_Xkh1BNFIn4. The first ones (One Second, The Door, the older Not Like That) are no longer on the page; they are still on YouTube, unlisted. THE RHYMES is public, at the word of the user: https://youtu.be/6oLJzIw4GJM (not on the page of the demo).
+They are on YouTube and on the page of the demo (itch.io): Not Like That https://youtu.be/n0VF-uJ6lMY (French: https://youtu.be/1vrXfr3UR3E), The Dolls https://youtu.be/ritLvJUt-JQ, The Way https://youtu.be/NVHZSdaWAxo, The Whale https://youtu.be/_Xkh1BNFIn4. The first ones (One Second, The Door, the older Not Like That) are no longer on the page; they are still on YouTube, unlisted. THE RHYMES is public, at the word of the user: https://youtu.be/YekLmelwyfk (the first version, without Desiris, 6oLJzIw4GJM, is private; the one with the piano, PLAYS=1, waits for the release; not on the page of the demo).
 
 ## Achievements
 
