@@ -216,13 +216,13 @@ The browser has fewer functions of OpenGL than the desktop: after a change of `g
 
 **A file of more than 25 MiB makes the whole Pages deployment fail, while our own CI is green.** So the web build of
 Solstice has three packages: `solstice.data`, `solstice.drawings.data` (portraits and pages of the great techniques) and `solstice.town.data` (the white city: `TOWN` in the Makefile);
-`scripts/check_size.py` stops the build if one is too big. After a push, look at the live site itself, or at the
+`scripts/check_size.py` stops the build if one is too big. They are in `tv/`: the whole game is the page of Dobuki TV, and no page links to it.
+At the root, `solstice.html` is the demo (`make build-site-solstice` makes both), since the whole game is sold on Steam. After a push, look at the live site itself, or at the
 "Cloudflare Pages" check of the deploy commit (`gh api repos/…/commits/SHA/check-runs`).
 
 ```bash
 # Full deploy (build + commit + push → CF auto-deploys)
-source ~/emsdk/emsdk_env.sh && make build-wasm
-mkdir -p docs-web && cp build/web/* docs-web/
+source ~/emsdk/emsdk_env.sh && make deploy
 git add docs-web/ && git commit -m "Deploy: update WASM build" && git push origin main
 ```
 
@@ -318,8 +318,8 @@ Agents working on this repo should drive tasks to completion without waiting to 
 
 ## Current Status
 
-**The new game — Clarevoyance: Solstice** (`make solstice`, `solstice.html`, first card of the
-landing page): a bilingual (EN/FR) story game in fourteen chapters (0 to 13) and two endings (and a hidden third one, A WHOLE LIFE below), in an
+**The new game — Clarevoyance: Solstice** (`make solstice`; online `solstice.html`, first card of the
+landing page, is the free demo, and the whole game is `tv/solstice.html`): a bilingual (EN/FR) story game in fourteen chapters (0 to 13) and two endings (and a hidden third one, A WHOLE LIFE below), in an
 **embroidered world**. Rule: *two weapons*. The sword hits now: strike the enemy. The bomb goes off
 one second late: throw it at the ghost of where he will be. The bomb does NOT kill (the user asked for it, to make the game harder): it stuns (`stun`,
 `Enemy::dazed`), and the sword finishes. It does not use `src/engine` or `src/game`:
@@ -602,7 +602,7 @@ one second late: throw it at the ghost of where he will be. The bomb does NOT ki
 - A chapter added between two others shifts the saves: raise `EDITION` in `main.cpp` (and look at `shifted`: the threads she holds are remembered by chapter). The itch zip (the demo) is about 11 MB
 - THE FREE DEMO (the user: "tu peux mettre la version demo sur itch.io?"): chapters 0 to 4, chapter 4 included, on itch.io; the full game is for Steam and Dobuki TV. It is the SAME program with fewer files: `scripts/make_demo.py` cuts the story after "Drink your milk first, child.", keeps the side places that can be reached from there,
   and leaves out every text, drawing and voice of what follows, even the lines that wait for something that only happens later. `demo` at the top of its story is how the program knows; its last screen is `src/solstice/demo.cpp` (nothing there may say who the King is). Whoever has gone farther in the whole game keeps that apart (`slot` in `main.cpp`).
-  `make test-demo-solstice` plays it from its own folder, so a file that is missing is seen; `make build-demo-solstice` makes the page (`build/demo/web`, to be zipped)
+  `make test-demo-solstice` plays it from its own folder, so a file that is missing is seen; `make build-demo-solstice` makes the page (`build/demo/web`, to be zipped). The same demo is `solstice.html` on clare.dobuki.net
 - `tools/bake` — paints the character sheets in `art/solstice` from 3D models (`make bake`; one: `./build/bake FOLDER desiris`). 38 poses at most for a character: the texture stops there (`MOST_FRAMES`)
 - Tests: `make -j4 test-solstice` (a bot finishes every chapter, sees what follows the credits (`SOL_EPILOGUE=1`: straight to it), starts again, and visits every side place, no window) and
   `tests/test_solstice.cpp`. Hooks (`SOL_CHAPTER`, `SOL_BOT`, `SOL_SHOTS`, `SOL_EAT`…): top of `main.cpp`.
