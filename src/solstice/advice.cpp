@@ -25,7 +25,7 @@ void Director::relearn() {
     if (late >= 0 && std::find(advice.toldLate.begin(), advice.toldLate.end(), late) == advice.toldLate.end()) { advice.toldLate.push_back(late); advice.en = cmds[late].en; advice.fr = cmds[late].fr; }
     else if (advice.told < (int)all.size() && !(road && deathsHere > 1)) { advice.en = all[advice.told].first; advice.fr = all[advice.told].second; advice.told++; }
     if (!wordless()) { if (!advice.en.empty()) { hintEn = advice.en; hintFr = advice.fr; } else { hintEn = saveHint[0]; hintFr = saveHint[1]; } hintT = 11; nextHints.clear(); }      // a lesson, or the road: it stays beside her lives as well
-    if (advice.en.empty()) return; advice.on = true; advice.t = 0; advice.left = TELL_BASE + TELL_LETTER * tr(advice.en, advice.fr).size(); if (bot) printf("ADVICE ch=%d defeat %d: %s\n", chapter, deathsHere, advice.en.c_str()); }
+    if (advice.en.empty()) return; advice.on = true; advice.t = 0; advice.left = TELL_BASE + TELL_LETTER * tr(advice.en, advice.fr).size(); if (bot) tells("ADVICE ch=%d defeat %d: %s\n", chapter, deathsHere, advice.en.c_str()); }
 
 bool Director::adviceTick(Keys& k) {   // true: the world waits
     if (!advice.on) return false; if (mode != M_PLAY) { advice.on = false; return false; } if (advice.t == 0) synthSfx(SFX_UI, .8f, 0, .8f); advice.t += 1.f / HZ; advice.left -= 1.f / HZ;

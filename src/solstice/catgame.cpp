@@ -46,13 +46,13 @@ void Director::catResumes(const std::string& memory_, const std::string& mark_) 
 int Director::catCmd(const Cmd& c) {   // 0: not one of mine; 1: done; -1: done, and the story stops there
     if (c.op == "label") return 1;
     if (c.op == "skip") { for (size_t i = pc; i < cmds.size(); i++) if (cmds[i].op == "label" && cmds[i].a[0] == c.a[0]) { pc = i; return 1; } fprintf(stderr, "story: no label '%s'\n", c.a[0].c_str()); return 1; }
-    if (c.op == "takesbell") { catBegins(); const Actor* m = actor("cat0"); catJoins(); if (m) { w.cat.x = m->x; w.cat.z = m->z; w.cat.yaw = m->yaw; } actors.erase(std::remove_if(actors.begin(), actors.end(), [](const Actor& a) { return a.name == "cat0" || a.name == "belldoor"; }), actors.end()); bellTaken = now; synthSfx(SFX_BELL, .9f, 0, 2.2f); unsay(); thinkT = 0; if (bot) printf("CAT takes the bell\n"); return 1; }
+    if (c.op == "takesbell") { catBegins(); const Actor* m = actor("cat0"); catJoins(); if (m) { w.cat.x = m->x; w.cat.z = m->z; w.cat.yaw = m->yaw; } actors.erase(std::remove_if(actors.begin(), actors.end(), [](const Actor& a) { return a.name == "cat0" || a.name == "belldoor"; }), actors.end()); bellTaken = now; synthSfx(SFX_BELL, .9f, 0, 2.2f); unsay(); thinkT = 0; if (bot) tells("CAT takes the bell\n"); return 1; }
     if (c.op == "finger") { finger = c.a[0]; enterWait(W_TIME, (float)atof(c.a[1].c_str())); w.ally = 1; return -1; }
-    if (c.op == "catends") { if (bot) { printf("CAT home, %d of his lives left\n", NINE - var("catlost")); finished = true; } vars["bell"] = 1; catLeaves(); title(); return -1; }
+    if (c.op == "catends") { if (bot) { tells("CAT home, %d of his lives left\n", NINE - var("catlost")); finished = true; } vars["bell"] = 1; catLeaves(); title(); return -1; }
     return 0; }
 
 void Director::catJoins() { w.cat = CatMe(); w.cat.on = 1; w.cat.yaw = w.p.yaw; catBeside(w); gfxNeedSheet(SH_CAT, "cat"); w.sightOk = 0; w.p.meter = 0; for (float& a : looks_) a = 0; waited_ = 0; herJam = 0; }
-void Director::catLoses(const char* why) { const int gone = ++vars["catlost"]; if (bot) printf("CAT loses a life (%s), %d left\n", why, NINE - gone); if (gone < NINE) return; ninth = Ninth(); ninth.on = true; note("ninth"); synthMusic(TUNE_NONE); synthMood(0, 0); w.cat.vx = w.cat.vz = 0; hintT = barkT = thinkT = 0; bossEn.clear(); }
+void Director::catLoses(const char* why) { const int gone = ++vars["catlost"]; if (bot) tells("CAT loses a life (%s), %d left\n", why, NINE - gone); if (gone < NINE) return; ninth = Ninth(); ninth.on = true; note("ninth"); synthMusic(TUNE_NONE); synthMood(0, 0); w.cat.vx = w.cat.vz = 0; hintT = barkT = thinkT = 0; bossEn.clear(); }
 
 // One tick, before anything else of the game. True: the world waits.
 bool Director::catFirst(const Keys& k) {
@@ -60,7 +60,7 @@ bool Director::catFirst(const Keys& k) {
     if (ninth.on) {   // his ninth life
         const float was = ninth.t; ninth.t += DT; auto at = [&](float t) { return was < t && ninth.t >= t; }; w.cat.st = CAT_HURT; const float dx = w.cat.x - w.p.x, dz = w.cat.z - w.p.z; w.p.vx = w.p.vz = 0; w.p.st = P_FREE;
         if (ninth.t > LIES) w.p.yaw += std::remainder(std::atan2(dx, dz) - w.p.yaw, 2 * PI) * .06f; if (at(LIES)) { synthSfx(SFX_HEART, .7f); for (Enemy& e : w.e) e.on = 0; for (Haz& h : w.h) h.on = 0; for (Bomb& b : w.o) b.on = 0; for (Shot& q : w.s) q.on = 0; } if (at(KNEELS)) { stance = "kneel"; stanceAt = now; } if (at(UNDONE)) synthSfx(SFX_SEW, .5f, 0, .7f); if (at(RINGS)) synthSfx(SFX_BELL, .6f, 0, 2.2f);
-        if (ninth.t > ASKS && (k.ok || (bot && ninth.t > ASKS + 1))) { if (bot) { printf("CAT ninth\n"); finished = true; } catLeaves(); title(); } return true; }
+        if (ninth.t > ASKS && (k.ok || (bot && ninth.t > ASKS + 1))) { if (bot) { tells("CAT ninth\n"); finished = true; } catLeaves(); title(); } return true; }
     if (!w.ally && w.cat.st == CAT_FREE) {   // in a scene he stays near her, and sits
         const float s = std::sin(w.p.yaw), c = std::cos(w.p.yaw), home_ = 1.35f; const Actor* old = var("hisvoice") == 1 ? actor("c1") : nullptr; const float gx = old ? old->x + home_ : w.p.x - s * .3f + c * 1.0f, gz = old ? old->z - .1f : w.p.z - c * .3f - s * 1.0f, dx = gx - w.cat.x, dz = gz - w.cat.z, d = std::hypot(dx, dz); if (d > (old || var("hisvoice") ? .6f : KEEPS)) comes_ = true; if (d < .4f) comes_ = false; if (comes_) { w.paws.mx = dx / d; w.paws.mz = dz / d; } else if (old) w.cat.yaw = std::atan2(old->x - w.cat.x, old->z - w.cat.z); } else comes_ = false;
     if (waitFor != W_TIME) finger.clear(); return false; }
@@ -81,7 +81,7 @@ void Director::catEv(const Ev& e, V3 p) {
         case CE_FIRE: synthSfx(SFX_FLAME, .35f, pan, 1.8f); if (!finger.empty()) { vars[finger] = 1; finger.clear(); waitT = std::min(waitT, STAYS); } break;
         case CE_PUSH: pushedAt = now; synthSfx(SFX_LAND, .9f, pan, .6f); synthSfx(SFX_EVADE, .5f, pan, .6f); shake = std::max(shake, .3f); burst(p + V3{0, .15f, 0}, 26, {.7f, .85f, 1.0f, .5f}, 3.4f, 1, 1.0f); break;
         case CE_HURT: synthSfx(SFX_HURT, .8f, pan, 1.9f); shake = std::max(shake, .5f); burst(p + V3{0, .4f, 0}, 22, {2.0f, .6f, .5f, 0}, 2.4f, 0, 2.4f); catLoses("struck"); break;
-        case CE_LOOKS: synthSfx(SFX_CLANG, .16f, pan, .5f); break; case CE_HUNTED: synthSfx(SFX_WIND, .8f, pan, .7f); if (bot) printf("CAT is hunted\n"); break; default: break; } }
+        case CE_LOOKS: synthSfx(SFX_CLANG, .16f, pan, .5f); break; case CE_HUNTED: synthSfx(SFX_WIND, .8f, pan, .7f); if (bot) tells("CAT is hunted\n"); break; default: break; } }
 
 V3 Director::catLook(V3 want) const { return !w.cat.on || ninth.on || !w.ally || camMode ? want : V3{ease(want.x, w.cat.x, LEAN), want.y, ease(want.z, w.cat.z, LEAN)}; }
 // How far this one has turned to look at him.

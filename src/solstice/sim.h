@@ -168,6 +168,7 @@ struct World {
     float wormX[WORM] = {0}, wormZ[WORM] = {0}, wormHX = 0, wormHZ = 0;   // the rings of the caterpillar, each behind the last; where it lives (it never goes far from there)
     uint8_t bones = 0, bonesUp = 0; int16_t boneT = 0;   // the old guards that the King wakes when Desiris comes: how many are to stand (it depends on how often one has lost: BONES), how many have been woken, ticks before the next
     uint8_t laid = 0; float laidX = 0, laidZ = 0;   // where Desiris lies: nobody walks or leaps over her, and none of the King's blows comes near (the user)
+    uint8_t least = 0;     // nobody has less life than that (the one who plays on television never beats anybody: relay.cpp)
     uint8_t last = 0;      // the last quarter of the King (the user's idea): Desiris lies on the ground, the old guards have lowered their swords and look on; he is quicker, and Clare sees less far (LAST_SEES)
     void hush();            // it begins: the old guards leave the middle and stand in a ring
     bool broken = false;   // the Seamstress has gone wrong: she keeps her last and quickest pattern to the end

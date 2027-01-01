@@ -235,6 +235,11 @@ void theKingsBlowBends() {
     std::printf("solstice: %d blows of the King bent (%d to one side, %d to the other), %.2f m out of the straight line, ending %.2f m from the ghost at most\n", seen, sides[0], sides[1], bow, off); CHECK(seen > 5 && sides[0] && sides[1]); CHECK(bow > 1.2f && off < .35f); }
 
 // Three ways are shown; he takes the one she is in when he chooses, and once he has chosen he does not change his mind.
+// The one who plays on the television of the hifi shop (relay.cpp) never beats Desiris, however long he hammers, and though he hits her.
+void nobodyIsBeatenOnTelevision() {
+    int low = 99; for (int kind : {(int)K_DESIRIS, (int)K_CAPT}) for (uint32_t gifts : {0u, 1u << GF_FORCE | 1u << GF_FIRST}) { World w; w.rng = 7919; w.b.round = 7.4f; w.canStrike = w.canBomb = w.canDash = 1; w.p.z = 2; w.p.gifts = gifts; w.least = 15; w.spawn(kind, 0, -1, 36); int had = 36; for (int i = 0; i < 120 * HZ; i++) { w.p.hp = PLAYER_HP; w.step(mashPlay(w), nullptr); CHECK(w.e[0].on && w.e[0].hp >= 15); had = std::min<int>(had, w.e[0].hp); } low = std::min(low, had); CHECK(had < 36); }
+    std::printf("solstice: on television the great ones never have less than %d\n", low); }
+
 void theKingShowsThreeBlows() {
     int seen = 0, lured = 0, side[3] = {0, 0, 0}, hurt = 0;
     for (int seed = 1; seed <= 6; seed++) { World w; w.rng = seed * 7919; w.b.round = 12; w.p.z = 3; w.spawn(K_KING, 0, 0, 200); Vision v; float to = 0; bool open = false, chosen = false;
@@ -847,7 +852,7 @@ void test_solstice() {
         {"theBigOneFellsThem", theBigOneFellsThem},
         {"theKingsBeforeHim", theKingsBeforeHim},
         {"nobodyTouchesHerOnTheGround", nobodyTouchesHerOnTheGround},
-        {"theKingsBlowBends", theKingsBlowBends}, {"theKingShowsThreeBlows", theKingShowsThreeBlows},
+        {"theKingsBlowBends", theKingsBlowBends}, {"theKingShowsThreeBlows", theKingShowsThreeBlows}, {"nobodyIsBeatenOnTelevision", nobodyIsBeatenOnTelevision},
         {"nobodyTouchesHiri", nobodyTouchesHiri},
         {"theWitchAndTheDoctor", theWitchAndTheDoctor},
         {"theDoctorIsDrivenIntoTheCold", theDoctorIsDrivenIntoTheCold},

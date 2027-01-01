@@ -25,6 +25,8 @@ static const Person PEOPLE[] = {
     {"postie", 0xf0ccb4, 0xa8542c, 0x2a4a8a, 0}, {"phones", 0xe6bc92, 0x141114, 0xc85a7a, 0x141114}, {"leash", 0x7a4e34, 0x120e0e, 0x5a6e44, 0}, {"offduty", 0x86583a, 0x120e0e, 0, 0}, {"crossword", 0xb07e56, 0, 0x4a5262, 0x30343c}, {"sponge", 0xecc6a8, 0xb07a34, 0xd0a83c, 0xb07a34},
     // a whole life (life.txt): the child, the same one grown up, and Tom, whose school bag had been lost
     {"lou", 0x9a6844, 0x1c1210, 0xd8b040, 0x1c1210}, {"loug", 0x9a6844, 0x1c1210, 0xb0802c, 0}, {"tom", 0xf0cbb0, 0x9a5228, 0, 0},
+    // the one who plays on the television of the hifi shop (relay.cpp): only his face is ever seen
+    {"streams", 0xd8a880, 0x2f7f8c, 0x6a4a9c, 0},
     {"tourist", 0xe8c098, 0x141114, 0xb06a34, 0}, {"brolly", 0xe8c4a8, 0x8a8680, 0x34404e, 0},
 };
 }

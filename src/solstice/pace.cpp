@@ -13,8 +13,8 @@ void Director::pace(bool last) {
     else if (waitFor == W_FIGHT || w.foes()) { is = "fight"; if (!bossEn.empty()) is = "boss " + bossEn; }
     else if (waitFor == W_LINE) is = "talk"; else if (w.chase || waitFor == W_CATCH) is = "danger";
     else if (walks) { is = "walk"; for (int i = 0; i < w.nTraps; i++) { const Trap& t = w.traps[i]; const float dx = t.x1 - t.x0, dz = t.z1 - t.z0, l = dx * dx + dz * dz, u = l > 0 ? clamp(((w.p.x - t.x0) * dx + (w.p.z - t.z0) * dz) / l, 0, 1) : 0; if (std::hypot(t.x0 + dx * u - w.p.x, t.z0 + dz * u - w.p.z) < NEAR_TRAP) is = "danger"; } }
-    else if (waitFor == W_ARCADE || waitFor == W_GAME) is = "walk"; else is = "scene";
+    else if (waitFor == W_ARCADE || waitFor == W_TELLY || waitFor == W_GAME) is = "walk"; else is = "scene";
     const std::string at = std::to_string(chapter) + " " + (place.empty() ? "road" : place);
-    if (is != was || at != where || last) { if (!was.empty()) printf("PACE %s %.1f %.1f %d %d %s\n", where.c_str(), since, now - since, letters, lines, was.c_str()); was = is; where = at; since = now; letters = lines = 0; }
+    if (is != was || at != where || last) { if (!was.empty()) tells("PACE %s %.1f %.1f %d %d %s\n", where.c_str(), since, now - since, letters, lines, was.c_str()); was = is; where = at; since = now; letters = lines = 0; }
     if (waitFor == W_LINE && pc != read && pc > 0) { read = pc; letters += (int)cmds[pc - 1].fr.size(); lines++; } }
 }  // namespace sol

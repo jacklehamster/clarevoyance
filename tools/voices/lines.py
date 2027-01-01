@@ -8,7 +8,7 @@ A clip is named after the whole line (`clip()`), as `Director::voice` in src/sol
 import os, re
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 MOST = 7                                 # words
-WHOLE = {'doctor'}
+WHOLE = {'doctor', 'streams'}              # and the one who plays on the television (`remark`, relay.cpp): what he says is short
 QUIET = {'line', 'desiris', 'wheel', 'gown', 'her', 'clare'}
 def people(): return re.findall(r'\{"(\w+)"', open(ROOT + '/src/solstice/people.h', encoding='utf-8').read())
 MORE = ['cashier', 'doctor']             # they are not in people.h
@@ -38,6 +38,9 @@ def lines():
             en, fr = [x.strip() for x in rest.split(' | ', 1)]
             if (m.group(1), en) in seen: continue
             seen.add((m.group(1), en)); all_ = m.group(1) in WHOLE; out.append((m.group(1), en, fr, en if all_ else beginning(en), fr if all_ else beginning(fr)))
+    for l in open(f'{ROOT}/src/levels/solstice/world.txt', encoding='utf-8'):
+        m = re.match(r'^remark \S+ (?:\[[^\]]*\] )?(.*) \| (.*)$', l.rstrip('\n'))
+        if m: out.append(('streams', m.group(1).strip(), m.group(2).strip(), m.group(1).strip(), m.group(2).strip()))
     return out
 if __name__ == '__main__':
     L = lines(); V = [x for x in L if x[3] and x[4]]; print(len(L), 'lines,', len(V), 'with a voice,', len({x[0] for x in V}), 'people of', len({x[0] for x in L}))

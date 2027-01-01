@@ -27,6 +27,8 @@ float synthSaid();                                                // how many se
 bool synthLips(float at, float& open, float& wide);               // the mouth that says it, after so many seconds: open 0..1, rounded -1 .. 1 drawn wide; false: it is over
 bool synthVoice(const char* path, float gain, float pan);   // somebody says a few words (a small mp3 file); false: there is no such file
 void synthHush();                                     // and stops, softly
+enum Telly { TELLY_OFF, TELLY_ROOM, TELLY_BOX };
+void synthTelly(int t);                                // a game is played on a television (relay.cpp): whoever calls now is in the room (TELLY_ROOM) or in the television (TELLY_BOX), whose noises, music and words come out of its small loudspeaker
 void synthMute(bool m);
 void synthPause(bool p);                              // everything goes on, but low; to be said again at each tick
 bool synthMuted();

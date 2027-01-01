@@ -44,7 +44,7 @@ void Director::dreadTick() {
     // the one under the lamp
     if (twin.on) { const float d = std::hypot(twin.p.x - w.p.x, twin.p.z - w.p.z); if (!alone || d < DOUBLE_NEAR || d > DOUBLE_HI + 6) { if (alone && d < DOUBLE_NEAR) { twin.out = now; synthSfx(SFX_DOUSE, .8f, clamp((twin.p.x - w.p.x) / 7, -1, 1)); } twin.on = false; twin.next = now + DOUBLE_REST; } }
     else if (alone && now > twin.next && now - placeAt > DOUBLE_FIRST && stillT < 1) { const V3 fw{-std::sin(camYaw), 0, -std::cos(camYaw)}; for (size_t i = 0; i < set.lights.size(); i++) { const Light& l = set.lights[i]; const float dx = l.pos.x - w.p.x, dz = l.pos.z - w.p.z, d = std::hypot(dx, dz); if (l.pos.y > 4 || l.radius < 4 || d < DOUBLE_LO || d > DOUBLE_HI || dx * fw.x + dz * fw.z < d * .72f) continue;
-            twin.on = true; twin.lamp = (int)i; const float in = l.pos.x > w.p.x ? -1.f : 1.f; twin.p = {l.pos.x + in * .75f, 0, l.pos.z - .15f}; if (bot) printf("TWIN ch=%d %s t=%.1f at %.1f %.1f, she is at %.1f %.1f\n", chapter, place.c_str(), now, twin.p.x, twin.p.z, w.p.x, w.p.z); break; } }
+            twin.on = true; twin.lamp = (int)i; const float in = l.pos.x > w.p.x ? -1.f : 1.f; twin.p = {l.pos.x + in * .75f, 0, l.pos.z - .15f}; if (bot) tells("TWIN ch=%d %s t=%.1f at %.1f %.1f, she is at %.1f %.1f\n", chapter, place.c_str(), now, twin.p.x, twin.p.z, w.p.x, w.p.z); break; } }
 }
 
 void Director::dreadLook(Frame& f) {

@@ -18,13 +18,14 @@ namespace {
 const int SR = 44100; const float TAU = 6.2831853f;
 uint32_t rs = 7; float rnd() { rs ^= rs << 13; rs ^= rs >> 17; rs ^= rs << 5; return (rs & 0xffffff) / 8388608.f - 1; }
 enum Inst { I_PLUCK, I_BELL, I_PAD, I_BASS, I_DRUM, I_NOISE, I_CHOIR, I_TONE, I_TICK, I_BOW, I_KEYS };
-struct Voice { bool on = false; int inst = 0; float f = 220, g = .3f, pan = 0, len = 1, a = 0, b = 0, c = 0; float t = 0, ph[4] = {0, 0, 0, 0}, lp = 0, lp2 = 0; std::vector<float> ks; int kp = 0; float send = .4f; };
+struct Voice { bool on = false, box = false; int inst = 0; float f = 220, g = .3f, pan = 0, len = 1, a = 0, b = 0, c = 0; float t = 0, ph[4] = {0, 0, 0, 0}, lp = 0, lp2 = 0; std::vector<float> ks; int kp = 0; float send = .4f; };
 Voice voices[72]; SDL_AudioDeviceID dev = 0; bool muted = false; bool paused = false; float aside = 1;   // aside: how loud everything is, less in a pause
 const float PAUSED = .22f, PAUSE_EASE = .00012f;
+int telly = 0; bool boxed = false; float boxGain = 0;   // the television of relay.cpp: who is calling; what begins now comes out of it
 float farther = 1;   // the music, when the night takes it away (night(), below)
 Voice* play(int inst, float f, float g, float pan, float len, float a = 0, float b = 0, float send = .4f) { g *= farther; pan = std::max(-1.f, std::min(1.f, pan));   // beyond the edge the root of a negative number is not a sound, and the hall would keep it for ever
     Voice* v = nullptr; float old = -1e9f; for (Voice& x : voices) { if (!x.on) { v = &x; break; } if (x.t / x.len > old) { old = x.t / x.len; v = &x; } }
-    std::vector<float> ks = std::move(v->ks); *v = Voice(); v->ks = std::move(ks); v->on = true; v->inst = inst; v->f = f; v->g = g; v->pan = pan; v->len = len; v->a = a; v->b = b; v->send = send;
+    std::vector<float> ks = std::move(v->ks); *v = Voice(); v->ks = std::move(ks); v->on = true; v->box = boxed; v->inst = inst; v->f = f; v->g = g; v->pan = pan; v->len = len; v->a = a; v->b = b; v->send = send;
     if (inst == I_PLUCK) { const float period = SR / f + .5f; int n = std::max(8, (int)(period - .3f)); const float d = std::max(.1f, period - n); v->c = (1 - d) / (1 + d);   // the loop: n samples, less half a one for the average (it looks ahead), and a fraction in the all-pass
          v->ks.assign(n, 0); float p = 0; for (int i = 0; i < n; i++) { float w = rnd(); p += (w - p) * (.35f + .5f * a); v->ks[i] = p * (i < n * .5f ? 1.f : .8f); } float mean = 0; for (float x : v->ks) mean += x / n; for (float& x : v->ks) x -= mean; } return v; }   // no still air in the string: unheard, it would only eat the volume
 float hz(float semi) { return 220.f * std::pow(2.f, semi / 12.f); }
@@ -88,7 +89,7 @@ void reel(int k, float* o) {     // the next moment of recording k; from its beg
     if (pcmAt >= pcmN) return; const int i = (int)pcmAt; const float u = (float)(pcmAt - i);
     for (int c = 0; c < 2; c++) { const int q = pcmCh > 1 ? c : 0; const float a = i ? pcm[(i - 1) * pcmCh + q] / 32768.f : reelLast[c], b = pcm[i * pcmCh + q] / 32768.f; o[c] = (a + (b - a) * u) * TAKES[k].gain; }
     pcmAt += TAKES[k].speed * pcmHz / (double)SR; }
-struct Said { std::vector<float> pcm; double at = 0; int hz = SR; float gl = 0, gr = 0, k = 1; bool leaves = false; } said; const float VOICE_GAIN = 1.6f, VOICE_ROOM = .10f, VOICE_OFF = .06f;   // VOICE_OFF: seconds to fall silent
+struct Said { std::vector<float> pcm; double at = 0; int hz = SR; float gl = 0, gr = 0, k = 1; bool leaves = false, box = false; } said; const float VOICE_GAIN = 1.6f, VOICE_ROOM = .10f, VOICE_OFF = .06f;   // VOICE_OFF: seconds to fall silent
 float saying() { if (said.at + 1 >= said.pcm.size()) return 0; if (said.leaves && (said.k -= 1 / (VOICE_OFF * SR)) <= 0) { said.pcm.clear(); return 0; } const size_t i = (size_t)said.at; const float u = (float)(said.at - i), y = said.pcm[i] + (said.pcm[i + 1] - said.pcm[i]) * u; said.at += said.hz / (double)SR; return y * said.k; }
 void seq() {
     if (tune >= TUNE_TAKES) return; if (tune >= TUNE_KNIGHTS) return seqSong(BANDS[tune - TUNE_KNIGHTS]);
@@ -125,6 +126,7 @@ int din = 0, dinTo = 0; float dinGain = 0, dinLevel = 1, rollTo = 0, roll = 0, r
 struct Babble { float ph[3] = {0, 0, 0}, lv[3] = {0, 0, 0}, to[3] = {0, 0, 0}, in[3] = {0, .4f, .9f}, f[3] = {118, 176, 212}, mouth[3] = {600, 800, 700}; int left[3] = {0, 0, 0}; Band2 b[3];
     void run(float dt, float& l, float& r, float g) { static const float PAN[3] = {-.7f, .55f, .05f}; for (int k = 0; k < 3; k++) { if ((in[k] -= dt) <= 0) { if (left[k]-- > 0) { to[k] = .35f + .65f * std::fabs(rnd()); in[k] = .10f + .07f * std::fabs(rnd()); f[k] = (k ? (k == 1 ? 182.f : 214.f) : 116.f) * (1 + .13f * rnd()); mouth[k] = 520 + 700 * std::fabs(rnd()); } else { to[k] = 0; in[k] = .5f + 1.8f * std::fabs(rnd()); left[k] = 5 + (int)(13 * std::fabs(rnd())); } }
             lv[k] += (to[k] - lv[k]) * dt * 26; ph[k] += f[k] * dt; ph[k] -= std::floor(ph[k]); const float y = b[k].run((ph[k] * 2 - 1) * .8f + rnd() * .35f, mouth[k] * .55f, mouth[k] * 1.5f) * lv[k] * lv[k] * g; l += y * std::sqrt(.5f * (1 - PAN[k])); r += y * std::sqrt(.5f * (1 + PAN[k])); } } } crowd;
+const float BOX_LOW = 210, BOX_HIGH = 3900, BOX_LEVEL = .50f, BOX_ROOM = .10f, BOX_TALK = 1.15f, BOX_EASE = .00012f; Band2 speaker;   // the loudspeaker of a television
 Band2 pane2[2], snow, needle; float motorT = -1, motorPh = 0, motorWay = 1, motorIn = 9, brakeIn = 17, bikeIn = 7, dovesIn = 4, steamIn = 5, cupIn = 1, gameIn = 1; bool gameBeat = false;
 const float DIN_FADE = .7f, ROLL_FALL = .10f, BEEP_EVERY = 1.13f, TOCK_EVERY = .92f;   // seconds
 // Somebody plays for coins. The guitar has "Knights", alone and slowly (the user asked for it: Desiris knows that tune, and it is counted one, two, three); the violin, a tune of nobody's.
@@ -232,10 +234,10 @@ void synthRender(float* out, int frames) {
     for (int i = 0; i < frames; i++) {
         if (nextTune != tune) { tuneGain -= 1.f / (SR * 1.1f); if (tuneGain <= 0) { tune = nextTune; step = 0; stepAt = now + .15; reelOn = -1; } } else if (tuneGain < 1) tuneGain = std::min(1.f, tuneGain + 1.f / (SR * .4f));
         mood += (moodTo - mood) * .00003f; muffle += (muffleTo - muffle) * .0004f; duck += (1 - duck) * .00008f;
-        if (tune && now >= stepAt) { farther = 1 - DREAD_AWAY * dread; seq(); farther = 1; if (tune >= TUNE_TAKES) stepAt += 1; else if (tune >= TUNE_KNIGHTS) stepAt += 60 / BANDS[tune - TUNE_KNIGHTS].bpm / BEAT_STEPS; else { const Score& s = SCORES[tune]; stepAt += 60 / s.bpm / 2 * (step % 2 ? 1 - s.swing : 1 + s.swing); } step++; }
-        float l = 0, r = 0, sl = 0, sr = 0; int k = 0; for (Voice& v : voices) { if (!v.on) { k++; continue; } float y = voice(v); float gl = std::sqrt(.5f * (1 - v.pan)), gr = std::sqrt(.5f * (1 + v.pan)); l += y * gl; r += y * gr; sl += y * gl * v.send; sr += y * gr * v.send; k++; } { float d[2]; night(d); l += d[0]; r += d[1]; }
+        if (tune && now >= stepAt) { farther = boxed ? 1 : 1 - DREAD_AWAY * dread; boxed = telly > 0; seq(); boxed = false; farther = 1; if (tune >= TUNE_TAKES) stepAt += 1; else if (tune >= TUNE_KNIGHTS) stepAt += 60 / BANDS[tune - TUNE_KNIGHTS].bpm / BEAT_STEPS; else { const Score& s = SCORES[tune]; stepAt += 60 / s.bpm / 2 * (step % 2 ? 1 - s.swing : 1 + s.swing); } step++; }
+        float l = 0, r = 0, sl = 0, sr = 0, bx = 0; int k = 0; for (Voice& v : voices) { if (!v.on) { k++; continue; } float y = voice(v); if (v.box) { bx += y; k++; continue; } float gl = std::sqrt(.5f * (1 - v.pan)), gr = std::sqrt(.5f * (1 + v.pan)); l += y * gl; r += y * gr; sl += y * gl * v.send; sr += y * gr * v.send; k++; } { float d[2]; night(d); l += d[0]; r += d[1]; }
         { busker(1.f / SR); float d[2]; ambience(d); l += d[0]; r += d[1]; }
-        { const float y = saying(); l += y * said.gl; r += y * said.gr; sl += y * said.gl * VOICE_ROOM; sr += y * said.gr * VOICE_ROOM; }
+        { float y = saying(); if (said.box) { bx += y * (said.gl + said.gr) * BOX_TALK; y = 0; } boxGain += ((telly ? 1 : 0) - boxGain) * BOX_EASE; const float b = std::tanh(speaker.run(bx, BOX_LOW, BOX_HIGH) * 1.5f) * BOX_LEVEL * boxGain; l += b; r += b; sl += b * BOX_ROOM; sr += b * BOX_ROOM; l += y * said.gl; r += y * said.gr; sl += y * said.gl * VOICE_ROOM; sr += y * said.gr * VOICE_ROOM; }
         if (!std::isfinite(l + r + sl + sr)) { for (Voice& v : voices) v.on = false; l = r = sl = sr = 0; }   // whatever the cause: one click, never the silence
         if (tune >= TUNE_TAKES) { float d[2]; reel(tune - TUNE_TAKES, d); if (din == DIN_HOME) { const float m = needle.run((d[0] + d[1]) * .5f, 140, 4200) * .62f; d[0] = m * .75f; d[1] = m; }   /* two small boxes in a corner */ const float g = std::max(0.f, tuneGain) * (1 - DREAD_AWAY * dread); l += d[0] * g; r += d[1] * g; }
         float o[2] = {l + hall.run(0, sl) * .85f, r + hall.run(1, sr) * .85f}; if (!std::isfinite(o[0] + o[1] + mlp2[0] + mlp2[1])) { hall = Hall(); o[0] = l; o[1] = r; mlp[0] = mlp[1] = mlp2[0] = mlp2[1] = 0; } float c = 1 - muffle * .965f; for (int s = 0; s < 2; s++) { mlp[s] += (o[s] - mlp[s]) * c; mlp2[s] += (mlp[s] - mlp2[s]) * std::min(1.f, c * 1.4f); float y = muffle > .01f ? mlp2[s] * (1 + muffle * .5f) : o[s]; out[i * 2 + s] = muted ? 0 : std::tanh(y * 1.15f) * .82f * aside; }
@@ -256,8 +258,8 @@ static void readLips(const std::vector<float>& pcm, int hz) {
 bool synthVoice(const char* path, float gain, float pan) {
     std::vector<unsigned char> d; if (deaf || !slurp(path, d)) return false; Said q; q.gl = VOICE_GAIN * gain * std::sqrt(.5f * (1 - pan)); q.gr = VOICE_GAIN * gain * std::sqrt(.5f * (1 + pan)); mp3dec_t m; mp3dec_init(&m); static mp3d_sample_t out[MINIMP3_MAX_SAMPLES_PER_FRAME];
     for (size_t at = 0; at < d.size();) { mp3dec_frame_info_t f{}; const int n = mp3dec_decode_frame(&m, d.data() + at, (int)(d.size() - at), out, &f); if (!f.frame_bytes) break; at += f.frame_bytes; if (n > 0) q.hz = f.hz; for (int i = 0; i < n; i++) q.pcm.push_back(out[i * f.channels] / 32768.f); }
-    if (q.pcm.empty()) return false; readLips(q.pcm, q.hz); Lock l; std::swap(said, q); return true; }
-void synthHush() { lips.clear(); Lock l; said.leaves = true; }
+    q.box = telly == TELLY_BOX; if (q.pcm.empty()) return false; readLips(q.pcm, q.hz); Lock l; std::swap(said, q); return true; }
+void synthHush() { if (telly == TELLY_BOX) return; lips.clear(); Lock l; said.leaves = true; }
 float synthSaid() { if (!dev) return -1; Lock l; return (float)(said.at / said.hz); }
 bool synthLips(float at, float& open, float& wide) { const float u = std::max(0.f, (at + LIPS_AHEAD) * LIPS_HZ); const size_t i = (size_t)u; if (i + 1 >= lips.size()) { open = wide = 0; return false; } const float k = u - i; open = lips[i].open + (lips[i + 1].open - lips[i].open) * k; wide = lips[i].wide + (lips[i + 1].wide - lips[i].wide) * k; return true; }
 void synthNotes(int song, std::vector<SongNote>& out) { out.clear(); if (song < 0 || song >= SONG_COUNT) return; for (const auto& l : songs[song].at) for (const MidiNote& n : l) out.push_back({n.at / (float)songs[song].ticks, n.key, n.track}); }
@@ -268,20 +270,21 @@ bool synthSongs() {
     for (int k = 0; k < TAKE_COUNT; k++) { reels[k].d.clear(); if (!slurp(TAKES[k].file, reels[k].d)) { std::fprintf(stderr, "no recording in %s\n", TAKES[k].file); all = false; } }
     return all; }
 bool synthOpen() { SDL_AudioSpec w{}, h{}; w.freq = SR; w.format = AUDIO_F32SYS; w.channels = 2; w.samples = 1024; w.callback = callback; if (SDL_InitSubSystem(SDL_INIT_AUDIO) != 0) return false; dev = SDL_OpenAudioDevice(nullptr, 0, &w, &h, 0); if (!dev) return false; SDL_PauseAudioDevice(dev, 0); return true; }
-void synthMusic(int t) { Lock l; nextTune = t; }
-void synthMood(float i, float m) { moodTo = i; muffleTo = m; }
-void synthDread(float level) { Lock l; dreadTo = level; }
-void synthFlat(float level) { Lock l; flatTo = level; }
-void synthDin(int d, float level) { Lock l; dinTo = d; dinLevel = level; }
-void synthBusk(int who, float gain, float pan) { Lock l; Busk& q = busks[std::max(0, std::min(2, who))]; q.to = std::max(q.to, gain); q.pan = pan; }
-void synthRoll(float speed) { Lock l; rollTo = std::max(rollTo, std::min(5.f, speed)); }
+void synthTelly(int t) { Lock l; telly = t; }
+void synthMusic(int t) { if (telly == TELLY_ROOM) return; Lock l; nextTune = t; }
+void synthMood(float i, float m) { if (telly == TELLY_ROOM) return; moodTo = i; muffleTo = m; }
+void synthDread(float level) { if (telly == TELLY_BOX) return; Lock l; dreadTo = level; }
+void synthFlat(float level) { if (telly == TELLY_BOX) return; Lock l; flatTo = level; }
+void synthDin(int d, float level) { if (telly == TELLY_BOX) return; Lock l; dinTo = d; dinLevel = level; }
+void synthBusk(int who, float gain, float pan) { if (telly == TELLY_BOX) return; Lock l; Busk& q = busks[std::max(0, std::min(2, who))]; q.to = std::max(q.to, gain); q.pan = pan; }
+void synthRoll(float speed) { if (telly == TELLY_BOX) return; Lock l; rollTo = std::max(rollTo, std::min(5.f, speed)); }
 void synthMute(bool m) { muted = m; }
 void synthPause(bool p) { paused = p; }
 bool synthMuted() { return muted; }
 void synthDeaf(bool d) { deaf = d; }
 void synthSfx(int s, float g, float pan, float p) {
     if (deaf) return;
-    Lock l; pan = std::max(-.8f, std::min(.8f, pan));
+    Lock l; struct Box { Box() { boxed = telly == TELLY_BOX; } ~Box() { boxed = false; } } box; pan = std::max(-.8f, std::min(.8f, pan));
     switch (s) {
     case SFX_SWING: play(I_NOISE, 900 * p, .5f * g, pan, .22f, 6, 0, .3f); play(I_BELL, 1760 * p, .05f * g, pan, 1.0f, 0, 0, .8f); break;
     case SFX_LAND: play(I_NOISE, 5200 * p, .55f * g, pan, .28f, .12f, 0, .4f); play(I_BELL, 1318 * p, .14f * g, pan, 1.4f, 0, 0, .8f); play(I_PLUCK, 880 * p, .3f * g, pan, .8f, 1, 0, .5f); break;

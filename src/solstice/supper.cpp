@@ -65,7 +65,7 @@ bool Director::catchTick() {   // true: everything has landed
         else if (f.st == F_FLIES) { f.t += DT; if (f.t >= FLIES) { f.st = F_DONE; vars["sup_got"] |= 1 << f.what; if (f.what == T_CANDLE) { vars["sup_flame"] = 1; synthSfx(SFX_FLAME, .5f, -.4f, 1.6f); } else synthSfx(SFX_UI, .5f, pan, .8f); } }
         else if (f.st == F_BROKEN) { f.t += DT; if (f.t >= SHARDS) { f.st = F_DONE; if (f.what <= T_HERS && !f.blind) { Falling g = f; g.st = F_WAITS; g.t = 0; g.at = fallT + .2f; g.lead = AGAIN + .8f; falls.push_back(g); all = false; break; } } }
         all &= f.st == F_DONE; }
-    if (all) { if (bot) printf("CAUGHT %d of %d in %s\n", caught, caught + broken, place.c_str()); stance.clear(); falls.clear(); hintT = 0; hintEn.clear(); hintFr.clear(); }
+    if (all) { if (bot) tells("CAUGHT %d of %d in %s\n", caught, caught + broken, place.c_str()); stance.clear(); falls.clear(); hintT = 0; hintEn.clear(); hintFr.clear(); }
     return all; }
 
 void Director::catchBot(Input& in) {   // towards the ring that shuts first, among those she can still reach

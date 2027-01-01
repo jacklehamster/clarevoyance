@@ -14,7 +14,7 @@ static const char HIM[] = "doctor";
 void Director::voice(const Cmd& c) {
     synthHush(); heard = false; if (c.a.empty() || (!real() && c.a[0] != HIM)) return; const std::string& said = french ? c.fr : c.en; uint32_t h = 2166136261u; for (unsigned char b : said) h = (h ^ b) * 16777619u;
     char path[64]; std::snprintf(path, sizeof path, "art/solstice/vo_%s_%08x.mp3", french ? "fr" : "en", h); V3 p{w.p.x, 0, w.p.z}; float pan = 0, gain = 1; if (speaker(c.a[0], p)) { const float dx = p.x - w.p.x, dz = p.z - w.p.z, s = dx * std::cos(camYaw) - dz * std::sin(camYaw); pan = std::max(-.45f, std::min(.45f, s * .10f)); gain = 1 / (1 + .012f * (dx * dx + dz * dz)); }
-    aloud = synthVoice(path, gain, pan); aloudAt = now; if (aloud && bot) printf("VOICE %s %08x\n", c.a[0].c_str(), h); }
+    aloud = synthVoice(path, gain, pan); aloudAt = now; if (aloud && bot) tells("VOICE %s %08x\n", c.a[0].c_str(), h); }
 // THE LIPS FOLLOW THE VOICE (the user: "quand Dr. Mad parle, on devrais syncer la voix"), his and everybody's who is heard; what is only read moves no lips then.
 bool Director::mouthNow(float& open, float& wide) const { open = wide = 0; if (!aloud) return false; const float s = synthSaid(); synthLips(s < 0 ? (float)(now - aloudAt) : s, open, wide); return true; }
 }  // namespace sol

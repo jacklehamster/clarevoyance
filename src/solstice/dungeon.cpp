@@ -44,7 +44,7 @@ bool Director::trapCmd(const Cmd& c) {
 
 void Director::restTick(Thing& t) {
     t.lit += ((t.v > 0 ? 1.f : 0.f) - t.lit) * .05f; if (t.v > 0 || waitFor != W_EXPLORE || inRule || std::hypot(w.p.x - t.x, w.p.z - t.z) > REST_R) return;
-    t.v = 1; checkpoint(); if (bot) printf("REST %s %.0f,%.0f t=%.1f\n", place.c_str(), t.x, t.z, now); synthSfx(SFX_SLIP, .6f, 0, 1.3f); burst({t.x, 1.1f, t.z}, 22, {.5f, 1.2f, 2.2f, 0}, 1.8f, 1, 2); }
+    t.v = 1; checkpoint(); if (bot) tells("REST %s %.0f,%.0f t=%.1f\n", place.c_str(), t.x, t.z, now); synthSfx(SFX_SLIP, .6f, 0, 1.3f); burst({t.x, 1.1f, t.z}, 22, {.5f, 1.2f, 2.2f, 0}, 1.8f, 1, 2); }
 
 // THE WHEEL OF THE SOLSTICE (chapter 10): the wheel of a cart, wrapped in straw. The user did not understand what it was: seen from in front it was a burning post. So it is shown standing, before it is lit, and it weaves as it rolls: one always sees its spokes. `seen`: only a vision, blue.
 const float WEAVES = .85f, WEAVE = .30f, WHEEL_K = 1.35f;

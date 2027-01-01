@@ -45,7 +45,7 @@ void Director::startArcade(const std::string& name) { int k = 0; for (int i = 0;
     if (k == MOTHS) { g.x = 80; for (int i = 0; i < 18; i++) { Bit& m = g.a[i]; m.on = true; m.kind = i; m.t = 0; } } if (k == ROOFS) { float x = 0; for (int i = 0; i < 6; i++) { Bit& r = g.a[i]; r.on = true; r.x = x; r.w = i ? 46 + 40 * g.r() : 150; r.y = i ? 78 + 18 * g.r() : 88; r.kind = 0; x += r.w + (i ? 20 : 18); } g.y = 88; }
     if (k == CLAW) { g.x = CHUTE; g.y = CLAW_TOP; g.lives = TRIES; for (int i = 0; i < TOYS; i++) { Bit& t = g.a[i]; t.on = true; t.kind = i; t.x = 48 + i * 18.5f; t.y = HEAP; } std::swap(g.a[CAT].x, g.a[4].x); } if (k == ICE) { g.y = 60; g.x = 80; g.run = 60; g.vx = 0; g.safe = 60; g.lives = 1; }
     synthSfx(SFX_BELL, .5f, 0, 1.9f); enterWait(W_ARCADE); }
-void Director::leaveArcade() { cab.on = false; cab.left = ruleWho; synthSfx(SFX_UI, .6f, 0, .7f); vars["points"] = g.score; if (bot) printf("GAME %s place=%s arcade %s: %d, %d s\n", var("won") ? "won" : "left", place.c_str(), CALLED[cab.game], g.score, g.bot / HZ); if (waitFor == W_ARCADE) waitFor = W_NONE; }
+void Director::leaveArcade() { cab.on = false; cab.left = ruleWho; synthSfx(SFX_UI, .6f, 0, .7f); vars["points"] = g.score; if (bot) tells("GAME %s place=%s arcade %s: %d, %d s\n", var("won") ? "won" : "left", place.c_str(), CALLED[cab.game], g.score, g.bot / HZ); if (waitFor == W_ARCADE) waitFor = W_NONE; }
 
 // True as long as she plays: nothing else listens to the keys.
 bool Director::arcadeTick(Keys& k) {

@@ -401,6 +401,28 @@ void main(){ vec2 p=uv; float rw=uP1.w; if(rw>0.){ float b=floor(p.y*90.); p.x+=
  col+=(h21(gl_FragCoord.xy+fract(uTime)*61.)-.5)*.022*uP2.x; if(rw>0.) col*=1.-.18*rw*step(.5,fract(gl_FragCoord.y*.25)); col=mix(col,uFade.rgb,uFade.a); float lb=uP2.y*.105; float ed=min(uv.y,1.-uv.y); if(ed<lb&&uP2.z>.5) col=vec3(0.); else if(ed<lb){ vec2 sc=uv*vec2(uRes.x/uRes.y,1.); vec2 w=sc*150.; float we=mod(floor(w.x)+floor(w.y),2.)>.5?1.-abs(fract(w.x)-.5):1.-abs(fract(w.y)-.5); col=vec3(.030,.038,.085)*we; float de=abs(ed-lb+.010); if(de<.0022&&fract(sc.x*26.)<.62) col=vec3(.80,.58,.26)*(1.-de/.0036); } o=vec4(col,1.); }
 )";
 
+// A television, from near (Frame::tube): a curved glass, lines, three colours side by side, colours that run a little to the right, a bar that climbs for ever;
+// then whoever looks at it, in the glass. uBox: its middle and half its size, on 1280 x 720; uK: warm, snow, glass.
+static const char* FS_TUBE = R"(
+in vec2 uv; layout(location=0) out vec4 o; uniform sampler2D uPic,uGlass; uniform vec4 uBox,uK; uniform vec2 uRes; uniform float uTime;
+vec3 pic(vec2 t){ vec2 m=step(vec2(0.),t)*step(t,vec2(1.)); return texture(uPic,vec2(t.x,1.-t.y)).rgb*m.x*m.y; }
+float luma(vec3 c){ return dot(c,vec3(.30,.59,.11)); }
+void main(){ vec2 s=vec2(uv.x*1280.,(1.-uv.y)*720.),p=(s-uBox.xy)/uBox.zw,q=p*(1.+vec2(.020,.028)*p.yx*p.yx); vec2 a=abs(q)*uBox.zw-(uBox.zw-30.); float d=length(max(a,0.))+min(max(a.x,a.y),0.)-30.,px=720./uRes.y;
+ float on=uK.x,open=max(smoothstep(.30,1.,on),.006),snow=uK.y; vec2 t=vec2(q.x,q.y/open)*.5+.5; float line=floor(t.y*236.),beat=floor(uTime*24.);
+ t.x+=(h21(vec2(line,beat))-.5)*(.0009+.045*snow*snow); float bar=fract(t.y-uTime*.11),roll=smoothstep(0.,.05,bar)*smoothstep(.16,.05,bar); t.x+=roll*.0016;
+ vec2 e=vec2(1./1280.,0.); vec3 c=pic(t); float y=luma(c)*1.16-.08*(luma(pic(t-e*1.6))+luma(pic(t+e*1.6))); vec3 run=(pic(t-e*1.5)+pic(t-e*3.5)+pic(t-e*6.)+c)*.25; c=max(vec3(0.),y+(run-luma(run))*1.18); c+=pic(t-e*17.)*.035;   // an echo, as with an old aerial
+ vec3 round_=(pic(t+vec2(.006,.009))+pic(t+vec2(-.007,.008))+pic(t+vec2(.008,-.008))+pic(t+vec2(-.006,-.010)))*.25; c+=round_*round_*.22;      // what is bright spills over
+ float noise=h21(vec2(floor(s.x*.5),floor(s.y*.5))+beat*7.3); c=mix(c,vec3(noise*noise*.85)*(.7+.6*roll),snow); c+=(noise-.5)*.035; c*=1.+.07*roll;
+ c*=.84+.16*sin(t.y*236.*6.2832); float trio=mod(floor(gl_FragCoord.x/max(1.,floor(uRes.y/720.+.5))),3.); c*=vec3(trio<.5?1.10:.95,trio>.5&&trio<1.5?1.10:.95,trio>1.5?1.10:.95); c*=1.13*(1.-.30*dot(p*p,p*p)*.5)*(.985+.015*sin(uTime*377.));
+ if(on<1.){ float k=step(abs(q.y),open); c*=k*smoothstep(.0,.35,on); c+=vec3(.75,.9,1.)*k*pow(1.-on,2.)*step(.02,on)*smoothstep(1.,.2,abs(q.x)*(1.3-on)); }
+ vec4 g=texture(uGlass,uv); vec3 seen=g.rgb*vec3(.86,.94,1.06); float dark=1.-smoothstep(.03,.62,luma(mix(c,round_,.7))); float k=uK.z*mix(.34,1.,dark); c=c*(1.-.30*g.a*uK.z)+vec3(.012,.015,.022)+seen*k;
+ c+=vec3(.030,.034,.042)*smoothstep(.0,.9,1.-length((p-vec2(-.62,-.66))*vec2(1.4,1.9)));      // the lamp of the shop, far behind
+ float in_=1.-smoothstep(-px,px,d); vec3 L=(pic(vec2(.07,.2))+pic(vec2(.16,.5))+pic(vec2(.07,.8)))/3.,R=(pic(vec2(.93,.2))+pic(vec2(.84,.5))+pic(vec2(.93,.8)))/3.,U=(pic(vec2(.3,.08))+pic(vec2(.5,.16))+pic(vec2(.7,.08)))/3.,D=(pic(vec2(.3,.92))+pic(vec2(.5,.84))+pic(vec2(.7,.92)))/3.;      // what it throws on its own box, and on the wall
+ vec2 n=clamp(q*.5+.5,0.,1.); float side=smoothstep(-.25,.25,abs(q.x)-abs(q.y)); vec3 near=mix(mix(U,D,smoothstep(.2,.8,n.y)),mix(L,R,smoothstep(.2,.8,n.x)),side)*smoothstep(.2,1.,on)*(1.-snow*.5)+vec3(.10)*snow;
+ vec3 box=vec3(.020,.020,.024)*(1.+.9*(1.-uv.y))+near*.20*exp(-max(d,0.)/9.); box*=.75+.25*smoothstep(34.,30.,d); vec3 room=vec3(.006,.007,.010)+near*.085*exp(-max(d-34.,0.)/70.); vec3 out_=mix(box,room,smoothstep(33.-px,33.+px,d)); out_+=vec3(.05,.055,.065)*smoothstep(1.6,.2,abs(d-33.))*step(q.y,0.)*.6;
+ o=vec4(mix(out_,c,in_),1.); }
+)";
+
 // A great technique, over the whole screen (Frame::arcana). Everything here is drawn in screen units, 1280 by 720.
 static const char* FS_ARCANA = R"(
 in vec2 uv; layout(location=0) out vec4 o; uniform sampler2D uArt0,uArt1; uniform float uTime; uniform vec4 uA,uB; uniform vec4 uRect[2],uHand[2],uCol[2],uDeep[2],uLine[40];

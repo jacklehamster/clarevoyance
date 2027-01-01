@@ -48,8 +48,8 @@ bool Director::strollCmd(const Cmd& c) {
 // Somebody walks behind him, at his pace, and does nothing else: is she ever touched?
 void Director::zenProof() const {
     for (const Stroll& s : strolls) { if (s.stops.size() < 2) continue; World g = w; int struck = 0; const uint32_t t0 = w.wtick - w.wtick % s.every + s.every * 2 + s.at; g.wtick = t0;
-        for (int k = 0; k < s.every; k++) { const Where o = whereIs(s, (float)g.wtick); float x = o.x, z = o.z; alongAt(s, o.along - BEHIND, x, z); g.p.x = x; g.p.z = z; g.p.vx = g.p.vz = 0; g.p.inv = 0; g.p.st = P_FREE; g.p.hp = 5; const int was = g.hurtsTaken; g.stepWorld(nullptr); if (g.hurtsTaken > was) { if (!struck++) printf("MONK %s: whoever follows is struck at %.1f,%.1f (tick %d)\n", s.who.c_str(), x, z, k); } }
-        printf("MONK %s: %s\n", s.who.c_str(), struck ? "NOT SAFE" : "safe"); } }
+        for (int k = 0; k < s.every; k++) { const Where o = whereIs(s, (float)g.wtick); float x = o.x, z = o.z; alongAt(s, o.along - BEHIND, x, z); g.p.x = x; g.p.z = z; g.p.vx = g.p.vz = 0; g.p.inv = 0; g.p.st = P_FREE; g.p.hp = 5; const int was = g.hurtsTaken; g.stepWorld(nullptr); if (g.hurtsTaken > was) { if (!struck++) tells("MONK %s: whoever follows is struck at %.1f,%.1f (tick %d)\n", s.who.c_str(), x, z, k); } }
+        tells("MONK %s: %s\n", s.who.c_str(), struck ? "NOT SAFE" : "safe"); } }
 
 void Director::zenTick() {
     if (strolls.empty()) return; const float tick = (float)w.wtick + (w.peace ? (w.tick % SIGHT_SLOW) / (float)SIGHT_SLOW : 0); if (bot && !zenSaid && w.nTraps) { zenSaid = true; zenProof(); }

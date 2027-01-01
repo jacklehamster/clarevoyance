@@ -33,8 +33,8 @@ struct FxI { float c[4], u[4], v[4], col[4], par[4]; };
 struct UiI { float r[4], uv[4], c[4], p[4]; };
 
 std::string dir; int outW = 1280, outH = 720;
-Prog pReal, pArcana, pBust, pDust, pMesh, pMeshD, pSewn, pSpr, pSprD, pCast, pFx, pSnowF, pSky, pAir, pDown, pUp, pPost, pUi, pStamp, pFlat;
-Rt hdr, mirror, air, air2, bloomRt[BLOOM_LEVELS], upRt[BLOOM_LEVELS]; GLuint hdrDepth = 0, mirrorDepth = 0, shadowTex = 0, shadowFbo = 0, snowFbo = 0, snowTex = 0;
+Prog pTube, pReal, pArcana, pBust, pDust, pMesh, pMeshD, pSewn, pSpr, pSprD, pCast, pFx, pSnowF, pSky, pAir, pDown, pUp, pPost, pUi, pStamp, pFlat;
+Rt tvRt, glassRt, hdr, mirror, air, air2, bloomRt[BLOOM_LEVELS], upRt[BLOOM_LEVELS]; GLuint hdrDepth = 0, mirrorDepth = 0, shadowTex = 0, shadowFbo = 0, snowFbo = 0, snowTex = 0;
 GLuint quadVao = 0, quadVbo = 0, sprVao = 0, sprVbo = 0, fxVao = 0, fxVbo = 0, uiVao = 0, uiVbo = 0, emptyVao = 0, snowVao = 0, colArr = 0, nrmArr = 0, palTex = 0, fontTex = 0; int fontW = 1, fontH = 1;
 std::vector<MeshGl> meshes; std::map<int, int> sheetLayer; Font fonts[4]; bool floatRt = true; V3 lastFocus{1e9f, 0, 0};
 
@@ -83,7 +83,7 @@ bool gfxInit(const char* assetDir) {
     EMSCRIPTEN_WEBGL_CONTEXT_HANDLE c = emscripten_webgl_get_current_context(); floatRt = emscripten_webgl_enable_extension(c, "EXT_color_buffer_float") || emscripten_webgl_enable_extension(c, "EXT_color_buffer_half_float"); emscripten_webgl_enable_extension(c, "OES_texture_float_linear");
 #endif
     std::string S = GLSL_STITCH, L = S + GLSL_LIGHT;
-    pMesh = prog("mesh", VS_MESH, L + GLSL_TORN + FS_MESH); pReal = prog("real", VS_MESH, L + GLSL_TORN + GLSL_REAL + FS_REAL); pMeshD = prog("meshD", VS_MESH, FS_DEPTH); pSewn = prog("sewn", VS_MESH, FS_SEWN); pSpr = prog("sprite", VS_SPRITE, L + FS_SPRITE); pSprD = prog("spriteD", VS_SPRITE, FS_SPRITE_DEPTH); pCast = prog("cast", VS_CAST, FS_CAST); pFx = prog("fx", VS_FX, FS_FX); pSnowF = prog("snowfall", VS_SNOWFALL, FS_SNOWFALL); pSky = prog("sky", VS_FULL, S + "uniform vec3 uMoonDir; uniform float uTime;\n" + GLSL_REAL + FS_SKY); pAir = prog("air", VS_FULL, L + FS_AIR); pDown = prog("down", VS_FULL, FS_DOWN); pUp = prog("up", VS_FULL, FS_UP); pPost = prog("post", VS_FULL, FS_POST); pUi = prog("ui", VS_UI, FS_UI); pBust = prog("bust", VS_BUST, FS_BUST); pDust = prog("dust", VS_DUST, FS_DUST); pArcana = prog("arcana", VS_FULL, FS_ARCANA); pStamp = prog("stamp", VS_STAMP, FS_STAMP); pFlat = prog("flat", VS_FULL, FS_FLAT);
+    pMesh = prog("mesh", VS_MESH, L + GLSL_TORN + FS_MESH); pReal = prog("real", VS_MESH, L + GLSL_TORN + GLSL_REAL + FS_REAL); pMeshD = prog("meshD", VS_MESH, FS_DEPTH); pSewn = prog("sewn", VS_MESH, FS_SEWN); pSpr = prog("sprite", VS_SPRITE, L + FS_SPRITE); pSprD = prog("spriteD", VS_SPRITE, FS_SPRITE_DEPTH); pCast = prog("cast", VS_CAST, FS_CAST); pFx = prog("fx", VS_FX, FS_FX); pSnowF = prog("snowfall", VS_SNOWFALL, FS_SNOWFALL); pSky = prog("sky", VS_FULL, S + "uniform vec3 uMoonDir; uniform float uTime;\n" + GLSL_REAL + FS_SKY); pAir = prog("air", VS_FULL, L + FS_AIR); pDown = prog("down", VS_FULL, FS_DOWN); pUp = prog("up", VS_FULL, FS_UP); pPost = prog("post", VS_FULL, FS_POST); pUi = prog("ui", VS_UI, FS_UI); pBust = prog("bust", VS_BUST, FS_BUST); pDust = prog("dust", VS_DUST, FS_DUST); pArcana = prog("arcana", VS_FULL, FS_ARCANA); pTube = prog("tube", VS_FULL, FS_TUBE); pStamp = prog("stamp", VS_STAMP, FS_STAMP); pFlat = prog("flat", VS_FULL, FS_FLAT);
     float q[] = {0, 0, 1, 0, 0, 1, 1, 1}; glGenBuffers(1, &quadVbo); glBindBuffer(GL_ARRAY_BUFFER, quadVbo); glBufferData(GL_ARRAY_BUFFER, sizeof q, q, GL_STATIC_DRAW);
     glGenVertexArrays(1, &emptyVao); glGenVertexArrays(1, &snowVao); glBindVertexArray(snowVao); glEnableVertexAttribArray(0); glVertexAttribPointer(0, 2, GL_FLOAT, GL_FALSE, 0, nullptr);
     glGenVertexArrays(1, &quadVao); glBindVertexArray(quadVao); glBindBuffer(GL_ARRAY_BUFFER, quadVbo); glEnableVertexAttribArray(0); glVertexAttribPointer(0, 2, GL_FLOAT, GL_FALSE, 0, nullptr);
@@ -180,7 +180,17 @@ static bool photoAsked = false; static std::vector<unsigned char> photo;   // wh
 void gfxPhoto() { photoAsked = true; }
 bool gfxPhotoTaken(std::vector<unsigned char>& rgb) { if (photo.empty()) return false; rgb.swap(photo); photo.clear(); return true; }
 int gfxHang(const unsigned char* rgb) { static GLuint t = 0; std::vector<unsigned char> px(PHOTO_W * PHOTO_H * 4, 255); for (int i = 0; i < PHOTO_W * PHOTO_H; i++) for (int k = 0; k < 3; k++) px[i * 4 + k] = rgb[i * 3 + k]; if (!t) t = tex2d(PHOTO_W, PHOTO_H, GL_RGBA8, GL_RGBA, GL_UNSIGNED_BYTE, GL_LINEAR); glActiveTexture(GL_TEXTURE0); glBindTexture(GL_TEXTURE_2D, t); glTexSubImage2D(GL_TEXTURE_2D, 0, 0, 0, PHOTO_W, PHOTO_H, GL_RGBA, GL_UNSIGNED_BYTE, px.data()); return (int)t; }
+static void words(const Frame& f);
+// The television: what it shows is drawn like any other Frame, then the glass. Nothing of the room is drawn, so it costs no more than the game itself.
+static void tube(const Frame& f, unsigned fbo) {
+    if (tvRt.w != outW || tvRt.h != outH) { freeRt(tvRt); freeRt(glassRt); tvRt = makeRt(outW, outH); glassRt = makeRt(outW, outH); }
+    const Tube& T = f.tube; gfxRender(*T.picture, tvRt.fbo); glDisable(GL_DEPTH_TEST); glDisable(GL_CULL_FACE);
+    target(glassRt); glClearColor(0, 0, 0, 0); glClear(GL_COLOR_BUFFER_BIT); glEnable(GL_BLEND); glBlendFunc(GL_ONE, GL_ONE_MINUS_SRC_ALPHA); for (const Portrait& p : T.faces) portrait(p, f.time); glDisable(GL_BLEND);
+    glBindFramebuffer(GL_FRAMEBUFFER, fbo); glViewport(0, 0, outW, outH); glUseProgram(pTube.id); bindTex(0, GL_TEXTURE_2D, tvRt.tex); bindTex(1, GL_TEXTURE_2D, glassRt.tex); pTube.i("uPic", 0); pTube.i("uGlass", 1); pTube.v("uBox", V4{T.x, T.y, T.w, T.h}); pTube.v("uK", V4{T.warm, T.snow, T.glass, 0}); pTube.f2("uRes", (float)outW, (float)outH); pTube.f("uTime", f.time); full();
+    words(f); glBindVertexArray(0); }
+
 void gfxRender(const Frame& f, unsigned fbo) {
+    if (f.tube.picture) { tube(f, fbo); return; }
     lap(nullptr);
     // ---- footprints: fade slowly, and wipe the strip about to scroll into view
     glDisable(GL_CULL_FACE); static int tick = 0; tick++;
@@ -239,10 +249,12 @@ void gfxRender(const Frame& f, unsigned fbo) {
     lap("composite"); if (photoAsked) { photoAsked = false; static GLuint t = 0, b = 0; if (!t) { glActiveTexture(GL_TEXTURE0);   /* the unit that is given back below: left on another one, the picture would be read while it is drawn, and WebGL draws nothing */ t = tex2d(PHOTO_W, PHOTO_H, GL_RGBA8, GL_RGBA, GL_UNSIGNED_BYTE, GL_LINEAR); glGenFramebuffers(1, &b); glBindFramebuffer(GL_FRAMEBUFFER, b); glFramebufferTexture2D(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_2D, t, 0); bindTex(0, GL_TEXTURE_2D, hdr.tex); }
         glBindFramebuffer(GL_FRAMEBUFFER, b); glViewport(0, 0, PHOTO_W, PHOTO_H); full(); std::vector<unsigned char> px(PHOTO_W * PHOTO_H * 4); glPixelStorei(GL_PACK_ALIGNMENT, 1); glReadPixels(0, 0, PHOTO_W, PHOTO_H, GL_RGBA, GL_UNSIGNED_BYTE, px.data()); photo.resize(PHOTO_W * PHOTO_H * 3); for (int i = 0; i < PHOTO_W * PHOTO_H; i++) for (int k = 0; k < 3; k++) photo[i * 3 + k] = px[i * 4 + k]; glBindFramebuffer(GL_FRAMEBUFFER, fbo); glViewport(0, 0, outW, outH); }
     if (f.arcana.in > 0) arcana(f.arcana, f.time);
+    words(f); glBindVertexArray(0); lap("ui");
+}
+static void words(const Frame& f) {
     if (!f.ui.empty()) { std::vector<UiI> v; for (const UiQuad& q : f.ui) v.push_back({{q.x, q.y, q.w, q.h}, {q.u0, q.v0, q.u1, q.v1}, {q.col.x, q.col.y, q.col.z, q.col.w}, {q.kind, q.par, q.kind == 4 ? q.u0 : 0, 0}}); glEnable(GL_BLEND); glBlendFunc(GL_ONE, GL_ONE_MINUS_SRC_ALPHA);
         for (size_t a = 0; a < v.size();) { if (v[a].p[0] == UI_PORTRAIT) { portrait(f.portraits[(size_t)v[a].p[1]], f.time); a++; continue; } const bool pic = v[a].p[0] == UI_PICTURE; size_t b = pic ? a + 1 : a; while (!pic && b < v.size() && v[b].p[0] != UI_PORTRAIT && v[b].p[0] != UI_PICTURE) b++;   // in the order they were asked for
             upload(uiVbo, std::vector<UiI>(v.begin() + a, v.begin() + b)); glUseProgram(pUi.id); bindTex(0, GL_TEXTURE_2D, pic ? (GLuint)v[a].p[1] : fontTex); pUi.i("uFont", 0); pUi.f2("uScreen", 1280, 720); pUi.f("uTime", f.time); glBindVertexArray(uiVao); glDrawArraysInstanced(GL_TRIANGLE_STRIP, 0, 4, (int)(b - a)); a = b; }
         glDisable(GL_BLEND); }
-    glBindVertexArray(0); lap("ui");
 }
 }  // namespace st

@@ -189,7 +189,7 @@ balance: $(SOL_BIN)
 # Where the time of a picture goes, place by place, in milliseconds (ARGS="--only 7,8"): 16.7 is 60 pictures a second. Alone on the computer, or the numbers are wrong
 speed: $(SOL_BIN)
 	python3 scripts/speed.py $(ARGS)
-test-solstice: $(SOL_CHAPTERS:%=test-solstice-%) test-end-solstice-1 test-end-solstice-2 test-end-solstice-3 test-places-solstice test-side-solstice test-door-solstice test-mill-solstice test-life-solstice test-third-solstice test-late-solstice test-crown-solstice test-memory-solstice test-sound-solstice test-cat-solstice test-marks-solstice
+test-solstice: $(SOL_CHAPTERS:%=test-solstice-%) test-end-solstice-1 test-end-solstice-2 test-end-solstice-3 test-places-solstice test-side-solstice test-door-solstice test-telly-solstice test-mill-solstice test-life-solstice test-third-solstice test-late-solstice test-crown-solstice test-memory-solstice test-sound-solstice test-cat-solstice test-marks-solstice
 	@echo "Solstice: every chapter can be finished"
 
 # The duel with Desiris is meant to be lost a few times: what is tested is that it ends.
@@ -257,6 +257,13 @@ test-third-solstice: $(SOL_BIN)
 	@SOL_BOT=1 SOL_CHAPTER=13 SOL_VARS="lived=1;third=1;" SOL_SHOTS=$(TEST_DIR)/solstice/third SOL_TIME=200 SOL_EVERY=9999 SOL_W=320 ./$(SOL_BIN) > $(TEST_DIR)/solstice/third.log 2>&1
 	@tail -1 $(TEST_DIR)/solstice/third.log
 	@grep -q "finished=1" $(TEST_DIR)/solstice/third.log && ! grep -q "^story:\|^LOST" $(TEST_DIR)/solstice/third.log
+
+# The television of the hifi shop: somebody plays this very game there, loses each time, never to get past anybody, and one goes back to the shop
+test-telly-solstice: $(SOL_BIN)
+	@mkdir -p $(TEST_DIR)/solstice/telly
+	@SOL_BOT=1 SOL_PLACE=hifi SOL_VARS="watch=420;" SOL_SHOTS=$(TEST_DIR)/solstice/telly SOL_TIME=460 SOL_EVERY=9999 SOL_W=320 ./$(SOL_BIN) > $(TEST_DIR)/solstice/telly.log 2>&1
+	@grep "RELAY" $(TEST_DIR)/solstice/telly.log; tail -1 $(TEST_DIR)/solstice/telly.log
+	@grep -q "finished=1 gl=0" $(TEST_DIR)/solstice/telly.log && test `grep -c "RELAY try" $(TEST_DIR)/solstice/telly.log` -ge 4 && ! grep -q "^story:\|^LOST\|got past\|too many sheets" $(TEST_DIR)/solstice/telly.log
 
 test-mill-solstice: $(SOL_BIN)
 	@mkdir -p $(TEST_DIR)/solstice/mill

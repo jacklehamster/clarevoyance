@@ -17,7 +17,7 @@ bool Director::catStill() const { if (!var("still")) return false; for (const En
 
 void Director::catTick() {
     if (waitFor == W_FIGHT) {
-        bool his = false; for (const Enemy& e : w.e) his |= e.on && e.kind == K_MOCHI; if (his && w.truce) { if (w.spared) vars["catfriend"] = 1; else vars.erase("catfriend"); if (bot) printf("CAT %s\n", w.spared ? "spared" : "beaten"); }
+        bool his = false; for (const Enemy& e : w.e) his |= e.on && e.kind == K_MOCHI; if (his && w.truce) { if (w.spared) vars["catfriend"] = 1; else vars.erase("catfriend"); if (bot) tells("CAT %s\n", w.spared ? "spared" : "beaten"); }
         if (his && w.calm == CALM_RAIN && !show.on && !w.grand) for (const HpBark& b : hpBarks) if (cmds[b.cmd].op == "arcanahp" && cmds[b.cmd].a[1] == NAME) { startArcana(cmds[b.cmd].a[2], b.cmd, true); break; }   // the great rain of fire, and not a spark of it on her
     }
     if (!var("catgoes") || chapter < HE_GOES || w.cat.on) return;

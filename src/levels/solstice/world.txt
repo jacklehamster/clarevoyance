@@ -1041,13 +1041,131 @@ when near -1.2 -1.4 1.5
 say desiris [surprised>surprised] DESIRIS WINTER | DESIRIS WINTER : There is somebody in that box. She is very small. | Il y a quelqu'un dans cette boîte. Elle est toute petite.
 line [worried] She has my cloak. | Elle a ma cape.
 end
+# the television, from near (relay.cpp; the user's idea): somebody plays this very game, badly, and always begins again. What is said:
+#   remark WHEN: he who plays, aloud; chatter WHEN: those who write to him; asideme / asideher WHEN.n [her face>the other's]: Clare and Deborah, once each
+# They say what they SEE, and never that anything is false. He does not know that the cat is the sorcerer, nor what Hiri is: they do
+actor screen gown -1.2 -2.35 0
+unseen screen
+when talk screen
+telly
+end
+remark desiris [worried] Right. Her again. | Bon. Encore elle.
+remark desiris [calm] I have got this far forty times. I know her by heart. | Quarante fois que j'arrive ici. Je la connais par cœur.
+remark desiris [smile] She looks bored. Well, I'll wake her up. | Elle a l'air de s'ennuyer. Attends, je vais la réveiller.
+remark captain [surprised] Who gave this man a dragon? | Qui lui a donné un dragon, à celui-là ?
+remark captain [calm] Ignore the dragon. The dragon is scenery. | On ignore le dragon. Le dragon, c'est du décor.
+remark hiri [surprised] Where does it come from? She hasn't moved! | Mais ça vient d'où ? Elle a pas bougé !
+remark hiri [calm] She's got telekinesis. It's obvious. | Elle a la télékinésie. C'est évident.
+remark mochi [calm] The one in the cape is the dangerous one. | Le dangereux, c'est celui avec la cape.
+remark mochi [smile] Nice cat. No idea what he's for. | Il est mignon, le chat. Je sais pas à quoi il sert.
+remark bear [worried] Two heads. Which one do I hit? | Deux têtes. Je tape sur laquelle ?
+remark spirolo [surprised] Is he moving? Oh. He has moved. | Il a bougé, là ? Ah. Il a bougé.
+remark hurt [surprised] I pressed it! You all saw me press it! | J'ai appuyé ! Vous m'avez vu, j'ai appuyé !
+remark hurt [surprised] That didn't even touch me! | Ça m'a même pas touché !
+remark hurt [worried] It's the pad. The pad is tired. | C'est la manette. Elle est fatiguée.
+remark hurt [calm] I did that on purpose. | C'était fait exprès.
+remark hurt [worried] No. No, no, no. | Non. Non, non, non.
+remark hits [smile] There! That's called reading. | Et voilà ! Ça, c'est de la lecture.
+remark hits [smile] Did you see that? Clip it. | Vous avez vu ça ? Gardez-le.
+remark hitsher [smile] Take that, your Majesty. | Tiens, Votre Altesse.
+remark hitsher [smile] She felt that one. | Celle-là, elle l'a sentie.
+remark low [worried] One life. That's plenty. | Une vie. C'est largement assez.
+remark low [worried] Nobody talks. Nobody breathes. | Personne parle. Personne respire.
+remark iced [surprised] I can't move. I can't move! | Je bouge plus. Je bouge plus !
+remark art [worried] I know this one. I go left. Or right. | Celle-là, je la connais. Je vais à gauche. Ou à droite.
+remark herart [surprised] Oh no. Not the snowflake. | Oh non. Pas le flocon.
+remark herart [worried] It's so beautiful. I hate it. | C'est tellement beau. Je déteste.
+remark dies [surprised] What? No! | Quoi ? Non !
+remark dies [sad] Of course. | Évidemment.
+remark over [sad] I was this close. This close. | J'étais à ça. À ça !
+remark overher [sad] One day. One day, I'll get past her. | Un jour. Un jour, je la passerai.
+remark over [calm] All right. We have learned something. | Bon. On a appris quelque chose.
+remark again [calm] One more. The last one. I promise. | Allez, une dernière. Promis.
+remark again [smile] New things, new plan. This time it works. | Nouveaux objets, nouveau plan. Cette fois, ça passe.
+remark again [calm] From the beginning. I like the beginning. | Depuis le début. J'aime bien le début.
+remark road [calm] Yes, yes, the story. We know the story. | Oui, oui, l'histoire. On la connaît, l'histoire.
+remark road [calm] I'll read all that another day. | Je lirai tout ça un autre jour.
+remark away [smile] Don't move, I'm making tea. | Bougez pas, je vais me faire un thé.
+remark idle [calm] I'm not pressing at random. It's a method. | J'appuie pas au hasard. C'est une méthode.
+remark idle [smile] My mother thinks I'm good at this. | Ma mère me trouve très fort.
+chatter any look at the ground | regarde par terre
+chatter any LEAP | SAUTE
+chatter any he presses every button | il appuie sur tous les boutons
+chatter any my cat plays better | mon chat joue mieux
+chatter any hello from my bed | coucou depuis mon lit
+chatter any it's three in the morning here | il est trois heures du matin chez moi
+chatter any can you turn round? | tu peux te retourner ?
+chatter any he was better yesterday | il jouait mieux hier
+chatter any I'm here for the music | moi je viens pour la musique
+chatter any did you try not being there? | t'as essayé de ne pas être là ?
+chatter any go on Kouglof!! | allez Kouglof !!
+chatter any the other left | l'autre gauche
+chatter any bombs exist | les bombes, ça existe
+chatter any I've been here for two hours | ça fait deux heures que je suis là
+chatter hurt ouch | aïe
+chatter hurt again... | encore...
+chatter hurt I can't watch | je peux pas regarder
+chatter hurt it was written on the ground | c'était écrit par terre
+chatter desiris team witch | team sorcière
+chatter desiris SHE IS HERE | LA VOILÀ
+chatter desiris good evening madam | bonsoir madame
+chatter captain the dragon is so pretty | il est trop beau le dragon
+chatter hiri I would like her coat | je veux son manteau
+chatter mochi THE CAT | LE CHAT
+chatter bear don't wake her | la réveille pas
+chatter spirolo where is he | il est où
+chatter iced brrr | brrr
+chatter iced move! no, sorry | bouge ! ah non, pardon
+chatter art ooooh | oooooh
+chatter art screenshot!! | capture d'écran !!
+chatter over and there we are | et voilà
+chatter over see you at try 100 | rendez-vous à l'essai 100
+chatter over I said LEAP | j'avais dit SAUTE
+chatter over he was so close (no) | il y était presque (non)
+chatter over hug | câlin
+chatter again here we go again | c'est reparti
+chatter again he'll do it tonight | ce soir c'est le bon
+chatter again the beginning, I love it | le début, j'adore
+chatter away who wants to bet? | on prend les paris ?
+chatter away nice chair | jolie chaise
+chatter away is he coming back? | il revient ?
+asideme desiris.1 [surprised>calm] He is fighting you. | Il se bat contre toi.
+asideher desiris.1 [smile>doubt] He is losing to me. It is not the same thing. | Il perd contre moi. Ce n'est pas la même chose.
+asideher herart.1 [smile>surprised] Hush. This is the best part. | Chut. C'est le meilleur moment.
+asideme afterher.1 [smile>calm] You look so bored. | Tu as l'air de t'ennuyer.
+asideher afterher.1 [shy>smile] Not that day. | Pas ce jour-là.
+asideme hurt.1 [doubt>calm] He runs without looking. | Il court sans regarder.
+asideher hurt.1 [cold>surprised] So did you. | Toi aussi.
+asideme overher.1 [sad>calm] He has lost. | Il a perdu.
+asideher overher.1 [smile>doubt] They all say that she is their favourite. I understand them. | Il paraît que c'est leur préférée. Je les comprends.
+asideme again.1 [surprised>tired] He is starting again. | Il recommence.
+asideher again.1 [tired>calm] Of course. He loses. | Bien sûr. Il perd.
+asideme road.1 [worried>calm] He is not listening to them. | Il ne les écoute pas.
+asideher road.1 [tired>doubt] He only wants to hit somebody. | Il veut juste taper sur quelqu'un.
+asideme away.1 [calm>calm] He has gone. | Il est parti.
+asideher away.1 [calm>smile] Now I can only see us. | Maintenant, je ne vois plus que nous.
+asideher over.1 [surprised>sad] He has lost everything, and he begins again. That is rather brave. | Il a tout perdu, et il recommence. C'est assez courageux.
+asideme captain.1 [determined>calm] The chain. Cut the chain! | La chaîne. Coupe la chaîne !
+asideher captain.1 [tired>doubt] He cannot hear you. | Il ne t'entend pas.
+asideme hiri.1 [doubt>calm] She has no power at all. | Elle n'a aucun pouvoir.
+asideher hiri.1 [smile>surprised] Do not tell him. | Ne lui dis pas.
+asideme mochi.1 [surprised>calm] It is the cat. | C'est le chat.
+asideher mochi.1 [cold>doubt] He is looking at the cape. | Il regarde la cape.
+asideher bear.1 [cold>smile] She has two heads. He has one, and he does not use it. | Elle a deux têtes. Lui, il en a une, et il ne s'en sert pas.
+asideme spirolo.1 [determined>calm] Not there. Where he is going. | Pas là. Là où il va.
+asideme low.1 [worried>calm] She is going to fall. | Elle va tomber.
+asideher low.1 [calm>worried] She gets up again. I know her. | Elle se relève. Je la connais.
+asideme again.2 [doubt>calm] He has taken other things. | Il a pris autre chose.
+asideher again.2 [tired>smile] And forgotten his eyes. | Et oublié ses yeux.
+asideme overher.2 [smile>calm] You let him come quite near, this time. | Tu l'as laissé venir plus près, cette fois.
+asideher overher.2 [shy>surprised] He deserved it. | Il le méritait.
 ?sawgame when talk clerk
-say clerk The shopkeeper | Le vendeur : Still the same game, and not one break. | Ça joue encore. Et pas une seule pause.
+say clerk The shopkeeper | Le vendeur : He has started again. He always starts again. | Il a recommencé. Il recommence toujours.
 end
 !sawgame when talk clerk
 say clerk The shopkeeper | Le vendeur : That one? An old game. A girl who sees the future and tries to get home. | Celui-là ? Un vieux jeu. Une fille qui voit l'avenir et qui essaie de rentrer chez elle.
 line [doubt] And who is playing? | Et qui est-ce qui joue ?
-say clerk The shopkeeper | Le vendeur : Somebody, at home. That is a live picture. They play very well. | Quelqu'un, chez lui. C'est une image en direct. Il joue très bien, d'ailleurs.
+say clerk The shopkeeper | Le vendeur : Somebody, at home. That is a live picture. He has never beaten the witch. | Quelqu'un, chez lui. C'est une image en direct. Il n'a jamais battu la sorcière.
 say desiris [calm] DESIRIS WINTER | DESIRIS WINTER : Is there a witch in it? | Est-ce qu'il y a une sorcière, dedans ?
 say clerk The shopkeeper | Le vendeur : The ice witch? She's everybody's favourite. | La sorcière des glaces ? C'est la préférée de tout le monde.
 say desiris [smile] DESIRIS WINTER | DESIRIS WINTER : ...Naturally. | ...Naturellement.

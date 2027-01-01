@@ -26,7 +26,7 @@ CAST = dict(waitress=('f', .60, 1.05, 1), clerk=('m', .55, 1.05, 1), early=('m',
     eater3=('m', .04, .80, .95), lovers=('f', .78, 1.0, 1), icekid=('c', .70, 1.14, 1.24), owner=('m', .15, .90, .97), mum=('f', .50, .98, 1), ballgame=('c', .50, 1.12, 1.18), ducks=('f', .05, .88, .96), castle=('c', .90, .95, 1.27),
     glacier=('m', .80, 1.05, 1), wheelman=('m', .12, .95, .99), doctor=('m', .33, .92, 1), cashier=('f', .42, 1.02, 1), waiting2=('m', .50, .95, 1),
     seller=('m', .66, 1.08, 1), elder=('m', .06, .82, .96), lady=('f', .28, 1.02, 1), lady2=('f', .48, 1.05, 1), hurried=('m', .58, 1.18, 1), man2=('m', .22, 1.0, 1), postie=('f', .68, 1.08, 1), phones=('c', .15, 1.1, 1.08), leash=('m', .38, .98, 1),
-    offduty=('f', .38, 1.0, 1), crossword=('m', .09, .88, .97), sponge=('f', .80, 1.12, 1.02), tourist=('m', .46, 1.06, 1), brolly=('m', .17, .92, .98))
+    offduty=('f', .38, 1.0, 1), crossword=('m', .09, .88, .97), sponge=('f', .80, 1.12, 1.02), tourist=('m', .46, 1.06, 1), brolly=('m', .17, .92, .98), streams=('m', .778, 1.14, 1.03))      # a new one always last: those before keep their voices
 RATE, LOUD = 24000, .085
 def pitch(a, hz):
     """the middle of how high the voice is, in Hz"""
@@ -58,6 +58,13 @@ def within(v, text, who, slow):
         while j < len(quiet) and quiet[j]: j += 1
         if j - i >= 7 and .4 * want < i < 2.2 * want: out.append(a[:(i + 5) * h])
         i = max(j, i + 1)
+    return out
+LEAST = 22                               # letters: whoever says "Bon." before a sentence says both at one go, or the French model swallows it
+def pieces(words, least):
+    out = []
+    for p in re.findall(r'[^.!?]+[.!?]+', words):
+        if out and (len(out[-1]) < least or len(p.strip()) < least): out[-1] += ' ' + p.strip()
+        else: out.append(p.strip())
     return out
 PAUSE = .42                              # seconds, between two sentences of somebody who says all of his line
 def best_of(v, words, who, slow, lang, models):
@@ -112,7 +119,7 @@ if __name__ == '__main__':
             words = re.sub(r'\bShh+\b', 'Shush', words).lstrip('. ')          # it would spell the letters
             _, _, speed, up = CAST[n]; hz = v.config.sample_rate
             if n in WHOLE:                               # sentence by sentence: the best try of each
-                got = [best_of(v, p.strip(), who[n], up / speed, lang, models) for p in re.findall(r'[^.!?]+[.!?]+', words)]; gap = np.zeros(int(PAUSE * hz * up), np.float32)
+                got = [best_of(v, p, who[n], up / speed, lang, models) for p in pieces(words, 0 if n == 'doctor' else LEAST)]; gap = np.zeros(int(PAUSE * hz * up), np.float32)
                 best = (max(d for d, _ in got), None if any(x is None for _, x in got) else np.concatenate([y for _, x in got for y in (x, gap)][:-1]))
             else: best = best_of(v, words, who[n], up / speed, lang, models)
             d, x = best; worst.append((d, lang, n, words))

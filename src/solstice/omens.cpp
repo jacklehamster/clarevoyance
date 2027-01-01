@@ -46,7 +46,7 @@ bool Director::omenCmd(const Cmd& c) {
 
 void Director::omenTick() {
     smokeK += (smokeTo - smokeK) * .02f; if (omen.house) omen.k = std::min(1.f, omen.k + DT / 1.8f);
-    if (doomFor > 0 && mode == M_PLAY && (waitFor == W_NEAR || waitFor == W_EXPLORE) && travelT <= 0) { doomT += DT; omen.ripe = std::min(1.f, doomT / doomFor); if (doomT >= doomFor) { doomFor = 0; doomT = 1; vars["late"] = 1; botLate++; if (bot) printf("DOOM late\n"); waitFor = W_NONE; exitAt = {}; hintT = 0; hintEn.clear(); hintFr.clear(); rules.clear(); gates.clear(); } }
+    if (doomFor > 0 && mode == M_PLAY && (waitFor == W_NEAR || waitFor == W_EXPLORE) && travelT <= 0) { doomT += DT; omen.ripe = std::min(1.f, doomT / doomFor); if (doomT >= doomFor) { doomFor = 0; doomT = 1; vars["late"] = 1; botLate++; if (bot) tells("DOOM late\n"); waitFor = W_NONE; exitAt = {}; hintT = 0; hintEn.clear(); hintFr.clear(); rules.clear(); gates.clear(); } }
     if (omen.birds && omen.real) for (; omen.heard < FLOCK && now - omen.birdsAt > omen.heard * APART + FALLS; omen.heard++) { const Fall& b = BIRDS[omen.heard]; const float pan = clamp((b.x - w.p.x) / 8, -1, 1); synthSfx(SFX_HIT, .45f, pan, .7f); synthSfx(SFX_FLAME, .35f, pan, 1.4f); burst({b.x, .2f, b.z}, 16, {2.6f, 1.0f, .25f, 0}, 2.4f, 0, 2.2f); burst({b.x, .3f, b.z}, 5, {.30f, .34f, .46f, .8f}, 1.2f, 1, 2.0f); }
     const bool near = (omen.burns && omen.house) || !blazes.empty() || smokeK > .05f; if (near && mode == M_PLAY && (int)(now * HZ) % 23 == 0) { const float n = hash2((int)(now * 60), 5); synthSfx(SFX_FLAME, .10f + .16f * n, n * 2 - 1, .8f + n); if (n > .55f) synthSfx(SFX_JOINT, .8f, n - .5f, .8f); } }   // it crackles
 

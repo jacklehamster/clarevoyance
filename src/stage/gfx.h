@@ -95,8 +95,18 @@ struct Post {
     V3 lift{0, 0, 0}, gain{1, 1, 1};           // grade
 };
 
+struct Frame;
+// A television that somebody looks at from near (FS_TUBE; relay.cpp): another Frame is drawn on its curved glass, and whoever looks at it is seen in it, the better the darker it is there.
+struct Tube {
+    const Frame* picture = nullptr;            // nullptr: there is no television
+    float warm = 1, snow = 0, glass = 1;       // 0 it is off .. 1; how much of the picture is only noise; how well one sees oneself in it
+    float x = 640, y = 316, w = 524, h = 295;  // on the screen: its middle, half its size
+    std::vector<Portrait> faces;               // those who look at it
+};
+
 struct Frame {
     float time = 0;
+    Tube tube;                                 // with one of these, nothing of this Frame is drawn but the television, then `ui`
     V3 eye, at; float fovY = 0.6f, farZ = 160;
     float camYaw = 0;                          // for sprite facing
     V3 skyTop, skyHor, ambUp, ambDown;
