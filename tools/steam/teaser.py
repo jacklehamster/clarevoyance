@@ -1,4 +1,4 @@
-"""teaser.py way|dolls|whale|nope|second|door en|fr OUT.mp4 - the three short films beside the trailer (the user asked for several, "sans gameplay ça va"; three advisers, then a choice):
+"""teaser.py way|dolls|whale|rhymes|nope|second|door en|fr OUT.mp4 - the three short films beside the trailer (the user asked for several, "sans gameplay ça va"; three advisers, then a choice):
   second  ONE SECOND: only her face. She feels it, and one second later it happens; the third time we are not told what
   door    THE DOOR: something knocks at night, with the voice of her father. It hums Knights, and the last note comes too late
   nope    NOT LIKE THAT: she falls, refuses it, and the same second is played again; it stops when the dragon breathes in
@@ -48,9 +48,9 @@ def take(n, a, l, more=''): k = add('-ss', f'{a:.4f}', '-t', f'{l + .1:.4f}', '-
 def black(l): fil.append(f'color=c=0x04040a:s=1920x1080:r=60:d={l:.4f},setsar=1,format=yuv420p[v{len(seg)}]'); seg.append(l)
 def say(t, a, b, *w, i=.35, o=.35, **k): laid.append((words(t[FR], *w, **k), a, b, i, o))
 def still(p, l, zoom=.00022): k = add('-loop', 1, '-framerate', 60, '-t', f'{l:.3f}', '-i', p); fil.append(f"[{k}:v]zoompan=z='1.0+on*{zoom}':x='iw/2-iw/zoom/2':y='ih/2-ih/zoom/2':d=1:s=1920x1080:fps=60,trim=0:{l:.4f},setpts=PTS-STARTPTS,setsar=1,format=yuv420p[v{len(seg)}]"); seg.append(l)
-def title(at, l, line, wide=1180, gap=.3, mid=500):         # the name, and one line under it
-    lo = Image.open(LOGO).convert('RGBA'); lo = lo.crop(lo.split()[3].point(lambda v: 255 if v > 90 else 0).getbbox()); lo = lo.resize((wide, int(lo.height * wide / lo.width)), Image.LANCZOS); o = Image.new('RGBA', (1920, 1080)); y = mid - lo.height // 2; sh = Image.new('L', o.size); sh.paste(lo.split()[3], (960 - wide // 2, y + 6)); sh = sh.filter(ImageFilter.GaussianBlur(26)).point(lambda v: min(255, int(v * 1.5))); o.paste((14, 6, 40, 255), (0, 0), sh); o.alpha_composite(lo, (960 - wide // 2, y)); laid.append((o, at + gap, at + l + .1, .8, .01))
-    if line: laid.append((words(line[FR], 960, y + lo.height + 100, 60, False), at + gap + 1.1, at + l + .1, .8, .01))
+def title(at, l, line, wide=1180, gap=.3, mid=500, halo=(26, 1.5, (14, 6, 40))):         # the name, and one line under it
+    lo = Image.open(LOGO).convert('RGBA'); a, b, c, d = lo.split()[3].point(lambda v: 255 if v > 90 else 0).getbbox(); k = wide / (c - a); m = min(a, b, lo.width - c, lo.height - d, 90); lo = lo.crop((a - m, b - m, c + m, d + m)); lo = lo.resize((int(lo.width * k), int(lo.height * k)), Image.LANCZOS); m = int(m * k); o = Image.new('RGBA', (1920, 1080)); y = mid - lo.height // 2 + m; sh = Image.new('L', o.size); sh.paste(lo.split()[3], (960 - lo.width // 2, y - m + 6)); sh = sh.filter(ImageFilter.GaussianBlur(halo[0])).point(lambda v: min(255, int(v * halo[1]))); o.paste((*halo[2], 255), (0, 0), sh); o.alpha_composite(lo, (960 - lo.width // 2, y - m)); laid.append((o, at + gap, at + l + .1, .8, .01))
+    if line: laid.append((words(line[FR], 960, y + lo.height - 2 * m + 100, 60, False), at + gap + 1.1, at + l + .1, .8, .01))
 DEMO = ('Play the free demo', 'Joue à la démo gratuite')
 
 if what == 'second':
@@ -96,6 +96,18 @@ if what == 'way':
         g = raw(f'{TAKES}/w_{n}.raw')[int(a * HZ):int((a + l) * HZ)]; S.put(fade(g, .02, .06), t - l, .55)
     title(t - 2 * U, 2 * U + 3.2, None, 1060, mid=300); e = 3.2; fil[-1] = fil[-1].replace('stop_duration=0.3', 'stop_duration=4').replace(f'trim=0:{seg[-1]:.4f}', f'trim=0:{seg[-1] + e:.4f}'); seg[-1] += e; T = t + e
     m = tube(['0 from 16 100', '0 mood 1 0', '0 music 16'], T + 1); S.put(fade(m[:int(T * HZ)], .003, 2.2), P, 1); LOUD = -15
+if what == 'rhymes':
+    # RHYMES (the user: with the music of Deborah, many shots, as much as possible of the white city, nothing given away): a picture of the embroidered world, then the same idea in the town, and the town takes the whole film.
+    # The piano is not regular, so the cuts are where it really plays: BARS is when each bar begins (the 16th step of `piano` in synth.cpp; half a bar: in between)
+    BARS = [.099, 2.087, 4.078, 6.066, 8.054, 10.063, 12.275, 14.260, 16.260, 18.268, 20.262, 22.277, 24.480, 26.482, 28.491, 30.491, 32.493, 34.482, 36.690, 38.702, 40.725, 42.719, 44.725, 46.727, 48.939, 50.942, 52.947, 54.947, 56.959, 58.958, 61.179, 63.184]; PRE = .35
+    bar = lambda b: PRE + BARS[int(b)] + (b % 1) * (BARS[int(b) + 1] - BARS[int(b)])
+    SHOTS = [('cliff', 0, 0), ('whalebones', 4, 1), ('fire', 6, 0), ('wheel', 7, 1), ('lines', 8, 0), ('laundry', 9, 1), ('rime', 10, 0), ('birds', 11, 1), ('walkers', 12, 0), ('film', 13, 1), ('cat', 14, 0), ('maneki', 15, 1), ('fair', 16, 0), ('stalls', 17, 1), ('square', 18, 1),
+             ('crossing', 20, 1), ('claw', 20.5, 1), ('bakery', 21, 1), ('cinema', 21.5, 1), ('buffet', 22, 1), ('toys', 22.5, 1), ('keys', 23, 1), ('bridge', 24, 0), ('pier', 25, 1), ('last', 27, 1)]
+    T = bar(30) + .6; S = Track(T + 1); cut = [0] + [round((bar(b) - .02) * 60) / 60 for _, b, _ in SHOTS[1:]] + [T]      # on a picture, just before the note
+    for (n, b, town), t, e in zip(SHOTS, cut, cut[1:]):
+        take(n, 0, e - t, ',fade=t=in:st=0:d=1.4' if not t else '')
+        if town: g = raw(f'{TAKES}/{n}.raw')[:int((e - t) * HZ)]; S.put(fade(g, .04, .08), t, .30)        # the town has its own noises, very far under the piano; the cloth has none
+    title(bar(27.5), T - bar(27.5), None, 1160, mid=560, halo=(70, 1.25, (96, 40, 74))); S.put(fade(tube(['0 music 0', '0 piano 1'], T)[:int((T - PRE) * HZ)], .003, 3.0), PRE, 1); LOUD = -17
 if what == 'whale':
     # THE WHALE: they wait, she strokes the cat, and somebody very large goes by. The sound is the one of the game
     T = 38.; take('whale', 0, T, ',fade=t=in:st=0:d=1.2'); S = Track(T); g = raw(f'{TAKES}/whale.raw'); S.put(wind(T) * .30, 0, 1); S.put(fade(g[:int(T * HZ)], .5, 1), 0, 1); title(T - 5.6, 5.6, None, 1060, mid=420); LOUD = -19
