@@ -145,13 +145,13 @@ WHOEVER PLAYS IN A FILM MUST PLAY WELL (the user, who saw at once that Clare sto
 
 Rules: nothing on the modern world, nor who the King or the killer is, nor "two endings"; no platform and no date.
 
-They are on YouTube, unlisted, and on the page of the demo (itch.io): Not Like That https://youtu.be/n0VF-uJ6lMY (French: https://youtu.be/1vrXfr3UR3E), The Dolls https://youtu.be/ritLvJUt-JQ, The Way https://youtu.be/NVHZSdaWAxo, The Whale https://youtu.be/_Xkh1BNFIn4. The first ones (One Second, The Door, the older Not Like That) are no longer on the page; they are still on YouTube, unlisted.
+They are on YouTube and on the page of the demo (itch.io): Not Like That https://youtu.be/n0VF-uJ6lMY (French: https://youtu.be/1vrXfr3UR3E), The Dolls https://youtu.be/ritLvJUt-JQ, The Way https://youtu.be/NVHZSdaWAxo, The Whale https://youtu.be/_Xkh1BNFIn4. The first ones (One Second, The Door, the older Not Like That) are no longer on the page; they are still on YouTube, unlisted. THE RHYMES is public, at the word of the user: https://youtu.be/6oLJzIw4GJM (not on the page of the demo).
 
 ## Achievements
 
-25, in `docs/steam/feats` (made by `make feats`), entered on Steamworks as a DRAFT on 31 December 2026 (Achievements, Bulk Import/Export: the two .csv, then the `_ACHIEVED.png`; Steam makes the grey ones). Wait for "Changes were saved" before leaving the page. Still to do, in this order:
-1. The library of Valve (Steamworks SDK 1.65, `redistributable_bin`): `steam_api64.dll` beside `Solstice.exe`, `libsteam_api.dylib` in `Solstice.app/Contents/Frameworks`, then `codesign --force --deep --sign -` again. Never in this repository, which is public.
-2. A build with it, then "Publish" of the application settings, and only then the box "Steam Achievements" of the store page.
+25, in `docs/steam/feats` (made by `make feats`), entered on Steamworks and PUBLISHED on 31 December 2026 (Steam, asked through the library, gives back the same 25 names as `feats.h`) (Achievements, Bulk Import/Export: the two .csv, then the `_ACHIEVED.png`; Steam makes the grey ones). Wait for "Changes were saved" before leaving the page. In each new build:
+1. The library of Valve (Steamworks SDK 1.65, `redistributable_bin`): `steam_api64.dll` beside `Solstice.exe`, `libsteam_api.dylib` in `Solstice.app/Contents/Frameworks`, then `codesign --force --deep --sign -` again. Never in this repository, which is public. The zips that the workflow makes do NOT have it: add it each time, before the upload.
+2. Still to do: one achievement earned for real through Steam (EVE comes at the end of chapter 0), and only then the box "Steam Achievements" of the store page, once its review is over. After any change of the list: "Publish" of the application settings, or the build cannot be sent to review.
 3. Play through Steam: the first one comes at the end of chapter 0.
 
 ## What only the author can do
