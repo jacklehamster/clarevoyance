@@ -3457,7 +3457,7 @@ path 2 -100 0 -124 2.4
 prop stonelamp -3.6 -7 0 1
 prop stonelamp -3.4 -24 0 1
 prop stonelamp -2.4 -35.6 0 1
-prop stonelamp 9.6 -65.4 0 1
+prop stonelamp 2.2 -64.6 0 1
 prop stonelamp 5.2 -101.4 0 1
 prop stonelamp -3.6 -112 0 1
 prop zengate 0 -124.6 0 1

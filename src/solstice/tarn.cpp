@@ -3,7 +3,7 @@
 //
 // Theme `tarn`. The water is the material M_WATER: it shows the real mirror image of what stands over it (`Frame::mirror`). Wherever a way
 // goes over the water it is a jetty. Command: `gaze X Z DEGREES`: the heart of the lake. As long as Clare looks towards it, the whole world
-// moves as slowly as in the Sight (`World::peace`), her too, the camera turns with her, and a few notes are heard; it costs nothing, and it
+// moves as slowly as in the Sight (`World::peace`), her too, and a few notes are heard; it costs nothing, and it
 // ends as soon as she looks away. Nobody explains it.
 // Its machines are those of the garden (zen.cpp), except that a `beam` over the water is a CARP as long as a boat, which leaps over the jetty.
 #include <algorithm>
@@ -26,7 +26,8 @@ const float SLOW = 1.f / SIGHT_SLOW;
 const int   SEGS = 11; const float KOI_LONG = 4.3f, KOI_H = 3.3f, KOI_OUT = 2.6f; const int KOI_UP = 26, KOI_DOWN = 34;   // its length, how high and how far out it goes; ticks in the air before and after the middle of the jetty
 const int   IDLE_KOI = 3; const float IDLE_EVERY = 11;        // those who leap far out, for nobody
 // looking
-const float GAZE_IN = .022f, GAZE_OUT = .035f, GAZE_TURN = .72f, GAZE_PART = .62f, GAZE_FAR = .42f, GAZE_LOW = .55f, GAZE_UP = 1.25f, GAZE_SLACK = .24f;
+const float GAZE_IN = .022f, GAZE_OUT = .035f, GAZE_SLACK = .24f;
+const float VIEW_TURN = .40f, VIEW_FAR = .20f, VIEW_LOW = .36f, VIEW_UP = .75f, VIEW_SEES = .95f, VIEW_LOSES = .55f;   // how far the picture is turned towards the mountain, drawn back, lowered, raised; turned farther away than that, it is an ordinary one
 const float NOTE_EVERY = 1.35f, NOTES[7] = {.5f, .5625f, .6667f, .75f, .8909f, 1.f, 1.3348f};
 const int   BANKS_OF_MIST = 30, CLOUDS_UP = 11, CRANES = 5;
 const V4    SURE{1.7f, .74f, .20f, 0};
@@ -82,7 +83,7 @@ void tarn(Set& s, Builder& b, int seed) {
         for (int q = -1; q <= 1; q += 2) for (float t = 0; t + 1 < L; t += 1) { const V3 p{l.x0 + d.x * t, -.19f, l.z0 + d.z * t}; if (tarnLand(p.x, p.z) < WET) b.tube(p + r * (q * l.r * .7f), p + d + r * (q * l.r * .7f), .07f, .07f, 5, post, false); } }
     // an old pine on the island, leaning over the water; two smaller islands; reeds; a red gate standing in the lake
     auto old = [&](V3 p, float h, int k) { V3 o = p; const Mat bark = wood(0x4c3834); for (int j = 1; j <= 6; j++) { const float u = j / 6.f; const V3 e = p + V3{h * (.42f * u * u + .06f * std::sin(u * 7)), h * .82f * u, h * .10f * std::sin(u * 4)}; b.tube(o, e, .24f * h * .2f * (1.25f - u), .24f * h * .2f * (1.1f - u), 8, bark, false); o = e; if (j > 2) for (int q = 0; q < 2; q++) { const float a = j * 2.2f + q * 2.6f + k; const V3 t = e + V3{std::cos(a), .10f, std::sin(a)} * (h * (.36f - .035f * j)); b.tube(e, t, .05f, .03f, 5, bark, false); b.ball(t + V3{0, .08f, 0}, {h * .20f, h * .058f, h * .16f}, 10, cloth(q ? 0x2c5a58 : 0x35665a), .10f, j + q); b.ball(t + V3{0, .08f + h * .045f, 0}, {h * .16f, h * .030f, h * .13f}, 9, cloth(0xe4ebf8)); } } };
-    old({ISLE_X - 4.4f, -.05f, ISLE_Z - 2.2f}, 5.4f, 1); s.solids.push_back({ISLE_X - 4.4f, ISLE_Z - 2.2f, .5f});
+    old({ISLE_X + 5.3f, -.05f, ISLE_Z - 2.6f}, 5.4f, 1); s.solids.push_back({ISLE_X + 5.3f, ISLE_Z - 2.6f, .5f});   // on the right: the camera goes by on the left (tarnLook)
     static const float I[4][3] = {{27, -47, 3.4f}, {38, -84, 5.0f}, {-24, -70, 4.2f}, {58, -30, 5.5f}}; for (int j = 0; j < 4; j++) { const V3 c{I[j][0], -1.0f, I[j][1]}; const float r = I[j][2]; b.ball(c, {r, 1.7f, r * .8f}, 14, {hex(0x66708c), M_STONE, 0, 0, .8f}, .14f, j); b.ball(c + V3{r * .4f, .2f, r * .2f}, {r * .5f, 1.5f, r * .45f}, 10, {hex(0x5a6484), M_STONE, 0, 0, .8f}, .18f, j + 9); old(c + V3{-r * .25f, 1.5f, 0}, r * 1.05f, j * 3); }
     for (int j = 0; j < 260; j++) { const float x = -9 + 24 * hash2(j, 31), z = 14 - 128 * hash2(j, 32), L = tarnLand(x, z), d = laneDist(s.lanes.data(), (int)s.lanes.size(), x, z); if (L > .1f || L < -1.7f || d < .5f) continue; for (int q = 0; q < 4; q++) { const float a = hash2(j, 33 + q) * 6.28f, h = .55f + .55f * hash2(j, 40 + q); const V3 o{x + .22f * std::cos(a), WATER_Y - .1f, z + .22f * std::sin(a)}, e = o + V3{.10f * std::cos(a), h, .10f * std::sin(a)}; b.tube(o, e, .016f, .010f, 4, cloth(0x9a9468), false); if (q < 2) b.tube(e - V3{0, .02f, 0}, e + V3{0, .17f, 0}, .034f, .030f, 6, cloth(0x7a4a34)); } }
     { const V3 g{33, WATER_Y, -62}; const Mat rd = wood(0xb83c2c), top = wood(0x2c3040); for (int q = -1; q <= 1; q += 2) { b.tube(g + V3{0, -1, q * 3.f}, g + V3{0, 6.2f, q * 2.8f}, .34f, .28f, 12, rd); b.box(g + V3{0, .4f, q * 3.f}, {.46f, .5f, .46f}, top); } b.box(g + V3{0, 4.9f, 0}, {.20f, .22f, 3.5f}, rd); for (int j = -4; j <= 4; j++) { const float u = j / 4.f; b.box(g + V3{0, 6.35f + .5f * u * u, j * 1.05f}, {.34f, .24f, .56f}, rd, 0, 0, 0); b.box(g + V3{0, 6.68f + .5f * u * u, j * 1.05f}, {.46f, .11f, .57f}, top); b.box(g + V3{0, 6.82f + .5f * u * u, j * 1.05f}, {.42f, .05f, .55f}, cloth(0xeaf0fc)); } b.box(g + V3{0, 5.6f, 0}, {.12f, .55f, .34f}, top); }
@@ -102,8 +103,10 @@ void Director::tarnTick() {
         const int k = trapClock(q, w.wtick) - TRAP_LEAD - (int)q.v / 2; if (k != -KOI_UP && k != KOI_DOWN - 6) continue; const float dx = q.x1 - q.x0, dz = q.z1 - q.z0, L = std::hypot(dx, dz); const bool in = k > 0; const V3 at = in ? V3{q.x1 + dx / L * (KOI_OUT - .5f), WATER_Y, q.z1 + dz / L * (KOI_OUT - .5f)} : V3{q.x0 - dx / L * (KOI_OUT - .5f), WATER_Y, q.z0 - dz / L * (KOI_OUT - .5f)};
         synthSfx(SFX_DOUSE, .55f * v, pan, in ? .62f : 1.05f); if (in) synthSfx(SFX_SLAM, .18f * v, pan, .7f); burst(at + V3{0, .3f, 0}, in ? 34 : 22, {.9f, 1.25f, 1.6f, .1f}, in ? 4.2f : 3.2f, 0, 2.2f); } }
 
+// One view for the whole lake, and it stays (the user: "quand je bouge il reset la caméra, c'est un peu chiant"): it once turned to the lake whenever she looked at
+// it and came back as soon as she walked. Now the mountain is always in the picture, wherever she is and whatever she looks at; only Q and E turn it away.
 void Director::tarnLook(float& d, float& pitch, float& yaw, float& up) const {
-    if (!gaze.on || gaze.k <= .001f) return; const float k = sm(gaze.k), want = std::remainder(std::atan2(w.p.x - gaze.x, w.p.z - gaze.z) - yaw, 2 * PI); d *= 1 + GAZE_FAR * k; pitch *= 1 - GAZE_LOW * k; yaw += clamp(want * GAZE_PART, -GAZE_TURN, GAZE_TURN) * k; up += GAZE_UP * k; }
+    if (!gaze.on) return; const float want = std::remainder(std::atan2(w.p.x - MOUNT_X, w.p.z - MOUNT_Z) - yaw, 2 * PI), k = 1 - sm((std::fabs(want) - VIEW_SEES) / VIEW_LOSES); d *= 1 + VIEW_FAR * k; pitch *= 1 - VIEW_LOW * k; yaw += clamp(want, -VIEW_TURN, VIEW_TURN) * k; up += VIEW_UP * k; }
 
 // The carp in the air: u goes from 0 (out of the water) to 1 (into it again), over the jetty from a to c.
 static void koiDraw(Frame& f, V3 a, V3 c, float u, float size, float high) {
