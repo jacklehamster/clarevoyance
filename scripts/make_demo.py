@@ -16,7 +16,7 @@ LAST = 4
 STORY, WORLD, ART = "src/levels/solstice/story.txt", "src/levels/solstice/world.txt", "art/solstice"
 SIDE = {"woods", "glade", "camp", "library", "market", "whale", "home"}   # the others open later
 MUSIC_LATER = {"army.mp3", "fall.mp3"}                          # the Seamstress, and what follows the bridge
-ALWAYS = {"clare", "sheath", "bare", "scrap", "mercer", "guard", "cat", "man"}   # asked for by the program itself
+ALWAYS = {"clare", "sheath", "sews", "bare", "scrap", "mercer", "guard", "cat", "man"}   # asked for by the program itself
 OTHER = {"font.png", "font.txt"}
 
 

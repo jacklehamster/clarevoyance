@@ -37,13 +37,13 @@ void strider(Frame& f, const Trap& q, float k) {
 bool Director::trapCmd(const Cmd& c) {
     if (c.a[0] == "off") { traps.clear(); w.traps = nullptr; w.nTraps = 0; return true; }   // nothing moves any more: a scene begins
     auto n = [&](size_t i, float d = 0) { return i < c.a.size() ? (float)atof(c.a[i].c_str()) : d; };
-    if (c.op == "rest") { things.push_back({TH_REST, "", n(0), n(1)}); return true; }
+    if (c.op == "rest") { things.push_back({TH_REST, c.a.size() > 2 && mends() ? c.a[2] : "", n(0), n(1)}); return true;   /* `quiet`: one comes back to it, but there is nothing to see nor to sew (mend.cpp) */ }
     static const char* const KIND[TR_COUNT] = {"needles", "arrow", "shears", "spool", "thread", "stride", "beam", "belt", "spit"}; static const float V[TR_COUNT] = {0, 8, 0, 6, 6, 3.4f, 110, 2, 60};
     for (int k = 0; k < TR_COUNT; k++) if (c.a[0] == KIND[k]) { Trap t; t.kind = (uint8_t)k; if (k == TR_SPIT) gfxNeedSheet(SH_LAMPION, SHEETS[SH_LAMPION].name); t.x0 = n(1); t.z0 = n(2); t.x1 = n(3); t.z1 = n(4); t.every = (int16_t)std::max(1.f, n(5, 180)); t.at = (int16_t)n(6); t.v = n(7, V[k]); if (t.every >= ONCE_ONLY) t.at = (int16_t)((w.wtick + (uint32_t)t.at) % t.every);   /* one time and no more, counted from now */ traps.push_back(t); w.traps = traps.data(); w.nTraps = (int)traps.size(); return true; }
     fprintf(stderr, "world: no trap '%s'\n", c.a[0].c_str()); return true; }
 
 void Director::restTick(Thing& t) {
-    t.lit += ((t.v > 0 ? 1.f : 0.f) - t.lit) * .05f; if (t.v > 0 || waitFor != W_EXPLORE || inRule || std::hypot(w.p.x - t.x, w.p.z - t.z) > REST_R) return;
+    t.lit += ((t.v > 0 ? 1.f : 0.f) - t.lit) * .05f; if (t.v > 0 || waitFor != W_EXPLORE || inRule || std::hypot(w.p.x - t.x, w.p.z - t.z) > REST_R || std::fabs(restHeight(t) - deckY) > .2f) return;
     t.v = 1; checkpoint(); if (bot) tells("REST %s %.0f,%.0f t=%.1f\n", place.c_str(), t.x, t.z, now); synthSfx(SFX_SLIP, .6f, 0, 1.3f); burst({t.x, 1.1f, t.z}, 22, {.5f, 1.2f, 2.2f, 0}, 1.8f, 1, 2); }
 
 // THE WHEEL OF THE SOLSTICE (chapter 10): the wheel of a cart, wrapped in straw. The user did not understand what it was: seen from in front it was a burning post. So it is shown standing, before it is lit, and it weaves as it rolls: one always sees its spokes. `seen`: only a vision, blue.
@@ -55,8 +55,8 @@ void Director::fireWheel(Frame& f, V3 p, float yaw, float roll, float in, float 
 
 void Director::drawTraps(Frame& f) {
     const float t = (float)now; auto flat = [&](V3 c, float yaw, float sx, float sz, int kind, V4 col, V4 par) { Fx e; e.c = {c.x, .05f, c.z}; e.u = V3{std::cos(yaw), 0, -std::sin(yaw)} * sx; e.v = V3{std::sin(yaw), 0, std::cos(yaw)} * sz; e.kind = kind; e.col = col; e.par = par; f.fx.push_back(e); };
-    if (mode == M_PLAY) for (const Thing& q : things) if (q.kind == TH_REST) {   // a post, and his blue thread knotted round it
-        f.draws.push_back({thingMesh(TM_KNOT), translate({q.x, 0, q.z}), {1, 1, 1, 0}}); const float k = .35f + .65f * q.lit; f.lights.push_back({{q.x, 1.3f, q.z + .3f}, V3{.45f, 1.15f, 2.2f} * k, 4.2f, .02f, false}); if (q.lit > .02f) flat({q.x, 0, q.z}, t * .4f, .85f, .85f, FX_RING, V4{.45f, .95f, 1.8f, 0} * (.6f * q.lit), {.08f, 0, 0, 0}); }
+    if (mode == M_PLAY) for (const Thing& q : things) if (q.kind == TH_REST && q.name.empty()) { const float up = restHeight(q), call = !mends() ? 1 : q.done ? .25f : w.p.hp < hpMax ? 1.25f + .35f * std::sin(t * 3.2f) : .8f;      // it calls whoever needs it   // a post, and his blue thread knotted round it
+        f.draws.push_back({thingMesh(TM_KNOT), translate({q.x, up, q.z}), {1, 1, 1, 0}}); const float k = (mends() ? .8f : .35f + .65f * q.lit) * call; f.lights.push_back({{q.x, up + 1.3f, q.z + .3f}, V3{.45f, 1.15f, 2.2f} * k, 4.2f, .02f, false}); if (q.lit > .02f && up < .1f && !q.done) flat({q.x, 0, q.z}, t * .4f, .85f, .85f, FX_RING, V4{.45f, .95f, 1.8f, 0} * (.6f * q.lit), {.08f, 0, 0, 0}); }
     if (theme == "plain" && !place.empty()) for (int j = 0; j < HERD; j++) { const float z = (set.z0 + set.z1) * .5f + (j - (HERD - 1) * .5f) * HERD_GAP - 26, side = j & 1 ? 1.f : -1.f, x = side * (HERD_NEAR + 17 * hash2(j, 3)); Trap q; q.kind = TR_STRIDE; q.x0 = x - side * 30; q.x1 = x + side * 90; q.z0 = z; q.z1 = z - 40; q.every = HERD_WALK; q.v = 3.4f; if (j % 3 == 0) std::swap(q.x0, q.x1); const float k = std::fmod(w.wtick + B.k + HERD_WALK * hash2(j, 7), (float)HERD_WALK); const float px = q.x0 + (q.x1 - q.x0) * k / HERD_WALK; if (std::fabs(px) > 30) strider(f, q, k); }
     for (const Thing& q : things) if (q.kind == TH_SLEEPER) {   // it breathes. What it dreams of is under the eyelid
         const float br = std::sin(t * .75f); f.draws.push_back({thingMesh(TM_SLEEPER), translate({q.x, 0, q.z}) * rotY(q.x1) * scale({q.v * (1 + .008f * br), q.v * (1 + .030f * br), q.v * (1 + .012f * br)}), {1, 1, 1, 0}}); if (q.lit < .02f) continue;
