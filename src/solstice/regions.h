@@ -22,6 +22,8 @@ bool scareProp(Set& s, st::Builder& b, const std::string& kind, st::V3 p);   // 
 bool millProp(Set& s, st::Builder& b, const std::string& kind, st::V3 p, float yaw, float k);   // mill.cpp
 float maizeGround(float x, float z); void maize(Set& s, st::Builder& b, int seed); bool maizeProp(Set& s, st::Builder& b, const std::string& kind, st::V3 p, float yaw, float k);   // maize.cpp: the great field
 float craterGround(float d, float L, float bank); void crater(Set& s, st::Builder& b, const std::vector<Lane>& pools, int seed); bool craterProp(st::Builder& b, const std::string& kind, st::V3 p, float yaw, float k); int lavaBoulder();   // lava.cpp: the mountain that burns
+float cragGround(const std::vector<Lane>& lanes, float x, float z, float d, bool crest, int seed); void cragDye(st::Builder& b, size_t from, const std::function<float(float, float)>& out); void crag(Set& s, st::Builder& b, bool crest, int seed); void cragRock(st::Builder& b, st::V3 p, float R, float H, int seed); bool cragProp(st::Builder& b, const std::string& kind, st::V3 p, float yaw, float k);   // crag.cpp: the striped mountain
+st::V3 cragLayer(st::V3 p, float thick); void aloft(Set& s, st::Builder& b);   // flight.cpp: the land seen from the back of the whale
 bool detailProp(Set& s, st::Builder& b, const std::string& kind, st::V3 p, float yaw, float k);   // details.cpp
 Set  buildRegion(const std::string& theme, const std::vector<Lane>& lanes, const std::vector<Prop>& props, int seed, int mesh);
 // The small things a place may hold; drawn one by one, since they move or vanish.

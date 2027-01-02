@@ -21,7 +21,7 @@ OTHER = {"font.png", "font.txt"}
 
 
 CONDITION = r"^(?:[?!]\S+ +)*"
-SAID = {"line", "think", "hint", "hintrisk", "hint2", "hintslip", "hinthp", "goal", "chapter", "place", "gate", "onward", "vigil", "bossbar"}
+SAID = {"line", "think", "hint", "hintrisk", "hint2", "hintslip", "hinthp", "goal", "chapter", "place", "gate", "onward", "vigil", "bossbar", "catsees", "catchat"}
 NO_ART = SAID | {"let", "add", "gone", "when", "near", "end", "seam", "size", "roam", "move", "flash", "music", "sfx"}
 
 

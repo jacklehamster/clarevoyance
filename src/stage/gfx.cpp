@@ -110,6 +110,7 @@ int gfxMesh(const std::vector<Vtx>& v, const std::vector<uint32_t>& idx, int reu
 }
 bool gfxSheetReady(int id) { return sheetLayer.count(id) > 0; }
 static int drawnOn[SHEET_LAYERS], askedAt[SHEET_LAYERS], asked = 0;   // what lies on each layer (id + 1; 0: nothing), needed or not, and when it was last asked for: whoever comes back is not read again (Clare is in every place)
+void gfxDropSheet(int id) { sheetLayer.erase(id); }
 void gfxDropSheets() { sheetLayer.clear(); }
 std::vector<int> gfxSheets() { std::vector<int> o; for (const auto& s : sheetLayer) o.push_back(s.first); return o; }
 static int picture(const std::string& name) {
@@ -192,6 +193,8 @@ static void tube(const Frame& f, unsigned fbo) {
 void gfxRender(const Frame& f, unsigned fbo) {
     if (f.tube.picture) { tube(f, fbo); return; }
     lap(nullptr);
+    // The page of a great technique hides the whole world (the user felt the pictures slow down there): nothing of what is behind it is drawn, which leaves all the time for the page
+    if (f.arcana.in >= 1 && !photoAsked) { glDisable(GL_CULL_FACE); glDisable(GL_DEPTH_TEST); glBindFramebuffer(GL_FRAMEBUFFER, fbo); glViewport(0, 0, outW, outH); arcana(f.arcana, f.time); lap("page"); words(f); glBindVertexArray(0); lap("ui"); return; }
     // ---- footprints: fade slowly, and wipe the strip about to scroll into view
     glDisable(GL_CULL_FACE); static int tick = 0; tick++;
     { glBindFramebuffer(GL_FRAMEBUFFER, snowFbo); glViewport(0, 0, SNOWTEX, SNOWTEX); glDisable(GL_DEPTH_TEST);
@@ -248,7 +251,7 @@ void gfxRender(const Frame& f, unsigned fbo) {
     glBindFramebuffer(GL_FRAMEBUFFER, fbo); glViewport(0, 0, outW, outH); glUseProgram(pPost.id); bindTex(0, GL_TEXTURE_2D, hdr.tex); bindTex(1, GL_TEXTURE_2D, upRt[0].tex); bindTex(2, GL_TEXTURE_2D, bloomRt[0].tex); bindTex(3, GL_TEXTURE_2D, bloomRt[1].tex); bindTex(4, GL_TEXTURE_2D, air2.tex); pPost.i("uHdr", 0); pPost.i("uBloom", 1); pPost.i("uSoft", 2); pPost.i("uSoft2", 3); pPost.i("uAir", 4); pPost.i("uDepth", 6); const Post& P = f.post; pPost.m("uInv", inv); pPost.v("uEye", f.eye); pPost.f("uTime", f.time); pPost.v("uP0", V4{P.exposure, P.bloom, P.vignette, P.aberration}); pPost.v("uP1", V4{P.focus, P.dof, P.sight, P.rewind}); pPost.v("uP2", V4{P.grain, P.letterbox, f.real ? 1.f : 0.f, 0}); pPost.v("uFade", P.fade); pPost.v("uLift", P.lift); pPost.v("uGain", P.gain); pPost.f2("uRes", (float)outW, (float)outH); full();
     lap("composite"); if (photoAsked) { photoAsked = false; static GLuint t = 0, b = 0; if (!t) { glActiveTexture(GL_TEXTURE0);   /* the unit that is given back below: left on another one, the picture would be read while it is drawn, and WebGL draws nothing */ t = tex2d(PHOTO_W, PHOTO_H, GL_RGBA8, GL_RGBA, GL_UNSIGNED_BYTE, GL_LINEAR); glGenFramebuffers(1, &b); glBindFramebuffer(GL_FRAMEBUFFER, b); glFramebufferTexture2D(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_2D, t, 0); bindTex(0, GL_TEXTURE_2D, hdr.tex); }
         glBindFramebuffer(GL_FRAMEBUFFER, b); glViewport(0, 0, PHOTO_W, PHOTO_H); full(); std::vector<unsigned char> px(PHOTO_W * PHOTO_H * 4); glPixelStorei(GL_PACK_ALIGNMENT, 1); glReadPixels(0, 0, PHOTO_W, PHOTO_H, GL_RGBA, GL_UNSIGNED_BYTE, px.data()); photo.resize(PHOTO_W * PHOTO_H * 3); for (int i = 0; i < PHOTO_W * PHOTO_H; i++) for (int k = 0; k < 3; k++) photo[i * 3 + k] = px[i * 4 + k]; glBindFramebuffer(GL_FRAMEBUFFER, fbo); glViewport(0, 0, outW, outH); }
-    if (f.arcana.in > 0) arcana(f.arcana, f.time);
+    if (f.arcana.in > 0) { arcana(f.arcana, f.time); lap("page"); }
     words(f); glBindVertexArray(0); lap("ui");
 }
 static void words(const Frame& f) {

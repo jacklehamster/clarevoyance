@@ -64,7 +64,7 @@ void Director::drawTraps(Frame& f) {
     const World* W = &w; if (mode == M_REWIND && !past.empty()) W = &past[(size_t)clamp(rewindPos, 0, past.size() - 1.f)];
     for (int i = 0; i < W->nTraps; i++) { const Trap& q = W->traps[i]; const float dx = q.x1 - q.x0, dz = q.z1 - q.z0, L = std::max(.01f, std::hypot(dx, dz)), yaw = std::atan2(dx, dz), k = trapClock(q, W->wtick) + B.k, told = clamp(k / TRAP_LEAD, 0, 1); const V3 a{q.x0, 0, q.z0}, d{dx / L, 0, dz / L}, m{(q.x0 + q.x1) * .5f, 0, (q.z0 + q.z1) * .5f};
         if (q.kind != TR_THREAD && std::hypot(m.x - W->p.x, m.z - W->p.z) > TRAP_FAR + L * .5f) continue;
-        if (lavaTrap(f, q, k) || tarnTrap(f, q, k) || zenTrap(f, q, k) || worksTrap(f, q, k) || emberTrap(f, q, k)) continue;
+        if (cragTrap(f, q, k) || lavaTrap(f, q, k) || tarnTrap(f, q, k) || zenTrap(f, q, k) || worksTrap(f, q, k) || emberTrap(f, q, k)) continue;
         switch (q.kind) {
         case TR_NEEDLES: { const int n = std::max(1, (int)std::lround(L / (2 * NEEDLE_R)) + 1); for (int j = 0; j < n; j++) { const V3 p = a + d * (L * (n > 1 ? j / (float)(n - 1) : .5f)); const float g = k - TRAP_LEAD - (int)(q.v * j); float y = NEEDLE_UP; if (g > -NEEDLE_FALL && g < 0) y = NEEDLE_UP * std::pow(-g / NEEDLE_FALL, 1.5f); else if (g >= 0 && g < NEEDLE_STAYS) y = 0; else if (g >= NEEDLE_STAYS && g < NEEDLE_STAYS + NEEDLE_RISES) y = NEEDLE_UP * sm((g - NEEDLE_STAYS) / NEEDLE_RISES);
                 const float s = g < -NEEDLE_FALL && g > -NEEDLE_FALL - NEEDLE_SHIVERS ? .02f * std::sin(t * 60 + j) : 0; f.draws.push_back({thingMesh(TM_NEEDLE), translate({p.x + s, y, p.z}), {1, 1, 1, 0}}); flat(p, 0, .15f, .15f, FX_BLOB, {.002f, .002f, .004f, .9f}, {}); } break; }

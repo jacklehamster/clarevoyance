@@ -43,3 +43,14 @@ Until then his game ends at the nest. To go on, `catend` becomes a scene in the 
 - **11, the Seamstress.** She counts everything, him too: she is the only one who is never deceived. His spells never have an excuse there, so he is hunted all along: a duel of leaps.
 - **12, the King.** He understands how Clare thinks, and he has never thought of the cat. The last blow falls because of a small push at the right moment; the King sees him, just then, and laughs.
 - **13, north or home.** On the path to her door, the present of her father: this time he is the one who lights it. His own last picture: Clare asleep, he sits at the window, and his eyes twinkle.
+
+## He looks on, and he can be talked to (2027-01-01)
+
+`src/solstice/catsees.cpp`. For whoever has him at her side (`catgoes`):
+
+- In a duel he sits near the edge, never between the viewer and the fight, and moves only if somebody comes too near. Nobody can touch him.
+- He says what he has NOTICED, never what to do: after a defeat (one in two; the usual advice comes the other times), or once in a fight when nobody has touched the great one for 17 seconds and nothing is about to fall. The world waits meanwhile. The words are in `story.txt`, `catsees TEXT`, just after `boss`.
+- Against Hiri he does not look at her: his eyes follow her two servants.
+- He is in the scenes too, except in the modern world, in the lab, when Clare is nine, and at the Haberdasher's.
+- On the road, stop in front of him and press {strike}: `catchat TEXT`, a word about the place, each said once; then he only purrs (`SFX_PURR`). In chapter 4 everybody can, since everybody brings him home.
+- `make test-beside-solstice`

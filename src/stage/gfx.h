@@ -153,6 +153,7 @@ int  gfxFace(const char* name);                 // loads art/solstice/face_<name
 int  gfxArcana(const char* name);               // loads art/solstice/arc_<name>.png once (tools/faces/arcana.py)
 void gfxNeedSheet(int id, const char* name);   // loads art/solstice/<name>_{c,n}.png once
 std::vector<int> gfxSheets();                 // those that are needed now
+void gfxDropSheet(int id);                     // nobody wears it any more
 void gfxDropSheets();                          // forget all (chapter change)
 bool gfxSheetReady(int id);
 void gfxStampSnow(V3 p, float r, float depth, float yaw, float aspect); // footprints

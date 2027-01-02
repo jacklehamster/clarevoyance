@@ -83,12 +83,15 @@ bool Director::caster(int who, V3& p) const {
     for (const Enemy& e : w.e) if (e.on && !e.lie && e.kind == c.kind) { p = {e.x, 0, e.z}; return true; }
     return false; }
 
+static void readPages(const Craft& c) { for (int s = 0; s <= (icy(c) ? HAIR_LAST : clockwork(c) ? 3 : 1); s++) gfxArcana((std::string(c.name) + "_" + (char)('a' + s)).c_str()); }
+void Director::foreseesArcana(const std::string& called) {   // the duel is being set: her seven drawings are read now, not in the middle of the fight
+    const std::string names = called.substr(0, called.find(':')); const size_t j = names.find_first_of("+>/"); for (const std::string& n : {names.substr(0, j), j == std::string::npos ? std::string() : names.substr(j + 1)}) { const int i = craftOf(n); if (i >= 0) readPages(CRAFTS[i]); } }
 void Director::startArcana(const std::string& called, int cmd, bool grand) {
     show = Show(); std::string names = called; if (size_t c = names.find(':'); c != std::string::npos) { show.var = atoi(names.c_str() + c + 1); names = names.substr(0, c); } size_t j = names.find_first_of("+>/"); show.who[0] = craftOf(names.substr(0, j)); if (j != std::string::npos) { show.join = names[j]; show.who[1] = craftOf(names.substr(j + 1)); }
     if (show.who[0] < 0 || (show.join && show.who[1] < 0)) { fprintf(stderr, "story: nobody casts '%s'\n", names.c_str()); return; }
     tally.arcanas++; show.on = true; show.cmd = cmd; show.grand = grand ? CRAFTS[show.who[0]].kind : -1;
     if (!caster(show.who[0], show.at)) show.at = {w.p.x, 0, w.p.z};
-    for (int q = 0; q < 2; q++) if (show.who[q] >= 0) for (int s = 0; s <= (icy(CRAFTS[show.who[q]]) ? HAIR_LAST : clockwork(CRAFTS[show.who[q]]) ? 3 : 1); s++) gfxArcana((std::string(CRAFTS[show.who[q]].name) + "_" + (char)('a' + s)).c_str());   // now, not in the middle of the gesture
+    for (int q = 0; q < 2; q++) if (show.who[q] >= 0) readPages(CRAFTS[show.who[q]]);   // now, not in the middle of the gesture
     for (Enemy& e : w.e) e.flash = 0; for (Cut& q : w.c) q.on = 0; for (Shot& q : w.s) q.on = 0; for (Haz& q : w.h) q.on = 0; for (Bomb& q : w.o) q.on = 0;   // the blow that brought us here is over: nothing is left hanging in the picture
     lands.clear(); marks.clear(); w.p.sight = 0; shake = std::max(shake, .25f); synthSfx(SFX_SIGHT); synthSfx(SFX_WIND, 1, 0, .5f); }
 

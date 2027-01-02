@@ -52,13 +52,19 @@ int part(int which) {
     else { blade(b, {0, 0, .02f}, {0, 0, -.62f}, {1.0f, 0, -.52f}, {1.0f, 0, -.86f}, .06f, 0x2a6a90, 0xdfe2ec); b.ball({1.0f, 0, -.69f}, {.07f, .03f, .17f}, 8, cloth(0x2a6a90, .03f)); }
     return M[which] = gfxMesh(b.v, b.i); }
 M4 basis(V3 x, V3 y, V3 z, V3 o) { M4 m; m.m[0] = x.x; m.m[1] = x.y; m.m[2] = x.z; m.m[4] = y.x; m.m[5] = y.y; m.m[6] = y.z; m.m[8] = z.x; m.m[9] = z.y; m.m[10] = z.z; m.m[12] = o.x; m.m[13] = o.y; m.m[14] = o.z; return m; }
+
+struct Swim {   // where every part of her is, at that moment
+    float beat; M4 body; float wave(float late) const { return std::sin(2 * PI * (beat - late)); }
+    Swim(V3 at, float yaw, float size, double now, float bank) { const float s = SIZE * size; beat = (float)(std::fmod(now, BEAT * 64.) / BEAT); body = translate({at.x, at.y + MIDDLE * size + RISE * s * wave(.25f), at.z}) * rotY(yaw) * rotX(-.05f * wave(0)) * rotZ(ROLL * std::sin(PI * beat * .73f) - bank) * scale({s, s, s}); }
+    V3 line(float u) const { const float a = HEAD_SWAY + (TAIL_SWAY - HEAD_SWAY) * std::pow(std::max(0.f, u - .12f) / .88f, 1.7f); return V3{.10f * std::sin(PI * beat * .5f + u * 2) * u, a * wave(u * WAVES), LONG * (.5f - u)}; }
+    M4 stand(float u, V3 o) const { const V3 z = norm(line(std::max(0.f, u - .02f)) - line(std::min(1.08f, u + .02f))), x = norm(cross(V3{0, 1, 0}, z)); return basis(x, cross(z, x), z, o); } };
 }  // namespace
 
+float whaleMiddle(float size) { return MIDDLE * size; }
+V3 whaleBack(V3 at, float yaw, float size, double now, float bank, float u, float side) { const Swim w(at, yaw, size, now, bank); const V3 p = skin(u, side); return xform(w.body * w.stand(u, w.line(u)), {p.x, p.y, 0}); }
+
 void whaleDraw(Frame& f, V3 at, float yaw, float size, float alpha, double now, float bank) {
-    const float s = SIZE * size, beat = (float)(std::fmod(now, BEAT * 64.) / BEAT); const V4 tint{f.fogCol.x, f.fogCol.y, f.fogCol.z, clamp(1 - alpha, 0, 1)}; auto wave = [&](float late) { return std::sin(2 * PI * (beat - late)); };
-    const M4 body = translate({at.x, at.y + MIDDLE * size + RISE * s * wave(.25f), at.z}) * rotY(yaw) * rotX(-.05f * wave(0)) * rotZ(ROLL * std::sin(PI * beat * .73f) - bank) * scale({s, s, s});
-    auto line = [&](float u) { const float a = HEAD_SWAY + (TAIL_SWAY - HEAD_SWAY) * std::pow(std::max(0.f, u - .12f) / .88f, 1.7f); return V3{.10f * std::sin(PI * beat * .5f + u * 2) * u, a * wave(u * WAVES), LONG * (.5f - u)}; };
-    auto stand = [&](float u, V3 o) { const V3 z = norm(line(std::max(0.f, u - .02f)) - line(std::min(1.08f, u + .02f))), x = norm(cross(V3{0, 1, 0}, z)); return basis(x, cross(z, x), z, o); };
+    const Swim w(at, yaw, size, now, bank); const M4& body = w.body; const V4 tint{f.fogCol.x, f.fogCol.y, f.fogCol.z, clamp(1 - alpha, 0, 1)}; auto wave = [&](float late) { return w.wave(late); }; auto line = [&](float u) { return w.line(u); }; auto stand = [&](float u, V3 o) { return w.stand(u, o); };
     auto put = [&](int which, const M4& m) { f.draws.push_back({part(which), body * m, tint}); };
     for (int j = 0; j < RINGS; j++) { const float u = j / (float)RINGS; put(j, stand(u, line(u))); }
     for (int q = -1; q <= 1; q += 2) { const M4 side = scale({(float)q, 1, 1});

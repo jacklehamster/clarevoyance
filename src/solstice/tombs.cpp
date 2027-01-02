@@ -107,7 +107,7 @@ bool Director::tombBot(Keys& k) {
         if (d.kind == 2 && !d.known && !masher && w.canBomb) { const float x = d.x + std::sin(d.yaw) * 4, z = d.z + std::cos(d.yaw) * 4; if (std::hypot(w.p.x - x, w.p.z - z) > .7f) return go(x, z, .5f); k.in.bomb = false; if (aim(d.x, d.z)) k.in.bomb = w.p.bombCd <= 0; return true; } }
     return false; }
 
-void Director::tombRock(Frame& f, const Thing& q) const { f.draws.push_back({part(P_RUBBLE), translate({q.x, 0, q.z}) * rotY(q.x * 3 > 1 ? PI : 0) * scale({1.12f, 1, 1.25f}), {1, 1, 1, 0}}); }
+void Director::tombRock(Frame& f, const Thing& q) const { f.draws.push_back({part(P_RUBBLE), translate({q.x, 0, q.z}) * rotY(q.x1 > 0 ? PI / 2 : q.x * 3 > 1 ? PI : 0) * scale({1.12f, 1, 1.25f}), {1, 1, 1, 0}}); }
 
 void Director::tombDraw(Frame& f) const {
     if (tomb.doors.empty() && tomb.pits.empty() && tomb.grate.empty() && tomb.dark <= 0 && tomb.blaze <= 0) return; const V3 right{std::cos(f.camYaw), 0, -std::sin(f.camYaw)}; const float t = (float)now;

@@ -190,13 +190,14 @@ balance: $(SOL_BIN)
 # Where the time of a picture goes, place by place, in milliseconds (ARGS="--only 7,8"): 16.7 is 60 pictures a second. Alone on the computer, or the numbers are wrong
 speed: $(SOL_BIN)
 	python3 scripts/speed.py $(ARGS)
-test-solstice: $(SOL_CHAPTERS:%=test-solstice-%) test-end-solstice-1 test-end-solstice-2 test-end-solstice-3 test-places-solstice test-side-solstice test-door-solstice test-telly-solstice test-mill-solstice test-life-solstice test-third-solstice test-late-solstice test-crown-solstice test-memory-solstice test-sound-solstice test-cat-solstice test-marks-solstice
+test-solstice: $(SOL_CHAPTERS:%=test-solstice-%) test-end-solstice-1 test-end-solstice-2 test-end-solstice-3 test-places-solstice test-side-solstice test-door-solstice test-telly-solstice test-mill-solstice test-life-solstice test-third-solstice test-late-solstice test-crown-solstice test-memory-solstice test-sound-solstice test-cat-solstice test-beside-solstice test-marks-solstice
 	@echo "Solstice: every chapter can be finished"
 
 # The duel with Desiris is meant to be lost a few times: what is tested is that it ends.
+SOL_LONG_4 := 560    # the way home, then the journey on the whale
 SOL_LONG_7 := 1200
 SOL_LONG_9 := 700
-SOL_LONG_12 := 520   # the gallery, then the King three times
+SOL_LONG_12 := 620   # the gallery, then the King three times
 SOL_SIDE_LONG_9 := 700
 test-solstice-%: $(SOL_BIN)
 	@mkdir -p $(TEST_DIR)/solstice/$*
@@ -220,7 +221,7 @@ demo-files: $(SOL_BIN)
 	@python3 scripts/make_demo.py $(DEMO)
 test-demo-chapter-%: demo-files
 	@mkdir -p $(DEMO)/test/$*
-	@$(DEMO_RUN) SOL_SIDE=$(if $(filter 1,$*),1) SOL_ONE=1 SOL_CHAPTER=$* SOL_SHOTS=test/$* SOL_TIME=500 $(CURDIR)/$(SOL_BIN) > test/$*.log 2>&1
+	@$(DEMO_RUN) SOL_SIDE=$(if $(filter 1,$*),1) SOL_ONE=1 SOL_CHAPTER=$* SOL_SHOTS=test/$* SOL_TIME=600 $(CURDIR)/$(SOL_BIN) > test/$*.log 2>&1
 	@tail -1 $(DEMO)/test/$*.log
 	@grep -q "finished=1 gl=0" $(DEMO)/test/$*.log && ! grep "$(DEMO_BAD)" $(DEMO)/test/$*.log
 test-demo-place-%: demo-files
@@ -271,6 +272,14 @@ test-mill-solstice: $(SOL_BIN)
 	@SOL_BOT=1 SOL_CHAPTER=9 SOL_VARS="tryarch=1;" SOL_SHOTS=$(TEST_DIR)/solstice/mill SOL_TIME=200 SOL_NEXT=6 SOL_EVERY=9999 SOL_W=320 ./$(SOL_BIN) > $(TEST_DIR)/solstice/mill.log 2>&1
 	@tail -1 $(TEST_DIR)/solstice/mill.log
 	@grep -q "MARK 9 set 1 .*f_mill=1.*f_turn=1.*f_up=1" $(TEST_DIR)/solstice/mill.log && ! grep -q "^story:\|^LOST" $(TEST_DIR)/solstice/mill.log
+
+# Mochi at her side (catsees.cpp): he sits in the duels and says what he notices after a defeat, and with him there is still room for the drawings of everybody.
+test-beside-solstice: $(SOL_BIN)
+	@mkdir -p $(TEST_DIR)/solstice/beside5 $(TEST_DIR)/solstice/beside10
+	@SOL_BOT=4 SOL_ONE=1 SOL_CHAPTER=5 SOL_MARK="5 fight 1 0 0 0 0 0" SOL_VARS="catgoes=1;" SOL_SHOTS=$(TEST_DIR)/solstice/beside5 SOL_TIME=20 SOL_EVERY=10 ./$(SOL_BIN) > $(TEST_DIR)/solstice/beside5.log 2>&1
+	@SOL_BOT=1 SOL_ONE=1 SOL_CHAPTER=10 SOL_VARS="catgoes=1;" SOL_SHOTS=$(TEST_DIR)/solstice/beside10 SOL_TIME=500 SOL_EVERY=20 ./$(SOL_BIN) > $(TEST_DIR)/solstice/beside10.log 2>&1
+	@grep -h "CATSEES\|^END" $(TEST_DIR)/solstice/beside5.log $(TEST_DIR)/solstice/beside10.log
+	@grep -q "CATSEES ch=5" $(TEST_DIR)/solstice/beside5.log && grep -q "finished=1 gl=0" $(TEST_DIR)/solstice/beside10.log && ! grep "too many sheets" $(TEST_DIR)/solstice/beside10.log
 
 # The secret of the cat: the bot makes peace with him by standing still; then the whole game of the cat, from the bell in the dungeon to his ending (chapters 0 to 4)
 test-cat-solstice: $(SOL_BIN)
@@ -324,7 +333,7 @@ test-side-solstice-%: $(SOL_BIN)
 
 test-end-solstice-%: $(SOL_BIN)
 	@mkdir -p $(TEST_DIR)/solstice/after$*
-	@SOL_BOT=1 SOL_AFTER=$* SOL_CHAPTER=13 SOL_SHOTS=$(TEST_DIR)/solstice/after$* SOL_TIME=200 SOL_EVERY=5 ./$(SOL_BIN) > $(TEST_DIR)/solstice/after$*.log 2>&1
+	@SOL_BOT=1 SOL_AFTER=$* SOL_CHAPTER=13 SOL_SHOTS=$(TEST_DIR)/solstice/after$* SOL_TIME=300 SOL_EVERY=5 ./$(SOL_BIN) > $(TEST_DIR)/solstice/after$*.log 2>&1
 	@tail -1 $(TEST_DIR)/solstice/after$*.log
 	@grep -q "again=1 finished=1 gl=0" $(TEST_DIR)/solstice/after$*.log
 

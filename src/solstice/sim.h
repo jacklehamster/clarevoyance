@@ -52,7 +52,14 @@ const int   PIN_WARN = 84, PIN_LIES = 16;   // the doll of Clare: seen so long b
 const int   HURT_T = 18, FALL_T = 48;          // a blow, and one that throws her on her back
 const int   FORCE_K = 2, VOLLEY_K = 2, ECHO_T = HORIZON + 20, MAX_ECHO = 3, HEART_HP = 3, VEIL_T = 132, EYE_K = 2;
 
-enum Kind : uint8_t { K_GUARD, K_LANCER, K_ARCHER, K_BRUTE, K_HIRI, K_HELPER, K_SPIROLO, K_DOLLR, K_DOLLB, K_AMBLICO, K_KING, K_SEAM, K_DESIRIS, K_MAD, K_MAN, K_MOCHI, K_BOAR, K_SCRAP, K_BEAR, K_CAPT, K_BONE, K_MATCH, K_GRUB, K_MITE, K_LAMP, K_MAW, K_GLUT, K_WALTZ, K_COWARD, K_SPOUSE, K_CONSORT, K_IRON, K_DUMMY, K_COUNT };   // K_BOAR: the first of the creatures, a thing that fell off the loom; K_SCRAP: what falls out of it; K_BEAR: the second, one head sleeps while the other fights; K_CAPT: the Captain of the patrols, and the dragon at the end of his chain
+enum Kind : uint8_t { K_GUARD, K_LANCER, K_ARCHER, K_BRUTE, K_HIRI, K_HELPER, K_SPIROLO, K_DOLLR, K_DOLLB, K_AMBLICO, K_KING, K_SEAM, K_DESIRIS, K_MAD, K_MAN, K_MOCHI, K_BOAR, K_SCRAP, K_BEAR, K_CAPT, K_BONE, K_MATCH, K_GRUB, K_MITE, K_LAMP, K_MAW, K_GLUT, K_WALTZ, K_COWARD, K_SPOUSE, K_CONSORT, K_IRON, K_KITE, K_VEIL, K_NEEDLE, K_DUMMY, K_COUNT };   // K_BOAR: the first of the creatures, a thing that fell off the loom; K_SCRAP: what falls out of it; K_BEAR: the second, one head sleeps while the other fights; K_CAPT: the Captain of the patrols, and the dragon at the end of his chain
+// THE STRAYS (strays.cpp; the user: "un peu plus de variété d'ennemis, genre qui volent, invisibles, téléportent"): soldiers of another kind, one thing each.
+// The KITE circles out of reach and dives along a line: its beak stays in the ground, and then one strikes. The VEILED ONE is an empty sheet: nobody sees him as he is now, only where he WILL be (his ghost, and his hem that trails in the dust). The NEEDLE
+// goes into the cloth and comes out where a circle says, one second later; then it quivers, and one strikes. And the RANKS: archers who stand in a line and loose by halves (Enemy::nth 1 or 2), until she is upon them.
+inline bool stray(int kind) { return kind == K_KITE || kind == K_VEIL || kind == K_NEEDLE; }
+const int   NEEDLE_SINKS = 18, NEEDLE_THERE = 44, RANK_EVERY = 150;   // ticks: it is gone; it is already under the other place; between two volleys of the same half
+enum StrayEv { STRAY_TRAILS = 101, STRAY_FLAPS, STRAY_SINKS, STRAY_LANDS };   // Ev::a of EV_STEP and EV_SLAM
+const float KITE_HIGH = 2.05f, KITE_LOW = .50f, RANK_BREAKS = 2.7f;
 inline bool giant(int kind) { return kind == K_BOAR || kind == K_BEAR || kind == K_MAW; }       // the size of a cart: she cannot walk through it, and its hide turns a plain cut unless it is out of breath
 enum ESt : uint8_t { E_ENTER, E_MOVE, E_WIND, E_STRIKE, E_RECOVER, E_HURT, E_STUN, E_DEAD, E_IDLE };
 enum PSt : uint8_t { P_FREE, P_STRIKE, P_DASH, P_HURT, P_DEAD, P_ICE };   // P_DASH: the leap, nothing touches her; P_ICE: held in the ice of Desiris (iced)
@@ -65,7 +72,8 @@ struct Enemy {
     bool friendly() const { return kind == K_DESIRIS && var; }                 // Desiris, on the last night: she fights beside Clare
     bool nobody() const { return kind == K_MAN || carried() || friendly() || watches(); } bool watches() const { return kind == K_BONE && var; } bool alone() const { return kind == K_KING && var; }   // not somebody one can fight
     bool swings() const { return kind == K_CAPT && atk == 1 && st == E_WIND && t > CAPT_UP; }   // the Captain, at the end of the chain that his dragon carries off
-    bool aloft() const { return swings() || (kind == K_MAD && st != E_STUN && evade > STAND_T / 2); }   // the Doctor on the long legs of his machine: nothing on the ground reaches him. He has to sit down to cast
+    bool beyond() const { return (kind == K_KITE && (st == E_ENTER || st == E_MOVE || st == E_WIND)) || (kind == K_NEEDLE && st == E_WIND && t > NEEDLE_SINKS); }   /* in the air, or under the cloth */ bool ranked() const { return kind == K_ARCHER && nth; }
+    bool aloft() const { return swings() || beyond() || (kind == K_MAD && st != E_STUN && evade > STAND_T / 2); }   // the Doctor on the long legs of his machine: nothing on the ground reaches him. He has to sit down to cast
     bool pricks() const { return (kind == K_DOLLR || kind == K_DOLLB) && atk == 4 && st == E_WIND; }   /* she holds the doll of Clare: her hands are full */ bool ropes() const { return (kind == K_DOLLR || kind == K_DOLLB) && atk == 5 && (st == E_WIND || st == E_STRIKE); } bool unseen() const { return hidden && seen <= 0 && st != E_DEAD; }   // nobody can tell he is there
     bool dazed() const { return st == E_HURT && t < 0; }                       // by a bomb: he stands there and sees nothing, until t = 0
     bool committed() const { return st == E_WIND || st == E_STRIKE || st == E_RECOVER || st == E_HURT || st == E_STUN; }
@@ -132,7 +140,7 @@ enum BoneRole : uint8_t { B_FIGHT, B_LOST, B_QUARREL, B_DICE, B_HARP, B_COURT, B
 const float FORK_A = .52f; const int LAST_SEES = 36, WATCHERS = 10;   // ticks: a little more than half a second; how many of the old guards look on, at least   // between the three blows that the King shows
 const int BONES_MOST = 18, BONES_FIGHT = 3;   // "et plus de 3, ils font n'importe quoi" (the user).   // nothing is ever foreseen of them (the user: "les squelettes on les fait sans prédictions, sinon y'a trop d'UI"): one looks at their swords
 int bonesFor(int defeats); BoneRole boneRole(int nth); inline bool fiery(int kind) { return kind >= K_MATCH && kind <= K_LAMP; } const float LAID_R = .95f, LAID_SAFE = .75f;   // how much room Desiris takes on the ground; what no blow may touch
-inline bool crowned(int kind) { return kind >= K_GLUT && kind <= K_IRON; } inline bool small(int kind) { return kind == K_SCRAP || kind == K_BONE || fiery(kind) || (crowned(kind) && kind != K_IRON); }   // numbered above the great ones, but only soldiers
+inline bool crowned(int kind) { return kind >= K_GLUT && kind <= K_IRON; } inline bool small(int kind) { return kind == K_SCRAP || kind == K_BONE || fiery(kind) || stray(kind) || (crowned(kind) && kind != K_IRON); }   // numbered above the great ones, but only soldiers
 // The burnt wood, before Darius (chapter 3; all three are the user's idea, `embers.cpp` draws them). MATCH MEN keep away and throw balls of fire; the first
 // touch does not wound them, it LIGHTS them (Enemy::fear: ticks left to burn), and then they throw themselves at Clare until they have burnt out.
 // The FIRE CATERPILLAR leaves flames behind it (H_EMBER), out of which burning insects hatch: they fly straight at her and live a few seconds; each cut
