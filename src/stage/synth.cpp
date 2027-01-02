@@ -260,6 +260,7 @@ bool synthVoice(const char* path, float gain, float pan) {
     for (size_t at = 0; at < d.size();) { mp3dec_frame_info_t f{}; const int n = mp3dec_decode_frame(&m, d.data() + at, (int)(d.size() - at), out, &f); if (!f.frame_bytes) break; at += f.frame_bytes; if (n > 0) q.hz = f.hz; for (int i = 0; i < n; i++) q.pcm.push_back(out[i * f.channels] / 32768.f); }
     q.box = telly == TELLY_BOX; if (q.pcm.empty()) return false; readLips(q.pcm, q.hz); Lock l; std::swap(said, q); return true; }
 void synthHush() { if (telly == TELLY_BOX) return; lips.clear(); Lock l; said.leaves = true; }
+float synthLasts() { return lips.size() / LIPS_HZ; }
 float synthSaid() { if (!dev) return -1; Lock l; return (float)(said.at / said.hz); }
 bool synthLips(float at, float& open, float& wide) { const float u = std::max(0.f, (at + LIPS_AHEAD) * LIPS_HZ); const size_t i = (size_t)u; if (i + 1 >= lips.size()) { open = wide = 0; return false; } const float k = u - i; open = lips[i].open + (lips[i + 1].open - lips[i].open) * k; wide = lips[i].wide + (lips[i + 1].wide - lips[i].wide) * k; return true; }
 void synthNotes(int song, std::vector<SongNote>& out) { out.clear(); if (song < 0 || song >= SONG_COUNT) return; for (const auto& l : songs[song].at) for (const MidiNote& n : l) out.push_back({n.at / (float)songs[song].ticks, n.key, n.track}); }

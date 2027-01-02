@@ -5,7 +5,7 @@
 **À savoir avant de lire :**
 - Notre expérience de vidIQ est **petite** : 7 enregistrements, des scènes de 20 à 30 secondes au plus. Rien sur la durée d'un chapitre.
 - **Je n'entends pas.** Je mesure (durée, silences, hauteur, niveau), et c'est Vincent qui juge à l'oreille. Ce qui suit dit à chaque fois si c'est un fait, un avis de Vincent ou une supposition.
-- Les voix qui sont dans le jeu aujourd'hui viennent de **Piper**, pas de vidIQ. vidIQ n'a servi qu'à des essais.
+- Les voix qui sont dans le jeu aujourd'hui viennent de **Piper**, pas de vidIQ. vidIQ n'a servi qu'à des essais. *(Dépassé le soir même : Clarisse, Deborah et le docteur sont maintenant enregistrés en entier sur vidIQ, 1 140 répliques en deux langues, des prises de 90 répliques et trois minutes. Ça marche : voir `README.md`. Les prises longues gardent la même voix ; les repères de temps rendus par vidIQ sont bons à un dixième de seconde près, sauf pour les répliques d'un seul mot.)*
 
 ## 1. vidIQ : comment on s'y prend
 

@@ -1,6 +1,6 @@
 """lines.py - what the people of the White City say aloud (chapter 8; the user: "ajouter des voix, mais pas pour tout parler, juste quelques mots… seulement
 les NPCs, pas Deborah et Clarisse", in French and in English): the first words of a line, when they stand alone ("Mrs Lambert!", "Perfect."). The rest is read.
-THE KIND MAN says his lines WHOLE (WHOLE; the user's idea: "la voix commence avant le monde moderne, dès que Dr. Mad parle pour la première fois"), on the
+Clarisse, Deborah and THE KIND MAN say theirs WHOLE, with voices that are recorded elsewhere (RECORDED, README.md; the user's idea: "la voix commence avant le monde moderne, dès que Dr. Mad parle pour la première fois"), on the
 lake already, where nobody has ever spoken aloud: he is not from there.
 
 lines() gives (name, english, french, said in english, said in french) for each line that has such a beginning, in both languages.
@@ -8,7 +8,8 @@ A clip is named after the whole line (`clip()`), as `Director::voice` in src/sol
 import os, re
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 MOST = 7                                 # words
-WHOLE = {'doctor', 'streams'}              # and the one who plays on the television (`remark`, relay.cpp): what he says is short
+RECORDED = {'doctor'}                    # his voice, Clarisse's and Deborah's are not made here (README.md): `make voices` must never write over them
+WHOLE = {'streams'}              # and the one who plays on the television (`remark`, relay.cpp): what he says is short
 QUIET = {'line', 'desiris', 'wheel', 'gown', 'her', 'clare'}
 def people(): return re.findall(r'\{"(\w+)"', open(ROOT + '/src/solstice/people.h', encoding='utf-8').read())
 MORE = ['cashier', 'doctor']             # they are not in people.h
@@ -26,9 +27,11 @@ def fnv(s):
     h = 2166136261
     for b in s.encode('utf-8'): h = ((h ^ b) * 16777619) & 0xffffffff
     return h
-def clip(lang, text): return f'vo_{lang}_{fnv(text):08x}'
+def clip(lang, text, who=''):
+    """Clarisse and Deborah have names of their own (_c, _d): they sometimes say the very same words"""
+    return f'vo_{lang}_{fnv(text):08x}' + {'clare': '_c', 'deborah': '_d'}.get(who, '')
 def lines():
-    who = set(people()) | set(MORE); out = []; seen = set()
+    who = (set(people()) | set(MORE)) - RECORDED; out = []; seen = set()
     for f in ('world.txt', 'story.txt'):
         for l in open(f'{ROOT}/src/levels/solstice/{f}', encoding='utf-8'):
             m = re.match(r'^\s*(?:[!?]\w+ )*(?:say|bark|heckle) (\w+) (.*)$', l.rstrip('\n'))

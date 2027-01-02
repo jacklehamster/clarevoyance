@@ -109,7 +109,7 @@ Accessibility: stereo sound, playable with the keyboard only, timed input withou
 
 ## What Steam asks about AI (to be told as it is)
 
-Pre-generated: This game was made with an AI assistant (Claude), under the direction of its author. The assistant wrote the program and, with the author, the texts and their translation. The drawings, the bodies and the stitches are not made by an image generator: they are drawn by programs that the assistant wrote and that the author directed and corrected. The voices of some secondary characters are synthetic (made beforehand with Piper, an open speech program). The music is composed by the author.
+Pre-generated: This game was made with an AI assistant (Claude), under the direction of its author. The assistant wrote the program and, with the author, the texts and their translation. The drawings, the bodies and the stitches are not made by an image generator: they are drawn by programs that the assistant wrote and that the author directed and corrected. The voices are synthetic and were made beforehand: three characters with vidIQ, the secondary ones with Piper, an open speech program. The music is composed by the author.
 
 Live-generated: none. Nothing is generated while one plays, and the game never goes online.
 

@@ -1,0 +1,1145 @@
+# what was recorded, line after line: LANGUAGE WHO the words, with the direction that was given in [brackets] (see README.md)
+fr clare ...Où est mon épée ?
+fr clare Il y a de la lumière, et pas de flamme. Rien n'est cousu, ici. Ce n'est pas mon monde.
+fr clare Une seconde en avant...
+fr clare Rien. Je ne vois plus l'avenir.
+fr clare Vous ne tenez pas debout.
+fr clare Il y a une heure, vous vouliez me garder sous un lac.
+fr clare Je sais.
+fr clare Une chaise. Avec des roues. Quelqu'un a pensé à tout.
+fr clare Non.
+fr clare Je sais. Accrochez-vous.
+fr doctor Oui. Moi. Je vous ai fait peur, tout à l'heure. Je vous demande pardon.
+fr clare Qu'est-ce que vous nous avez fait ?
+fr doctor Je suis entré vous chercher. Quand quelqu'un ne revient plus tout seul, il faut bien que quelqu'un y aille.
+fr doctor L'hiver dernier, avec une patiente, j'ai attendu. Une heure de trop. Je n'attends plus.
+fr clare Le Roi va mourir.
+fr doctor Je sais que ce n'est pas drôle, vu de chez vous. Laissez-vous quelques jours.
+fr doctor Sortez. Marchez. Mangez quelque chose de chaud. Et si c'est trop dur, revenez me voir. La porte est toujours ouverte.
+en clare ...Where is my sword?
+en clare There is light, and no flame. Nothing here is sewn. This is not my world.
+en clare One second ahead...
+en clare Nothing. I cannot see the future any more.
+en deborah My legs. I can't... MY LEGS!
+en deborah Don't touch me!
+en clare You can't stand.
+en deborah I have a thousand soldiers of ice. I do not need...
+en deborah ...The cold will not come. My magic is gone.
+en clare An hour ago you wanted to keep me under a lake.
+en deborah Then go. I would leave you here.
+en clare I know.
+en clare A chair. With wheels. Somebody thought of everything.
+en deborah This changes nothing.
+en clare No.
+en deborah I still hate you.
+en clare I know. Hold on tight.
+en deborah You.
+en doctor Yes. Me. I frightened you, earlier. I beg your pardon.
+en clare What did you do to us?
+en doctor I went in to fetch you. When somebody no longer comes back by themselves, somebody has to go.
+en doctor Last winter I waited, with a patient. One hour too long. I do not wait any more.
+en clare The King is going to die.
+en doctor I know that it is not funny, from where you stand. Give it a few days.
+en doctor Go out. Walk. Eat something warm. And if it is too hard, come back and see me. The door is always open.
+fr deborah [panicking] Mes jambes. Je ne peux pas... MES JAMBES !
+fr deborah [angry] Ne me touche pas !
+fr deborah [coldly] J'ai mille soldats de glace. Je n'ai pas besoin...
+fr deborah [tired] ...Le froid ne vient pas. Je n'ai plus ma magie.
+fr deborah [coldly] Alors pars. Moi, je te laisserais là.
+fr deborah Cela ne change rien.
+fr deborah Je te déteste toujours.
+fr deborah [coldly] Vous.
+fr doctor [urgent] Clarisse ! Restez avec moi !
+fr doctor [sad, quietly] Une heure de trop.
+fr doctor [gently] Vous voilà, toutes les deux. Je vous cherche depuis longtemps.
+fr doctor Vous ne pouviez pas. Je ne suis pas d'ici.
+fr doctor Dans un instant, madame. Avec vous. Vous êtes allées trop loin, toutes les deux. On vous appelle, et vous n'entendez plus. Alors je suis venu moi-même.
+fr doctor [sad] Je sais. Tout le monde a quelqu'un à sauver, ici. C'est pour ça que personne ne veut rentrer.
+fr doctor Oui. C'est bien ce qui m'inquiète.
+fr doctor [gently] Pardonnez-moi. Ça va être désagréable, et puis ce sera fini. Respirez.
+fr doctor [warmly] Il fait beau. Vous ne devriez pas rater ça.
+fr clare Quelles affaires ?
+fr deborah [coldly] Va voir ce qu'elle veut. On sortira après.
+fr clare Quel jeu ?
+fr deborah [haughty] Je ne suis pas dans un jeu. J'ai un château.
+fr clare Ma mémoire va très bien. Je me souviens de mon père. Je me souviens de la neige.
+fr clare [worried] Qui est Clarisse ?
+fr clare Je m'appelle Clare.
+fr deborah [stunned, quietly] Deborah...
+fr deborah Quelqu'un m'appelait comme ça. Je ne sais plus qui.
+fr clare Je n'ai jamais eu de clé.
+fr deborah Qu'est-ce qui m'est arrivé ?
+fr clare Mon père.
+fr clare [sad] Je ne sais pas.
+fr clare [in awe] C'est une route. Je crois que c'est une route.
+fr deborah Les maisons sont faites de fenêtres.
+fr deborah [astonished] Cette charrette vend de la neige. Dans un gobelet. Et les gens PAIENT.
+fr clare [amused] Vous seriez riche.
+fr deborah J'en ai enseveli un royaume entier, pour rien.
+fr clare Ces chariots de fer vont si vite. Comment est-ce qu'on traverse ?
+fr deborah La lampe est passée au rouge. Ils se sont tous arrêtés.
+fr clare Ils obéissent à une lampe ?
+fr deborah Ils attendent qu'on passe. Vas-y.
+fr deborah Regarde. Au bout de la petite rue.
+fr clare Une dame avec des ailes.
+fr deborah Et regarde toutes ces portes. Personne ne les garde.
+fr clare Alors entrons.
+fr deborah [frightened] ...Où sont les champs ?
+fr clare Tu le vois.
+fr deborah [in pain] Je vois mal. C'est ma tête. C'est l'accident.
+fr deborah [calmly] Je vois mal. C'est l'âge.
+fr deborah Fais demi-tour, Clare. Je veux rentrer.
+fr clare [alarmed] Derrière nous !
+fr deborah La tour. Le marché.
+fr deborah [pleading] Non. Pas la cuisine.
+fr deborah [quietly] Lou.
+fr clare [sad] Pardon.
+fr clare Elle est partie dimanche. Elle n'était pas là.
+fr deborah [grieving, quietly] Il y avait des gens, là-bas, Clare.
+fr deborah Et des feuilles aux arbres. Une par une.
+fr clare On n'est jamais venues ici.
+fr deborah [amazed, softly] C'est chaud. Je la tiens dans mes mains, et elle ne gèle pas.
+fr clare Il se passait quoi, avant, quand vous teniez une tasse ?
+fr deborah La même chose qu'à tout ce que je touchais.
+fr clare [gently] Alors buvez lentement.
+fr clare Je vous ai rencontrée hier soir. Vous essayiez de me tuer.
+fr deborah J'avais l'air heureuse.
+fr deborah Il y a quelqu'un dans cette boîte. Elle est toute petite.
+fr clare Elle a ma cape.
+fr clare Il se bat contre toi.
+fr deborah [smug] Il perd contre moi. Ce n'est pas la même chose.
+fr deborah Chut. C'est le meilleur moment.
+fr clare [amused] Tu as l'air de t'ennuyer.
+fr deborah Pas ce jour-là.
+fr clare Il court sans regarder.
+fr deborah Toi aussi.
+fr clare Il a perdu.
+fr deborah Il paraît que c'est leur préférée. Je les comprends.
+fr clare Il recommence.
+fr deborah [bored] Bien sûr. Il perd.
+fr clare Il ne les écoute pas.
+fr deborah Il veut juste taper sur quelqu'un.
+fr clare Il est parti.
+fr deborah Maintenant, je ne vois plus que nous.
+fr deborah Il a tout perdu, et il recommence. C'est assez courageux.
+fr clare [urgent] La chaîne. Coupe la chaîne !
+fr deborah [bored] Il ne t'entend pas.
+fr clare Elle n'a aucun pouvoir.
+fr deborah Ne lui dis pas.
+fr clare C'est le chat.
+fr deborah Il regarde la cape.
+fr deborah Elle a deux têtes. Lui, il en a une, et il ne s'en sert pas.
+fr clare Pas là. Là où il va.
+fr clare Elle va tomber.
+fr deborah Elle se relève. Je la connais.
+fr clare Il a pris autre chose.
+fr deborah Et oublié ses yeux.
+fr clare Tu l'as laissé venir plus près, cette fois.
+fr deborah [smug] Il le méritait.
+en doctor [urgent] Clarisse! Stay with me!
+en doctor [sad, quietly] One hour too long.
+en doctor [gently] There you are, both of you. I have been looking for you for a long time.
+en doctor You could not have. I am not from here.
+en doctor In a moment, madam. With you. You have both gone too far. People call you, and you no longer hear them. So I came myself.
+en doctor [sad] I know. Everybody has somebody to save, here. That is why nobody wants to go home.
+en doctor Yes. That is what worries me.
+en doctor [gently] Forgive me. It will be unpleasant, and then it will be over. Breathe.
+en doctor [warmly] It is a fine day. You should not miss it.
+en clare What things?
+en deborah [coldly] Go and see what she wants. We will go out afterwards.
+en clare What game?
+en deborah [haughty] I am not in a game. I have a castle.
+en clare My memory is very good. I remember my father. I remember the snow.
+en clare [worried] Who is Clarisse?
+en clare My name is Clare.
+en deborah [stunned, quietly] Deborah...
+en deborah Somebody used to call me that. I no longer know who.
+en clare I have never had a key.
+en deborah What happened to me?
+en clare My father.
+en clare [sad] I don't know.
+en clare [in awe] It is a road. I think it is a road.
+en deborah The houses are made of windows.
+en deborah [astonished] That cart sells snow. In a cup. And people PAY for it.
+en clare [amused] You could be rich.
+en deborah I buried a whole kingdom in it, for nothing.
+en clare These iron carts go so fast. How does one get across?
+en deborah The lamp has turned red. They have all stopped.
+en clare They obey a lamp?
+en deborah They are waiting for us to go across. Come on.
+en deborah Look. At the end of the little street.
+en clare A lady with wings.
+en deborah And look at all these doors. Nobody is guarding them.
+en clare Then let us go in.
+en deborah [frightened] ...Where are the fields?
+en clare You see it.
+en deborah [in pain] I see badly. It is my head. It is the accident.
+en deborah [calmly] I see badly. It is my age.
+en deborah Turn round, Clare. I want to go home.
+en clare [alarmed] Behind us!
+en deborah The tower. The market.
+en deborah [pleading] No. Not the kitchen.
+en deborah [quietly] Lou.
+en clare [sad] I am sorry.
+en clare She left on Sunday. She was not there.
+en deborah [grieving, quietly] There were people there, Clare.
+en deborah And leaves on the trees. One by one.
+en clare We have never been here.
+en deborah [amazed, softly] It is hot. I am holding it, and it does not freeze.
+en clare What happened, before, when you held a cup?
+en deborah What happened to everything I touched.
+en clare [gently] Then drink slowly.
+en clare I met you last night. You were trying to kill me.
+en deborah I looked happy.
+en deborah There is somebody in that box. She is very small.
+en clare She has my cloak.
+en clare He is fighting you.
+en deborah [smug] He is losing to me. It is not the same thing.
+en deborah Hush. This is the best part.
+en clare [amused] You look so bored.
+en deborah Not that day.
+en clare He runs without looking.
+en deborah So did you.
+en clare He has lost.
+en deborah They all say that she is their favourite. I understand them.
+en clare He is starting again.
+en deborah [bored] Of course. He loses.
+en clare He is not listening to them.
+en deborah He only wants to hit somebody.
+en clare He has gone.
+en deborah Now I can only see us.
+en deborah He has lost everything, and he begins again. That is rather brave.
+en clare [urgent] The chain. Cut the chain!
+en deborah [bored] He cannot hear you.
+en clare She has no power at all.
+en deborah Do not tell him.
+en clare It is the cat.
+en deborah He is looking at the cape.
+en deborah She has two heads. He has one, and he does not use it.
+en clare Not there. Where he is going.
+en clare She is going to fall.
+en deborah She gets up again. I know her.
+en clare He has taken other things.
+en deborah And forgotten his eyes.
+en clare You let him come quite near, this time.
+en deborah [smug] He deserved it.
+fr clare Et qui est-ce qui joue ?
+fr deborah Est-ce qu'il y a une sorcière, dedans ?
+fr deborah [smug] ...Naturellement.
+fr clare Pourquoi moi ?
+fr deborah Il n'y a pas de melon dedans.
+fr clare Je connais quelqu'un qui passait aussi ses nuits près d'un feu.
+fr deborah Je n'ai rien commandé.
+fr deborah [amazed, softly] ...Les arbres, dehors. Il y a des feuilles dessus. Une par une.
+fr clare Vous ne les voyiez pas ?
+fr deborah [sad] Je croyais que le lointain était comme ça, pour tout le monde.
+fr clare Elles vous vont bien.
+fr deborah [disgusted] J'ai l'air gentille.
+fr clare E, D, F, C, Z, P.
+fr clare Non. Je ne vois que ce qui est là.
+fr deborah [coldly] Tu as l'air d'un hibou.
+fr deborah ...Il n'a pas tort.
+fr clare Un sanglier. Et une ourse.
+fr deborah Ce sont des jouets.
+fr clare [worried] Je sais. Je les ai déjà rencontrés. Ils étaient plus grands.
+fr clare Qui les achetait ?
+fr deborah ...C'est vrai. Ça marche.
+fr clare Et il reste combien de temps ?
+fr clare [in pain] Aïe !
+fr clare J'attendais de le voir avant que tu le fasses.
+fr clare ...Je ne l'ai pas vu venir.
+fr deborah [gently] Tu souris.
+fr clare [surprised] ...Moi ?
+fr deborah De toutes tes dents. Je ne les avais jamais vues.
+fr deborah On aurait dû m'envoyer ici à sept ans.
+fr clare Quelle tache ?
+fr deborah [coldly] Elle n'est pas à moi. ...Donne.
+fr clare C'est à vous ?
+fr clare Il y a peut-être un endroit où elles sont toutes ensemble.
+fr deborah [suspicious] Je n'aime pas les oignons. Comment il le sait ?
+fr clare Vous les aimiez, avant ?
+fr deborah Avant, je ne mangeais pas.
+fr deborah ...Il faut faire du bruit en mangeant. Écoute. C'est permis.
+fr deborah [annoyed] Je ne vois plus rien. Mes lunettes sont pleines de soupe.
+fr clare [amused] C'est de la buée.
+fr clare Vous en avez sur le nez.
+fr deborah C'est faux.
+fr deborah ...C'est vrai.
+fr deborah Vingt-deux quoi ?
+fr clare Des images. En papier. Avec des chiffres.
+fr deborah Tu lui donnes une image, et il nous donne de la soupe ?
+fr clare Et il me rend trois pièces. Ne dites rien.
+fr deborah La moitié, elle a dit.
+fr clare J'avais faim.
+fr deborah Donne-lui une image.
+fr clare Vous l'êtes ?
+fr clare Vous perdez encore.
+fr deborah C'est venu en une nuit. Je ne le conseille pas.
+fr clare Je connais un homme qui en vend. Tous les soirs, il fait chauffer du lait pour son chat.
+fr clare Il l'est devenu.
+fr clare Madame Rose ? Vous avez oublié ça chez l'opticien.
+fr deborah [haughty] Nous ne nous disputons pas. Elle se trompe, et je le lui dis.
+fr clare C'est votre journal qui est à l'envers.
+fr clare Celui-là.
+fr clare Elles rentrent chez elles.
+fr deborah Elles y sont déjà, et l'une des deux ne l'a pas remarqué.
+fr clare [excited] Vous avez vu ? J'ai...
+fr clare [worried] ...Desiris ?
+fr deborah [bored] Tu as fini ?
+fr deborah Et qui a gagné ? Les insectes ?
+fr clare Celle-ci a deux places.
+fr deborah [coldly] Je ne joue pas.
+fr clare Ça s'appelle « glace ».
+fr deborah ...Pousse-toi.
+fr deborah [outraged] Tu as triché.
+fr clare [amused] Ici, vous non plus, vous ne voyez pas venir.
+fr deborah [delighted] J'ai gagné. Contre quelqu'un. Et personne n'a mal.
+fr clare On s'en va, maintenant ?
+fr deborah Encore une.
+fr deborah [annoyed] Quel vacarme !
+fr clare Il y a une fente, pour une pièce. Je crois que ça veut jouer.
+fr deborah Une. Tu en fais une. Et après on s'en va.
+fr clare [breathless] Vous êtes là ! Je me suis retournée, et vous n'étiez plus là.
+fr deborah [hurt, coldly] Tu as remarqué. Au bout de combien de temps ?
+fr clare [sad] ...Pardon. Vous regardez quoi ?
+fr deborah Rien.
+fr deborah [quietly] Il y a un chat blanc, devant. Lui aussi, il a l'air d'attendre depuis longtemps.
+fr clare [gently] Voilà. C'est vous qu'il attendait.
+fr deborah C'est ridicule. Un chat sans os.
+fr deborah [shyly] ...Donne.
+fr clare Ce n'est pas le bon.
+fr deborah Donne-le au petit garçon. Je peux attendre. J'ai pris l'habitude.
+fr deborah Elle a ouvert la main. Je l'ai vue. Elle l'a fait exprès.
+fr clare Et qu'est-ce qui se passe, quand tu gagnes ?
+fr deborah [in awe, softly] Ils sont immenses. Et plats.
+fr clare Ils ne nous voient pas.
+fr deborah Non. Ils marchent au bord de la mer, et tout le monde se tait.
+fr deborah [softly] Je pourrais rester ici jusqu'à la fin.
+en clare And who is playing?
+en deborah Is there a witch in it?
+en deborah [smug] ...Naturally.
+en clare Why me?
+en deborah It has no melon in it.
+en clare I know somebody who sat up all night by a fire, too.
+en deborah I have ordered nothing.
+en deborah [amazed, softly] ...The trees, outside. There are leaves on them. One by one.
+en clare You did not see them?
+en deborah [sad] I thought that far away was like that, for everybody.
+en clare They suit you.
+en deborah [disgusted] I look kind.
+en clare E, D, F, C, Z, P.
+en clare No. I only see what is there.
+en deborah [coldly] You look like an owl.
+en deborah ...He is not wrong.
+en clare A boar. And a bear.
+en deborah They are toys.
+en clare [worried] I know. I have already met them. They were bigger.
+en clare Who bought them?
+en deborah ...It is true. It does.
+en clare And how long is left?
+en clare [in pain] Ow!
+en clare I was waiting to see it before you did it.
+en clare ...I did not see it coming.
+en deborah [gently] You are smiling.
+en clare [surprised] ...Am I?
+en deborah With all your teeth. I had never seen them.
+en deborah I should have been sent here at seven.
+en clare What stain?
+en deborah [coldly] It is not mine. ...Give it to me.
+en clare Is this yours?
+en clare Perhaps there is a place where they are all together.
+en deborah [suspicious] I do not like onions. How does he know?
+en clare Did you like them before?
+en deborah Before, I did not eat.
+en deborah ...One must make noise with it. Listen. It is allowed.
+en deborah [annoyed] I can no longer see anything. My glasses are full of soup.
+en clare [amused] It is steam.
+en clare You have some on your nose.
+en deborah That is not true.
+en deborah ...It is true.
+en deborah Twenty-two what?
+en clare Pictures. On paper. With numbers on them.
+en deborah You give him a picture, and he gives us soup?
+en clare And he gives me three coins back. Don't say anything.
+en deborah Half, she said.
+en clare I was hungry.
+en deborah Give him a picture.
+en clare Are you?
+en clare You lose again.
+en deborah It came in one night. I do not recommend it.
+en clare I know a man who sells them. Every evening he warms some milk for his cat.
+en clare He is, now.
+en clare Mrs Rose? You left these at the optician's.
+en deborah [haughty] We do not quarrel. She is wrong, and I say so.
+en clare Your newspaper is upside down.
+en clare That one.
+en clare They go home.
+en deborah They are at home already, and one of them has not noticed.
+en clare [excited] Did you see? I...
+en clare [worried] ...Desiris?
+en deborah [bored] Have you finished?
+en deborah And who won? The insects?
+en clare This one has two seats.
+en deborah [coldly] I do not play.
+en clare It is called ice.
+en deborah ...Move over.
+en deborah [outraged] You cheated.
+en clare [amused] You can't see the future here, either.
+en deborah [delighted] I have won. Against somebody. And nobody is hurt.
+en clare Shall we go, now?
+en deborah One more.
+en deborah [annoyed] What a noise!
+en clare There is a slot in it, for a coin. I think that it wants to play.
+en deborah One. You play one. And then we go.
+en clare [breathless] Here you are! I turned round, and you were gone.
+en deborah [hurt, coldly] You noticed. How long did it take you?
+en clare [sad] ...I am sorry. What are you looking at?
+en deborah Nothing.
+en deborah [quietly] There is a white cat, at the front. It looks as if it had been waiting for a long time, too.
+en clare [gently] There. He was waiting for you.
+en deborah It is ridiculous. A cat with no bones.
+en deborah [shyly] ...Give it to me.
+en clare It is not the right one.
+en deborah Give it to the little boy. I can wait. I have got used to it.
+en deborah It opened its hand. I saw it. It did it on purpose.
+en clare And what happens when you win?
+en deborah [in awe, softly] They are enormous. And flat.
+en clare They do not see us.
+en deborah No. They walk by the sea, and everybody is silent.
+en deborah [softly] I could stay here until the end.
+fr clare Ça parle de quoi ?
+fr clare [in awe] Elle a des ailes.
+fr deborah [moved, softly] Quelqu'un a fait ça. Avec ses mains. Pour tout le monde.
+fr clare C'est beau, ici.
+fr deborah Tu dis ça comme on dit qu'on a mal.
+fr deborah [panicking] Arrête. Arrête !
+fr clare [worried] Vous avez mal ?
+fr deborah [shaken] Deux lumières, très vite. Une route gelée. Quelqu'un criait mon nom.
+fr clare Quel nom ?
+fr deborah [in pain] ...Deborah.
+fr clare C'était quand ?
+fr deborah [tired] Je ne sais pas. J'étais assise, comme maintenant. Et puis il y a eu le froid, et mes jambes...
+fr deborah C'est Aiden qui conduisait.
+fr clare Qui est Aiden ?
+fr deborah Je ne sais pas. Je ne sais même pas ce que ça veut dire, « conduire ».
+fr clare Qu'est-ce qu'elle attend ?
+fr deborah Je suis très forte pour ne pas bouger.
+fr deborah Nous étions pressées, je crois.
+fr clare Quelqu'un doit le chercher partout.
+fr clare Cette fois, j'ai des pièces.
+fr clare Je n'ai pas de pièces.
+fr clare Regardez. À l'intérieur.
+fr deborah [amazed, softly] La baleine. Elle est toujours là.
+fr deborah Ma mère m'amenait, le mercredi. Je croyais qu'elle volait.
+fr clare [sad] J'en ai vu une. Elle volait.
+fr deborah Tu vois ? Elle vient d'ici. Un jour, tu t'es mise devant cette vitre, comme moi.
+fr clare La mienne était chaude.
+fr deborah ...J'aimerais entrer.
+fr deborah La jarre.
+fr deborah On reviendra mercredi.
+fr deborah Elle est bien plus grande, vue d'en dessous.
+fr deborah Elle n'est pas ronde.
+fr deborah Deux moitiés qui ne vont pas vraiment ensemble.
+fr clare [gently] Elles tiennent depuis trois cents ans.
+fr clare Celles des cercles montent. Les autres descendent.
+fr deborah Elles se cherchent.
+fr clare [amused] Il louche.
+fr deborah [haughty] Je le trouve très impressionnant.
+fr clare Lui ?
+fr deborah Ne ris pas. Il fait de son mieux.
+fr clare [sad] Il y a un fil bleu, là. Autour d'un seul morceau.
+fr deborah Tu vois ? C'est ici que tu l'as trouvé, le fil bleu de ton père.
+fr clare [firmly] Il m'a appris le nœud.
+fr deborah La grande, au milieu. Il y en a une petite sur son dos.
+fr deborah [sad] ...J'aurais aimé que ma mère voie celle-là.
+fr clare C'est vrai ?
+fr deborah C'est peut-être une très bonne page.
+fr deborah Arrête-toi un instant.
+fr deborah [moved] J'ai les mains chaudes. Tu sais depuis combien de temps... Non. Tu ne sais pas.
+fr clare Il faut trouver comment rentrer.
+fr deborah Pourquoi ? Personne ne nous poursuit.
+fr clare [uneasy] Tout est normal, ici. Et moi, j'ai l'impression de retenir mon souffle.
+fr deborah Je connais cet air. Mes doigts le connaissent.
+fr deborah [dreamily] Il y avait un piano, dans une cuisine jaune. Ma mère comptait en tapant avec une cuillère : un, deux, trois.
+fr clare Vous m'avez dit que vous étiez née dans la neige.
+fr deborah [sad] Oui. Je me rappelle ça aussi. Les deux ne peuvent pas être vrais.
+fr clare ...Et moi, il ne me revient rien.
+fr clare Tenez. Pour l'air.
+fr deborah La même. Encore.
+fr clare C'est sucré jusqu'au milieu.
+fr deborah C'est souvent mieux comme ça.
+fr clare Bien sûr.
+fr deborah [coldly] Tu te rappelles que nous sommes perdues ?
+fr clare C'est sur le chemin.
+fr deborah [afraid] Elle va mourir si je la touche.
+fr deborah [amazed, softly] ...Elle ne meurt pas.
+fr deborah Montrez. ...Bougies. C'est écrit « bougies ».
+fr clare Comment avez-vous pu lire ça ?
+fr deborah [sad] Ma mère écrivait comme ça.
+fr deborah [alarmed] Cette armoire vient d'avaler trois personnes.
+fr clare Je crois qu'elle les rend plus haut.
+fr clare Et le septième ?
+fr clare J'ai des plantes ?
+fr deborah Eh bien ? Ouvre.
+fr clare [afraid] Si j'ouvre, j'ai peur que ce soit chez moi.
+fr deborah Et ce serait si terrible ?
+fr clare Oui. Ça voudrait dire que mon père n'a jamais existé.
+fr deborah [gently] ...J'entre avec toi.
+fr deborah Ne bouge pas. Je suis plus grande que lui.
+fr clare On se connaît ?
+fr deborah Celui avec les QUOI ?
+fr deborah ...Ça me ressemble, en effet.
+fr deborah [amused] Ses bras sont toujours aussi ridicules.
+fr deborah Regarde le petit, derrière. Il court.
+fr clare [tense] Ils courent tous. Quelque chose arrive, par la gauche.
+fr clare Il ouvre trop la gueule. On pourrait passer en dessous.
+fr deborah [coldly] Et ses bras sont ridicules.
+fr deborah [softly] Ma mère me mettait la main sur les yeux, pour le monstre. Jamais pour ça.
+fr clare [sad] ...La mienne, je ne m'en souviens pas.
+fr deborah [gently] Alors regarde encore. Ça recommence.
+fr deborah ...Donne-moi le saladier.
+fr clare C'est pire quand on sait.
+fr deborah Et vous venez tous les dimanches ?
+en clare What is it about?
+en clare [in awe] She has wings.
+en deborah [moved, softly] Somebody made that. With their hands. For everybody.
+en clare It is beautiful, here.
+en deborah You say it as one says that it hurts.
+en deborah [panicking] Stop. Stop!
+en clare [worried] Are you in pain?
+en deborah [shaken] Two lights, very fast. A road with ice on it. Somebody was shouting my name.
+en clare Which name?
+en deborah [in pain] ...Deborah.
+en clare When was that?
+en deborah [tired] I don't know. I was sitting, as I am now. Then there was the cold, and my legs...
+en deborah Aiden was driving.
+en clare Who is Aiden?
+en deborah I don't know. I don't even know what "driving" means.
+en clare What is she waiting for?
+en deborah I am very good at not moving.
+en deborah We were in a hurry, I believe.
+en clare Somebody must be looking for it everywhere.
+en clare This time I have some coins.
+en clare I have no coins.
+en clare Look. Inside.
+en deborah [amazed, softly] The whale. It is still there.
+en deborah My mother used to bring me, on Wednesdays. I thought that it was flying.
+en clare [sad] I have seen one. It was flying.
+en deborah You see? It comes from here. One day you stood in front of this glass, like me.
+en clare Mine was warm.
+en deborah ...I would like to go in.
+en deborah The jar.
+en deborah We shall come back on Wednesday.
+en deborah It is much larger, from underneath.
+en deborah It is not round.
+en deborah Two halves that do not really fit.
+en clare [gently] They have been holding for three hundred years.
+en clare Those in the circles are going up. The others are coming down.
+en deborah They are looking for each other.
+en clare [amused] He squints.
+en deborah [haughty] I find him very impressive.
+en clare Him?
+en deborah Don't laugh. He is doing his best.
+en clare [sad] There is a blue thread, there. Only round one piece.
+en deborah You see? It is here that you found it, your father's blue thread.
+en clare [firmly] He taught me the knot.
+en deborah The big one, in the middle. There is a small one on her back.
+en deborah [sad] ...I should have liked my mother to see that one.
+en clare Is it true?
+en deborah Perhaps it is a very good page.
+en deborah Stop here a moment.
+en deborah [moved] My hands are warm. Do you know how long it has been... No. You don't.
+en clare We have to find the way home.
+en deborah Why? Nobody is chasing us.
+en clare [uneasy] Everything is normal, here. And I feel as if I were holding my breath.
+en deborah I know this tune. My fingers know it.
+en deborah [dreamily] There was a piano, in a yellow kitchen. My mother counted, and tapped with a spoon: one, two, three.
+en clare You told me that you were born in the snow.
+en deborah [sad] Yes. I remember that as well. Both cannot be true.
+en clare ...And to me, nothing comes back.
+en clare Here. For the tune.
+en deborah The same one. Again.
+en clare It is sweet all the way through.
+en deborah It is often better so.
+en clare Of course.
+en deborah [coldly] You are aware that we are lost?
+en clare It is on the way.
+en deborah [afraid] It will die if I touch it.
+en deborah [amazed, softly] ...It is not dying.
+en deborah Show me. ...Candles. It says "candles".
+en clare How could you read that?
+en deborah [sad] My mother wrote like that.
+en deborah [alarmed] That cupboard has swallowed three people.
+en clare It gives them back higher up, I think.
+en clare And the seventh?
+en clare I have plants?
+en deborah Well? Open it.
+en clare [afraid] If I open it, I am afraid that it will be my home.
+en deborah And would that be so terrible?
+en clare Yes. It would mean that my father never existed.
+en deborah [gently] ...I am coming in with you.
+en deborah Do not move. I am bigger than he is.
+en clare Do we know you?
+en deborah The one with the WHAT?
+en deborah ...That does sound like me.
+en deborah [amused] His arms are still ridiculous.
+en deborah Look at the small one, at the back. It runs.
+en clare [tense] They are all running. Something is coming, from the left.
+en clare He opens his mouth too wide. One could go in underneath.
+en deborah [coldly] And his arms are ridiculous.
+en deborah [softly] My mother used to put her hand over my eyes, for the monster. Never for this.
+en clare [sad] ...Mine, I do not remember.
+en deborah [gently] Then watch it again. It starts over.
+en deborah ...Give me the bowl.
+en clare It is worse when one knows.
+en deborah And you come every Sunday?
+fr clare C'est ça, un piano ?
+fr clare Vous avez trouvé de la musique.
+fr deborah [happy] Il m'attendait. Va voir chez toi. Moi, je ne bouge plus d'ici.
+fr clare Ça sent le thé. Celui que je fais, moi.
+fr deborah [amazed] Il y a un orchestre dans cette petite boîte.
+fr clare [uneasy] Je connaissais l'air avant que l'aiguille se pose.
+fr deborah Comme d'habitude. Tais-toi et écoute.
+fr deborah Tu gâches tout, même ici.
+fr clare [moved] Il a existé.
+fr deborah Retourne-la. Les gens écrivent derrière.
+fr clare L'aiguille est encore dedans. Je ne sais pas broder.
+fr deborah Il y a une heure, je ne savais pas jouer.
+fr deborah Que regardais-tu, sur cette armoire ?
+fr clare Une image. Nous deux.
+fr deborah De quoi ai-je l'air ?
+fr clare [softly] Heureuse.
+fr deborah [flustered] ...J'ai perdu le fil. Laisse-moi reprendre.
+fr clare Vous ne m'avez jamais dit que vous jouiez.
+fr deborah Je ne savais pas. Je me suis mise là, et mes mains sont parties toutes seules.
+fr deborah [softly] Ma mère compte, juste derrière moi. Un, deux, trois. Je ne me retourne pas.
+fr clare Pourquoi ?
+fr deborah [sad] Elle s'arrêterait.
+fr deborah Tu as remarqué ? Il y a de la place partout. Entre le lit et la table. Devant la fenêtre.
+fr clare De la place pour quoi ?
+fr deborah [quietly] Pour une chaise à roues.
+fr deborah Va voir tes affaires. Je t'écoute marcher.
+fr clare Il a donc une maison, ici.
+fr deborah Tu cambrioles la maison.
+fr clare C'est la mienne, il paraît.
+fr deborah Que veux-tu faire de ça ?
+fr clare Je ne sais pas encore.
+fr deborah Allonge-toi. Je surveille la porte.
+fr clare [worried] Si je m'endors ici, c'est ici que je me réveillerai.
+fr clare [sleepy] ...Juste un instant.
+fr deborah On pourrait rester. Juste ce soir.
+fr clare [sad] J'en ai envie.
+fr clare C'est pour ça qu'il faut partir.
+fr deborah [sad] Encore une mesure, alors.
+fr deborah Pas les rouges. Les fraises me font gonfler les lèvres.
+fr clare Vous en avez déjà mangé ?
+fr deborah [confused] Jamais. Rien de rouge ne pousse sur mon lac. Comment est-ce que je le sais ?
+fr clare Ça fait plus de gâteau pour moi.
+fr deborah Un escalier de lumière. Il monte jusqu'au ciel.
+fr deborah [coldly] Monte à pied, toi. Moi, je prendrai l'armoire.
+fr clare On prend l'armoire. Toutes les deux.
+fr deborah [shyly] ...Comme tu veux.
+fr deborah [in awe] Ça ne finit pas.
+fr clare La mer, à droite. Et une route, tout droit, aussi loin qu'on peut voir.
+fr deborah Là, le toit rouge. C'est mon école. J'avais peur de l'escalier.
+fr clare Vous aviez des précepteurs, et un palais.
+fr deborah [tired] Je sais ce que j'avais.
+fr deborah On ne faisait que passer.
+fr clare C'est pour vous. De la part de la fleuriste.
+fr deborah De quelqu'un qui est en retard.
+fr clare Où va cette route ?
+fr clare Personne n'y est jamais allé ?
+fr deborah [startled] Oh.
+fr clare Qu'est-ce qu'il y a ?
+fr deborah [embarrassed] Rien. Quelque chose vient de me revenir. Sur toi.
+fr clare Sur moi ? Quoi ?
+fr clare C'est grave ?
+fr deborah [embarrassed] C'est... hors de question. Avance. Et ne me regarde pas.
+fr clare Je suis derrière vous.
+fr deborah Je te sens regarder.
+fr deborah [coldly] Nous ne sommes pas des enfants.
+fr deborah ...Où est-elle, cette plage ?
+fr deborah S'il me lèche, je déclare la guerre.
+fr deborah [laughing] ...J'ai perdu la guerre.
+fr clare Tu ne serais pas Tom, par hasard ?
+fr deborah Tu as sauvé un royaume pour moins que ça.
+fr clare Si je le trouve, je te le rapporte.
+fr clare J'ai du pain. On peut ?
+fr deborah Celui-là, c'est un roi. Je connais le genre.
+fr deborah [amazed, softly] Ça bouge.
+fr clare C'est la mer.
+fr deborah Toute l'eau que j'ai connue, je l'avais arrêtée.
+fr deborah Ça n'existe pas.
+fr deborah Neige.
+fr clare La même chose.
+fr deborah [surprised] C'est froid.
+fr deborah [moved] C'est le premier froid que quelqu'un m'offre.
+fr deborah L'eau ne sera pas plus chaude.
+fr clare On n'est pas obligées.
+fr deborah Je n'ai pas dit ça.
+fr deborah Tu ne regardes même pas où tu marches.
+fr deborah [softly] Regarde en haut.
+fr clare Il n'y a rien.
+fr deborah Justement. Personne ne vient.
+fr deborah [shyly] Laisse ta main là.
+fr clare Elle y est.
+fr deborah Un jour, c'est moi qui te porterai.
+fr clare J'attendrai.
+fr deborah Encore.
+fr clare [amused] Vous deviez m'ensevelir sous un glacier.
+en clare Is that a piano?
+en clare You have found some music.
+en deborah [happy] It was waiting for me. Go and look around your home. I am not moving from here.
+en clare It smells of tea. The one I make.
+en deborah [amazed] There is an orchestra in that little box.
+en clare [uneasy] I knew the tune before the needle came down.
+en deborah As usual. Be quiet and listen.
+en deborah You spoil everything, even here.
+en clare [moved] He existed.
+en deborah Turn it over. People write on the back.
+en clare The needle is still in it. I don't know how to embroider.
+en deborah An hour ago, I did not know how to play.
+en deborah What were you looking at, on that cupboard?
+en clare A picture. The two of us.
+en deborah What do I look like?
+en clare [softly] Happy.
+en deborah [flustered] ...I have lost my place. Let me start again.
+en clare You never told me that you played.
+en deborah I did not know. I sat down, and my hands went by themselves.
+en deborah [softly] My mother is counting, just behind me. One, two, three. I am not turning round.
+en clare Why not?
+en deborah [sad] She would stop.
+en deborah Have you noticed? There is room everywhere. Between the bed and the table. In front of the window.
+en clare Room for what?
+en deborah [quietly] For a chair with wheels.
+en deborah Go and look at your things. I am listening to you walk.
+en clare So he has a home here.
+en deborah You are robbing the house.
+en clare It is mine, it seems.
+en deborah What do you want to do with that?
+en clare I don't know yet.
+en deborah Lie down. I will watch the door.
+en clare [worried] If I fall asleep here, it is here that I will wake up.
+en clare [sleepy] ...Just for a moment.
+en deborah We could stay. Just for tonight.
+en clare [sad] I want to.
+en clare That is why we have to go.
+en deborah [sad] One more bar, then.
+en deborah Not the red ones. Strawberries make my lips swell.
+en clare Have you ever eaten any?
+en deborah [confused] Never. Nothing red grows on my lake. How do I know that?
+en clare More cake for me, then.
+en deborah Stairs made of light. They go all the way up to the sky.
+en deborah [coldly] You go up on foot. I will take the cupboard.
+en clare We take the cupboard. Both of us.
+en deborah [shyly] ...As you like.
+en deborah [in awe] It does not end.
+en clare The sea, on the right. And a road that goes straight on, as far as one can see.
+en deborah There, the red roof. That is my school. I was afraid of its stairs.
+en clare You had tutors, and a palace.
+en deborah [tired] I know what I had.
+en deborah We were only passing through.
+en clare This is for you. From the flower seller.
+en deborah Of somebody who is late.
+en clare Where does that road go?
+en clare Nobody ever has?
+en deborah [startled] Oh.
+en clare What is it?
+en deborah [embarrassed] Nothing. Something has just come back to me. About you.
+en clare About me? What?
+en clare Is it serious?
+en deborah [embarrassed] It is... out of the question. Walk. And do not look at me.
+en clare I am behind you.
+en deborah I can feel you looking.
+en deborah [coldly] We are not children.
+en deborah ...Where is this beach?
+en deborah If it licks me, I declare war.
+en deborah [laughing] ...I have lost the war.
+en clare Are you Tom, by any chance?
+en deborah You saved a kingdom for less than that.
+en clare If I find it, I will bring it to you.
+en clare I have some bread. May we?
+en deborah That one is a king. I know the type.
+en deborah [amazed, softly] It moves.
+en clare It is the sea.
+en deborah All the water I have ever known, I had stopped.
+en deborah They do not exist.
+en deborah Snow.
+en clare The same.
+en deborah [surprised] It is cold.
+en deborah [moved] It is the first cold that somebody gives me.
+en deborah The water will not have got any warmer.
+en clare We don't have to.
+en deborah That is not what I said.
+en deborah You are not even looking where you walk.
+en deborah [softly] Look up.
+en clare There is nothing there.
+en deborah Exactly. Nobody is coming.
+en deborah [shyly] Leave your hand there.
+en clare It is there.
+en deborah One of these days I will carry you.
+en clare I will wait.
+en deborah Again.
+en clare [amused] You were going to bury me under a glacier.
+fr deborah [shyly] Seulement si tu racontes. Tu n'as pas raconté.
+fr deborah [amazed] Mes bras bougent tout seuls.
+fr clare Vous savez nager.
+fr deborah Eux, oui. Personne ne m'avait prévenue.
+fr clare Alors je peux vous lâcher ?
+fr deborah [quietly] ...Non.
+fr deborah [softly] J'entends ton cœur. L'eau me l'apporte.
+fr clare Ce sont les vagues.
+fr deborah Ce ne sont pas les vagues.
+fr deborah Tu as du sable partout.
+fr clare Vous aussi.
+fr deborah [longing] Je voudrais la toucher.
+fr clare Les roues ne vont pas plus loin.
+fr clare Alors je vais vous porter.
+fr deborah Tu n'en feras rien.
+fr deborah [flustered] ...Attention à mes cheveux.
+fr deborah Et tiens-moi mes lunettes.
+fr deborah [amazed] Elle est froide. Et elle ne m'obéit pas.
+fr clare On rentre ?
+fr deborah [happy] Jamais.
+fr deborah Mes jambes ne pèsent rien. C'est la mer qui me porte.
+fr deborah [afraid] Ne me lâche pas.
+fr clare Je vous ai lâchée il y a une minute.
+fr deborah [laughing] ...Je ris. Tu entends ?
+fr clare [moved] J'entends.
+fr clare Tenez. J'ai apporté une serviette.
+fr deborah Tu l'avais vu venir.
+fr clare Non. Je l'espérais.
+fr deborah Si tu le racontes à quelqu'un, je t'ensevelis sous un glacier.
+fr clare Vous n'avez plus de glacier.
+fr deborah J'en emprunterai un.
+fr deborah Ça avance dans la mer, et ça ne tombe pas.
+fr clare Ça grince un peu.
+fr deborah Jusqu'au bout, alors.
+fr clare On pêche quoi, ici ?
+fr deborah Enfin quelqu'un de raisonnable.
+fr clare Desiris ?
+fr deborah Je n'ai pas peur, si c'est la question.
+fr deborah [amazed] Tout est si petit.
+fr clare La tour. Le parc. Ma fenêtre, au septième.
+fr deborah Tu as dit « ma ».
+fr clare La tour. Le parc. La rue qu'on a traversée.
+fr deborah On pourrait l'apprendre par cœur.
+fr deborah D'un trône, on voit moins de monde.
+fr clare Vous me tenez la main ?
+fr deborah [flustered] Il y a du vent.
+fr deborah Des champs. Ça sent l'herbe coupée.
+fr clare Il n'y a personne.
+fr deborah Tu peux me dire « tu », tu sais. Depuis le temps que tu pousses ma chaise.
+fr clare ...D'accord. Toi.
+fr deborah Nous n'avons pas vu la mer. L'enfant a dit : à droite.
+fr clare On peut encore faire demi-tour.
+fr clare Et ce qui t'était revenu, sur moi ?
+fr deborah [flustered] J'ai oublié.
+fr clare Tu es toute rouge.
+fr deborah C'est le soleil.
+fr clare [tense] Là. En l'air. Un trait vert.
+fr deborah Je vois une route. Et des champs.
+fr clare Ça descend jusqu'au sol. Et derrière, il n'y a rien.
+fr deborah Clare. Il n'y a pas de trait.
+fr clare Cette ville n'est pas vraie. Je le sens depuis que je me suis réveillée.
+fr deborah Si. J'ai grandi ici. La cuisine jaune, le piano, la route, l'accident. Toutes les heures, il me revient quelque chose.
+fr clare [sad] Moi, il ne me revient rien. J'ai mon père, et la neige. Et toi, sur ton lac.
+fr deborah [sad] Il n'y a jamais eu de lac. C'était un jeu. La dame nous l'a dit.
+fr deborah [softly] Aujourd'hui, je me suis baignée dans la mer. Je n'ai plus froid. Je suis bien, ici.
+fr deborah Je n'ai plus froid. Les gens me disent bonjour. Je suis bien, ici.
+fr deborah Demain, je veux acheter des fraises. Et apprendre à monter un trottoir toute seule.
+fr clare Et si j'entre dans ce trait ?
+fr deborah Alors tu seras dans un champ, les pieds mouillés. Et je rirai.
+fr clare S'il n'y a rien, je te paie une glace.
+fr clare S'il n'y a rien, je te paie une autre glace.
+fr deborah À la fraise.
+fr deborah À la fraise, cette fois.
+fr deborah Vas-y, pousse. Tu verras bien qu'il n'y a rien. Et après, on rentre.
+fr clare [sad] ...Oui.
+fr clare [waking up] ...La neige. Le lac.
+fr clare Le plafond.
+fr deborah Tu as dormi douze heures. Tu ronfles.
+fr clare On est encore là.
+fr deborah Où veux-tu qu'on soit ?
+fr deborah Il y avait des habits dans l'armoire. Les tiens te vont. Les miens me vont.
+fr deborah Lève-toi. Je veux des fraises.
+fr deborah Il neige.
+fr clare C'est vous ?
+fr deborah Non. Ici, ça tombe tout seul.
+fr deborah Emmène-moi voir la dame aux ailes. J'ai quelque chose à faire.
+fr deborah Tu es en retard. Toute la classe t'attend.
+fr clare C'est toi qui as éteint le réveil.
+fr deborah [softly] Tu souriais. J'ai attendu la fin.
+fr deborah J'ai reçu une lettre.
+fr clare Une bonne nouvelle ?
+fr deborah [sad] Je te dirai ça à la mer. C'est dimanche.
+fr deborah Tu es encore au lit ?
+fr clare Il est quelle heure ?
+en deborah [shyly] Only if you tell. You have not told.
+en deborah [amazed] My arms are moving by themselves.
+en clare You can swim.
+en deborah They can. Nobody had told me.
+en clare Then I may let go of you?
+en deborah [quietly] ...No.
+en deborah [softly] I can hear your heart. The water carries it.
+en clare It is the waves.
+en deborah It is not the waves.
+en deborah You have sand everywhere.
+en clare So have you.
+en deborah [longing] I would like to touch it.
+en clare The wheels won't go any farther.
+en clare Then I will carry you.
+en deborah You will do nothing of the kind.
+en deborah [flustered] ...Mind my hair.
+en deborah And hold my glasses.
+en deborah [amazed] It is cold. And it does not obey me.
+en clare Shall we go back?
+en deborah [happy] Never.
+en deborah My legs weigh nothing. The sea is carrying me.
+en deborah [afraid] Do not let go of me.
+en clare I let go of you a minute ago.
+en deborah [laughing] ...I am laughing. Do you hear?
+en clare [moved] I hear.
+en clare Here. I have brought a towel.
+en deborah You had seen this coming.
+en clare No. I was hoping for it.
+en deborah If you tell anybody, I will bury you under a glacier.
+en clare You no longer have a glacier.
+en deborah I will borrow one.
+en deborah It goes out into the sea, and it does not fall.
+en clare It creaks a little.
+en deborah To the end, then.
+en clare What do you catch here?
+en deborah At last, somebody sensible.
+en clare Desiris?
+en deborah I am not afraid, if that is the question.
+en deborah [amazed] Everything is so small.
+en clare The tower. The park. My window, on the seventh floor.
+en deborah You said "my".
+en clare The tower. The park. The street we crossed.
+en deborah One could learn it by heart.
+en deborah From a throne, one sees fewer people.
+en clare Are you holding my hand?
+en deborah [flustered] It is windy.
+en deborah Fields. It smells of cut grass.
+en clare There is nobody here.
+en deborah You may stop saying "Desiris Winter". You are pushing my chair.
+en clare ...Desiris.
+en deborah We have not seen the sea. The child said: on the right.
+en clare We can still turn round.
+en clare What had come back to you, about me?
+en deborah [flustered] I have forgotten.
+en clare You have gone red.
+en deborah It is the sun.
+en clare [tense] There. In the air. A green line.
+en deborah I see a road. And fields.
+en clare It comes down to the ground. And behind it, there is nothing.
+en deborah Clare. There is no line.
+en clare This town is not real. I have felt it since I woke up.
+en deborah It is. I grew up here. The yellow kitchen, the piano, the road, the accident. Every hour, something more comes back.
+en clare [sad] To me, nothing comes back. I have my father, and the snow. And you, on your lake.
+en deborah [sad] There never was a lake. It was a game. The lady told us so.
+en deborah [softly] Today, I swam in the sea. I am not cold any more. I like it here.
+en deborah I am not cold any more. People say good morning to me. I like it here.
+en deborah Tomorrow, I want to buy strawberries. And learn to get up a kerb by myself.
+en clare And if I walk into that line?
+en deborah Then you will be standing in a field, with wet feet. And I shall laugh.
+en clare If there is nothing, I will buy you an ice cream.
+en clare If there is nothing, I will buy you another ice cream.
+en deborah Strawberry.
+en deborah Strawberry, this time.
+en deborah Go on, push. You will see that there is nothing. And then we go home.
+en clare [sad] ...Yes.
+en clare [waking up] ...The snow. The lake.
+en clare The ceiling.
+en deborah You slept for twelve hours. You snore.
+en clare We are still here.
+en deborah Where should we be?
+en deborah There were clothes in the cupboard. Yours fit you. Mine fit me.
+en deborah Get up. I want strawberries.
+en deborah It is snowing.
+en clare Is it you?
+en deborah No. It does it all by itself, here.
+en deborah Take me to the lady with the wings. There is something I have to do.
+en deborah You are late. The whole class is waiting for you.
+en clare It is you who stopped the alarm.
+en deborah [softly] You were smiling. I waited for the end.
+en deborah There is a letter for me.
+en clare Is it good news?
+en deborah [sad] I will tell you at the sea. It is Sunday.
+en deborah You are still in bed?
+en clare What time is it?
+fr deborah L'heure où tout le monde est sur la plage, sauf toi.
+fr deborah Elle a fait son lit. Elle ne fait jamais son lit.
+fr clare [sad] C'est aujourd'hui.
+fr deborah [tired] Elle a dit que ce n'était pas la peine de descendre.
+fr clare On descend.
+fr deborah Tu as mis longtemps à ouvrir les yeux.
+fr clare [dreamily] Il neigeait. J'étais debout sur un lac, et tu étais en face.
+fr clare Tu voulais me garder pour toujours.
+fr deborah [gently] Eh bien, c'est fait.
+fr deborah Il fait beau. Emmène-moi voir les champs.
+fr deborah Des fraises. Elles me font gonfler les lèvres. Je voudrais savoir si c'est vrai.
+fr clare Et si c'est vrai ?
+fr deborah Alors tout le reste l'est aussi.
+fr deborah ...C'est sucré.
+fr clare [alarmed] Vos lèvres !
+fr deborah [triumphant] Ha ! Ve te l'avais dit !
+fr deborah Arrête-toi là. Enlève tes mains.
+fr clare [worried] Ça monte. Et il y a de la neige.
+fr deborah Je sais. Je la regarde depuis le premier jour.
+fr clare [alarmed] Attention !
+fr deborah [straining] Toi, tu ne bouges pas.
+fr deborah [proud] Alors ?
+fr clare Tu as du givre dans les cheveux.
+fr deborah [surprised] Tu m'as dit « tu ».
+fr clare Ah.
+fr deborah [shyly] J'ai les mains froides.
+fr clare Tu dis ça depuis trois ans.
+fr clare Je n'ai rien vu venir.
+fr clare Mais rien du tout.
+fr clare Avant, je connaissais toujours la fin.
+fr deborah Tu vas avoir la joue bleue.
+fr clare [happy] Oui !
+fr deborah Elle aime la mer.
+fr clare C'est toi qui aimes la mer.
+fr clare [flustered] Nous ? Non !
+fr deborah On me donne une chambre. À côté de l'école de musique. Il n'y a pas de marches.
+fr clare C'est bien.
+fr deborah C'est ce que je me suis dit.
+fr clare [sad] C'est loin ?
+fr deborah [sad] Quatre rues.
+fr clare J'ai enlevé la marche de la salle de bain. Hier. Au marteau.
+fr deborah C'était donc ça, le bruit.
+fr deborah [softly] Alors ça ne sert à rien que je parte.
+fr clare [softly] Non. À rien.
+fr clare [dismayed] ...Les bagues.
+fr deborah Évidemment.
+fr clare Attends. J'ai toujours du fil sur moi.
+fr deborah Il est bleu.
+fr clare C'est celui qui tient.
+fr deborah Elle l'a déjà dit. Avec un marteau.
+fr deborah On ne sait pas.
+fr deborah J'ai la tête qui tourne.
+fr clare Moi aussi.
+fr deborah [gently] Bonjour, Lou.
+fr deborah Arrête de la regarder, Clare. Fais autre chose.
+fr clare ...Quelqu'un que j'ai connu.
+fr clare Assieds-toi. C'est une longue histoire.
+fr clare ...et sur le lac, il y avait une dame de glace, qui gardait tout le monde.
+fr deborah Très.
+fr clare Elle a froid aux mains, c'est tout.
+fr clare Après, elles ont marché ensemble, jusqu'au bout d'une route.
+fr clare Elles sont rentrées chez elles.
+fr deborah On passait.
+fr deborah [sad] Tu as ton écharpe ?
+fr clare Tu as ton écharpe ?
+fr clare [sad] Ne promets pas. Sois à l'heure, c'est tout.
+fr clare Je ne sais pas. Je n'ai pas encore vu la fin.
+fr deborah Tu pleures.
+fr clare [tearful] C'est le courant d'air.
+fr deborah Ça sent l'herbe coupée. Comme le premier jour.
+fr clare Il n'y avait personne.
+fr deborah [tenderly] Il y avait nous.
+fr clare Il est toujours là.
+fr deborah Quoi donc ?
+fr clare Le trait vert. Au bout de la route.
+fr deborah Depuis quand ?
+fr clare Depuis le premier jour. Je le vois de la fenêtre, tous les matins.
+fr deborah [stunned] Tu ne m'as jamais rien dit.
+fr clare [tenderly] Tu étais bien, ici.
+fr deborah Et toi ?
+fr clare [moved] Moi aussi.
+fr deborah [gently] Il n'y a pas de trait, Clare. Vas-y, pousse. S'il n'y a rien, tu me dois une glace.
+fr clare À la fraise.
+fr clare Le trait vert. Si j'entre dedans, il n'y aura pas d'autre matin.
+fr deborah Il n'y a pas de trait. Il est tard. On rentre ?
+en deborah The time at which everybody is on the beach but you.
+en deborah She has made her bed. She never makes her bed.
+en clare [sad] It is today.
+en deborah [tired] She said that we need not come down.
+en clare We are coming down.
+en deborah You took a long time to open your eyes.
+en clare [dreamily] It was snowing. I was standing on a lake, and you were in front of me.
+en clare You wanted to keep me there for ever.
+en deborah [gently] Well, that is done.
+en deborah The weather is fine. Take me to see the fields.
+en deborah Strawberries. They make my lips swell. I should like to know whether it is true.
+en clare And if it is?
+en deborah Then all the rest is, too.
+en deborah ...They are sweet.
+en clare [alarmed] Your lips!
+en deborah [triumphant] Hah! I thold you tho!
+en deborah Stop here. Take your hands away.
+en clare [worried] It is steep. And there is snow on it.
+en deborah I know. I have been looking at it since the first day.
+en clare [alarmed] Deborah!
+en deborah [straining] Don't you move.
+en deborah [proud] Well?
+en clare You have frost in your hair, Deborah.
+en deborah [surprised] You have never called me that.
+en clare Ah.
+en deborah [shyly] My hands are cold.
+en clare You have been saying that for three years.
+en clare I had seen nothing coming.
+en clare Nothing at all.
+en clare In the old days, I always knew the end.
+en deborah You are going to have a blue cheek.
+en clare [happy] Yes!
+en deborah She likes the sea.
+en clare It is you who like the sea.
+en clare [flustered] Us? No!
+en deborah They are giving me a room. Next to the music school. There are no steps.
+en clare That is good.
+en deborah That is what I told myself.
+en clare [sad] Is it far?
+en deborah [sad] Four streets.
+en clare I took the bathroom step away. Yesterday. With a hammer.
+en deborah So that was the noise.
+en deborah [softly] Then there is no use in my going.
+en clare [softly] No. None.
+en clare [dismayed] ...The rings.
+en deborah Of course.
+en clare Wait. I always have some thread on me.
+en deborah It is blue.
+en clare It is the one that holds.
+en deborah She has already said it. With a hammer.
+en deborah We do not know how.
+en deborah My head is spinning.
+en clare Mine too.
+en deborah [gently] Good morning, Lou.
+en deborah Stop looking at her, Clare. Do something else.
+en clare ...Somebody I knew.
+en clare Sit down. It is a long story.
+en clare ...and on the lake there lived a lady of ice, who kept everybody.
+en deborah Very.
+en clare Her hands are cold, that is all.
+en clare Then they walked together, to the end of a road.
+en clare They went home.
+en deborah We were passing by.
+en deborah [sad] Have you got your scarf?
+en clare Have you got your scarf?
+en clare [sad] Do not promise. Be on time, that is all.
+en clare I do not know. I have not seen the end yet.
+en deborah You are crying.
+en clare [tearful] It is the draught.
+en deborah It smells of cut grass. As on the first day.
+en clare There was nobody here.
+en deborah [tenderly] There was you and me.
+en clare It is still there.
+en deborah What is?
+en clare The green line. At the end of the road.
+en deborah Since when?
+en clare Since the first day. I see it from the window, every morning.
+en deborah [stunned] You never told me anything.
+en clare [tenderly] You were happy here.
+en deborah And you?
+en clare [moved] So was I.
+en deborah [gently] There is no line, Clare. Go on, push. If there is nothing, you owe me an ice cream.
+en clare Strawberry.
+en clare The green line. If I walk into it, there will be no other morning.
+en deborah There is no line. It is late. Shall we go home?
+fr deborah [softly] Je sais.
+fr deborah [softly] Non.
+en deborah [softly] I know.
+en deborah [softly] No.
