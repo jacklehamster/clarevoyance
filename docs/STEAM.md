@@ -150,7 +150,7 @@ They are on YouTube and on the page of the demo (itch.io): Not Like That https:/
 ## Achievements
 
 25, in `docs/steam/feats` (made by `make feats`), entered on Steamworks and PUBLISHED on 31 December 2026 (Steam, asked through the library, gives back the same 25 names as `feats.h`) (Achievements, Bulk Import/Export: the two .csv, then the `_ACHIEVED.png`; Steam makes the grey ones). Wait for "Changes were saved" before leaving the page. In each new build:
-1. The library of Valve (Steamworks SDK 1.65, `redistributable_bin`): `steam_api64.dll` beside `Solstice.exe`, `libsteam_api.dylib` in `Solstice.app/Contents/Frameworks`, then `codesign --force --deep --sign -` again. Never in this repository, which is public. The zips that the workflow makes do NOT have it: add it each time, before the upload.
+1. The library of Valve (Steamworks SDK 1.65, `redistributable_bin`): `steam_api64.dll` beside `Solstice.exe`, `libsteam_api.dylib` in `Solstice.app/Contents/Frameworks` (make that folder first: the zip does not have it), then `codesign --force --deep --sign -` again. Never in this repository, which is public. The zips that the workflow makes do NOT have it: add it each time, before the upload.
 2. Still to do: one achievement earned for real through Steam (EVE comes at the end of chapter 0), and only then the box "Steam Achievements" of the store page, once its review is over. After any change of the list: "Publish" of the application settings, or the build cannot be sent to review.
 3. Play through Steam: the first one comes at the end of chapter 0.
 
@@ -160,7 +160,7 @@ The place of the logo (placement tool), the price, the date, the agreements, pla
 
 ## The calendar (the user said yes to 9 February 2027; it is entered on Steam)
 
-State on 31 December 2026: the store page is in the queue of the review (3 to 5 business days); build 27812549 (commit c90e443, the final version, with the cat; Windows and Mac) is the one of the default branch since that day; the request for its review is filled in, not sent: two declarations are for the author (the name is final; the game was tried through Steam on another PC). The price is set (6.99).
+State on 1 January 2027: the store page is in the queue of the review since 31 December (3 to 5 business days); build 27846452 (commit 02c2c68, with the achievements and the television of the hifi shop; Windows and Mac) is the one of the default branch since that day; the request for its review is filled in, not sent: two declarations are for the author (the name is final; the game was tried through Steam on another PC). The price is set (6.99).
 The review of the build takes up to 14 business days; a newer build may be uploaded meanwhile, and afterwards.
 
 1. Now: the place of the logo, the planned date, then the store page goes to review. "Coming soon" for about four weeks: that is when people put it on their wishlist.
