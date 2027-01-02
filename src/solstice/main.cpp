@@ -29,6 +29,8 @@
 //   SOL_FACES=a:x,b:y  two portraits, all the time (name:expression)
 //   SOL_FPS=1       write in the corner how many pictures a second are shown, how many came late, and in how many lines they are drawn (solstice.html?SOL_FPS=1)
 //   SOL_METER=1     with SOL_SHOTS: where the time of a picture goes, pass by pass, at each SOL_EVERY (scripts/speed.py)
+//   SOL_SLOT=name   everything that is kept (place, chapters, journal) is kept apart under that name: to test on somebody's machine without touching their game (tools/pad)
+//   SOL_TELL=1      on the web: window.solstice says twice a second where the game is (chapter, place, x, z, lives, foes, fps…), for whoever tests it from outside
 //   SOL_BENCH=1     with SOL_SHOTS: print the mean cost of a picture (GPU included)
 //   SOL_READ=1      the bot leaves each line on the screen for as long as somebody needs to read it: to film a scene
 //   SOL_SOUND=file  with SOL_SHOTS: what would be heard, from SOL_FROM on (raw, stereo, 32 bit floats, 44100 a second), to put it under a film
@@ -112,10 +114,11 @@ void pictures() {
 void developed() { std::vector<unsigned char> p; if (st::gfxPhotoTaken(p)) { game.photo = st::gfxHang(p.data()); savePhoto(p); } }
 // The journal of the fights (Director::note): the last ones, with the date, on this machine only.
 void keep(const std::string& line) {
+    const std::string file = (*env("SOL_SLOT") ? std::string(env("SOL_SLOT")) + "." : "") + "journal";
 #ifdef __EMSCRIPTEN__
-    EM_ASM({ try { var k = 'solstice.journal'; var s = localStorage.getItem(k) || ''; s += new Date().toISOString().slice(0, 19) + ' ' + UTF8ToString($0) + '|'; if (s.length > 60000) s = s.slice(s.indexOf('|', s.length - 50000) + 1); localStorage.setItem(k, s); } catch (e) {} }, line.c_str());
+    EM_ASM({ try { var k = 'solstice.' + UTF8ToString($1); var s = localStorage.getItem(k) || ''; s += new Date().toISOString().slice(0, 19) + ' ' + UTF8ToString($0) + '|'; if (s.length > 60000) s = s.slice(s.indexOf('|', s.length - 50000) + 1); localStorage.setItem(k, s); } catch (e) {} }, line.c_str(), file.c_str());
 #else
-    char* d = SDL_GetPrefPath("Clarevoyance", "Solstice"); if (!d) return; if (FILE* f = fopen((std::string(d) + "journal").c_str(), "a")) { fprintf(f, "%lld %s\n", (long long)time(nullptr), line.c_str()); fclose(f); } SDL_free(d);
+    char* d = SDL_GetPrefPath("Clarevoyance", "Solstice"); if (!d) return; if (FILE* f = fopen((std::string(d) + file).c_str(), "a")) { fprintf(f, "%lld %s\n", (long long)time(nullptr), line.c_str()); fclose(f); } SDL_free(d);
 #endif
 }
 // The whole screen, or a window: remembered. The arrow of the mouse is of no use in the first.
@@ -226,6 +229,16 @@ void meter(st::Frame& f, unsigned fbo, int W, int H) {   // one line: the whole 
     double asks = 0; for (int k = 0; k < N; k++) { t = SDL_GetPerformanceCounter(); st::gfxRender(f, fbo); asks += msSince(t) / N; st::gfxFinish(); }   /* what the processor spends on asking for it */ st::gfxMeasure(true); for (int k = 0; k < N; k++) st::gfxRender(f, fbo); std::string parts; for (const st::Lap& l : st::gfxLaps()) { char b[48]; snprintf(b, sizeof b, " %s=%.2f", l.name, l.ms / N); parts += b; } st::gfxMeasure(false);
     t = SDL_GetPerformanceCounter(); for (int k = 0; k < N; k++) game.compose(f, W, H); const double makes = msSince(t) / N; const st::Load l = st::gfxLoad(f);
     printf("METER %s whole=%.2f%s asks=%.2f compose=%.2f step=%.2f longest=%.2f draws=%d tris=%d sprites=%d lights=%d fx=%d\n", game.where().c_str(), whole, parts.c_str(), asks, makes, steps ? stepMs / steps : 0, stepMax, l.draws, l.triangles, l.sprites, l.lights, l.fx); stepMs = stepMax = 0; steps = 0; }
+// Where the game is, for whoever tests it from outside the page (SOL_TELL=1): window.solstice. Nothing leaves the page.
+void tell(double fps, int late) {
+#ifdef __EMSCRIPTEN__
+    static const bool tells = *env("SOL_TELL"); if (!tells) return; const std::string at = game.status(), stands = game.where();
+    std::string line = at; char b[200]; snprintf(b, sizeof b, " fps=%.0f late=%d lines=%.0f title=%d paused=%d pad=%d place=", fps, late, quality * fbH, (int)game.onTitle(), (int)game.paused, (int)(pad != nullptr)); line += b + stands.substr(0, stands.find(' '));
+    EM_ASM({ var o = new Object(); UTF8ToString($0).split(' ').forEach(function (w) { var i = w.indexOf('='); var v = w.slice(i + 1); o[w.slice(0, i)] = v === '' || isNaN(v) ? v : Number(v); }); var p = String(o.p).replace('(', '').replace(')', '').split(','); o.x = Number(p[0]); o.z = Number(p[1]); window.solstice = o; }, line.c_str());
+#else
+    (void)fps; (void)late;
+#endif
+}
 // How smooth it was, for the journal (on the player's own machine) and for whoever asks to see it (SOL_FPS=1).
 struct Smooth { double sum = 0; int shown = 0, late = 0; void add(double dt) { if (dt > .25) return; sum += dt; shown++; late += dt > LATE; } double rate() const { return sum > 0 ? shown / sum : 0; } };
 void frame() {
@@ -233,7 +246,7 @@ void frame() {
 #ifdef __EMSCRIPTEN__
     if (game.device != D_KEYS) game.silent = EM_ASM_INT({ var s = Module.SDL2; var c = s && s.audioContext; return c && !document.hidden && c.state !== 'running' ? 1 : 0; });
 #endif
-    Uint64 n = SDL_GetPerformanceCounter(); double dt = (n - last) / (double)SDL_GetPerformanceFrequency(); last = n; static Smooth here, now_; here.add(dt); now_.add(dt); static const bool tells = *env("SOL_FPS"); if (now_.sum > .5) { if (tells) { char b[64]; snprintf(b, sizeof b, "%.0f fps  %d late  %.0f lines", now_.rate(), now_.late, quality * fbH); game.speed = b; } now_ = Smooth(); } adapt(dt); acc += std::min(dt, .1); const double T = 1.0 / HZ; if (std::fabs(dt - T) < .002) acc = std::max(acc, T);   // lock to a 60 Hz screen
+    Uint64 n = SDL_GetPerformanceCounter(); double dt = (n - last) / (double)SDL_GetPerformanceFrequency(); last = n; static Smooth here, now_; here.add(dt); now_.add(dt); static const bool tells = *env("SOL_FPS"); if (now_.sum > .5) { if (tells) { char b[64]; snprintf(b, sizeof b, "%.0f fps  %d late  %.0f lines", now_.rate(), now_.late, quality * fbH); game.speed = b; } tell(now_.rate(), now_.late); now_ = Smooth(); } adapt(dt); acc += std::min(dt, .1); const double T = 1.0 / HZ; if (std::fabs(dt - T) < .002) acc = std::max(acc, T);   // lock to a 60 Hz screen
     for (int i = 0; acc >= T * .999 && i < 5; i++) { step(); acc = std::max(0.0, acc - T); }
     static st::Frame f; pictures(); game.compose(f, fbW, fbH); st::gfxRender(f, 0); developed();
 #ifndef __EMSCRIPTEN__
@@ -265,7 +278,7 @@ int main(int, char**) {
 #if !defined(__APPLE__) && !defined(__EMSCRIPTEN__)
     glewExperimental = GL_TRUE; glewInit();
 #endif
-    SDL_GL_SetSwapInterval(1); if (!st::gfxInit("art/solstice") || !game.load(env("SOL_STORY", "src/levels/solstice/story.txt")) || !game.load(env("SOL_WORLD", "src/levels/solstice/world.txt")) || (!game.demo && !game.load("src/levels/solstice/life.txt"))) return sorry("Some files of the game are missing, or this graphics card cannot draw it.", headless); if (game.demo && !headless && loadInt("chapter") > game.lastChapter()) slot = "demo."; if (!headless && (loadInt("screen") == 2 || (SHIPPED && loadInt("screen") == 0))) fill(true); if (!headless) { game.remember(loadStr("memory")); game.forgetsPuzzles(); } if (*env("SOL_VARS")) game.remember(env("SOL_VARS")); game.botSide = *env("SOL_SIDE") != 0;
+    SDL_GL_SetSwapInterval(1); if (!st::gfxInit("art/solstice") || !game.load(env("SOL_STORY", "src/levels/solstice/story.txt")) || !game.load(env("SOL_WORLD", "src/levels/solstice/world.txt")) || (!game.demo && !game.load("src/levels/solstice/life.txt"))) return sorry("Some files of the game are missing, or this graphics card cannot draw it.", headless); if (*env("SOL_SLOT")) slot = std::string(env("SOL_SLOT")) + "."; if (game.demo && !headless && loadInt("chapter") > game.lastChapter()) slot += "demo."; if (!headless && (loadInt("screen") == 2 || (SHIPPED && loadInt("screen") == 0))) fill(true); if (!headless) { game.remember(loadStr("memory")); game.forgetsPuzzles(); } if (*env("SOL_VARS")) game.remember(env("SOL_VARS")); game.botSide = *env("SOL_SIDE") != 0;
     if (!headless && loadInt("edition") < EDITION) {   // chapters came between others that people had already played, then changed places
         int c = loadInt("chapter"), r = loadInt("resume"); const int ed = std::max(1, loadInt("edition")); for (int e = ed; e < EDITION - 1; e++) { const int in = CAME_IN[e - 1]; if (c >= in) c++; if (r - 1 >= in) r++; } std::string m = game.memory(); if (ed < EDITION - 1) m = shifted(m);
         m = reordered(m); saveStr("mark", ed < EDITION - 1 ? "" : remarked(loadStr("mark"))); saveInt("chapter", openTo(c)); saveInt("resume", r ? nowAt(r - 1) + 1 : 0); saveInt("edition", EDITION); game.forgetAll(); game.remember(m); saveStr("memory", m); }

@@ -8,6 +8,12 @@ def shot(cam, glide, more=(), first=2): return ['bars 0', 'music none', 'sew 1 .
 i = next(k for k, l in enumerate(L) if l.startswith('place stillwood')); j = L.index('music none', i); k = next(k for k in range(j, len(L)) if L[k].startswith('clare '))
 wood = ['set plaza', 'place stillwood rime'] + [l for l in L[i + 1:j] if not l.startswith('catchat')] + L[j + 1:k]; gone = lambda x, z: [f'clare {x} {z} 180', 'stance away']      # the ground bends away from where she is
 for n, at, cam, gl in (('birds', (.8, -36), '5.6 .03 .6 -36 1.5', '.10 0 -.05 -.10 20 1'), ('stag', (-1.5, -105), '6.0 .05 -2.4 -105 .75 1.1', '.12 0 0 -.10 14 1'), ('seat', (1.6, -163.6), '5.2 .10 1.6 -163.6 .5 .9', '-.10 0 -.10 0 -10 1')): write(n, 7, wood + gone(*at) + shot(cam, gl))
+# and Clare, small, who walks through it; what hangs in the air; something that goes by, too fast to be seen
+for n, at, to, cam, gl, more in (
+    ('road', (0, 1.5), (0, -17), '9.5 .05 0 -4 1.9', '0 0 -.45 0', ()), ('under', (.2, -29), (1.6, -43), '7.0 .03 1.0 -35 1.7', '0 0 -.30 0', ()), ('face', (5.1, -52), (5.1, -66), '6.5 .05 5.1 -65 .9', '0 0 -.2 0', ('turn 2',)),
+    ('stag2', (3.0, -98), (.4, -112), '8.0 .05 -1.0 -104 1.2', '0 0 -.25 0', ()), ('rush', (4.6, -75), None, '9.5 .06 5 -73 1.4', '0 0 -.3 0', ('wait .8', 'rush 6.6 -46 6.0 -132')), ('shore', (2.0, -158), (.6, -167), '8.5 .06 1.0 -161 1.3', '0 0 -.2 0', ())):
+    a = at or (float(cam.split()[2]), float(cam.split()[3])); first = [l for l in more if l.startswith('turn')]; rest = [l for l in more if not l.startswith('turn')]
+    write('w_' + n, 7, wood + [f'clare {a[0]} {a[1]} 180'] + ([] if at else ['stance away']) + first + shot(cam, gl, ([f'walk {to[0]} {to[1]}'] if to else []) + rest, 1.4))
 # her lake
 LAKE = ['set lake', 'clare 0 9 180', 'stance away', 'actor desiris desiris 0 -2 %d']
 her = lambda yaw: LAKE[:-1] + [LAKE[-1] % yaw]
