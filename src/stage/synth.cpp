@@ -126,7 +126,7 @@ int din = 0, dinTo = 0; float dinGain = 0, dinLevel = 1, rollTo = 0, roll = 0, r
 struct Babble { float ph[3] = {0, 0, 0}, lv[3] = {0, 0, 0}, to[3] = {0, 0, 0}, in[3] = {0, .4f, .9f}, f[3] = {118, 176, 212}, mouth[3] = {600, 800, 700}; int left[3] = {0, 0, 0}; Band2 b[3];
     void run(float dt, float& l, float& r, float g) { static const float PAN[3] = {-.7f, .55f, .05f}; for (int k = 0; k < 3; k++) { if ((in[k] -= dt) <= 0) { if (left[k]-- > 0) { to[k] = .35f + .65f * std::fabs(rnd()); in[k] = .10f + .07f * std::fabs(rnd()); f[k] = (k ? (k == 1 ? 182.f : 214.f) : 116.f) * (1 + .13f * rnd()); mouth[k] = 520 + 700 * std::fabs(rnd()); } else { to[k] = 0; in[k] = .5f + 1.8f * std::fabs(rnd()); left[k] = 5 + (int)(13 * std::fabs(rnd())); } }
             lv[k] += (to[k] - lv[k]) * dt * 26; ph[k] += f[k] * dt; ph[k] -= std::floor(ph[k]); const float y = b[k].run((ph[k] * 2 - 1) * .8f + rnd() * .35f, mouth[k] * .55f, mouth[k] * 1.5f) * lv[k] * lv[k] * g; l += y * std::sqrt(.5f * (1 - PAN[k])); r += y * std::sqrt(.5f * (1 + PAN[k])); } } } crowd;
-const float BOX_LOW = 210, BOX_HIGH = 3900, BOX_LEVEL = .50f, BOX_ROOM = .10f, BOX_TALK = 1.15f, BOX_EASE = .00012f; Band2 speaker;   // the loudspeaker of a television
+const float BOX_LOW = 210, BOX_HIGH = 3900, BOX_LEVEL = .50f, BOX_ROOM = .10f, BOX_TALK = 1.15f, BOX_GAME = .34f, BOX_EASE = .00012f; Band2 speaker;   // the loudspeaker of a television: whoever plays is heard well, his game is not loud (the user)
 Band2 pane2[2], snow, needle; float motorT = -1, motorPh = 0, motorWay = 1, motorIn = 9, brakeIn = 17, bikeIn = 7, dovesIn = 4, steamIn = 5, cupIn = 1, gameIn = 1; bool gameBeat = false;
 const float DIN_FADE = .7f, ROLL_FALL = .10f, BEEP_EVERY = 1.13f, TOCK_EVERY = .92f;   // seconds
 // Somebody plays for coins. The guitar has "Knights", alone and slowly (the user asked for it: Desiris knows that tune, and it is counted one, two, three); the violin, a tune of nobody's.
@@ -234,8 +234,8 @@ void synthRender(float* out, int frames) {
     for (int i = 0; i < frames; i++) {
         if (nextTune != tune) { tuneGain -= 1.f / (SR * 1.1f); if (tuneGain <= 0) { tune = nextTune; step = 0; stepAt = now + .15; reelOn = -1; } } else if (tuneGain < 1) tuneGain = std::min(1.f, tuneGain + 1.f / (SR * .4f));
         mood += (moodTo - mood) * .00003f; muffle += (muffleTo - muffle) * .0004f; duck += (1 - duck) * .00008f;
-        if (tune && now >= stepAt) { farther = boxed ? 1 : 1 - DREAD_AWAY * dread; boxed = telly > 0; seq(); boxed = false; farther = 1; if (tune >= TUNE_TAKES) stepAt += 1; else if (tune >= TUNE_KNIGHTS) stepAt += 60 / BANDS[tune - TUNE_KNIGHTS].bpm / BEAT_STEPS; else { const Score& s = SCORES[tune]; stepAt += 60 / s.bpm / 2 * (step % 2 ? 1 - s.swing : 1 + s.swing); } step++; }
-        float l = 0, r = 0, sl = 0, sr = 0, bx = 0; int k = 0; for (Voice& v : voices) { if (!v.on) { k++; continue; } float y = voice(v); if (v.box) { bx += y; k++; continue; } float gl = std::sqrt(.5f * (1 - v.pan)), gr = std::sqrt(.5f * (1 + v.pan)); l += y * gl; r += y * gr; sl += y * gl * v.send; sr += y * gr * v.send; k++; } { float d[2]; night(d); l += d[0]; r += d[1]; }
+        if (tune && now >= stepAt) { farther = 1 - DREAD_AWAY * dread; seq(); farther = 1; if (tune >= TUNE_TAKES) stepAt += 1; else if (tune >= TUNE_KNIGHTS) stepAt += 60 / BANDS[tune - TUNE_KNIGHTS].bpm / BEAT_STEPS; else { const Score& s = SCORES[tune]; stepAt += 60 / s.bpm / 2 * (step % 2 ? 1 - s.swing : 1 + s.swing); } step++; }
+        float l = 0, r = 0, sl = 0, sr = 0, bx = 0; int k = 0; for (Voice& v : voices) { if (!v.on) { k++; continue; } float y = voice(v); if (v.box) { bx += y * BOX_GAME; k++; continue; } float gl = std::sqrt(.5f * (1 - v.pan)), gr = std::sqrt(.5f * (1 + v.pan)); l += y * gl; r += y * gr; sl += y * gl * v.send; sr += y * gr * v.send; k++; } { float d[2]; night(d); l += d[0]; r += d[1]; }
         { busker(1.f / SR); float d[2]; ambience(d); l += d[0]; r += d[1]; }
         { float y = saying(); if (said.box) { bx += y * (said.gl + said.gr) * BOX_TALK; y = 0; } boxGain += ((telly ? 1 : 0) - boxGain) * BOX_EASE; const float b = std::tanh(speaker.run(bx, BOX_LOW, BOX_HIGH) * 1.5f) * BOX_LEVEL * boxGain; l += b; r += b; sl += b * BOX_ROOM; sr += b * BOX_ROOM; l += y * said.gl; r += y * said.gr; sl += y * said.gl * VOICE_ROOM; sr += y * said.gr * VOICE_ROOM; }
         if (!std::isfinite(l + r + sl + sr)) { for (Voice& v : voices) v.on = false; l = r = sl = sr = 0; }   // whatever the cause: one click, never the silence
@@ -271,8 +271,8 @@ bool synthSongs() {
     return all; }
 bool synthOpen() { SDL_AudioSpec w{}, h{}; w.freq = SR; w.format = AUDIO_F32SYS; w.channels = 2; w.samples = 1024; w.callback = callback; if (SDL_InitSubSystem(SDL_INIT_AUDIO) != 0) return false; dev = SDL_OpenAudioDevice(nullptr, 0, &w, &h, 0); if (!dev) return false; SDL_PauseAudioDevice(dev, 0); return true; }
 void synthTelly(int t) { Lock l; telly = t; }
-void synthMusic(int t) { if (telly == TELLY_ROOM) return; Lock l; nextTune = t; }
-void synthMood(float i, float m) { if (telly == TELLY_ROOM) return; moodTo = i; muffleTo = m; }
+void synthMusic(int t) { if (telly) return; Lock l; nextTune = t; }
+void synthMood(float i, float m) { if (telly) return; moodTo = i; muffleTo = m; }
 void synthDread(float level) { if (telly == TELLY_BOX) return; Lock l; dreadTo = level; }
 void synthFlat(float level) { if (telly == TELLY_BOX) return; Lock l; flatTo = level; }
 void synthDin(int d, float level) { if (telly == TELLY_BOX) return; Lock l; dinTo = d; dinLevel = level; }

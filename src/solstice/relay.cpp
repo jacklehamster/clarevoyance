@@ -28,7 +28,7 @@ const float STEP = 1.f / HZ, OPENS = 2.6f, SHUTS = 3.2f, WARMS = .9f;        // 
 const float TITLE_T = 3.4f, ROAD_T = 21, AWAY_T = 9, DUEL_T = 46, GUARD = .8f, BOT_WATCHES = 14; const int TRIES = 41;     // seconds: on the title, on the road, away from his chair, in a duel before he has only one life left. How many times he had already tried before one looked
 const int FLOOR = 3;                                                        // nobody great ever has less life than that
 const float REMARK_GAP = 6.5f, ASIDE_GAP = 5, TALK_BASE = 1.5f, TALK_LETTER = .055f, CHAT_LEAST = 1.1f, CHAT_MOST = 3.6f, IDLE = 9; const int CHAT_LINES = 7;
-const float EYES_X = 283, EYES_Y = 286, STAND_EASE = .045f, GLASS_PLAY = .60f, GLASS_ART = .72f, GLASS_DARK = .90f; const V3 HER_PAGE{792, 298, .86f};      // where the eyes are in a drawing; how soon one leans; how well one sees oneself; the eyes of the witch on her page (arc_desiris)
+const float EYES_X = 283, EYES_Y = 286, DIM_EASE = .045f, GLASS_PLAY = .60f, GLASS_ART = .72f, GLASS_DARK = .90f; const V3 STAND[2] = {{262, 452, .50f}, {1006, 474, .50f}};      // where the eyes are in a drawing; how soon the glass darkens; how well one sees oneself; where the eyes of the two of them are, and how large: they stand there and never move (the user)
 const float SAID_L = 560, SAID_R = 720;                                      // whoever speaks: her words stand a little to her side
 const float FACE_MEDAL = 78, FACE_MIDDLE = 108, LIP_LINE = .26f;             // as in director.cpp
 struct Plan { int style; Gift a, b; const char *en, *fr; };
@@ -47,7 +47,7 @@ void tells(const char* what, ...) { if (onAir) return; va_list v; va_start(v, wh
 float Director::relayRandom() { relay.seed = relay.seed * 1664525u + 1013904223u; return (relay.seed >> 8) / 16777216.f; }
 
 // ---------------------------------------------------------------- to the glass, and away
-void Director::startRelay() { if (relay.on) return; relay.on = true; relay.lit = false; relay.since = now; relay.t = 0; barsTo = 0; barkT = thinkT = hintT = 0; synthSfx(SFX_CLICK, .5f); enterWait(W_TELLY); }
+void Director::startRelay() { if (relay.on) return; relay.on = true; relay.lit = false; relay.since = now; relay.t = 0; barsTo = 0; barkT = thinkT = hintT = 0; synthMusic(TUNE_NONE); synthSfx(SFX_CLICK, .5f); enterWait(W_TELLY); }
 void Director::leaveRelay(bool back) {
     relay.on = false; synthTelly(TELLY_OFF); if (relay.lit) { synthMusic(TUNE_NONE); synthHush(); gfxDropSheets(); gfxClearSnow(); if (back) for (int s : relay.kept) gfxNeedSheet(s, SHEETS[s].name); if (relay.air) { relay.air->journal.clear(); relay.air->earned.clear(); } } relay.lit = false;
     cab.left = ruleWho; if (back) synthSfx(SFX_CLICK, .4f, 0, .8f); else relay.k = 0; if (waitFor == W_TELLY) waitFor = W_NONE; if (bot) tells("GAME watched place=%s telly: %d tries, %.0f s\n", place.c_str(), relay.tries - TRIES, relay.t); }
@@ -139,8 +139,7 @@ void Director::relayFrame(Frame& f) {
     f = Frame(); f.time = (float)now; f.tube.picture = &in; f.tube.warm = relay.warm; f.tube.snow = relay.snow * relay.snow; f.tube.glass = clamp(relay.t * .8f - .5f, 0, 1);
     // the two of them in the glass, as in a mirror: she stands, the other one sits beside her
     const bool mine = relay.saying >= 0 && cmds[relay.saying].op == "asideme", hers = relay.saying >= 0 && !mine, speaks = now < relay.sayingEnd - TALK_BASE * .6f; Portrait p[2]; const char* her = var("sees") ? "wheelg" : "wheel"; const bool alone = relay.phase == A_AWAY || A.mode == M_OVER, art = relay.cast && DUELS[relay.duel].kind == K_DESIRIS && A.show.on;
-    const V3 to[2] = {alone ? V3{440, 395, .66f} : V3{262, 452, .50f}, alone ? V3{838, 428, .66f} : art ? HER_PAGE : V3{1006, 474, .50f}};   // where their eyes are, and how large: aside while he plays, together when there is nothing else to see; and when the witch casts, Deborah's face comes to lie on her own
-    for (int q = 0; q < 2; q++) { V3& s = relay.stand[q]; if (s.z <= 0) s = to[q]; s = s + (to[q] - s) * STAND_EASE; Portrait& P = p[q]; P.scale = s.z; P.x = s.x - EYES_X * s.z + 3 * std::sin((float)now * (q ? .37f : .43f) + 2 * q); P.y = s.y - EYES_Y * s.z + 1.5f * std::sin((float)now * .61f + q); P.lit = (q ? hers : mine) ? 1.f : .86f; P.key = {.90f, .97f, 1.08f}; } Portrait &a = p[0], &b = p[1]; relay.dim += ((alone ? GLASS_DARK : art ? GLASS_ART : GLASS_PLAY) - relay.dim) * STAND_EASE; f.tube.glass *= relay.dim;
+    for (int q = 0; q < 2; q++) { const V3& s = STAND[q]; Portrait& P = p[q]; P.scale = s.z; P.x = s.x - EYES_X * s.z; P.y = s.y - EYES_Y * s.z; P.lit = (q ? hers : mine) ? 1.f : .86f; P.key = {.90f, .97f, 1.08f}; } Portrait &a = p[0], &b = p[1]; relay.dim += ((alone ? GLASS_DARK : art ? GLASS_ART : GLASS_PLAY) - relay.dim) * DIM_EASE; f.tube.glass *= relay.dim;
     if (faceUp(a, relay.me, "gown", mine && speaks, false)) f.tube.faces.push_back(a); if (faceUp(b, relay.her, her, hers && speaks, false)) f.tube.faces.push_back(b);
     if (paused) { ui(f); return; }
     if (relay.saying >= 0) { const Cmd& c = cmds[relay.saying]; const float u = clamp((float)(relay.sayingEnd - now) * 4, 0, 1); text(f, 0, 16, mine ? SAID_L : SAID_R, 664, mine ? (var("has_id_a") ? "Clarisse" : "Clare") : (var("has_id_b") ? "Deborah" : "Desiris"), {.80f, .82f, .84f, .85f * u}, 1); text(f, 0, 28, mine ? SAID_L : SAID_R, 696, tr(c.en, c.fr), {1, 1, 1, u}, 1); }
