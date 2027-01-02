@@ -62,6 +62,7 @@ using namespace st;
 namespace sol {
 namespace {
 const float BOT_MOVED = .5f, BOT_SQUARE = 1.6f; const int BOT_STILL = 20;   // the test visitor has not moved this far in so many of her turns: she leaps the low thing nearer than BOT_SQUARE straight on
+const int BOT_WEDGED = 150, BOT_BACKS = 50;   // ticks
 const float BOT_ASIDE = 1.25f;                // the test visitor stands this far behind whoever she wants to talk to, when two people are side by side
 const float DT = 1.f / HZ;
 const float TALK_R = 2.1f, GATE_R = .85f, GATE_OUT = 1.7f, PICK_R = 1.0f, BELL_R = 2.1f, SLAB_R = 1.15f, CRACK_R = 1.05f, CRACK_BLAST = 2.9f, CURTAIN_STEP = .42f, CURTAIN_R = .26f;
@@ -253,7 +254,9 @@ void Director::wander(Actor& a) {   // those who live here do not stand still
     int s = (int)(a.roamAt * 10); float t = hash2(s, (int)(a.homeX * 5)) * 2 * PI, r = a.roam * std::sqrt(hash2(s, 8)), x = a.homeX + std::sin(t) * r, z = a.homeZ + std::cos(t) * r; if (set.lanes.empty() || laneDist(set.lanes.data(), (int)set.lanes.size(), x, z) < -.4f) { a.tx = x; a.tz = z; } a.roamAt = now + 2 + 5 * hash2(s, 9); }
 void Director::fire(Rule& r) { if (!r.look.empty()) { vars[r.look] = 1; r.since = now; synthSfx(SFX_SLIP, .22f, 0, 1.7f); } ruleWho = r.talk ? r.who : std::string(); ruleTalked = false; inRule = true; hers[0] = w.canStrike; hers[1] = w.canBomb; hers[2] = w.canDash; hers[3] = w.sightOk; w.ally = 0; w.p.vx = w.p.vz = 0; ruleCam = {camDistTo, camPitchTo, (float)camMode}; r.fired = true; pc = r.pc; waitFor = W_NONE; if (r.talk) if (Actor* t = actor(r.who)) { t->tx = t->x; t->tz = t->z; t->clip = "idle"; if (!t->fly) t->yaw = std::atan2(w.p.x - t->x, w.p.z - t->z); } }
 int Director::listener() const {   // the rule SPACE would start now, or -1. Between somebody and an object, the button is for the nearer one
-    int best = -1; float bd = TALK_R; for (size_t i = 0; i < rules.size(); i++) if (rules[i].talk && holds(rules[i].when)) for (const Actor& a : actors) if (a.name == rules[i].who && a.alphaTo > 0) { float d = std::hypot(a.x - w.p.x, a.z - w.p.z) - .5f * (a.scale - 1); if (d < bd - .01f) { bd = d; best = (int)i; } } for (const Thing& t : things) if (t.kind == TH_GIFT && !t.done && std::hypot(w.p.x - t.x, w.p.z - t.z) < std::min(bd, TAKE_R)) return -1;
+    /* with the chair, it is the chair that one brings near somebody (the user), not Clare behind it; she who sits in it comes last */
+    const Actor* seat = nullptr; if (!pushed.empty()) for (const Actor& a : actors) if (a.name == pushed) seat = &a; const float hx = seat ? seat->x : w.p.x, hz = seat ? seat->z : w.p.z;
+    int best = -1; float bd = TALK_R; for (size_t i = 0; i < rules.size(); i++) if (rules[i].talk && holds(rules[i].when)) for (const Actor& a : actors) if (a.name == rules[i].who && a.alphaTo > 0) { float d = &a == seat ? TALK_R - .05f : std::hypot(a.x - hx, a.z - hz) - .5f * (a.scale - 1); if (d < bd - .01f) { bd = d; best = (int)i; } } for (const Thing& t : things) if (t.kind == TH_GIFT && !t.done && std::hypot(w.p.x - t.x, w.p.z - t.z) < std::min(bd, TAKE_R)) return -1;
     if (best >= 0 && !cab.left.empty() && rules[best].who == cab.left) return -1;   // the machine that she has just let go of: she has to walk away from it first (arcade.cpp)
     return best; }
 void Director::solved(const std::string& v) { vars[v] = 1; hintEn.clear(); hintFr.clear(); hintT = std::min(hintT, .4f); synthSfx(SFX_BELL, .9f, 0, 1.5f); synthSfx(SFX_SEW, .8f); aberr = .5f; shake = std::max(shake, .3f); }
@@ -399,6 +402,9 @@ void Director::nearBot(Keys& k) {
 void Director::placeBot(Keys& k) {
     k.in = Input(); k.ok = false; if (travelT > 0) return; bool dash = false; if (w.tick % 4) { k.in = botHeld; k.in.strike = k.in.dash = k.in.bomb = false; return; }
     if (std::hypot(w.p.x - botFrom.x, w.p.z - botFrom.z) > BOT_MOVED) { botFrom = {w.p.x, 0, w.p.z}; botStill = 0; } else botStill++;
+    if (w.chair > 0 && waitFor == W_EXPLORE && (botBack > 0 || botStill > BOT_WEDGED)) {   // the chair is held against something round: back, and aside, as anybody would
+        if (botBack <= 0) { botBack = BOT_BACKS; botStill = 0; const float cx = w.p.x + w.p.dx * w.chair, cz = w.p.z + w.p.dz * w.chair; float best = 99, ax = -w.p.dx, az = -w.p.dz; for (const Solid& s : set.solids) { const float ox = cx - s.x, oz = cz - s.z, d = std::hypot(ox, oz); if (!s.low && d > .01f && d - s.r < best) { best = d - s.r; ax = ox / d; az = oz / d; } } botHeld = Input(); botHeld.mx = ax * .7f + az * .7f; botHeld.mz = az * .7f - ax * .7f; }
+        botBack--; k.in = botHeld; return; }
     auto square = [&] { int near = -1; float nd = BOT_SQUARE; for (size_t s = 0; s < set.solids.size(); s++) if (set.solids[s].low) { const float d = std::hypot(set.solids[s].x - w.p.x, set.solids[s].z - w.p.z); if (d < nd) { nd = d; near = (int)s; } } if (near >= 0) { k.in.mx = (set.solids[near].x - w.p.x) / std::max(nd, .01f); k.in.mz = (set.solids[near].z - w.p.z) / std::max(nd, .01f); } };   // held back along a trunk or a rip, with something in the way of a slanting leap: she faces it squarely
     auto go = [&](float x, float z, float r) { if (across(x) && !walkNow) { x = w.p.x < town::ROAD_MID ? -3.4f : 6.5f; z = town::CROSS_Z; r = .5f; }   /* the lamp first */ bool y = route(x, z, r, k.in, dash) || hop(k.in, dash); if (y && dash && botStill > BOT_STILL) square(); k.in.dash = dash; botHeld = k.in; return y; }; auto lost = [&](const std::string& what) { if (std::find(botLost.begin(), botLost.end(), what) == botLost.end()) { botLost.push_back(what); tells("PLACE %s: cannot reach %s\n", place.c_str(), what.c_str()); } };
     if (waitFor == W_GAME) {
