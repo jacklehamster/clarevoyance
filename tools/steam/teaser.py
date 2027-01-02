@@ -119,7 +119,7 @@ if what == 'rhymes':
 if what == 'winter':
     # THIS WINTER (the line is the user's: "This Winter is one you may not survive"). One reads the season, over white woods where whatever moved was taken as it was; then one sees whose NAME it is. The shots: winter.py, her face: nightface.py.
     # The music waits for her to open her eyes; it stops when Clare is held, and nothing is heard any more but her steps. English only: in French the season is not a name
-    # The user, of the first one: "on étend un peu plus la neige, et montre Desiris plus vers la fin. Et on peut choisir une autre musique?" So the wood takes half of the film, and Clare walks through it. TUNE: drama (Drama Queen: a music box over the snow, and the same tune breaks out when she opens her eyes) or castle (Abandoned Castle, then the bare bow of the King's last duel)
+    # The user, of the first one: "on étend un peu plus la neige, et montre Desiris plus vers la fin. Et on peut choisir une autre musique?" So the wood takes half of the film, and Clare walks through it. TUNE: drama (Drama Queen: a music box over the snow, and the same tune breaks out when she opens her eyes) (the one the user chose) or castle (that is "Sewer Garden", whatever castle.mid is called: the user; then the bare bow of the King's last duel)
     SNOW, FROM, UNIT, SOFT, FIGHT, AT, BAR, GAIN = dict(drama=(22, 0, 60 / 74 * 4, 1.25, 21, 8, 60 / 170 * 4, 1.35), castle=(20, 0, 60 / 112 * 6, .9, 27, 176, 60 / 186 * 4.5, 2.1))[E.get('TUNE', 'drama')]
     S = Track(90); t = P = .3; ICY = ',eq=saturation=.86:contrast=1.05,colorbalance=rs=-.05:bs=.06:rm=-.04:bm=.05'; WOOD = [('w_road', 1), ('birds', 1), ('w_under', 1), ('w_face', 1), ('w_stag2', 1), ('w_rush', 1), ('w_shore', 2)]
     for n, u in WOOD:
