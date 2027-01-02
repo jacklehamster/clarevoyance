@@ -66,8 +66,8 @@ make run-wasm     # build + serve locally
 
 ### Deploy to Cloudflare Pages
 ```bash
-source ~/emsdk/emsdk_env.sh && make build-wasm
-mkdir -p docs-web && cp build/web/* docs-web/
+source ~/emsdk/emsdk_env.sh
+make deploy
 git add docs-web/ && git commit -m "Deploy: update WASM" && git push
 ```
 

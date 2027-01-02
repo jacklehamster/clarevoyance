@@ -14,6 +14,7 @@ endif
 # Emscripten — invoked via subshell so emsdk_env.sh is sourced per call.
 EMSDK_ENV := source $(HOME)/emsdk/emsdk_env.sh 2>/dev/null || true
 WASM_OUT  := build/web
+SOL_WEB   := $(WASM_OUT)/tv
 WASM_FLAGS := -std=c++17 -O2 -ffp-contract=off -Isrc/engine -Isrc/game \
               -sUSE_SDL=2 -sUSE_WEBGL2=1 -sFULL_ES3=1 \
               -sMIN_WEBGL_VERSION=2 -sMAX_WEBGL_VERSION=2 \
@@ -397,36 +398,46 @@ build/obj-wasm/%.o: src/%.cpp $(SOL_HDR)
 	@mkdir -p $(dir $@)
 	bash -c '$(EMSDK_ENV) && emcc $(SOL_WCXX) -c $< -o $@'
 
-$(WASM_OUT)/solstice.html: $(SOL_WOBJ) web/solstice.html web/pre.js $(wildcard art/solstice/*) $(wildcard src/levels/solstice/*)
-	@mkdir -p $(WASM_OUT)
-	bash -c '$(EMSDK_ENV) && $${EMSDK_PYTHON:-python3} $$(dirname $$(which emcc))/tools/file_packager.py $(WASM_OUT)/solstice.drawings.data --preload art/solstice/face_* art/solstice/arc_* --js-output=build/obj-wasm/drawings.js'
-	bash -c '$(EMSDK_ENV) && $${EMSDK_PYTHON:-python3} $$(dirname $$(which emcc))/tools/file_packager.py $(WASM_OUT)/solstice.town.data --preload $(foreach g,$(TOWN),$(wildcard art/solstice/$(g))) --js-output=build/obj-wasm/town.js'
+# The whole game is the page of Dobuki TV (tv/solstice.html), which nothing on the site links to: what anybody finds at solstice.html is the demo.
+$(SOL_WEB)/solstice.html: $(SOL_WOBJ) web/solstice.html web/pre.js $(wildcard art/solstice/*) $(wildcard src/levels/solstice/*)
+	@mkdir -p $(SOL_WEB)
+	bash -c '$(EMSDK_ENV) && $${EMSDK_PYTHON:-python3} $$(dirname $$(which emcc))/tools/file_packager.py $(SOL_WEB)/solstice.drawings.data --preload art/solstice/face_* art/solstice/arc_* --js-output=build/obj-wasm/drawings.js'
+	bash -c '$(EMSDK_ENV) && $${EMSDK_PYTHON:-python3} $$(dirname $$(which emcc))/tools/file_packager.py $(SOL_WEB)/solstice.town.data --preload $(foreach g,$(TOWN),$(wildcard art/solstice/$(g))) --js-output=build/obj-wasm/town.js'
 	bash -c '$(EMSDK_ENV) && emcc $(SOL_WASM) $(SOL_WOBJ) -o $@'
 
-build-solstice-wasm: $(WASM_OUT)/solstice.html
-	python3 scripts/check_size.py $(PAGES_MAX) $(WASM_OUT)
-	python3 scripts/check_packed.py art/solstice src/levels/solstice $(WASM_OUT)/solstice.js
+build-solstice-wasm: $(SOL_WEB)/solstice.html
+	python3 scripts/check_size.py $(PAGES_MAX) $(SOL_WEB)
+	python3 scripts/check_packed.py art/solstice src/levels/solstice $(SOL_WEB)/solstice.js
 
-# The free demo: the same program, fewer files (scripts/make_demo.py). It is a page of its own, ready to be zipped for itch.io.
+# The free demo: the same program, fewer files (scripts/make_demo.py). It is a page of its own (solstice.html); index.html is the same
+# page for itch.io, without the arrow that goes back to our site: there, zip the folder.
 DEMO     := build/demo
 DEMO_WEB := $(DEMO)/web
 build-demo-solstice: $(SOL_WOBJ)
 	python3 scripts/make_demo.py $(DEMO)
 	@mkdir -p $(DEMO_WEB)
-	sed -e 's/<title>.*<.title>/<title>Clarevoyance: Solstice (demo)<\/title>/' -e '/id="back"/d' web/solstice.html > $(DEMO)/page.html
-	bash -c '$(EMSDK_ENV) && emcc $(SOL_WCXX) -sMIN_WEBGL_VERSION=2 -sMAX_WEBGL_VERSION=2 -sINITIAL_MEMORY=268435456 -sALLOW_MEMORY_GROWTH=1 -sSTACK_SIZE=1048576 --preload-file $(DEMO)/art@art --preload-file $(DEMO)/src@src --shell-file $(DEMO)/page.html --pre-js web/pre.js $(SOL_WOBJ) -o $(DEMO_WEB)/index.html'
+	sed -e 's/<title>.*<.title>/<title>Clarevoyance: Solstice (demo)<\/title>/' -e '/name="robots"/d' web/solstice.html > $(DEMO)/page.html
+	bash -c '$(EMSDK_ENV) && emcc $(SOL_WCXX) -sMIN_WEBGL_VERSION=2 -sMAX_WEBGL_VERSION=2 -sINITIAL_MEMORY=268435456 -sALLOW_MEMORY_GROWTH=1 -sSTACK_SIZE=1048576 --preload-file $(DEMO)/art@art --preload-file $(DEMO)/src@src --shell-file $(DEMO)/page.html --pre-js web/pre.js $(SOL_WOBJ) -o $(DEMO_WEB)/solstice.html'
+	sed -E 's/<a [^>]*id="?back[^>]*>[^<]*<.a>//' $(DEMO_WEB)/solstice.html > $(DEMO_WEB)/index.html
+	! grep -q 'id="*back' $(DEMO_WEB)/index.html
 	python3 scripts/check_size.py $(PAGES_MAX) $(DEMO_WEB)
+
+# Both, where the site has them: the demo at solstice.html, the whole game at tv/solstice.html
+build-site-solstice: build-solstice-wasm build-demo-solstice
+	cp $(DEMO_WEB)/solstice.* $(WASM_OUT)/
 
 run-wasm: build-wasm
 	bash -c '$(EMSDK_ENV) && emrun $(WASM_OUT)/stress.html'
 
-deploy: build-wasm build-solstice-wasm
-	@mkdir -p docs-web
+deploy: build-wasm build-site-solstice
+	@mkdir -p docs-web/tv
+	rm -f docs-web/solstice.* docs-web/tv/solstice.*
 	cp $(WASM_OUT)/stress.html  docs-web/stress.html
 	cp $(WASM_OUT)/stress.js    docs-web/stress.js
 	cp $(WASM_OUT)/stress.wasm  docs-web/stress.wasm
 	cp $(WASM_OUT)/stress.data  docs-web/stress.data
 	cp $(WASM_OUT)/solstice.*   docs-web/
+	cp $(SOL_WEB)/solstice.*    docs-web/tv/
 	cp web/landing.html         docs-web/index.html
 	@echo "Built to docs-web/ — commit and push to deploy"
 

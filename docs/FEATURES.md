@@ -105,7 +105,7 @@ Status of the latest playtest round is kept in the **Verified** column:
 | F63 | Web build | Open the site's Play card. | Full window, controls under the game, runs smoothly. | — | — |
 | F64 | Deterministic | Replay a session. | Identical every time (what the playtest harness relies on). | `test_replay_and_description` | — |
 
-## Clarevoyance: Solstice (`make solstice`, `solstice.html`)
+## Clarevoyance: Solstice (`make solstice`; online, the whole game: `tv/solstice.html`, the demo: `solstice.html`)
 
 A separate game with its own renderer; it shares no code with the features above. Automated
 check: `make -j4 test-solstice` (a bot finishes each chapter, tries everything in each
@@ -251,7 +251,7 @@ side place, and goes through every gate of the road) and `tests/test_solstice.cp
 | S120 | After the credits | Finish the story and press the sword on the credits (straight to it: `SOL_EPILOGUE=1`, with `SOL_SHOTS`). | Amblico comes to throw the King's crown away, Skivana is behind him, the old guards kneel, and a flame lights up in his eyes. Then the title. |
 | S121 | The bomb of the dream is thrown for you | A new game: walk to the King. | Near the hooded figure Clare stops, turns to it and throws the bomb by herself; no button is named before the attic. |
 | S122 | The last bomb of her father | Beat the King (`SOL_MARK="12 finale 1 1 0 0 0 0"`, chapter 12) and go on. | The King says where he left him. On the path to her house Mochi waits by a satchel; the bomb key lights the bomb, nothing happens, then it goes up: seven fireworks, the house appears, two figures hand in hand on its roof. She lays the satchel at the door and does not go in. Then the fork of chapter 13. |
-| S123 | The free demo | `make test-demo-solstice`; `make build-demo-solstice`; https://jacklehamster.itch.io/clarevoyance-solstice | Chapters 0 to 4, then a last screen that promises the rest and goes back to the title. No text, drawing or voice of the later chapters is in it. |
+| S123 | The free demo | `make test-demo-solstice`; `make build-demo-solstice`; https://clare.dobuki.net/solstice.html; https://jacklehamster.itch.io/clarevoyance-solstice | Chapters 0 to 4, then a last screen that promises the rest and goes back to the title. No text, drawing or voice of the later chapters is in it. |
 | S124 | The short films | `docs/STEAM.md`, "The short films"; `tools/steam/walk.py`, `silent.py`, `cast.py`, `teaser.py` | THE WAY, THE DOLLS and THE WHALE: nothing to read. NOT LIKE THAT: a robot that plays well loses to one mistake, and the same second is played again. |
 | S125 | The lava takes the stone and Clare | die on the lake of chapter 3; `lavaUnder`, `missedClock` in `lava.cpp` | The stone goes right under, she with it; the one she has missed does not come up under her. Time goes back: both come up again. |
 | S126 | The whale is sharp | the bench, end of chapter 4 (`PASS_BLUR`) | From the pass one looks at what is far: the distance is hardly blurred. |
