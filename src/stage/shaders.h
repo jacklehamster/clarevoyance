@@ -257,6 +257,9 @@ vec2 moved(vec2 q){ float t=uTime+vHow.z,X=(q.x-.5)*uCell.x,Y=q.y*uCell.y-uCell.
  float sp=clamp(length(vGo.xy)/6.,0.,1.); d.x+=edge*vHow.y*(.020+.030*sp)*(sin(t*(2.7+5.*sp)-Y*4.5+(X>0.?.9:0.))+.5*sin(t*1.3+Y*2.)); d.y+=edge*vHow.y*.016*(sin(t*(3.1+5.*sp)+X*6.)+sp*1.6);
  d.x+=clamp(vGo.x,-9.,9.)*(.0075*max(Y,0.)-.020*edge*min(vHow.y,1.6)); d.y-=max(Y,0.)*.10*vGo.z; d.x+=X*.14*vGo.z; return clamp(q-d*vHow.x/uCell.xy,vec2(.004),vec2(.996)); }
 const float HOLE=.72;
+// Somebody who looks out of an arch (`Sprite::hole` = 2): is the line from the eye to this point inside the opening, where the stones begin and where they stand?
+const vec3 ARCH=vec3(.97,1.90,.84); const float ARCH_DEEP=.38;   // half its width, where it begins to close, how much higher it goes; how far its stones come forward
+bool framed(vec3 p,vec3 n){ vec3 d=p-uEye,side=vec3(n.z,0.,-n.x); float q=dot(d,n); for(int i=0;i<2;i++){ vec3 a=uEye+d*(dot(vBase+n*(float(i)*ARCH_DEEP)-uEye,n)/q)-vBase; vec2 e=vec2(dot(a,side),max(a.y-ARCH.y,0.))/ARCH.xz; if(dot(e,e)>1.) return false; } return true; }
 // The blade, and only the blade, turns by a hair's breadth round her hand: where to read the sheet for what is seen at q.
 vec2 sheetAt(vec2 q){ return (vUV+(q-vQ)*vec2(vGo.w,-1.)*uGrid.yz)/uTexel*uFine; }
 bool steel(vec2 q){ vec2 t=sheetAt(q); for(int k=0;k<5;k++){ vec4 c=near(t+uFine*1.2*vec2(k==1?1:k==2?-1:0,k==3?1:k==4?-1:0)); if(c.a>.5&&c.g>c.r+.05&&c.r>.55) return true; } return false; }
@@ -264,7 +267,8 @@ vec2 gives(vec2 q){ float o=mod(floor(vUV.x/uGrid.y)+floor(vUV.y/uGrid.z)*uGrid.
 void main(){ vec2 mq=vB.z>0.?vQ:vHow.x<0.&&vGo.z>0.?gives(vQ):moved(vQ),dq=(mq-vQ)*vec2(vGo.w,-1.)*uGrid.yz; vec3 uv=vec3(vUV+dq,vA.x); vec2 tx=uv.xy/uTexel*uFine; float far; vec4 c=dye(pick(tx,vA.x,far)); vec4 nn=texture(uNrm,uv); vec2 sp=mq*vec2(128.,112.); vec2 px=floor(sp); float fw=fwidth(sp.x);
  if(uFlip>0.&&vP.y<-.02) discard;
  float lap=vP.y-uWater-.025*sin(uTime*1.7+vP.x*9.)-.012*sin(uTime*2.9-vP.x*23.); if(lap<0.) discard;   // the sea stops a body where it stands in it
- if(vHow.w>.5&&uGauze.w>.5&&uFlip<.5&&vB.z<=0.){ vec3 d=uGauze.xyz+vec3(0.,1.,0.)-uEye; float L=length(d); d/=L; if(dot(vBase-uGauze.xyz,d)<-.1&&length(vP-uEye-d*dot(vP-uEye,d))<HOLE+.22*h21(floor(sp*.5))) discard; }   // she is always visible, even behind something this big
+ if(vHow.w>1.5){ if(!framed(vP,normalize(vR*vGo.w*vGo.x-vT*vGo.y))) discard; }
+ else if(vHow.w>.5&&uGauze.w>.5&&uFlip<.5&&vB.z<=0.){ vec3 d=uGauze.xyz+vec3(0.,1.,0.)-uEye; float L=length(d); d/=L; if(dot(vBase-uGauze.xyz,d)<-.1&&length(vP-uEye-d*dot(vP-uEye,d))<HOLE+.22*h21(floor(sp*.5))) discard; }   // she is always visible, even behind something this big
  if(vA.w>2.5){ if(c.a<.5||abs(vP.x-vTint.x)>vTint.y||vP.y<vTint.z||vP.y>vA.y||uFlip>0.) discard; o=vec4(.020,.015,.024,1.); return; }   // a shadow on a sheet, and only there: tint and flash say where the sheet is
  // the couched cord around every figure: 1.2 cells outside the silhouette
  if(lifelike()&&vB.z<=0.){ if(c.a<.5||h21(floor(gl_FragCoord.xy)+3.)>vTint.a*1.02) discard; vec3 v=nn.xyz*2.-1.,U=vec3(0.,cos(uPitch),0.)-vT*sin(uPitch),K=vec3(0.,sin(uPitch),0.)+vT*cos(uPitch); vec3 n=normalize(vR*v.x+U*v.y+K*v.z),N=n; vec3 a=c.rgb*c.rgb*vTint.rgb*(.90+.16*vn(sp*2.3)); float sh=vA.w<-.5?1.:moonShadow(vP+n*.12+uMoonDir*.55); float dl=max(0.,dot(N,uMoonDir)*.88+.12),up=n.y*.5+.5; float low=mix(.55,1.,smoothstep(0.,.5,vP.y-vBase.y)); vec3 V=normalize(uEye-vP);

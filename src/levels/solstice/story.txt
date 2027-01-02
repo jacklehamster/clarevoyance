@@ -4021,8 +4021,6 @@ hold 1
 ?lastlit bars 1
 ?lastlit clare 1.7 -1.2 205
 ?lastlit low .5 -3.6 6.6 .7
-?lastlit sword out
-?lastlit sfx clang
 ?lastlit wait .9
 ?lastlit line [determined] I saw you. Come out. | Je t'ai vu. Sors de là.
 ?lastlit creep 0 -3.6 1

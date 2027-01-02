@@ -26,6 +26,7 @@ namespace sol {
 namespace {
 const float DT = 1.f / HZ;
 const float LIT_NEAR = 4.4f, LIT_T = 1.25f, DOOR_IN = .95f, DOOR_OUT = .55f;    // how near a bomb must burst to light a door, for how long; how near one goes in
+const float IN_ARCH = .5f;      // how near its middle somebody still stands in a door
 const float CRANK_R = 2.4f, TRAY_REACH = 6.6f, PIT_R = .45f, GRATE_R = .5f;
 const float RUSH_T = .30f, FALLS_T = 1.15f, FALL_G = 15.f, THROWN = 3.4f;   // after a wrong door: how long before he is upon her; how long she falls, how fast; how far from the gangway
 const float DARK_IN = 3.2f, DARK_OUT = 2.2f, BLAZE_T = .8f, EYE_UP = 1.95f;
@@ -109,6 +110,9 @@ bool Director::tombBot(Keys& k) {
 
 void Director::tombRock(Frame& f, const Thing& q) const { f.draws.push_back({part(P_RUBBLE), translate({q.x, 0, q.z}) * rotY(q.x1 > 0 ? PI / 2 : q.x * 3 > 1 ? PI : 0) * scale({1.12f, 1, 1.25f}), {1, 1, 1, 0}}); }
 
+// Whoever stands in a dark door is seen through its arch only: nothing of him over the stones (the user saw the wolf's hair come out).
+void Director::looksOut(Sprite& s) const { for (const TombDoor& d : tomb.doors) if (std::hypot(s.pos.x - d.x, s.pos.z - d.z) < IN_ARCH) { s.hole = 2; s.vel = V3{std::sin(d.yaw), 0, std::cos(d.yaw)} * .02f; } }
+
 void Director::tombDraw(Frame& f) const {
     if (tomb.doors.empty() && tomb.pits.empty() && tomb.grate.empty() && tomb.dark <= 0 && tomb.blaze <= 0) return; const V3 right{std::cos(f.camYaw), 0, -std::sin(f.camYaw)}; const float t = (float)now;
     auto put = [&](int mesh, const M4& at) { f.draws.push_back({part(mesh), at, {1, 1, 1, 0}}); }; auto glow = [&](V3 c, float sx, float sy, V4 col) { Fx e; e.c = c; e.u = right * sx; e.v = {0, sy, 0}; e.kind = FX_GLOW; e.col = col; f.fx.push_back(e); }; auto flat = [&](float x, float z, float s, int kind, V4 col, V4 par, float y = .05f) { Fx e; e.c = {x, y, z}; e.u = {s, 0, 0}; e.v = {0, 0, s}; e.kind = kind; e.col = col; e.par = par; f.fx.push_back(e); };
@@ -120,7 +124,7 @@ void Director::tombDraw(Frame& f) const {
     for (const TombDoor& d : tomb.doors) { put(P_ARCH, translate({d.x, 0, d.z}) * rotY(d.yaw)); if (d.lit <= 0) continue; const float in = clamp((LIT_T - d.lit) * 9, 0, 1), k = in * clamp(d.lit / .55f, 0, 1) * (.86f + .14f * std::sin(t * 47)); const V3 o{std::sin(d.yaw), 0, std::cos(d.yaw)}, c{d.x, 0, d.z};
         if (!d.kind) { glow(c + o * .05f + V3{0, 1.2f, 0}, 1.1f, 1.3f, V4{.30f, .42f, .62f, 0} * k); f.lights.push_back({c + o * .7f + V3{0, 1.6f, 0}, V3{1.0f, 1.3f, 1.9f} * k, 5, 0, false}); continue; }
         glow(c + o * .02f + V3{0, 1.35f, 0}, 1.25f, 1.6f, V4{1.5f, .62f, .22f, 0} * k); f.lights.push_back({c + o * .9f + V3{0, .9f, 0}, V3{4.2f, 2.0f, .8f} * k, 5.5f, 0, false});
-        const int sh = d.kind == 2 ? SH_MAW : SH_WOLF; Sprite s; s.sheet = sh; s.pos = c + o * .28f; s.yaw = d.yaw; s.scale = SHEETS[sh].scale; s.shadow = 0; s.tint = {1, 1, 1, clamp(k * 1.25f, 0, 1)}; s.anim = clipAnim(sh, "grin", now, LIT_T - d.lit, -4, &s.loop); f.sprites.push_back(s); }
+        const int sh = d.kind == 2 ? SH_MAW : SH_WOLF; Sprite s; s.sheet = sh; s.pos = c + o * .28f; s.yaw = d.yaw; looksOut(s); s.scale = SHEETS[sh].scale; s.shadow = 0; s.tint = {1, 1, 1, clamp(k * 1.25f, 0, 1)}; s.anim = clipAnim(sh, "grin", now, LIT_T - d.lit, -4, &s.loop); f.sprites.push_back(s); }
     if (tomb.st == 1 || tomb.st == 3) { const float u = tomb.st == 3 ? 1.f : tomb.t / RUSH_T, far = 1.35f * u + (tomb.st == 3 ? .55f * std::min(1.f, tomb.t * 4) : 0); Sprite s; s.sheet = SH_WOLF; s.pos = {tomb.wx + std::sin(tomb.wyaw) * far, .30f * std::sin(PI * std::min(1.f, u)), tomb.wz + std::cos(tomb.wyaw) * far}; s.yaw = tomb.wyaw; s.scale = SHEETS[SH_WOLF].scale; s.shadow = 1; const bool past = tomb.st == 3 && tomb.t > .28f; s.anim = clipAnim(SH_WOLF, past ? "idle" : "strike", now, tomb.st == 3 ? .5f : tomb.t, past ? 6 : -4, &s.loop); f.sprites.push_back(s); f.lights.push_back({s.pos + V3{0, 1.6f, .6f}, V3{1.9f, 1.4f, 1.3f}, 4.5f, 0, false}); }   // he shoves her, then he looks at her falling
     if (tomb.dark > 0) for (int i = 0; i < MAX_E; i++) { const SoftEnemy& e = B.e[i]; if (!e.on || e.kind != K_MAW || e.st == E_DEAD) continue; const float blink = std::sin(t * 1.9f) > .93f ? .1f : 1.f; for (int q = -1; q <= 1; q += 2) glow(V3{e.x, EYE_UP, e.z} + right * (q * .17f), .10f, .055f, V4{1.6f, 1.5f, 1.1f, 0} * (tomb.dark * blink)); }   // nothing of him but his eyes
     if (tomb.blaze > 0) { const float k = tomb.blaze / BLAZE_T; for (const Enemy& e : w.e) if (e.on && e.kind == K_MAW) { glow({e.x, 1.3f, e.z}, 4.5f, 3.4f, V4{1.6f, 1.3f, .9f, 0} * k * k); f.lights.push_back({{e.x, 2.2f, e.z}, V3{7, 5.6f, 4} * k, 13, 0, false}); } } }
