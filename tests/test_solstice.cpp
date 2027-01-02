@@ -731,7 +731,9 @@ void aLeapGoesUpOneStorey() {
     auto leap = [&] { Input in; in.mz = -.2f; in.dash = true; w.step(in, nullptr); for (int i = 0; i < 45; i++) w.step(Input(), nullptr); };
     leap(); CHECK(w.p.lvl == 1 && std::hypot(w.p.x, w.p.z) < 1.2f); leap(); CHECK(w.p.lvl == 2 && std::hypot(w.p.x, w.p.z + 3.6f) < 1.2f); CHECK(w.storey() == 2 * STOREY);
     Input side; side.mx = 1; for (int i = 0; i < 60; i++) w.step(side, nullptr); CHECK(w.p.lvl == 0 && w.p.hp == hp);
-    World v = w; v.p = Player(); v.p.x = 0; v.p.z = -.5f - 6.5f; v.p.dx = 0; v.p.dz = 1; v.p.lvl = 0; Input up; up.mz = .2f; up.dash = true; v.step(up, nullptr); for (int i = 0; i < 45; i++) v.step(Input(), nullptr); CHECK(v.p.lvl == 0); }   // from the ground, nobody reaches the second storey
+    World v = w; v.p = Player(); v.p.x = 0; v.p.z = -.5f - 6.5f; v.p.dx = 0; v.p.dz = 1; v.p.lvl = 0; Input up; up.mz = .2f; up.dash = true; v.step(up, nullptr); for (int i = 0; i < 45; i++) v.step(Input(), nullptr); CHECK(v.p.lvl == 0);   // from the ground, nobody reaches the second storey
+    for (int fast = 0; fast < 2; fast++) { World r; r.b.x0 = r.b.z0 = -20; r.b.x1 = r.b.z1 = 20; r.canDash = 1; r.nDecks = 1; r.decks[0] = {0, 0, 1.3f, 1}; r.p.z = 3; if (fast) r.p.gifts |= 1u << GF_STRIDE;   // running against it, at twice her speed too: she goes up
+        Input run; run.mz = -1; for (int i = 0; i < 90; i++) r.step(run, nullptr); run.dash = true; r.step(run, nullptr); for (int i = 0; i < 45; i++) r.step(Input(), nullptr); CHECK(r.p.lvl == 1); } }
 
 // The lake of lava: a leap towards a stone lands on it, the stone gives under her, and a leap where there is none is the last one.
 void theStonesGiveWay() {
