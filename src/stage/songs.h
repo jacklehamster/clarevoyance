@@ -11,8 +11,9 @@ struct Song { const char *file, *title; int beats, drums; Hit kit[6]; };   // qu
 const Song SONGS[SONG_COUNT] = {
     {"src/levels/solstice/knights.mid", "Knights from another galaxy", 3, 0, {}},
     {"src/levels/solstice/city.mid", "Magnificent City", 4, 5, {{36, 'x'}, {41, 'x'}, {39, 'o'}, {40, 'o'}, {49, 'h'}, {54, 'h'}}},
-    {"src/levels/solstice/castle.mid", "Abandoned Castle", 4, 5, {{45, 'x'}, {40, 'h'}, {39, 'o'}, {49, 'h'}, {69, 'h'}}},
-    {"src/levels/solstice/garden.mid", "Sewer Garden", 4, 6, {{0, 'x'}, {84, 'o'}, {36, 'h'}}},
+    // the two files are named after where they are HEARD; their true titles are the other way round (the user, by ear)
+    {"src/levels/solstice/castle.mid", "Sewer Garden", 4, 5, {{45, 'x'}, {40, 'h'}, {39, 'o'}, {49, 'h'}, {69, 'h'}}},
+    {"src/levels/solstice/garden.mid", "Abandoned Castle", 4, 6, {{0, 'x'}, {84, 'o'}, {36, 'h'}}},
     {"src/levels/solstice/drama.mid", "Drama Queen", 4, 4, {{24, 'x'}, {72, 'x'}, {96, 'o'}, {127, 'h'}}},
     {"src/levels/solstice/corner.mid", "Your Corner of the Galaxy", 6, 4, {{36, 'x'}, {127, 'h'}}},   // Deborah plays it alone on her synthesizer (piano in synth.cpp); and, slowly, in the sea
     {"src/levels/solstice/rain.mid", "Cheeky Rain", 4, 4, {{48, 'x'}, {39, 'o'}, {54, 'h'}, {49, 'h'}, {69, 'h'}}}};
