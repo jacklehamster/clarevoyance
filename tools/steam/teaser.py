@@ -1,4 +1,4 @@
-"""teaser.py way|dolls|whale|rhymes|nope|second|door en|fr OUT.mp4 - the three short films beside the trailer (the user asked for several, "sans gameplay ça va"; three advisers, then a choice):
+"""teaser.py way|dolls|whale|rhymes|winter|nope|second|door en|fr OUT.mp4 - the three short films beside the trailer (the user asked for several, "sans gameplay ça va"; three advisers, then a choice):
   second  ONE SECOND: only her face. She feels it, and one second later it happens; the third time we are not told what
   door    THE DOOR: something knocks at night, with the voice of her father. It hums Knights, and the last note comes too late
   nope    NOT LIKE THAT: she falls, refuses it, and the same second is played again; it stops when the dragon breathes in
@@ -42,6 +42,11 @@ def wind(secs):
 def words(t, x, y, size=64, italic=True, align='center', shade=.75):
     im = Image.new('L', (1920, 1080)); f = ImageFont.truetype(SLANT if italic and os.path.exists(SLANT) else FONT, size); ImageDraw.Draw(im).multiline_text((x, y), t, font=f, fill=255, anchor='mm', align=align, spacing=18)
     s = im.filter(ImageFilter.GaussianBlur(16)).point(lambda v: min(255, int(v * 2.6))); o = Image.new('RGBA', im.size, (8, 6, 24, 255)); o.putalpha(s.point(lambda v: int(v * shade))); p = Image.new('RGBA', im.size, (250, 242, 226, 255)); p.putalpha(im); o.alpha_composite(p); return o
+def name_in(line, name, y, size, tint=(126, 216, 255), glow=.6):       # one line in which one word is a name: it has the colour of ice, and a cold light round it
+    f = ImageFont.truetype(SLANT if os.path.exists(SLANT) else FONT, size); w = [f.getlength(q) for q in (line, line[:line.index(name)])]; o = Image.new('RGBA', (1920, 1080)); x = 960 - w[0] / 2
+    for q, a, c in ((line[:line.index(name)], x, (238, 246, 255)), (name, x + w[1], tint), (line[line.index(name) + len(name):], x + f.getlength(line[:line.index(name) + len(name)]), (238, 246, 255))):
+        im = Image.new('L', o.size); ImageDraw.Draw(im).text((a, y), q, font=f, fill=255, anchor='lm'); k = im.filter(ImageFilter.GaussianBlur(22)).point(lambda v: min(255, int(v * 1.6))); h = Image.new('RGBA', o.size, (*(tint if q == name else (10, 12, 34)), 255)); h.putalpha(k.point(lambda v: int(v * glow))); o.alpha_composite(h); p = Image.new('RGBA', o.size, (*c, 255)); p.putalpha(im); o.alpha_composite(p)
+    return o
 inp, fil, seg, laid = [], [], [], []
 def add(*a): inp.extend(str(x) for x in a); return sum(1 for x in inp if x == '-i') - 1
 def take(n, a, l, more=''): k = add('-ss', f'{a:.4f}', '-t', f'{l + .1:.4f}', '-i', f'{TAKES}/{n}.mp4'); fil.append(f'[{k}:v]setpts=PTS-STARTPTS,fps=60,tpad=stop_mode=clone:stop_duration=0.3,trim=0:{l:.4f},setpts=PTS-STARTPTS{more},setsar=1,format=yuv420p[v{len(seg)}]'); seg.append(l)
@@ -111,6 +116,21 @@ if what == 'rhymes':
         take(n, 0, e - t, ',fade=t=in:st=0:d=1.4' if not t else '')
         if town: g = raw(f'{TAKES}/{n}.raw')[:int((e - t) * HZ)]; S.put(fade(g, .04, .08), t, .30)        # the town has its own noises, very far under the piano; the cloth has none
     title(bar(33.5), T - bar(33.5), None, 1160, mid=560, halo=(70, 1.25, (96, 40, 74))); S.put(fade(tube(['0 music 0', '0 piano 1'], T)[:int((T - PRE) * HZ)], .003, 3.0), PRE, 1); LOUD = -17
+if what == 'winter':
+    # THIS WINTER (the line is the user's: "This Winter is one you may not survive"). One reads the season, over white woods where whatever moved was taken as it was; then one sees whose NAME it is. The shots: winter.py, her face: nightface.py.
+    # The music waits for her to open her eyes; it stops when Clare is held, and nothing is heard any more but her steps. English only: in French the season is not a name
+    BAR = 60 / 170 * 3; S = Track(70); t = 0; ICY = ',eq=saturation=.86:contrast=1.05,colorbalance=rs=-.05:bs=.06:rm=-.04:bm=.05'
+    for n, l in (('birds', 3.6), ('stag', 3.3), ('seat', 5.3)): take(n, 0, l, ICY + (',fade=t=in:st=0:d=1.6' if not t else ',fade=t=out:st=4.7:d=0.6' if n == 'seat' else '')); t += l
+    seat = t - 5.3; black(.5); t += .5; face = t; take('face', 0, FACE := 2.75, ',fade=t=in:st=0:d=0.7'); t += FACE; go = t
+    S.put(fade(wind(go), 2., .05), 0, 1.9); S.put(fade(tube(['0 mood 0 0', '0 music 4'], go)[:int((seat + 5.3) * HZ)], 2., .8), 0, .55); S.put(tube(['0 music 0', f'{seat + 1.35:.2f} sfx 22 .3', f'{face + .25:.2f} sfx 23 1', f'{face + 1.1:.2f} sfx 23 1', f'{face + 1.95:.2f} sfx 23 1.3'], go + 1), 0, 1.1)
+    laid.append((name_in('This Winter', 'Winter', 250, 132, (238, 246, 255)), seat + 1.4, seat + 4.9, 1.1, .6))
+    D0 = dict(la=.3, lb=9, lc=17.3, ld=1.2); G = {n: raw(f'{TAKES}/{n}.raw') for n in D0}; at = lambda n, q: int((q - D0[n]) * HZ); CUTS = eval(E['CUTS'])       # (take, second of that duel, bars); seen from near the ground (SOL_LOW=1)
+    for n, a, b in CUTS: l = b * BAR; take(n, a - D0[n], l); S.put(fade(G[n][at(n, a):at(n, a + l)], .01, .03), t, .55); t += l
+    page = t; A, BURST, END = (float(x) for x in E['PAGE'].split()); take('lc', A - D0['lc'], END - A); S.put(fade(G['lc'][at('lc', A):at('lc', END)], .02, .03), t, .8); t += END - A; burst = page + BURST - A
+    m = tube(['0 from 13 84', '0 mood 1 0', '0 music 13'], t - go + 1); q = int((page - go) * HZ); r = int((burst - go) * HZ); S.put(fade(m[:q], .003, .01), go, 1); S.put(fade(low(m[q:r], 340), .01, .01), page, .9); S.put(fade(m[r:int((t - go) * HZ)], .003, .02), burst, 1)
+    s0 = .4; a, hit = (float(x) for x in E['SLAP'].split()); z = hit + .8; take('slap', a - s0, z - a); g = raw(f'{TAKES}/slap.raw'); S.put(fade(g[int((a - s0) * HZ):int((z - s0) * HZ)], .01, .02), t, 1.15); S.put(fade(wind(z - a), .3, .02) * .35, t, 1); S.put(tube(['0 music 0'] + [f'{x:.2f} sfx 23 1' for x in np.arange(.9, hit - a - .5, 1.15)], z - a), t, .9); t += z - a
+    S.a[int(t * HZ):] = 0; dark = t; black(4.3); t += 4.3; laid.append((name_in('This Winter', 'Winter', 450, 124), dark + .8, t, .5, .5)); laid.append((words('is one you may not survive.', 960, 606, 92, shade=0), dark + 1.9, t, .6, .5)); S.put(fade(wind(4.3 + 5.6), 1., 2.), dark + .5, 1.5); S.put(tube(['0 music 0', '.75 sfx 22 1'], 4), dark, 1)
+    r = t; take('back', 0, 5.6, ',fade=t=in:st=0:d=1.0'); title(r, 5.6, None, 1060, mid=420); t += 5.6; T = t; S.put(fade(tube(['0 mood 0 0', '0 music 4'], 6)[:int(5.6 * HZ)], .8, 2.), r, .9); LOUD = -17
 if what == 'whale':
     # THE WHALE: they wait, she strokes the cat, and somebody very large goes by. The sound is the one of the game
     T = 38.; take('whale', 0, T, ',fade=t=in:st=0:d=1.2'); S = Track(T); g = raw(f'{TAKES}/whale.raw'); S.put(wind(T) * .30, 0, 1); S.put(fade(g[:int(T * HZ)], .5, 1), 0, 1); title(T - 5.6, 5.6, None, 1060, mid=420); LOUD = -19
