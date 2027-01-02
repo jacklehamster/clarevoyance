@@ -2,7 +2,7 @@
 
 Two kinds, all in `art/solstice/vo_<language>_<hash of the whole line>.mp3` (`clip()` in `lines.py`, `Director::voice` in `voice.cpp`: change both together).
 
-- **Everybody in the White City, and the one who plays on the television**: the first words of a line, made on this computer by Piper: `make voices` (`make_voices.py`).
+- **Everybody in the White City, and the one who plays on the television**: the first words of a line; the whole line for those who hold a real conversation (`TALKS` in `lines.py`) and for everybody in `life.txt`; made on this computer by Piper: `make voices` (`make_voices.py`).
 - **Clarisse, Deborah and the kind man**: their lines WHOLE, recorded on vidIQ with the account of the author (1 January 2027), in French and in English.
   Clarisse and Deborah have files of their own (`_c`, `_d`), since they sometimes say the same words. `make voices` never touches these.
 

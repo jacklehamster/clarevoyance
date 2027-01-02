@@ -8,26 +8,19 @@
 place morning flat CLARISSE'S HOME | CHEZ CLARISSE
 build
 ?eve named THAT EVENING | CE SOIR-LÀ
-!eve ?life==1 named THE NEXT MORNING | LE LENDEMAIN
-!eve ?life==2 named THE FIRST SNOW | LA PREMIÈRE NEIGE
-!eve ?life==3 named THREE YEARS LATER | TROIS ANS PLUS TARD
-!eve ?life==4 named TEN YEARS LATER | DIX ANS PLUS TARD
-!eve ?life==5 named THAT SUMMER | CET ÉTÉ-LÀ
-!eve ?life==7 named TWENTY YEARS LATER | VINGT ANS PLUS TARD
-!eve ?life==8 named MUCH LATER | BIEN PLUS TARD
+!woke ?life==1 named THE NEXT MORNING | LE LENDEMAIN
+!woke ?life==2 named THE FIRST SNOW | LA PREMIÈRE NEIGE
+!woke ?life==3 named THREE YEARS LATER | TROIS ANS PLUS TARD
+!woke ?life==4 named TEN YEARS LATER | DIX ANS PLUS TARD
+!woke ?life==5 named THAT SUMMER | CET ÉTÉ-LÀ
+!woke ?life==7 named TWENTY YEARS LATER | VINGT ANS PLUS TARD
+!woke ?life==8 named MUCH LATER | BIEN PLUS TARD
 wear gown
 allow move
 music none
 let vinyl 0
 clare 4.6 1.0 270
-!eve ?life==1 gate 0 3.6 180 day1 : The market | Le marché
-!eve ?life==2 gate 0 3.6 180 day2 : The square | La grande place
-!eve ?life==3 gate 0 3.6 180 day3 : The dojo | Le dojo
-!eve ?life==4 gate 0 3.6 180 day4 : The pier | La jetée
-!eve ?life==5 gate 0 3.6 180 day5 : The beach | La plage
-!eve ?life==7 gate 0 3.6 180 day7 : Downstairs | En bas
-!eve ?life==8 gate 0 3.6 180 day8 : The road | La route
-?eve gate 0 3.6 180 roadout : Out, to the end of the road | Dehors, jusqu'au bout de la route
+gate 0 3.6 180 corridor : The landing | Le palier
 actor bed gown 5.3 .4 0
 unseen bed
 actor record gown 5.6 -4.3 0
@@ -36,69 +29,73 @@ actor hoop gown -5.9 .75 0
 unseen hoop
 ?eve actor desiris wheel -3.15 .75 90
 ?eve pose desiris play
-!eve actor desiris wheel 4.35 .35 80
+!woke actor desiris wheel 4.35 .35 80
+?woke !eve actor desiris wheel 0 1.5 180
+?woke !eve push desiris
 camera 7.8 .24 follow
-?eve wait .6
-?eve ?life==1 think Her lips are still swollen. She plays all the same. | Elle a encore les lèvres gonflées. Elle joue quand même.
-?eve ?life==2 think She has put my gloves to dry with hers. | Elle a mis mes gants à sécher avec les siens.
-?eve ?life==3 think I have the key of the dojo in my pocket. I keep checking that it is there. | J'ai la clef du dojo dans la poche. Je vérifie tout le temps qu'elle y est.
-?eve ?life==4 think She has unpacked her suitcase. I had not even seen that it was packed. | Elle a défait sa valise. Je n'avais même pas vu qu'elle était faite.
-?eve ?life==5 think There is sand in the bed, in the piano, in the tea. | Il y a du sable dans le lit, dans le piano, dans le thé.
-?eve ?life==7 think Three cups on the table. I put one away. | Trois tasses sur la table. J'en range une.
-!eve wait .1
-!eve allow
-!eve bars 1
-!eve fade 0 0 0 1 0
-!eve stance away
-!eve actor her gown 6.02 .60 0
-!eve pose her abed
-!eve noshadow her
-!eve camera 4.6 .30 5.0 .5
-!eve wait .7
-!eve fade 0 0 0 0 1.8
-!eve wait 2.6
-!eve ?life==1 line [shut] ...The snow. The lake. | ...La neige. Le lac.
-!eve ?life==1 line [surprised] The ceiling. | Le plafond.
-!eve ?life==1 say desiris [smile] DESIRIS | DESIRIS : You slept for twelve hours. You snore. | Tu as dormi douze heures. Tu ronfles.
-!eve ?life==1 line [worried] We are still here. | On est encore là.
-!eve ?life==1 say desiris [calm] DESIRIS | DESIRIS : Where should we be? | Où veux-tu qu'on soit ?
-!eve ?life==1 say desiris [smile] DESIRIS | DESIRIS : There were clothes in the cupboard. Yours fit you. Mine fit me. | Il y avait des habits dans l'armoire. Les tiens te vont. Les miens me vont.
-!eve ?life==1 say desiris [calm] DESIRIS | DESIRIS : Get up. I want strawberries. | Lève-toi. Je veux des fraises.
-!eve ?life==2 say desiris [calm] DESIRIS | DESIRIS : It is snowing. | Il neige.
-!eve ?life==2 line [surprised] Is it you? | C'est vous ?
-!eve ?life==2 say desiris [smile] DESIRIS | DESIRIS : No. It does it all by itself, here. | Non. Ici, ça tombe tout seul.
-!eve ?life==2 say desiris [calm] DESIRIS | DESIRIS : Take me to the lady with the wings. There is something I have to do. | Emmène-moi voir la dame aux ailes. J'ai quelque chose à faire.
-!eve ?life==3 say desiris [tired] DESIRIS | DESIRIS : You are late. The whole class is waiting for you. | Tu es en retard. Toute la classe t'attend.
-!eve ?life==3 line [smile] It is you who stopped the alarm. | C'est toi qui as éteint le réveil.
-!eve ?life==3 say desiris [smile] DESIRIS | DESIRIS : You were smiling. I waited for the end. | Tu souriais. J'ai attendu la fin.
-!eve ?life==4 say desiris [calm] DESIRIS | DESIRIS : There is a letter for me. | J'ai reçu une lettre.
-!eve ?life==4 line [calm] Is it good news? | Une bonne nouvelle ?
-!eve ?life==4 say desiris [sad] DESIRIS | DESIRIS : I will tell you at the sea. It is Sunday. | Je te dirai ça à la mer. C'est dimanche.
-!eve ?life==5 say desiris [surprised] DESIRIS | DESIRIS : You are still in bed? | Tu es encore au lit ?
-!eve ?life==5 line [worried] What time is it? | Il est quelle heure ?
-!eve ?life==5 say desiris [smile] DESIRIS | DESIRIS : The time at which everybody is on the beach but you. | L'heure où tout le monde est sur la plage, sauf toi.
-!eve ?life==7 say desiris [calm] DESIRIS | DESIRIS : She has made her bed. She never makes her bed. | Elle a fait son lit. Elle ne fait jamais son lit.
-!eve ?life==7 line [sad] It is today. | C'est aujourd'hui.
-!eve ?life==7 say desiris [tired] DESIRIS | DESIRIS : She said that we need not come down. | Elle a dit que ce n'était pas la peine de descendre.
-!eve ?life==7 line [calm] We are coming down. | On descend.
-!eve ?life==8 say desiris [calm] DESIRIS | DESIRIS : You took a long time to open your eyes. | Tu as mis longtemps à ouvrir les yeux.
-!eve ?life==8 line [shut] It was snowing. I was standing on a lake, and you were in front of me. | Il neigeait. J'étais debout sur un lac, et tu étais en face.
-!eve ?life==8 line [calm] You wanted to keep me there for ever. | Tu voulais me garder pour toujours.
-!eve ?life==8 wait .9
-!eve ?life==8 say desiris [smile] DESIRIS | DESIRIS : Well, that is done. | Eh bien, c'est fait.
-!eve ?life==8 wait 1.2
-!eve ?life==8 say desiris [calm] DESIRIS | DESIRIS : The weather is fine. Take me to see the fields. | Il fait beau. Emmène-moi voir les champs.
-!eve actor her gown 5.15 .70 270
-!eve pose her edge
-!eve wait 1.6
-!eve unseen her
-!eve stance nothing
-!eve clare 4.75 1.0 270
-!eve camera 7.8 .24 follow
-!eve wait .5
-!eve push desiris
-!eve bars 0
-!eve allow move
+?eve !told wait .6
+?eve !told ?life==1 think Her lips are still swollen. She plays all the same. | Elle a encore les lèvres gonflées. Elle joue quand même.
+?eve !told ?life==2 think She has put my gloves to dry with hers. | Elle a mis mes gants à sécher avec les siens.
+?eve !told ?life==3 think I have the key of the dojo in my pocket. I keep checking that it is there. | J'ai la clef du dojo dans la poche. Je vérifie tout le temps qu'elle y est.
+?eve !told ?life==4 think She has unpacked her suitcase. I had not even seen that it was packed. | Elle a défait sa valise. Je n'avais même pas vu qu'elle était faite.
+?eve !told ?life==5 think There is sand in the bed, in the piano, in the tea. | Il y a du sable dans le lit, dans le piano, dans le thé.
+?eve !told ?life==7 think Three cups on the table. I put one away. | Trois tasses sur la table. J'en range une.
+!woke wait .1
+!woke allow
+!woke bars 1
+!woke fade 0 0 0 1 0
+!woke stance away
+!woke actor her gown 6.02 .60 0
+!woke pose her abed
+!woke noshadow her
+!woke camera 4.6 .30 5.0 .5
+!woke wait .7
+!woke fade 0 0 0 0 1.8
+!woke wait 2.6
+!woke ?life==1 line [shut] ...The snow. The lake. | ...La neige. Le lac.
+!woke ?life==1 line [surprised] The ceiling. | Le plafond.
+!woke ?life==1 say desiris [smile] DESIRIS | DESIRIS : You slept for twelve hours. You snore. | Tu as dormi douze heures. Tu ronfles.
+!woke ?life==1 line [worried] We are still here. | On est encore là.
+!woke ?life==1 say desiris [calm] DESIRIS | DESIRIS : Where should we be? | Où veux-tu qu'on soit ?
+!woke ?life==1 say desiris [smile] DESIRIS | DESIRIS : There were clothes in the cupboard. Yours fit you. Mine fit me. | Il y avait des habits dans l'armoire. Les tiens te vont. Les miens me vont.
+!woke ?life==1 say desiris [calm] DESIRIS | DESIRIS : Get up. I want strawberries. | Lève-toi. Je veux des fraises.
+!woke ?life==2 say desiris [calm] DESIRIS | DESIRIS : It is snowing. | Il neige.
+!woke ?life==2 line [surprised] Is it you? | C'est vous ?
+!woke ?life==2 say desiris [smile] DESIRIS | DESIRIS : No. It does it all by itself, here. | Non. Ici, ça tombe tout seul.
+!woke ?life==2 say desiris [calm] DESIRIS | DESIRIS : Take me to the lady with the wings. There is something I have to do. | Emmène-moi voir la dame aux ailes. J'ai quelque chose à faire.
+!woke ?life==3 say desiris [tired] DESIRIS | DESIRIS : You are late. The whole class is waiting for you. | Tu es en retard. Toute la classe t'attend.
+!woke ?life==3 line [smile] It is you who stopped the alarm. | C'est toi qui as éteint le réveil.
+!woke ?life==3 say desiris [smile] DESIRIS | DESIRIS : You were smiling. I waited for the end. | Tu souriais. J'ai attendu la fin.
+!woke ?life==4 say desiris [calm] DESIRIS | DESIRIS : There is a letter for me. | J'ai reçu une lettre.
+!woke ?life==4 line [calm] Is it good news? | Une bonne nouvelle ?
+!woke ?life==4 say desiris [sad] DESIRIS | DESIRIS : I will tell you at the sea. It is Sunday. | Je te dirai ça à la mer. C'est dimanche.
+!woke ?life==5 say desiris [surprised] DESIRIS | DESIRIS : You are still in bed? | Tu es encore au lit ?
+!woke ?life==5 line [worried] What time is it? | Il est quelle heure ?
+!woke ?life==5 say desiris [smile] DESIRIS | DESIRIS : The time at which everybody is on the beach but you. | L'heure où tout le monde est sur la plage, sauf toi.
+!woke ?life==7 say desiris [calm] DESIRIS | DESIRIS : She has made her bed. She never makes her bed. | Elle a fait son lit. Elle ne fait jamais son lit.
+!woke ?life==7 line [sad] It is today. | C'est aujourd'hui.
+!woke ?life==7 say desiris [tired] DESIRIS | DESIRIS : She said that we need not come down. | Elle a dit que ce n'était pas la peine de descendre.
+!woke ?life==7 line [calm] We are coming down. | On descend.
+!woke ?life==8 say desiris [calm] DESIRIS | DESIRIS : You took a long time to open your eyes. | Tu as mis longtemps à ouvrir les yeux.
+!woke ?life==8 line [shut] It was snowing. I was standing on a lake, and you were in front of me. | Il neigeait. J'étais debout sur un lac, et tu étais en face.
+!woke ?life==8 line [calm] You wanted to keep me there for ever. | Tu voulais me garder pour toujours.
+!woke ?life==8 wait .9
+!woke ?life==8 say desiris [smile] DESIRIS | DESIRIS : Well, that is done. | Eh bien, c'est fait.
+!woke ?life==8 wait 1.2
+!woke ?life==8 say desiris [calm] DESIRIS | DESIRIS : The weather is fine. Take me to see the fields. | Il fait beau. Emmène-moi voir les champs.
+!woke actor her gown 5.15 .70 270
+!woke pose her edge
+!woke wait 1.6
+!woke unseen her
+!woke stance nothing
+!woke clare 4.75 1.0 270
+!woke camera 7.8 .24 follow
+!woke wait .5
+!woke push desiris
+!woke bars 0
+!woke allow move
+let woke 1
+?eve let told 1
 ?eve when talk bed
 use sleep
 end
@@ -129,7 +126,9 @@ build
 wear gown
 allow move
 clare 0 3.4 180
-gate 0 6.0 180 morning : Home | Chez nous
+gate 0 6.0 180 square : The square | La grande place
+gate 7.4 -15 -90 park : The park | Le parc
+gate 0 -38.2 0 lobby : The tower | La tour
 actor desiris wheel 0 2.6 180
 push desiris
 actor fruit citye -6.6 -1.5 90
@@ -154,7 +153,7 @@ wait .6
 think She laughed until she cried. I have never seen anybody so happy to be ill. | Elle a ri aux larmes. Je n'ai jamais vu quelqu'un d'aussi content d'être malade.
 bars 0
 let eve 1
-hint Home is behind you | La maison est derrière toi
+hint Home is in the tower, at the end of the market. The whole town is open | La maison est dans la tour, au bout du marché. Toute la ville est ouverte
 end
 !eve when talk flowers
 say flowers The flower seller | La fleuriste : You are new here? No? It's funny, I'd have said so. | Vous êtes nouvelles ? Non ? C'est drôle, j'aurais dit que si.
@@ -173,17 +172,30 @@ build
 snows .8
 wear gown
 allow move
-clare 0 -22.6 180
-gate 15.3 -20 -90 morning : Home | Chez nous
-actor desiris wheel 0 -23.4 180
+clare 0 5.4 180
+gate 0 7.6 180 back : The street | La rue
+gate 15.3 -20 -90 stalls : The market | Le marché
+gate -16.6 -4.15 90 tearoom : The tea room | Le salon de thé
+gate -16.6 -16.15 90 arcade : The arcade | La salle d'arcade
+gate 16.6 .15 -90 cinema : The cinema | Le cinéma
+actor desiris wheel 0 4.6 180
 push desiris
 actor guide cityb 6.6 -28.6 -60
 actor sitter cityd -9.0 -27.6 60
-camera 9.0 .15 follow 1.5
-wait .1
+camera 10.5 .10 follow 1.9
+let climbed 0
+!eve hint The museum is at the end of the square, behind the lady with the wings | Le musée est au fond de la place, derrière la dame aux ailes
+!eve !climbed when near 0 -24 5.5
 allow
 bars 1
-wait 1.4
+fade 0 0 0 1 .3
+wait .35
+clare 0 -22.6 180
+actor desiris wheel 0 -23.4 180
+push desiris
+camera 9.0 .15 follow 1.5
+fade 0 0 0 0 .4
+wait .9
 say desiris [calm] DESIRIS | DESIRIS : Stop here. Take your hands away. | Arrête-toi là. Enlève tes mains.
 line [worried] It is steep. And there is snow on it. | Ça monte. Et il y a de la neige.
 say desiris [calm] DESIRIS | DESIRIS : I know. I have been looking at it since the first day. | Je sais. Je la regarde depuis le premier jour.
@@ -218,7 +230,9 @@ bars 0
 allow move
 camera 9.0 .16 follow 1.5
 hint {walk}: go up to her | {walk} : monte la rejoindre
-near 0 -40.4 1.6
+let climbed 1
+end
+!eve ?climbed when near 0 -40.4 1.6
 allow
 bars 1
 clare .95 -40.6 235
@@ -241,7 +255,8 @@ bars 0
 let eve 1
 allow move
 camera 9.0 .16 follow 1.5
-hint Home is on the right, after the lady with the wings | La maison est à droite, après la dame aux ailes
+hint Home: under the arch on the right, the market, then the tower | La maison : sous l'arche à droite, le marché, puis la tour
+end
 when talk guide
 say guide The guide | La guide : Nobody ever goes up alone in the snow. I was counting with you. | Personne ne monte seul quand il neige. Je comptais avec vous.
 end
@@ -256,7 +271,7 @@ build
 wear gown
 allow move
 clare 2.3 1.45 270
-gate 3.95 1.45 -90 morning : Home | Chez nous
+gate 3.95 1.45 -90 back : The street | La rue
 actor desiris wheel 1.7 1.45 270
 push desiris
 actor sensei sensei 2.7 -2.6 -60
@@ -359,9 +374,9 @@ place day4 pier THE PIER | LA JETÉE
 build
 wear gown
 allow move
-clare 0 -18.6 180
-gate 0 -15.4 180 morning : Home | Chez nous
-actor desiris wheel 0 -19.4 180
+clare 0 -5.8 180
+gate 0 -3.0 180 beach : The beach | La plage
+actor desiris wheel 0 -6.6 180
 push desiris
 actor angler cityd 1.5 -26.4 70
 actor runs citye -1.3 -22 180
@@ -411,7 +426,8 @@ build
 wear gown
 allow move
 clare 0 6.2 180
-gate 0 8.0 180 morning : Home | Chez nous
+gate 0 8.0 180 park : The park | Le parc
+gate -13.2 5.6 90 pier : The pier | La jetée
 actor desiris wheel 0 5.4 180
 push desiris
 actor cashier cityb 0 -3.0 0
@@ -436,7 +452,7 @@ clare .62 -1.55 275
 camera 5.6 .13 0 -1.9 -.1
 fade 0 0 0 0 .5
 wait 1.4
-say cashier [smile] The lady at the till | La caissière : Ten years that I have been running after you two. "Miss! Your things!" | Dix ans que je vous cours après. « Mademoiselle ! Vos affaires ! »
+say cashier [smile] The lady at the till | La caissière : Ten years that I have been running after you two. "Miss! Your things!" | Ça fait dix ans que je vous cours après, mademoiselle, avec vos affaires !
 say cashier [calm] The lady at the till | La caissière : Clarisse Martin. Deborah Lambert. This time, have you got everything? | Clarisse Martin. Deborah Lambert. Cette fois, vous n'oubliez rien ?
 wait .6
 line [surprised] ...The rings. | ...Les bagues.
@@ -573,6 +589,8 @@ camera 7.8 .24 follow
 stance nothing
 add life 1
 let eve 0
+let woke 0
+let told 0
 let age 3
 go morning
 end
@@ -584,7 +602,10 @@ build
 wear gown
 allow move
 clare 0 -4.0 0
-gate 0 -6.0 0 morning : Lift: 7th floor | Ascenseur : 7e étage
+gate 0 4.2 180 stalls : The market | Le marché
+gate -4 -6.0 0 corridor : Lift: 7th floor | Ascenseur : 7e étage
+gate 0 -6.0 0 buffet : Lift: 12th floor, the buffet | Ascenseur : 12e étage, le buffet
+gate 4 -6.0 0 roof : Lift: the roof | Ascenseur : le toit
 actor desiris wheel 0 -3.2 0
 push desiris
 actor waits cityb -3.2 -3.6 120
@@ -636,6 +657,7 @@ build
 wear gown
 allow move
 clare 0 2.2 180
+gate 0 7.6 180 park : The park | Le parc
 actor desiris wheel 0 1.4 180
 push desiris
 camera 10.0 .09 follow 1.6
@@ -683,10 +705,11 @@ explore
 # every evening before that one: the bed, or this
 place roadout outskirts THE END OF THE ROAD | LE BOUT DE LA ROUTE
 build
+?life==2 snows .8
 wear gown
 allow move
 clare 0 5.2 180
-gate 0 7.6 180 morning : Home | Chez nous
+gate 0 7.6 180 park : The park | Le parc
 actor desiris wheel 0 4.4 180
 push desiris
 camera 10.5 .09 follow 1.6

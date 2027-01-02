@@ -35,7 +35,7 @@ SOL_BIN  := build/solstice
 SOL_WOBJ := $(SOL_SRC:src/%.cpp=build/obj-wasm/%.o)
 SOL_WCXX := -std=c++17 -O2 -ffp-contract=off -sUSE_SDL=2
 # The third package, solstice.town.data: the white city, its voices, and the life they may have there
-TOWN := vo_* cla[123]_* deb[123]_* close[ab]_* city?_* wheel*_* gown_*
+TOWN := vo_* cla[123]_* deb[123]_* debn[123]_* carry* afloat* eats* close[ab]_* city?_* wheel*_* gown_*
 SOL_WASM := $(SOL_WCXX) -sMIN_WEBGL_VERSION=2 -sMAX_WEBGL_VERSION=2 \
             -sINITIAL_MEMORY=268435456 -sALLOW_MEMORY_GROWTH=1 -sSTACK_SIZE=1048576 \
             --preload-file art/solstice --exclude-file '*/face_*' --exclude-file '*/arc_*' $(foreach g,$(TOWN),--exclude-file '*/$(g)') --preload-file src/levels/solstice \
@@ -190,7 +190,7 @@ balance: $(SOL_BIN)
 # Where the time of a picture goes, place by place, in milliseconds (ARGS="--only 7,8"): 16.7 is 60 pictures a second. Alone on the computer, or the numbers are wrong
 speed: $(SOL_BIN)
 	python3 scripts/speed.py $(ARGS)
-test-solstice: $(SOL_CHAPTERS:%=test-solstice-%) test-end-solstice-1 test-end-solstice-2 test-end-solstice-3 test-places-solstice test-side-solstice test-door-solstice test-telly-solstice test-mill-solstice test-life-solstice test-third-solstice test-late-solstice test-crown-solstice test-memory-solstice test-sound-solstice test-cat-solstice test-beside-solstice test-marks-solstice
+test-solstice: $(SOL_CHAPTERS:%=test-solstice-%) test-end-solstice-1 test-end-solstice-2 test-end-solstice-3 test-places-solstice test-side-solstice test-door-solstice test-telly-solstice test-mill-solstice test-life-solstice test-years-solstice test-third-solstice test-late-solstice test-crown-solstice test-memory-solstice test-sound-solstice test-cat-solstice test-beside-solstice test-marks-solstice
 	@echo "Solstice: every chapter can be finished"
 
 # The duel with Desiris is meant to be lost a few times: what is tested is that it ends.
@@ -314,6 +314,14 @@ test-place-solstice-%: $(SOL_BIN)
 	@SOL_BOT=1 SOL_PLACE=$(subst -g,,$(subst +,,$*)) SOL_VARS="$(if $(findstring +,$*),$(SOL_LATER))$(if $(findstring -g,$*),sees=1;)" SOL_SHOTS=$(TEST_DIR)/solstice/place-$* SOL_TIME=400 SOL_EVERY=15 SOL_W=640 ./$(SOL_BIN) > $(TEST_DIR)/solstice/place-$*.log 2>&1
 	@grep "^PLACE\|^GAME\|story:\|world:" $(TEST_DIR)/solstice/place-$*.log; tail -1 $(TEST_DIR)/solstice/place-$*.log
 	@grep -q "finished=1 gl=0" $(TEST_DIR)/solstice/place-$*.log && ! grep -q "cannot reach\|GAME lost\|story:\|world:\|too many sheets" $(TEST_DIR)/solstice/place-$*.log
+
+# The same town in later years (a whole life, life.txt): everybody is spoken to and every door tried, three years later, ten, and thirty.
+SOL_TOWN := corridor lobby stalls square park beach pier roof buffet dojo museum tearoom cinema arcade party cafe photo hifi bakery optic toys laundry ramen hair
+test-years-solstice: $(foreach y,1 2 3 4 5 7,$(SOL_TOWN:%=test-year-solstice-$(y)@%))
+test-year-solstice-%: $(SOL_BIN)
+	@mkdir -p $(TEST_DIR)/solstice/years
+	@SOL_BOT=1 SOL_PLACE=$(word 2,$(subst @, ,$*)) SOL_VARS="life=$(word 1,$(subst @, ,$*));age=$(if $(filter 7@%,$*),3,$(if $(filter 4@% 5@%,$*),2,1));eve=1;woke=1;told=1;lesson=1;ate=1;has_id_a=1;has_id_b=1;$(if $(filter-out 1@% 2@%,$*),$(shell awk '/^.life==3 let/{printf "%s=%s;",$$3,$$4}' src/levels/solstice/world.txt))" SOL_SHOTS=$(TEST_DIR)/solstice/years SOL_TIME=300 SOL_EVERY=9999 SOL_W=320 ./$(SOL_BIN) > "$(TEST_DIR)/solstice/years/$*.log" 2>&1
+	@grep -q "finished=1 gl=0" "$(TEST_DIR)/solstice/years/$*.log" && ! grep "cannot reach\|has no face\|story:\|world:\|too many sheets" "$(TEST_DIR)/solstice/years/$*.log"
 
 SOL_SIDE_LONG_8 := 800   # there are many doors in the White City
 # Through every gate of a chapter, back again, and on to the end of it.

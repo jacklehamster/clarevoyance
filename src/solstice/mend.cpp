@@ -13,6 +13,7 @@ using namespace st;
 namespace sol {
 const int   MENDS_FROM = 1, MENDS_TO = 2, STITCHES = 2;
 const float SEW_NEAR = 1.55f, SITS = .70f, STITCH = .80f, RISES = .55f, SEW_FPS = 8, PILLAR_NEAR = 4.6f;       // how near; seconds before the first stitch, between two, after the last
+const int   GIVES_UP = 600;      // ticks: the bot, on its way to a knot
 const float NOTE[] = {1, 1.25f, 1.5f, 2, 2.5f};
 
 bool Director::mends() const { return chapter >= MENDS_FROM && chapter <= MENDS_TO && !w.cat.on; }
@@ -36,6 +37,7 @@ bool Director::mendBot(Keys& k) {   // the bot sews whenever it comes by
     if (mend.on) { k.in = Input(); return true; } if (!mends() || w.p.hp >= hpMax || w.foes() || inRule) return false; if (knotNear()) { k.in = Input(); k.in.strike = true; return true; }
     if (w.nDecks && w.p.st == P_FREE) for (const Thing& t : things) if (t.kind == TH_REST && !t.done && t.name.empty()) { const float d = std::hypot(t.x - w.p.x, t.z - w.p.z), up = restHeight(t) - deckY;      // one on a pillar: one leap aside, from the storey below
         if (up > -.1f && up < STOREY * 1.1f && d < PILLAR_NEAR) { k.in = Input(); k.in.mx = (t.x - w.p.x) / std::max(d, .01f); k.in.mz = (t.z - w.p.z) / std::max(d, .01f); if (up > .5f && w.p.dashCd > 0) k.in = Input(); else k.in.dash = up > .5f; return true; } }
+    if (waitFor == W_EXPLORE && !w.nDecks) for (Thing& t : things) if (t.kind == TH_REST && !t.done && t.name.empty() && std::hypot(t.x - w.p.x, t.z - w.p.z) < 9 && t.tries < GIVES_UP) { t.tries++; bool leap = false; k.in = Input(); if (route(t.x, t.z, SEW_NEAR * .8f, k.in, leap)) { k.in.dash = leap; return true; } }   // round the corners; if it cannot be reached, never mind
     if (waitFor == W_REACH) for (const Thing& t : things) if (t.kind == TH_REST && !t.done && t.name.empty() && std::hypot(t.x - w.p.x, t.z - w.p.z) < 9) { k.in.mx = clamp(t.x - w.p.x, -1, 1); k.in.mz = clamp(t.z - w.p.z, -1, 1); return true; } return false; }
 
 void Director::mendDraws(Sprite& s) const {

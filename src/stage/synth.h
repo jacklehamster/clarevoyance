@@ -20,6 +20,7 @@ void synthMood(float intensity, float muffle);        // 0 calm .. 1 battle; muf
 void synthSfx(int s, float gain = 1, float pan = 0, float pitch = 1);
 void synthFlat(float level);                           // one long note, as long as it is asked for: a heart that has stopped, on a machine
 void synthDin(int din, float level = 1);               // it replaces the music there; level 0..1
+void synthEase(float k);                                  // how much at home she is in that town, 0 to 1: what is strange behind its noises goes away, slowly
 void synthBusk(int who, float gain, float pan);        // somebody plays in the street, over there: 0 a guitar, 1 a violin, 2 an electric piano; to be said again at each tick, louder as one comes nearer
 void synthDread(float level);                         // the night around her: a low thread of sound, wood that creaks, and the music farther away; 0..1
 void synthRoll(float speed);                           // a wheelchair, in units a second; to be said again at each tick

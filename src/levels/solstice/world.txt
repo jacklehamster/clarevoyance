@@ -971,6 +971,16 @@ actor waitress cityc -1.2 -4.28 0
 actor guest cityd -3.72 -.85 90
 actor guest2 citya -1.9 2.5 200
 camera 7.6 .27 follow
+# years later (life.txt): they get older too
+?life>=7 when talk waitress
+say waitress The waitress | La serveuse : Two hot chocolates, and nobody puts sugar in them any more. I have noticed. | Deux chocolats chauds, et plus personne n'y met de sucre. J'ai remarqué.
+end
+?life>=3 when talk waitress
+say waitress The waitress | La serveuse : The table by the window. I have put your names on it: people were sitting there. | La table près de la fenêtre. J'ai mis vos noms dessus : des gens s'y asseyaient.
+end
+?life>=4 when talk guest2
+say guest2 A customer | Un client : She came. She is late for everything else. | Elle est venue. Elle est en retard pour tout le reste.
+end
 ?hadtea when talk waitress
 say waitress The waitress | La serveuse : Two more hot chocolates? Sit down, I'll bring them. | Encore deux chocolats chauds ? Asseyez-vous, je vous les apporte.
 end
@@ -1005,6 +1015,13 @@ actor desiris wheel 1.7 1.45 270
 push desiris
 actor photographer citya -2.6 -4.22 0
 camera 7.6 .27 follow
+# years later (life.txt): they get older too
+?life>=7 when talk photographer
+say photographer The photographer | Le photographe : I have forty pictures of you two. On every one of them, one of you is looking at the other. | J'ai quarante photos de vous deux. Sur toutes, il y en a une qui regarde l'autre.
+end
+?life>=3 when talk photographer
+say photographer The photographer | Le photographe : The same time next year? I keep the date, now. | Même date l'an prochain ? Je la bloque, maintenant.
+end
 when talk photographer
 say photographer The photographer | Le photographe : Ah, there you are! Your picture is ready. The one from last summer. | Ah, vous voilà ! Votre photo est prête. Celle de l'été dernier.
 bars 1
@@ -1185,6 +1202,13 @@ push desiris
 actor crumb cityc -1.5 -4.12 0
 actor early cityd -2.2 .55 250
 camera 7.6 .27 follow
+# years later (life.txt): they get older too
+?life>=7 when talk crumb
+say crumb The baker | La boulangère : The melon bun. I cut it in two, it is easier for the teeth. | Le pain melon. Je vous l'ai coupé en deux, c'est mieux pour les dents.
+end
+?life>=3 when talk crumb
+say crumb The baker | La boulangère : Five to seven. I had put it aside at half past six. | Sept heures moins cinq. Je l'avais mis de côté à six heures et demie.
+end
 !has_bun !ate_bun when talk crumb
 say crumb The baker | La boulangère : Good morning, Clarisse! Your melon bun. I always keep one for you. | Bonjour, Clarisse ! Votre pain melon. Je vous en garde toujours un.
 line [doubt] Why me? | Pourquoi moi ?
@@ -1218,6 +1242,13 @@ push desiris
 actor lens citya -.2 -4.05 0
 actor squint citye -2.2 -2.35 0
 camera 7.6 .27 follow
+# years later (life.txt): they get older too
+?life>=3 when talk lens
+say lens The optician | L'opticien : The last line? Everybody cheats. They learn it by heart while they wait. | La dernière ligne ? Tout le monde triche. Ils l'apprennent en attendant.
+end
+?life>=3 when talk squint
+say squint A boy with glasses | Un garçon à lunettes : I am first in my class. It is the owl. | Je suis premier de ma classe. C'est le hibou.
+end
 !sees when talk lens
 say lens The optician | L'opticien : Mrs Lambert! Your order has been ready since Tuesday. | Madame Lambert ! Votre commande est prête depuis mardi.
 say desiris [calm] DESIRIS WINTER | DESIRIS WINTER : I have ordered nothing. | Je n'ai rien commandé.
@@ -1265,6 +1296,19 @@ actor whistle cityd 2.8 -4.1 0
 actor wants citye .5 -1.2 230
 size wants .74
 camera 7.6 .27 follow
+# years later (life.txt): they get older too
+?life>=7 when talk whistle
+say whistle The toy seller | Le marchand de jouets : People buy them for themselves, now. I wrap them up all the same. | Les gens en achètent pour eux, maintenant. Je fais quand même un paquet.
+end
+?life>=3 when talk whistle
+say whistle The toy seller | Le marchand de jouets : The old series? I have found one boar. I do not sell it. It watches over the shop. | La vieille série ? J'ai retrouvé un sanglier. Je ne le vends pas. Il garde la boutique.
+end
+?life>=4 when talk wants
+say wants Somebody with a horse | Quelqu'un avec un cheval : I had my year. I was twenty. I got the horse. | Je l'ai eue, mon année sage. J'avais vingt ans. J'ai eu le cheval.
+end
+?life>=3 when talk wants
+say wants A child | Un enfant : I got as far as March. | Je suis arrivée jusqu'en mars.
+end
 when near -1.4 -.6 1.6
 !toysaw bars 1
 !toysaw line [surprised] A boar. And a bear. | Un sanglier. Et une ourse.
@@ -1290,6 +1334,39 @@ say wants A child | Un enfant : A year. I start again every Monday. | Un an. Je 
 end
 explore
 
+# She gets better, from one morning to the next (the user: "au dojo, Clarisse devient meilleure"): one blow in three, the next day two, then all of them; then she teaches; then two at once; then somebody else has the key
+block djin
+fade 0 0 0 1 .4
+wait .5
+push nothing
+stance away
+actor desiris wheel 2.35 .55 250
+actor pupil pupil -2.9 -2.5 70
+actor pupil2 pupil -3.1 -.7 95
+actor sensei sensei -.72 -1.7 90
+actor her gi .72 -1.7 270
+camera 4.6 .13 0 -1.6 0
+fade 0 0 0 0 .5
+wait .7
+end
+block djout
+wait .8
+fade 0 0 0 1 .4
+wait .5
+gone her
+gone tom
+stance nothing
+clare .9 -1.2 325
+actor sensei sensei .3 -2.9 0
+actor pupil pupil -2.2 -1.7 70
+actor pupil2 pupil -2.6 -.1 90
+actor desiris wheel .5 -1.7 325
+push desiris
+camera 7.6 .27 follow
+fade 0 0 0 0 .5
+bars 0
+end
+
 place dojo dojo THE DOJO | LE DOJO
 build
 wear gown
@@ -1298,14 +1375,321 @@ clare 2.3 1.45 270
 gate 3.95 1.45 -90 back : The street | La rue
 actor desiris wheel 1.7 1.45 270
 push desiris
-actor sensei sensei .3 -2.9 0
+!life>=7 actor sensei sensei .3 -2.9 0
+?life>=7 actor tom pupil .3 -2.9 0
 actor pupil pupil -2.2 -1.7 70
 size pupil .76
+?life>=3 size pupil .9
+?life>=4 size pupil 1
 actor pupil2 pupil -2.6 -.1 90
 size pupil2 .72
 actor parent cityb -3.6 1.6 80
 camera 7.6 .27 follow
-!lesson when talk sensei
+# the days of life.txt
+?lesson ?life==1 !dj1 when talk sensei
+bars 1
+say sensei The teacher | Le maître : Again? | Encore ?
+use djin
+pose sensei bow
+pose her bow
+wait 1.1
+pose sensei guard
+pose her guard
+wait .7
+move sensei -.36 -1.7 4 back
+pose sensei strike
+sfx whoosh
+wait .16
+pose her block
+sfx mat
+wait .7
+move sensei -.72 -1.7 3 back
+pose sensei guard
+pose her guard
+wait .45
+move sensei -.36 -1.7 4 back
+pose sensei strike
+sfx whoosh
+wait .16
+pose her block
+sfx mat
+wait .6
+move sensei -.72 -1.7 3 back
+pose sensei guard
+pose her guard
+wait .45
+move sensei -.36 -1.7 4 back
+pose sensei strike
+sfx whoosh
+wait .12
+sfx mat
+shake .25
+pose her hurt
+move her 1.15 -1.7 3
+wait .5
+move sensei -.72 -1.7 3 back
+pose sensei guard
+wait .45
+pose her sat
+sfx mat
+wait .6
+pose sensei idle
+say sensei The teacher | Le maître : Two out of three. The first time, it was one. | Deux sur trois. La première fois, c'était un.
+let dj1 1
+use djout
+end
+?lesson ?life==2 !dj2 when talk sensei
+bars 1
+say sensei The teacher | Le maître : Faster, this time. | Plus vite, cette fois.
+use djin
+pose sensei bow
+pose her bow
+wait 1.1
+pose sensei guard
+pose her guard
+wait .7
+move sensei -.36 -1.7 4 back
+pose sensei strike
+sfx whoosh
+wait .13
+pose her block
+sfx mat
+wait .4
+move sensei -.72 -1.7 3 back
+pose sensei guard
+pose her guard
+wait .45
+move sensei -.36 -1.7 4 back
+pose sensei strike
+sfx whoosh
+wait .11
+pose her dodge
+sfx step
+wait .3
+move sensei -.72 -1.7 3 back
+pose sensei guard
+pose her guard
+wait .45
+move sensei -.36 -1.7 4 back
+pose sensei strike
+sfx whoosh
+wait .10
+pose her block
+sfx mat
+wait .3
+move sensei -.72 -1.7 3 back
+pose sensei guard
+pose her guard
+wait .45
+move sensei -.34 -1.7 6 back
+pose sensei strike
+sfx whoosh
+wait .10
+pose her dodge
+sfx step
+wait .2
+move her .46 -1.7 5
+pose her strike
+sfx whoosh
+wait 1.3
+pose sensei idle
+pose her idle
+say sensei The teacher | Le maître : All of them. And you no longer look at my shoulders. | Tous. Et tu ne regardes plus mes épaules.
+let dj2 1
+use djout
+end
+?life==4 !dj4 when talk sensei
+bars 1
+say sensei The teacher | Le maître : They are ready. I shall sit down. | Ils sont prêts. Moi, je m'assieds.
+use djin
+actor sensei sensei -3.5 1.2 110
+actor pupil pupil -1.5 -2.5 90
+actor tom pupil -1.3 -1.6 90
+actor pupil2 pupil -1.5 -.7 90
+pose pupil bow
+pose tom bow
+pose pupil2 bow
+pose her bow
+wait 1.2
+pose pupil guard
+pose tom guard
+pose pupil2 guard
+pose her guard
+wait 1.0
+pose her strike
+sfx whoosh
+wait .7
+pose her guard
+wait .4
+pose pupil strike
+pose tom strike
+pose pupil2 strike
+sfx whoosh
+wait .9
+pose pupil guard
+pose tom guard
+pose pupil2 guard
+wait .6
+pose her block
+sfx step
+wait .7
+pose her strike
+sfx whoosh
+wait .8
+pose her guard
+wait .3
+pose pupil strike
+pose tom strike
+pose pupil2 strike
+sfx whoosh
+wait 1.0
+pose pupil bow
+pose tom bow
+pose pupil2 bow
+pose her bow
+wait 1.2
+say sensei The teacher | Le maître : I have nothing left to do here. I bring the tea. | Je n'ai plus rien à faire ici. J'apporte le thé.
+let dj4 1
+use djout
+end
+?life==5 !dj5 when talk sensei
+bars 1
+say sensei The teacher | Le maître : Two against one. Tom, on the other side. | À deux contre une. Tom, de l'autre côté.
+use djin
+actor her gi 0 -1.7 270
+actor sensei sensei -1.10 -1.7 90
+actor tom pupil 1.10 -1.7 270
+pose sensei guard
+pose tom guard
+pose her guard
+wait .9
+actor her gi 0 -1.7 270
+pose her guard
+move sensei -.66 -1.7 5 back
+pose sensei strike
+sfx whoosh
+wait .13
+pose her block
+sfx mat
+wait .35
+move sensei -1.10 -1.7 4 back
+pose sensei guard
+wait .25
+actor her gi 0 -1.7 90
+pose her guard
+move tom .66 -1.7 5 back
+pose tom strike
+sfx whoosh
+wait .12
+pose her block
+sfx mat
+wait .3
+move tom 1.10 -1.7 4 back
+pose tom guard
+wait .25
+actor her gi 0 -1.7 270
+pose her guard
+move sensei -.66 -1.7 5 back
+pose sensei strike
+sfx whoosh
+wait .11
+pose her dodge
+sfx step
+wait .25
+move sensei -1.10 -1.7 4 back
+pose sensei guard
+wait .25
+actor her gi 0 -1.7 90
+pose her guard
+move tom .66 -1.7 5 back
+pose tom strike
+sfx whoosh
+wait .10
+pose her block
+sfx mat
+wait .3
+move tom 1.10 -1.7 4 back
+pose tom guard
+wait .25
+pose her strike
+sfx whoosh
+wait 1.3
+pose her idle
+pose tom idle
+pose sensei idle
+say tom [smile] Tom | Tom : Even two of us! | Même à deux !
+say sensei The teacher | Le maître : Ten years ago, she was waiting to see it coming. | Il y a dix ans, elle attendait de le voir venir.
+let dj5 1
+use djout
+end
+?life>=7 !dj7 when talk tom
+bars 1
+say tom [calm] Tom | Tom : Sit down, Clarisse. Look at him. He started on Thursday. | Asseyez-vous, Clarisse. Regardez-le. Il a commencé jeudi.
+fade 0 0 0 1 .4
+wait .5
+push nothing
+clare 1.9 .45 250
+actor desiris wheel 2.6 -.25 250
+actor tom pupil .62 -1.7 270
+actor pupil2 pupil -.62 -1.7 90
+camera 4.6 .13 .2 -1.5 0
+fade 0 0 0 0 .5
+wait .8
+pose tom bow
+pose pupil2 bow
+wait 1.1
+pose tom guard
+pose pupil2 guard
+wait .8
+move pupil2 -.30 -1.7 4 back
+pose pupil2 strike
+sfx whoosh
+wait .7
+move pupil2 -.62 -1.7 3 back
+pose pupil2 guard
+wait .6
+move pupil2 -.22 -1.7 6 back
+pose pupil2 strike
+sfx whoosh
+wait .14
+sfx mat
+shake .2
+move tom 1.05 -1.7 3 back
+wait 1.0
+pose tom idle
+pose pupil2 idle
+say tom [calm] Tom | Tom : ...He touched me. | ...Il m'a touché.
+wait .7
+think He is smiling with all his teeth. I know that smile. | Il sourit de toutes ses dents. Je connais ce sourire.
+wait .5
+fade 0 0 0 1 .4
+wait .5
+clare .9 -1.2 325
+actor tom pupil .3 -2.9 0
+actor pupil2 pupil -2.6 -.1 90
+actor desiris wheel .5 -1.7 325
+push desiris
+camera 7.6 .27 follow
+fade 0 0 0 0 .5
+bars 0
+let dj7 1
+end
+?life>=7 when talk tom
+say tom [smile] Tom | Tom : The key is still yours. I only borrow it. | La clef est toujours à vous. Je ne fais que l'emprunter.
+end
+!life>=7 ?life>=4 when talk sensei
+say sensei The teacher | Le maître : Thursday. I shall bring the tea. | Jeudi. J'apporterai le thé.
+end
+!life>=7 ?life>=3 when talk sensei
+say sensei The teacher | Le maître : I no longer correct you. I only watch. | Je ne te corrige plus. Je regarde, c'est tout.
+end
+?life>=3 when talk pupil
+say pupil A pupil | Un élève : I have the brown belt. The stains don't show. | J'ai la ceinture marron. Les taches ne se voient pas.
+end
+?life>=3 when talk parent
+say parent A mother | Une maman : He teaches his little sister. She wins. | Il apprend à sa petite sœur. C'est elle qui gagne.
+end
+!life>=7 !lesson when talk sensei
 bars 1
 say sensei The teacher | Le maître : Clarisse. You missed two Thursdays. Your clothes are where you left them. | Clarisse. Tu as manqué deux jeudis. Ta tenue est là où tu l'as laissée.
 fade 0 0 0 1 .5
@@ -1449,7 +1833,7 @@ camera 7.6 .27 follow
 fade 0 0 0 0 .7
 bars 0
 end
-?lesson when talk sensei
+!life>=7 ?lesson when talk sensei
 say sensei The teacher | Le maître : The shoulders. They always say it first. | Les épaules. Elles le disent toujours en premier.
 end
 when talk pupil
@@ -1472,6 +1856,16 @@ push desiris
 actor sock citya .7 -2.6 200
 actor folds cityc -3.3 -1.1 270
 camera 7.6 .27 follow
+# years later (life.txt): they get older too
+?life>=7 when talk folds
+say folds The lady of the laundry | La dame de la laverie : I still find socks behind number four. I have a whole drawer of them. | Je trouve encore des chaussettes derrière la quatre. J'en ai un tiroir plein.
+end
+?life>=3 when talk folds
+say folds The lady of the laundry | La dame de la laverie : The red scarf? By hand. I remember. | L'écharpe rouge ? À la main. Je m'en souviens.
+end
+?life>=3 when talk sock
+say sock A man with two socks | Un homme avec deux chaussettes : Since then, I buy them one at a time. | Depuis, je les achète une par une.
+end
 !redscarf when talk folds
 say folds The lady of the laundry | La dame de la laverie : Mrs Lambert! Your scarf has been here since the winter. I washed it by hand. The stain is gone. | Madame Lambert ! Votre écharpe est là depuis l'hiver. Je l'ai lavée à la main. La tache est partie.
 line [doubt] What stain? | Quelle tache ?
@@ -1519,6 +1913,16 @@ actor broth chef .95 -3.02 0
 actor slurp citye -4.1 -.7 80
 actor alone cityd -1.9 .9 270
 camera 7.6 .27 follow
+# years later (life.txt): they get older too
+?life>=7 when talk broth
+say broth The cook | Le cuisinier : Two halves. At our age, two halves make one. | Deux moitiés. À notre âge, deux moitiés, ça fait un.
+end
+?life>=3 when talk broth
+say broth The cook | Le cuisinier : Two of the usual! The box for eleven o'clock is already on the counter. | Deux comme d'habitude ! La boîte de onze heures est déjà sur le comptoir.
+end
+?life>=4 when talk alone
+say alone A customer | Un client : I come with somebody, now. He is parking. | Je viens avec quelqu'un, maintenant. Il arrive.
+end
 !ate when talk broth
 bars 1
 say broth The cook | Le cuisinier : Two of the usual! Extra egg for one, and no onions for the other. Sit down, it is hot. | Deux comme d'habitude ! Un œuf en plus pour l'une, et pas d'oignons pour l'autre. Asseyez-vous, c'est chaud.
@@ -1641,6 +2045,16 @@ push desiris
 actor scissors cityb .2 -2.7 200
 actor curls cityc 2.55 -1.9 240
 camera 7.6 .27 follow
+# years later (life.txt): they get older too
+?life>=7 when talk scissors
+say scissors The hairdresser | La coiffeuse : White suits you both. I have nothing left to sell you. | Le blanc vous va bien, à toutes les deux. Je n'ai plus rien à vous vendre.
+end
+?life>=4 when talk scissors
+say scissors The hairdresser | La coiffeuse : At last, I was allowed to cut something! Ten years that I had been waiting. | J'ai enfin eu le droit de couper quelque chose ! Dix ans que j'attendais.
+end
+?life>=3 when talk scissors
+say scissors The hairdresser | La coiffeuse : I have lost again. I can see it from here. | J'ai encore perdu. Je le vois d'ici.
+end
 when near -.9 -2.4 1.3
 !mirror think In the mirror I look tired. I did not know that one could be tired in a dream. | Dans le miroir, j'ai l'air fatiguée. Je ne savais pas qu'on pouvait être fatiguée dans un rêve.
 let mirror 1
@@ -1671,10 +2085,26 @@ gate 3.95 1.45 -90 square : The square | La grande place
 actor desiris wheel 1.7 1.45 270
 push desiris
 actor steeps cityc -2.2 -4.3 0
-actor rose granny .25 -.35 200
+!life>=7 actor rose granny .25 -.35 200
 actor writes cityb -3.5 .2 70
 camera 7.6 .27 follow
-?has_glasses when talk rose
+# years later (life.txt): they get older too
+!life>=7 ?life>=3 when talk rose
+say rose Mrs Rose | Madame Rose : I can hear you from here, when you quarrel in the square. Keep it up. | Je vous entends d'ici, quand vous vous disputez sur la place. Continuez.
+end
+?life>=7 when talk steeps
+say steeps The tea lady | La dame du thé : Mrs Rose's table is free. You may sit down. She would have liked that. | La table de Madame Rose est libre. Asseyez-vous. Ça lui aurait plu.
+end
+?life>=3 when talk steeps
+say steeps The tea lady | La dame du thé : The one for when one does not know. I know. | Celui pour quand on ne sait pas. Je sais.
+end
+?life>=4 when talk writes
+say writes Somebody who writes | Quelqu'un qui écrit : It is finished. They go home. I do not say where. | C'est fini. Elles rentrent chez elles. Je ne dis pas où.
+end
+?life>=3 when talk writes
+say writes Somebody who writes | Quelqu'un qui écrit : I have kept both endings. I can't choose. | J'ai gardé les deux fins. Je n'arrive pas à choisir.
+end
+!life>=7 ?has_glasses when talk rose
 line [calm] Mrs Rose? You left these at the optician's. | Madame Rose ? Vous avez oublié ça chez l'opticien.
 let has_glasses 0
 let rosy 1
@@ -1682,12 +2112,12 @@ say rose Mrs Rose | Madame Rose : My eyes! Let me look at you... Oh. You are the
 say desiris [cold] DESIRIS WINTER | DESIRIS WINTER : We do not quarrel. She is wrong, and I say so. | Nous ne nous disputons pas. Elle se trompe, et je le lui dis.
 say rose Mrs Rose | Madame Rose : My husband and I did it for fifty-one years. Keep it up. It is a good sign. | Mon mari et moi, on a fait ça pendant cinquante et un ans. Continuez. C'est bon signe.
 end
-!has_glasses !rosy when talk rose
+!life>=7 !has_glasses !rosy when talk rose
 say rose Mrs Rose | Madame Rose : The news is very strange today. Everything seems to be upside down. | Les nouvelles sont bien étranges, aujourd'hui. Tout a l'air à l'envers.
 line [doubt] Your newspaper is upside down. | C'est votre journal qui est à l'envers.
 say rose Mrs Rose | Madame Rose : Ah! I must have left my glasses at the optician's. In the street, just after the bakery. | Ah ! J'ai dû oublier mes lunettes chez l'opticien. Dans la rue, un peu après la boulangerie.
 end
-!has_glasses ?rosy when talk rose
+!life>=7 !has_glasses ?rosy when talk rose
 say rose Mrs Rose | Madame Rose : I can read again! It is all bad news. But what pretty letters. | Je peux lire de nouveau ! Rien que des mauvaises nouvelles. Mais quelles jolies lettres.
 end
 when talk steeps
@@ -1775,6 +2205,16 @@ murmur 132 [sad] When you are eighty, I shall still be here, behind you. | Quand
 !arc bars 0
 !arc hint {strike} in front of a machine: play | {strike} devant une machine : jouer
 let arc 1
+# years later (life.txt): they get older too
+?life>=7 when talk token
+say token The man with the tokens | L'homme aux jetons : Nobody knows how to repair them any more. So they beep for nothing, and I let them. | Plus personne ne sait les réparer. Alors elles sonnent pour rien, et je les laisse.
+end
+?life>=3 when talk token
+say token The man with the tokens | L'homme aux jetons : You still owe me for that Friday. | Vous me devez toujours le vendredi de l'autre fois.
+end
+?life>=4 when talk champ
+say champ A champion | Un champion : I still have the record. Nobody else has tried. | J'ai toujours le record. Personne d'autre n'a essayé.
+end
 when talk moths
 arcade moths
 use sulks
@@ -1855,6 +2295,13 @@ pose filmb run
 fly filma -3.2 -4.98 1.5 -4.98 .98 19
 fly filmb -2.75 -4.98 1.95 -4.98 .98 19
 camera 7.4 .23 follow
+# years later (life.txt): they get older too
+?life>=7 when talk torch
+say torch The usher | L'ouvreuse : I know the end by heart. I stay and watch it all the same. | Je connais la fin par cœur. Je reste la regarder quand même.
+end
+?life>=3 when talk torch
+say torch The usher | L'ouvreuse : Shh! The last row is yours. I no longer sell it. | Chut ! Le dernier rang est à vous. Je ne le vends plus.
+end
 when near 1.9 -1.2 1.3
 !film bars 1
 !film say desiris [surprised] DESIRIS WINTER | DESIRIS WINTER : They are enormous. And flat. | Ils sont immenses. Et plats.
@@ -1868,7 +2315,7 @@ end
 when talk torch
 say torch The usher | L'ouvreuse : Shh! It has begun. The two of you, that is the last row, as usual. | Chut ! C'est commencé. Vous deux, c'est le dernier rang, comme d'habitude.
 line [calm] What is it about? | Ça parle de quoi ?
-say torch The usher | L'ouvreuse : Two people who walk along the sea. That is all. People come back ten times. | De deux personnes qui marchent au bord de la mer. C'est tout. Les gens reviennent dix fois.
+say torch The usher | L'ouvreuse : Two people who walk along the sea. That is all. People come back ten times. | Ce sont deux personnes qui marchent au bord de la mer, et c'est tout. Les gens reviennent dix fois.
 !popped say torch The usher | L'ouvreuse : And your popcorn. Last time you left it on the seat. Not a sound! | Et votre pop-corn. La dernière fois, vous l'aviez laissé sur le fauteuil. Et pas un bruit !
 !popped take popcorn
 let popped 1
@@ -1878,6 +2325,7 @@ explore
 # ------------------------------------------------------------ the rest of the town (city.cpp). One goes: street, square, market, park, the road out of town. The tower and the sea are for whoever is curious
 place square square THE SQUARE | LA GRANDE PLACE
 build
+?life==2 snows .8
 wear gown
 allow move
 clare 0 5.4 180
@@ -1890,9 +2338,11 @@ gate 16.6 .15 -90 cinema : The cinema | Le cinéma
 actor desiris wheel 0 4.6 180
 push desiris
 actor guide cityb 4.6 -8.6 -30
-actor sitter cityd -9.0 -7.6 60
+!life>=7 actor sitter cityd -9.0 -7.6 60
 actor child citye 5.6 -4.4 200
 size child .78
+?life>=3 size child .88
+?life>=4 size child 1
 actor fiddler fiddle -8.6 -23.4 40
 actor walker citya -12 -2 180
 fly walker -11.2 6 -11.2 -33 0 26
@@ -1905,6 +2355,8 @@ pose pup run
 fly pup -13 -29.2 15 -29.2 0 21
 !tombag actor bag gown 6.2 -13.5 0
 !tombag unseen bag
+?life>=7 actor cup gown -9.0 -7.6 60
+?life>=7 unseen cup
 camera 10.5 .10 follow 1.9
 !sq bars 1
 !sq camera 15.5 .055 0 -5 4.2
@@ -1918,6 +2370,34 @@ camera 10.5 .10 follow 1.9
 !sq bars 0
 !sq hint {walk}: look round. The market is under the arch, on the right | {walk} : promène-toi. Le marché est sous l'arche, à droite
 let sq 1
+?life>=7 when talk cup
+think There is a coffee on his bench. Somebody brings one every morning. | Il y a un café sur son banc. Quelqu'un en apporte un tous les matins.
+end
+# years later (life.txt): they get older too
+?life>=7 when talk guide
+say guide The guide | La guide : I have told it so often that I believe I saw her land. | Je l'ai tellement raconté que je crois l'avoir vue atterrir.
+end
+?life>=3 when talk guide
+say guide The guide | La guide : Still nothing. She has arrived, and she is staying. | Toujours rien. Elle est arrivée, et elle reste.
+end
+!life>=7 ?life>=3 when talk sitter
+say sitter The old gentleman | Le vieux monsieur : I no longer drink my coffee alone. She is late. She tells her story to the tourists. | Je ne bois plus mon café tout seul. Elle est en retard. Elle raconte son histoire aux touristes.
+end
+?life>=7 when talk child
+say child Somebody with pigeons | Quelqu'un avec des pigeons : Shh. It is my daughter who is not moving, now. | Chut. C'est ma fille qui ne bouge pas, maintenant.
+end
+?life>=4 when talk child
+say child Somebody with pigeons | Quelqu'un avec des pigeons : I am too tall. They come on my shoulders. | Je suis trop grande. Ils viennent sur mes épaules.
+end
+?life>=3 when talk child
+say child A child | Un enfant : Shh. They know me. That one is called Thursday. | Chut. Ils me connaissent. Celui-là s'appelle Jeudi.
+end
+?life>=7 when talk fiddler
+say fiddler A violinist | Un violoniste : A smile. I no longer take coins: they are too heavy. | Un sourire. Je ne prends plus les pièces : c'est trop lourd.
+end
+?life>=3 when talk fiddler
+say fiddler A violinist | Un violoniste : I have been paid. For the whole year. | Je suis payé. Pour toute l'année.
+end
 when near 7.6 -14.4 2.6
 !crash bars 1
 !crash camera 6.2 .19 follow
@@ -1942,14 +2422,14 @@ say guide A guide | Une guide : She was put there after the war. She has just la
 line [calm] What is she waiting for? | Qu'est-ce qu'elle attend ?
 say guide A guide | Une guide : Nothing. She has arrived. | Rien. Elle est arrivée.
 end
-when talk sitter
+!life>=7 when talk sitter
 say sitter Somebody old | Quelqu'un de très âgé : I asked my wife to marry me here, under the wings. It was raining. She said: hurry up. | J'ai demandé ma femme en mariage ici, sous les ailes. Il pleuvait. Elle m'a dit : dépêche-toi.
 end
 when talk child
 say child A child | Un enfant : Shh. If you don't move, the pigeons come on your shoes. | Chut. Si on ne bouge pas, les pigeons viennent sur les chaussures.
 say desiris [smile] DESIRIS WINTER | DESIRIS WINTER : I am very good at not moving. | Je suis très forte pour ne pas bouger.
 end
-when talk bag
+!tombag when talk bag
 think A red bag, all alone. "TOM 4B." | Un sac rouge, tout seul. « TOM 4B ».
 wait 2.8
 say desiris [calm] DESIRIS WINTER | DESIRIS WINTER : We were in a hurry, I believe. | Nous étions pressées, je crois.
@@ -2041,6 +2521,10 @@ camera 8.2 .13 follow 1.0
 !mus bars 0
 !mus hint {strike} in front of a work: look at it | {strike} devant une œuvre : la regarder
 let mus 1
+# years later (life.txt): they get older too
+?life>=3 when talk han
+say han Mrs Han | Madame Han : You had said: on Wednesday. You have missed four of them, in all. | Vous aviez dit : mercredi. Vous en avez manqué quatre, en tout.
+end
 when talk wjar
 bars 1
 camera 2.5 .06 -2.9 1.4 0 1.22
@@ -2172,6 +2656,7 @@ explore
 
 place stalls stalls THE MARKET | LE MARCHÉ
 build
+?life==2 snows .8
 wear gown
 allow move
 clare 0 3.4 180
@@ -2200,6 +2685,58 @@ camera 9.4 .13 follow 1.2
 !mk bars 0
 !mk hint The park is on the right, behind the railings. The tower is at the end | Le parc est à droite, derrière les grilles. La tour est tout au bout
 let mk 1
+# years later (life.txt): they get older too
+?life>=7 when talk fruit
+say fruit The fruit seller's son | Le fils du marchand : My father told me: the two of the seventh floor, never any strawberries for the lady. | Mon père m'a dit : les deux du septième, jamais de fraises pour la dame.
+end
+?life>=4 when talk fruit
+say fruit The fruit seller | Le marchand de fruits : Ten years that the lady looks at my strawberries, and leaves with apricots. | Dix ans que la dame regarde mes fraises, et qu'elle repart avec des abricots.
+end
+?life>=3 when talk fruit
+say fruit The fruit seller | Le marchand de fruits : Taste, taste! Not you, madam. I have put some apricots aside for you. | Goûtez, goûtez ! Pas vous, madame. Je vous ai mis des abricots de côté.
+end
+?life>=7 when talk flowers
+say flowers The flower seller | La fleuriste : He is up on the roof. We have put a bench there. I close at six, now. | Il est sur le toit. On y a mis un banc. Je ferme à six heures, maintenant.
+end
+?life>=4 when talk flowers
+say flowers The flower seller | La fleuriste : We close at seven. The two of us. | On ferme à sept heures. Tous les deux.
+end
+?life>=3 when talk flowers
+say flowers The flower seller | La fleuriste : He came down from his roof. Now he carries my buckets. Badly. | Il est descendu de son toit. Maintenant, il porte mes seaux. Mal.
+end
+?life>=7 when talk books
+say books The bookseller | Le bouquiniste : Page ten. I still leave it blank for you. | La page dix. Je la laisse toujours en blanc pour vous.
+end
+?life>=4 when talk books
+say books The bookseller | Le bouquiniste : You have read them all. I am writing one myself. Nobody dies in it, I can't bring myself to do it. | Vous les avez tous lus. J'en écris un. Personne ne meurt dedans, je n'y arrive pas.
+end
+?life>=3 when talk books
+say books The bookseller | Le bouquiniste : I have one in which nobody dies. Nobody buys it. | J'en ai un où personne ne meurt. Personne ne l'achète.
+end
+?life>=7 when talk baker
+say baker The baker | La boulangère : Only one loaf? ...Ah yes. Lou has left. | Un seul pain ? ...Ah oui. Lou est partie.
+end
+?life>=4 when talk baker
+say baker The baker | La boulangère : Somebody has ordered a cake with three storeys. I am not allowed to say for whom. | On m'a commandé un gâteau à trois étages. Je n'ai pas le droit de dire pour qui.
+end
+?life>=3 when talk baker
+say baker The baker | La boulangère : Two loaves, as usual. Mind your fingers. | Deux pains, comme d'habitude. Attention aux doigts.
+end
+?life>=7 when talk guitarist
+say guitarist A musician | Une musicienne : My fingers are slower. So the tune lasts longer. | Mes doigts vont moins vite. Alors l'air dure plus longtemps.
+end
+?life>=3 when talk guitarist
+say guitarist A musician | Une musicienne : The same one? I know. I had already begun. | Le même ? Je sais. J'avais déjà commencé.
+end
+?life>=7 when talk buyer3
+say buyer3 Somebody with a list | Quelqu'un avec une liste : It is my daughter who writes the list, now. I can't read her writing either. | C'est ma fille qui écrit la liste, maintenant. Je n'arrive pas à la lire non plus.
+end
+?life>=4 when talk buyer3
+say buyer3 Somebody with a list | Quelqu'un avec une liste : Seventeen candles. She wants to blow them out without us. | Dix-sept bougies. Elle veut les souffler sans nous.
+end
+?life>=3 when talk buyer3
+say buyer3 Somebody with a list | Quelqu'un avec une liste : Ten candles. Ten! And I still can't read my own writing. | Dix bougies. Dix ! Et je n'arrive toujours pas à me relire.
+end
 when near .8 -25.6 2.6
 !piano bars 1
 !piano camera 6.4 .20 follow
@@ -2285,6 +2822,13 @@ camera 8.4 .22 follow
 !lob say desiris [surprised] DESIRIS WINTER | DESIRIS WINTER : That cupboard has swallowed three people. | Cette armoire vient d'avaler trois personnes.
 !lob line [doubt] It gives them back higher up, I think. | Je crois qu'elle les rend plus haut.
 let lob 1
+# years later (life.txt): they get older too
+?life>=7 when talk porter
+say porter The porter | Le gardien : Mind the step. ...There is no step any more, it is true. Somebody took it away. | Attention à la marche. ...Il n'y a plus de marche, c'est vrai. Quelqu'un l'a enlevée.
+end
+?life>=3 when talk porter
+say porter The porter | Le gardien : Good morning, ladies. The seventh, as always? | Bonjour, mesdames. Le septième, comme toujours ?
+end
 when talk porter
 say porter The porter | Le gardien : Twelfth floor, the buffet: it's free, help yourselves. And the roof is open. Such weather, it would be a pity. | Douzième étage, le buffet : c'est gratuit, servez-vous. Et le toit est ouvert. Avec ce temps, ce serait dommage.
 line [calm] And the seventh? | Et le septième ?
@@ -2310,8 +2854,32 @@ push desiris
 actor neighbour cityc -8.2 .3 70
 actor boy citye 8.6 .4 -90
 size boy .78
+?life>=3 size boy .88
+?life>=4 size boy 1
 fly boy 4.6 .9 11.6 .9 0 5
 camera 7.4 .20 follow
+# years later (life.txt): they get older too
+?life>=7 when talk neighbour
+say neighbour The neighbour | La voisine : It has been very quiet, since she left. I can hear you not talking. | C'est très calme, depuis qu'elle est partie. Je vous entends ne pas parler.
+end
+?life>=5 when talk neighbour
+say neighbour The neighbour | La voisine : I knew before you did. The walls are thin. | Je l'ai su avant vous. Les murs sont fins.
+end
+?life>=4 when talk neighbour
+say neighbour The neighbour | La voisine : I heard a hammer, yesterday evening. I did not say anything. | J'ai entendu un marteau, hier soir. Je n'ai rien dit.
+end
+?life>=3 when talk neighbour
+say neighbour The neighbour | La voisine : Your plants are doing better than mine. What do you tell them? | Vos plantes vont mieux que les miennes. Qu'est-ce que vous leur dites ?
+end
+?life>=7 when talk boy
+say boy The neighbour's son | Le fils de la voisine : My son runs in here. I tell him that it is not allowed. | Maintenant, c'est mon fils qui court dans le couloir. Je lui dis que c'est interdit.
+end
+?life>=4 when talk boy
+say boy The neighbour's son | Le fils de la voisine : I deliver letters, now. So I walk VERY fast. | Je porte des lettres, maintenant. Alors je marche TRÈS vite.
+end
+?life>=3 when talk boy
+say boy A child | Un enfant : I am allowed to run, now. I don't feel like it any more. | J'ai le droit de courir, maintenant. Je n'en ai plus envie.
+end
 when talk neighbour
 say neighbour The neighbour | La voisine : Clarisse! You're back. I watered your plants. | Clarisse ! Vous êtes rentrée. J'ai arrosé vos plantes.
 line [worried] I have plants? | J'ai des plantes ?
@@ -2376,6 +2944,16 @@ heckle hosts Paul | Paul : Leave them. It's better than the film. | Laissez-les.
 !pty bars 0
 !pty hint {strike} behind the sofa: watch the film | {strike} derrière le canapé : regarder le film
 let pty 1
+# years later (life.txt): they get older too
+?life>=7 when talk hosts
+say hosts Paul | Paul : The machine has broken down. So we tell each other the film. | La machine est cassée. Alors on se raconte le film.
+end
+?life>=3 when talk hosts
+say hosts Paul | Paul : The same film. We tried another one. Nobody came. | Le même film. On en a essayé un autre. Personne n'est venu.
+end
+?life>=4 when talk dino
+say dino Somebody who knows the film | Quelqu'un qui connaît le film : I have seen it four hundred times. It is me who does the voices. | Je l'ai vu quatre cents fois. C'est moi qui fais les voix.
+end
 when talk film
 bars 1
 clare -1.25 .1 180
@@ -2438,6 +3016,7 @@ explore
 
 # Clarisse's home. Everything in it has been used by somebody. Nothing says that it is false; the more one looks, the more one wants to stay.
 # whoever lies down here wakes up here: life.txt
+# three years later, nothing in this town is new to them any more: nobody meets anybody for the first time
 block sleep
 allow
 bars 1
@@ -2453,6 +3032,84 @@ wait 2.1
 camera 7.8 .24 follow
 add life 1
 let eve 0
+let woke 0
+let told 0
+?life==3 let sq 1
+?life==3 let crash 1
+?life==3 let bones 1
+?life==3 let mk 1
+?life==3 let piano 1
+?life==3 let candles 1
+?life==3 let lob 1
+?life==3 let door7 1
+?life==3 let heard 1
+?life==3 let top 1
+?life==3 let cooed 1
+?life==3 let berry 1
+?life==3 let stairs 1
+?life==3 let pk 1
+?life==3 let news 1
+?life==3 let sea 1
+?life==3 let ice 1
+?life==3 let jetty 1
+?life==3 let aloft 1
+?life==3 let tombag 1
+?life==3 let tom 1
+?life==3 let gave 1
+?life==3 let rosy 1
+?life==3 let steeped 1
+?life==3 let sawfilm 1
+?life==3 let sawgame 1
+?life==3 let film 1
+?life==3 let lesson 1
+?life==3 let ate 1
+?life==3 let redscarf 1
+?life==3 let lostsock 1
+?life==3 let paired 1
+?life==3 let swim 1
+?life==3 let swim2 1
+?life==3 let swim3 1
+?life==3 let specs 1
+?life==3 let toysaw 1
+?life==3 let boxed 1
+?life==3 let popped 1
+?life==3 let combed 1
+?life==3 let mirror 1
+?life==3 let spun 1
+?life==3 let pty 1
+?life==3 let plush 1
+?life==3 let corn 1
+?life==3 let hadtea 1
+?life==3 let biscuits 1
+?life==3 let out 1
+?life==3 let asked7 1
+?life==3 let rift 1
+?life==3 let home 1
+?life==3 let deb 1
+?life==3 let deb2 1
+?life==3 let dad 1
+?life==3 let hoop 1
+?life==3 let disc 1
+?life==3 let us 1
+?life==3 let asked9 1
+?life==3 let loaf 1
+?life==3 let jar 1
+?life==3 let towels 1
+?life==3 let stay 1
+?life==3 let met_owner 1
+?life==3 let six 1
+?life==3 let sixn 1
+?life==3 let sawjar 1
+?life==3 let sawvase 1
+?life==3 let sawtiger 1
+?life==3 let sawscraps 1
+?life==3 let sawrock 1
+?life==3 let sawbell 1
+?life==3 let mus 1
+?life==3 let sawtwo 1
+?life==3 let arc 1
+?life==3 let played 1
+?life==3 let sulk 2
 let home 1
 ?life==1 let age 1
 ?life==4 let age 2
@@ -2700,8 +3357,21 @@ push desiris
 actor cook cityc -1.2 -5.7 0
 actor eater citya 4.4 1.7 -60
 actor eater2 cityb -4.1 1.9 70
-actor eater3 cityd -7.6 -.1 90
+!life>=7 actor eater3 cityd -7.6 -.1 90
 camera 8.6 .20 follow
+# years later (life.txt): they get older too
+?life>=7 when talk cook
+say cook The cook | La cuisinière : My daughter does the cooking. I eat what is left. At last. | C'est ma fille qui cuisine. Moi, je mange ce qui reste. Enfin.
+end
+?life>=3 when talk cook
+say cook The cook | La cuisinière : I have put a plate aside for you. Without strawberries. | Je vous ai mis une assiette de côté. Sans fraises.
+end
+?life>=3 when talk eater
+say eater A gentleman having lunch | Un monsieur qui déjeune : I have been promoted to the twentieth floor. I still come down for the view. | J'ai été promu au vingtième. Je descends toujours pour la vue.
+end
+?life>=3 when talk eater2
+say eater2 A lady having lunch | Une dame qui déjeune : I have stopped counting my plates. I am much happier. | J'ai arrêté de compter mes assiettes. Je suis beaucoup plus heureuse.
+end
 when talk cook
 say cook The cook | La cuisinière : Take, take, it's free! What is left tonight, I have to eat myself. | Prenez, prenez, c'est gratuit ! Ce qui reste ce soir, c'est moi qui dois le manger.
 end
@@ -2732,13 +3402,14 @@ end
 when talk eater2
 say eater2 A lady having lunch | Une dame qui déjeune : It's my fourth plate. Don't look at me like that. | C'est ma quatrième assiette. Ne me regardez pas comme ça.
 end
-when talk eater3
+!life>=7 when talk eater3
 say eater3 Somebody old | Quelqu'un de très âgé : You can see the sea from the roof, when it's clear. It is always clear. | On voit la mer, du toit, quand il fait beau. Il fait toujours beau.
 end
 explore
 
 place roof roof THE ROOF | LE TOIT
 build
+?life==2 snows .8
 wear gown
 allow move
 clare -6 -3.4 0
@@ -2760,6 +3431,22 @@ camera 11 .27 follow 1
 !top camera 11 .27 follow 1
 !top bars 0
 let top 1
+# years later (life.txt): they get older too
+?life>=7 when talk smoker
+say smoker Somebody who likes it up here | Quelqu'un qui aime être ici : This is our bench. It is big enough for four. | C'est notre banc. Il y a de la place pour quatre.
+end
+?life>=3 when talk smoker
+say smoker Somebody who likes it up here | Quelqu'un qui aime être ici : I no longer come here to be alone. I come to wait until seven. | Je ne viens plus pour être seul. Je viens attendre sept heures.
+end
+?life>=7 when talk lovers
+say lovers Two people in love | Deux amoureux : Nobody disturbs us any more. We miss it a little. | Plus personne ne nous dérange. Ça nous manque un peu.
+end
+?life>=4 when talk lovers
+say lovers Two people in love | Deux amoureux : We managed it. Once. In the lift. | On y est arrivés. Une fois. Dans l'ascenseur.
+end
+?life>=3 when talk lovers
+say lovers Two people in love | Deux amoureux : We are still trying. We have brought sandwiches. | On essaie toujours. On a apporté des sandwichs.
+end
 !cooed when near -.4 -1.9 1.9
 bark desiris DESIRIS WINTER | DESIRIS WINTER : We were only passing through. | On ne faisait que passer.
 let cooed 1
@@ -2784,6 +3471,7 @@ explore
 
 place park park THE PARK | LE PARC
 build
+?life==2 snows .8
 wear gown
 allow move
 clare 0 5.0 180
@@ -2797,9 +3485,9 @@ fly owner 13 -7.4 -13 -7.4 0 24
 actor pup dog 3 -8 -90
 pose pup run
 fly pup 12 -7.0 -14 -7.0 0 24
-actor stray dog 3.6 -4.4 -130
-actor ballgame citye -10.4 .9 160
-size ballgame .78
+!life>=7 actor stray dog 3.6 -4.4 -130
+!life>=3 actor ballgame citye -10.4 .9 160
+!life>=3 size ballgame .78
 actor mum cityc -9.2 -.6 -120
 actor jogger citya -7.5 -20 180
 fly jogger -7.2 -9.5 -7.2 -25 0 11
@@ -2820,6 +3508,34 @@ camera 10.5 .12 follow 1.6
 !pk bars 0
 !pk hint The beach is on the right. On the left, behind the trees, a road leads out of town | La plage est à droite. À gauche, derrière les arbres, une route sort de la ville
 let pk 1
+!life>=7 ?life>=3 when talk stray
+think It knows us. It goes straight to Deborah. | Il nous connaît. Il va tout droit vers Deborah.
+end
+# years later (life.txt): they get older too
+?life>=7 when talk owner
+say owner Somebody walking a dog | Quelqu'un qui promène son chien : This is the third one. I give them all the same name. | C'est le troisième. Je leur donne à tous le même nom.
+end
+?life>=4 when talk owner
+say owner Somebody walking a dog | Quelqu'un qui promène son chien : This is another one. He has the same ideas. | C'en est un autre. Il a les mêmes idées.
+end
+?life>=3 when talk owner
+say owner Somebody walking a dog | Quelqu'un qui promène son chien : He is getting old. He only takes me round once. | Il se fait vieux. Il ne me fait plus faire qu'un tour.
+end
+?life>=7 when talk mum
+say mum A grandmother | Une grand-mère : Now I say: take your time. | Maintenant, je dis : prends ton temps.
+end
+?life>=4 when talk mum
+say mum A mother | Une maman : He is seventeen. I still say it: five more minutes. | Il a dix-sept ans. Je le dis encore : cinq minutes.
+end
+?life>=3 when talk mum
+say mum A mother | Une maman : Five more minutes. He doesn't even hear me any more. | Encore cinq minutes. Il ne m'entend même plus.
+end
+?life>=7 when talk ducks
+say ducks Somebody feeding the ducks | Quelqu'un qui nourrit les canards : The big one has lost his place. Now it is a very small one who steals. | Le gros a perdu sa place. Maintenant, c'est un tout petit qui vole.
+end
+?life>=3 when talk ducks
+say ducks Somebody feeding the ducks | Quelqu'un qui nourrit les canards : The big one is still king. Nobody has dared to tell him. | Le gros est toujours roi. Personne n'a osé lui dire.
+end
 !news when near 0 -1.4 3.4
 let news 1
 move icekid .9 -3.6 4.6
@@ -2831,7 +3547,7 @@ say icekid A child in a hurry | Un enfant pressé : Over there! On the right, wh
 move icekid 13.6 -8.4 4.2
 hint The beach: on the right at the crossing | La plage : à droite au croisement
 end
-when talk stray
+!life>=7 when talk stray
 think It smells my hand. It has decided that I am somebody nice. | Il sent ma main. Il a décidé que j'étais quelqu'un de bien.
 say desiris [cold] DESIRIS WINTER | DESIRIS WINTER : If it licks me, I declare war. | S'il me lèche, je déclare la guerre.
 wait .6
@@ -2845,7 +3561,7 @@ end
 when talk mum
 say mum A mother | Une maman : Five more minutes. I have been saying it for an hour. | Encore cinq minutes. Ça fait une heure que je le dis.
 end
-?has_bag when talk ballgame
+!life>=3 ?has_bag when talk ballgame
 line [smile] Are you Tom, by any chance? | Tu ne serais pas Tom, par hasard ?
 say ballgame Tom | Tom : My bag! Mum was going to turn me into mince! | Mon cartable ! Maman allait me transformer en purée !
 say ballgame Tom | Tom : Here. It's my best one. You can see inside. | Tiens. C'est ma plus belle. On voit dedans.
@@ -2854,11 +3570,11 @@ take marble
 let tom 1
 say desiris [smile] DESIRIS WINTER | DESIRIS WINTER : You saved a kingdom for less than that. | Tu as sauvé un royaume pour moins que ça.
 end
-!has_bag !tom when talk ballgame
+!life>=3 !has_bag !tom when talk ballgame
 say ballgame A child | Un enfant : You haven't seen a red bag? I put it down in the square, to look at the pigeons... | Vous n'avez pas vu un cartable rouge ? Je l'ai posé sur la grande place, pour regarder les pigeons...
 line [calm] If I find it, I will bring it to you. | Si je le trouve, je te le rapporte.
 end
-?tom when talk ballgame
+!life>=3 ?tom when talk ballgame
 say ballgame Tom | Tom : Push me? Oh. No. You're already pushing somebody. | Tu me pousses ? Ah. Non. Tu pousses déjà quelqu'un.
 end
 ?has_bread when talk ducks
@@ -2875,6 +3591,7 @@ explore
 
 place beach beach THE SEA | LA MER
 build
+?life==2 snows .8
 wear gown
 allow move
 clare 0 5.6 180
@@ -2886,6 +3603,8 @@ actor sleeper cityd -6.2 -2.4 160
 actor glacier citya 5.5 5.0 -40
 actor castle citye 3.2 .4 200
 size castle .78
+?life>=3 size castle .88
+?life>=4 size castle 1
 actor stroll citya -8 5.8 90
 fly stroll -13 5.8 13 5.8 0 22
 actor runner dog 6 -4.2 -90
@@ -2901,6 +3620,26 @@ camera 11 .09 follow 1.6
 !sea camera 11 .09 follow 1.6
 !sea bars 0
 let sea 1
+?life>=7 !seasat when near 0 -4.6 1.5
+let seasat 1
+think We do not go in any more. We listen to it. | On n'y entre plus. On l'écoute.
+end
+# years later (life.txt): they get older too
+?life>=7 when talk castle
+say castle Somebody who builds | Quelqu'un qui construit : My daughter says that it needs a moat. She is right. | Ma fille dit qu'il manque des douves. Elle a raison.
+end
+?life>=4 when talk castle
+say castle Somebody who builds | Quelqu'un qui construit : I build real ones, now. I do this one to rest. | J'en construis des vrais, maintenant. Celui-ci, c'est pour me reposer.
+end
+?life>=3 when talk castle
+say castle A child | Un enfant : It has two towers, this year. There are two witches. | Il a deux tours, cette année. Il y a deux sorcières.
+end
+?life>=7 when talk glacier
+say glacier The ice cream seller | Le marchand de glaces : It is my last season. I say so every year. This year, it is true. | C'est ma dernière saison. Je le dis tous les ans. Cette année, c'est vrai.
+end
+?life>=3 when talk glacier
+say glacier The ice cream seller | Le marchand de glaces : Two snows! I make it only for you. The others think that it is a joke. | Deux neiges, deux ! Je n'en fais que pour vous. Les autres croient que c'est une blague.
+end
 when talk castle
 say castle A child | Un enfant : It's a castle for a witch. But a nice one. | C'est un château pour une sorcière. Mais une gentille.
 say desiris [cold] DESIRIS WINTER | DESIRIS WINTER : They do not exist. | Ça n'existe pas.
@@ -2978,7 +3717,7 @@ camera 11 .09 follow 1.6
 fade 0 0 0 0 1.0
 wait 1.2
 end
-?swim3 when near 0 -4.6 1.5
+!life>=7 ?swim3 when near 0 -4.6 1.5
 bars 1
 wait .5
 use seain
@@ -2987,7 +3726,7 @@ wait 15.0
 use seaout
 bars 0
 end
-?swim2 !swim3 when near 0 -4.6 1.5
+!life>=7 ?swim2 !swim3 when near 0 -4.6 1.5
 bars 1
 say desiris [calm] DESIRIS WINTER | DESIRIS WINTER : The water will not have got any warmer. | L'eau ne sera pas plus chaude.
 line [smile] We don't have to. | On n'est pas obligées.
@@ -3009,7 +3748,7 @@ line [smile] I will wait. | J'attendrai.
 bars 0
 let swim3 1
 end
-?swim !swim2 when near 0 -4.6 1.5
+!life>=7 ?swim !swim2 when near 0 -4.6 1.5
 bars 1
 say desiris [calm] DESIRIS WINTER | DESIRIS WINTER : Again. | Encore.
 line [smile] You were going to bury me under a glacier. | Vous deviez m'ensevelir sous un glacier.
@@ -3032,7 +3771,7 @@ line [smile] So have you. | Vous aussi.
 bars 0
 let swim2 1
 end
-!swim when near 0 -4.6 1.5
+!life>=7 !swim when near 0 -4.6 1.5
 bars 1
 say desiris [calm] DESIRIS WINTER | DESIRIS WINTER : I would like to touch it. | Je voudrais la toucher.
 line [sad] The wheels won't go any farther. | Les roues ne vont pas plus loin.
@@ -3072,6 +3811,7 @@ explore
 # As far as one can go without leaving. Nothing announces it: one sees it from the beach.
 place pier pier THE PIER | LA JETÉE
 build
+?life==2 snows .8
 wear gown
 allow move
 clare 0 -5.8 180
@@ -3091,6 +3831,22 @@ camera 10.5 .10 follow 1.9
 !jetty say desiris [calm] DESIRIS WINTER | DESIRIS WINTER : To the end, then. | Jusqu'au bout, alors.
 !jetty bars 0
 let jetty 1
+# years later (life.txt): they get older too
+?life>=7 when talk angler
+say angler The angler | Le pêcheur : I caught one, once. I put it back. I did not know what to do with it. | J'en ai attrapé un, une fois. Je l'ai remis. Je ne savais pas quoi en faire.
+end
+?life>=4 when talk angler
+say angler The angler | Le pêcheur : Nothing. For twenty-one years. It is going well. | Rien. Depuis vingt et un ans. Ça se passe bien.
+end
+?life>=3 when talk angler
+say angler The angler | Le pêcheur : Nothing. For fourteen years. | Rien. Depuis quatorze ans.
+end
+?life>=7 when talk wheelman
+say wheelman The man of the big wheel | Le monsieur de la grande roue : It no longer turns. I still come to oil it. | Elle ne tourne plus. Je viens encore la graisser.
+end
+?life>=3 when talk wheelman
+say wheelman The man of the big wheel | Le monsieur de la grande roue : It is being repainted. Come back in the summer. I have kept your seat. | On la repeint. Revenez cet été. Je vous ai gardé la nacelle.
+end
 when talk angler
 line [calm] What do you catch here? | On pêche quoi, ici ?
 say angler Somebody with a rod | Quelqu'un avec une canne : Nothing. For eleven years. That's not why one comes. | Rien. Depuis onze ans. Ce n'est pas pour ça qu'on vient.

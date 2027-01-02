@@ -18,12 +18,15 @@ static const FaceDef FACES[] = {
   {"gown",1930,1320,5,8,182,{"calm","worried","sad","surprised","determined","doubt","smile","shut"}},
   {"wheel",1930,1320,5,8,182,{"calm","sad","smile","surprised","tired","cold","pain","shy"}},
   {"wheelg",1930,1320,5,8,182,{"calm","sad","smile","surprised","tired","cold","pain","shy"}},
-  {"cla1",1930,1056,5,6,182,{"calm","smile","sad","surprised","worried","shut"}},
+  {"cla1",1930,1320,5,8,182,{"calm","worried","sad","surprised","determined","doubt","smile","shut"}},
   {"cla2",1930,1056,5,6,182,{"calm","smile","sad","surprised","worried","shut"}},
   {"cla3",1930,1056,5,6,182,{"calm","smile","sad","surprised","worried","shut"}},
-  {"deb1",1930,1056,5,6,182,{"calm","smile","sad","surprised","tired","shy"}},
+  {"deb1",1930,1320,5,8,182,{"calm","sad","smile","surprised","tired","cold","pain","shy"}},
   {"deb2",1930,1056,5,6,182,{"calm","smile","sad","surprised","tired","shy"}},
   {"deb3",1930,1056,5,6,182,{"calm","smile","sad","surprised","tired","shy"}},
+  {"debn1",1930,1320,5,8,182,{"calm","sad","smile","surprised","tired","cold","pain","shy"}},
+  {"debn2",1930,1056,5,6,182,{"calm","smile","sad","surprised","tired","shy"}},
+  {"debn3",1930,1056,5,6,182,{"calm","smile","sad","surprised","tired","shy"}},
   {"guard",1930,680,5,2,182,{"calm","pain"}},
   {"cat",1930,1056,5,6,182,{"calm","smug","angry","surprised","sad","cold"}},
   {"man",1930,792,5,5,240,{"smirk","cold","surprised","doubt","smile"}},
@@ -128,5 +131,5 @@ static const FaceDef FACES[] = {
   {"slyb",1398,680,3,1,200,{"sly"}},
   {"skiv",1930,792,5,5,182,{"calm","smile","smirk","sad","surprised"}},
 };
-static const int FACE_COUNT=123;
+static const int FACE_COUNT=126;
 }

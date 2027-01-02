@@ -25,6 +25,7 @@ Asked for by the user on 2026-12-31, while they were playing the Steam build.
 - What they earn is a scene, not a power: nothing is easier afterwards.
 
 ## As it is built
+- Since 2027-01-01 (the user): no shortcut and no single door; the whole town every morning, by the ordinary doors; every place has lines for later years, the dojo has a scene for each stage.
 - `life` counts the mornings (`life.txt`): the strawberries, the museum under snow, the dojo, the pier, the wedding on the beach, Lou, Lou who leaves, the last road. Ages 1, 2 and 3 have their own bodies and faces.
 - Deborah never admits it, not even very old. Clare had seen the green line every morning.
 - Coming out sets `lived`; the lines that change with it are marked `?lived` in `story.txt`.

@@ -486,7 +486,10 @@ def older(n, f):
         try: return f(e, talk)
         finally: LIFE[0] = None
     return g
-for n_ in HERS: cast(n_, ['calm', 'smile', 'sad', 'surprised', 'worried', 'shut'] if n_[0] == 'c' else ['calm', 'smile', 'sad', 'surprised', 'tired', 'shy'])(older(n_, gown if n_[0] == 'c' else wheelg))
+HERS.update({n_.replace('deb', 'debn'): HERS[n_] for n_ in ('deb1', 'deb2', 'deb3')})      # she never went to fetch her glasses
+# on the first mornings they still go through the town as they did before: all the faces of `gown` and of `wheel` are needed
+LOOKS = dict(cla1=['calm', 'worried', 'sad', 'surprised', 'determined', 'doubt', 'smile', 'shut'], deb1=['calm', 'sad', 'smile', 'surprised', 'tired', 'cold', 'pain', 'shy']); LOOKS['debn1'] = LOOKS['deb1']
+for n_ in HERS: cast(n_, LOOKS.get(n_) or (['calm', 'smile', 'sad', 'surprised', 'worried', 'shut'] if n_[0] == 'c' else ['calm', 'smile', 'sad', 'surprised', 'tired', 'shy']))(older(n_, gown if n_[0] == 'c' else wheel if n_[3] == 'n' else wheelg))
 MODERN += list(HERS)
 @cast('guard', ['calm', 'pain'])
 def guard(e, talk):

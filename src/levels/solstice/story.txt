@@ -15,7 +15,7 @@ gate 10.55 -2.85 -90 toys : The toy shop | Le magasin de jouets
 gate 10.55 -26.85 -90 ramen : The ramen shop | Le restaurant de ramen
 gate 10.55 -32.85 -90 hair : The hairdresser | Le coiffeur
 gate 10.4 -11 -90 square : The square | La grande place
-actor seller cityc -6.2 -13.8 90
+actor seller cityc -6.45 -13.8 90
 actor elder cityd -5.7 -22.3 90
 actor boy citye 9.9 -17.6 -90
 size boy .78
@@ -4610,6 +4610,9 @@ actor lady2 cityb 6.6 0 0
 fly lady2 6.6 -50 6.6 9 0 28 turn 3 0
 actor tourist citya 6.6 0 0
 fly tourist 6.6 -50 6.6 9 0 28 turn 3 1
+actor seller cityc -6.7 -13.75 20
+actor treat citye -6.02 -14.4 -45
+size treat .78
 actor brolly citya 6.6 0 0
 fly brolly 6.6 -50 6.6 9 0 28 turn 3 2
 camera 7.4 .235 follow
@@ -4628,9 +4631,19 @@ hint {walk}: push the chair, straight on | {walk} : pousse la chaise, tout droit
 reach -4.6
 allow
 bars 1
+turn .5
+camera 3.0 .13 -6.2 -13.2 .25
+wait 1.1
+treat seller treat -6.75 -12.6
+wait 3.4
+camera 2.9 .13 -5.45 -13.95 .25
+wait .9
 say desiris [surprised] DESIRIS WINTER | DESIRIS WINTER : That cart sells snow. In a cup. And people PAY for it. | Cette charrette vend de la neige. Dans un gobelet. Et les gens PAIENT.
 line [smile] You could be rich. | Vous seriez riche.
 say desiris [smile>smile] DESIRIS WINTER | DESIRIS WINTER : I buried a whole kingdom in it, for nothing. | J'en ai enseveli un royaume entier, pour rien.
+move treat -4.4 -46 1.5
+turn 0
+camera 7.4 .235 follow
 bars 0
 allow move
 reach -8
