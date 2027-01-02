@@ -9,17 +9,18 @@
 #include <cstring>
 #include <string>
 namespace sol {
-enum Device { D_KEYS, D_XBOX, D_PS, D_SWITCH, D_COUNT };
+// D_REMOTE: the remote of a television (Dobuki TV; a trial the user asked for, SOL_PAD=remote). Its buttons come as keys (OK is SPACE, play is Z, fast forward is X, rewind is E), so only the words differ
+enum Device { D_KEYS, D_XBOX, D_PS, D_SWITCH, D_REMOTE, D_COUNT };
 struct Prompt { const char* id; const char* en[D_COUNT]; const char* fr[D_COUNT]; };
 inline const Prompt PROMPTS[] = {
-    {"strike", {"SPACE", "A", "CROSS", "B"}, {"ESPACE", "A", "CROIX", "B"}},
-    {"bomb", {"Z", "Y", "TRIANGLE", "X"}, {"Z", "Y", "TRIANGLE", "X"}},
-    {"dash", {"X", "B", "CIRCLE", "A"}, {"X", "B", "ROND", "A"}},
-    {"walk", {"WASD / arrows", "LEFT STICK", "LEFT STICK", "LEFT STICK"}, {"ZQSD / flèches", "STICK GAUCHE", "STICK GAUCHE", "STICK GAUCHE"}},
-    {"turn", {"Q / E", "LB / RB", "L1 / R1", "L / R"}, {"A / E", "LB / RB", "L1 / R1", "L / R"}},
-    {"start", {"ESC", "START / MENU", "OPTIONS", "PLUS"}, {"ÉCHAP", "START / MENU", "OPTIONS", "PLUS"}},
-    {"full", {"F", "RS", "R3", "R STICK"}, {"F", "RS", "R3", "STICK R"}},
-    {"back", {"ESC", "BACK / VIEW", "SHARE / CREATE", "MINUS"}, {"ÉCHAP", "BACK / VIEW", "SHARE / CREATE", "MOINS"}},
+    {"strike", {"SPACE", "A", "CROSS", "B", "OK"}, {"ESPACE", "A", "CROIX", "B", "OK"}},
+    {"bomb", {"Z", "Y", "TRIANGLE", "X", "PLAY"}, {"Z", "Y", "TRIANGLE", "X", "PLAY"}},
+    {"dash", {"X", "B", "CIRCLE", "A", ">>"}, {"X", "B", "ROND", "A", ">>"}},
+    {"walk", {"WASD / arrows", "LEFT STICK", "LEFT STICK", "LEFT STICK", "ARROWS"}, {"ZQSD / flèches", "STICK GAUCHE", "STICK GAUCHE", "STICK GAUCHE", "FLÈCHES"}},
+    {"turn", {"Q / E", "LB / RB", "L1 / R1", "L / R", "<<"}, {"A / E", "LB / RB", "L1 / R1", "L / R", "<<"}},
+    {"start", {"ESC", "START / MENU", "OPTIONS", "PLUS", "BACK"}, {"ÉCHAP", "START / MENU", "OPTIONS", "PLUS", "RETOUR"}},
+    {"full", {"F", "RS", "R3", "R STICK", "-"}, {"F", "RS", "R3", "STICK R", "-"}},
+    {"back", {"ESC", "BACK / VIEW", "SHARE / CREATE", "MINUS", "BACK"}, {"ÉCHAP", "BACK / VIEW", "SHARE / CREATE", "MOINS", "RETOUR"}},
 };
 // Two sets of keys, both always alive; KEYSET says which one the screen names. TAB changes it (nextKeys), and so does using the other one.
 //   0: arrows, SPACE sword, X leap, Z bomb     1: WASD, SPACE sword, O leap, P bomb

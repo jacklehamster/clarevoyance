@@ -636,6 +636,7 @@ void theScreenNamesTheRightButton() {
     // Q and E turn; TAB goes from the arrows to WASD, to ZQSD, and back; whoever types on an AZERTY keyboard is recognised
     CHECK(spell("{turn}", D_KEYS, false) == "Q / E"); nextKeys(); CHECK(spell("{walk} {turn}", D_KEYS, true) == "WASD Q / E"); nextKeys(); CHECK(spell("{walk} {turn} {dash} {bomb}", D_KEYS, true) == "ZQSD A / E O P"); nextKeys(); CHECK(spell("{walk} {turn}", D_KEYS, false) == "ARROWS Q / E");
     learned('A', 'Q'); CHECK(LAYOUT == 2 && spell("{turn} {bomb}", D_KEYS, true) == "A / E W"); learned('W', 'W'); CHECK(LAYOUT == 1 && spell("{turn} {bomb}", D_KEYS, true) == "Q / E Z"); LAYOUT = 0;
+    CHECK(spell("{strike} {bomb} {dash}", D_REMOTE, true) == "OK PLAY >>"); CHECK(spell("{walk}", D_REMOTE, true) == "FLÈCHES");   // the remote of a television
     CHECK(spell("no key", D_PS, false) == "no key"); CHECK(spell("{nothing} {", D_PS, false) == "{nothing} {");
     CHECK(padNamed("Xbox 360 Controller (XInput STANDARD GAMEPAD)") == D_XBOX); CHECK(padNamed("Xbox Wireless Controller") == D_XBOX); CHECK(padNamed("Wireless Controller (STANDARD GAMEPAD Vendor: 054c Product: 0ce6)") == D_PS); CHECK(padNamed("057e-2009-Pro Controller") == D_SWITCH); CHECK(padNamed(nullptr) == D_XBOX);
     int controls = 0;

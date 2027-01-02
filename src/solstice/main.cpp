@@ -9,7 +9,7 @@
 //   SOL_PAUSE=s     with SOL_SHOTS: ESC after s seconds    SOL_LEAVE=1  then leave for the title (2: and ask for another chapter; 3: and go on; 4: start the chapter again)
 //   SOL_QUIT=1      with SOL_SHOTS: the title offers to leave the game (SOL_PAUSE=s asks for it there; SOL_LEAVE=1 then says yes)
 //   SOL_MARK="7 explore 2 0 0 0 0 0"  go on from there (bookmark.cpp; the bot prints them as it goes: MARK …)
-//   SOL_PAD=name    the screen names the buttons of that pad (xbox, ps5, switch) until something else is touched
+//   SOL_PAD=name    the screen names the buttons of that pad (xbox, ps5, switch) until something else is touched; remote: the keys are those of the remote of a television, for good (Dobuki TV)
 //   SOL_SEED=n      other luck, for the enemies and for the bot (scripts/balance.py)
 //   SOL_ONE=1       with SOL_SHOTS: stop as soon as that chapter is over (finished=1)
 //   SOL_PLACE=name  straight into a side place; with SOL_BOT the bot tries everything there (finished=1)
@@ -170,9 +170,10 @@ void letSoundOut() {
     EM_ASM({ var s = Module.SDL2; var c = s && s.audioContext; if (c && !document.hidden && c.state !== 'running') c.resume(); });
 #endif
 }
+int typed() { static const int d = !strcmp(env("SOL_PAD"), "remote") ? D_REMOTE : D_KEYS; return d; }   // what it is when a key comes: a keyboard, or the remote of a television
 // The last thing touched is what the screen talks about. A stick that only drifts does not count.
 void use(SDL_GameController* c) {
-    if (!c) return; if (c == pad && game.device != D_KEYS) return; pad = c;
+    if (!c) return; if (c == pad && game.device != typed()) return; pad = c;
     switch (SDL_GameControllerGetType(c)) {
     case SDL_CONTROLLER_TYPE_PS3: case SDL_CONTROLLER_TYPE_PS4: case SDL_CONTROLLER_TYPE_PS5: game.device = D_PS; break;
     case SDL_CONTROLLER_TYPE_NINTENDO_SWITCH_PRO: case SDL_CONTROLLER_TYPE_NINTENDO_SWITCH_JOYCON_LEFT: case SDL_CONTROLLER_TYPE_NINTENDO_SWITCH_JOYCON_RIGHT: case SDL_CONTROLLER_TYPE_NINTENDO_SWITCH_JOYCON_PAIR: game.device = D_SWITCH; break;
@@ -188,8 +189,8 @@ void poll() {
 #endif
             } break;
         case SDL_KEYUP: if (e.key.keysym.sym == SDLK_LGUI || e.key.keysym.sym == SDLK_RGUI) stuck.all(SDL_GetKeyboardState(nullptr)); stuck.said(e.key.keysym.scancode); break;   // stuck.h
-        case SDL_KEYDOWN: game.device = D_KEYS; stuck.said(e.key.keysym.scancode); if (!e.key.repeat) { learn(e.key.keysym.scancode, e.key.keysym.sym); key(e.key.keysym.sym == SDLK_m ? SDL_SCANCODE_M : e.key.keysym.scancode); } break;   /* M is not in the same place on a French keyboard */
-        case SDL_MOUSEBUTTONDOWN: game.device = D_KEYS; if (e.button.button == SDL_BUTTON_LEFT) pressed.ok = true; break;   /* a click only says yes */
+        case SDL_KEYDOWN: game.device = typed(); stuck.said(e.key.keysym.scancode); if (!e.key.repeat) { learn(e.key.keysym.scancode, e.key.keysym.sym); key(e.key.keysym.sym == SDLK_m ? SDL_SCANCODE_M : e.key.keysym.scancode); } break;   /* M is not in the same place on a French keyboard */
+        case SDL_MOUSEBUTTONDOWN: game.device = typed(); if (e.button.button == SDL_BUTTON_LEFT) pressed.ok = true; break;   /* a click only says yes */
         case SDL_CONTROLLERDEVICEADDED: if (SDL_GameController* c = SDL_GameControllerOpen(e.cdevice.which)) use(c); break;
         case SDL_CONTROLLERDEVICEREMOVED: if (SDL_GameController* c = SDL_GameControllerFromInstanceID(e.cdevice.which)) { SDL_GameControllerClose(c); if (c == pad) { pad = nullptr; if (game.device != D_KEYS) game.unplugged(); } } break;
         case SDL_CONTROLLERAXISMOTION: if (std::abs((int)e.caxis.value) > PAD_MOVED) use(SDL_GameControllerFromInstanceID(e.caxis.which)); break;
@@ -284,7 +285,7 @@ int main(int, char**) {
         m = reordered(m); saveStr("mark", ed < EDITION - 1 ? "" : remarked(loadStr("mark"))); saveInt("chapter", openTo(c)); saveInt("resume", r ? nowAt(r - 1) + 1 : 0); saveInt("edition", EDITION); game.forgetAll(); game.remember(m); saveStr("memory", m); }
     if (*env("SOL_KEYS")) KEYSET = atoi(env("SOL_KEYS")); game.gallery = env("SOL_FACES"); game.botEats = *env("SOL_EAT"); game.botReads = *env("SOL_READ"); game.lowDuels = *env("SOL_LOW"); game.turned = atoi(env("SOL_TURN", "0"));
     game.build = __DATE__ ", " __TIME__; if (!headless) keep("open " + game.build);
-    game.unlocked = headless ? 0 : loadInt("chapter"); savedChapter = game.unlocked; const int saved = headless ? 0 : loadInt("resume"); game.resume = saved ? saved - 1 : game.unlocked >= THE_END ? 0 : game.unlocked; game.french = savedFr = headless ? false : loadInt("french") != 0; if (*env("SOL_FR")) game.french = true; if (*env("SOL_PAD")) game.device = padNamed(env("SOL_PAD")); game.bot = *env("SOL_BOT") != 0; game.masher = env("SOL_BOT")[0] == '2'; game.slowBot = env("SOL_BOT")[0] == '3'; game.stillBot = env("SOL_BOT")[0] == '4'; game.hastyBot = atoi(env("SOL_BOT")) == 5; game.learns = atoi(env("SOL_LEARN")); game.lives = atoi(env("SOL_LIVES")); game.clean = getenv("SOL_CLEAN") != nullptr; game.luck = (uint32_t)atoi(env("SOL_SEED")); game.bookmark(*env("SOL_MARK") ? env("SOL_MARK") : headless ? "" : loadStr("mark").c_str()); if (!headless && loadInt("playing")) game.catResumes(loadStr("cat.memory"), loadStr("cat.mark"));   /* he was the cat (catgame.cpp) */ if (!headless) game.photo = loadPhoto(); if (*env("SOL_MARK")) game.unlocked = std::max(game.unlocked, atoi(env("SOL_MARK"))); game.title(); if (*env("SOL_MARK")) { if (!game.canGoOn()) { printf("MARK not found\n"); return 1; } game.goOn(); } else if (*env("SOL_CHAPTER") || (headless && game.bot)) game.startChapter(atoi(env("SOL_CHAPTER"))); if (*env("SOL_PLACE")) { if (*env("SOL_VARS")) game.remember(env("SOL_VARS"));   /* chapter 0 has just wiped them */ game.visit(env("SOL_PLACE")); }
+    game.unlocked = headless ? 0 : loadInt("chapter"); savedChapter = game.unlocked; const int saved = headless ? 0 : loadInt("resume"); game.resume = saved ? saved - 1 : game.unlocked >= THE_END ? 0 : game.unlocked; game.french = savedFr = headless ? false : loadInt("french") != 0; if (*env("SOL_FR")) game.french = true; if (*env("SOL_PAD")) game.device = typed() == D_REMOTE ? D_REMOTE : padNamed(env("SOL_PAD")); game.bot = *env("SOL_BOT") != 0; game.masher = env("SOL_BOT")[0] == '2'; game.slowBot = env("SOL_BOT")[0] == '3'; game.stillBot = env("SOL_BOT")[0] == '4'; game.hastyBot = atoi(env("SOL_BOT")) == 5; game.learns = atoi(env("SOL_LEARN")); game.lives = atoi(env("SOL_LIVES")); game.clean = getenv("SOL_CLEAN") != nullptr; game.luck = (uint32_t)atoi(env("SOL_SEED")); game.bookmark(*env("SOL_MARK") ? env("SOL_MARK") : headless ? "" : loadStr("mark").c_str()); if (!headless && loadInt("playing")) game.catResumes(loadStr("cat.memory"), loadStr("cat.mark"));   /* he was the cat (catgame.cpp) */ if (!headless) game.photo = loadPhoto(); if (*env("SOL_MARK")) game.unlocked = std::max(game.unlocked, atoi(env("SOL_MARK"))); game.title(); if (*env("SOL_MARK")) { if (!game.canGoOn()) { printf("MARK not found\n"); return 1; } game.goOn(); } else if (*env("SOL_CHAPTER") || (headless && game.bot)) game.startChapter(atoi(env("SOL_CHAPTER"))); if (*env("SOL_PLACE")) { if (*env("SOL_VARS")) game.remember(env("SOL_VARS"));   /* chapter 0 has just wiped them */ game.visit(env("SOL_PLACE")); }
 #ifndef __EMSCRIPTEN__
     if (headless) {
         st::synthSongs();   // the flowers of the red river hold the notes of one of them
